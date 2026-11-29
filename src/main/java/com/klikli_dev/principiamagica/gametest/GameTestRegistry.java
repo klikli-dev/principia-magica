@@ -666,6 +666,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHAIN_SETTLING_VAULT_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_SETTLING_COAL_ANNULS_SAP, environment, structure, 40, 0);
         registerTest(event, CHAIN_SETTLING_SAPLING_FOLLOWS_OPPOSITION_RULE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_ADJACENT_LINKS_STACK, environment, structure, 40, 0);
         registerTest(event, CHAIN_SETTLING_LIMITS_BLOCK_OFFERS, environment, structure, 40, 0);
         registerTest(event, CHAIN_UNION_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_DISTILLATION_EXAMPLES, environment, structure, 40, 0);
