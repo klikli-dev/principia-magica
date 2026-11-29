@@ -29,7 +29,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ItemRegistry {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(PrincipiaMagica.MODID);
 
-    private static final int UNFIRED_AXIOM_STACK_SIZE = 16;
+    private static final int WET_AXIOM_STACK_SIZE = 16;
     private static final int MATERIAL_STACK_SIZE = 64;
 
     public static final DeferredItem<PrincipiaItem> PRINCIPIA = ITEMS.registerItem("principia", p -> new PrincipiaItem(p.stacksTo(1)));
@@ -78,13 +78,12 @@ public class ItemRegistry {
 
     public static final DeferredItem<QuickenedClayItem> QUICKENED_CLAY = ITEMS.registerItem("quickened_clay", p -> new QuickenedClayItem(p.stacksTo(MATERIAL_STACK_SIZE)));
 
-    public static final DeferredItem<Item> AXIOM_OF_HARVEST_UNFIRED = registerStackable("axiom_of_harvest_unfired", UNFIRED_AXIOM_STACK_SIZE);
+    /**
+     * Axioms imbued in the trough, before they are dried into axioms.
+     */
+    public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);
 
-    public static final DeferredItem<Item> AXIOM_OF_FELLING_UNFIRED = registerStackable("axiom_of_felling_unfired", UNFIRED_AXIOM_STACK_SIZE);
-
-    public static final DeferredItem<Item> AXIOM_OF_HARVEST_UNFIRED_STEEPED = registerStackable("axiom_of_harvest_unfired_steeped", UNFIRED_AXIOM_STACK_SIZE);
-
-    public static final DeferredItem<Item> AXIOM_OF_FELLING_UNFIRED_STEEPED = registerStackable("axiom_of_felling_unfired_steeped", UNFIRED_AXIOM_STACK_SIZE);
+    public static final DeferredItem<Item> WET_AXIOM_OF_FELLING = registerStackable("wet_axiom_of_felling", WET_AXIOM_STACK_SIZE);
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_HARVEST = ITEMS.registerItem("axiom_of_harvest", p -> new AxiomItem(p.stacksTo(1), FarmingJob.KEY));
 

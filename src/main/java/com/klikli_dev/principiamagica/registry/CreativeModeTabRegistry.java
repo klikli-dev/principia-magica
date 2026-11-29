@@ -41,10 +41,8 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.IMPRINT_TABLET.get());
                 output.accept(ItemRegistry.AXIOM_TABLET.get());
                 output.accept(ItemRegistry.QUICKENED_CLAY.get());
-                output.accept(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get());
-                output.accept(ItemRegistry.AXIOM_OF_FELLING_UNFIRED.get());
-                output.accept(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get());
-                output.accept(ItemRegistry.AXIOM_OF_FELLING_UNFIRED_STEEPED.get());
+                output.accept(ItemRegistry.WET_AXIOM_OF_HARVEST.get());
+                output.accept(ItemRegistry.WET_AXIOM_OF_FELLING.get());
                 output.accept(ItemRegistry.AXIOM_OF_HARVEST.get());
                 output.accept(ItemRegistry.AXIOM_OF_FELLING.get());
             }).build());

@@ -102,7 +102,7 @@ public class ProgressionGameTests {
     public static void axiomRecipesAndEntryExist(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
 
-        for (var recipe : List.of("axiom_of_harvest_unfired", "axiom_of_felling_unfired", "drying/axiom_of_harvest", "drying/axiom_of_felling")) {
+        for (var recipe : List.of("imbuing/wet_axiom_of_harvest", "imbuing/wet_axiom_of_felling", "drying/axiom_of_harvest", "drying/axiom_of_felling")) {
             helper.assertTrue(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc(recipe))).isPresent(),
                     "Recipe " + recipe + " is missing");
         }
@@ -116,7 +116,7 @@ public class ProgressionGameTests {
     }
 
     /**
-     * The quickened clay recipe is removed with steeping until imbuing replaces it, only the book entry is checked.
+     * The quickened clay is made by imbuing (see the imbuing recipes), this checks its book entry.
      */
     public static void quickenedRecipeAndEntryExist(GameTestHelper helper) {
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);

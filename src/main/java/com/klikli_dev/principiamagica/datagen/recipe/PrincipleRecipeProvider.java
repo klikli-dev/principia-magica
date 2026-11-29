@@ -7,9 +7,16 @@ package com.klikli_dev.principiamagica.datagen.recipe;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -18,20 +25,27 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
 /**
- * Recipes of the libation blocks: drying. Dissolution reads the offerings data map, and curing, steeping and the libation recipes
- * are removed. Imbuing and crystallisation recipes come in later steps.
+ * Recipes of the libation blocks: drying (wet axioms into axioms), imbuing (in the Imbuing Trough) and crystallisation (on the Drying
+ * Slab). Dissolution reads the offerings data map, and the libation rules are not recipes.
  */
 public class PrincipleRecipeProvider implements DataProvider {
     private static final int DRYING_TIME = 400;
+    private static final int IMBUING_TIME = 200;
+    private static final int CRYSTALLISATION_TIME = 400;
+
+    private static final int AXIOM_POTENCY_KA = 250;
+    private static final int AXIOM_MAX_POTENCY = 3;
 
     private final PackOutput.PathProvider pathProvider;
     private final CompletableFuture<HolderLookup.Provider> lookupProvider;
@@ -65,14 +79,61 @@ public class PrincipleRecipeProvider implements DataProvider {
 
     private void buildRecipes(BiConsumer<Identifier, Recipe<?>> consumer) {
         this.dryings(consumer);
+        this.imbuings(consumer);
+        this.crystallisations(consumer);
     }
 
     private void dryings(BiConsumer<Identifier, Recipe<?>> consumer) {
-        this.drying(consumer, "axiom_of_harvest", ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get(), ItemRegistry.AXIOM_OF_HARVEST.get());
-        this.drying(consumer, "axiom_of_felling", ItemRegistry.AXIOM_OF_FELLING_UNFIRED_STEEPED.get(), ItemRegistry.AXIOM_OF_FELLING.get());
+        this.drying(consumer, "axiom_of_harvest", ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ItemRegistry.AXIOM_OF_HARVEST.get());
+        this.drying(consumer, "axiom_of_felling", ItemRegistry.WET_AXIOM_OF_FELLING.get(), ItemRegistry.AXIOM_OF_FELLING.get());
     }
 
-    private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item steeped, Item result) {
-        consumer.accept(PrincipiaMagica.loc("drying/" + name), new DryingRecipe(Ingredient.of(steeped), new ItemStackTemplate(result, 1), DRYING_TIME));
+    private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item wet, Item result) {
+        consumer.accept(PrincipiaMagica.loc("drying/" + name), new DryingRecipe(Ingredient.of(wet), new ItemStackTemplate(result, 1), DRYING_TIME));
+    }
+
+    private void imbuings(BiConsumer<Identifier, Recipe<?>> consumer) {
+        this.imbuing(consumer, "quickened_clay", Items.CLAY_BALL,
+                Chain.of(link(PrincipleRegistry.UNGUENT, 1)),
+                new ImbuingRecipe.Cost.PerItem(50),
+                ItemRegistry.QUICKENED_CLAY.get());
+
+        this.imbuing(consumer, "wet_axiom_of_felling", ItemRegistry.AXIOM_TABLET.get(),
+                Chain.of(link(PrincipleRegistry.SHARD, 1), link(PrincipleRegistry.SAP, 1)),
+                new ImbuingRecipe.Cost.PerPotency(AXIOM_POTENCY_KA, AXIOM_MAX_POTENCY),
+                ItemRegistry.WET_AXIOM_OF_FELLING.get());
+
+        this.imbuing(consumer, "wet_axiom_of_harvest", ItemRegistry.AXIOM_TABLET.get(),
+                Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.SAP, 1)),
+                new ImbuingRecipe.Cost.PerPotency(AXIOM_POTENCY_KA, AXIOM_MAX_POTENCY),
+                ItemRegistry.WET_AXIOM_OF_HARVEST.get());
+    }
+
+    private void imbuing(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item input, Chain core, ImbuingRecipe.Cost cost, Item result) {
+        consumer.accept(PrincipiaMagica.loc("imbuing/" + name),
+                new ImbuingRecipe(Ingredient.of(input), core, new ItemStackTemplate(result, 1), cost, IMBUING_TIME));
+    }
+
+    private void crystallisations(BiConsumer<Identifier, Recipe<?>> consumer) {
+        this.crystallisation(consumer, "iron_ingot", Items.RAW_IRON,
+                Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.ASH, 1)), 500,
+                Items.IRON_INGOT, 2);
+
+        this.crystallisation(consumer, "copper_ingot", Items.RAW_COPPER,
+                Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.SAP, 1), link(PrincipleRegistry.ASH, 1)), 500,
+                Items.COPPER_INGOT, 2);
+
+        this.crystallisation(consumer, "gold_ingot", Items.RAW_GOLD,
+                Chain.of(link(PrincipleRegistry.GLEAM, 1), link(PrincipleRegistry.ASH, 1), link(PrincipleRegistry.GLEAM, 1)), 1000,
+                Items.GOLD_INGOT, 2);
+    }
+
+    private void crystallisation(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item seed, Chain chain, int ka, Item result, int count) {
+        consumer.accept(PrincipiaMagica.loc("crystallisation/" + name),
+                new CrystallisationRecipe(chain, Optional.of(Ingredient.of(seed)), ka, new ItemStackTemplate(result, count), CRYSTALLISATION_TIME));
+    }
+
+    private static Link link(Holder<Principle> principle, int multiplicity) {
+        return new Link(principle, multiplicity);
     }
 }

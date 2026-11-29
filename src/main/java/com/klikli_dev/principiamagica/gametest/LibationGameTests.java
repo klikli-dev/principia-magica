@@ -169,7 +169,7 @@ public class LibationGameTests {
     public static void dryingSlabDriesIntoOutput(GameTestHelper helper) {
         int time = dryingTime(helper);
         BlockPos slab = new BlockPos(3, 2, 3);
-        DryingSlabBlockEntity be = dryingSlabWithInput(helper, slab, new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()));
+        DryingSlabBlockEntity be = dryingSlabWithInput(helper, slab, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()));
 
         helper.runAfterDelay(time + 10, () -> {
             helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()), "The slab should dry the item into the axiom, output is " + be.getOutput());
@@ -185,11 +185,11 @@ public class LibationGameTests {
     public static void dryingSlabStallsWhenOutputIsFull(GameTestHelper helper) {
         int time = dryingTime(helper);
         BlockPos slab = new BlockPos(3, 2, 3);
-        DryingSlabBlockEntity be = dryingSlabWithInput(helper, slab, new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()));
+        DryingSlabBlockEntity be = dryingSlabWithInput(helper, slab, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()));
 
         helper.runAfterDelay(time + 10, () -> {
             helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()) && be.getOutput().getCount() == 1, "The first item should be dried into one axiom, output is " + be.getOutput());
-            holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()), be);
+            holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
 
             helper.runAfterDelay(time + 10, () -> {
                 helper.assertTrue(be.getInput().getCount() == 1, "The second item should not be consumed while the output is full, input is " + be.getInput());
@@ -211,7 +211,7 @@ public class LibationGameTests {
         DryingSlabBlockEntity be = (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(slab));
         ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(slab), Direction.UP);
         helper.assertTrue(handler != null, "The drying slab should expose an item capability");
-        ItemStack steeped = new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get());
+        ItemStack steeped = new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get());
 
         int refused;
         int accepted;
@@ -228,7 +228,7 @@ public class LibationGameTests {
         helper.assertTrue(refused == 0, "The slab should refuse items that do not dry, accepted " + refused);
         helper.assertTrue(accepted == 1, "The slab should accept a drying input into its empty input, accepted " + accepted);
         helper.assertTrue(extractedInput == 0, "The input should not be extractable from outside, extracted " + extractedInput);
-        helper.assertTrue(be.getInput().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()), "The input should hold the inserted item, got " + be.getInput());
+        helper.assertTrue(be.getInput().is(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), "The input should hold the inserted item, got " + be.getInput());
 
         int topUp;
         try (Transaction transaction = Transaction.open(null)) {
@@ -262,16 +262,16 @@ public class LibationGameTests {
         helper.setBlock(slab.above(), Blocks.GLOWSTONE);
         DryingSlabBlockEntity be = (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(slab));
         Player player = helper.makeMockServerPlayerInLevel();
-        ItemResource steeped = ItemResource.of(new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()));
+        ItemResource steeped = ItemResource.of(new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()));
         ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(slab), Direction.UP);
         helper.assertTrue(handler != null, "The drying slab should expose an item capability");
-        holdAndUse(player, new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()), be);
+        holdAndUse(player, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
 
         helper.runAfterDelay(time / 2, () -> {
             float before = be.getProgress();
             helper.assertTrue(before > 0, "The first item should be drying, progress is " + before);
 
-            holdAndUse(player, new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get(), 2), be);
+            holdAndUse(player, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get(), 2), be);
             helper.assertTrue(be.getInput().getCount() == 3, "A player should top up the input, input is " + be.getInput());
             helper.assertTrue(be.getProgress() >= before, "Topping up should not reset the progress, was " + before + " is " + be.getProgress());
 
