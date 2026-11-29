@@ -1,6 +1,6 @@
 {
   "type": "principiamagica:drying",
-  "ingredient": "principiamagica:axiom_of_felling_unfired_steeped",
+  "ingredient": "principiamagica:wet_axiom_of_felling",
   "result": {
     "id": "principiamagica:axiom_of_felling"
   },

@@ -1,43 +1,4 @@
 {
-  "catch_trough.place_item": {
-    "sounds": [
-      {
-        "type": "event",
-        "name": "block.decorated_pot.insert",
-        "volume": 0.6
-      }
-    ],
-    "subtitle": "subtitles.principiamagica.catch_trough.place_item"
-  },
-  "catch_trough.steep": {
-    "sounds": [
-      {
-        "name": "block/brewing_stand/brew1",
-        "volume": 0.5
-      },
-      {
-        "name": "block/brewing_stand/brew2",
-        "pitch": 1.1,
-        "volume": 0.5
-      },
-      {
-        "name": "block/amethyst/shimmer",
-        "pitch": 1.5,
-        "volume": 0.3
-      }
-    ],
-    "subtitle": "subtitles.principiamagica.catch_trough.steep"
-  },
-  "catch_trough.take_item": {
-    "sounds": [
-      {
-        "type": "event",
-        "name": "entity.item.pickup",
-        "volume": 0.5
-      }
-    ],
-    "subtitle": "subtitles.principiamagica.catch_trough.take_item"
-  },
   "drying_slab.dried": {
     "sounds": [
       {
@@ -203,6 +164,45 @@
       }
     ],
     "subtitle": "subtitles.principiamagica.golem.wood.place"
+  },
+  "imbuing_trough.imbue": {
+    "sounds": [
+      {
+        "name": "block/brewing_stand/brew1",
+        "volume": 0.5
+      },
+      {
+        "name": "block/brewing_stand/brew2",
+        "pitch": 1.1,
+        "volume": 0.5
+      },
+      {
+        "name": "block/amethyst/shimmer",
+        "pitch": 1.5,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.imbuing_trough.imbue"
+  },
+  "imbuing_trough.place_item": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.decorated_pot.insert",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.imbuing_trough.place_item"
+  },
+  "imbuing_trough.take_item": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.item.pickup",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.imbuing_trough.take_item"
   },
   "imprint_tablet.clear": {
     "sounds": [

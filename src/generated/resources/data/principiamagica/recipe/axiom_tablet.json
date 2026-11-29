@@ -3,8 +3,8 @@
   "category": "misc",
   "ingredients": [
     "principiamagica:copper_stylus",
-    "principiamagica:quickened_clay",
-    "principiamagica:quickened_clay"
+    "minecraft:clay_ball",
+    "minecraft:clay_ball"
   ],
   "result": {
     "id": "principiamagica:axiom_tablet"

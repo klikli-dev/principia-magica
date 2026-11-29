@@ -1,6 +1,6 @@
 {
   "type": "principiamagica:drying",
-  "ingredient": "principiamagica:axiom_of_harvest_unfired_steeped",
+  "ingredient": "principiamagica:wet_axiom_of_harvest",
   "result": {
     "id": "principiamagica:axiom_of_harvest"
   },

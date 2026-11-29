@@ -1,0 +1,21 @@
+{
+  "type": "principiamagica:crystallisation",
+  "chain": [
+    {
+      "principle": "principiamagica:silt"
+    },
+    {
+      "principle": "principiamagica:sap"
+    },
+    {
+      "principle": "principiamagica:ash"
+    }
+  ],
+  "ka": 500,
+  "result": {
+    "count": 2,
+    "id": "minecraft:copper_ingot"
+  },
+  "seed": "minecraft:raw_copper",
+  "time": 400
+}

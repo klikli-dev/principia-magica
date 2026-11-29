@@ -1,0 +1,21 @@
+{
+  "type": "principiamagica:imbuing",
+  "core": [
+    {
+      "principle": "principiamagica:shard"
+    },
+    {
+      "principle": "principiamagica:sap"
+    }
+  ],
+  "cost": {
+    "type": "per_potency",
+    "ka_per_level": 250,
+    "max_potency": 3
+  },
+  "input": "principiamagica:axiom_tablet",
+  "result": {
+    "id": "principiamagica:wet_axiom_of_felling"
+  },
+  "time": 200
+}

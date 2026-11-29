@@ -1,0 +1,18 @@
+{
+  "type": "principiamagica:crystallisation",
+  "chain": [
+    {
+      "principle": "principiamagica:silt"
+    },
+    {
+      "principle": "principiamagica:ash"
+    }
+  ],
+  "ka": 500,
+  "result": {
+    "count": 2,
+    "id": "minecraft:iron_ingot"
+  },
+  "seed": "minecraft:raw_iron",
+  "time": 400
+}
