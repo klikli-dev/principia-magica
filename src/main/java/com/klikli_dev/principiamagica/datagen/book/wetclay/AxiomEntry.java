@@ -30,6 +30,9 @@ public class AxiomEntry extends PrincipiaEntryProvider {
         this.notebookPage("drying",
                 "Then dry the wet axiom on the drying slab, in the light. It hardens into the axiom and keeps what it was given. Nothing dries in the dark.");
 
+        this.notebookPage("modifiers",
+                "Potency makes the golem faster at its work, 15 percent for each level above one. Modifiers shape it further. Silt gives endurance, two health for each strength. Gleam gives speed, 10 percent for each strength. Sap gives yield: each strength adds a 15 percent chance that a harvest yields one more. Ash gives reach: each strength lets the golem work half a block farther off. A compound counts for both of its parts.");
+
         this.scribePage("scribe",
                 "Enki kept the decrees in his house in Eridu: the decree of the plough, the decree of the axe, the decree of kingship, the decree of the destruction of cities. Each could be held in the hand. Each could be given away.");
     }
