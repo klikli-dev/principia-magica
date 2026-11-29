@@ -17,6 +17,15 @@ import net.minecraft.world.item.crafting.RecipeInput;
  */
 public record CrystallisationInput(ItemStack seed, Libation libation) implements RecipeInput {
 
+    /**
+     * The input is empty only without a libation. A recipe without a seed needs the libation alone, so an empty input slot must not
+     * stop the lookup, which skips empty inputs.
+     */
+    @Override
+    public boolean isEmpty() {
+        return this.libation.isEmpty();
+    }
+
     @Override
     public ItemStack getItem(int index) {
         return index == 0 ? this.seed : ItemStack.EMPTY;
