@@ -5,17 +5,14 @@
 package com.klikli_dev.principiamagica.content.libation.item;
 
 import com.klikli_dev.principiamagica.content.KeyCombo;
-import com.klikli_dev.principiamagica.content.libation.PrincipleSelection;
-import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
-import com.klikli_dev.principiamagica.content.principle.PrincipleStack;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -34,13 +31,12 @@ import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.resource.ResourceStack;
-import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
 /**
- * Small terracotta unguentarium that holds up to {@value #CAPACITY} mB of a single {@link Principle} fluid.
- * Empty phials and phials holding the exact same principle and amount stack up to {@value #STACK_SIZE}.
+ * Small terracotta unguentarium that holds up to {@value #CAPACITY} mB of a single {@link Libation}.
+ * Empty phials and phials holding the exact same libation and amount stack up to {@value #STACK_SIZE}.
  */
 public class ClayPhialItem extends Item {
 
@@ -57,34 +53,36 @@ public class ClayPhialItem extends Item {
                 ItemRegistry.CLAY_PHIAL.get());
     }
 
-    public static @Nullable PrincipleStack getStored(ItemStack stack) {
-        PrincipleContents contents = stack.get(DataComponentRegistry.STORED_PRINCIPLES.get());
-        return contents == null || contents.isEmpty() ? null : contents.stacks().getFirst();
+    /**
+     * @return the libation in the phial, or empty if the phial is empty.
+     */
+    public static Libation getStored(ItemStack stack) {
+        Libation libation = stack.get(DataComponentRegistry.STORED_LIBATION.get());
+        return libation == null ? Libation.EMPTY : libation;
     }
 
     public static boolean isEmpty(ItemStack stack) {
-        return getStored(stack) == null;
+        return getStored(stack).isEmpty();
     }
 
     public static boolean isFull(ItemStack stack) {
-        PrincipleStack stored = getStored(stack);
-        return stored != null && stored.amount() >= CAPACITY;
+        return getStored(stack).volume() >= CAPACITY;
     }
 
-    public static ItemStack createFilled(Holder<Principle> principle, int amount) {
+    public static ItemStack createFilled(Chain chain, int amount) {
         ItemStack stack = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
         int clamped = Math.min(amount, CAPACITY);
         if (clamped > 0) {
-            stack.set(DataComponentRegistry.STORED_PRINCIPLES.get(), PrincipleContents.of(new PrincipleStack(principle, clamped)));
+            stack.set(DataComponentRegistry.STORED_LIBATION.get(), new Libation(chain, clamped));
         }
         return stack;
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        PrincipleStack stored = getStored(stack);
-        if (stored != null) {
-            return Component.translatable("item.principiamagica.clay_phial.filled", stored.principle().value().name());
+        Libation stored = getStored(stack);
+        if (!stored.isEmpty()) {
+            return Component.translatable("item.principiamagica.clay_phial.filled", stored.chain().text());
         }
         return super.getName(stack);
     }
@@ -116,14 +114,7 @@ public class ClayPhialItem extends Item {
         int phialAmount = phialHandler.getAmountAsInt(0);
 
         if (phialResource.isEmpty() || phialAmount <= 0) {
-            Holder<Principle> selected = PrincipleSelection.get(player);
-            ResourceStack<FluidResource> moved = selected != null
-                    ? ResourceHandlerUtil.moveFirst(blockHandler, phialHandler,
-                            r -> r.getFluid() == FluidRegistry.fluidFor(selected), CAPACITY, null)
-                    : null;
-            if (moved == null) {
-                moved = ResourceHandlerUtil.moveFirst(blockHandler, phialHandler, FluidRegistry::isPrincipleFluid, CAPACITY, null);
-            }
+            ResourceStack<FluidResource> moved = ResourceHandlerUtil.moveFirst(blockHandler, phialHandler, FluidRegistry::isLibation, CAPACITY, null);
             if (moved == null) {
                 return InteractionResult.PASS;
             }
@@ -134,7 +125,7 @@ public class ClayPhialItem extends Item {
         // Normal click pours into the block; crouch-click (or blocks that refuse insertion like Libation Slab) tops up.
         if (!player.isShiftKeyDown() || phialAmount >= CAPACITY) {
             ResourceStack<FluidResource> poured = ResourceHandlerUtil.moveFirst(
-                    phialHandler, blockHandler, FluidRegistry::isPrincipleFluid, CAPACITY, null);
+                    phialHandler, blockHandler, FluidRegistry::isLibation, CAPACITY, null);
             if (poured != null) {
                 level.playSound(null, pos, SoundRegistry.PHIAL_EMPTY.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 return InteractionResult.SUCCESS;
@@ -156,8 +147,5 @@ public class ClayPhialItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
         adder.accept(Component.translatable("tooltip.principiamagica.clay_phial.hint_use", KeyCombo.RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
-        if (isEmpty(stack)) {
-            adder.accept(Component.translatable("tooltip.principiamagica.clay_phial.hint_select", KeyCombo.CROUCH_SCROLL.component()).withStyle(ChatFormatting.DARK_GRAY));
-        }
     }
 }

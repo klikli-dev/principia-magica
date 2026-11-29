@@ -36,7 +36,7 @@ public class CuringVesselRenderer implements BlockEntityRenderer<CuringVesselBlo
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
         LiquidRenderer.extract(state, blockEntity.properties().liquid(),
-                blockEntity.getDisplayedPrinciples(gameTime, partialTicks), blockEntity.getPrinciples().blendedColor());
+                blockEntity.getDisplayedVolume(gameTime, partialTicks), blockEntity.getLibation().chain().color());
     }
 
     @Override

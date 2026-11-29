@@ -5,14 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
-import com.klikli_dev.principiamagica.content.principle.recipe.CuringRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.CuringRecipe.CuringEnvironment;
-import com.klikli_dev.principiamagica.content.principle.recipe.CuringRecipe.CuringRecipeInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.LibationRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.SteepingRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.SteepingRecipe.SteepingRecipeInput;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -74,38 +67,6 @@ public final class LibationUtils {
      */
     public static @Nullable ResourceHandler<FluidResource> drainTarget(Level level, BlockPos spout) {
         return level.getCapability(Capabilities.Fluid.BLOCK, spout.below(), Direction.UP);
-    }
-
-    public static Optional<RecipeHolder<LibationRecipe>> libation(Level level, ItemStack stack) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return Optional.empty();
-        }
-        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.LIBATION.get(), new SingleRecipeInput(stack), serverLevel);
-    }
-
-    public static Optional<RecipeHolder<SteepingRecipe>> steeping(Level level, ItemStack stack, PrincipleContents principles) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return Optional.empty();
-        }
-        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.STEEPING.get(), new SteepingRecipeInput(stack, principles), serverLevel);
-    }
-
-    /**
-     * @return true if the stack is the ingredient of any steeping recipe.
-     */
-    public static boolean isSteepable(Level level, ItemStack stack) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-        return serverLevel.getServer().getRecipeManager().getRecipes().stream()
-                .anyMatch(holder -> holder.value() instanceof SteepingRecipe recipe && recipe.ingredient().test(stack));
-    }
-
-    public static Optional<RecipeHolder<CuringRecipe>> curing(Level level, PrincipleContents principles, CuringEnvironment environment) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return Optional.empty();
-        }
-        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.CURING.get(), new CuringRecipeInput(principles, environment), serverLevel);
     }
 
     public static Optional<RecipeHolder<DryingRecipe>> drying(Level level, ItemStack stack) {

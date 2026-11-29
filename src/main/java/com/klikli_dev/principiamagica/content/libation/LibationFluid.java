@@ -2,11 +2,10 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.principle;
+package com.klikli_dev.principiamagica.content.libation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -23,25 +22,19 @@ import net.neoforged.neoforge.fluids.FluidType;
 import java.util.function.Supplier;
 
 /**
- * Non-placeable, bucketless {@link Fluid} representing a single {@link Principle} for NeoForge fluid transfer
- * and cross-mod compatibility.
+ * Non-placeable, bucketless {@link Fluid} of all libations, for NeoForge fluid transfer. The chain of the libation is a data
+ * component of the fluid resource, see {@code FluidRegistry}.
  */
-public class PrincipleFluid extends Fluid {
+public class LibationFluid extends Fluid {
 
     private static final float EXPLOSION_RESISTANCE = 100.0F;
     private static final int TICK_DELAY = 5;
     private static final int SOURCE_AMOUNT = 8;
 
     private final Supplier<? extends FluidType> fluidType;
-    private final Holder<Principle> principle;
 
-    public PrincipleFluid(Supplier<? extends FluidType> fluidType, Holder<Principle> principle) {
+    public LibationFluid(Supplier<? extends FluidType> fluidType) {
         this.fluidType = fluidType;
-        this.principle = principle;
-    }
-
-    public Holder<Principle> principle() {
-        return this.principle;
     }
 
     @Override

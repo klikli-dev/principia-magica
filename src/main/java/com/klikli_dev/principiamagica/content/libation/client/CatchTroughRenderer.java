@@ -43,7 +43,7 @@ public class CatchTroughRenderer implements BlockEntityRenderer<CatchTroughBlock
     public void extractRenderState(CatchTroughBlockEntity blockEntity, LiquidRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
-        LiquidRenderer.extract(state, LibationGeometry.TROUGH, blockEntity.getDisplayedPrinciples(gameTime, partialTicks), blockEntity.getPrinciples().blendedColor());
+        LiquidRenderer.extract(state, LibationGeometry.TROUGH, blockEntity.getDisplayedVolume(gameTime, partialTicks), blockEntity.getLibation().chain().color());
         this.itemModelResolver.updateForTopItem(state.item, blockEntity.getItem(), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong());
         state.time = gameTime + partialTicks;
     }

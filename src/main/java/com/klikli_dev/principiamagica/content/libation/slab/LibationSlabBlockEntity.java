@@ -4,23 +4,24 @@
 
 package com.klikli_dev.principiamagica.content.libation.slab;
 
-import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
+import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Offering;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.chain.Settling;
+import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.ExtractOnlyResourceHandler;
+import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
+import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
-import com.klikli_dev.principiamagica.content.libation.PrincipleDrain;
-import com.klikli_dev.principiamagica.content.libation.PrincipleStorage;
+import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
-import com.klikli_dev.principiamagica.content.libation.RecipeCache;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
-import com.klikli_dev.principiamagica.content.principle.PrincipleStack;
-import com.klikli_dev.principiamagica.content.principle.recipe.LibationRecipe;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
-import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
@@ -28,7 +29,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -39,10 +39,10 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.CombinedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
@@ -50,18 +50,16 @@ import net.neoforged.neoforge.transfer.resource.ResourceStack;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
-
 /**
  * Holds a stack of one washable item type and water. Water is poured in through the fluid transfer API, so buckets and other
- * fluid containers work. The items dissolve one at a time, as long as the water covers their principles and the internal
- * storage has room for them. The stored principles drain through an open spout into the drain target below the spout.
+ * fluid containers work. The items dissolve one at a time: each item dissolves into a {@link Libation} (its {@link Offering}) that
+ * is settled into the internal {@link LibationTank}, which needs water for the dissolved volume. The libation drains through an
+ * open spout into the drain target below the spout.
  * <p>
  * Water and items can be inserted from pipes and hoppers through the block capabilities. Neither can be extracted that way.
  */
 public class LibationSlabBlockEntity extends LibationBlockEntity {
     public static final int WATER_CAPACITY = LibationFlow.CAPACITY;
-    public static final int STORAGE_CAPACITY = LibationFlow.CAPACITY;
     public static final int DISSOLVE_TIME = 40;
     public static final int NO_SLOT = -1;
 
@@ -72,15 +70,11 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     private final ResourceHandler<ItemResource> itemInput = new InsertOnlyResourceHandler<>(this.items);
     private int dissolveSlot = NO_SLOT;
     private final ProgressTracker dissolve = new ProgressTracker(this.sync);
-    /**
-     * The libation recipe of the stack on the slab.
-     */
-    private final RecipeCache<LibationRecipe> dissolveRecipe = new RecipeCache<>();
-    private int dissolveColor = PrincipleContents.DEFAULT_COLOR;
-    private final PrincipleStorage stored = new PrincipleStorage(STORAGE_CAPACITY, this.sync);
-    private final ResourceHandler<FluidResource> principleOutput = new ExtractOnlyResourceHandler<>(this.stored);
-    private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.principleOutput);
-    private final PrincipleDrain drain = new PrincipleDrain(this.stored, this.sync);
+    private int dissolveColor = Libation.EMPTY.chain().color();
+    private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync);
+    private final ResourceHandler<FluidResource> libationOutput = new ExtractOnlyResourceHandler<>(this.tank);
+    private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.libationOutput);
+    private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
     /**
      * Client-only: the water level shown, eased towards the synced water, see {@link #getDisplayedWater}.
      */
@@ -139,21 +133,21 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the blended color of the principles that dissolve, for the fizz visuals.
+     * @return the colour of the chain that dissolves, for the fizz visuals.
      */
     public int getDissolveColor() {
         return this.dissolveColor;
     }
 
     /**
-     * @return the principles that dissolved and wait in the internal storage until an open spout drains them.
+     * @return the libation that dissolved and waits in the internal tank until an open spout drains it.
      */
-    public PrincipleContents getStored() {
-        return this.stored.contents();
+    public Libation getStored() {
+        return this.tank.libation();
     }
 
     /**
-     * @return the blended color of the principles drained last, for the drip visuals.
+     * @return the colour of the chain drained last, for the drip visuals.
      */
     public int getDrainColor() {
         return this.drain.color();
@@ -190,7 +184,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
             this.sync.syncNow();
             return InteractionResult.SUCCESS;
         }
-        // Phials and sponges act on the stored principles. They are left to their own use, which runs after this block.
+        // Phials and sponges act on the stored libation. They are left to their own use, which runs after this block.
         if (held.getItem() instanceof ClayPhialItem || held.getItem() instanceof NatronSpongeItem) {
             return InteractionResult.PASS;
         }
@@ -214,7 +208,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         }
 
         // The handler refused the item, explain why. The rules themselves live in the item handler.
-        if (LibationUtils.libation(this.level, held).isEmpty()) {
+        if (Offerings.get(held).isEmpty()) {
             LibationUtils.message(player, "message.principiamagica.libation_slab.not_washable");
             return InteractionResult.SUCCESS;
         }
@@ -256,7 +250,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * Advances the dissolving item, or starts dissolving the stack if the water and the internal storage can take its principles.
+     * Advances the dissolving item, or starts dissolving the stack if the water and the tank can take its libation.
      */
     private void tickDissolve() {
         if (!this.isDissolving()) {
@@ -272,76 +266,71 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
             return;
         }
 
-        RecipeHolder<LibationRecipe> recipe = this.dissolveRecipe();
-        if (recipe == null || !this.canDissolve(recipe.value().principles())) {
+        Libation dissolved = this.dissolving();
+        if (dissolved == null || !this.canDissolve(dissolved)) {
             return;
         }
         this.dissolveSlot = 0;
         this.dissolve.restart();
-        this.dissolveColor = recipe.value().principles().blendedColor();
+        this.dissolveColor = dissolved.chain().color();
         this.sync.syncNow();
     }
 
     /**
-     * Completes the dissolving item. Its principles go into the internal storage, from where they drain through a spout.
-     * Runs as the completion of the dissolve progress, which syncs the result afterwards.
+     * Completes the dissolving item: it is settled into the internal tank, from where the libation drains through a spout.
+     * Runs as the completion of the dissolve progress.
      */
     private void finishDissolve() {
-        RecipeHolder<LibationRecipe> recipe = this.dissolveRecipe();
-
-        if (this.items.getResource(0).isEmpty() || recipe == null || !this.canDissolve(recipe.value().principles())) {
+        Libation dissolved = this.dissolving();
+        if (this.items.getResource(0).isEmpty() || dissolved == null) {
+            this.dissolveSlot = NO_SLOT;
+            return;
+        }
+        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1);
+        if (!(settled instanceof Outcome.Ok<Settling.Settled> ok) || this.getWater() < waterCost(dissolved)) {
             this.dissolveSlot = NO_SLOT;
             return;
         }
 
-        PrincipleContents principles = recipe.value().principles();
         try (Transaction transaction = Transaction.open(null)) {
             this.items.extract(0, this.items.getResource(0), 1, transaction);
-            this.water.extract(0, FluidResource.of(Fluids.WATER), waterCost(principles), transaction);
-            for (PrincipleStack principleStack : principles.stacks()) {
-                this.stored.insert(FluidRegistry.resourceFor(principleStack.principle()), principleStack.amount(), transaction);
-            }
+            this.water.extract(0, FluidResource.of(Fluids.WATER), waterCost(dissolved), transaction);
             transaction.commit();
         }
-        this.dissolveColor = principles.blendedColor();
+        this.tank.set(ok.value().libation());
+        this.dissolveColor = dissolved.chain().color();
         this.dissolveSlot = NO_SLOT;
+        this.sync.syncNow();
 
         this.level.playSound(null, this.worldPosition, SoundRegistry.LIBATION_SLAB_DISSOLVE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     /**
-     * @return the libation recipe of the stack on the slab, or null. Looked up only when the stack changed or the recipes
-     * reloaded, see {@link RecipeCache}.
+     * @return the libation the stack on the slab dissolves into, or null if the slab is empty or the item is profane.
      */
-    private @Nullable RecipeHolder<LibationRecipe> dissolveRecipe() {
+    private @Nullable Libation dissolving() {
         ItemStack stack = this.getStack();
-        return this.dissolveRecipe.get(this.level, () -> stack.isEmpty()
-                ? Optional.empty()
-                : LibationUtils.libation(this.level, stack));
+        if (stack.isEmpty()) {
+            return null;
+        }
+        return Offerings.get(stack).map(Offering::dissolve).orElse(null);
     }
 
     /**
-     * @return the water in mB that dissolving the principles costs. Principles convert 1:1 into principle fluid.
+     * @return the water in mB that dissolving costs: the dissolved volume, at least 1 mB.
      */
-    public static int waterCost(PrincipleContents principles) {
-        return principles.total();
+    public static int waterCost(Libation dissolved) {
+        return Math.max(1, dissolved.volume());
     }
 
     /**
-     * @return true if the water covers the principles and the internal storage has room for all of them.
+     * @return true if the water covers the dissolved volume and the tank accepts the settled result.
      */
-    private boolean canDissolve(PrincipleContents principles) {
-        if (waterCost(principles) > this.getWater()) {
+    private boolean canDissolve(Libation dissolved) {
+        if (waterCost(dissolved) > this.getWater()) {
             return false;
         }
-        try (Transaction transaction = Transaction.open(null)) {
-            for (PrincipleStack principleStack : principles.stacks()) {
-                if (this.stored.insert(FluidRegistry.resourceFor(principleStack.principle()), principleStack.amount(), transaction) < principleStack.amount()) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1).isOk();
     }
 
     @Override
@@ -353,12 +342,11 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.items.deserialize(input.childOrEmpty("items"));
-        this.dissolveRecipe.invalidate();
         this.water.deserialize(input.childOrEmpty("water"));
         this.dissolveSlot = input.getIntOr("dissolve_slot", NO_SLOT);
         this.dissolve.load(input);
-        this.dissolveColor = input.getIntOr("dissolve_color", PrincipleContents.DEFAULT_COLOR);
-        this.stored.deserialize(input.childOrEmpty("stored"));
+        this.dissolveColor = input.getIntOr("dissolve_color", Libation.EMPTY.chain().color());
+        this.tank.deserialize(input.childOrEmpty("libation"));
         this.drain.load(input);
     }
 
@@ -370,12 +358,12 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         output.putInt("dissolve_slot", this.dissolveSlot);
         this.dissolve.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putInt("dissolve_color", this.dissolveColor);
-        this.stored.serialize(output.child("stored"));
+        this.tank.serialize(output.child("libation"));
         this.drain.save(output);
     }
 
     /**
-     * Holds one item type up to its max stack size, limited to washable items. Changes sync to the clients at once, as the
+     * Holds one item type up to its max stack size, limited to offerings. Changes sync to the clients at once, as the
      * items are visible.
      */
     private final class ItemHandler extends ItemStacksResourceHandler {
@@ -385,12 +373,11 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return LibationSlabBlockEntity.this.level != null && LibationUtils.libation(LibationSlabBlockEntity.this.level, resource.toStack()).isPresent();
+            return Offerings.get(resource.getItem()).isPresent();
         }
 
         @Override
         protected void onContentsChanged(int index, ItemStack previousContents) {
-            LibationSlabBlockEntity.this.dissolveRecipe.invalidate();
             LibationSlabBlockEntity.this.sync.syncNow();
         }
     }

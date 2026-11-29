@@ -2,10 +2,9 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.principle;
+package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
-import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.common.SoundAction;
 import net.neoforged.neoforge.common.SoundActions;
@@ -13,19 +12,12 @@ import net.neoforged.neoforge.fluids.FluidType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@link FluidType} for a {@link Principle}, reusing its principle translation key and phial sounds.
+ * {@link FluidType} of libations, with the phial sounds.
  */
-public class PrincipleFluidType extends FluidType {
+public class LibationFluidType extends FluidType {
 
-    private final Holder<Principle> principle;
-
-    public PrincipleFluidType(Holder<Principle> principle, Properties properties) {
+    public LibationFluidType(Properties properties) {
         super(properties);
-        this.principle = principle;
-    }
-
-    public Holder<Principle> principle() {
-        return this.principle;
     }
 
     @Override

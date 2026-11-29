@@ -6,7 +6,7 @@ package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.principle.PrincipleStack;
+import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -189,8 +189,8 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     public @Nullable ClayPhialRenderState extractArgument(ItemStack stack) {
         if (stack.isEmpty()) return null;
 
-        PrincipleStack stored = ClayPhialItem.getStored(stack);
-        Identifier principle = stored == null ? null : PrincipiaMagicaRegistries.PRINCIPLE.getKey(stored.principle().value());
+        Libation stored = ClayPhialItem.getStored(stack);
+        Identifier principle = stored.isEmpty() ? null : PrincipiaMagicaRegistries.PRINCIPLE.getKey(stored.chain().links().getFirst().principle().value());
         boolean shiftDown = this.shiftView && Minecraft.getInstance().hasShiftDown();
         return new ClayPhialRenderState(principle, shiftDown);
     }

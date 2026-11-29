@@ -15,8 +15,8 @@ import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContainer;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -44,10 +44,6 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     private static final float FIZZ_SIZE = 0.05F;
     private static final int FIZZ_AGE = 14;
     private static final float STEAM_CHANCE = 0.06F;
-    private static final int BURST_COUNT = 18;
-    private static final float BURST_SIZE = 0.08F;
-    private static final int BURST_AGE = 24;
-    private static final int BURST_SPLASH_COUNT = 8;
 
     @Override
     public void tickSlab(Level level, BlockPos pos, BlockState state, LibationSlabBlockEntity slab) {
@@ -102,31 +98,6 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     }
 
     /**
-     * Burst of glow particles and splashes when the catch trough steeps an item.
-     *
-     * @param color the blended colour of the principles used for the steeping.
-     */
-    @Override
-    public void onTroughSteep(Level level, BlockPos pos, int color) {
-        if (!(level instanceof ClientLevel clientLevel)) {
-            return;
-        }
-
-        RandomSource random = level.getRandom();
-        Vec3 centre = new Vec3(pos.getX() + 0.5, pos.getY() + 0.35, pos.getZ() + 0.5);
-        for (int i = 0; i < BURST_COUNT; i++) {
-            double angle = random.nextDouble() * Math.PI * 2.0;
-            double speed = 0.03 + random.nextDouble() * 0.04;
-            clientLevel.addParticle(GlowParticleOptions.of(0xFF000000 | color).size(BURST_SIZE).age(BURST_AGE),
-                    centre.x, centre.y, centre.z,
-                    Math.cos(angle) * speed, 0.05 + random.nextDouble() * 0.05, Math.sin(angle) * speed);
-        }
-        for (int i = 0; i < BURST_SPLASH_COUNT; i++) {
-            spawnSplash(clientLevel, random, centre, color);
-        }
-    }
-
-    /**
      * Drops a principle drip from a spout or tap tip. The drip hangs, then falls straight down onto the surface of the recipient below the spout.
      */
     static void spawnDrip(ClientLevel level, BlockPos pos, Direction facing, LibationGeometry.Point drip, int color) {
@@ -144,8 +115,8 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         float base = target.getY() - spout.getY();
         BlockEntity blockEntity = level.getBlockEntity(target);
         LiquidArea liquid = liquidOf(blockEntity);
-        if (liquid != null && blockEntity instanceof PrincipleContainer container) {
-            return base + liquid.surfaceY(container.getPrinciples().total());
+        if (liquid != null && blockEntity instanceof LibationContainer container) {
+            return base + liquid.surfaceY(container.getLibation().volume());
         }
         return base + 1.0F;
     }
@@ -161,7 +132,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         if (host instanceof CuringVesselBlockEntity vessel) {
             return vessel.getDrainColor();
         }
-        return PrincipleContents.DEFAULT_COLOR;
+        return Chain.EMPTY.color();
     }
 
     private static LiquidArea liquidOf(BlockEntity blockEntity) {
@@ -172,12 +143,6 @@ public final class LibationEffects implements LibationClientEffects.Handler {
             return LibationGeometry.TROUGH;
         }
         return null;
-    }
-
-    static void spawnSplash(ClientLevel level, RandomSource random, Vec3 at, int color) {
-        double x = at.x + (random.nextDouble() - 0.5) * 0.4;
-        double z = at.z + (random.nextDouble() - 0.5) * 0.4;
-        level.addParticle(new PrincipleSplashOptions(color), x, at.y, z, 0.0, 0.1, 0.0);
     }
 
     private static void spawnFizz(ClientLevel level, BlockPos pos, int color) {

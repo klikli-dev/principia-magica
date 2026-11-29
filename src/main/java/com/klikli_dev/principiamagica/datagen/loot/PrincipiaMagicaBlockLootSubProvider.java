@@ -32,21 +32,21 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.LIBATION_SPOUT.get());
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
         this.dropSelf(BlockRegistry.DRYING_SLAB.get());
-        this.add(BlockRegistry.CATCH_TROUGH.get(), this.createPrincipleContainerTable(BlockRegistry.CATCH_TROUGH.get()));
-        this.add(BlockRegistry.WABET_BASIN.get(), this.createPrincipleContainerTable(BlockRegistry.WABET_BASIN.get()));
-        this.add(BlockRegistry.STEEPING_JAR.get(), this.createPrincipleContainerTable(BlockRegistry.STEEPING_JAR.get()));
+        this.add(BlockRegistry.CATCH_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.CATCH_TROUGH.get()));
+        this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
+        this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
     }
 
     /**
-     * Drops the block with the principles it holds, stored in {@link DataComponentRegistry#STORED_PRINCIPLES}.
+     * Drops the block with the libation it holds, stored in {@link DataComponentRegistry#STORED_LIBATION}.
      */
-    private LootTable.Builder createPrincipleContainerTable(Block block) {
+    private LootTable.Builder createLibationContainerTable(Block block) {
         return LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-                                        .include(DataComponentRegistry.STORED_PRINCIPLES.get()))));
+                                        .include(DataComponentRegistry.STORED_LIBATION.get()))));
     }
 
     @Override

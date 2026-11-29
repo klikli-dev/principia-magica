@@ -130,11 +130,13 @@ public class ENUSProvider extends LanguageProvider {
         this.add("item.principiamagica.clay_phial_labeled_icon", "Dummy item for rendering.");
 
         this.add("tooltip.principiamagica.clay_phial.hint_use", "%s container: draw or pour (up to 250 mB)");
-        this.add("tooltip.principiamagica.clay_phial.hint_select", "%s: choose principle");
-        this.add("tooltip.principiamagica.natron_sponge.hint_blot", "%s container: blot selected principle");
-        this.add("tooltip.principiamagica.natron_sponge.hint_purge", "%s container: purge all principles");
-        this.add("tooltip.principiamagica.natron_sponge.hint_select", "%s: choose principle");
-        this.add("hud.principiamagica.libation.hint.select_principle", "%s: choose principle");
+        this.add("tooltip.principiamagica.natron_sponge.hint_pour", "%s container: pour out its libation");
+        this.add("tooltip.principiamagica.libation", "Libation: %s (%s mB, %s Ka)");
+        this.add("fluid.principiamagica.libation", "Libation");
+        this.add("hud.principiamagica.libation", "%s (%s mB, %s Ka)");
+        this.add("hud.principiamagica.water", "Water: %s mB");
+        this.add("hud.principiamagica.drying", "Drying: %s%%");
+        this.add("hud.principiamagica.slab.dissolving", "Dissolving");
 
         this.add("golem_material.principiamagica.wood", "Wooden");
 

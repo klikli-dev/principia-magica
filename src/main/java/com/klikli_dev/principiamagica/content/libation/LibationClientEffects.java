@@ -57,13 +57,5 @@ public final class LibationClientEffects {
 
         default void tickVessel(Level level, BlockPos pos, BlockState state, CuringVesselBlockEntity vessel) {
         }
-
-        /**
-         * Burst of effects when the catch trough steeps an item.
-         *
-         * @param color the blended colour of the principles used for the steeping.
-         */
-        default void onTroughSteep(Level level, BlockPos pos, int color) {
-        }
     }
 }

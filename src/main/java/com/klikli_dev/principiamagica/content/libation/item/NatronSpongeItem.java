@@ -5,16 +5,12 @@
 package com.klikli_dev.principiamagica.content.libation.item;
 
 import com.klikli_dev.principiamagica.content.KeyCombo;
-import com.klikli_dev.principiamagica.content.libation.PrincipleSelection;
+import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
-import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
-import com.klikli_dev.principiamagica.content.principle.PrincipleStack;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -31,15 +27,11 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.resource.ResourceStack;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Reusable mineral-salt purification sponge. Right-clicking a principle container blots out the HUD-selected
- * principle; crouch-right-clicking purges all principles from the container.
+ * Reusable mineral-salt purification sponge. Right-clicking a vessel pours out its whole libation, the libation is discarded.
  */
 public class NatronSpongeItem extends Item {
 
@@ -63,58 +55,31 @@ public class NatronSpongeItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        PrincipleContents blotted = player.isShiftKeyDown()
-                ? purgeAll(blockHandler)
-                : blotSelected(player, blockHandler);
-
-        if (blotted.isEmpty()) {
+        Libation poured = pourOut(blockHandler);
+        if (poured.isEmpty()) {
             return InteractionResult.PASS;
         }
 
         serverLevel.playSound(null, pos, SoundRegistry.NATRON_SPONGE_BLOT.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        serverLevel.sendParticles(new PrincipleSplashOptions(blotted.blendedColor()),
+        serverLevel.sendParticles(new PrincipleSplashOptions(poured.chain().color()),
                 pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5,
                 8, 0.2, 0.1, 0.2, 0.05);
         return InteractionResult.SUCCESS;
     }
 
-    private static PrincipleContents purgeAll(ResourceHandler<FluidResource> handler) {
-        List<PrincipleStack> removed = new ArrayList<>();
-        try (Transaction tx = Transaction.open(null)) {
-            ResourceStack<FluidResource> extracted;
-            while ((extracted = ResourceHandlerUtil.extractFirst(handler, FluidRegistry::isPrincipleFluid, Integer.MAX_VALUE, tx)) != null) {
-                Holder<Principle> principle = FluidRegistry.principleFor(extracted.resource().getFluid());
-                if (principle != null) {
-                    removed.add(new PrincipleStack(principle, extracted.amount()));
-                }
-            }
-            if (!removed.isEmpty()) {
-                tx.commit();
-            }
-        }
-        return PrincipleContents.of(removed);
-    }
-
-    private static PrincipleContents blotSelected(Player player, ResourceHandler<FluidResource> handler) {
-        Holder<Principle> selected = PrincipleSelection.get(player);
-        ResourceStack<FluidResource> extracted = selected != null
-                ? ResourceHandlerUtil.extractFirst(handler,
-                        r -> r.getFluid() == FluidRegistry.fluidFor(selected), Integer.MAX_VALUE, null)
-                : null;
+    /**
+     * @return the libation that was extracted and discarded, empty if the handler held none.
+     */
+    private static Libation pourOut(ResourceHandler<FluidResource> handler) {
+        ResourceStack<FluidResource> extracted = ResourceHandlerUtil.extractFirst(handler, FluidRegistry::isLibation, Integer.MAX_VALUE, null);
         if (extracted == null) {
-            extracted = ResourceHandlerUtil.extractFirst(handler, FluidRegistry::isPrincipleFluid, Integer.MAX_VALUE, null);
+            return Libation.EMPTY;
         }
-        if (extracted == null) {
-            return PrincipleContents.EMPTY;
-        }
-        Holder<Principle> principle = FluidRegistry.principleFor(extracted.resource().getFluid());
-        return principle != null ? PrincipleContents.of(new PrincipleStack(principle, extracted.amount())) : PrincipleContents.EMPTY;
+        return new Libation(FluidRegistry.chainOf(extracted.resource()), extracted.amount());
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
-        adder.accept(Component.translatable("tooltip.principiamagica.natron_sponge.hint_blot", KeyCombo.RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
-        adder.accept(Component.translatable("tooltip.principiamagica.natron_sponge.hint_purge", KeyCombo.CROUCH_RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
-        adder.accept(Component.translatable("tooltip.principiamagica.natron_sponge.hint_select", KeyCombo.CROUCH_SCROLL.component()).withStyle(ChatFormatting.DARK_GRAY));
+        adder.accept(Component.translatable("tooltip.principiamagica.natron_sponge.hint_pour", KeyCombo.RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

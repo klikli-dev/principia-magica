@@ -9,7 +9,8 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Libation;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -62,10 +63,18 @@ public class DataComponentRegistry {
     );
 
     /**
-     * Principles held by a principle container (catch trough, Wabet Basin, Steeping Jar) when it was broken, restored when the item is placed.
+     * The principle structure of a libation. Identifies the libation fluid resources: only libations of the identical chain merge.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PrincipleContents>> STORED_PRINCIPLES = DATA_COMPONENTS.registerComponentType("stored_principles", builder -> builder
-            .persistent(PrincipleContents.CODEC)
-            .networkSynchronized(PrincipleContents.STREAM_CODEC)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Chain>> CHAIN = DATA_COMPONENTS.registerComponentType("chain", builder -> builder
+            .persistent(Chain.CODEC)
+            .networkSynchronized(Chain.STREAM_CODEC)
+    );
+
+    /**
+     * The libation held by a vessel (vessel, slab, trough, Wabet Basin, Steeping Jar) when it was broken, restored when the item is placed.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Libation>> STORED_LIBATION = DATA_COMPONENTS.registerComponentType("stored_libation", builder -> builder
+            .persistent(Libation.CODEC)
+            .networkSynchronized(Libation.STREAM_CODEC)
     );
 }

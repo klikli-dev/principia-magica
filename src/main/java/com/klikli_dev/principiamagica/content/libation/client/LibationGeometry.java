@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.client;
 
+import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
@@ -27,7 +28,7 @@ public final class LibationGeometry {
 
     public static final float PIXEL = 1.0F / 16.0F;
 
-    public static final LiquidArea TROUGH = new LiquidArea(2.0F, 14.0F, 2.0F, 14.0F, 1.0F, 6.5F, CatchTroughBlockEntity.CAPACITY);
+    public static final LiquidArea TROUGH = new LiquidArea(2.0F, 14.0F, 2.0F, 14.0F, 1.0F, 6.5F, VesselLimits.T1.maxVolume());
 
     public static final float SLAB_SURFACE_Y = 11.0F;
     public static final float DRYING_SURFACE_Y = 3.5F;
