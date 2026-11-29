@@ -115,11 +115,10 @@ public class ProgressionGameTests {
         helper.succeed();
     }
 
+    /**
+     * The quickened clay recipe is removed with steeping until imbuing replaces it, only the book entry is checked.
+     */
     public static void quickenedRecipeAndEntryExist(GameTestHelper helper) {
-        var server = helper.getLevel().getServer();
-
-        helper.assertTrue(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("steeping/quickened_clay"))).isPresent(),
-                "Recipe steeping/quickened_clay is missing");
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
         var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));

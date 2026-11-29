@@ -6,10 +6,13 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
-import com.klikli_dev.principiamagica.content.libation.PrincipleSelection;
-import com.klikli_dev.principiamagica.content.libation.PrincipleStorage;
 import com.klikli_dev.principiamagica.content.libation.RecipeCache;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
@@ -19,10 +22,7 @@ import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
 import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
-import com.klikli_dev.principiamagica.content.principle.PrincipleStack;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.SteepingRecipe;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -66,11 +66,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class LibationGameTests {
-
-    /**
-     * The principles that the steeping recipe of the unfired axiom of harvest needs.
-     */
-    private static final int STEEPING_PRINCIPLES = 100;
 
     /**
      * A spout placed on the north side of a slab opens the north rim, and removing the spout closes it again.
@@ -135,7 +130,7 @@ public class LibationGameTests {
         LibationSlabBlockEntity be = stockSlab(helper, slab);
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(be.getStored().total() == 50, "The slab should store the 50 mB of ash without a spout, stored " + be.getStored().total());
+            helper.assertTrue(be.getStored().volume() == 250, "The slab should store the 50 mB of ash without a spout, stored " + be.getStored().volume());
             helper.succeed();
         });
     }
@@ -154,177 +149,17 @@ public class LibationGameTests {
         CatchTroughBlockEntity troughBe = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(be.getStored().total() == 50, "A closed spout should keep the principles in storage, stored " + be.getStored().total());
-            helper.assertTrue(troughBe.getPrinciples().total() == 0, "A closed spout should not drain, trough holds " + troughBe.getPrinciples().total());
+            helper.assertTrue(be.getStored().volume() == 250, "A closed spout should keep the principles in storage, stored " + be.getStored().volume());
+            helper.assertTrue(troughBe.getLibation().volume() == 0, "A closed spout should not drain, trough holds " + troughBe.getLibation().volume());
 
             helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState()
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
                     .setValue(BlockStateProperties.OPEN, true));
             helper.runAfterDelay(120, () -> {
-                helper.assertTrue(be.getStored().total() == 0, "An open spout should drain the storage, stored " + be.getStored().total());
-                helper.assertTrue(troughBe.getPrinciples().total() == 50, "The trough should receive the 50 mB, holds " + troughBe.getPrinciples().total());
+                helper.assertTrue(be.getStored().volume() == 0, "An open spout should drain the storage, stored " + be.getStored().volume());
+                helper.assertTrue(troughBe.getLibation().volume() == 250, "The trough should receive the 50 mB, holds " + troughBe.getLibation().volume());
                 helper.succeed();
             });
-        });
-    }
-
-    /**
-     * Steeping takes time: right after the principles and the item are in the trough, the item is still unfired.
-     */
-    public static void steepingDoesNotCompleteInstantly(GameTestHelper helper) {
-        BlockPos trough = new BlockPos(3, 1, 3);
-        CatchTroughBlockEntity be = troughWithUnfiredAxiom(helper, trough, STEEPING_PRINCIPLES);
-
-        helper.runAfterDelay(2, () -> {
-            helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get()), "The axiom should still be unfired right after steeping starts, got " + be.getItem());
-            helper.assertTrue(be.getPrinciples().total() == STEEPING_PRINCIPLES, "The principles should not be consumed before the steeping completes, holds " + be.getPrinciples().total());
-            helper.succeed();
-        });
-    }
-
-    /**
-     * Clay steeps with unguent into quickened clay, which the axiom tablet is crafted from.
-     */
-    public static void steepingClayMakesQuickenedClay(GameTestHelper helper) {
-        int time = steepingTime(helper, "steeping/quickened_clay");
-        BlockPos trough = new BlockPos(3, 1, 3);
-        CatchTroughBlockEntity be = troughWith(helper, trough, new ItemStack(Items.CLAY_BALL), new PrincipleStack(PrincipleRegistry.UNGUENT, 25));
-
-        helper.runAfterDelay(time + 5, () -> {
-            helper.assertTrue(be.getItem().is(ItemRegistry.QUICKENED_CLAY.get()) && be.getItem().getCount() == 2, "The clay should steep into two quickened clay, got " + be.getItem());
-            helper.assertTrue(be.getPrinciples().total() == 0, "The 25 mB of unguent should be consumed, holds " + be.getPrinciples().total());
-            helper.succeed();
-        });
-    }
-
-    /**
-     * With sufficient principles the item steeps once the recipe time has passed, and exactly the recipe principles are consumed.
-     */
-    public static void steepingCompletesAfterRecipeTime(GameTestHelper helper) {
-        int time = steepingTime(helper, "steeping/axiom_of_harvest_unfired");
-        BlockPos trough = new BlockPos(3, 1, 3);
-        CatchTroughBlockEntity be = troughWithUnfiredAxiom(helper, trough, STEEPING_PRINCIPLES + 20);
-
-        helper.runAfterDelay(time / 2, () -> {
-            helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get()), "The axiom should still be unfired halfway through the steeping, got " + be.getItem());
-            helper.runAfterDelay(time - time / 2 + 5, () -> {
-                helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()), "The axiom should be steeped after the recipe time, got " + be.getItem());
-                helper.assertTrue(be.getPrinciples().total() == 20, "Only the 100 mB of the recipe should be consumed, holds " + be.getPrinciples().total());
-                helper.succeed();
-            });
-        });
-    }
-
-    /**
-     * Without sufficient principles the item does not steep, and steeping starts from zero once the principles are sufficient.
-     */
-    public static void steepingWaitsForPrinciples(GameTestHelper helper) {
-        int time = steepingTime(helper, "steeping/axiom_of_harvest_unfired");
-        BlockPos trough = new BlockPos(3, 1, 3);
-        CatchTroughBlockEntity be = troughWithUnfiredAxiom(helper, trough, STEEPING_PRINCIPLES / 2);
-
-        helper.runAfterDelay(time + 10, () -> {
-            helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get()), "The axiom should stay unfired with insufficient principles, got " + be.getItem());
-            be.insert(PrincipleContents.of(new PrincipleStack(PrincipleRegistry.LOAM, STEEPING_PRINCIPLES / 2)), false);
-            helper.runAfterDelay(time / 2, () -> {
-                helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get()), "Steeping should start from zero once the principles are sufficient, got " + be.getItem());
-                helper.runAfterDelay(time / 2 + 5, () -> {
-                    helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()), "The axiom should be steeped after the recipe time with sufficient principles, got " + be.getItem());
-                    helper.succeed();
-                });
-            });
-        });
-    }
-
-    /**
-     * A steeping that yields several items leaves them as they are in the trough. Only a single item steeps, so principles put
-     * in afterwards are not consumed by a recipe that would match the stack.
-     */
-    public static void steepingMultiItemResultWaitsForExtraction(GameTestHelper helper) {
-        int time = steepingTime(helper, "steeping/quickened_clay");
-        BlockPos trough = new BlockPos(3, 1, 3);
-        CatchTroughBlockEntity be = troughWith(helper, trough, new ItemStack(Items.CLAY_BALL), new PrincipleStack(PrincipleRegistry.UNGUENT, 25));
-
-        helper.runAfterDelay(time + 5, () -> {
-            helper.assertTrue(be.getItem().is(ItemRegistry.QUICKENED_CLAY.get()) && be.getItem().getCount() == 2, "The clay should steep into two quickened clay, got " + be.getItem());
-            be.insert(PrincipleContents.of(new PrincipleStack(PrincipleRegistry.UNGUENT, 25)), false);
-            helper.runAfterDelay(time + 5, () -> {
-                helper.assertTrue(be.getItem().is(ItemRegistry.QUICKENED_CLAY.get()) && be.getItem().getCount() == 2,
-                        "The two quickened clay should stay in the trough, got " + be.getItem());
-                helper.assertTrue(be.getPrinciples().get(PrincipleRegistry.UNGUENT) == 25,
-                        "No recipe should consume the principles of a stack of two, holds " + be.getPrinciples().get(PrincipleRegistry.UNGUENT));
-                helper.succeed();
-            });
-        });
-    }
-
-    /**
-     * Removing the item resets the steeping, so the item needs the full recipe time once it is put back.
-     */
-    public static void steepingResetsWhenItemIsRemoved(GameTestHelper helper) {
-        int time = steepingTime(helper, "steeping/axiom_of_harvest_unfired");
-        BlockPos trough = new BlockPos(3, 1, 3);
-        CatchTroughBlockEntity be = troughWithUnfiredAxiom(helper, trough, STEEPING_PRINCIPLES);
-        Player player = helper.makeMockServerPlayerInLevel();
-
-        helper.runAfterDelay(time / 2, () -> {
-            be.useWithoutItem(player);
-            helper.assertTrue(be.getItem().isEmpty(), "Taking the item out should empty the trough, holds " + be.getItem());
-            player.getInventory().clearContent();
-            holdAndUse(player, new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get()), be);
-
-            // Without the reset the first steeping would have completed at the full recipe time.
-            helper.runAfterDelay(time / 2 + 10, () -> {
-                helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get()), "Steeping should restart from zero when the item is put back, got " + be.getItem());
-                helper.runAfterDelay(time / 2, () -> {
-                    helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()), "The axiom should be steeped after the full recipe time, got " + be.getItem());
-                    helper.succeed();
-                });
-            });
-        });
-    }
-
-    /**
-     * A Wabet Basin that reloads while curing keeps its progress. Curing must not restart from zero because the recipe
-     * was not remembered across the reload.
-     */
-    public static void curingSurvivesReload(GameTestHelper helper) {
-        BlockPos basin = new BlockPos(3, 2, 3);
-        helper.setBlock(basin.above(), Blocks.GLOWSTONE);
-        helper.setBlock(basin, BlockRegistry.WABET_BASIN.get().defaultBlockState());
-        CuringVesselBlockEntity be = (CuringVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(basin));
-        be.insert(PrincipleContents.of(new PrincipleStack(PrincipleRegistry.SILT, 25), new PrincipleStack(PrincipleRegistry.SAP, 25)), false);
-
-        helper.runAfterDelay(50, () -> {
-            int progress = be.getProgress();
-            helper.assertTrue(progress >= 40, "The basin should be curing before the reload, progress is " + progress);
-
-            CuringVesselBlockEntity reloaded = (CuringVesselBlockEntity) reloadedCopy(helper, be);
-            helper.assertTrue(reloaded.getProgress() == progress, "The reloaded basin should load its progress, got " + reloaded.getProgress());
-            for (int tick = 0; tick < 5; tick++) {
-                CuringVesselBlockEntity.tick(helper.getLevel(), be.getBlockPos(), be.getBlockState(), reloaded);
-            }
-            helper.assertTrue(reloaded.getProgress() == progress + 5, "The reloaded basin should continue curing, progress is " + reloaded.getProgress() + " after " + progress);
-            helper.succeed();
-        });
-    }
-
-    /**
-     * A catch trough that reloads while steeping keeps the steeping progress, so the item completes at the recipe time.
-     */
-    public static void steepingSurvivesReload(GameTestHelper helper) {
-        int time = steepingTime(helper, "steeping/axiom_of_harvest_unfired");
-        BlockPos trough = new BlockPos(3, 1, 3);
-        CatchTroughBlockEntity be = troughWithUnfiredAxiom(helper, trough, STEEPING_PRINCIPLES);
-
-        helper.runAfterDelay(time / 2, () -> {
-            CatchTroughBlockEntity reloaded = (CatchTroughBlockEntity) reloadedCopy(helper, be);
-            for (int tick = 0; tick < time - time / 2 + 5; tick++) {
-                CatchTroughBlockEntity.tick(helper.getLevel(), be.getBlockPos(), be.getBlockState(), reloaded);
-            }
-            helper.assertTrue(reloaded.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()),
-                    "The reloaded trough should finish steeping at the recipe time, got " + reloaded.getItem());
-            helper.succeed();
         });
     }
 
@@ -475,17 +310,17 @@ public class LibationGameTests {
 
         // The spout opens once the storage is full, as in slabDrainsOnlyThroughOpenSpout: neighbour updates close an unpowered spout.
         helper.runAfterDelay(60, () -> {
-            helper.assertTrue(be.getStored().total() == 50, "The slab should store the 50 mB of ash while the spout is closed, stored " + be.getStored().total());
+            helper.assertTrue(be.getStored().volume() == 250, "The slab should store the 50 mB of ash while the spout is closed, stored " + be.getStored().volume());
             helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState()
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
                     .setValue(BlockStateProperties.OPEN, true));
             helper.runAfterDelay(120, () -> {
                 helper.assertBlockProperty(spout, BlockStateProperties.OPEN, true);
-                helper.assertTrue(be.getStored().isEmpty(), "The drain should empty the storage, stored " + be.getStored().total());
-                helper.assertTrue(troughBe.getPrinciples().total() == 50, "The trough should receive all 50 mB, holds " + troughBe.getPrinciples().total());
+                helper.assertTrue(be.getStored().isEmpty(), "The drain should empty the storage, stored " + be.getStored().volume());
+                helper.assertTrue(troughBe.getLibation().volume() == 250, "The trough should receive all 50 mB, holds " + troughBe.getLibation().volume());
                 helper.runAfterDelay(60, () -> {
-                    helper.assertTrue(be.getStored().isEmpty(), "A stopped drain should not refill the storage, stored " + be.getStored().total());
-                    helper.assertTrue(troughBe.getPrinciples().total() == 50, "A stopped drain should not move principles, trough holds " + troughBe.getPrinciples().total());
+                    helper.assertTrue(be.getStored().isEmpty(), "A stopped drain should not refill the storage, stored " + be.getStored().volume());
+                    helper.assertTrue(troughBe.getLibation().volume() == 250, "A stopped drain should not move principles, trough holds " + troughBe.getLibation().volume());
                     helper.succeed();
                 });
             });
@@ -528,81 +363,6 @@ public class LibationGameTests {
     }
 
     /**
-     * A hopper fills the catch trough through its block capabilities, with principles and a steepable item and no player. The
-     * trough steeps the item, and a hopper then takes the finished item out of it.
-     */
-    public static void catchTroughHopperSteepsAndReleasesItemWithoutPlayer(GameTestHelper helper) {
-        int time = steepingTime(helper, "steeping/axiom_of_harvest_unfired");
-        BlockPos trough = new BlockPos(3, 1, 3);
-        helper.setBlock(trough, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
-        CatchTroughBlockEntity be = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
-        ResourceHandler<ItemResource> items = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(trough), Direction.UP);
-        ResourceHandler<FluidResource> fluids = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(trough), Direction.UP);
-        helper.assertTrue(items != null && fluids != null, "The trough should expose item and fluid capabilities");
-
-        try (Transaction tx = Transaction.open(null)) {
-            int inserted = fluids.insert(FluidRegistry.resourceFor(PrincipleRegistry.LOAM), STEEPING_PRINCIPLES, tx);
-            helper.assertTrue(inserted == STEEPING_PRINCIPLES, "The trough should accept the principles from a pipe, accepted " + inserted);
-            tx.commit();
-        }
-        try (Transaction tx = Transaction.open(null)) {
-            int inserted = items.insert(ItemResource.of(new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get())), 1, tx);
-            helper.assertTrue(inserted == 1, "The trough should accept a steepable item from a hopper, accepted " + inserted);
-            tx.commit();
-        }
-
-        helper.runAfterDelay(time + 5, () -> {
-            helper.assertTrue(be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get()),
-                    "The trough should steep the item without a player, got " + be.getItem());
-            helper.assertTrue(be.getPrinciples().total() == 0, "The recipe principles should be consumed, holds " + be.getPrinciples().total());
-
-            int extracted;
-            try (Transaction tx = Transaction.open(null)) {
-                extracted = items.extract(ItemResource.of(new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get())), 1, tx);
-                tx.commit();
-            }
-            helper.assertTrue(extracted == 1, "A hopper should take the steeped item out, extracted " + extracted);
-            helper.assertTrue(be.getItem().isEmpty(), "The trough should be empty after the extraction, holds " + be.getItem());
-            helper.succeed();
-        });
-    }
-
-    /**
-     * A player and a hopper follow the same rules for the catch trough: an unsteepable item is refused by both, and a steepable
-     * item fits only once, while the trough holds one.
-     */
-    public static void catchTroughRefusesUnsteepableAndHoldsOneForPlayerAndHopper(GameTestHelper helper) {
-        BlockPos trough = new BlockPos(3, 1, 3);
-        helper.setBlock(trough, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
-        CatchTroughBlockEntity be = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
-        ResourceHandler<ItemResource> items = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(trough), Direction.UP);
-        helper.assertTrue(items != null, "The trough should expose an item capability");
-        Player player = helper.makeMockServerPlayerInLevel();
-
-        int refused;
-        try (Transaction tx = Transaction.open(null)) {
-            refused = items.insert(ItemResource.of(new ItemStack(Items.DIAMOND)), 1, tx);
-        }
-        helper.assertTrue(refused == 0, "A hopper should be refused an unsteepable item, accepted " + refused);
-
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND));
-        InteractionResult refusedByHand = be.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(refusedByHand == InteractionResult.PASS && player.getMainHandItem().is(Items.DIAMOND),
-                "A player should be refused an unsteepable item and keep it, got " + refusedByHand);
-        helper.assertTrue(be.getItem().isEmpty(), "The trough should stay empty, holds " + be.getItem());
-
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get(), 2));
-        InteractionResult accepted = be.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(accepted.consumesAction() && be.getItem().is(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get()) && be.getItem().getCount() == 1,
-                "A player should put one steepable item into the trough, holds " + be.getItem());
-        helper.assertTrue(player.getMainHandItem().getCount() == 1, "The rest of the stack should stay in hand, holds " + player.getMainHandItem());
-
-        InteractionResult full = be.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(full == InteractionResult.PASS, "The trough should refuse a second item while it holds one, got " + full);
-        helper.succeed();
-    }
-
-    /**
      * The libation slab takes washable items from pipes but never gives them back to them. Players take the stack back, and
      * the slab refuses items that are not washable.
      */
@@ -640,29 +400,48 @@ public class LibationGameTests {
     }
 
     /**
-     * Places a catch trough with the given amount of loam and an unfired axiom of harvest, which steeps with the loam.
+     * The tank of a vessel takes one libation: an empty tank or the identical chain. Another chain is refused, a chain beyond the
+     * vessel limits is refused, and the volume is capped at the capacity of the tank.
      */
-    private static CatchTroughBlockEntity troughWithUnfiredAxiom(GameTestHelper helper, BlockPos pos, int loam) {
-        return troughWith(helper, pos, new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get()), new PrincipleStack(PrincipleRegistry.LOAM, loam));
-    }
-
-    /**
-     * Places a catch trough with the principle, then puts the item into it.
-     */
-    private static CatchTroughBlockEntity troughWith(GameTestHelper helper, BlockPos pos, ItemStack item, PrincipleStack principle) {
+    public static void libationTankOnlyAcceptsIdenticalChainsWithinLimits(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
         helper.setBlock(pos, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
         CatchTroughBlockEntity trough = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
-        trough.insert(PrincipleContents.of(principle), false);
-        holdAndUse(helper.makeMockServerPlayerInLevel(), item, trough);
-        return trough;
+        LibationTank tank = trough.libationTank();
+        Chain siltAsh = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
+
+        helper.assertTrue(tank.fill(new Libation(siltAsh, 100), false) == 100, "An empty tank should take the libation");
+        helper.assertTrue(tank.fill(new Libation(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 50), false) == 0,
+                "A different chain should be refused by a tank that holds a libation");
+        helper.assertTrue(tank.fill(new Libation(siltAsh, 50), false) == 50, "The identical chain should merge");
+        helper.assertTrue(tank.libation().volume() == 150, "The tank should hold 150 mB, holds " + tank.libation().volume());
+
+        Chain fiveLinks = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1), new Link(PrincipleRegistry.SILT, 1),
+                new Link(PrincipleRegistry.ASH, 1), new Link(PrincipleRegistry.SILT, 1));
+        helper.assertTrue(!tank.limits().fits(new Libation(fiveLinks, 1)), "A chain of five links should not fit the T1 limits");
+        helper.assertTrue(tank.fill(new Libation(fiveLinks, 100), false) == 0, "A chain beyond the limits should be refused");
+
+        helper.assertTrue(tank.fill(new Libation(siltAsh, 3000), false) == 1850, "The tank should cap the volume at its capacity");
+        helper.assertTrue(tank.libation().volume() == 2000, "The tank should be full at 2000 mB, holds " + tank.libation().volume());
+        helper.succeed();
     }
 
     /**
-     * Puts the stack into the main hand of the player and uses the trough with it, the way a click does.
+     * The libation of a vessel survives a save and a load, as it does on a chunk load.
      */
-    private static void holdAndUse(Player player, ItemStack stack, CatchTroughBlockEntity trough) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
-        trough.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
+    public static void libationTankSurvivesReload(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
+        CatchTroughBlockEntity trough = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+        Libation libation = new Libation(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 2)), 333);
+        trough.libationTank().set(libation);
+
+        ServerLevel level = helper.getLevel();
+        CompoundTag saved = trough.saveWithFullMetadata(level.registryAccess());
+        BlockEntity copy = BlockEntity.loadStatic(trough.getBlockPos(), trough.getBlockState(), saved, level.registryAccess());
+        helper.assertTrue(copy instanceof LibationContainer, "The saved trough should load again");
+        helper.assertTrue(((LibationContainer) copy).getLibation().equals(libation), "The libation should survive the reload");
+        helper.succeed();
     }
 
     /**
@@ -684,28 +463,6 @@ public class LibationGameTests {
         slab.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
     }
 
-    /**
-     * Simulates a reload: the block entity is saved and loaded into a new instance, the way a chunk load does it. The copy
-     * is not placed in the world, the test ticks it.
-     */
-    private static BlockEntity reloadedCopy(GameTestHelper helper, BlockEntity be) {
-        ServerLevel level = helper.getLevel();
-        CompoundTag saved = be.saveWithFullMetadata(level.registryAccess());
-        BlockEntity copy = BlockEntity.loadStatic(be.getBlockPos(), be.getBlockState(), saved, level.registryAccess());
-        helper.assertTrue(copy != null, "The saved block entity should load again");
-        copy.setLevel(level);
-        return copy;
-    }
-
-    /**
-     * @param path the recipe path, e.g. steeping/axiom_of_harvest_unfired.
-     */
-    private static int steepingTime(GameTestHelper helper, String path) {
-        SteepingRecipe recipe = (SteepingRecipe) helper.getLevel().getServer().getRecipeManager()
-                .byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc(path))).orElseThrow().value();
-        return recipe.time();
-    }
-
     private static int dryingTime(GameTestHelper helper) {
         DryingRecipe recipe = (DryingRecipe) helper.getLevel().getServer().getRecipeManager()
                 .byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("drying/axiom_of_harvest"))).orElseThrow().value();
@@ -713,7 +470,7 @@ public class LibationGameTests {
     }
 
     /**
-     * Fills the slab with water from a bucket and puts a bone in it, which dissolves into 50 mB of ash.
+     * Fills the slab with water from a bucket and puts a coal in it, which dissolves into 250 mB of ash (Ka 250).
      */
     private static LibationSlabBlockEntity stockSlab(GameTestHelper helper, BlockPos pos) {
         LibationSlabBlockEntity slab = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
@@ -721,267 +478,10 @@ public class LibationGameTests {
         ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
         player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
         slab.useItemOn(bucket, player, InteractionHand.MAIN_HAND);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL));
         slab.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(slab.getWater() == LibationSlabBlockEntity.WATER_CAPACITY, "A water bucket should fill the slab, got " + slab.getWater());
         return slab;
-    }
-
-    /**
-     * All principle blocks expose {@link Capabilities.Fluid#BLOCK}: vessels and troughs support transactional
-     * principle fluid insert/extract with abort rollback (and reject water), while the libation slab accepts water
-     * and exposes principles as extract-only.
-     */
-    public static void principleBlockCapabilitiesInsertAndExtract(GameTestHelper helper) {
-        BlockPos basinPos = new BlockPos(2, 2, 2);
-        BlockPos jarPos = new BlockPos(3, 2, 2);
-        BlockPos troughPos = new BlockPos(4, 2, 2);
-        BlockPos slabPos = new BlockPos(5, 2, 2);
-
-        helper.setBlock(basinPos, BlockRegistry.WABET_BASIN.get().defaultBlockState());
-        helper.setBlock(jarPos, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
-        helper.setBlock(troughPos, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
-        helper.setBlock(slabPos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
-
-        FluidResource loam = FluidRegistry.resourceFor(PrincipleRegistry.LOAM);
-        FluidResource water = FluidResource.of(Fluids.WATER);
-        for (BlockPos rel : List.of(basinPos, jarPos, troughPos)) {
-            ResourceHandler<FluidResource> handler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(rel), Direction.UP);
-            helper.assertTrue(handler != null, "Expected fluid capability at " + rel);
-
-            // Water must be rejected by vessels and troughs.
-            try (Transaction tx = Transaction.open(null)) {
-                int waterInserted = handler.insert(water, 100, tx);
-                helper.assertTrue(waterInserted == 0, "Vessels and troughs should reject water, got " + waterInserted + " at " + rel);
-            }
-
-            // Aborted transaction must leave state untouched.
-            try (Transaction tx = Transaction.open(null)) {
-                int inserted = handler.insert(loam, 100, tx);
-                helper.assertTrue(inserted == 100, "Expected 100 mB inserted in simulation at " + rel);
-            }
-            try (Transaction tx = Transaction.open(null)) {
-                int extracted = handler.extract(loam, 100, tx);
-                helper.assertTrue(extracted == 0, "Aborted insert should have rolled back at " + rel);
-            }
-
-            try (Transaction tx = Transaction.open(null)) {
-                int inserted = handler.insert(loam, 150, tx);
-                helper.assertTrue(inserted == 150, "Expected 150 mB committed at " + rel);
-                tx.commit();
-            }
-            try (Transaction tx = Transaction.open(null)) {
-                int extracted = handler.extract(loam, 50, tx);
-                helper.assertTrue(extracted == 50, "Expected 50 mB extracted at " + rel);
-                tx.commit();
-            }
-        }
-
-        // Libation slab accepts water insertion, refuses principle insertion, and allows principle extraction.
-        ResourceHandler<FluidResource> slabHandler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(slabPos), Direction.UP);
-        helper.assertTrue(slabHandler != null, "Expected fluid capability on libation slab");
-        try (Transaction tx = Transaction.open(null)) {
-            int inserted = slabHandler.insert(loam, 50, tx);
-            helper.assertTrue(inserted == 0, "Libation slab should refuse principle insertion, got " + inserted);
-        }
-        LibationSlabBlockEntity slabBe = stockSlab(helper, slabPos);
-        helper.runAfterDelay(120, () -> {
-            helper.assertTrue(slabBe.getStored().total() == 50, "Expected 50 mB ash in slab");
-            try (Transaction tx = Transaction.open(null)) {
-                int extractedWater = slabHandler.extract(water, 100, tx);
-                helper.assertTrue(extractedWater == 0, "Libation slab water should be insert-only, extracted " + extractedWater);
-                int extracted = slabHandler.extract(FluidRegistry.resourceFor(PrincipleRegistry.ASH), 50, tx);
-                helper.assertTrue(extracted == 50, "Expected 50 mB ash extracted from slab, got " + extracted);
-                tx.commit();
-            }
-            helper.assertTrue(slabBe.getStored().isEmpty(), "Slab should be empty after extraction");
-            helper.succeed();
-        });
-    }
-
-    /**
-     * The principle slots of a principle block share one capacity: a second principle only fits into what the first one leaves,
-     * a rolled back insert leaves nothing behind, and extracting inside a transaction frees room for the same transaction.
-     */
-    public static void principleStorageSharesCapacityBetweenPrinciples(GameTestHelper helper) {
-        BlockPos troughPos = new BlockPos(3, 2, 3);
-        helper.setBlock(troughPos, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
-        CatchTroughBlockEntity trough = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(troughPos));
-        ResourceHandler<FluidResource> handler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(troughPos), Direction.UP);
-        helper.assertTrue(handler != null, "The trough should expose a fluid capability");
-        FluidResource loam = FluidRegistry.resourceFor(PrincipleRegistry.LOAM);
-        FluidResource silt = FluidRegistry.resourceFor(PrincipleRegistry.SILT);
-
-        try (Transaction tx = Transaction.open(null)) {
-            helper.assertTrue(handler.insert(loam, 400, tx) == 400, "The trough should take 400 mB of loam");
-            tx.commit();
-        }
-        try (Transaction tx = Transaction.open(null)) {
-            int accepted = handler.insert(silt, 200, tx);
-            helper.assertTrue(accepted == 100, "Silt should only fit into the 100 mB the loam leaves, accepted " + accepted);
-            tx.commit();
-        }
-        helper.assertTrue(trough.getPrinciples().total() == CatchTroughBlockEntity.CAPACITY, "The trough should be full, holds " + trough.getPrinciples().total());
-
-        try (Transaction tx = Transaction.open(null)) {
-            helper.assertTrue(handler.insert(silt, 100, tx) == 0, "A full trough should refuse more principles");
-            // Not committed: the insert must leave nothing behind.
-        }
-        helper.assertTrue(trough.getPrinciples().total() == CatchTroughBlockEntity.CAPACITY, "A rolled back insert should not change the trough, holds " + trough.getPrinciples().total());
-
-        try (Transaction tx = Transaction.open(null)) {
-            helper.assertTrue(handler.extract(loam, 100, tx) == 100, "Loam should come out of the trough");
-            int accepted = handler.insert(silt, 150, tx);
-            helper.assertTrue(accepted == 100, "The room extracted in the same transaction should be usable, accepted " + accepted);
-            tx.commit();
-        }
-        helper.assertTrue(trough.getPrinciples().get(PrincipleRegistry.LOAM) == 300 && trough.getPrinciples().get(PrincipleRegistry.SILT) == 200,
-                "The trough should hold 300 mB loam and 200 mB silt, holds " + trough.getPrinciples());
-        helper.succeed();
-    }
-
-    /**
-     * Saved principles are placed by their identifier. Loaded in another order, with a principle that no longer exists, the
-     * storage has exactly one slot per current principle, the amounts sit in the slots of their principles, and every principle
-     * can be inserted and extracted.
-     */
-    public static void principleStorageLoadsSavedPrinciplesByIdentity(GameTestHelper helper) {
-        BlockPos troughPos = new BlockPos(3, 2, 3);
-        helper.setBlock(troughPos, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
-        CatchTroughBlockEntity trough = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(troughPos));
-        PrincipleStorage storage = (PrincipleStorage) trough.principleHandler();
-        Identifier silt = PrincipleRegistry.SILT.getId();
-        Identifier loam = PrincipleRegistry.LOAM.getId();
-        Identifier removed = PrincipiaMagica.loc("removed_principle");
-
-        // Not in registry order, and one principle that does not exist any more.
-        storage.load(List.of(new PrincipleStorage.Saved(removed, 40), new PrincipleStorage.Saved(loam, 30), new PrincipleStorage.Saved(silt, 50)));
-
-        helper.assertTrue(storage.size() == PrincipiaMagicaRegistries.PRINCIPLE.size(),
-                "There should be one slot per current principle, got " + storage.size() + " for " + PrincipiaMagicaRegistries.PRINCIPLE.size());
-        helper.assertTrue(storage.getAmountAsInt(PrincipiaMagicaRegistries.PRINCIPLE.getId(PrincipleRegistry.LOAM.get())) == 30,
-                "The 30 mB of loam should sit in the loam slot");
-        helper.assertTrue(storage.getAmountAsInt(PrincipiaMagicaRegistries.PRINCIPLE.getId(PrincipleRegistry.SILT.get())) == 50,
-                "The 50 mB of silt should sit in the silt slot");
-        helper.assertTrue(storage.contents().total() == 80, "The removed principle should be dropped, holds " + storage.contents().total());
-
-        for (int index = 0; index < storage.size(); index++) {
-            FluidResource resource = FluidRegistry.resourceFor(PrincipiaMagicaRegistries.PRINCIPLE.get(index).orElseThrow());
-            try (Transaction tx = Transaction.open(null)) {
-                int inserted = storage.insert(index, resource, 1, tx);
-                helper.assertTrue(inserted == 1, "Every principle should insert into its slot " + index + ", accepted " + inserted);
-                tx.commit();
-            }
-            try (Transaction tx = Transaction.open(null)) {
-                int extracted = storage.extract(index, resource, 1, tx);
-                helper.assertTrue(extracted == 1, "Every principle should extract from its slot " + index + ", extracted " + extracted);
-                tx.commit();
-            }
-        }
-        helper.assertTrue(storage.contents().total() == 80, "Insert and extract should cancel out, holds " + storage.contents().total());
-        helper.succeed();
-    }
-
-    /**
-     * Clay phials hold up to 250 mB, fill/pour like buckets, stack when holding the exact same principle, and top up on crouch-click.
-     */
-    public static void clayPhialFillsPoursAndStacks(GameTestHelper helper) {
-        BlockPos basinPos = new BlockPos(3, 2, 3);
-        BlockPos troughPos = new BlockPos(4, 2, 3);
-        helper.setBlock(basinPos, BlockRegistry.WABET_BASIN.get().defaultBlockState());
-        helper.setBlock(troughPos, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
-
-        CuringVesselBlockEntity basin = (CuringVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(basinPos));
-        CatchTroughBlockEntity trough = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(troughPos));
-        basin.insert(PrincipleContents.of(new PrincipleStack(PrincipleRegistry.LOAM, 600)), false);
-
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get(), 4));
-
-        // Draw twice from the basin (250 mB each) -> 2 empty phials remain in hand, 2 full Loam phials stacked in inventory.
-        InteractionResult firstDraw = useHeldOn(helper, player, basinPos);
-        InteractionResult secondDraw = useHeldOn(helper, player, basinPos);
-        helper.assertTrue(firstDraw.consumesAction() && secondDraw.consumesAction(), "Drawing from basin should succeed");
-        helper.assertTrue(basin.getPrinciples().get(PrincipleRegistry.LOAM) == 100, "Basin should have 100 mB Loam left, got " + basin.getPrinciples().get(PrincipleRegistry.LOAM));
-        helper.assertTrue(player.getMainHandItem().getCount() == 2, "Main hand should have 2 empty phials left, got " + player.getMainHandItem().getCount());
-
-        ItemStack fullStack = findPhialStack(player, stack -> !ClayPhialItem.isEmpty(stack));
-        helper.assertTrue(!fullStack.isEmpty() && fullStack.getCount() == 2, "Full Loam phials should stack together (expected count 2, got " + fullStack.getCount() + ")");
-
-        // Pour one full phial into the trough using the stacked full phials.
-        player.setItemInHand(InteractionHand.MAIN_HAND, fullStack.copy());
-        InteractionResult pourResult = useHeldOn(helper, player, troughPos);
-        helper.assertTrue(pourResult.consumesAction(), "Pouring into trough should succeed");
-        helper.assertTrue(trough.getPrinciples().get(PrincipleRegistry.LOAM) == 250, "Trough should hold 250 mB Loam");
-        helper.assertTrue(player.getMainHandItem().getCount() == 1 && !ClayPhialItem.isEmpty(player.getMainHandItem()), "One full phial should remain in main hand");
-
-        // Partial phial (100 mB) tops up from basin on crouch-click.
-        player.setItemInHand(InteractionHand.MAIN_HAND, ClayPhialItem.createFilled(PrincipleRegistry.LOAM, 100));
-        player.setShiftKeyDown(true);
-        InteractionResult topUp = useHeldOn(helper, player, basinPos);
-        player.setShiftKeyDown(false);
-        helper.assertTrue(topUp.consumesAction(), "Crouch-click top up should succeed");
-        PrincipleStack stored = ClayPhialItem.getStored(player.getMainHandItem());
-        helper.assertTrue(stored != null && stored.amount() == 200, "Partial phial should top up to 200 mB, got " + stored);
-        helper.assertTrue(basin.getPrinciples().isEmpty(), "Basin should be empty after top up");
-        helper.succeed();
-    }
-
-    /**
-     * An empty clay phial draws only the HUD-selected principle from a mixed container.
-     */
-    public static void clayPhialSeparatesMixedPrinciples(GameTestHelper helper) {
-        BlockPos troughPos = new BlockPos(3, 2, 3);
-        helper.setBlock(troughPos, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
-        CatchTroughBlockEntity trough = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(troughPos));
-        trough.insert(PrincipleContents.of(
-                new PrincipleStack(PrincipleRegistry.SILT, 100),
-                new PrincipleStack(PrincipleRegistry.LOAM, 100)), false);
-
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
-        PrincipleSelection.set(player, PrincipleRegistry.LOAM);
-
-        InteractionResult result = useHeldOn(helper, player, troughPos);
-        PrincipleSelection.set(player, null);
-
-        helper.assertTrue(result.consumesAction(), "Phial draw should succeed");
-        PrincipleStack drawn = ClayPhialItem.getStored(player.getMainHandItem());
-        helper.assertTrue(drawn != null && drawn.principle().value().equals(PrincipleRegistry.LOAM.get()) && drawn.amount() == 100,
-                "Phial should hold 100 mB Loam, got " + drawn);
-        helper.assertTrue(trough.getPrinciples().get(PrincipleRegistry.SILT) == 100, "Trough should still hold 100 mB Silt");
-        helper.assertTrue(trough.getPrinciples().get(PrincipleRegistry.LOAM) == 0, "Trough should have 0 mB Loam left");
-        helper.succeed();
-    }
-
-    /**
-     * Natron sponge blots only the selected principle on normal right-click, and purges all principles on crouch-right-click.
-     */
-    public static void natronSpongeBlotsSelectedAndPurgesAll(GameTestHelper helper) {
-        BlockPos troughPos = new BlockPos(3, 2, 3);
-        helper.setBlock(troughPos, BlockRegistry.CATCH_TROUGH.get().defaultBlockState());
-        CatchTroughBlockEntity trough = (CatchTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(troughPos));
-        trough.insert(PrincipleContents.of(
-                new PrincipleStack(PrincipleRegistry.SILT, 100),
-                new PrincipleStack(PrincipleRegistry.LOAM, 100)), false);
-
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.NATRON_SPONGE.get()));
-        PrincipleSelection.set(player, PrincipleRegistry.SILT);
-
-        InteractionResult blotResult = useHeldOn(helper, player, troughPos);
-        PrincipleSelection.set(player, null);
-        helper.assertTrue(blotResult.consumesAction(), "Blotting should succeed");
-        helper.assertTrue(trough.getPrinciples().get(PrincipleRegistry.SILT) == 0, "Silt should be blotted out");
-        helper.assertTrue(trough.getPrinciples().get(PrincipleRegistry.LOAM) == 100, "Loam should remain untouched");
-
-        trough.insert(PrincipleContents.of(new PrincipleStack(PrincipleRegistry.ASH, 50)), false);
-        player.setShiftKeyDown(true);
-        InteractionResult purgeResult = useHeldOn(helper, player, troughPos);
-        player.setShiftKeyDown(false);
-        helper.assertTrue(purgeResult.consumesAction(), "Crouch-click purge should succeed");
-        helper.assertTrue(trough.getPrinciples().isEmpty(), "Trough should be completely empty after purge, holds " + trough.getPrinciples());
-        helper.succeed();
     }
 
     /**
@@ -1044,79 +544,4 @@ public class LibationGameTests {
         helper.succeed();
     }
 
-    /**
-     * The slab leaves clay phials to their own use, so an empty phial draws the principles stored in the slab. The slab itself
-     * does not consume the click.
-     */
-    public static void libationSlabLetsPhialsDrawStoredPrinciples(GameTestHelper helper) {
-        BlockPos slab = new BlockPos(3, 2, 3);
-        helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
-        LibationSlabBlockEntity be = stockSlab(helper, slab);
-
-        helper.runAfterDelay(120, () -> {
-            helper.assertTrue(be.getStored().total() == 50, "The slab should store 50 mB of ash, stored " + be.getStored().total());
-            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
-
-            InteractionResult slabResult = be.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
-            helper.assertTrue(slabResult == InteractionResult.PASS, "The slab should leave the phial to its own use, got " + slabResult);
-
-            InteractionResult drawn = useHeldOn(helper, player, slab);
-            PrincipleStack stored = ClayPhialItem.getStored(player.getMainHandItem());
-            helper.assertTrue(drawn.consumesAction() && stored != null && stored.amount() == 50,
-                    "An empty phial should draw the 50 mB of ash from the slab, holds " + stored);
-            helper.assertTrue(be.getStored().isEmpty(), "The slab should give up the drawn principles, stored " + be.getStored().total());
-            helper.succeed();
-        });
-    }
-
-    /**
-     * A recipe cache reuses its recipe for the recipe manager it was looked up with, and looks it up again for another one, as
-     * a datapack reload brings. Missing recipes are cached the same way.
-     */
-    public static void recipeCacheLooksUpAgainAfterRecipeReload(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        RecipeManager current = level.getServer().getRecipeManager();
-        RecipeManager reloaded = new RecipeManager(level.registryAccess());
-        ItemStack stack = new ItemStack(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get());
-        PrincipleContents principles = PrincipleContents.of(new PrincipleStack(PrincipleRegistry.LOAM, STEEPING_PRINCIPLES));
-        int[] lookups = {0};
-        Supplier<Optional<RecipeHolder<SteepingRecipe>>> lookup = () -> {
-            lookups[0]++;
-            return LibationUtils.steeping(level, stack, principles);
-        };
-
-        RecipeCache<SteepingRecipe> cache = new RecipeCache<>();
-        helper.assertTrue(cache.get(current, lookup) != null, "The steeping recipe should be found");
-        helper.assertTrue(lookups[0] == 1, "The first lookup should ask the recipe manager once, asked " + lookups[0]);
-        cache.get(current, lookup);
-        helper.assertTrue(lookups[0] == 1, "The same recipe manager should reuse the recipe, asked " + lookups[0]);
-        cache.get(reloaded, lookup);
-        helper.assertTrue(lookups[0] == 2, "A reloaded recipe manager should look the recipe up again, asked " + lookups[0]);
-        cache.invalidate();
-        cache.get(reloaded, lookup);
-        helper.assertTrue(lookups[0] == 3, "Invalidated contents should look the recipe up again, asked " + lookups[0]);
-
-        RecipeCache<SteepingRecipe> missing = new RecipeCache<>();
-        helper.assertTrue(missing.get(current, Optional::empty) == null, "A missing recipe should be reported as missing");
-        helper.assertTrue(missing.get(reloaded, lookup) != null && lookups[0] == 4,
-                "A missing recipe should be looked up again after a reload, asked " + lookups[0]);
-        helper.succeed();
-    }
-
-    private static InteractionResult useHeldOn(GameTestHelper helper, Player player, BlockPos relPos) {
-        BlockPos absPos = helper.absolutePos(relPos);
-        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absPos), Direction.UP, absPos, false);
-        return player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
-    }
-
-    private static ItemStack findPhialStack(Player player, Predicate<ItemStack> predicate) {
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack.is(ItemRegistry.CLAY_PHIAL.get()) && predicate.test(stack)) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
-    }
 }

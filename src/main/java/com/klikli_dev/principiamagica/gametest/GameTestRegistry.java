@@ -451,27 +451,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT =
             TEST_FUNCTIONS.register("libation_displayed_amount_eases_towards_synced_amount", () -> LibationGameTests::displayedAmountEasesTowardsSyncedAmount);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_DOES_NOT_COMPLETE_INSTANTLY =
-            TEST_FUNCTIONS.register("libation_steeping_does_not_complete_instantly", () -> LibationGameTests::steepingDoesNotCompleteInstantly);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_MAKES_QUICKENED_CLAY =
-            TEST_FUNCTIONS.register("libation_steeping_makes_quickened_clay", () -> LibationGameTests::steepingClayMakesQuickenedClay);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_COMPLETES_AFTER_RECIPE_TIME =
-            TEST_FUNCTIONS.register("libation_steeping_completes_after_recipe_time", () -> LibationGameTests::steepingCompletesAfterRecipeTime);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_WAITS_FOR_PRINCIPLES =
-            TEST_FUNCTIONS.register("libation_steeping_waits_for_principles", () -> LibationGameTests::steepingWaitsForPrinciples);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CURING_SURVIVES_RELOAD =
-            TEST_FUNCTIONS.register("libation_curing_survives_reload", () -> LibationGameTests::curingSurvivesReload);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_SURVIVES_RELOAD =
-            TEST_FUNCTIONS.register("libation_steeping_survives_reload", () -> LibationGameTests::steepingSurvivesReload);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_RESETS_WHEN_ITEM_IS_REMOVED =
-            TEST_FUNCTIONS.register("libation_steeping_resets_when_item_is_removed", () -> LibationGameTests::steepingResetsWhenItemIsRemoved);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT =
             TEST_FUNCTIONS.register("libation_drying_slab_dries_into_output", () -> LibationGameTests::dryingSlabDriesIntoOutput);
 
@@ -481,44 +460,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS =
             TEST_FUNCTIONS.register("libation_drying_slab_hopper_inserts_and_extracts", () -> LibationGameTests::dryingSlabHopperInsertsInputAndExtractsOutput);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TROUGH_HOPPER_STEEPS_AND_RELEASES_ITEM =
-            TEST_FUNCTIONS.register("libation_trough_hopper_steeps_and_releases_item", () -> LibationGameTests::catchTroughHopperSteepsAndReleasesItemWithoutPlayer);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TROUGH_REFUSES_UNSTEEPABLE_FOR_PLAYER_AND_HOPPER =
-            TEST_FUNCTIONS.register("libation_trough_refuses_unsteepable_for_player_and_hopper", () -> LibationGameTests::catchTroughRefusesUnsteepableAndHoldsOneForPlayerAndHopper);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_HOPPER_INSERTS_WASHABLE_ONLY =
             TEST_FUNCTIONS.register("libation_slab_hopper_inserts_washable_only", () -> LibationGameTests::libationSlabHopperInsertsWashableItemOnly);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_LETS_PHIALS_DRAW_STORED_PRINCIPLES =
-            TEST_FUNCTIONS.register("libation_slab_lets_phials_draw_stored_principles", () -> LibationGameTests::libationSlabLetsPhialsDrawStoredPrinciples);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_RECIPE_CACHE_LOOKS_UP_AGAIN_AFTER_RELOAD =
-            TEST_FUNCTIONS.register("libation_recipe_cache_looks_up_again_after_reload", () -> LibationGameTests::recipeCacheLooksUpAgainAfterRecipeReload);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_TOP_UP_KEEPS_PROGRESS =
             TEST_FUNCTIONS.register("libation_drying_slab_top_up_keeps_progress", () -> LibationGameTests::dryingSlabTopUpKeepsProgress);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_PRINCIPLE_STORAGE_SHARES_CAPACITY =
-            TEST_FUNCTIONS.register("libation_principle_storage_shares_capacity", () -> LibationGameTests::principleStorageSharesCapacityBetweenPrinciples);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_MULTI_ITEM_WAITS_FOR_EXTRACTION =
-            TEST_FUNCTIONS.register("libation_steeping_multi_item_waits_for_extraction", () -> LibationGameTests::steepingMultiItemResultWaitsForExtraction);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_PRINCIPLE_STORAGE_LOADS_BY_IDENTITY =
-            TEST_FUNCTIONS.register("libation_principle_storage_loads_by_identity", () -> LibationGameTests::principleStorageLoadsSavedPrinciplesByIdentity);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_PRINCIPLE_BLOCK_CAPABILITIES =
-            TEST_FUNCTIONS.register("libation_principle_block_capabilities", () -> LibationGameTests::principleBlockCapabilitiesInsertAndExtract);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_FILLS_POURS_AND_STACKS =
-            TEST_FUNCTIONS.register("libation_clay_phial_fills_pours_and_stacks", () -> LibationGameTests::clayPhialFillsPoursAndStacks);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_SEPARATES_MIXED_PRINCIPLES =
-            TEST_FUNCTIONS.register("libation_clay_phial_separates_mixed_principles", () -> LibationGameTests::clayPhialSeparatesMixedPrinciples);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_BLOTS_AND_PURGES =
-            TEST_FUNCTIONS.register("libation_natron_sponge_blots_and_purges", () -> LibationGameTests::natronSpongeBlotsSelectedAndPurgesAll);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT =
             TEST_FUNCTIONS.register("libation_clay_phial_recipe_produces_eight", () -> LibationGameTests::clayPhialRecipeProducesEight);
@@ -528,6 +474,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT =
             TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_eight", () -> LibationGameTests::natronSpongeRecipeProducesEight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS =
+            TEST_FUNCTIONS.register("libation_tank_only_accepts_identical_chains_within_limits", () -> LibationGameTests::libationTankOnlyAcceptsIdenticalChainsWithinLimits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_SURVIVES_RELOAD =
+            TEST_FUNCTIONS.register("libation_tank_survives_reload", () -> LibationGameTests::libationTankSurvivesReload);
 
     // --- Chain math (pure) ---
 
@@ -829,29 +781,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_DRAIN_STOPS_WHEN_STORAGE_IS_EMPTY, environment, structure, 600, 0);
         registerTest(event, LIBATION_SYNC_THROTTLE_FLUSHES_AT_THE_INTERVAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT, environment, structure, 40, 0);
-        registerTest(event, LIBATION_STEEPING_DOES_NOT_COMPLETE_INSTANTLY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_STEEPING_MAKES_QUICKENED_CLAY, environment, structure, 300, 0);
-        registerTest(event, LIBATION_STEEPING_COMPLETES_AFTER_RECIPE_TIME, environment, structure, 300, 0);
-        registerTest(event, LIBATION_STEEPING_WAITS_FOR_PRINCIPLES, environment, structure, 400, 0);
-        registerTest(event, LIBATION_CURING_SURVIVES_RELOAD, environment, structure, 300, 0);
-        registerTest(event, LIBATION_STEEPING_SURVIVES_RELOAD, environment, structure, 300, 0);
-        registerTest(event, LIBATION_STEEPING_RESETS_WHEN_ITEM_IS_REMOVED, environment, structure, 300, 0);
         registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600, 0);
         registerTest(event, LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL, environment, structure, 1000, 0);
         registerTest(event, LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS, environment, structure, 600, 0);
-        registerTest(event, LIBATION_TROUGH_HOPPER_STEEPS_AND_RELEASES_ITEM, environment, structure, 300, 0);
-        registerTest(event, LIBATION_TROUGH_REFUSES_UNSTEEPABLE_FOR_PLAYER_AND_HOPPER, environment, structure, 40, 0);
         registerTest(event, LIBATION_SLAB_HOPPER_INSERTS_WASHABLE_ONLY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_SLAB_LETS_PHIALS_DRAW_STORED_PRINCIPLES, environment, structure, 300, 0);
-        registerTest(event, LIBATION_RECIPE_CACHE_LOOKS_UP_AGAIN_AFTER_RELOAD, environment, structure, 40, 0);
         registerTest(event, LIBATION_DRYING_SLAB_TOP_UP_KEEPS_PROGRESS, environment, structure, 600, 0);
-        registerTest(event, LIBATION_PRINCIPLE_STORAGE_SHARES_CAPACITY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_STEEPING_MULTI_ITEM_WAITS_FOR_EXTRACTION, environment, structure, 300, 0);
-        registerTest(event, LIBATION_PRINCIPLE_STORAGE_LOADS_BY_IDENTITY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_PRINCIPLE_BLOCK_CAPABILITIES, environment, structure, 300, 0);
-        registerTest(event, LIBATION_CLAY_PHIAL_FILLS_POURS_AND_STACKS, environment, structure, 40, 0);
-        registerTest(event, LIBATION_CLAY_PHIAL_SEPARATES_MIXED_PRINCIPLES, environment, structure, 40, 0);
-        registerTest(event, LIBATION_NATRON_SPONGE_BLOTS_AND_PURGES, environment, structure, 40, 0);
+        registerTest(event, LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS, environment, structure, 40, 0);
+        registerTest(event, LIBATION_TANK_SURVIVES_RELOAD, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
