@@ -31,7 +31,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.LIBATION_SLAB.get());
         this.dropSelf(BlockRegistry.LIBATION_SPOUT.get());
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
-        this.dropSelf(BlockRegistry.DRYING_SLAB.get());
+        this.add(BlockRegistry.DRYING_SLAB.get(), this.createLibationContainerTable(BlockRegistry.DRYING_SLAB.get()));
         this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.IMBUING_TROUGH.get()));
         this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
         this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
@@ -41,7 +41,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     /**
-     * Drops the block with the libation it holds, stored in {@link DataComponentRegistry#STORED_LIBATION}.
+     * Drops the block with the libation it holds, stored in {@link DataComponentRegistry#STORED_LIBATION}, and the pass state of a
+     * vessel, stored in {@link DataComponentRegistry#STORED_PASS}. Both are restored when the item is placed again.
      */
     private LootTable.Builder createLibationContainerTable(Block block) {
         return LootTable.lootTable()
@@ -49,7 +50,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-                                        .include(DataComponentRegistry.STORED_LIBATION.get()))));
+                                        .include(DataComponentRegistry.STORED_LIBATION.get())
+                                        .include(DataComponentRegistry.STORED_PASS.get()))));
     }
 
     @Override
