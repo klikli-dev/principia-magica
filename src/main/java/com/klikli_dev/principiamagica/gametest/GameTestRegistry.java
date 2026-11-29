@@ -507,6 +507,36 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT =
             TEST_FUNCTIONS.register("alchemy_natron_bed_purifies_into_byproduct", () -> AlchemyGameTests::natronBedPurifiesIntoByproduct);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
+            TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_REACHES_MAXIMUM_POTENCY =
+            TEST_FUNCTIONS.register("imbuing_axiom_reaches_maximum_potency", () -> ImbuingGameTests::imbuingAxiomReachesMaximumPotency);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY =
+            TEST_FUNCTIONS.register("imbuing_axiom_takes_only_the_levels_it_can_pay", () -> ImbuingGameTests::imbuingAxiomTakesOnlyTheLevelsItCanPay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE =
+            TEST_FUNCTIONS.register("imbuing_keeps_modifiers_after_the_core", () -> ImbuingGameTests::imbuingKeepsModifiersAfterTheCore);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_REFUSES_WRONG_CORE =
+            TEST_FUNCTIONS.register("imbuing_refuses_wrong_core", () -> ImbuingGameTests::imbuingRefusesWrongCore);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_DRYING_COPIES_IMBUEMENT =
+            TEST_FUNCTIONS.register("imbuing_drying_copies_imbuement", () -> ImbuingGameTests::dryingCopiesImbuement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_IRON_WITH_SEED =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_iron_with_seed", () -> ImbuingGameTests::crystallisationIronWithSeed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_refuses_wrong_chain", () -> ImbuingGameTests::crystallisationRefusesWrongChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_NEEDS_LIGHT =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_needs_light", () -> ImbuingGameTests::crystallisationNeedsLight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED_AND_BYPRODUCT =
+            TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed_and_byproduct", () -> ImbuingGameTests::vesselBreakKeepsProcessedAndByproduct);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =
             TEST_FUNCTIONS.register("alchemy_processed_vessel_rejects_input", () -> AlchemyGameTests::processedVesselRejectsInput);
 
@@ -656,6 +686,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerLumberjackTests(event, environment, structure);
         registerLibationTests(event, environment, structure);
         registerAlchemyTests(event, environment, structure);
+        registerImbuingTests(event, environment, structure);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -845,6 +876,19 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
+    }
+
+    private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA, environment, structure, 300, 0);
+        registerTest(event, IMBUING_AXIOM_REACHES_MAXIMUM_POTENCY, environment, structure, 300, 0);
+        registerTest(event, IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY, environment, structure, 300, 0);
+        registerTest(event, IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE, environment, structure, 300, 0);
+        registerTest(event, IMBUING_REFUSES_WRONG_CORE, environment, structure, 400, 0);
+        registerTest(event, IMBUING_DRYING_COPIES_IMBUEMENT, environment, structure, 500, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_NEEDS_LIGHT, environment, structure, 550, 0);
+        registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED_AND_BYPRODUCT, environment, structure, 500, 0);
     }
 
     private static void registerTest(
