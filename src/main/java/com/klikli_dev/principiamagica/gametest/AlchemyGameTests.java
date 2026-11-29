@@ -260,7 +260,9 @@ public class AlchemyGameTests {
 
         helper.runAfterDelay(170, () -> {
             helper.assertTrue(basin.isProcessed(), "The basin should be processed before the input is tested");
-            int refused = basin.libationTank().fill(new Libation(SILT_ASH, 100), false);
+            // Offer the stored chain, so that only the processed gate can refuse the offer.
+            Libation offer = new Libation(basin.libationTank().libation().chain(), 100);
+            int refused = basin.libationTank().fill(offer, false);
             helper.assertTrue(refused == 0, "A processed vessel should refuse input, accepted " + refused);
 
             try (Transaction tx = Transaction.open(null)) {
