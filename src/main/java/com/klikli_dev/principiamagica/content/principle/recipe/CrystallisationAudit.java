@@ -15,6 +15,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.slf4j.Logger;
 
 import java.util.HashMap;
@@ -38,7 +39,14 @@ public final class CrystallisationAudit {
     }
 
     /**
-     * Audits on the datapack reload broadcast, which is sent without a player. Syncs to single players are not audited again.
+     * Audits once the server has started with its datapacks, so that the warnings show on world load too.
+     */
+    public static void onServerStarted(ServerStartedEvent event) {
+        audit(event.getServer().getRecipeManager());
+    }
+
+    /**
+     * Audits on the datapack reload broadcast, which the reload command sends without a player. Syncs to single players are not audited again.
      */
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         if (event.getPlayer() != null) {

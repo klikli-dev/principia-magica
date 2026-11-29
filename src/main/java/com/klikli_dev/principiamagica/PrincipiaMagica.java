@@ -92,6 +92,7 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(RecipeTypeRegistry::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onServerStarted);
         modEventBus.addListener(GameTestRegistry::onRegisterGameTests);
         modEventBus.addListener(LibationSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(DryingSlabBlockEntity::onRegisterCapabilities);
