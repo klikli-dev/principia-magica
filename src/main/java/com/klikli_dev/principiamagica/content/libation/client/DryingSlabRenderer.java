@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * Renders the libation film on the drying slab, and a single item lying centred on the reed mat: the input while there is one,
- * otherwise the output. The film lies below the items, so the items are never submerged.
+ * otherwise the output. The items lie at the height of the film, so they sit in it, see {@link LibationGeometry#DRYING_FILM}.
  */
 public class DryingSlabRenderer implements BlockEntityRenderer<DryingSlabBlockEntity, DryingSlabRenderState> {
 
