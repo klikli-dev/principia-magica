@@ -25,7 +25,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
 /**
- * Dries a steeped item on the Drying Slab. The time is in ticks at full light (15).
+ * Dries an item on the Drying Slab, e.g. a wet axiom into an axiom. The time is in ticks at full light (15).
  */
 public record DryingRecipe(Ingredient ingredient, ItemStackTemplate result, int time) implements PrincipleRecipe<SingleRecipeInput> {
 

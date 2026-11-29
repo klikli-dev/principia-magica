@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationAudit;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.gametest.GameTestRegistry;
@@ -90,6 +91,7 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(PrincipiaMagica::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(RecipeTypeRegistry::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onDatapackSync);
         modEventBus.addListener(GameTestRegistry::onRegisterGameTests);
         modEventBus.addListener(LibationSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(DryingSlabBlockEntity::onRegisterCapabilities);

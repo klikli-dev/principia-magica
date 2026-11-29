@@ -54,6 +54,10 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
          */
         TOO_DARK,
         /**
+         * The Drying Slab needs light to dry or crystallise.
+         */
+        NO_LIGHT,
+        /**
          * No recipe takes the item in the input, so nothing is made from it.
          */
         NO_RECIPE,

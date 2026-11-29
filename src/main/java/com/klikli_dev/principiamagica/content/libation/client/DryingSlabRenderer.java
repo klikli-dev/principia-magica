@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -20,32 +21,41 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * Renders a single item lying centred on the reed mat: the input while there is one, otherwise the output.
+ * Renders the libation film on the drying slab, and a single item lying centred on the reed mat: the input while there is one,
+ * otherwise the output. The film lies below the items, so the items are never submerged.
  */
-public class DryingSlabRenderer implements BlockEntityRenderer<DryingSlabBlockEntity, FlatItemsRenderState> {
+public class DryingSlabRenderer implements BlockEntityRenderer<DryingSlabBlockEntity, DryingSlabRenderState> {
 
     private static final float ITEM_SCALE = 0.625F;
 
     private final ItemModelResolver itemModelResolver;
+    private final SpriteGetter sprites;
 
     public DryingSlabRenderer(BlockEntityRendererProvider.Context context) {
         this.itemModelResolver = context.itemModelResolver();
+        this.sprites = context.sprites();
     }
 
     @Override
-    public FlatItemsRenderState createRenderState() {
-        return new FlatItemsRenderState();
+    public DryingSlabRenderState createRenderState() {
+        return new DryingSlabRenderState();
     }
 
     @Override
-    public void extractRenderState(DryingSlabBlockEntity blockEntity, FlatItemsRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(DryingSlabBlockEntity blockEntity, DryingSlabRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         ItemStack shown = blockEntity.getInput().isEmpty() ? blockEntity.getOutput() : blockEntity.getInput();
         state.items = FlatItems.extract(this.itemModelResolver, blockEntity.getLevel(), List.of(shown), blockEntity.getBlockPos());
+        long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
+        LiquidRenderer.extract(state.film, LibationGeometry.DRYING_FILM, blockEntity.getDisplayedVolume(gameTime, partialTicks),
+                blockEntity.getLibation().chain().color());
     }
 
     @Override
-    public void submit(FlatItemsRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+    public void submit(DryingSlabRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        state.film.lightCoords = state.lightCoords;
+        LiquidRenderer.submit(state.film, poseStack, submitNodeCollector, this.sprites);
+
         ItemStackRenderState item = state.items.get(0);
         if (item.isEmpty()) {
             return;

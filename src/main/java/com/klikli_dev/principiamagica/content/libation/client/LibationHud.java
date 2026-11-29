@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import net.minecraft.world.item.ItemStack;
@@ -78,10 +79,25 @@ public class LibationHud {
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof DryingSlabBlockEntity drying) {
+            Libation libation = drying.getLibation();
+            if (!libation.isEmpty()) {
+                lines.add(libationLine(libation));
+                barFraction = libation.volume() / (float) drying.libationTank().limits().maxVolume();
+                barColor = libation.chain().color();
+            }
             Optional<DryingRecipe> recipe = drying.getInput().isEmpty() ? Optional.empty() : LibationRecipes.drying(drying.getInput());
+            Optional<CrystallisationRecipe> crystallisation = recipe.isPresent()
+                    ? Optional.empty()
+                    : LibationRecipes.crystallisation(drying.getInput(), libation);
             if (recipe.isPresent()) {
                 float progress = drying.getDisplayProgress(level.getGameTime(), partialTick) / recipe.get().time();
                 lines.add(Component.translatable("hud.principiamagica.drying", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100)));
+            } else if (crystallisation.isPresent()) {
+                float progress = drying.getDisplayProgress(level.getGameTime(), partialTick) / crystallisation.get().time();
+                lines.add(Component.translatable("hud.principiamagica.crystallising", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100)));
+            }
+            if (drying.blockedReason() != null) {
+                lines.add(blockedLine(drying.blockedReason()));
             }
         } else if (blockEntity instanceof LibationSlabBlockEntity slab) {
             Libation stored = slab.getStored();
