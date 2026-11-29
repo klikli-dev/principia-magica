@@ -85,13 +85,30 @@ public final class Settling {
         }
         Libation current = Libation.EMPTY;
         int annulled = 0;
-        for (Link link : libation.chain().links()) {
+        for (Link link : mergeAdjacent(libation.chain().links())) {
             Libation piece = new Libation(Chain.of(link), libation.volume());
             Joined joined = join(current, piece);
             annulled += joined.annulled();
             current = Libation.fromKa(joined.chain(), joined.ka());
         }
         return new Settled(current, annulled);
+    }
+
+    /**
+     * Stacks adjacent links of the same principle, so that {@code Silt · Silt} and {@code Silt²} settle to the same chain.
+     */
+    private static List<Link> mergeAdjacent(List<Link> links) {
+        List<Link> merged = new ArrayList<>();
+        for (Link link : links) {
+            int lastIndex = merged.size() - 1;
+            if (lastIndex >= 0 && Principles.isSame(merged.get(lastIndex).principle(), link.principle())) {
+                Link last = merged.get(lastIndex);
+                merged.set(lastIndex, new Link(last.principle(), last.multiplicity() + link.multiplicity()));
+            } else {
+                merged.add(link);
+            }
+        }
+        return merged;
     }
 
     /**

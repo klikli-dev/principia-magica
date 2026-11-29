@@ -155,6 +155,18 @@ public class ChainGameTests {
     }
 
     /**
+     * Adjacent links of the same principle settle like the stacked multiplicity: Silt · Silt · Ash is Silt² · Ash.
+     */
+    public static void settlingAdjacentLinksStack(GameTestHelper helper) {
+        Libation unstacked = new Libation(Chain.of(l("silt"), l("silt"), l("ash")), 1000);
+        Libation stacked = new Libation(Chain.of(l("silt", 2), l("ash")), 1000);
+        Libation expected = lib(1000, l("silt", 2), l("ash"));
+        expectLibation(helper, settle(helper, Libation.EMPTY, unstacked, "unstacked Silt"), expected, "Silt · Silt · Ash");
+        expectLibation(helper, settle(helper, Libation.EMPTY, stacked, "stacked Silt"), expected, "Silt² · Ash");
+        helper.succeed();
+    }
+
+    /**
      * Vessel limits refuse offerings whose result exceeds the links, the multiplicity or the volume.
      */
     public static void settlingLimitsBlockOffers(GameTestHelper helper) {

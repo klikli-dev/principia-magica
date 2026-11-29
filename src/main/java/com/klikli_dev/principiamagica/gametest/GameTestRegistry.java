@@ -579,6 +579,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_SAPLING_FOLLOWS_OPPOSITION_RULE =
             TEST_FUNCTIONS.register("chain_settling_sapling_follows_opposition_rule", () -> ChainGameTests::settlingSaplingOnAshFollowsOppositionRule);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_ADJACENT_LINKS_STACK =
+            TEST_FUNCTIONS.register("chain_settling_adjacent_links_stack", () -> ChainGameTests::settlingAdjacentLinksStack);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_LIMITS_BLOCK_OFFERS =
             TEST_FUNCTIONS.register("chain_settling_limits_block_offers", () -> ChainGameTests::settlingLimitsBlockOffers);
 
