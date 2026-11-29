@@ -7,9 +7,7 @@ package com.klikli_dev.principiamagica.datagen.book.wetclay;
 import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
-import com.klikli_dev.modonomicon.api.datagen.book.page.BookCraftingRecipePageModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
-import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
@@ -24,13 +22,13 @@ public class AxiomEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.notebookPage("notebook",
-                "The scribe calls them *me*. I call them axioms: laws that need no proof, only obedience. Carve the purpose while the clay is wet, with something of that purpose pressed in: grain for the harvest, a sapling for the felling. Then fire it. Wet clay can still be persuaded. Fired clay cannot.");
+                "The scribe calls them *me*. I call them axioms: laws that need no proof, only obedience. A law is written into wet clay and holds once the clay is dry. Wet clay can still be persuaded. Dried clay cannot.");
 
-        this.recipeTab("recipe_harvest", "Unfired Axiom of Harvest", BookCraftingRecipePageModel.create()
-                .withRecipeId1(PrincipiaMagica.loc("axiom_of_harvest_unfired")));
-        this.recipeTab("recipe_felling", "Unfired Axiom of Felling", BookCraftingRecipePageModel.create()
-                .withRecipeId1(PrincipiaMagica.loc("axiom_of_felling_unfired")));
-        // TODO: book pages for the principle recipes (libation, steeping, drying) are to come. Firing was replaced by drying.
+        this.notebookPage("imbuing",
+                "Set the tablet in the imbuing trough with a libation that starts with the core. Felling takes Shard and Sap, harvest takes Loam and Sap. Whatever follows the core is bound into the axiom as a modifier. Every 250 Ka makes one level of potency, up to three.");
+
+        this.notebookPage("drying",
+                "Then dry the wet axiom on the drying slab, in the light. It hardens into the axiom and keeps what it was given. Nothing dries in the dark.");
 
         this.scribePage("scribe",
                 "Enki kept the decrees in his house in Eridu: the decree of the plough, the decree of the axe, the decree of kingship, the decree of the destruction of cities. Each could be held in the hand. Each could be given away.");
