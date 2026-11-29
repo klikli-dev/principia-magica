@@ -271,6 +271,9 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
 
     /**
      * Moves one item from the input to the output and takes the Ka from the libation. Runs when the imbuing completes.
+     * <p>
+     * Nothing is consumed unless the whole result is delivered: if it does not fit, the transaction rolls back and the input and the
+     * Ka stay. {@link #canMergeOutput} stops the imbuing before this point, this is the guard against a partial delivery.
      */
     private void completeImbuing(Level level, BlockPos pos, ImbuingRecipe recipe) {
         ItemStack input = this.getInput();
@@ -279,9 +282,15 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
             return;
         }
         ItemStack result = recipe.assemble(new ImbuingInput(input, libation));
+        if (result.isEmpty()) {
+            return;
+        }
         try (Transaction transaction = Transaction.open(null)) {
-            this.items.extract(INPUT, ItemResource.of(input), 1, transaction);
-            this.items.insert(OUTPUT, ItemResource.of(result), result.getCount(), transaction);
+            int extracted = this.items.extract(INPUT, ItemResource.of(input), 1, transaction);
+            int inserted = this.items.insert(OUTPUT, ItemResource.of(result), result.getCount(), transaction);
+            if (extracted != 1 || inserted != result.getCount()) {
+                return;
+            }
             transaction.commit();
         }
         this.tank.set(libation.consumeKa(ok.value().consumedKa()));
@@ -297,9 +306,13 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     /**
-     * @return true if the result fits into the output slot. Imbuing stalls while it does not.
+     * @return true if the whole result fits into the output slot. Imbuing stalls while it does not. A result that cannot be made, or
+     * whose count exceeds its stack size, never fits, so the imbuing waits instead of consuming the input.
      */
     public boolean canMergeOutput(ItemStack result) {
+        if (result.isEmpty() || result.getCount() > result.getMaxStackSize()) {
+            return false;
+        }
         ItemStack output = this.getOutput();
         if (output.isEmpty()) {
             return true;
