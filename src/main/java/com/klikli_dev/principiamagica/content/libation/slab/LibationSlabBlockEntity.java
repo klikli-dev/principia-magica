@@ -431,18 +431,35 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
             return Offerings.get(resource.getItem()).isPresent();
         }
 
-        /**
-         * Appends to the queue: the last stack takes the item if it holds the same item, otherwise the next empty slot does.
-         */
         @Override
         public int insert(ItemResource resource, int amount, TransactionContext transaction) {
+            return this.append(resource, amount, transaction);
+        }
+
+        /**
+         * Only the append positions accept an indexed insert: the last stack if the item merges into it, otherwise the next empty
+         * slot. Any other index would leave a gap or reorder the queue, so it takes nothing.
+         */
+        @Override
+        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            int last = this.lastIndex();
+            boolean merges = last >= 0 && this.getResource(last).equals(resource);
+            int appendIndex = merges ? last : last + 1;
+            return index == appendIndex ? this.append(resource, amount, transaction) : 0;
+        }
+
+        /**
+         * Appends to the queue: the last stack takes the item if it holds the same item, otherwise the next empty slot does.
+         * Calls the superclass insert, so that it never routes back through the overrides.
+         */
+        private int append(ItemResource resource, int amount, TransactionContext transaction) {
             int last = this.lastIndex();
             int moved = 0;
             if (last >= 0 && this.getResource(last).equals(resource)) {
-                moved = this.insert(last, resource, amount, transaction);
+                moved = super.insert(last, resource, amount, transaction);
             }
             if (moved == 0 && last + 1 < QUEUE_SIZE) {
-                moved = this.insert(last + 1, resource, amount, transaction);
+                moved = super.insert(last + 1, resource, amount, transaction);
             }
             return moved;
         }
