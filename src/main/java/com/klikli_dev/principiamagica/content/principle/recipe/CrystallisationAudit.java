@@ -7,7 +7,6 @@ package com.klikli_dev.principiamagica.content.principle.recipe;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.mojang.logging.LogUtils;
-import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +28,8 @@ import java.util.Optional;
  *     <li>the Ka is below the cost factor: without a seed, the Ka must be at least twice the dissolved Ka of the result; with a seed, it must
  *     be at least the dissolved Ka of the result minus the dissolved Ka of the seed</li>
  * </ul>
- * The dissolved Ka of an item is its tier Ka from the offerings data map, times its count. Items without an offering are skipped.
+ * The dissolved Ka of an item is its tier Ka from the offerings data map, times its count. Items without an offering are skipped. A seed
+ * of several items is checked against its cheapest item with an offering.
  */
 public final class CrystallisationAudit {
 
@@ -91,7 +91,7 @@ public final class CrystallisationAudit {
             return;
         }
 
-        Optional<Integer> seedKa = singleSeedKa(recipe.seed().get());
+        Optional<Integer> seedKa = cheapestSeedKa(recipe.seed().get());
         if (seedKa.isEmpty()) {
             return;
         }
@@ -102,13 +102,16 @@ public final class CrystallisationAudit {
     }
 
     /**
-     * @return the Ka of the seed, if the seed is a single item with an offering, otherwise empty.
+     * The seed Ka the cost rule is checked against: the lowest Ka of the seed items that have an offering. The rule is strictest for
+     * the cheapest seed, so every item of the seed must pass it. Items without an offering are skipped.
+     *
+     * @return the lowest Ka, or empty if no item of the seed has an offering.
      */
-    private static Optional<Integer> singleSeedKa(Ingredient seed) {
-        return seed.items().limit(2).count() == 1
-                ? seed.items().findFirst().map(Holder::value).map(item -> dissolvedKa(item, 1))
+    private static Optional<Integer> cheapestSeedKa(Ingredient seed) {
+        return seed.items()
+                .map(holder -> dissolvedKa(holder.value(), 1))
                 .filter(ka -> ka >= 0)
-                : Optional.empty();
+                .min(Integer::compare);
     }
 
     /**
