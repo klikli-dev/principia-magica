@@ -29,6 +29,9 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.CATCH_TROUGH.get());
                 output.accept(ItemRegistry.WABET_BASIN.get());
                 output.accept(ItemRegistry.STEEPING_JAR.get());
+                output.accept(ItemRegistry.ALEMBIC.get());
+                output.accept(ItemRegistry.NATRON_BED.get());
+                output.accept(ItemRegistry.STORAGE_JAR.get());
                 output.accept(ItemRegistry.VESSEL_TAP.get());
                 output.accept(ItemRegistry.DRYING_SLAB.get());
                 output.accept(ItemRegistry.UNFIRED_CLAY_PHIAL.get());

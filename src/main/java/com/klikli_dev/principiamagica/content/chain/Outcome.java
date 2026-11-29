@@ -44,7 +44,15 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
         /**
          * The result would have a volume above the vessel limit.
          */
-        TOO_MUCH_VOLUME
+        TOO_MUCH_VOLUME,
+        /**
+         * A slab has no water for the dissolved volume of its next item.
+         */
+        NOT_ENOUGH_WATER,
+        /**
+         * A Wabet Basin is not lit enough to run its union.
+         */
+        TOO_DARK
     }
 
     record Ok<T>(T value) implements Outcome<T> {

@@ -10,7 +10,7 @@ import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -36,13 +36,25 @@ public class BlockEntityTypeRegistry {
      * The vessels of both types are the same block entity, configured by their properties. The factories refer to the holders
      * by their qualified names, which is fine because they only run once the registry is filled.
      */
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CuringVesselBlockEntity>> WABET_BASIN = BLOCK_ENTITY_TYPES.register("wabet_basin",
-            () -> new BlockEntityType<>((pos, state) -> new CuringVesselBlockEntity(BlockEntityTypeRegistry.WABET_BASIN.get(), pos, state, VesselProperties.WABET_BASIN),
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> WABET_BASIN = BLOCK_ENTITY_TYPES.register("wabet_basin",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.WABET_BASIN.get(), pos, state, VesselProperties.WABET_BASIN),
                     BlockRegistry.WABET_BASIN.get()));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CuringVesselBlockEntity>> STEEPING_JAR = BLOCK_ENTITY_TYPES.register("steeping_jar",
-            () -> new BlockEntityType<>((pos, state) -> new CuringVesselBlockEntity(BlockEntityTypeRegistry.STEEPING_JAR.get(), pos, state, VesselProperties.STEEPING_JAR),
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> STEEPING_JAR = BLOCK_ENTITY_TYPES.register("steeping_jar",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.STEEPING_JAR.get(), pos, state, VesselProperties.STEEPING_JAR),
                     BlockRegistry.STEEPING_JAR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALEMBIC = BLOCK_ENTITY_TYPES.register("alembic",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALEMBIC.get(), pos, state, VesselProperties.ALEMBIC),
+                    BlockRegistry.ALEMBIC.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> NATRON_BED = BLOCK_ENTITY_TYPES.register("natron_bed",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.NATRON_BED.get(), pos, state, VesselProperties.NATRON_BED),
+                    BlockRegistry.NATRON_BED.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> STORAGE_JAR = BLOCK_ENTITY_TYPES.register("storage_jar",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.STORAGE_JAR.get(), pos, state, VesselProperties.STORAGE_JAR),
+                    BlockRegistry.STORAGE_JAR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingSlabBlockEntity>> DRYING_SLAB = BLOCK_ENTITY_TYPES.register("drying_slab",
             () -> new BlockEntityType<>(DryingSlabBlockEntity::new, BlockRegistry.DRYING_SLAB.get()));

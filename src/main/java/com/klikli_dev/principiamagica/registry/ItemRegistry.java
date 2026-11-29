@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
@@ -49,11 +50,14 @@ public class ItemRegistry {
 
     public static final DeferredItem<BlockItem> CATCH_TROUGH = ITEMS.registerSimpleBlockItem("catch_trough", BlockRegistry.CATCH_TROUGH);
 
-    public static final DeferredItem<BlockItem> WABET_BASIN = ITEMS.registerSimpleBlockItem("wabet_basin", BlockRegistry.WABET_BASIN);
+    public static final DeferredItem<VesselBlockItem> WABET_BASIN = ITEMS.registerItem("wabet_basin", p -> new VesselBlockItem(BlockRegistry.WABET_BASIN.get(), p));
 
-    public static final DeferredItem<BlockItem> STEEPING_JAR = ITEMS.registerSimpleBlockItem("steeping_jar", BlockRegistry.STEEPING_JAR);
+    public static final DeferredItem<VesselBlockItem> STEEPING_JAR = ITEMS.registerItem("steeping_jar", p -> new VesselBlockItem(BlockRegistry.STEEPING_JAR.get(), p));
 
     public static final DeferredItem<BlockItem> DRYING_SLAB = ITEMS.registerSimpleBlockItem("drying_slab", BlockRegistry.DRYING_SLAB);
+    public static final DeferredItem<VesselBlockItem> ALEMBIC = ITEMS.registerItem("alembic", p -> new VesselBlockItem(BlockRegistry.ALEMBIC.get(), p));
+    public static final DeferredItem<VesselBlockItem> NATRON_BED = ITEMS.registerItem("natron_bed", p -> new VesselBlockItem(BlockRegistry.NATRON_BED.get(), p));
+    public static final DeferredItem<VesselBlockItem> STORAGE_JAR = ITEMS.registerItem("storage_jar", p -> new VesselBlockItem(BlockRegistry.STORAGE_JAR.get(), p));
 
     public static final DeferredItem<ClayPhialItem> CLAY_PHIAL = ITEMS.registerItem("clay_phial",
             p -> new ClayPhialItem(p.stacksTo(ClayPhialItem.STACK_SIZE)));

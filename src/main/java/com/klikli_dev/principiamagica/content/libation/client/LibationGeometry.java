@@ -38,6 +38,12 @@ public final class LibationGeometry {
     public static final float SLAB_ITEM_CENTER = 8.0F;
 
     /**
+     * Positions of the queue stacks on the slab water, in pixels, front stack first. Two rows of four.
+     */
+    public static final float[] QUEUE_X = {3.0F, 6.0F, 9.0F, 12.0F, 3.0F, 6.0F, 9.0F, 12.0F};
+    public static final float[] QUEUE_Z = {5.0F, 5.0F, 5.0F, 5.0F, 11.0F, 11.0F, 11.0F, 11.0F};
+
+    /**
      * Water film on the libation slab. Items lie on or just above it, lifted by {@link #ITEM_LIFT} to avoid z-fighting.
      */
     public static final LiquidArea SLAB_WATER = new LiquidArea(2.0F, 14.0F, 2.0F, 14.0F, SLAB_SURFACE_Y, 11.8F, LibationSlabBlockEntity.WATER_CAPACITY);

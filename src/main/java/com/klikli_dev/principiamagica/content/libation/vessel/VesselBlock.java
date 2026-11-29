@@ -17,19 +17,19 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Shared behaviour of the Wabet Basin and Steeping Jar: curing principles and draining them through a spout.
- * The spout is a separate vessel tap block placed beside the vessel.
+ * Shared behaviour of the vessels: the Wabet Basin, Steeping Jar, Alembic, Natron Bed and Storage Jar. They hold a libation,
+ * run their operation (if any) and drain it through an open spout. The spout is a separate vessel tap block placed beside the vessel.
  */
-public abstract class CuringVesselBlock extends BaseEntityBlock {
+public abstract class VesselBlock extends BaseEntityBlock {
 
-    protected CuringVesselBlock(BlockBehaviour.Properties properties) {
+    protected VesselBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     /**
      * @return the block entity type of this vessel.
      */
-    protected abstract BlockEntityType<CuringVesselBlockEntity> blockEntityType();
+    protected abstract BlockEntityType<VesselBlockEntity> blockEntityType();
 
     /**
      * @return the properties that configure the vessel.
@@ -38,12 +38,12 @@ public abstract class CuringVesselBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new CuringVesselBlockEntity(this.blockEntityType(), pos, state, this.vesselProperties());
+        return new VesselBlockEntity(this.blockEntityType(), pos, state, this.vesselProperties());
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return LibationUtils.ticker(level, type, this.blockEntityType(), CuringVesselBlockEntity::tick, LibationClientEffects.get()::tickVessel);
+        return LibationUtils.ticker(level, type, this.blockEntityType(), VesselBlockEntity::tick, LibationClientEffects.get()::tickVessel);
     }
 
     @Override
@@ -55,5 +55,4 @@ public abstract class CuringVesselBlock extends BaseEntityBlock {
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         return LibationUtils.comparatorSignal(level, pos);
     }
-
 }

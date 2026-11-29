@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.libation.item;
 import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.ChatFormatting;
@@ -56,7 +57,13 @@ public class NatronSpongeItem extends Item {
         }
 
         Libation poured = pourOut(blockHandler);
-        if (poured.isEmpty()) {
+        // A natron bed also discards its byproduct, which only the fluid capability from below exposes.
+        boolean discardedByproduct = false;
+        if (level.getBlockEntity(pos) instanceof VesselBlockEntity vessel && !vessel.getByproduct().isEmpty()) {
+            vessel.discardByproduct();
+            discardedByproduct = true;
+        }
+        if (poured.isEmpty() && !discardedByproduct) {
             return InteractionResult.PASS;
         }
 

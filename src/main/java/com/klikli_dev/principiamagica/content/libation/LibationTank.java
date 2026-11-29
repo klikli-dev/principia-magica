@@ -17,6 +17,8 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * The single libation held by a vessel, exposed as a NeoForge {@link FluidStacksResourceHandler} with one slot.
  * <p>
@@ -35,6 +37,10 @@ public class LibationTank extends FluidStacksResourceHandler {
     private final VesselLimits limits;
     private final SyncThrottle sync;
     private final Runnable onContentsChanged;
+    /**
+     * Whether the tank takes input at all right now. Vessels close their input while they hold a processed libation.
+     */
+    private BooleanSupplier inputOpen = () -> true;
     /**
      * True while {@link #set(Libation)} replaces the contents, which does not sync the owner.
      */
@@ -66,6 +72,15 @@ public class LibationTank extends FluidStacksResourceHandler {
 
     public VesselLimits limits() {
         return this.limits;
+    }
+
+    /**
+     * Sets whether the tank takes input. Refused input leaves the contents as they are, outputs are not affected.
+     *
+     * @param inputOpen the check, run on every insertion.
+     */
+    public void setInputOpen(BooleanSupplier inputOpen) {
+        this.inputOpen = inputOpen;
     }
 
     /**
@@ -156,7 +171,7 @@ public class LibationTank extends FluidStacksResourceHandler {
     @Override
     public boolean isValid(int index, FluidResource resource) {
         Chain chain = FluidRegistry.chainOf(resource);
-        if (chain == null || !this.limits.fits(new Libation(chain, 1))) {
+        if (chain == null || !this.limits.fits(new Libation(chain, 1)) || !this.inputOpen.getAsBoolean()) {
             return false;
         }
         return this.getResource(index).isEmpty() || this.getResource(index).equals(resource);

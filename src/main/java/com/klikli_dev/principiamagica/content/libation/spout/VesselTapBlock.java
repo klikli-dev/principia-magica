@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.spout;
 
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import com.mojang.serialization.MapCodec;
@@ -53,7 +53,7 @@ public class VesselTapBlock extends SpoutBlock {
 
     @Override
     protected boolean acceptsHost(@Nullable BlockEntity host) {
-        return host instanceof CuringVesselBlockEntity;
+        return host instanceof VesselBlockEntity;
     }
 
     @Override

@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class WabetBasinBlock extends CuringVesselBlock {
+public class WabetBasinBlock extends VesselBlock {
     public static final MapCodec<WabetBasinBlock> CODEC = simpleCodec(WabetBasinBlock::new);
 
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 12, 15);
@@ -36,7 +36,7 @@ public class WabetBasinBlock extends CuringVesselBlock {
     }
 
     @Override
-    protected BlockEntityType<CuringVesselBlockEntity> blockEntityType() {
+    protected BlockEntityType<VesselBlockEntity> blockEntityType() {
         return BlockEntityTypeRegistry.WABET_BASIN.get();
     }
 

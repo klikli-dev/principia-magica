@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.libation;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,7 +55,7 @@ public final class LibationClientEffects {
         default void tickDrying(Level level, BlockPos pos, BlockState state, DryingSlabBlockEntity drying) {
         }
 
-        default void tickVessel(Level level, BlockPos pos, BlockState state, CuringVesselBlockEntity vessel) {
+        default void tickVessel(Level level, BlockPos pos, BlockState state, VesselBlockEntity vessel) {
         }
     }
 }

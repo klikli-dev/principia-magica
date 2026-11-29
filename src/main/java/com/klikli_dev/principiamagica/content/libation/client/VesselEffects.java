@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.libation.client;
 import com.klikli_dev.magicparticleslib.premade.particle.glow.GlowParticleOptions;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +30,7 @@ public final class VesselEffects {
     private VesselEffects() {
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, CuringVesselBlockEntity vessel) {
+    public static void tick(Level level, BlockPos pos, BlockState state, VesselBlockEntity vessel) {
         if (!(level instanceof ClientLevel clientLevel)) {
             return;
         }

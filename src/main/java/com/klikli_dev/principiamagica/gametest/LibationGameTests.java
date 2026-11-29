@@ -21,7 +21,7 @@ import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
 import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
@@ -394,7 +394,7 @@ public class LibationGameTests {
 
         Player player = helper.makeMockServerPlayerInLevel();
         InteractionResult taken = be.useWithoutItem(player);
-        helper.assertTrue(taken.consumesAction() && be.getStack().isEmpty(), "A player should take the stack back out of the slab");
+        helper.assertTrue(taken.consumesAction() && be.getQueue().isEmpty(), "A player should take the stack back out of the slab");
         helper.assertTrue(player.getInventory().countItem(Items.BONE) == 1, "The taken stack should land in the player's inventory");
         helper.succeed();
     }

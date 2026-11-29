@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class SteepingJarBlock extends CuringVesselBlock {
+public class SteepingJarBlock extends VesselBlock {
     public static final MapCodec<SteepingJarBlock> CODEC = simpleCodec(SteepingJarBlock::new);
 
     /**
@@ -49,7 +49,7 @@ public class SteepingJarBlock extends CuringVesselBlock {
     }
 
     @Override
-    protected BlockEntityType<CuringVesselBlockEntity> blockEntityType() {
+    protected BlockEntityType<VesselBlockEntity> blockEntityType() {
         return BlockEntityTypeRegistry.STEEPING_JAR.get();
     }
 

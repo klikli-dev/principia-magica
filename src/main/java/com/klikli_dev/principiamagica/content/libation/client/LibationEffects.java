@@ -14,7 +14,7 @@ import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
@@ -78,7 +78,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     }
 
     @Override
-    public void tickVessel(Level level, BlockPos pos, BlockState state, CuringVesselBlockEntity vessel) {
+    public void tickVessel(Level level, BlockPos pos, BlockState state, VesselBlockEntity vessel) {
         VesselEffects.tick(level, pos, state, vessel);
     }
 
@@ -129,14 +129,14 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         if (host instanceof LibationSlabBlockEntity slab) {
             return slab.getDrainColor();
         }
-        if (host instanceof CuringVesselBlockEntity vessel) {
+        if (host instanceof VesselBlockEntity vessel) {
             return vessel.getDrainColor();
         }
         return Chain.EMPTY.color();
     }
 
     private static LiquidArea liquidOf(BlockEntity blockEntity) {
-        if (blockEntity instanceof CuringVesselBlockEntity vessel) {
+        if (blockEntity instanceof VesselBlockEntity vessel) {
             return vessel.properties().liquid();
         }
         if (blockEntity instanceof CatchTroughBlockEntity) {
