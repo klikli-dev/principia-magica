@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.libation.slab;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
 import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
@@ -46,28 +47,37 @@ import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
-import net.neoforged.neoforge.transfer.resource.ResourceStack;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Holds a stack of one washable item type and water. Water is poured in through the fluid transfer API, so buckets and other
- * fluid containers work. The items dissolve one at a time: each item dissolves into a {@link Libation} (its {@link Offering}) that
- * is settled into the internal {@link LibationTank}, which needs water for the dissolved volume. The libation drains through an
- * open spout into the drain target below the spout.
+ * Holds water, a queue of offerings and an internal {@link LibationTank}.
  * <p>
- * Water and items can be inserted from pipes and hoppers through the block capabilities. Neither can be extracted that way.
+ * The queue is ordered and holds up to {@link #QUEUE_SIZE} stacks. Insertion appends to the queue: a stack merges only into the
+ * last stack, when it holds the same item and components. The front of the queue dissolves one item at a time: each item
+ * dissolves into a {@link Libation} (its {@link Offering}) that is settled into the internal tank, which needs water for the
+ * dissolved volume. The slab waits, with a reason, while the water or the tank cannot take the next item. The libation drains
+ * through an open spout into the drain target below the spout.
+ * <p>
+ * Pipes and hoppers insert through the block capabilities and cannot extract. Players take the last stack of the queue back.
  */
 public class LibationSlabBlockEntity extends LibationBlockEntity {
     public static final int WATER_CAPACITY = LibationFlow.CAPACITY;
     public static final int DISSOLVE_TIME = 40;
+    public static final int QUEUE_SIZE = 8;
     public static final int NO_SLOT = -1;
 
+    private static final String BLOCKED_KEY = "blocked";
+
     private final SyncThrottle sync = new SyncThrottle(this);
-    private final ItemStacksResourceHandler items = new ItemHandler();
+    private final QueueHandler queue = new QueueHandler();
     private final FluidStacksResourceHandler water = new WaterHandler();
     private final ResourceHandler<FluidResource> waterInput = new InsertOnlyResourceHandler<>(this.water);
-    private final ResourceHandler<ItemResource> itemInput = new InsertOnlyResourceHandler<>(this.items);
+    private final ResourceHandler<ItemResource> itemInput = new InsertOnlyResourceHandler<>(this.queue);
     private int dissolveSlot = NO_SLOT;
     private final ProgressTracker dissolve = new ProgressTracker(this.sync);
     private int dissolveColor = Libation.EMPTY.chain().color();
@@ -75,6 +85,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     private final ResourceHandler<FluidResource> libationOutput = new ExtractOnlyResourceHandler<>(this.tank);
     private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.libationOutput);
     private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
+    private @Nullable Reason blocked;
     /**
      * Client-only: the water level shown, eased towards the synced water, see {@link #getDisplayedWater}.
      */
@@ -85,11 +96,28 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the stack on the slab, or empty. The stack holds one item type.
+     * @return the queued stacks, front first. Each entry holds one item type.
      */
-    public ItemStack getStack() {
-        ItemResource resource = this.items.getResource(0);
-        return resource.isEmpty() ? ItemStack.EMPTY : resource.toStack(this.items.getAmountAsInt(0));
+    public List<ItemStack> getQueue() {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int index = 0; index < QUEUE_SIZE; index++) {
+            ItemResource resource = this.queue.getResource(index);
+            if (!resource.isEmpty()) {
+                stacks.add(resource.toStack(this.queue.getAmountAsInt(index)));
+            }
+        }
+        return stacks;
+    }
+
+    /**
+     * @return the number of items in the queue, counting every item of every stack.
+     */
+    public int getQueuedItems() {
+        int count = 0;
+        for (int index = 0; index < QUEUE_SIZE; index++) {
+            count += this.queue.getAmountAsInt(index);
+        }
+        return count;
     }
 
     /**
@@ -113,6 +141,13 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
 
     public boolean isDissolving() {
         return this.dissolveSlot != NO_SLOT;
+    }
+
+    /**
+     * @return the reason the queue waits, or null if it runs or is empty.
+     */
+    public @Nullable Reason blockedReason() {
+        return this.blocked;
     }
 
     /**
@@ -207,20 +242,18 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
             return InteractionResult.SUCCESS;
         }
 
-        // The handler refused the item, explain why. The rules themselves live in the item handler.
+        // The handler refused the item, explain why. The rules themselves live in the queue handler.
         if (Offerings.get(held).isEmpty()) {
             LibationUtils.message(player, "message.principiamagica.libation_slab.not_washable");
-            return InteractionResult.SUCCESS;
-        }
-        ItemStack current = this.getStack();
-        if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, held)) {
-            LibationUtils.message(player, "message.principiamagica.libation_slab.other_item");
             return InteractionResult.SUCCESS;
         }
         LibationUtils.message(player, "message.principiamagica.libation_slab.full");
         return InteractionResult.SUCCESS;
     }
 
+    /**
+     * Players take the last stack of the queue back. The stack that dissolves at the front cannot be taken while it dissolves.
+     */
     @Override
     public InteractionResult useWithoutItem(Player player) {
         if (!player.getMainHandItem().isEmpty()) {
@@ -229,20 +262,21 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         if (this.level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (this.items.getResource(0).isEmpty()) {
+        int last = this.queue.lastIndex();
+        if (last < 0) {
             return InteractionResult.PASS;
         }
-        if (this.isDissolving()) {
+        if (this.isDissolving() && last == 0) {
             return InteractionResult.SUCCESS;
         }
 
-        // Pipes only insert into the slab, see itemInput. Players take the stack back through the item handler.
         try (Transaction transaction = Transaction.open(null)) {
-            ResourceStack<ItemResource> taken = ResourceHandlerUtil.extractFirst(this.items, resource -> true, Integer.MAX_VALUE, transaction);
-            if (taken == null) {
+            ItemResource resource = this.queue.getResource(last);
+            int taken = this.queue.extract(last, resource, this.queue.getAmountAsInt(last), transaction);
+            if (taken <= 0) {
                 return InteractionResult.PASS;
             }
-            PlayerInventoryWrapper.of(player).placeItemBackInInventory(taken.resource(), taken.amount(), transaction);
+            PlayerInventoryWrapper.of(player).placeItemBackInInventory(resource, taken, transaction);
             transaction.commit();
         }
         this.level.playSound(null, this.worldPosition, SoundRegistry.LIBATION_SLAB_TAKE_ITEM.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -250,7 +284,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * Advances the dissolving item, or starts dissolving the stack if the water and the tank can take its libation.
+     * Advances the dissolving item, or starts dissolving the front item if the water and the tank can take its libation.
      */
     private void tickDissolve() {
         if (!this.isDissolving()) {
@@ -262,14 +296,22 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     }
 
     private void tryStartDissolve() {
-        if (this.items.getResource(0).isEmpty() || this.getWater() <= 0) {
+        Libation dissolved = this.dissolving();
+        if (dissolved == null) {
+            this.setBlocked(null);
+            return;
+        }
+        if (waterCost(dissolved) > this.getWater()) {
+            this.setBlocked(Outcome.Reason.NOT_ENOUGH_WATER);
+            return;
+        }
+        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1);
+        if (settled instanceof Outcome.Blocked<Settling.Settled> blockedOutcome) {
+            this.setBlocked(blockedOutcome.reason());
             return;
         }
 
-        Libation dissolved = this.dissolving();
-        if (dissolved == null || !this.canDissolve(dissolved)) {
-            return;
-        }
+        this.setBlocked(null);
         this.dissolveSlot = 0;
         this.dissolve.restart();
         this.dissolveColor = dissolved.chain().color();
@@ -282,7 +324,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
      */
     private void finishDissolve() {
         Libation dissolved = this.dissolving();
-        if (this.items.getResource(0).isEmpty() || dissolved == null) {
+        if (this.queue.getResource(0).isEmpty() || dissolved == null) {
             this.dissolveSlot = NO_SLOT;
             return;
         }
@@ -293,9 +335,12 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         }
 
         try (Transaction transaction = Transaction.open(null)) {
-            this.items.extract(0, this.items.getResource(0), 1, transaction);
+            this.queue.extract(0, this.queue.getResource(0), 1, transaction);
             this.water.extract(0, FluidResource.of(Fluids.WATER), waterCost(dissolved), transaction);
             transaction.commit();
+        }
+        if (this.queue.getAmountAsInt(0) == 0) {
+            this.queue.shiftForward();
         }
         this.tank.set(ok.value().libation());
         this.dissolveColor = dissolved.chain().color();
@@ -306,14 +351,21 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the libation the stack on the slab dissolves into, or null if the slab is empty or the item is profane.
+     * @return the libation the front item dissolves into, or null if the queue is empty or the item is profane.
      */
     private @Nullable Libation dissolving() {
-        ItemStack stack = this.getStack();
-        if (stack.isEmpty()) {
+        ItemResource front = this.queue.getResource(0);
+        if (front.isEmpty()) {
             return null;
         }
-        return Offerings.get(stack).map(Offering::dissolve).orElse(null);
+        return Offerings.get(front.getItem()).map(Offering::dissolve).orElse(null);
+    }
+
+    private void setBlocked(@Nullable Reason reason) {
+        if (this.blocked != reason) {
+            this.blocked = reason;
+            this.sync.syncNow();
+        }
     }
 
     /**
@@ -323,57 +375,98 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         return Math.max(1, dissolved.volume());
     }
 
-    /**
-     * @return true if the water covers the dissolved volume and the tank accepts the settled result.
-     */
-    private boolean canDissolve(Libation dissolved) {
-        if (waterCost(dissolved) > this.getWater()) {
-            return false;
-        }
-        return Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1).isOk();
-    }
-
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        this.dropItem(this.getStack());
+        this.dropItems(this.getQueue().toArray(new ItemStack[0]));
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.items.deserialize(input.childOrEmpty("items"));
+        this.queue.deserialize(input.childOrEmpty("items"));
         this.water.deserialize(input.childOrEmpty("water"));
         this.dissolveSlot = input.getIntOr("dissolve_slot", NO_SLOT);
         this.dissolve.load(input);
         this.dissolveColor = input.getIntOr("dissolve_color", Libation.EMPTY.chain().color());
         this.tank.deserialize(input.childOrEmpty("libation"));
         this.drain.load(input);
+        this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        this.items.serialize(output.child("items"));
+        this.queue.serialize(output.child("items"));
         this.water.serialize(output.child("water"));
         output.putInt("dissolve_slot", this.dissolveSlot);
         this.dissolve.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putInt("dissolve_color", this.dissolveColor);
         this.tank.serialize(output.child("libation"));
         this.drain.save(output);
+        if (this.blocked != null) {
+            output.putString(BLOCKED_KEY, this.blocked.name());
+        }
+    }
+
+    private static @Nullable Reason reasonOf(String name) {
+        for (Outcome.Reason reason : Outcome.Reason.values()) {
+            if (reason.name().equals(name)) {
+                return reason;
+            }
+        }
+        return null;
     }
 
     /**
-     * Holds one item type up to its max stack size, limited to offerings. Changes sync to the clients at once, as the
-     * items are visible.
+     * The queue of offerings. Slot 0 is the front, the queue never has gaps. Only offerings are accepted, and a stack merges only
+     * into the last stack of the queue.
      */
-    private final class ItemHandler extends ItemStacksResourceHandler {
-        private ItemHandler() {
-            super(1);
+    private final class QueueHandler extends ItemStacksResourceHandler {
+        private QueueHandler() {
+            super(QUEUE_SIZE);
         }
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
             return Offerings.get(resource.getItem()).isPresent();
+        }
+
+        /**
+         * Appends to the queue: the last stack takes the item if it holds the same item, otherwise the next empty slot does.
+         */
+        @Override
+        public int insert(ItemResource resource, int amount, TransactionContext transaction) {
+            int last = this.lastIndex();
+            int moved = 0;
+            if (last >= 0 && this.getResource(last).equals(resource)) {
+                moved = this.insert(last, resource, amount, transaction);
+            }
+            if (moved == 0 && last + 1 < QUEUE_SIZE) {
+                moved = this.insert(last + 1, resource, amount, transaction);
+            }
+            return moved;
+        }
+
+        /**
+         * @return the index of the last non-empty stack, or -1 if the queue is empty.
+         */
+        private int lastIndex() {
+            for (int index = QUEUE_SIZE - 1; index >= 0; index--) {
+                if (!this.getResource(index).isEmpty()) {
+                    return index;
+                }
+            }
+            return -1;
+        }
+
+        /**
+         * Moves every stack behind the front one slot forward, once the front stack is used up.
+         */
+        private void shiftForward() {
+            for (int index = 0; index + 1 < QUEUE_SIZE; index++) {
+                this.set(index, this.getResource(index + 1), this.getAmountAsInt(index + 1));
+            }
+            this.set(QUEUE_SIZE - 1, ItemResource.EMPTY, 0);
         }
 
         @Override
