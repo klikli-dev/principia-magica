@@ -34,6 +34,14 @@ public class ENUSProvider extends LanguageProvider {
         this.add("block.principiamagica.catch_trough", "Catch Trough");
         this.add("block.principiamagica.wabet_basin", "Wabet Basin");
         this.add("block.principiamagica.steeping_jar", "Steeping Jar");
+this.add("block.principiamagica.alembic", "Alembic");
+        this.add("jei.principiamagica.info.wabet_basin", "Union (light): the first two neighbouring primals that unite become their light compound, then 20% dissipates. Needs light 9 or more, brighter is faster.");
+        this.add("jei.principiamagica.info.steeping_jar", "Union (dark): the dark compounds, with the same 20% dissipation. Closes its lid while it works and takes twice as long.");
+        this.add("jei.principiamagica.info.alembic", "Distillation: the first link moves to the end and settles there, then 10% dissipates. Needs at least two links.");
+        this.add("jei.principiamagica.info.natron_bed", "Purification: one unit of the last principle splits off as a byproduct, taken from below once the main tank is empty. Then 10% dissipates.");
+        this.add("jei.principiamagica.info.storage_jar", "Storage: holds a libation unchanged, runs no operation.");
+this.add("block.principiamagica.natron_bed", "Natron Bed");
+this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.drying_slab", "Drying Slab");
 
         this.add("subtitles.principiamagica.libation_slab.pour", "Principles pour");
@@ -88,7 +96,6 @@ public class ENUSProvider extends LanguageProvider {
 
         this.add("message.principiamagica.libation_slab.not_washable", "Nothing can be washed from this");
         this.add("message.principiamagica.libation_slab.full", "The slab is full");
-        this.add("message.principiamagica.libation_slab.other_item", "The slab already holds a different item");
         this.add("message.principiamagica.libation_slab.water_full", "The slab already holds water");
         this.add("message.principiamagica.libation_slab.water_only", "The slab only takes water");
 
@@ -272,32 +279,24 @@ public class ENUSProvider extends LanguageProvider {
         this.add("hud.principiamagica.stylus.hint.select", "%s: select");
         this.add("hud.principiamagica.stylus.hint.deselect", "%s: deselect");
         this.add("hud.principiamagica.libation.empty", "Empty");
-        this.add("hud.principiamagica.libation.status.curing", "Curing");
-        this.add("hud.principiamagica.libation.status.spout_open", "Spout open");
-        this.add("hud.principiamagica.libation.status.spout_closed", "Spout closed");
-        this.add("hud.principiamagica.libation.status.no_spout", "No spout attached");
-        this.add("hud.principiamagica.libation.status.tap_open", "Tap open");
-        this.add("hud.principiamagica.libation.status.tap_closed", "Tap closed");
-        this.add("hud.principiamagica.libation.status.no_tap", "No tap attached");
-        this.add("hud.principiamagica.libation.status.no_target", "Nothing below to receive the drain");
-        this.add("hud.principiamagica.libation.status.no_recipe", "No recipe");
-        this.add("hud.principiamagica.libation.status.too_dark", "Too dark");
-        this.add("hud.principiamagica.libation.status.dried", "Dried");
-        this.add("hud.principiamagica.libation.status.dissolving", "Dissolving");
-        this.add("hud.principiamagica.libation.status.drying", "Drying");
-        this.add("hud.principiamagica.libation.status.output_full", "Output full");
-        this.add("hud.principiamagica.libation.status.steeping", "Steeping");
-        this.add("hud.principiamagica.libation.status.missing_principles", "Missing principles");
-        this.add("hud.principiamagica.libation.water", "Water %s/%s mB");
+this.add("hud.principiamagica.slab.queue", "Queue: %s");
+this.add("hud.principiamagica.vessel.processing", "Processing: %s%%");
+this.add("hud.principiamagica.vessel.processed", "Processed, empties to run again");
+this.add("hud.principiamagica.natron_bed.byproduct", "Byproduct: %s mB");
+this.add("hud.principiamagica.blocked", "Waiting: %s");
+this.add("hud.principiamagica.blocked.too_few_links", "Needs at least two links");
+this.add("hud.principiamagica.blocked.no_unitable_pair", "No two primals can unite here");
+this.add("hud.principiamagica.blocked.main_would_empty", "Would leave nothing behind");
+this.add("hud.principiamagica.blocked.too_many_links", "Too many links for this vessel");
+this.add("hud.principiamagica.blocked.too_high_multiplicity", "A principle repeats too often");
+this.add("hud.principiamagica.blocked.too_much_volume", "More than this vessel holds");
+this.add("hud.principiamagica.blocked.not_enough_water", "Not enough water to dissolve");
+this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or more");
         this.add("principle.principiamagica.amount", "%s mB");
         this.add(Principle.PREFIXED_NAME_KEY, "Principle: %s");
         this.add("jei.principiamagica.principle.amount", "Amount: %s");
         this.add("jei.principiamagica.libation", "Libation");
-        this.add("jei.principiamagica.wabet_curing", "Wabet Curing");
-        this.add("jei.principiamagica.steeping_jar_curing", "Steeping Jar Curing");
-        this.add("jei.principiamagica.steeping", "Steeping");
         this.add("jei.principiamagica.drying", "Drying");
-        this.add("jei.principiamagica.curing.light_min", "Needs light ≥ %s");
         this.add("jei.principiamagica.time_at_full_light", "%s s at full light");
         this.add("jei.principiamagica.time", "%s s");
         this.add("gui.principiamagica.golem.status_hint.no_purpose", "Give it an axiom");

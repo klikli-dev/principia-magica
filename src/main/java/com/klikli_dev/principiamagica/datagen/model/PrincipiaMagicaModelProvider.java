@@ -81,6 +81,9 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
 
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.WABET_BASIN.get(), plainVariant("wabet_basin")));
         jarBlockState(blockModels, BlockRegistry.STEEPING_JAR.get());
+        alembicBlockState(blockModels, BlockRegistry.ALEMBIC.get());
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NATRON_BED.get(), plainVariant("natron_bed")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.STORAGE_JAR.get(), plainVariant("storage_jar")));
 
         openableBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get(), "libation_spout_off", "libation_spout_on");
         openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");
@@ -115,6 +118,26 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         generator.with(plainVariant("steeping_jar"));
         generator.with(new ConditionBuilder().term(SteepingJarBlock.LIDDED, true), plainVariant("steeping_jar_lid"));
         blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The alembic model has its beak to the east. It is rotated so the beak points to the facing.
+     */
+    private static void alembicBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("alembic").with(alembicRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    private static VariantMutator alembicRotation(Direction facing) {
+        return switch (facing) {
+            case SOUTH -> BlockModelGenerators.Y_ROT_90;
+            case WEST -> BlockModelGenerators.Y_ROT_180;
+            case NORTH -> BlockModelGenerators.Y_ROT_270;
+            default -> BlockModelGenerators.NOP;
+        };
     }
 
     /**

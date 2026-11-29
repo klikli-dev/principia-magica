@@ -6,9 +6,12 @@ package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -23,9 +26,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -80,8 +85,23 @@ public class LibationHud {
             barFraction = stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY;
             barColor = stored.chain().color();
             lines.add(Component.translatable("hud.principiamagica.water", slab.getWater()));
+            lines.add(Component.translatable("hud.principiamagica.slab.queue", slab.getQueuedItems()));
             if (slab.isDissolving()) {
                 lines.add(Component.translatable("hud.principiamagica.slab.dissolving"));
+            } else if (slab.blockedReason() != null) {
+                lines.add(blockedLine(slab.blockedReason()));
+            }
+        } else if (blockEntity instanceof VesselBlockEntity vessel) {
+            Libation libation = vessel.getLibation();
+            lines.add(libationLine(libation));
+            barFraction = libation.volume() / (float) vessel.libationTank().limits().maxVolume();
+            barColor = libation.chain().color();
+            Component pass = passLine(vessel, level.getGameTime(), partialTick);
+            if (pass != null) {
+                lines.add(pass);
+            }
+            if (!vessel.getByproduct().isEmpty()) {
+                lines.add(Component.translatable("hud.principiamagica.natron_bed.byproduct", vessel.getByproduct().volume()));
             }
         } else if (blockEntity instanceof LibationContainer container) {
             Libation libation = container.getLibation();
@@ -105,6 +125,34 @@ public class LibationHud {
             return Component.translatable("hud.principiamagica.libation.empty");
         }
         return Component.translatable("hud.principiamagica.libation", libation.chain().text(), libation.volume(), libation.ka());
+    }
+
+    /**
+     * @return the status of the pass: processed, the reason it waits, or the progress in percent. Null while the vessel is empty.
+     */
+    private static @Nullable Component passLine(VesselBlockEntity vessel, long gameTime, float partialTick) {
+        if (vessel.properties().operation() == VesselProperties.Operation.NONE) {
+            return null;
+        }
+        if (vessel.isProcessed()) {
+            return Component.translatable("hud.principiamagica.vessel.processed");
+        }
+        if (vessel.blockedReason() != null) {
+            return blockedLine(vessel.blockedReason());
+        }
+        if (vessel.getLibation().isEmpty()) {
+            return null;
+        }
+        float progress = vessel.getPassProgress(gameTime, partialTick) / vessel.currentPassTime();
+        return Component.translatable("hud.principiamagica.vessel.processing", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100));
+    }
+
+    /**
+     * @return the line that says why a slab or vessel waits.
+     */
+    private static Component blockedLine(Outcome.Reason reason) {
+        return Component.translatable("hud.principiamagica.blocked",
+                Component.translatable("hud.principiamagica.blocked." + reason.name().toLowerCase(Locale.ROOT)));
     }
 
     private void renderPanel(GuiGraphicsExtractor graphics, Font font, List<Component> lines, float barFraction, int barColor, int x, int y) {

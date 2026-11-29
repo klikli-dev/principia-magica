@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 public class VesselBlockItem extends BlockItem {
 
     public VesselBlockItem(Block block, Item.Properties properties) {
-        super(block, properties);
+        super(block, properties.useBlockDescriptionPrefix());
     }
 
     @Override

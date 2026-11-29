@@ -57,6 +57,9 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.CATCH_TROUGH.get())
                 .add(BlockRegistry.WABET_BASIN.get())
                 .add(BlockRegistry.STEEPING_JAR.get())
+            .add(BlockRegistry.ALEMBIC.get())
+            .add(BlockRegistry.NATRON_BED.get())
+            .add(BlockRegistry.STORAGE_JAR.get())
                 .add(BlockRegistry.DRYING_SLAB.get());
     }
 }

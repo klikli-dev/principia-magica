@@ -103,6 +103,18 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("BWB", "BCB", "BBB"),
                 Map.of('B', Items.BRICK, 'W', Items.STRING, 'C', Items.COPPER_INGOT));
 
+        this.shaped(consumer, ItemRegistry.ALEMBIC.get(),
+                List.of("CTC", "T T"),
+                Map.of('C', Items.COPPER_INGOT, 'T', Items.TERRACOTTA));
+
+        this.shaped(consumer, ItemRegistry.NATRON_BED.get(),
+                List.of("SSS", "CCC"),
+                Map.of('S', Items.SAND, 'C', Items.CALCITE));
+
+        this.shaped(consumer, ItemRegistry.STORAGE_JAR.get(),
+                List.of("TTT", "T T", "TTT"),
+                Map.of('T', Items.TERRACOTTA));
+
         this.shaped(consumer, ItemRegistry.DRYING_SLAB.get(),
                 List.of("CCC", "SSS"),
                 Map.of('C', Items.SUGAR_CANE, 'S', Items.SANDSTONE_SLAB));

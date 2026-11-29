@@ -475,6 +475,44 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT =
             TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_eight", () -> LibationGameTests::natronSpongeRecipeProducesEight);
 
+    // --- Alchemy ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_DISSOLVES_FRONT_FIRST =
+            TEST_FUNCTIONS.register("alchemy_slab_dissolves_front_first", () -> AlchemyGameTests::slabDissolvesFrontFirst);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_DISSOLVES_COAL_FIRST =
+            TEST_FUNCTIONS.register("alchemy_slab_dissolves_coal_first", () -> AlchemyGameTests::slabDissolvesCoalFirst);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_QUEUE_MERGES_ONLY_INTO_LAST_STACK =
+            TEST_FUNCTIONS.register("alchemy_slab_queue_merges_only_into_last_stack", () -> AlchemyGameTests::slabQueueMergesOnlyIntoLastStack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_REFUSES_WHEN_LIMITS_ARE_EXCEEDED =
+            TEST_FUNCTIONS.register("alchemy_slab_refuses_when_limits_are_exceeded", () -> AlchemyGameTests::slabRefusesWhenLimitsAreExceeded);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_WAITS_FOR_WATER =
+            TEST_FUNCTIONS.register("alchemy_slab_waits_for_water", () -> AlchemyGameTests::slabWaitsForWater);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_BASIN_UNIONS_IN_LIGHT =
+            TEST_FUNCTIONS.register("alchemy_basin_unions_in_light", () -> AlchemyGameTests::basinUnionsInLight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_BASIN_IDLES_IN_DARKNESS =
+            TEST_FUNCTIONS.register("alchemy_basin_idles_in_darkness", () -> AlchemyGameTests::basinIdlesInDarkness);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STEEPING_JAR_UNIONS_IN_DARKNESS =
+            TEST_FUNCTIONS.register("alchemy_steeping_jar_unions_in_darkness", () -> AlchemyGameTests::steepingJarUnionsInDarkness);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_ALEMBIC_DISTILLS =
+            TEST_FUNCTIONS.register("alchemy_alembic_distills", () -> AlchemyGameTests::alembicDistills);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT =
+            TEST_FUNCTIONS.register("alchemy_natron_bed_purifies_into_byproduct", () -> AlchemyGameTests::natronBedPurifiesIntoByproduct);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =
+            TEST_FUNCTIONS.register("alchemy_processed_vessel_rejects_input", () -> AlchemyGameTests::processedVesselRejectsInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION =
+            TEST_FUNCTIONS.register("alchemy_storage_jar_holds_without_operation", () -> AlchemyGameTests::storageJarHoldsWithoutOperation);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS =
             TEST_FUNCTIONS.register("libation_tank_only_accepts_identical_chains_within_limits", () -> LibationGameTests::libationTankOnlyAcceptsIdenticalChainsWithinLimits);
 
@@ -617,6 +655,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerFarmingTests(event, environment, structure);
         registerLumberjackTests(event, environment, structure);
         registerLibationTests(event, environment, structure);
+        registerAlchemyTests(event, environment, structure);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -791,6 +830,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
+    }
+
+    private static void registerAlchemyTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, ALCHEMY_SLAB_DISSOLVES_FRONT_FIRST, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_SLAB_DISSOLVES_COAL_FIRST, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_SLAB_QUEUE_MERGES_ONLY_INTO_LAST_STACK, environment, structure, 40, 0);
+        registerTest(event, ALCHEMY_SLAB_REFUSES_WHEN_LIMITS_ARE_EXCEEDED, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_SLAB_WAITS_FOR_WATER, environment, structure, 200, 0);
+        registerTest(event, ALCHEMY_BASIN_UNIONS_IN_LIGHT, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_BASIN_IDLES_IN_DARKNESS, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_STEEPING_JAR_UNIONS_IN_DARKNESS, environment, structure, 400, 0);
+        registerTest(event, ALCHEMY_ALEMBIC_DISTILLS, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
+        registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
     }
 
     private static void registerTest(

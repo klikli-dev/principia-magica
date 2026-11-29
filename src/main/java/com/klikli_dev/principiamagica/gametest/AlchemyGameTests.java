@@ -1,0 +1,357 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.FluidRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+/**
+ * Gametests of the alchemical machines of T1: the libation slab queue, the vessels that run a pass (Wabet Basin, Steeping Jar,
+ * Alembic, Natron Bed) and the Storage Jar that holds without an operation.
+ */
+public class AlchemyGameTests {
+
+    private static final BlockPos ORIGIN = new BlockPos(3, 2, 3);
+
+    private static final Chain SILT_ASH = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
+    private static final Chain ASH_SILT = Chain.of(new Link(PrincipleRegistry.ASH, 1), new Link(PrincipleRegistry.SILT, 1));
+    private static final Chain SILT_ASH_TWICE = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 2));
+
+    /**
+     * Gravel dissolves into Silt (common, 100 Ka), coal into Ash (basic, 250 Ka). Both have weight 1, so the joined Ka of 350 is
+     * 175 mB of Silt A- Ash.
+     */
+    private static final int SILT_ASH_VOLUME = 175;
+
+    /**
+     * Gravel then coal: the front item dissolves first, so the chain is Silt A- Ash.
+     */
+    public static void slabDissolvesFrontFirst(GameTestHelper helper) {
+        LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
+        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
+        insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
+
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(slab.getStored().chain().equals(SILT_ASH),
+                    "Gravel then coal should settle to Silt A- Ash, got " + slab.getStored().chain().text().getString());
+            helper.assertTrue(slab.getStored().volume() == SILT_ASH_VOLUME,
+                    "The joined libation should be " + SILT_ASH_VOLUME + " mB, got " + slab.getStored().volume());
+            helper.assertTrue(slab.getQueue().isEmpty(), "Both items should have dissolved, queue is " + slab.getQueue());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Coal then gravel: the coal dissolves first, so the chain is Ash A- Silt, the order of the chain follows the queue.
+     */
+    public static void slabDissolvesCoalFirst(GameTestHelper helper) {
+        LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
+        insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
+        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
+
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(slab.getStored().chain().equals(ASH_SILT),
+                    "Coal then gravel should settle to Ash A- Silt, got " + slab.getStored().chain().text().getString());
+            helper.assertTrue(slab.getStored().volume() == SILT_ASH_VOLUME,
+                    "The joined libation should be " + SILT_ASH_VOLUME + " mB, got " + slab.getStored().volume());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The queue appends: an item merges only into the last stack, when it holds the same item.
+     */
+    public static void slabQueueMergesOnlyIntoLastStack(GameTestHelper helper) {
+        LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
+        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
+        insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
+        insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
+        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
+
+        helper.assertTrue(slab.getQueue().size() == 3, "Gravel, coal and gravel should not merge across the coal, queue is " + slab.getQueue());
+        helper.assertTrue(slab.getQueue().get(1).getCount() == 2, "Two coals should merge into one stack, queue is " + slab.getQueue());
+        helper.succeed();
+    }
+
+    /**
+     * Stacking Silt beyond the multiplicity limit of the T1 vessel is refused: the third gravel waits in the queue with a reason.
+     */
+    public static void slabRefusesWhenLimitsAreExceeded(GameTestHelper helper) {
+        LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
+        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
+        insertItem(helper, ORIGIN, new ItemStack(Items.COBBLESTONE));
+        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
+
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(slab.getQueuedItems() == 1, "The third item should wait in the queue, queued " + slab.getQueuedItems());
+            helper.assertTrue(slab.blockedReason() == Outcome.Reason.TOO_HIGH_MULTIPLICITY,
+                    "The slab should say the multiplicity is too high, reason is " + slab.blockedReason());
+            helper.assertTrue(slab.getStored().chain().links().get(0).multiplicity() == 3,
+                    "The tank should keep Silt cubed, got " + slab.getStored().chain().text().getString());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * An item waits, with the reason, while the water does not cover its dissolved volume. Adding water lets it dissolve.
+     */
+    public static void slabWaitsForWater(GameTestHelper helper) {
+        LibationSlabBlockEntity slab = slabWithoutWater(helper, ORIGIN);
+        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
+
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(slab.blockedReason() == Outcome.Reason.NOT_ENOUGH_WATER,
+                    "The slab should wait for water, reason is " + slab.blockedReason());
+            helper.assertTrue(slab.getQueuedItems() == 1, "The item should stay in the queue, queued " + slab.getQueuedItems());
+            addWater(helper, ORIGIN);
+            helper.runAfterDelay(60, () -> {
+                helper.assertTrue(slab.getQueue().isEmpty(), "The item should dissolve once there is water, queue is " + slab.getQueue());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Silt A- Ash in the Wabet Basin, lit by a glowstone above, unions into Shard and dissipates 20%: 500 mB becomes 400 mB.
+     */
+    public static void basinUnionsInLight(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        basin.libationTank().fill(new Libation(SILT_ASH, 500), false);
+
+        helper.runAfterDelay(170, () -> {
+            helper.assertTrue(basin.libationTank().libation().chain().equals(Chain.of(new Link(PrincipleRegistry.SHARD, 1))),
+                    "The basin should union Silt and Ash into Shard, got " + basin.libationTank().libation().chain().text().getString());
+            helper.assertTrue(basin.libationTank().libation().volume() == 400,
+                    "Light union should dissipate 20% to 400 mB, got " + basin.libationTank().libation().volume());
+            helper.assertTrue(basin.isProcessed(), "The basin should be processed after its pass");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Without light the Wabet Basin does not run its union, and the HUD reason says it is too dark.
+     */
+    public static void basinIdlesInDarkness(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        enclose(helper, ORIGIN);
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        basin.libationTank().fill(new Libation(SILT_ASH, 500), false);
+
+        helper.runAfterDelay(170, () -> {
+            helper.assertTrue(basin.libationTank().libation().chain().equals(SILT_ASH),
+                    "A dark basin should keep its chain, got " + basin.libationTank().libation().chain().text().getString());
+            helper.assertTrue(basin.libationTank().libation().volume() == 500, "A dark basin should keep its volume");
+            helper.assertTrue(!basin.isProcessed(), "A dark basin should not be processed");
+            helper.assertTrue(basin.blockedReason() == Outcome.Reason.TOO_DARK, "A dark basin should say it is too dark, reason " + basin.blockedReason());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The Steeping Jar unions in the dark, and takes twice the time of the basin: Silt A- Ash becomes Bitumen after 300 ticks.
+     */
+    public static void steepingJarUnionsInDarkness(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
+        enclose(helper, ORIGIN);
+        VesselBlockEntity jar = vessel(helper, ORIGIN);
+        jar.libationTank().fill(new Libation(SILT_ASH, 500), false);
+
+        helper.runAfterDelay(320, () -> {
+            helper.assertTrue(jar.libationTank().libation().chain().equals(Chain.of(new Link(PrincipleRegistry.BITUMEN, 1))),
+                    "The jar should union Silt and Ash into Bitumen, got " + jar.libationTank().libation().chain().text().getString());
+            helper.assertTrue(jar.libationTank().libation().volume() == 400, "Dark union should dissipate 20% to 400 mB");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The Alembic moves the first link to the end: Ash A- Silt becomes Silt A- Ash, and dissipates 10%.
+     */
+    public static void alembicDistills(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
+        VesselBlockEntity alembic = vessel(helper, ORIGIN);
+        alembic.libationTank().fill(new Libation(ASH_SILT, 500), false);
+
+        helper.runAfterDelay(160, () -> {
+            helper.assertTrue(alembic.libationTank().libation().chain().equals(SILT_ASH),
+                    "The alembic should distill Ash A- Silt into Silt A- Ash, got " + alembic.libationTank().libation().chain().text().getString());
+            helper.assertTrue(alembic.libationTank().libation().volume() == 450, "Distillation should dissipate 10% to 450 mB");
+            helper.assertTrue(alembic.isProcessed(), "The alembic should be processed after its pass");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The Natron Bed takes one Ash off the end: the main tank keeps Silt A- Ash and the byproduct is Ash, 450 mB each.
+     * The byproduct only comes out from below, and only once the main tank is empty.
+     */
+    public static void natronBedPurifiesIntoByproduct(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
+        VesselBlockEntity bed = vessel(helper, ORIGIN);
+        bed.libationTank().fill(new Libation(SILT_ASH_TWICE, 500), false);
+
+        helper.runAfterDelay(160, () -> {
+            helper.assertTrue(bed.libationTank().libation().chain().equals(SILT_ASH),
+                    "The main tank should keep Silt A- Ash, got " + bed.libationTank().libation().chain().text().getString());
+            helper.assertTrue(bed.libationTank().libation().volume() == 450, "The main tank should hold 450 mB, got " + bed.libationTank().libation().volume());
+            helper.assertTrue(bed.getByproduct().equals(new Libation(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 450)),
+                    "The byproduct should be 450 mB of Ash, got " + bed.getByproduct());
+            helper.assertTrue(bed.isProcessed(), "The bed should be processed until both tanks are empty");
+
+            ResourceHandler<FluidResource> below = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(ORIGIN), Direction.DOWN);
+            helper.assertTrue(below != null, "The natron bed should expose its byproduct from below");
+            FluidResource ash = FluidRegistry.resourceFor(Chain.of(new Link(PrincipleRegistry.ASH, 1)));
+            int early;
+            try (Transaction tx = Transaction.open(null)) {
+                early = below.extract(ash, 450, tx);
+            }
+            helper.assertTrue(early == 0, "The byproduct should not come out while the main tank holds libation, took " + early);
+
+            try (Transaction tx = Transaction.open(null)) {
+                bed.libationTank().extract(FluidRegistry.resourceFor(SILT_ASH), 5000, tx);
+                tx.commit();
+            }
+            int taken;
+            try (Transaction tx = Transaction.open(null)) {
+                taken = below.extract(ash, 450, tx);
+                tx.commit();
+            }
+            helper.assertTrue(taken == 450, "The byproduct should come out once the main tank is empty, took " + taken);
+            helper.runAfterDelay(2, () -> {
+                helper.assertTrue(!bed.isProcessed(), "The bed should run again once both tanks are empty");
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * A processed vessel refuses input until it is emptied, then takes input again.
+     */
+    public static void processedVesselRejectsInput(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        basin.libationTank().fill(new Libation(SILT_ASH, 500), false);
+
+        helper.runAfterDelay(170, () -> {
+            helper.assertTrue(basin.isProcessed(), "The basin should be processed before the input is tested");
+            int refused = basin.libationTank().fill(new Libation(SILT_ASH, 100), false);
+            helper.assertTrue(refused == 0, "A processed vessel should refuse input, accepted " + refused);
+
+            try (Transaction tx = Transaction.open(null)) {
+                basin.libationTank().extract(FluidRegistry.resourceFor(basin.libationTank().libation().chain()), 5000, tx);
+                tx.commit();
+            }
+            helper.runAfterDelay(2, () -> {
+                helper.assertTrue(!basin.isProcessed(), "An emptied vessel should not be processed");
+                int accepted = basin.libationTank().fill(new Libation(SILT_ASH, 100), false);
+                helper.assertTrue(accepted == 100, "An emptied vessel should take input again, accepted " + accepted);
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * The Storage Jar holds its libation without running an operation, and takes identical chains.
+     */
+    public static void storageJarHoldsWithoutOperation(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        VesselBlockEntity jar = vessel(helper, ORIGIN);
+        jar.libationTank().fill(new Libation(SILT_ASH, 500), false);
+
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(jar.libationTank().libation().equals(new Libation(SILT_ASH, 500)),
+                    "A storage jar should hold its libation unchanged, got " + jar.libationTank().libation());
+            helper.assertTrue(!jar.isProcessed(), "A storage jar should never be processed");
+            int accepted = jar.libationTank().fill(new Libation(SILT_ASH, 100), false);
+            helper.assertTrue(accepted == 100 && jar.libationTank().libation().volume() == 600,
+                    "A storage jar should take an identical chain, accepted " + accepted);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Places a libation slab, and fills its water with a bucket.
+     */
+    private static LibationSlabBlockEntity slabWithWater(GameTestHelper helper, BlockPos pos) {
+        LibationSlabBlockEntity slab = slabWithoutWater(helper, pos);
+        addWater(helper, pos);
+        helper.assertTrue(slab.getWater() > 0, "A water bucket should fill the slab");
+        return slab;
+    }
+
+    private static LibationSlabBlockEntity slabWithoutWater(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        return (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+    }
+
+    private static void addWater(GameTestHelper helper, BlockPos pos) {
+        LibationSlabBlockEntity slab = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+        Player player = helper.makeMockServerPlayerInLevel();
+        ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
+        slab.useItemOn(bucket, player, InteractionHand.MAIN_HAND);
+    }
+
+    /**
+     * Inserts the stack through the item capability of the slab, the way a hopper or pipe does.
+     */
+    private static void insertItem(GameTestHelper helper, BlockPos pos, ItemStack stack) {
+        ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), Direction.UP);
+        helper.assertTrue(handler != null, "The slab should expose an item capability");
+        try (Transaction tx = Transaction.open(null)) {
+            int accepted = handler.insert(ItemResource.of(stack), stack.getCount(), tx);
+            helper.assertTrue(accepted == stack.getCount(), "The slab should queue " + stack + ", accepted " + accepted);
+            tx.commit();
+        }
+    }
+
+    private static VesselBlockEntity vessel(GameTestHelper helper, BlockPos pos) {
+        LibationContainer container = (LibationContainer) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+        helper.assertTrue(container instanceof VesselBlockEntity, "A vessel block entity should be at " + pos);
+        return (VesselBlockEntity) container;
+    }
+
+    /**
+     * Encloses the vessel and the cell above it in stone, so that no sky or block light reaches the cell above the vessel. The
+     * light is read from the cell and its neighbours, so the vessel's own sides and floor are closed as well.
+     */
+    private static void enclose(GameTestHelper helper, BlockPos vessel) {
+        BlockPos cell = vessel.above();
+        helper.setBlock(vessel.below(), Blocks.STONE);
+        helper.setBlock(vessel.west(), Blocks.STONE);
+        helper.setBlock(vessel.east(), Blocks.STONE);
+        helper.setBlock(vessel.north(), Blocks.STONE);
+        helper.setBlock(vessel.south(), Blocks.STONE);
+        helper.setBlock(cell.west(), Blocks.STONE);
+        helper.setBlock(cell.east(), Blocks.STONE);
+        helper.setBlock(cell.north(), Blocks.STONE);
+        helper.setBlock(cell.south(), Blocks.STONE);
+        helper.setBlock(cell.above(), Blocks.STONE);
+    }
+}

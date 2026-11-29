@@ -20,6 +20,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -48,6 +49,23 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(JeiRecipeTypes.DISSOLUTION, dissolutions());
         registration.addRecipes(JeiRecipeTypes.DRYING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.DRYING.get())));
+        registerVesselInfo(registration);
+    }
+
+    /**
+     * The operations of the vessels are rules, not recipes, so they are shown as info on the vessel items.
+     */
+    private static void registerVesselInfo(IRecipeRegistration registration) {
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.WABET_BASIN.get()),
+                Component.translatable("jei.principiamagica.info.wabet_basin"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.STEEPING_JAR.get()),
+                Component.translatable("jei.principiamagica.info.steeping_jar"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.ALEMBIC.get()),
+                Component.translatable("jei.principiamagica.info.alembic"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.NATRON_BED.get()),
+                Component.translatable("jei.principiamagica.info.natron_bed"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.STORAGE_JAR.get()),
+                Component.translatable("jei.principiamagica.info.storage_jar"));
     }
 
     /**
