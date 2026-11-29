@@ -1,0 +1,275 @@
+{
+  "values": {
+    "#minecraft:leaves": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "trace"
+    },
+    "#minecraft:logs": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "basic"
+    },
+    "#minecraft:sand": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:ash"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "common"
+    },
+    "#minecraft:saplings": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "common"
+    },
+    "minecraft:blaze_rod": {
+      "chain": [
+        {
+          "principle": "principiamagica:glaze"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "precious"
+    },
+    "minecraft:bone": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:ash"
+        },
+        {
+          "principle": "principiamagica:silt"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:carrot": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:charcoal": {
+      "chain": [
+        {
+          "principle": "principiamagica:ash"
+        },
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:clay_ball": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        }
+      ],
+      "tier": "trace"
+    },
+    "minecraft:coal": {
+      "chain": [
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:cobblestone": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:silt"
+        }
+      ],
+      "tier": "common"
+    },
+    "minecraft:copper_ingot": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "refined"
+    },
+    "minecraft:dirt": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "common"
+    },
+    "minecraft:feather": {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "trace"
+    },
+    "minecraft:flint": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:glass": {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:glowstone_dust": {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "common"
+    },
+    "minecraft:gold_ingot": {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        },
+        {
+          "principle": "principiamagica:ash"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "precious"
+    },
+    "minecraft:gold_nugget": {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        },
+        {
+          "principle": "principiamagica:ash"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "trace"
+    },
+    "minecraft:gravel": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        }
+      ],
+      "tier": "common"
+    },
+    "minecraft:iron_ingot": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "refined"
+    },
+    "minecraft:rotten_flesh": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "common"
+    },
+    "minecraft:stick": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "trace"
+    },
+    "minecraft:wheat": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:wheat_seeds": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "trace"
+    }
+  }
+}

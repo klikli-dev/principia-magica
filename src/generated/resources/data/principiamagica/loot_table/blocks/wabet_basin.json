@@ -10,7 +10,7 @@
             {
               "function": "minecraft:copy_components",
               "include": [
-                "principiamagica:stored_principles"
+                "principiamagica:stored_libation"
               ],
               "source": "block_entity"
             }
