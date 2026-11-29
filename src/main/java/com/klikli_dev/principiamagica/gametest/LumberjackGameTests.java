@@ -730,7 +730,7 @@ public class LumberjackGameTests {
 
     public static void lumberjackAxiomRoundTrips(GameTestHelper helper) {
         Holder<GolemJob> job = PrincipiaMagicaRegistries.GOLEM_JOB.get(LumberjackJob.KEY).orElseThrow();
-        ItemStack axiom = AxiomItem.createStack(job);
+        ItemStack axiom = AxiomItem.createStack(job, null);
         helper.assertTrue(axiom.is(ItemRegistry.AXIOM_OF_FELLING.get()), "Lumberjack job should map to the axiom of felling, got " + axiom);
 
         GolemEntity golem = spawnLumberjack(helper, List.of(), false);

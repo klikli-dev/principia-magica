@@ -16,7 +16,9 @@ import com.klikli_dev.codedefinedgui.api.widget.WrappedTextWidget;
 import com.klikli_dev.codedefinedgui.api.widget.tab.TabIcon;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.Plurals;
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.LinkRenderer;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.job.JobOption;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
@@ -199,7 +201,9 @@ final class JobTab extends GolemTab {
     }
 
     private ItemStack axiomStack() {
-        return this.view().job().map(AxiomItem::createStack).orElse(ItemStack.EMPTY);
+        GolemEntity golem = this.view().golem();
+        Imbuement imbuement = golem != null ? golem.getSpec().imbuement().orElse(null) : null;
+        return this.view().job().map(job -> AxiomItem.createStack(job, imbuement)).orElse(ItemStack.EMPTY);
     }
 
     private boolean isOn(JobOption option) {

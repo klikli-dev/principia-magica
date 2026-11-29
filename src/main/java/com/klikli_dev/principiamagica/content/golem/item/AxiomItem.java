@@ -5,8 +5,10 @@
 package com.klikli_dev.principiamagica.content.golem.item;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.Holder;
@@ -25,6 +27,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -47,19 +50,26 @@ public class AxiomItem extends Item {
     }
 
     /**
-     * Creates the axiom item for the given job, or an empty stack if no axiom item is registered for it.
+     * Creates the axiom item for the given job, or an empty stack if no axiom item is registered for it. The stack carries the imbuement
+     * of the axiom, so an axiom taken from a golem is the same axiom it was installed as.
+     *
+     * @param imbuement the imbuement of the axiom, or null if it has none (potency one, no modifiers)
      */
-    public static ItemStack createStack(Holder<GolemJob> job) {
+    public static ItemStack createStack(Holder<GolemJob> job, @Nullable Imbuement imbuement) {
         ResourceKey<GolemJob> key = job.unwrapKey().orElse(null);
         if (key == null) {
             return ItemStack.EMPTY;
         }
 
-        return BuiltInRegistries.ITEM.stream()
+        ItemStack stack = BuiltInRegistries.ITEM.stream()
                 .filter(item -> item instanceof AxiomItem axiom && axiom.getJob().equals(key))
                 .findFirst()
                 .map(ItemStack::new)
                 .orElse(ItemStack.EMPTY);
+        if (!stack.isEmpty() && imbuement != null) {
+            stack.set(DataComponentRegistry.IMBUEMENT.get(), imbuement);
+        }
+        return stack;
     }
 
     /**
@@ -103,10 +113,11 @@ public class AxiomItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        ItemStack previousAxiom = current != null ? createStack(current) : ItemStack.EMPTY;
+        ItemStack previousAxiom = current != null ? createStack(current, golem.getSpec().imbuement().orElse(null)) : ItemStack.EMPTY;
+        Imbuement imbuement = stack.get(DataComponentRegistry.IMBUEMENT.get());
 
         stack.consume(1, player);
-        golem.installJob(holder, player instanceof ServerPlayer serverPlayer ? serverPlayer : null);
+        golem.installJob(holder, imbuement, player instanceof ServerPlayer serverPlayer ? serverPlayer : null);
 
         if (!previousAxiom.isEmpty()) {
             player.getInventory().placeItemBackInInventory(previousAxiom);
