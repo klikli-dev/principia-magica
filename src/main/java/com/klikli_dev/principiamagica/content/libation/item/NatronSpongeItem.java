@@ -57,13 +57,17 @@ public class NatronSpongeItem extends Item {
         }
 
         Libation poured = pourOut(blockHandler);
-        // A natron bed also discards its byproduct, which only the fluid capability from below exposes.
-        boolean discardedByproduct = false;
+        // A natron bed is discarded as a whole. From the bottom face only its byproduct is exposed, so pouring out yields nothing
+        // while the main tank is full: the main libation is then taken from the bed and shown as poured.
+        boolean discardedBed = false;
         if (level.getBlockEntity(pos) instanceof VesselBlockEntity vessel && !vessel.getByproduct().isEmpty()) {
-            vessel.discardByproduct();
-            discardedByproduct = true;
+            if (poured.isEmpty()) {
+                poured = vessel.libationTank().libation();
+            }
+            vessel.discardBed();
+            discardedBed = true;
         }
-        if (poured.isEmpty() && !discardedByproduct) {
+        if (poured.isEmpty() && !discardedBed) {
             return InteractionResult.PASS;
         }
 

@@ -122,9 +122,11 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * Empties the byproduct tank, for the Natron Sponge, which discards the whole Natron Bed.
+     * Empties both tanks, for the Natron Sponge, which discards the whole Natron Bed. Used from any face, as the bottom face only
+     * exposes the byproduct and cannot pour out the main tank.
      */
-    public void discardByproduct() {
+    public void discardBed() {
+        this.tank.set(Libation.EMPTY);
         this.byproduct.set(Libation.EMPTY);
         this.sync.syncNow();
     }
