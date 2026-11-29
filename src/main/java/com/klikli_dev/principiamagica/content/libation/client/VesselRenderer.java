@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Renders the liquid of a curing vessel. The area of the liquid comes from the properties of the vessel.
+ * Renders the liquid of a vessel. The area of the liquid comes from the properties of the vessel.
  */
 public class VesselRenderer implements BlockEntityRenderer<VesselBlockEntity, LiquidRenderState> {
 

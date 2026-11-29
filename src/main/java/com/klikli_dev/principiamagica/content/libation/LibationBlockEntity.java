@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>
  * This is a shallow base on purpose: it holds no state, only the overrides that every such block entity needs (Java does not
  * inherit them from interfaces), and no-op defaults for the interaction and comparator hooks. The state and behaviour live in
- * composed components, such as {@link PrincipleStorage}, {@link PrincipleDrain} and {@link ProgressTracker}.
+ * composed components, such as {@link LibationTank}, {@link LibationDrain} and {@link ProgressTracker}.
  */
 public abstract class LibationBlockEntity extends BlockEntity {
 
