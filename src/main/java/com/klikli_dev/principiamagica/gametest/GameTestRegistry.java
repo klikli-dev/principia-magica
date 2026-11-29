@@ -529,6 +529,38 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT =
             TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_eight", () -> LibationGameTests::natronSpongeRecipeProducesEight);
 
+    // --- Chain math (pure) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_VAULT_EXAMPLES =
+            TEST_FUNCTIONS.register("chain_settling_vault_examples", () -> ChainGameTests::settlingVaultExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_COAL_ANNULS_SAP =
+            TEST_FUNCTIONS.register("chain_settling_coal_annuls_sap", () -> ChainGameTests::settlingCoalAnnulsSapAtTheEnd);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_SAPLING_FOLLOWS_OPPOSITION_RULE =
+            TEST_FUNCTIONS.register("chain_settling_sapling_follows_opposition_rule", () -> ChainGameTests::settlingSaplingOnAshFollowsOppositionRule);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_LIMITS_BLOCK_OFFERS =
+            TEST_FUNCTIONS.register("chain_settling_limits_block_offers", () -> ChainGameTests::settlingLimitsBlockOffers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_UNION_EXAMPLES =
+            TEST_FUNCTIONS.register("chain_union_examples", () -> ChainGameTests::unionExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_DISTILLATION_EXAMPLES =
+            TEST_FUNCTIONS.register("chain_distillation_examples", () -> ChainGameTests::distillationExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_PURIFICATION_EXAMPLES =
+            TEST_FUNCTIONS.register("chain_purification_examples", () -> ChainGameTests::purificationExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_IMBUING_CORE_AND_CONSUMPTION =
+            TEST_FUNCTIONS.register("chain_imbuing_core_and_consumption", () -> ChainGameTests::imbuingCoreAndConsumption);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP =
+            TEST_FUNCTIONS.register("chain_codec_shorthand_and_round_trip", () -> ChainGameTests::chainCodecShorthandAndRoundTrip);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_PRINCIPLE_RULES_AND_UNION_TABLE =
+            TEST_FUNCTIONS.register("chain_principle_rules_and_union_table", () -> ChainGameTests::principleRulesAndUnionTable);
+
     // --- Persistence ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PERSISTENCE_SAVE_AND_LOAD_KEEPS_EVERYTHING =
@@ -582,6 +614,23 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerProgressionTests(event);
+        registerChainTests(event);
+    }
+
+    private static void registerChainTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("chain"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, CHAIN_SETTLING_VAULT_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_COAL_ANNULS_SAP, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_SAPLING_FOLLOWS_OPPOSITION_RULE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_LIMITS_BLOCK_OFFERS, environment, structure, 40, 0);
+        registerTest(event, CHAIN_UNION_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_DISTILLATION_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_PURIFICATION_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_IMBUING_CORE_AND_CONSUMPTION, environment, structure, 40, 0);
+        registerTest(event, CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, CHAIN_PRINCIPLE_RULES_AND_UNION_TABLE, environment, structure, 40, 0);
     }
 
     private static void registerProgressionTests(RegisterGameTestsEvent event) {

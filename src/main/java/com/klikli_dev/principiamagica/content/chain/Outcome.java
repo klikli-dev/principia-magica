@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.chain;
+
+/**
+ * Result of a libation rule (settling, union, distillation, purification): either the value, or the reason it was blocked.
+ * <p>
+ * A blocked rule leaves the inputs untouched, the vessel idles and the HUD shows the reason.
+ *
+ * @param <T> the value type.
+ */
+public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
+
+    /**
+     * Why a rule did not apply.
+     */
+    enum Reason {
+        /**
+         * The libation is empty, there is nothing to act on.
+         */
+        EMPTY,
+        /**
+         * The chain has fewer links than the operation needs.
+         */
+        TOO_FEW_LINKS,
+        /**
+         * No two neighbouring primals can be unioned with the polarity of the union.
+         */
+        NO_UNITABLE_PAIR,
+        /**
+         * Purification would leave the main chain empty.
+         */
+        MAIN_WOULD_EMPTY,
+        /**
+         * The result would have more links than the vessel allows.
+         */
+        TOO_MANY_LINKS,
+        /**
+         * The result would have a multiplicity above the vessel limit.
+         */
+        TOO_HIGH_MULTIPLICITY,
+        /**
+         * The result would have a volume above the vessel limit.
+         */
+        TOO_MUCH_VOLUME
+    }
+
+    record Ok<T>(T value) implements Outcome<T> {
+    }
+
+    record Blocked<T>(Reason reason) implements Outcome<T> {
+    }
+
+    default boolean isOk() {
+        return this instanceof Ok<T>;
+    }
+}
