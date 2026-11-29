@@ -9,7 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlock;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.StorageJarBlock;
@@ -51,7 +51,7 @@ public class BlockRegistry {
                     .sound(SoundType.METAL)
                     .noOcclusion());
 
-    public static final DeferredBlock<CatchTroughBlock> CATCH_TROUGH = BLOCKS.registerBlock("catch_trough", CatchTroughBlock::new,
+    public static final DeferredBlock<ImbuingTroughBlock> IMBUING_TROUGH = BLOCKS.registerBlock("imbuing_trough", ImbuingTroughBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_ORANGE)
                     .strength(HARDNESS, 4.2F)

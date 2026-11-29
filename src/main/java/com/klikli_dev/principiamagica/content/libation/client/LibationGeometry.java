@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.libation.client;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.core.BlockPos;

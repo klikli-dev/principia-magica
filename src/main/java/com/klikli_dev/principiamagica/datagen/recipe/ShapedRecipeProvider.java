@@ -91,7 +91,7 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("CC", " I"),
                 Map.of('C', Items.COPPER_INGOT, 'I', Items.IRON_NUGGET));
 
-        this.shaped(consumer, ItemRegistry.CATCH_TROUGH.get(),
+        this.shaped(consumer, ItemRegistry.IMBUING_TROUGH.get(),
                 List.of("B B", "BBB"),
                 Map.of('B', Items.BRICK));
 

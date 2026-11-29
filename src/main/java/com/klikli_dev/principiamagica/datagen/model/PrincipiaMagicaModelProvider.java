@@ -76,7 +76,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         registerIconItem(itemModels, ItemRegistry.CLAY_PHIAL_LABELED_ICON.get(), "clay_phial_closed_labeled");
 
         slabBlockState(blockModels, BlockRegistry.LIBATION_SLAB.get());
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.CATCH_TROUGH.get(), plainVariant("catch_trough")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.IMBUING_TROUGH.get(), plainVariant("imbuing_trough")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.DRYING_SLAB.get(), plainVariant("drying_slab")));
 
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.WABET_BASIN.get(), plainVariant("wabet_basin")));

@@ -9,7 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import net.minecraft.core.registries.Registries;
@@ -29,8 +29,8 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselTapBlockEntity>> VESSEL_TAP = BLOCK_ENTITY_TYPES.register("vessel_tap",
             () -> new BlockEntityType<>(VesselTapBlockEntity::new, BlockRegistry.VESSEL_TAP.get()));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CatchTroughBlockEntity>> CATCH_TROUGH = BLOCK_ENTITY_TYPES.register("catch_trough",
-            () -> new BlockEntityType<>(CatchTroughBlockEntity::new, BlockRegistry.CATCH_TROUGH.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ImbuingTroughBlockEntity>> IMBUING_TROUGH = BLOCK_ENTITY_TYPES.register("imbuing_trough",
+            () -> new BlockEntityType<>(ImbuingTroughBlockEntity::new, BlockRegistry.IMBUING_TROUGH.get()));
 
     /**
      * The vessels of both types are the same block entity, configured by their properties. The factories refer to the holders

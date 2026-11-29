@@ -25,7 +25,7 @@ public class FleshAndClayEntry extends PrincipiaEntryProvider {
                 "Clay holds a law, but law alone does not move. The old makers mixed in flesh: a god's, if the tablet is to be believed. I have only what the dead leave behind. It will have to do. I would rather not think about what the clay remembers of it.");
 
         this.notebookPage("steeping",
-                "Set a ball of clay in the catch trough and pour unguent over it. Wait while it listens. For every 25 mB of unguent it gives back two quickened clay.");
+                "Set a ball of clay in the imbuing trough and pour unguent over it. Wait while it listens. For every 25 mB of unguent it gives back two quickened clay.");
 
         this.stage("quickened", s -> s
                 .title("Quickened clay")

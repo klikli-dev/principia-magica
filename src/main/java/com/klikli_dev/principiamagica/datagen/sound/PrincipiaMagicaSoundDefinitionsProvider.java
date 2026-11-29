@@ -47,8 +47,8 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                         sound("minecraft:block/decorated_pot/insert3").volume(0.6F).pitch(0.9F),
                         sound("minecraft:block/decorated_pot/insert4").volume(0.6F).pitch(1.05F)));
 
-        add(SoundRegistry.CATCH_TROUGH_STEEP, definition()
-                .subtitle("subtitles.principiamagica.catch_trough.steep")
+        add(SoundRegistry.IMBUING_TROUGH_IMBUE, definition()
+                .subtitle("subtitles.principiamagica.imbuing_trough.imbue")
                 .with(
                         sound("minecraft:block/brewing_stand/brew1").volume(0.5F).pitch(1.0F),
                         sound("minecraft:block/brewing_stand/brew2").volume(0.5F).pitch(1.1F),
@@ -118,12 +118,12 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                 .subtitle("subtitles.principiamagica.libation_spout.close")
                 .with(event(SoundEvents.STONE_BUTTON_CLICK_OFF)));
 
-        add(SoundRegistry.CATCH_TROUGH_PLACE_ITEM, definition()
-                .subtitle("subtitles.principiamagica.catch_trough.place_item")
+        add(SoundRegistry.IMBUING_TROUGH_PLACE_ITEM, definition()
+                .subtitle("subtitles.principiamagica.imbuing_trough.place_item")
                 .with(event(SoundEvents.DECORATED_POT_INSERT).volume(0.6F)));
 
-        add(SoundRegistry.CATCH_TROUGH_TAKE_ITEM, definition()
-                .subtitle("subtitles.principiamagica.catch_trough.take_item")
+        add(SoundRegistry.IMBUING_TROUGH_TAKE_ITEM, definition()
+                .subtitle("subtitles.principiamagica.imbuing_trough.take_item")
                 .with(event(SoundEvents.ITEM_PICKUP).volume(0.5F)));
 
         add(SoundRegistry.DRYING_SLAB_PLACE_ITEM, definition()

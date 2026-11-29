@@ -34,7 +34,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
  * <p>
  * Steeping is stubbed: the trough does not process items yet, so its item handler refuses everything. Imbuing replaces this.
  */
-public class CatchTroughBlockEntity extends LibationBlockEntity implements LibationContainer {
+public class ImbuingTroughBlockEntity extends LibationBlockEntity implements LibationContainer {
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync);
@@ -44,8 +44,8 @@ public class CatchTroughBlockEntity extends LibationBlockEntity implements Libat
      */
     private final AmountSmoother displayedVolume = new AmountSmoother();
 
-    public CatchTroughBlockEntity(BlockPos pos, BlockState state) {
-        super(BlockEntityTypeRegistry.CATCH_TROUGH.get(), pos, state);
+    public ImbuingTroughBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityTypeRegistry.IMBUING_TROUGH.get(), pos, state);
     }
 
     /**
@@ -76,8 +76,8 @@ public class CatchTroughBlockEntity extends LibationBlockEntity implements Libat
     }
 
     public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Fluid.BLOCK, BlockEntityTypeRegistry.CATCH_TROUGH.get(), (trough, side) -> trough.tank);
-        event.registerBlockEntity(Capabilities.Item.BLOCK, BlockEntityTypeRegistry.CATCH_TROUGH.get(), (trough, side) -> trough.items);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, BlockEntityTypeRegistry.IMBUING_TROUGH.get(), (trough, side) -> trough.tank);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, BlockEntityTypeRegistry.IMBUING_TROUGH.get(), (trough, side) -> trough.items);
     }
 
     @Override
@@ -93,7 +93,7 @@ public class CatchTroughBlockEntity extends LibationBlockEntity implements Libat
         return InteractionResult.PASS;
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, CatchTroughBlockEntity blockEntity) {
+    public static void tick(Level level, BlockPos pos, BlockState state, ImbuingTroughBlockEntity blockEntity) {
         if (level.isClientSide()) {
             return;
         }
@@ -151,7 +151,7 @@ public class CatchTroughBlockEntity extends LibationBlockEntity implements Libat
 
         @Override
         protected void onContentsChanged(int index, ItemStack previousContents) {
-            CatchTroughBlockEntity.this.sync.syncNow();
+            ImbuingTroughBlockEntity.this.sync.syncNow();
         }
     }
 }

@@ -48,7 +48,7 @@ public class ItemRegistry {
 
     public static final DeferredItem<BlockItem> VESSEL_TAP = ITEMS.registerSimpleBlockItem("vessel_tap", BlockRegistry.VESSEL_TAP);
 
-    public static final DeferredItem<BlockItem> CATCH_TROUGH = ITEMS.registerSimpleBlockItem("catch_trough", BlockRegistry.CATCH_TROUGH);
+    public static final DeferredItem<BlockItem> IMBUING_TROUGH = ITEMS.registerSimpleBlockItem("imbuing_trough", BlockRegistry.IMBUING_TROUGH);
 
     public static final DeferredItem<VesselBlockItem> WABET_BASIN = ITEMS.registerItem("wabet_basin", p -> new VesselBlockItem(BlockRegistry.WABET_BASIN.get(), p));
 

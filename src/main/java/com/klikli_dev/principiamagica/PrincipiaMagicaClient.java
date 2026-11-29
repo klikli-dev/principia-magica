@@ -13,7 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.client.render.workplace.Work
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceOverlayRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
-import com.klikli_dev.principiamagica.content.libation.client.CatchTroughRenderer;
+import com.klikli_dev.principiamagica.content.libation.client.ImbuingTroughRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.VesselRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.DryingSlabRenderer;
@@ -84,7 +84,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SLAB.get(), LibationSlabRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SPOUT.get(), LibationSpoutRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DRYING_SLAB.get(), DryingSlabRenderer::new);
-        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.CATCH_TROUGH.get(), CatchTroughRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.IMBUING_TROUGH.get(), ImbuingTroughRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.WABET_BASIN.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.STEEPING_JAR.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.ALEMBIC.get(), VesselRenderer::new);

@@ -26,12 +26,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class CatchTroughBlock extends BaseEntityBlock {
-    public static final MapCodec<CatchTroughBlock> CODEC = simpleCodec(CatchTroughBlock::new);
+public class ImbuingTroughBlock extends BaseEntityBlock {
+    public static final MapCodec<ImbuingTroughBlock> CODEC = simpleCodec(ImbuingTroughBlock::new);
 
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 7, 15);
 
-    public CatchTroughBlock(BlockBehaviour.Properties properties) {
+    public ImbuingTroughBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -57,12 +57,12 @@ public class CatchTroughBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new CatchTroughBlockEntity(pos, state);
+        return new ImbuingTroughBlockEntity(pos, state);
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return LibationUtils.ticker(level, type, BlockEntityTypeRegistry.CATCH_TROUGH.get(), CatchTroughBlockEntity::tick, null);
+        return LibationUtils.ticker(level, type, BlockEntityTypeRegistry.IMBUING_TROUGH.get(), ImbuingTroughBlockEntity::tick, null);
     }
 
     @Override

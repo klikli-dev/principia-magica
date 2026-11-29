@@ -13,7 +13,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 
 /**
- * Client-only particles of the libation slab, drying slab, catch trough and spouts. Driven by the synced block entity state.
+ * Client-only particles of the libation slab, drying slab, imbuing trough and spouts. Driven by the synced block entity state.
  */
 public final class LibationEffects implements LibationClientEffects.Handler {
 
@@ -139,7 +139,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         if (blockEntity instanceof VesselBlockEntity vessel) {
             return vessel.properties().liquid();
         }
-        if (blockEntity instanceof CatchTroughBlockEntity) {
+        if (blockEntity instanceof ImbuingTroughBlockEntity) {
             return LibationGeometry.TROUGH;
         }
         return null;

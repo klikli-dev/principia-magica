@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.client;
 
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class CatchTroughRenderer implements BlockEntityRenderer<CatchTroughBlockEntity, LiquidRenderState> {
+public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughBlockEntity, LiquidRenderState> {
 
     private static final float ITEM_Y = 4.0F;
     private static final float BOB_AMPLITUDE = 0.6F;
@@ -29,7 +29,7 @@ public class CatchTroughRenderer implements BlockEntityRenderer<CatchTroughBlock
     private final ItemModelResolver itemModelResolver;
     private final SpriteGetter sprites;
 
-    public CatchTroughRenderer(BlockEntityRendererProvider.Context context) {
+    public ImbuingTroughRenderer(BlockEntityRendererProvider.Context context) {
         this.itemModelResolver = context.itemModelResolver();
         this.sprites = context.sprites();
     }
@@ -40,7 +40,7 @@ public class CatchTroughRenderer implements BlockEntityRenderer<CatchTroughBlock
     }
 
     @Override
-    public void extractRenderState(CatchTroughBlockEntity blockEntity, LiquidRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(ImbuingTroughBlockEntity blockEntity, LiquidRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
         LiquidRenderer.extract(state, LibationGeometry.TROUGH, blockEntity.getDisplayedVolume(gameTime, partialTicks), blockEntity.getLibation().chain().color());
