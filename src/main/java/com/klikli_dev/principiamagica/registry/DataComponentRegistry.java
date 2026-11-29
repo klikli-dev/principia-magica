@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -77,6 +78,14 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Imbuement>> IMBUEMENT = DATA_COMPONENTS.registerComponentType("imbuement", builder -> builder
             .persistent(Imbuement.CODEC)
             .networkSynchronized(Imbuement.STREAM_CODEC)
+    );
+
+    /**
+     * The pass state of a vessel when it was broken: processed and the Natron Bed byproduct. Restored with the libation when placed.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<VesselPass>> STORED_PASS = DATA_COMPONENTS.registerComponentType("stored_pass", builder -> builder
+            .persistent(VesselPass.CODEC)
+            .networkSynchronized(VesselPass.STREAM_CODEC)
     );
 
     /**

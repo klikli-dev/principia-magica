@@ -348,15 +348,30 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.lastVolume = volume;
     }
 
+    /**
+     * Restores the libation, and the pass state (processed, byproduct) that a broken vessel kept in its item.
+     */
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         this.tank.set(components.getOrDefault(DataComponentRegistry.STORED_LIBATION.get(), Libation.EMPTY));
+        VesselPass pass = components.get(DataComponentRegistry.STORED_PASS.get());
+        if (pass != null) {
+            this.byproduct.set(pass.byproduct());
+            this.processed = pass.processed();
+            this.lastVolume = this.tank.libation().volume();
+        }
     }
 
+    /**
+     * Keeps the libation, and the pass state when the vessel is processed or holds a byproduct, so a broken vessel does not lose them.
+     */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         if (!this.tank.isEmpty()) {
             components.set(DataComponentRegistry.STORED_LIBATION.get(), this.tank.libation());
+        }
+        if (this.processed || !this.byproduct.isEmpty()) {
+            components.set(DataComponentRegistry.STORED_PASS.get(), new VesselPass(this.processed, this.byproduct.libation()));
         }
     }
 
