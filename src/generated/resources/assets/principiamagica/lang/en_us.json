@@ -284,6 +284,7 @@
   "jei.principiamagica.info.storage_jar": "Storage: holds a libation unchanged, runs no operation.",
   "jei.principiamagica.info.wabet_basin": "Union (light): the first two neighbouring primals that unite become their light compound, then 20% dissipates. Needs light 9 or more, brighter is faster.",
   "jei.principiamagica.libation": "Libation",
+  "jei.principiamagica.libation.no_yield": "No yield: the offering annuls itself",
   "jei.principiamagica.principle.amount": "Amount: %s",
   "jei.principiamagica.time": "%s s",
   "jei.principiamagica.time_at_full_light": "%s s at full light",
