@@ -1,0 +1,39 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/alembic",
+        "y": 270
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/alembic"
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/alembic",
+        "y": 90
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/alembic",
+        "y": 180
+      },
+      "when": {
+        "facing": "west"
+      }
+    }
+  ]
+}
