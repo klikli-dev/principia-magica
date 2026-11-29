@@ -438,14 +438,15 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
 
         /**
          * Only the append positions accept an indexed insert: the last stack if the item merges into it, otherwise the next empty
-         * slot. Any other index would leave a gap or reorder the queue, so it takes nothing.
+         * slot. Any other index would leave a gap or reorder the queue, so it takes nothing. The insert writes only the requested
+         * slot, it never spills into the next one: that is left to the unindexed overload.
          */
         @Override
         public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
             int last = this.lastIndex();
             boolean merges = last >= 0 && this.getResource(last).equals(resource);
             int appendIndex = merges ? last : last + 1;
-            return index == appendIndex ? this.append(resource, amount, transaction) : 0;
+            return index == appendIndex && index < QUEUE_SIZE ? super.insert(index, resource, amount, transaction) : 0;
         }
 
         /**
