@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
@@ -68,6 +69,14 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Chain>> CHAIN = DATA_COMPONENTS.registerComponentType("chain", builder -> builder
             .persistent(Chain.CODEC)
             .networkSynchronized(Chain.STREAM_CODEC)
+    );
+
+    /**
+     * The imbuement of an item made at the Imbuing Trough: its potency and modifiers. Copied through drying, read by golems.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Imbuement>> IMBUEMENT = DATA_COMPONENTS.registerComponentType("imbuement", builder -> builder
+            .persistent(Imbuement.CODEC)
+            .networkSynchronized(Imbuement.STREAM_CODEC)
     );
 
     /**

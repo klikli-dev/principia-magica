@@ -15,6 +15,11 @@ import java.util.Optional;
  */
 public final class Imbuing {
 
+    /**
+     * The highest potency at T1. Recipes may ask for more, the trough caps them at this.
+     */
+    public static final int T1_MAX_POTENCY = 3;
+
     private Imbuing() {
     }
 

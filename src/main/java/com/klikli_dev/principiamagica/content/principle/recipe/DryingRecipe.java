@@ -4,6 +4,8 @@
 
 package com.klikli_dev.principiamagica.content.principle.recipe;
 
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.RecipeSerializerRegistry;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
 import com.mojang.serialization.Codec;
@@ -45,9 +47,17 @@ public record DryingRecipe(Ingredient ingredient, ItemStackTemplate result, int 
         return this.ingredient.test(input.item());
     }
 
+    /**
+     * The dried result copies the imbuement of the input, so an imbued item keeps its potency and modifiers while it dries.
+     */
     @Override
     public ItemStack assemble(SingleRecipeInput input) {
-        return this.result.create();
+        ItemStack stack = this.result.create();
+        Imbuement imbuement = input.item().get(DataComponentRegistry.IMBUEMENT.get());
+        if (imbuement != null) {
+            stack.set(DataComponentRegistry.IMBUEMENT.get(), imbuement);
+        }
+        return stack;
     }
 
     @Override

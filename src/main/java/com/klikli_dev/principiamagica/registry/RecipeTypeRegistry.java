@@ -5,7 +5,9 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -18,6 +20,10 @@ public class RecipeTypeRegistry {
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<DryingRecipe>> DRYING = register("drying");
 
+    public static final DeferredHolder<RecipeType<?>, RecipeType<ImbuingRecipe>> IMBUING = register("imbuing");
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<CrystallisationRecipe>> CRYSTALLISATION = register("crystallisation");
+
     /**
      * Registers a recipe type that only needs to be identified by its class. Each call creates a distinct instance, which
      * is what the registry expects.
@@ -28,9 +34,9 @@ public class RecipeTypeRegistry {
     }
 
     /**
-     * Sends the drying recipes to clients, where they are available via {@code ClientRecipes}.
+     * Sends the libation recipes to clients, where they are available via {@code ClientRecipes}.
      */
     public static void onDatapackSync(OnDatapackSyncEvent event) {
-        event.sendRecipes(DRYING.get());
+        event.sendRecipes(DRYING.get(), IMBUING.get(), CRYSTALLISATION.get());
     }
 }

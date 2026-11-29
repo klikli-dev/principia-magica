@@ -292,6 +292,17 @@ this.add("hud.principiamagica.blocked.too_high_multiplicity", "A principle repea
 this.add("hud.principiamagica.blocked.too_much_volume", "More than this vessel holds");
 this.add("hud.principiamagica.blocked.not_enough_water", "Not enough water to dissolve");
 this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or more");
+        this.add("hud.principiamagica.blocked.empty", "Nothing to work on");
+        this.add("hud.principiamagica.blocked.no_recipe", "This item cannot be imbued");
+        this.add("hud.principiamagica.blocked.no_matching_core", "The libation does not match the core of this item");
+        this.add("hud.principiamagica.blocked.wrong_chain", "The libation is not the chain this takes");
+        this.add("hud.principiamagica.blocked.not_enough_ka", "Not enough Ka");
+        this.add("hud.principiamagica.blocked.output_full", "The output is full");
+        this.add("hud.principiamagica.imbuing.potency", "Imbuing: Potency %s");
+        this.add("hud.principiamagica.imbuing.progress", "Imbuing: %s%%");
+        this.add("hud.principiamagica.crystallising", "Crystallising: %s%%");
+        this.add("tooltip.principiamagica.imbuement.potency", "Potency %s");
+        this.add("tooltip.principiamagica.imbuement.modifiers", "Modifiers: %s");
         this.add("principle.principiamagica.amount", "%s mB");
         this.add(Principle.PREFIXED_NAME_KEY, "Principle: %s");
         this.add("jei.principiamagica.principle.amount", "Amount: %s");

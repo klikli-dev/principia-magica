@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.client.principle;
 
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.component.DataComponents;
@@ -24,6 +25,12 @@ public final class PrincipleTooltips {
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        if (display.shows(DataComponentRegistry.IMBUEMENT.get())) {
+            Imbuement imbuement = stack.get(DataComponentRegistry.IMBUEMENT.get());
+            if (imbuement != null) {
+                event.getToolTip().addAll(imbuement.tooltip());
+            }
+        }
         if (!display.shows(DataComponentRegistry.STORED_LIBATION.get())) {
             return;
         }

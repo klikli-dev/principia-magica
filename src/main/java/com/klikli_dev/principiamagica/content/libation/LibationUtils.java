@@ -5,7 +5,12 @@
 package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationInput;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingInput;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
+import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -74,6 +79,56 @@ public final class LibationUtils {
             return Optional.empty();
         }
         return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.DRYING.get(), new SingleRecipeInput(stack), serverLevel);
+    }
+
+    /**
+     * @return the imbuing recipe that takes the item and whose core the libation starts with, empty on the client.
+     */
+    public static Optional<RecipeHolder<ImbuingRecipe>> imbuing(Level level, ItemStack stack, Libation libation) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return Optional.empty();
+        }
+        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.IMBUING.get(), new ImbuingInput(stack, libation), serverLevel);
+    }
+
+    /**
+     * @return true if any imbuing recipe takes the item, whatever the libation. False on the client.
+     */
+    public static boolean imbuingAccepts(Level level, ItemStack stack) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        for (RecipeHolder<?> holder : serverLevel.getServer().getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof ImbuingRecipe recipe && recipe.acceptsItem(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return the crystallisation recipe for the libation and the seed in the input slot, empty on the client.
+     */
+    public static Optional<RecipeHolder<CrystallisationRecipe>> crystallisation(Level level, ItemStack seed, Libation libation) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return Optional.empty();
+        }
+        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.CRYSTALLISATION.get(), new CrystallisationInput(seed, libation), serverLevel);
+    }
+
+    /**
+     * @return true if any crystallisation recipe takes the item as its seed. False on the client.
+     */
+    public static boolean crystallisationAccepts(Level level, ItemStack stack) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        for (RecipeHolder<?> holder : serverLevel.getServer().getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof CrystallisationRecipe recipe && recipe.seedMatches(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void message(Player player, String translationKey) {

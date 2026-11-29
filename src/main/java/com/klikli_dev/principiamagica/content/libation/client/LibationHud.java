@@ -5,14 +5,18 @@
 package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -91,6 +95,12 @@ public class LibationHud {
             } else if (slab.blockedReason() != null) {
                 lines.add(blockedLine(slab.blockedReason()));
             }
+        } else if (blockEntity instanceof ImbuingTroughBlockEntity trough) {
+            Libation libation = trough.getLibation();
+            lines.add(libationLine(libation));
+            barFraction = libation.volume() / (float) trough.libationTank().limits().maxVolume();
+            barColor = libation.chain().color();
+            lines.addAll(imbuingLines(trough, libation, level.getGameTime(), partialTick));
         } else if (blockEntity instanceof VesselBlockEntity vessel) {
             Libation libation = vessel.getLibation();
             lines.add(libationLine(libation));
@@ -125,6 +135,29 @@ public class LibationHud {
             return Component.translatable("hud.principiamagica.libation.empty");
         }
         return Component.translatable("hud.principiamagica.libation", libation.chain().text(), libation.volume(), libation.ka());
+    }
+
+    /**
+     * @return the lines of the imbuing trough: the potency the item would get, its progress, or the reason it waits.
+     */
+    private static List<Component> imbuingLines(ImbuingTroughBlockEntity trough, Libation libation, long gameTime, float partialTick) {
+        List<Component> lines = new ArrayList<>();
+        ItemStack input = trough.getInput();
+        if (input.isEmpty()) {
+            return lines;
+        }
+        if (trough.previewPotency() > 0) {
+            lines.add(Component.translatable("hud.principiamagica.imbuing.potency", Imbuement.roman(trough.previewPotency())));
+        }
+        Optional<ImbuingRecipe> recipe = LibationRecipes.imbuing(input, libation);
+        if (recipe.isPresent() && trough.blockedReason() == null) {
+            float progress = trough.getDisplayProgress(gameTime, partialTick) / recipe.get().time();
+            lines.add(Component.translatable("hud.principiamagica.imbuing.progress", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100)));
+        }
+        if (trough.blockedReason() != null) {
+            lines.add(blockedLine(trough.blockedReason()));
+        }
+        return lines;
     }
 
     /**

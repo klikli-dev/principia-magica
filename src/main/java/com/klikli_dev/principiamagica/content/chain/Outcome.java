@@ -52,7 +52,39 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
         /**
          * A Wabet Basin is not lit enough to run its union.
          */
-        TOO_DARK
+        TOO_DARK,
+        /**
+         * No recipe takes the item in the input, so nothing is made from it.
+         */
+        NO_RECIPE,
+        /**
+         * A recipe takes the item, but the libation does not start with its core chain.
+         */
+        NO_MATCHING_CORE,
+        /**
+         * The libation is not the exact chain of the recipe.
+         */
+        WRONG_CHAIN,
+        /**
+         * The libation has too little Ka for the recipe.
+         */
+        NOT_ENOUGH_KA,
+        /**
+         * The result does not fit into the output, so the process waits.
+         */
+        OUTPUT_FULL;
+
+        /**
+         * @return the reason with the given name, or null if there is none.
+         */
+        public static Reason byName(String name) {
+            for (Reason reason : values()) {
+                if (reason.name().equals(name)) {
+                    return reason;
+                }
+            }
+            return null;
+        }
     }
 
     record Ok<T>(T value) implements Outcome<T> {
