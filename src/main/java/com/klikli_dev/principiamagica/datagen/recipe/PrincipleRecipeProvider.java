@@ -119,8 +119,9 @@ public class PrincipleRecipeProvider implements DataProvider {
                 Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.ASH, 1)), 500,
                 Items.IRON_INGOT, 2);
 
+        // Sap and Ash are opposed and would annul next to each other, so Silt sits between them.
         this.crystallisation(consumer, "copper_ingot", Items.RAW_COPPER,
-                Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.SAP, 1), link(PrincipleRegistry.ASH, 1)), 500,
+                Chain.of(link(PrincipleRegistry.SAP, 1), link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.ASH, 1)), 500,
                 Items.COPPER_INGOT, 2);
 
         this.crystallisation(consumer, "gold_ingot", Items.RAW_GOLD,

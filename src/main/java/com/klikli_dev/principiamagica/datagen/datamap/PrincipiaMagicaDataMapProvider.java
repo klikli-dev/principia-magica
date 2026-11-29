@@ -77,7 +77,7 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
         offerings.add(Items.ROTTEN_FLESH.builtInRegistryHolder(), offering(ValueTier.COMMON, link(sap, 1), link(ash, 1)), false);
 
         offerings.add(Items.IRON_INGOT.builtInRegistryHolder(), offering(ValueTier.REFINED, link(silt, 1), link(ash, 1)), false);
-        offerings.add(Items.COPPER_INGOT.builtInRegistryHolder(), offering(ValueTier.REFINED, link(silt, 1), link(sap, 1), link(ash, 1)), false);
+        offerings.add(Items.COPPER_INGOT.builtInRegistryHolder(), offering(ValueTier.REFINED, link(sap, 1), link(silt, 1), link(ash, 1)), false);
         offerings.add(Items.GOLD_INGOT.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
         offerings.add(Items.BLAZE_ROD.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(glaze, 1), link(ash, 1)), false);
     }
