@@ -41,7 +41,9 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
                 new LibationCategory(guiHelper),
-                new DryingCategory(guiHelper)
+                new DryingCategory(guiHelper),
+                new ImbuingCategory(guiHelper),
+                new CrystallisationCategory(guiHelper)
         );
     }
 
@@ -49,6 +51,8 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(JeiRecipeTypes.DISSOLUTION, dissolutions());
         registration.addRecipes(JeiRecipeTypes.DRYING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.DRYING.get())));
+        registration.addRecipes(JeiRecipeTypes.IMBUING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.IMBUING.get())));
+        registration.addRecipes(JeiRecipeTypes.CRYSTALLISATION, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.CRYSTALLISATION.get())));
         registerVesselInfo(registration);
     }
 
@@ -85,6 +89,8 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(JeiRecipeTypes.DISSOLUTION, ItemRegistry.LIBATION_SLAB.get());
         registration.addCraftingStation(JeiRecipeTypes.DRYING, ItemRegistry.DRYING_SLAB.get());
+        registration.addCraftingStation(JeiRecipeTypes.IMBUING, ItemRegistry.IMBUING_TROUGH.get());
+        registration.addCraftingStation(JeiRecipeTypes.CRYSTALLISATION, ItemRegistry.DRYING_SLAB.get());
     }
 
     /**
