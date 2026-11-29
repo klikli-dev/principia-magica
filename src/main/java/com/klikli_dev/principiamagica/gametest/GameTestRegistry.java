@@ -516,6 +516,25 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY =
             TEST_FUNCTIONS.register("imbuing_axiom_takes_only_the_levels_it_can_pay", () -> ImbuingGameTests::imbuingAxiomTakesOnlyTheLevelsItCanPay);
 
+    // --- Axiom effects ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_IMBUED_APPLIES_ATTRIBUTES_AND_REMOVAL_RESTORES_THEM =
+            TEST_FUNCTIONS.register("axiom_imbued_applies_attributes_and_removal_restores_them", () -> AxiomGameTests::imbuedAxiomAppliesAttributesAndRemovalRestoresThem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_REMOVING_SILT_CLAMPS_HEALTH =
+            TEST_FUNCTIONS.register("axiom_removing_silt_clamps_health", () -> AxiomGameTests::removingSiltClampsHealth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_DEATH_DROP_KEEPS_IMBUEMENT =
+            TEST_FUNCTIONS.register("axiom_death_drop_keeps_imbuement", () -> AxiomGameTests::deathDropKeepsImbuement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_GOLEM_ITEM_ROUND_TRIP_KEEPS_IMBUEMENT =
+            TEST_FUNCTIONS.register("axiom_golem_item_round_trip_keeps_imbuement", () -> AxiomGameTests::golemItemRoundTripKeepsImbuement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_SAP_YIELDS_ONE_UNIT_OF_MAIN_DROP =
+            TEST_FUNCTIONS.register("axiom_sap_yields_one_unit_of_main_drop", () -> AxiomGameTests::sapYieldAddsOneUnitOfTheMainDrop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_NO_SAP_NO_EXTRA_DROP =
+            TEST_FUNCTIONS.register("axiom_no_sap_no_extra_drop", () -> AxiomGameTests::noSapNoExtraDrop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_ASH_EXTENDS_INTERACTION_REACH =
+            TEST_FUNCTIONS.register("axiom_ash_extends_interaction_reach", () -> AxiomGameTests::ashExtendsInteractionReach);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_COMPOUND_COUNTS_FOR_BOTH_PRIMALS =
+            TEST_FUNCTIONS.register("axiom_compound_counts_for_both_primals", () -> AxiomGameTests::compoundCountsForBothPrimals);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE =
             TEST_FUNCTIONS.register("imbuing_keeps_modifiers_after_the_core", () -> ImbuingGameTests::imbuingKeepsModifiersAfterTheCore);
 
@@ -770,6 +789,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IN_WORLD_TOOL_EQUIP_SWAPS_TOOLS, environment, structure, 40, 0);
         registerTest(event, CARRY_IS_ONLY_NON_TOOL_ITEMS, environment, structure, 40, 0);
         registerTest(event, AXIOM_GIVEN_LUMBERJACK_WITHOUT_AXE_REPORTS_MISSING_TOOL, environment, structure, 80, 0);
+        registerTest(event, AXIOM_IMBUED_APPLIES_ATTRIBUTES_AND_REMOVAL_RESTORES_THEM, environment, structure, 40, 0);
+        registerTest(event, AXIOM_REMOVING_SILT_CLAMPS_HEALTH, environment, structure, 40, 0);
+        registerTest(event, AXIOM_DEATH_DROP_KEEPS_IMBUEMENT, environment, structure, 40, 0);
+        registerTest(event, AXIOM_GOLEM_ITEM_ROUND_TRIP_KEEPS_IMBUEMENT, environment, structure, 40, 0);
+        registerTest(event, AXIOM_SAP_YIELDS_ONE_UNIT_OF_MAIN_DROP, environment, structure, 40, 0);
+        registerTest(event, AXIOM_NO_SAP_NO_EXTRA_DROP, environment, structure, 40, 0);
+        registerTest(event, AXIOM_ASH_EXTENDS_INTERACTION_REACH, environment, structure, 40, 0);
+        registerTest(event, AXIOM_COMPOUND_COUNTS_FOR_BOTH_PRIMALS, environment, structure, 40, 0);
     }
 
     private static void registerRemovalTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
