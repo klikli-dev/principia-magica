@@ -109,7 +109,7 @@ public class FellTree extends JobTargetBehaviour {
 
             // The axe stays in the hand for the whole tree, so the logs cannot go into the hand. They land on the ground at the log
             // and the stray item pickup collects them, the golem then deposits them.
-            List<ItemStack> drops = GolemDrops.breakBlock(level, golem, log, state);
+            List<ItemStack> drops = GolemDrops.withSapYield(golem, GolemDrops.breakBlock(level, golem, log, state));
             for (ItemStack drop : drops) {
                 Block.popResource(level, log, drop);
             }
