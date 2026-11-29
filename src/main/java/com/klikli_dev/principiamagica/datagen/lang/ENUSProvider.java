@@ -313,6 +313,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add(Principle.PREFIXED_NAME_KEY, "Principle: %s");
         this.add("jei.principiamagica.principle.amount", "Amount: %s");
         this.add("jei.principiamagica.libation", "Libation");
+        this.add("jei.principiamagica.libation.no_yield", "No yield: the offering annuls itself");
         this.add("jei.principiamagica.drying", "Drying");
         this.add("jei.principiamagica.imbuing", "Imbuing");
         this.add("jei.principiamagica.imbuing.core", "Core: %s");

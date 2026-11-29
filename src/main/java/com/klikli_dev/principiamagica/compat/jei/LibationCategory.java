@@ -5,17 +5,22 @@
 package com.klikli_dev.principiamagica.compat.jei;
 
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.chain.Settling;
+import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.Fluids;
@@ -47,13 +52,30 @@ public class LibationCategory extends AbstractRecipeCategory<Dissolution> {
         builder.addInputSlot(JeiText.INPUT_X, JeiText.SLOT_Y).add(VanillaTypes.ITEM_STACK, recipe.item());
         builder.addInputSlot(WATER_X, JeiText.SLOT_Y).add(NeoForgeTypes.FLUID_STACK,
                 new FluidStack(Fluids.WATER, LibationSlabBlockEntity.waterCost(dissolved)));
-        builder.addOutputSlot(JeiText.OUTPUT_X, JeiText.SLOT_Y).add(NeoForgeTypes.FLUID_STACK,
-                FluidRegistry.resourceFor(dissolved.chain()).toStack(dissolved.volume()));
+        IRecipeSlotBuilder output = builder.addOutputSlot(JeiText.OUTPUT_X, JeiText.SLOT_Y);
+        Libation yielded = yielded(dissolved);
+        if (!yielded.isEmpty()) {
+            output.add(NeoForgeTypes.FLUID_STACK, FluidRegistry.resourceFor(yielded.chain()).toStack(yielded.volume()));
+        }
     }
 
     @Override
     public void draw(Dissolution recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         JeiText.drawPlus(guiGraphics, this.plus, JeiText.INPUT_X, WATER_X, JeiText.SLOT_Y);
         JeiText.drawArrow(guiGraphics, this.arrow, JeiText.ARROW_X);
+        if (yielded(recipe.offering().dissolve()).isEmpty()) {
+            JeiText.drawCentered(guiGraphics, Minecraft.getInstance().font,
+                    Component.translatable("jei.principiamagica.libation.no_yield"), WIDTH, JeiText.SLOT_Y + JeiText.SLOT_SIZE + 3);
+        }
+    }
+
+    /**
+     * The libation the offering yields in an empty slab, which is what the slab settles it to. An offering that annuls itself, like
+     * rotten flesh, yields nothing, as does one the slab would refuse.
+     */
+    private static Libation yielded(Libation dissolved) {
+        return Settling.offer(Libation.EMPTY, dissolved, VesselLimits.T1) instanceof Outcome.Ok<Settling.Settled> ok
+                ? ok.value().libation()
+                : Libation.EMPTY;
     }
 }
