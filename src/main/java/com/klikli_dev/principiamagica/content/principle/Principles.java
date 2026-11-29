@@ -56,10 +56,9 @@ public final class Principles {
             return Optional.empty();
         }
 
-        String nameA = idA.get().getPath();
-        String nameB = idB.get().getPath();
         for (Union union : UNIONS) {
-            boolean matches = (union.first.equals(nameA) && union.second.equals(nameB)) || (union.first.equals(nameB) && union.second.equals(nameA));
+            boolean matches = (isBuiltIn(union.first, idA.get()) && isBuiltIn(union.second, idB.get()))
+                    || (isBuiltIn(union.first, idB.get()) && isBuiltIn(union.second, idA.get()));
             if (matches) {
                 String result = polarity == Principle.Polarity.LIGHT ? union.light : union.dark;
                 return lookup(result);
@@ -85,6 +84,13 @@ public final class Principles {
 
     private static Optional<Identifier> idOf(Holder<Principle> holder) {
         return holder.unwrapKey().map(ResourceKey::identifier);
+    }
+
+    /**
+     * @return true if the identifier is the built-in principle of the name. Principles of other namespaces never match the table.
+     */
+    private static boolean isBuiltIn(String name, Identifier id) {
+        return id.equals(PrincipiaMagica.loc(name));
     }
 
     private static Optional<Holder<Principle>> lookup(String name) {
