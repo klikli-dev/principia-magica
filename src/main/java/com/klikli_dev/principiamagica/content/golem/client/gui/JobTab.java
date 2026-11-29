@@ -21,6 +21,7 @@ import com.klikli_dev.principiamagica.content.golem.client.render.workplace.Link
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.job.JobOption;
+import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.network.Networking;
@@ -125,6 +126,7 @@ final class JobTab extends GolemTab {
 
     private final StyleContext style = GuiStyles.context();
     private ScrollListWidget<JobOption> optionList;
+    private TooltipAreaWidget axiomEffects;
     private TooltipAreaWidget zoneHint;
     private final ContainerCells deposit = new ContainerCells(ContainerRole::canDeposit, DEPOSIT_X, DEPOSIT_CELLS_X, "icon_deposit",
             "gui.principiamagica.golem.deposit.title", "gui.principiamagica.golem.deposit.description");
@@ -152,7 +154,8 @@ final class JobTab extends GolemTab {
     @Override
     protected void build(ContentRect bounds) {
         this.add(new ItemIconWidget(bounds.x() + 8, bounds.y() + 26, ItemIconWidget.SIZE, this::axiomStack));
-        this.add(new WrappedTextWidget(bounds.x() + 28, bounds.y() + 30, 160, () -> GolemGuiText.jobName(this.view()))
+        this.axiomEffects = this.add(new TooltipAreaWidget(bounds.x() + 8, bounds.y() + 26, ICON_SIZE, ICON_SIZE, Component.empty()));
+        this.add(new WrappedTextWidget(bounds.x() + 28, bounds.y() + 30, 160, this::jobTitle)
                 .withStyle(this.style).withMaxLines(1));
 
         this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + 42, 188, 52, this.sprite("inset")));
@@ -192,6 +195,12 @@ final class JobTab extends GolemTab {
         List<ContainerLink> links = this.view().workplace().links();
         this.clearLinksButton.active = !links.isEmpty();
 
+        boolean hasAxiom = this.view().job().isPresent();
+        this.axiomEffects.visible = hasAxiom;
+        if (hasAxiom) {
+            this.axiomEffects.setText(this.effectsText());
+        }
+
         int zones = this.view().workplace().footprints().size();
         this.zoneHint.setText(hint(Plurals.of("gui.principiamagica.golem.zones.title", zones),
                 "gui.principiamagica.golem.zones.description", null));
@@ -204,6 +213,39 @@ final class JobTab extends GolemTab {
         GolemEntity golem = this.view().golem();
         Imbuement imbuement = golem != null ? golem.getSpec().imbuement().orElse(null) : null;
         return this.view().job().map(job -> AxiomItem.createStack(job, imbuement)).orElse(ItemStack.EMPTY);
+    }
+
+    /**
+     * @return the job's name, with the potency of the axiom if it is above one
+     */
+    private Component jobTitle() {
+        Component name = GolemGuiText.jobName(this.view());
+        GolemEntity golem = this.view().golem();
+        if (golem == null || this.view().job().isEmpty()) {
+            return name;
+        }
+
+        int potency = golem.getSpec().effectiveImbuement().potency();
+        return potency > 1 ? Component.translatable("gui.principiamagica.golem.job.potency", name, Imbuement.roman(potency)) : name;
+    }
+
+    /**
+     * @return the effect lines of the axiom, one per line, see {@link AxiomEffects#tooltip}
+     */
+    private Component effectsText() {
+        GolemEntity golem = this.view().golem();
+        if (golem == null) {
+            return Component.empty();
+        }
+
+        MutableComponent text = Component.empty();
+        for (Component line : AxiomEffects.tooltip(golem.getSpec().effectiveImbuement())) {
+            if (!text.getSiblings().isEmpty()) {
+                text.append(Component.literal("\n"));
+            }
+            text.append(line);
+        }
+        return text;
     }
 
     private boolean isOn(JobOption option) {

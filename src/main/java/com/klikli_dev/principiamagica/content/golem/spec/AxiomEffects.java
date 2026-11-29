@@ -5,17 +5,23 @@
 package com.klikli_dev.principiamagica.content.golem.spec;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.function.BiConsumer;
 
 /**
@@ -97,6 +103,66 @@ public final class AxiomEffects {
      */
     public static double ashReach(GolemSpec spec) {
         return ASH_REACH * strength(spec, ASH);
+    }
+
+    /**
+     * The lines of an axiom's tooltip: the potency with its work speed, then for every modifier one line per primal it contains, with the
+     * effect of that link's strength, e.g. {@code Gleam² — speed +20%, work speed +20%}.
+     */
+    public static List<Component> tooltip(Imbuement imbuement) {
+        List<Component> lines = new ArrayList<>();
+        int potency = imbuement.potency();
+        if (potency > 1) {
+            lines.add(Component.translatable("tooltip.principiamagica.axiom.effect.potency", Imbuement.roman(potency),
+                    number(POTENCY_WORK_SPEED * 100 * (potency - 1))).withStyle(ChatFormatting.GOLD));
+        } else {
+            lines.add(Component.translatable("tooltip.principiamagica.imbuement.potency", Imbuement.roman(potency)).withStyle(ChatFormatting.GOLD));
+        }
+
+        for (Link link : imbuement.modifiers()) {
+            int silt = link.multiplicity() * primalShare(link.principle(), SILT);
+            if (silt > 0) {
+                lines.add(effectLine(PrincipleRegistry.SILT, silt,
+                        Component.translatable("tooltip.principiamagica.axiom.effect.silt", number(SILT_HEALTH * silt))));
+            }
+
+            int gleam = link.multiplicity() * primalShare(link.principle(), GLEAM);
+            if (gleam > 0) {
+                lines.add(effectLine(PrincipleRegistry.GLEAM, gleam,
+                        Component.translatable("tooltip.principiamagica.axiom.effect.gleam", number(GLEAM_SPEED * 100 * gleam), number(GLEAM_WORK_SPEED * 100 * gleam))));
+            }
+
+            int sap = link.multiplicity() * primalShare(link.principle(), SAP);
+            if (sap > 0) {
+                lines.add(effectLine(PrincipleRegistry.SAP, sap,
+                        Component.translatable("tooltip.principiamagica.axiom.effect.sap", number(Math.min(100.0, SAP_CHANCE * 100 * sap)))));
+            }
+
+            int ash = link.multiplicity() * primalShare(link.principle(), ASH);
+            if (ash > 0) {
+                lines.add(effectLine(PrincipleRegistry.ASH, ash,
+                        Component.translatable("tooltip.principiamagica.axiom.effect.ash", number(ASH_REACH * ash))));
+            }
+        }
+
+        return lines;
+    }
+
+    private static Component effectLine(Holder<Principle> primal, int strength, Component effect) {
+        Component heading = Chain.of(new Link(primal, strength)).text();
+        return Component.translatable("tooltip.principiamagica.axiom.effect", heading, effect).withStyle(ChatFormatting.GRAY);
+    }
+
+    /**
+     * @return the value without a fraction if it has none, otherwise with one decimal, e.g. {@code 4} or {@code 1.5}
+     */
+    static String number(double value) {
+        long whole = Math.round(value);
+        if (Math.abs(value - whole) < 1.0E-9) {
+            return Long.toString(whole);
+        }
+
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 
     /**
