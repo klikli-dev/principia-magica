@@ -11,11 +11,14 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,6 +27,12 @@ import org.jspecify.annotations.Nullable;
 public class VesselTapBlock extends SpoutBlock {
     public static final MapCodec<VesselTapBlock> CODEC = simpleCodec(VesselTapBlock::new);
 
+    /**
+     * The role of the tap. Off: the tap drains the main libation (default). On: the tap drains the byproduct of its vessel.
+     * Set with the copper stylus.
+     */
+    public static final BooleanProperty BYPRODUCT = BooleanProperty.create("byproduct");
+
     public VesselTapBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
@@ -31,6 +40,12 @@ public class VesselTapBlock extends SpoutBlock {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(BYPRODUCT);
     }
 
     /**

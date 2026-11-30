@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
@@ -56,15 +57,28 @@ public final class LibationUtils {
     }
 
     /**
-     * @return the position of the spout of the host if it has one and the spout is open, or null.
+     * A tap whose byproduct role is set drains the byproduct of its host, every other spout drains the main tank.
+     *
+     * @return true if the spout state is a tap set to the byproduct role.
      */
-    public static @Nullable BlockPos openSpout(BlockGetter level, BlockPos host) {
-        Direction side = spoutSide(level, host);
-        if (side == null) {
-            return null;
+    public static boolean isByproductTap(BlockState state) {
+        return state.hasProperty(VesselTapBlock.BYPRODUCT) && state.getValue(VesselTapBlock.BYPRODUCT);
+    }
+
+    /**
+     * @param byproduct true to find a byproduct tap, false to find a main spout.
+     * @return the position of an open spout of the host with the given role, or null if it has none.
+     */
+    public static @Nullable BlockPos openSpout(BlockGetter level, BlockPos host, boolean byproduct) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos spout = host.relative(side);
+            BlockState state = level.getBlockState(spout);
+            if (state.getBlock() instanceof SpoutBlock && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == side
+                    && state.getValue(BlockStateProperties.OPEN) && isByproductTap(state) == byproduct) {
+                return spout;
+            }
         }
-        BlockPos spout = host.relative(side);
-        return level.getBlockState(spout).getValue(BlockStateProperties.OPEN) ? spout : null;
+        return null;
     }
 
     /**

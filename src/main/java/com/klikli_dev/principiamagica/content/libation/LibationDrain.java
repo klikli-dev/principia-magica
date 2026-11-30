@@ -18,6 +18,8 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * Drains the libation of a {@link LibationTank} through an open spout into the drain target below the spout, at the rate of
  * {@link LibationFlow}. Waits while the spout is closed, there is no target, or the target does not accept the portion.
@@ -31,6 +33,14 @@ public final class LibationDrain {
 
     private final LibationTank tank;
     private final SyncThrottle sync;
+    /**
+     * Whether this drain takes the byproduct of its host, through a byproduct tap, instead of the main libation.
+     */
+    private final boolean byproduct;
+    /**
+     * Whether the drain may run right now, e.g. a Natron Bed releases its byproduct only once its main tank is empty.
+     */
+    private final BooleanSupplier open;
     private int cooldown;
     /**
      * True from the portion that starts the drain until the drain stops, so the stop is synced once.
@@ -40,12 +50,26 @@ public final class LibationDrain {
     private int color = Chain.EMPTY.color();
 
     /**
+     * A drain of the main libation through any open spout.
+     *
      * @param tank the tank that is drained.
      * @param sync the throttle of the host of the tank.
      */
     public LibationDrain(LibationTank tank, SyncThrottle sync) {
+        this(tank, sync, false, () -> true);
+    }
+
+    /**
+     * @param tank      the tank that is drained.
+     * @param sync      the throttle of the host of the tank.
+     * @param byproduct true to drain through byproduct taps only, false for the main spouts.
+     * @param open      whether the drain may run right now.
+     */
+    public LibationDrain(LibationTank tank, SyncThrottle sync, boolean byproduct, BooleanSupplier open) {
         this.tank = tank;
         this.sync = sync;
+        this.byproduct = byproduct;
+        this.open = open;
     }
 
     /**
@@ -67,8 +91,9 @@ public final class LibationDrain {
         if (level == null) {
             return;
         }
-        BlockPos spout = LibationUtils.openSpout(level, host.getBlockPos());
-        if (spout == null || this.tank.isEmpty()) {
+        BlockPos spout = LibationUtils.openSpout(level, host.getBlockPos(), this.byproduct);
+        // A spout that would drain into its own host is refused: the libation would only go round in circles
+        if (spout == null || this.tank.isEmpty() || !this.open.getAsBoolean() || spout.below().equals(host.getBlockPos())) {
             this.stop();
             return;
         }

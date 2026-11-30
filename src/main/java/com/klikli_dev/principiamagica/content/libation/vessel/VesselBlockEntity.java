@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Operations;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
+import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.ExtractOnlyResourceHandler;
@@ -20,9 +21,12 @@ import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.sounds.SoundSource;
@@ -38,6 +42,8 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
 
 /**
  * A vessel holds one libation and runs its {@link VesselProperties.Operation} once per pass, then keeps the result as
@@ -64,6 +70,9 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
 
     private static final String BLOCKED_KEY = "blocked";
     private static final String PROCESSED_KEY = "processed";
+    private static final String TECHNIQUE_KEY = "technique";
+    private static final String FILTER_KEY = "filter";
+    private static final Codec<Holder<Principle>> PRINCIPLE_CODEC = PrincipiaMagicaRegistries.PRINCIPLE.holderByNameCodec();
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final VesselProperties vessel;
@@ -71,6 +80,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     private final LibationTank byproduct;
     private final ResourceHandler<FluidResource> byproductOutput;
     private final LibationDrain drain;
+    private final LibationDrain byproductDrain;
     private final ProgressTracker pass = new ProgressTracker(this.sync);
     /**
      * Client-only: the volume shown, eased towards the synced volume, see {@link #getDisplayedVolume}.
@@ -79,6 +89,14 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     private boolean processed;
     private @Nullable Reason blocked;
     private int lastVolume;
+    /**
+     * The technique the pass runs, cycled with the copper stylus. Always one of {@link VesselProperties#techniques()}.
+     */
+    private Technique technique = Technique.STANDARD;
+    /**
+     * The filter principle of the Directed technique, set from an item in the off hand. Null if none is set.
+     */
+    private @Nullable Holder<Principle> filter;
 
     public VesselBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, VesselProperties vessel) {
         super(type, pos, state);
@@ -88,6 +106,64 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.byproduct = new LibationTank(VesselLimits.T1, this.sync);
         this.byproductOutput = new ByproductOutput(this.byproduct, this.tank);
         this.drain = new LibationDrain(this.tank, this.sync);
+        this.byproductDrain = new LibationDrain(this.byproduct, this.sync, true, this::byproductOpen);
+    }
+
+    /**
+     * @return the technique the pass runs.
+     */
+    public Technique technique() {
+        return this.technique;
+    }
+
+    /**
+     * @return the filter principle of the Directed technique, empty if none is set.
+     */
+    public Optional<Holder<Principle>> filter() {
+        return Optional.ofNullable(this.filter);
+    }
+
+    /**
+     * Sets the technique. A change restarts the pass progress; the processed flag stays.
+     *
+     * @return whether the technique changed.
+     */
+    public boolean setTechnique(Technique technique) {
+        if (this.technique == technique || !this.vessel.techniques().contains(technique)) {
+            return false;
+        }
+        this.technique = technique;
+        this.pass.restart();
+        this.sync.syncNow();
+        return true;
+    }
+
+    /**
+     * Cycles to the next technique of the vessel, see {@link Technique#next}.
+     *
+     * @return the technique after the change.
+     */
+    public Technique cycleTechnique() {
+        this.setTechnique(this.technique.next(this.vessel.techniques()));
+        return this.technique;
+    }
+
+    /**
+     * Sets the filter of the Directed technique. The pass restarts, as the filter changes what it unites.
+     *
+     * @param principle the principle to filter for, or null to clear it.
+     */
+    public void setFilter(@Nullable Holder<Principle> principle) {
+        this.filter = principle;
+        this.pass.restart();
+        this.sync.syncNow();
+    }
+
+    /**
+     * The byproduct leaves through a byproduct tap, and a Natron Bed releases it only once its main tank is empty.
+     */
+    private boolean byproductOpen() {
+        return this.vessel.operation() != VesselProperties.Operation.PURIFICATION || this.tank.isEmpty();
     }
 
     /**
@@ -214,6 +290,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
             return;
         }
         blockEntity.drain.tick(blockEntity);
+        blockEntity.byproductDrain.tick(blockEntity);
         blockEntity.tickPass();
         blockEntity.updateLid(level, pos, state);
         blockEntity.sync.tick();
@@ -289,10 +366,23 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         VesselLimits limits = this.tank.limits();
         return switch (this.vessel.operation()) {
             case NONE -> new Outcome.Blocked<PassResult>(Outcome.Reason.EMPTY);
-            case UNION_LIGHT -> single(Operations.union(input, Principle.Polarity.LIGHT, limits));
-            case UNION_DARK -> single(Operations.union(input, Principle.Polarity.DARK, limits));
-            case DISTILLATION -> single(Operations.distill(input, limits));
-            case PURIFICATION -> purification(Operations.purify(input, limits));
+            case UNION_LIGHT -> union(input, Principle.Polarity.LIGHT, limits);
+            case UNION_DARK -> union(input, Principle.Polarity.DARK, limits);
+            case DISTILLATION -> single(this.technique == Technique.REVERSE
+                    ? Operations.reverse(input, limits)
+                    : Operations.distill(input, limits));
+            case PURIFICATION -> split(Operations.purify(input, limits));
+        };
+    }
+
+    /**
+     * The union of the Wabet Basin and the Steeping Jar, run as its technique: standard, directed by the filter or balanced.
+     */
+    private Outcome<PassResult> union(Libation input, Principle.Polarity polarity, VesselLimits limits) {
+        return switch (this.technique) {
+            case DIRECTED -> single(Operations.directed(input, polarity, this.filter, limits));
+            case BALANCED -> split(Operations.balanced(input, polarity, limits));
+            default -> single(Operations.union(input, polarity, limits));
         };
     }
 
@@ -303,11 +393,11 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         };
     }
 
-    private static Outcome<PassResult> purification(Outcome<Operations.Purification> outcome) {
+    private static Outcome<PassResult> split(Outcome<Operations.Split> outcome) {
         return switch (outcome) {
-            case Outcome.Ok<Operations.Purification> ok ->
+            case Outcome.Ok<Operations.Split> ok ->
                     new Outcome.Ok<PassResult>(new PassResult(ok.value().main(), ok.value().byproduct()));
-            case Outcome.Blocked<Operations.Purification> blocked -> new Outcome.Blocked<PassResult>(blocked.reason());
+            case Outcome.Blocked<Operations.Split> blocked -> new Outcome.Blocked<PassResult>(blocked.reason());
         };
     }
 
@@ -360,20 +450,24 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         if (pass != null) {
             this.byproduct.set(pass.byproduct());
             this.processed = pass.processed();
+            this.technique = pass.technique();
+            this.filter = pass.filter().orElse(null);
             this.lastVolume = this.tank.libation().volume();
         }
     }
 
     /**
-     * Keeps the libation, and the pass state when the vessel is processed or holds a byproduct, so a broken vessel does not lose them.
+     * Keeps the libation, and the pass state, the technique and the filter when they are not the defaults, so a broken vessel does
+     * not lose them.
      */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         if (!this.tank.isEmpty()) {
             components.set(DataComponentRegistry.STORED_LIBATION.get(), this.tank.libation());
         }
-        if (this.processed || !this.byproduct.isEmpty()) {
-            components.set(DataComponentRegistry.STORED_PASS.get(), new VesselPass(this.processed, this.byproduct.libation()));
+        VesselPass pass = new VesselPass(this.processed, this.byproduct.libation(), this.technique, this.filter());
+        if (!pass.isDefault()) {
+            components.set(DataComponentRegistry.STORED_PASS.get(), pass);
         }
     }
 
@@ -386,6 +480,8 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.pass.load(input);
         this.processed = input.getBooleanOr(PROCESSED_KEY, false);
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
+        this.technique = techniqueOf(input.getStringOr(TECHNIQUE_KEY, ""));
+        this.filter = input.read(FILTER_KEY, PRINCIPLE_CODEC).orElse(null);
         this.lastVolume = this.tank.libation().volume();
     }
 
@@ -397,9 +493,25 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.drain.save(output);
         this.pass.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putBoolean(PROCESSED_KEY, this.processed);
+        output.putString(TECHNIQUE_KEY, this.technique.name());
+        if (this.filter != null) {
+            output.store(FILTER_KEY, PRINCIPLE_CODEC, this.filter);
+        }
         if (this.blocked != null) {
             output.putString(BLOCKED_KEY, this.blocked.name());
         }
+    }
+
+    /**
+     * @return the technique with the given name, the standard technique if the name is unknown.
+     */
+    private static Technique techniqueOf(String name) {
+        for (Technique technique : Technique.values()) {
+            if (technique.name().equals(name)) {
+                return technique;
+            }
+        }
+        return Technique.STANDARD;
     }
 
     private static @Nullable Reason reasonOf(String name) {
