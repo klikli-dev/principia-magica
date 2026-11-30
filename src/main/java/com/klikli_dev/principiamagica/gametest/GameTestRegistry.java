@@ -565,6 +565,47 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION =
             TEST_FUNCTIONS.register("alchemy_storage_jar_holds_without_operation", () -> AlchemyGameTests::storageJarHoldsWithoutOperation);
 
+    // --- Techniques ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_REVERSE_EXAMPLES =
+            TEST_FUNCTIONS.register("technique_reverse_examples", () -> TechniqueGameTests::reverseExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_DIRECTED_EXAMPLES =
+            TEST_FUNCTIONS.register("technique_directed_examples", () -> TechniqueGameTests::directedExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BALANCED_EXAMPLES =
+            TEST_FUNCTIONS.register("technique_balanced_examples", () -> TechniqueGameTests::balancedExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SEALING_EXAMPLES =
+            TEST_FUNCTIONS.register("technique_sealing_examples", () -> TechniqueGameTests::sealingExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_ALEMBIC_REVERSES =
+            TEST_FUNCTIONS.register("technique_alembic_reverses_last_link_to_front", () -> TechniqueGameTests::alembicReversesLastLinkToFront);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BASIN_DIRECTED =
+            TEST_FUNCTIONS.register("technique_basin_directed_unites_filter_pair", () -> TechniqueGameTests::basinDirectedUnitesFilterPair);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BASIN_BALANCED =
+            TEST_FUNCTIONS.register("technique_basin_balanced_draws_remnant", () -> TechniqueGameTests::basinBalancedDrawsRemnant);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_TOP_UP =
+            TEST_FUNCTIONS.register("technique_slab_top_up_settles_offering", () -> TechniqueGameTests::slabTopUpSettlesOffering);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_SEALS =
+            TEST_FUNCTIONS.register("technique_slab_seals_rotten_flesh", () -> TechniqueGameTests::slabSealsRottenFlesh);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_SEALING_WAITS =
+            TEST_FUNCTIONS.register("technique_slab_sealing_waits_without_bitumen", () -> TechniqueGameTests::slabSealingWaitsWithoutBitumen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BYPRODUCT_TAP =
+            TEST_FUNCTIONS.register("technique_byproduct_tap_drains_only_byproduct", () -> TechniqueGameTests::byproductTapDrainsOnlyByproduct);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_STYLUS_CYCLES =
+            TEST_FUNCTIONS.register("technique_stylus_cycles_technique_and_tap_role", () -> TechniqueGameTests::stylusCyclesTechniqueAndTapRole);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_STYLUS_FILTER =
+            TEST_FUNCTIONS.register("technique_stylus_sets_filter_from_offhand", () -> TechniqueGameTests::stylusSetsFilterFromOffhand);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS =
             TEST_FUNCTIONS.register("libation_tank_only_accepts_identical_chains_within_limits", () -> LibationGameTests::libationTankOnlyAcceptsIdenticalChainsWithinLimits);
 
@@ -677,6 +718,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHAIN_IMBUING_CORE_AND_CONSUMPTION, environment, structure, 40, 0);
         registerTest(event, CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP, environment, structure, 40, 0);
         registerTest(event, CHAIN_PRINCIPLE_RULES_AND_UNION_TABLE, environment, structure, 40, 0);
+        registerTest(event, TECHNIQUE_REVERSE_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, TECHNIQUE_DIRECTED_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, TECHNIQUE_BALANCED_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, TECHNIQUE_SEALING_EXAMPLES, environment, structure, 40, 0);
     }
 
     private static void registerProgressionTests(RegisterGameTestsEvent event) {
@@ -911,6 +956,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
+        registerTest(event, TECHNIQUE_ALEMBIC_REVERSES, environment, structure, 200, 0);
+        registerTest(event, TECHNIQUE_BASIN_DIRECTED, environment, structure, 250, 0);
+        registerTest(event, TECHNIQUE_BASIN_BALANCED, environment, structure, 250, 0);
+        registerTest(event, TECHNIQUE_SLAB_TOP_UP, environment, structure, 200, 0);
+        registerTest(event, TECHNIQUE_SLAB_SEALS, environment, structure, 200, 0);
+        registerTest(event, TECHNIQUE_SLAB_SEALING_WAITS, environment, structure, 300, 0);
+        registerTest(event, TECHNIQUE_BYPRODUCT_TAP, environment, structure, 600, 0);
+        registerTest(event, TECHNIQUE_STYLUS_CYCLES, environment, structure, 60, 0);
+        registerTest(event, TECHNIQUE_STYLUS_FILTER, environment, structure, 60, 0);
     }
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
