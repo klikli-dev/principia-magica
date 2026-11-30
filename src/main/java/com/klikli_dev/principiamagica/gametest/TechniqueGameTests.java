@@ -250,8 +250,9 @@ public class TechniqueGameTests {
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         basin.setTechnique(Technique.BALANCED);
         basin.libationTank().fill(new Libation(Chain.of(l("silt", 2), l("ash")), 100), false);
-        helper.setBlock(TAP, tap(true));
+        // The jar goes in first: a neighbour update would close the unpowered valve of a tap placed before it
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        helper.setBlock(TAP, tap(true));
 
         helper.runAfterDelay(400, () -> {
             VesselBlockEntity jar = vessel(helper, TAP.below());
