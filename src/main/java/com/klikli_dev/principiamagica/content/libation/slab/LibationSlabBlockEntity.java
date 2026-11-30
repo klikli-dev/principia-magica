@@ -4,11 +4,14 @@
 
 package com.klikli_dev.principiamagica.content.libation.slab;
 
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
 import com.klikli_dev.principiamagica.content.chain.Settling;
+import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.ExtractOnlyResourceHandler;
@@ -22,7 +25,10 @@ import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
+import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
+import com.klikli_dev.principiamagica.registry.FluidRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -54,6 +60,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
@@ -72,8 +79,18 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     public static final int DISSOLVE_TIME = 40;
     public static final int QUEUE_SIZE = 8;
     public static final int NO_SLOT = -1;
+    /**
+     * The capacity of the Bitumen charge in mB.
+     */
+    public static final int BITUMEN_CAPACITY = 1000;
 
+    /**
+     * The techniques the slab cycles through, see {@link #cycleTechnique}.
+     */
+    private static final List<Technique> TECHNIQUES = List.of(Technique.STANDARD, Technique.SEALING);
+    private static final Chain BITUMEN_CHAIN = Chain.of(new Link(PrincipleRegistry.BITUMEN, 1));
     private static final String BLOCKED_KEY = "blocked";
+    private static final String TECHNIQUE_KEY = "technique";
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final QueueHandler queue = new QueueHandler();
@@ -84,9 +101,18 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     private final ProgressTracker dissolve = new ProgressTracker(this.sync);
     private int dissolveColor = Libation.EMPTY.chain().color();
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync);
+    /**
+     * The Bitumen charge of the Sealing technique. Bitumen poured in while sealing goes here instead of into the tank.
+     */
+    private final LibationTank charge = new LibationTank(new VesselLimits(VesselLimits.T1.maxLinks(), VesselLimits.T1.maxMultiplicity(), BITUMEN_CAPACITY), this.sync);
+    private final ResourceHandler<FluidResource> libationInput = new LibationInput();
     private final ResourceHandler<FluidResource> libationOutput = new ExtractOnlyResourceHandler<>(this.tank);
-    private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.libationOutput);
+    private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.libationInput, this.libationOutput);
     private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
+    /**
+     * The technique of the slab, cycled with the copper stylus: normal dissolution, or sealing with Bitumen.
+     */
+    private Technique technique = Technique.STANDARD;
     private @Nullable Reason blocked;
     /**
      * Client-only: the water level shown, eased towards the synced water, see {@link #getDisplayedWater}.
@@ -190,6 +216,63 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         return this.drain.color();
     }
 
+    /**
+     * @return the technique of the slab: {@link Technique#STANDARD} or {@link Technique#SEALING}.
+     */
+    public Technique technique() {
+        return this.technique;
+    }
+
+    /**
+     * Sets the technique. A change keeps the queue and the tank; the dissolving item settles under the new technique.
+     *
+     * @return whether the technique changed.
+     */
+    public boolean setTechnique(Technique technique) {
+        if (this.technique == technique || !TECHNIQUES.contains(technique)) {
+            return false;
+        }
+        this.technique = technique;
+        this.setBlocked(null);
+        this.sync.syncNow();
+        return true;
+    }
+
+    /**
+     * Cycles the technique of the slab, see {@link Technique#next}.
+     *
+     * @return the technique after the change.
+     */
+    public Technique cycleTechnique() {
+        this.setTechnique(this.technique.next(TECHNIQUES));
+        return this.technique;
+    }
+
+    /**
+     * @return the Bitumen charge of the Sealing technique, as a libation. {@link Libation#EMPTY} if there is none.
+     */
+    public Libation getBitumenCharge() {
+        return this.charge.libation();
+    }
+
+    private boolean sealing() {
+        return this.technique == Technique.SEALING;
+    }
+
+    /**
+     * @return the Bitumen charge the settling may spend while sealing, empty when the slab annuls.
+     */
+    private Optional<Integer> sealingCharge() {
+        return this.sealing() ? Optional.of(this.charge.libation().volume()) : Optional.empty();
+    }
+
+    /**
+     * @return whether the resource is exactly Bitumen, the only libation that the Sealing charge takes.
+     */
+    private static boolean isBitumen(FluidResource resource) {
+        return BITUMEN_CHAIN.equals(FluidRegistry.chainOf(resource));
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, LibationSlabBlockEntity blockEntity) {
         if (level.isClientSide()) {
             return;
@@ -208,6 +291,10 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     public InteractionResult useItemOn(ItemStack held, Player player, InteractionHand hand) {
         if (held.isEmpty()) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        // The copper stylus cycles the technique of the slab, see StylusItem
+        if (held.getItem() instanceof StylusItem) {
+            return InteractionResult.PASS;
         }
         if (this.level.isClientSide()) {
             return InteractionResult.SUCCESS;
@@ -307,7 +394,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
             this.setBlocked(Outcome.Reason.NOT_ENOUGH_WATER);
             return;
         }
-        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1);
+        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1, this.sealingCharge());
         if (settled instanceof Outcome.Blocked<Settling.Settled> blockedOutcome) {
             this.setBlocked(blockedOutcome.reason());
             return;
@@ -330,7 +417,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
             this.dissolveSlot = NO_SLOT;
             return;
         }
-        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1);
+        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1, this.sealingCharge());
         if (!(settled instanceof Outcome.Ok<Settling.Settled> ok) || this.getWater() < waterCost(dissolved)) {
             this.dissolveSlot = NO_SLOT;
             return;
@@ -343,6 +430,10 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         }
         if (this.queue.getAmountAsInt(0) == 0) {
             this.queue.shiftForward();
+        }
+        if (ok.value().bitumenMb() > 0) {
+            Libation bitumen = this.charge.libation();
+            this.charge.set(bitumen.withVolume(bitumen.volume() - ok.value().bitumenMb()));
         }
         this.tank.set(ok.value().libation());
         this.dissolveColor = dissolved.chain().color();
@@ -391,7 +482,9 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         this.dissolve.load(input);
         this.dissolveColor = input.getIntOr("dissolve_color", Libation.EMPTY.chain().color());
         this.tank.deserialize(input.childOrEmpty("libation"));
+        this.charge.deserialize(input.childOrEmpty("charge"));
         this.drain.load(input);
+        this.technique = input.getStringOr(TECHNIQUE_KEY, "").equals(Technique.SEALING.name()) ? Technique.SEALING : Technique.STANDARD;
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
     }
 
@@ -404,7 +497,9 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         this.dissolve.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putInt("dissolve_color", this.dissolveColor);
         this.tank.serialize(output.child("libation"));
+        this.charge.serialize(output.child("charge"));
         this.drain.save(output);
+        output.putString(TECHNIQUE_KEY, this.technique.name());
         if (this.blocked != null) {
             output.putString(BLOCKED_KEY, this.blocked.name());
         }
@@ -433,6 +528,38 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
             }
         }
         return fitted;
+    }
+
+    /**
+     * Libation poured or inserted into the slab, e.g. from a phial, a spout or a tap above it. It goes into the tank, under the same rules as
+     * any vessel: an empty tank or the identical chain. While sealing, exact Bitumen goes into the Bitumen charge instead.
+     */
+    private final class LibationInput extends InsertOnlyResourceHandler<FluidResource> {
+
+        private LibationInput() {
+            super(LibationSlabBlockEntity.this.tank);
+        }
+
+        private LibationTank target(FluidResource resource) {
+            return LibationSlabBlockEntity.this.sealing() && isBitumen(resource)
+                    ? LibationSlabBlockEntity.this.charge
+                    : LibationSlabBlockEntity.this.tank;
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            return this.target(resource).isValid(0, resource);
+        }
+
+        @Override
+        public int insert(FluidResource resource, int amount, TransactionContext transaction) {
+            return this.target(resource).insert(resource, amount, transaction);
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            return this.target(resource).insert(resource, amount, transaction);
+        }
     }
 
     /**
