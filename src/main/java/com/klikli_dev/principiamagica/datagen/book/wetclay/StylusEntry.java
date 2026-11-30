@@ -36,12 +36,15 @@ public class StylusEntry extends PrincipiaEntryProvider {
         this.page("uses", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Two Uses");
+        this.pageTitle("Uses");
         this.pageText("""
                 As a crafting tool, the stylus is never consumed: it returns to your grid after every recipe that uses it.
                 \\
                 \\
                 As a configuration tool, it selects a golem, carves, lifts and moves its work boundaries, and links its containers.
+                \\
+                \\
+                Crouch and touch a machine to turn its technique: the Alembic reverses its chain, a basin or jar unites directed or balanced, a slab seals with Bitumen. Crouch with an offering in the other hand to name the principle a basin seeks. On a tap, crouch to choose the libation or its byproduct. A slab takes leftovers back: pour libation into it, and it is topped up.
                 """
         );
     }
