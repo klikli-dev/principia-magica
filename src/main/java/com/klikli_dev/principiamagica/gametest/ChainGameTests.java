@@ -85,7 +85,7 @@ public class ChainGameTests {
     // --- settling ---
 
     /**
-     * The vault examples of the Libation Slab where the offering settles cleanly: merge, stack, append and annul.
+     * Examples of the Libation Slab where the offering settles cleanly: merge, stack, append and annul, by the opposition rule.
      */
     public static void settlingVaultExamples(GameTestHelper helper) {
         Libation siltAsh = lib(1000, l("silt"), l("ash"));
@@ -130,7 +130,7 @@ public class ChainGameTests {
     }
 
     /**
-     * The vault's annulment of coal into a Sap at the end of the chain: Silt · Ash · Sap 200 mB + coal -> Silt · Ash 200 mB (Ka 400).
+     * The annulment of coal into a Sap at the end of the chain: Silt · Ash · Sap 200 mB + coal -> Silt · Ash 200 mB (Ka 400).
      */
     public static void settlingCoalAnnulsSapAtTheEnd(GameTestHelper helper) {
         Libation siltAshSap = lib(200, l("silt"), l("ash"), l("sap"));
@@ -142,15 +142,119 @@ public class ChainGameTests {
     }
 
     /**
-     * DESIGN CONFLICT, see the report: the vault lists flint × 2 + sapling -> Silt · Ash · Sap 200 mB (Ka 600), but the
-     * opposition rule (Ash opposes Sap, at the contact point of the base end and the offering start) annuls the Ash and the Sap.
-     * This test pins what the written rule produces: Silt 250 mB (Ka 250).
+     * The opposition rule is final: opposed principles never touch. Flint once ({@code Silt · Ash}, 125 mB, Ka 250) with a sapling
+     * (Sap, Ka 100, 100 mB): the Ash and the Sap annul at the contact, destroying 125 Ka from the base and 100 Ka from the sapling.
+     * Only Silt is left, Ka 125, 125 mB.
      */
-    public static void settlingSaplingOnAshFollowsOppositionRule(GameTestHelper helper) {
-        Libation siltAsh = lib(250, l("silt"), l("ash"));
+    public static void settlingFlintThenSaplingAnnulsAsh(GameTestHelper helper) {
+        Libation flintOnce = settle(helper, Libation.EMPTY, offering(Chain.of(l("silt"), l("ash")), ValueTier.BASIC), "first flint");
         Libation sapling = offering(Chain.of(l("sap")), ValueTier.COMMON);
-        expectLibation(helper, settle(helper, siltAsh, sapling, "sapling on Silt · Ash"),
-                lib(250, l("silt")), "Silt · Ash + sapling (opposition rule)");
+        Libation result = settle(helper, flintOnce, sapling, "sapling on flint");
+        expectLibation(helper, result, lib(125, l("silt")), "flint then sapling");
+        helper.assertTrue(result.ka() == 125, "Silt after the annulment should have Ka 125, was " + result.ka());
+        helper.succeed();
+    }
+
+    /**
+     * Dirt twice ({@code Silt · Sap}, Ka 200, 100 mB) with coal ({@code Ash}, Ka 250): the Sap at the end annuls the coal's Ash. The base
+     * loses 100 Ka and the coal 250 Ka, 350 destroyed in all, leaving Silt at Ka 100, 100 mB.
+     */
+    public static void settlingDirtTwiceThenCoalAnnulsSap(GameTestHelper helper) {
+        Libation dirt = offering(Chain.of(l("silt"), l("sap")), ValueTier.COMMON);
+        Libation dirtTwice = settle(helper, settle(helper, Libation.EMPTY, dirt, "first dirt"), dirt, "second dirt");
+        helper.assertTrue(dirtTwice.volume() == 100 && dirtTwice.ka() == 200,
+                "Dirt twice should be 100 mB at Ka 200, was " + dirtTwice.volume() + " mB at Ka " + dirtTwice.ka());
+        Libation coal = offering(Chain.of(l("ash")), ValueTier.BASIC);
+        Libation result = settle(helper, dirtTwice, coal, "coal on dirt twice");
+        expectLibation(helper, result, lib(100, l("silt")), "dirt × 2 + coal");
+        helper.assertTrue(result.ka() == 100, "Silt should be left at Ka 100, was " + result.ka());
+        helper.succeed();
+    }
+
+    /**
+     * Felling, charcoal × 2: {@code Ash · Silt · Sap}. Charcoal is 250 Ka at weight 3, so one charcoal is 83 mB (Ka 249) and two merge
+     * to 166 mB (Ka 498). The Basin (light) unites Silt and Ash into Shard and dissipates 20%: {@code Shard · Sap}, 132 mB, Ka 396.
+     * Imbuing takes potency 1 for 250 Ka, and the volume rounds up to 84 mB, leaving 48 mB (Ka 144).
+     * <p>
+     * The vault's round numbers (Ka 500, 400 and 150 left) need a weight that divides 250; with weight 3 they are not reachable at
+     * integer volume, so these are the exact values of the model.
+     */
+    public static void routeCharcoalTwiceBasinImbuing(GameTestHelper helper) {
+        Libation charcoal = offering(Chain.of(l("ash"), l("silt"), l("sap")), ValueTier.BASIC);
+        helper.assertTrue(charcoal.volume() == 83 && charcoal.ka() == 249,
+                "One charcoal should be 83 mB at Ka 249, was " + charcoal.volume() + " mB at Ka " + charcoal.ka());
+        Libation twice = settle(helper, settle(helper, Libation.EMPTY, charcoal, "first charcoal"), charcoal, "second charcoal");
+        expectLibation(helper, twice, lib(166, l("ash"), l("silt"), l("sap")), "charcoal × 2");
+        helper.assertTrue(twice.ka() == 498, "Charcoal × 2 should be Ka 498, was " + twice.ka());
+
+        Libation basin = expectOk(helper, Operations.union(twice, Principle.Polarity.LIGHT, VesselLimits.T1), "basin union");
+        expectLibation(helper, basin, lib(132, l("shard"), l("sap")), "charcoal × 2 in the basin");
+        helper.assertTrue(basin.ka() == 396, "The basin should leave Ka 396, was " + basin.ka());
+
+        int potency = Imbuing.potency(basin.ka(), 250, Imbuing.T1_MAX_POTENCY);
+        helper.assertTrue(potency == 1, "Ka 396 should reach potency 1, was " + potency);
+        Libation left = basin.consumeKa(potency * 250);
+        expectLibation(helper, left, lib(48, l("shard"), l("sap")), "after imbuing potency 1");
+        helper.assertTrue(left.ka() == 144, "After imbuing potency 1 the trough should hold Ka 144, was " + left.ka());
+        helper.succeed();
+    }
+
+    /**
+     * Felling, oak log × 2 (directed): {@code Sap · Silt · Ash}. One log is 83 mB (Ka 249), two are 166 mB (Ka 498). The directed basin
+     * with filter Shard unites Silt and Ash (the Sap and Silt pair makes Loam, not Shard): {@code Sap · Shard}, 132 mB, Ka 396. The
+     * Alembic distills it to {@code Shard · Sap}, 118 mB, Ka 354. Imbuing takes potency 1 and leaves 34 mB (Ka 102).
+     */
+    public static void routeOakLogTwiceDirectedAlembicImbuing(GameTestHelper helper) {
+        Libation log = offering(Chain.of(l("sap"), l("silt"), l("ash")), ValueTier.BASIC);
+        Libation twice = settle(helper, settle(helper, Libation.EMPTY, log, "first log"), log, "second log");
+        expectLibation(helper, twice, lib(166, l("sap"), l("silt"), l("ash")), "oak log × 2");
+
+        Libation basin = expectOk(helper, Operations.directed(twice, Principle.Polarity.LIGHT, p("shard"), VesselLimits.T1),
+                "directed basin");
+        expectLibation(helper, basin, lib(132, l("sap"), l("shard")), "oak log × 2 directed to Shard");
+        helper.assertTrue(basin.ka() == 396, "The directed basin should leave Ka 396, was " + basin.ka());
+
+        Libation alembic = expectOk(helper, Operations.distill(basin, VesselLimits.T1), "alembic");
+        expectLibation(helper, alembic, lib(118, l("shard"), l("sap")), "Sap · Shard distilled");
+        helper.assertTrue(alembic.ka() == 354, "The alembic should leave Ka 354, was " + alembic.ka());
+
+        int potency = Imbuing.potency(alembic.ka(), 250, Imbuing.T1_MAX_POTENCY);
+        helper.assertTrue(potency == 1, "Ka 354 should reach potency 1, was " + potency);
+        Libation left = alembic.consumeKa(potency * 250);
+        expectLibation(helper, left, lib(34, l("shard"), l("sap")), "after imbuing potency 1");
+        helper.assertTrue(left.ka() == 102, "After imbuing potency 1 the trough should hold Ka 102, was " + left.ka());
+        helper.succeed();
+    }
+
+    /**
+     * Felling, flint × 4 then sapling: four flints are Silt · Ash at Ka 1000 (500 mB). The Basin unites them into Shard at Ka 800 (400 mB).
+     * Poured back into an empty slab, the Shard takes a sapling on top (Ka 100, 100 mB), which is appended: {@code Shard · Sap} at Ka 900,
+     * 300 mB. Imbuing reaches potency 3 and leaves 150 Ka.
+     */
+    public static void routeFlintFourTimesBasinSaplingImbuing(GameTestHelper helper) {
+        Libation flint = offering(Chain.of(l("silt"), l("ash")), ValueTier.BASIC);
+        Libation four = flint;
+        for (int i = 1; i < 4; i++) {
+            four = settle(helper, four, flint, "flint " + (i + 1));
+        }
+        expectLibation(helper, four, lib(500, l("silt"), l("ash")), "flint × 4");
+        helper.assertTrue(four.ka() == 1000, "Flint × 4 should be Ka 1000, was " + four.ka());
+
+        Libation basin = expectOk(helper, Operations.union(four, Principle.Polarity.LIGHT, VesselLimits.T1), "basin union");
+        expectLibation(helper, basin, lib(400, l("shard")), "flint × 4 in the basin");
+        helper.assertTrue(basin.ka() == 800, "The basin should leave Ka 800, was " + basin.ka());
+
+        Libation slab = settle(helper, Libation.EMPTY, basin, "shard poured into the empty slab");
+        Libation sapling = offering(Chain.of(l("sap")), ValueTier.COMMON);
+        Libation result = settle(helper, slab, sapling, "sapling on shard");
+        expectLibation(helper, result, lib(300, l("shard"), l("sap")), "shard then sapling");
+        helper.assertTrue(result.ka() == 900, "Shard · Sap should be Ka 900, was " + result.ka());
+
+        int potency = Imbuing.potency(result.ka(), 250, Imbuing.T1_MAX_POTENCY);
+        helper.assertTrue(potency == 3, "Ka 900 should reach potency 3, was " + potency);
+        Libation left = result.consumeKa(potency * 250);
+        expectLibation(helper, left, lib(50, l("shard"), l("sap")), "after imbuing potency 3");
+        helper.assertTrue(left.ka() == 150, "After imbuing potency 3 the trough should hold Ka 150, was " + left.ka());
         helper.succeed();
     }
 

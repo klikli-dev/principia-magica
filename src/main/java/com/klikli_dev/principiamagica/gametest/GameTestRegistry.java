@@ -591,6 +591,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_TOP_UP =
             TEST_FUNCTIONS.register("technique_slab_top_up_settles_offering", () -> TechniqueGameTests::slabTopUpSettlesOffering);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_TOP_UP_SHARD_SAPLING =
+            TEST_FUNCTIONS.register("technique_slab_top_up_shard_then_sapling", () -> TechniqueGameTests::slabTopUpShardThenSaplingReachesPotencyThree);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_SEALS =
             TEST_FUNCTIONS.register("technique_slab_seals_rotten_flesh", () -> TechniqueGameTests::slabSealsRottenFlesh);
 
@@ -620,8 +623,20 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_COAL_ANNULS_SAP =
             TEST_FUNCTIONS.register("chain_settling_coal_annuls_sap", () -> ChainGameTests::settlingCoalAnnulsSapAtTheEnd);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_SAPLING_FOLLOWS_OPPOSITION_RULE =
-            TEST_FUNCTIONS.register("chain_settling_sapling_follows_opposition_rule", () -> ChainGameTests::settlingSaplingOnAshFollowsOppositionRule);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_FLINT_THEN_SAPLING_ANNULS_ASH =
+            TEST_FUNCTIONS.register("chain_settling_flint_then_sapling_annuls_ash", () -> ChainGameTests::settlingFlintThenSaplingAnnulsAsh);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_DIRT_TWICE_THEN_COAL_ANNULS_SAP =
+            TEST_FUNCTIONS.register("chain_settling_dirt_twice_then_coal_annuls_sap", () -> ChainGameTests::settlingDirtTwiceThenCoalAnnulsSap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_ROUTE_CHARCOAL_TWICE =
+            TEST_FUNCTIONS.register("chain_route_charcoal_twice_basin_imbuing", () -> ChainGameTests::routeCharcoalTwiceBasinImbuing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_ROUTE_OAK_LOG_TWICE =
+            TEST_FUNCTIONS.register("chain_route_oak_log_twice_directed_alembic_imbuing", () -> ChainGameTests::routeOakLogTwiceDirectedAlembicImbuing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_ROUTE_FLINT_FOUR_TIMES =
+            TEST_FUNCTIONS.register("chain_route_flint_four_times_basin_sapling_imbuing", () -> ChainGameTests::routeFlintFourTimesBasinSaplingImbuing);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_ADJACENT_LINKS_STACK =
             TEST_FUNCTIONS.register("chain_settling_adjacent_links_stack", () -> ChainGameTests::settlingAdjacentLinksStack);
@@ -709,7 +724,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
         registerTest(event, CHAIN_SETTLING_VAULT_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_SETTLING_COAL_ANNULS_SAP, environment, structure, 40, 0);
-        registerTest(event, CHAIN_SETTLING_SAPLING_FOLLOWS_OPPOSITION_RULE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_FLINT_THEN_SAPLING_ANNULS_ASH, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_DIRT_TWICE_THEN_COAL_ANNULS_SAP, environment, structure, 40, 0);
+        registerTest(event, CHAIN_ROUTE_CHARCOAL_TWICE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_ROUTE_OAK_LOG_TWICE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_ROUTE_FLINT_FOUR_TIMES, environment, structure, 40, 0);
         registerTest(event, CHAIN_SETTLING_ADJACENT_LINKS_STACK, environment, structure, 40, 0);
         registerTest(event, CHAIN_SETTLING_LIMITS_BLOCK_OFFERS, environment, structure, 40, 0);
         registerTest(event, CHAIN_UNION_EXAMPLES, environment, structure, 40, 0);
@@ -960,6 +979,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TECHNIQUE_BASIN_DIRECTED, environment, structure, 250, 0);
         registerTest(event, TECHNIQUE_BASIN_BALANCED, environment, structure, 250, 0);
         registerTest(event, TECHNIQUE_SLAB_TOP_UP, environment, structure, 200, 0);
+        registerTest(event, TECHNIQUE_SLAB_TOP_UP_SHARD_SAPLING, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_SLAB_SEALS, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_SLAB_SEALING_WAITS, environment, structure, 300, 0);
         registerTest(event, TECHNIQUE_BYPRODUCT_TAP, environment, structure, 600, 0);

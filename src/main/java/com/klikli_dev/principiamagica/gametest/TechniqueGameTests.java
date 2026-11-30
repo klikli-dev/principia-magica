@@ -63,14 +63,17 @@ public class TechniqueGameTests {
 
     /**
      * Reverse: the last link moves to the front and settles against the link that was first. Ka is kept, the Alembic dissipates 10%.
-     * {@code Silt · Sap · Silt} (Ka 300) becomes {@code Silt² · Sap} (Ka 270, W 3, 90 mB). {@code Ash · Silt · Loam} (Ka 400) becomes
-     * {@code Loam · Ash · Silt} (Ka 360, W 4, 90 mB). A single link cannot reverse.
+     * Canonical: {@code Silt · Ash · Loam} (Ka 400 at 100 mB, W 4) becomes {@code Loam · Silt · Ash} before dissipation, and
+     * dissipates to Ka 360, 90 mB. {@code Silt · Sap · Silt} (Ka 300) becomes {@code Silt² · Sap} (Ka 270, W 3, 90 mB).
+     * A single link cannot reverse.
      */
     public static void reverseExamples(GameTestHelper helper) {
+        Libation siltAshLoam = lib(100, l("silt"), l("ash"), l("loam"));
+        helper.assertTrue(siltAshLoam.ka() == 400, "Silt · Ash · Loam at 100 mB should be Ka 400, was " + siltAshLoam.ka());
+        expectLibation(helper, expectOk(helper, Operations.reverse(siltAshLoam, VesselLimits.T1), "reverse"),
+                lib(90, l("loam"), l("silt"), l("ash")), "Silt · Ash · Loam reversed");
         expectLibation(helper, expectOk(helper, Operations.reverse(lib(100, l("silt"), l("sap"), l("silt")), VesselLimits.T1), "reverse"),
                 lib(90, l("silt", 2), l("sap")), "Silt · Sap · Silt reversed");
-        expectLibation(helper, expectOk(helper, Operations.reverse(lib(100, l("ash"), l("silt"), l("loam")), VesselLimits.T1), "reverse"),
-                lib(90, l("loam"), l("ash"), l("silt")), "Ash · Silt · Loam reversed");
         expectBlocked(helper, Operations.reverse(lib(100, l("silt")), VesselLimits.T1), Outcome.Reason.TOO_FEW_LINKS, "single link reverse");
         helper.succeed();
     }
@@ -198,6 +201,25 @@ public class TechniqueGameTests {
         helper.runAfterDelay(120, () -> {
             expectLibation(helper, slab.getStored(), lib(366, l("silt"), l("ash"), l("silt")), "gravel on top of the topped up slab");
             helper.assertTrue(slab.getQueue().isEmpty(), "The gravel should have dissolved, queue is " + slab.getQueue());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Felling route, in the world: Shard 400 mB (Ka 800) poured back into an empty slab, then a sapling (Ka 100) dissolves on top and is
+     * appended: {@code Shard · Sap} at Ka 900, 300 mB.
+     */
+    public static void slabTopUpShardThenSaplingReachesPotencyThree(GameTestHelper helper) {
+        LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
+        insertLibation(helper, ORIGIN, new Libation(Chain.of(l("shard")), 400));
+        helper.assertTrue(slab.getStored().equals(new Libation(Chain.of(l("shard")), 400)),
+                "The empty slab should take the Shard back, holds " + slab.getStored());
+        insertItem(helper, ORIGIN, new ItemStack(Items.OAK_SAPLING));
+
+        helper.runAfterDelay(120, () -> {
+            expectLibation(helper, slab.getStored(), lib(300, l("shard"), l("sap")), "Shard then sapling in the slab");
+            helper.assertTrue(slab.getStored().ka() == 900, "Shard · Sap should be Ka 900, was " + slab.getStored().ka());
+            helper.assertTrue(slab.getQueue().isEmpty(), "The sapling should have dissolved, queue is " + slab.getQueue());
             helper.succeed();
         });
     }
