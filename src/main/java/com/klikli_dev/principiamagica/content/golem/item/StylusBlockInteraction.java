@@ -63,6 +63,22 @@ final class StylusBlockInteraction {
     }
 
     /**
+     * A sneaking click is the golem's, not a machine gesture, if the golem links the position or has a footprint there: those are erased
+     * or unlinked by the sneaking click as before.
+     *
+     * @return whether the golem claims the position
+     */
+    static boolean claims(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
+        if (workplace.links().stream().anyMatch(link -> link.pos().equals(pos))) {
+            return true;
+        }
+        int below = golem.getJob().map(GolemJob::below).orElse(WorkFootprint.DEFAULT_BELOW);
+        int above = golem.getJob().map(GolemJob::above).orElse(WorkFootprint.DEFAULT_ABOVE);
+        return StylusActions.removeFootprintAt(workplace, level.dimension(), pos, below, above).isPresent();
+    }
+
+    /**
      * Acts on a container the player targeted, e.g. a container in the air or a block the client resolved. Exactly the click on that
      * position: plain cycles the container link, sneaking removes it. Positions that are neither a container nor linked are refused, as
      * the click would place a corner or erase a footprint instead. The caller has validated the golem, the stylus and the reach.

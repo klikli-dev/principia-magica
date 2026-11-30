@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
@@ -106,6 +107,10 @@ public class LibationHud {
             barColor = stored.chain().color();
             lines.add(Component.translatable("hud.principiamagica.water", slab.getWater()));
             lines.add(Component.translatable("hud.principiamagica.slab.queue", slab.getQueuedItems()));
+            lines.add(techniqueLine(slab.technique()));
+            if (slab.technique() == Technique.SEALING) {
+                lines.add(Component.translatable("hud.principiamagica.slab.charge", slab.getBitumenCharge().volume()));
+            }
             if (slab.isDissolving()) {
                 lines.add(Component.translatable("hud.principiamagica.slab.dissolving"));
             } else if (slab.blockedReason() != null) {
@@ -122,6 +127,12 @@ public class LibationHud {
             lines.add(libationLine(libation));
             barFraction = libation.volume() / (float) vessel.libationTank().limits().maxVolume();
             barColor = libation.chain().color();
+            if (vessel.properties().hasTechniques()) {
+                lines.add(techniqueLine(vessel.technique()));
+                if (vessel.technique() == Technique.DIRECTED) {
+                    lines.add(filterLine(vessel));
+                }
+            }
             Component pass = passLine(vessel, level.getGameTime(), partialTick);
             if (pass != null) {
                 lines.add(pass);
@@ -194,6 +205,23 @@ public class LibationHud {
         }
         float progress = vessel.getPassProgress(gameTime, partialTick) / vessel.currentPassTime();
         return Component.translatable("hud.principiamagica.vessel.processing", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100));
+    }
+
+    /**
+     * @return the line with the technique the machine runs.
+     */
+    private static Component techniqueLine(Technique technique) {
+        return Component.translatable("hud.principiamagica.technique",
+                Component.translatable("technique.principiamagica." + technique.key()));
+    }
+
+    /**
+     * @return the line with the filter principle of the Directed technique, or that none is set.
+     */
+    private static Component filterLine(VesselBlockEntity vessel) {
+        return vessel.filter()
+                .<Component>map(principle -> Component.translatable("hud.principiamagica.filter", principle.value().name()))
+                .orElseGet(() -> Component.translatable("hud.principiamagica.filter.none"));
     }
 
     /**

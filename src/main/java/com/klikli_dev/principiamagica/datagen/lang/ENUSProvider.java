@@ -298,6 +298,19 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.blocked.wrong_chain", "The libation is not the chain this takes");
         this.add("hud.principiamagica.blocked.not_enough_ka", "Not enough Ka");
         this.add("hud.principiamagica.blocked.output_full", "The output is full");
+        this.add("hud.principiamagica.blocked.no_filter", "No filter, or it is not a Compound of this vessel");
+        this.add("hud.principiamagica.blocked.no_bitumen", "Not enough Bitumen charge to seal");
+        this.add("hud.principiamagica.technique", "Technique: %s");
+        this.add("hud.principiamagica.filter", "Filter: %s");
+        this.add("hud.principiamagica.filter.none", "Filter: none, offer an item in the off hand");
+        this.add("hud.principiamagica.slab.charge", "Bitumen charge: %s mB");
+        this.add("technique.principiamagica.standard", "Standard");
+        this.add("technique.principiamagica.reverse", "Reverse");
+        this.add("technique.principiamagica.directed", "Directed");
+        this.add("technique.principiamagica.balanced", "Balanced");
+        this.add("technique.principiamagica.sealing", "Sealing");
+        this.add("tap_role.principiamagica.main", "main libation");
+        this.add("tap_role.principiamagica.byproduct", "byproduct");
         this.add("hud.principiamagica.imbuing.potency", "Imbuing: Potency %s");
         this.add("hud.principiamagica.imbuing.progress", "Imbuing: %s%%");
         this.add("hud.principiamagica.crystallising", "Crystallising: %s%%");
@@ -371,6 +384,10 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("counts.principiamagica.unavailable_links.one", "%s unavailable container link");
         this.add("counts.principiamagica.unavailable_links.other", "%s unavailable container links");
         this.add("message.principiamagica.stylus.link_removed", "Container link removed");
+        this.add("message.principiamagica.stylus.technique_set", "Technique: %s");
+        this.add("message.principiamagica.stylus.filter_set", "Filter: %s");
+        this.add("message.principiamagica.stylus.no_filter_item", "Hold an offering or a phial in the off hand to set the filter");
+        this.add("message.principiamagica.stylus.tap_role", "Tap drains the %s");
         this.add("message.principiamagica.stylus.picked_up", "Golem picked up, its workplace is kept");
 
         this.add("tooltip.principiamagica.copper_stylus.selected", "Selected golem: %s");
