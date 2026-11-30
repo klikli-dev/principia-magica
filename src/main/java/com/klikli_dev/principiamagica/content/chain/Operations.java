@@ -7,13 +7,14 @@ package com.klikli_dev.principiamagica.content.chain;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.Principles;
 import net.minecraft.core.Holder;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The alchemical operations that act on a libation inside a vessel: union, distillation and purification.
+ * The alchemical operations that act on a libation inside a vessel: union, distillation, purification and their techniques.
  * <p>
  * Each operation runs once per pass, then dissipates a percentage of the Ka. Chains settle internally where the operation
  * created neighbours that stack or annul (same volume on both sides). Every operation checks the {@link VesselLimits}: if the
@@ -28,12 +29,35 @@ public final class Operations {
     public static final int PURIFICATION_DISSIPATION = 10;
 
     /**
-     * Result of {@link #purify}.
+     * The outcome of an operation that leaves two libations: the main libation that stays in the vessel and a second one that
+     * leaves through the byproduct output. Purification gives the purified unit, the balanced union the remnant.
      *
      * @param main      the libation that remains in the vessel.
-     * @param byproduct the unit of the purified principle, as its own libation with the same volume.
+     * @param byproduct the separate libation, {@link Libation#EMPTY} if there is none.
      */
-    public record Purification(Libation main, Libation byproduct) {
+    public record Split(Libation main, Libation byproduct) {
+    }
+
+    /**
+     * The pair of neighbouring links that a union takes, and the compound it makes.
+     *
+     * @param index    the index of the first link of the pair.
+     * @param compound the compound principle of the union.
+     */
+    private record PairAt(int index, Holder<Principle> compound) {
+    }
+
+    /**
+     * The chain after a union, with the remnant of the larger side kept in place.
+     *
+     * @param chain       the chain with the pair replaced by the compound, and the remnant (if any) on its side.
+     * @param remnantIndex the index of the remnant in {@code chain}, or -1 if the pair had no remnant.
+     */
+    private record Unite(List<Link> chain, int remnantIndex) {
+
+        private @Nullable Link remnant() {
+            return this.remnantIndex < 0 ? null : this.chain.get(this.remnantIndex);
+        }
     }
 
     private Operations() {
@@ -50,38 +74,68 @@ public final class Operations {
      * @param limits   the vessel limits the result must respect.
      */
     public static Outcome<Libation> union(Libation input, Principle.Polarity polarity, VesselLimits limits) {
+        return uniteOnce(input, polarity, null, limits);
+    }
+
+    /**
+     * Directed union (Wabet Basin and Steeping Jar technique): unites the first neighbouring pair that makes the filter Compound,
+     * instead of the first unitable pair. The rest works as {@link #union}.
+     * <p>
+     * {@code Sap · Silt · Ash} with the filter Shard (light) becomes {@code Sap · Shard}. Blocked without a filter, if the filter is
+     * not a Compound of the polarity, or if no pair makes it.
+     *
+     * @param input    the libation to act on.
+     * @param polarity the polarity of the vessel.
+     * @param filter   the filter principle, or null if the vessel has none.
+     * @param limits   the vessel limits the result must respect.
+     */
+    public static Outcome<Libation> directed(Libation input, Principle.Polarity polarity, @Nullable Holder<Principle> filter, VesselLimits limits) {
         if (input.isEmpty()) {
             return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
         }
-        List<Link> links = input.chain().links();
-        for (int index = 0; index + 1 < links.size(); index++) {
-            Link a = links.get(index);
-            Link b = links.get(index + 1);
-            if (!a.principle().value().isPrimal() || !b.principle().value().isPrimal()) {
-                continue;
-            }
-            Optional<Holder<Principle>> compound = Principles.union(a.principle(), b.principle(), polarity);
-            if (compound.isEmpty()) {
-                continue;
-            }
-            int shared = Math.min(a.multiplicity(), b.multiplicity());
-            List<Link> chain = new ArrayList<>(links.subList(0, index));
-            if (a.multiplicity() - shared > 0) {
-                chain.add(new Link(a.principle(), a.multiplicity() - shared));
-            }
-            chain.add(new Link(compound.get(), shared));
-            if (b.multiplicity() - shared > 0) {
-                chain.add(new Link(b.principle(), b.multiplicity() - shared));
-            }
-            chain.addAll(links.subList(index + 2, links.size()));
-
-            int volume = input.volume();
-            int ka = input.ka();
-            SettledChain settled = settleInternally(chain, volume, ka);
-            int dissipated = dissipateKa(settled.ka(), UNION_DISSIPATION);
-            return checked(Libation.fromKa(settled.chain(), dissipated), limits);
+        if (filter == null || filter.value().isPrimal() || filter.value().polarity().orElse(null) != polarity) {
+            return new Outcome.Blocked<>(Outcome.Reason.NO_FILTER);
         }
-        return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
+        return uniteOnce(input, polarity, filter, limits);
+    }
+
+    /**
+     * Balanced union (Wabet Basin and Steeping Jar technique): unites the first unitable pair as {@link #union} does, but the
+     * remnant of the larger side is drawn off as a separate libation of the same volume instead of staying in the chain.
+     * <p>
+     * Ka is conserved between the two outputs before dissipation: the main libation keeps {@code V × (W − remnant weight)}, the
+     * byproduct {@code V × remnant weight}. Both dissipate {@value #UNION_DISSIPATION}%. Without a remnant the byproduct is empty.
+     * <p>
+     * {@code Silt² · Ash} with light becomes {@code Shard} and the byproduct {@code Silt}.
+     *
+     * @param input    the libation to act on.
+     * @param polarity the polarity of the union, light or dark.
+     * @param limits   the vessel limits both outputs must respect.
+     */
+    public static Outcome<Split> balanced(Libation input, Principle.Polarity polarity, VesselLimits limits) {
+        if (input.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
+        }
+        Optional<PairAt> pair = firstUnitable(input.chain().links(), polarity, null);
+        if (pair.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
+        }
+        Unite united = unite(input.chain().links(), pair.get());
+        int volume = input.volume();
+        Link remnant = united.remnant();
+        if (remnant == null) {
+            Libation main = settleAndDissipate(united.chain(), volume, input.ka(), UNION_DISSIPATION);
+            return checkedSplit(new Split(main, Libation.EMPTY), limits);
+        }
+
+        List<Link> mainLinks = new ArrayList<>(united.chain());
+        mainLinks.remove(united.remnantIndex());
+        int remnantWeight = remnant.weight();
+        int mainKa = volume * (input.chain().weight() - remnantWeight);
+        SettledChain settled = settleInternally(mainLinks, volume, mainKa);
+        Libation main = Libation.fromKa(settled.chain(), dissipateKa(settled.ka(), UNION_DISSIPATION));
+        Libation byproduct = Libation.fromKa(Chain.of(remnant), dissipateKa(volume * remnantWeight, UNION_DISSIPATION));
+        return checkedSplit(new Split(main, byproduct), limits);
     }
 
     /**
@@ -109,6 +163,29 @@ public final class Operations {
     }
 
     /**
+     * Reverse distillation (Alembic technique): the last link moves to the front and settles against the link that was first.
+     * {@value #DISTILLATION_DISSIPATION}% dissipates, as for {@link #distill}.
+     * <p>
+     * {@code Silt · Sap · Silt} becomes {@code Silt² · Sap}. Needs at least two links.
+     *
+     * @param input  the libation to act on.
+     * @param limits the vessel limits the result must respect.
+     */
+    public static Outcome<Libation> reverse(Libation input, VesselLimits limits) {
+        if (input.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
+        }
+        List<Link> links = input.chain().links();
+        if (links.size() < 2) {
+            return new Outcome.Blocked<>(Outcome.Reason.TOO_FEW_LINKS);
+        }
+        List<Link> reversed = new ArrayList<>();
+        reversed.add(links.getLast());
+        reversed.addAll(links.subList(0, links.size() - 1));
+        return checked(settleAndDissipate(reversed, input.volume(), input.ka(), DISTILLATION_DISSIPATION), limits);
+    }
+
+    /**
      * Purification (Natron Bed): one unit is taken from the last link and becomes the byproduct, a libation of that principle with
      * the same volume. The main chain keeps the same volume minus that unit. Both dissipate {@value #PURIFICATION_DISSIPATION}%.
      * <p>
@@ -117,7 +194,7 @@ public final class Operations {
      * @param input  the libation to act on.
      * @param limits the vessel limits the main chain must respect.
      */
-    public static Outcome<Purification> purify(Libation input, VesselLimits limits) {
+    public static Outcome<Split> purify(Libation input, VesselLimits limits) {
         if (input.isEmpty()) {
             return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
         }
@@ -140,11 +217,7 @@ public final class Operations {
 
         Libation main = Libation.fromKa(new Chain(links), dissipateKa(mainKa, PURIFICATION_DISSIPATION));
         Libation byproduct = Libation.fromKa(Chain.of(new Link(last.principle(), 1)), dissipateKa(byproductKa, PURIFICATION_DISSIPATION));
-        Optional<Outcome.Reason> limitFailure = limits.check(main).or(() -> limits.check(byproduct));
-        if (limitFailure.isPresent()) {
-            return new Outcome.Blocked<>(limitFailure.get());
-        }
-        return new Outcome.Ok<>(new Purification(main, byproduct));
+        return checkedSplit(new Split(main, byproduct), limits);
     }
 
     /**
@@ -152,6 +225,71 @@ public final class Operations {
      */
     public static int dissipateKa(int ka, int percent) {
         return ka * (100 - percent) / 100;
+    }
+
+    /**
+     * Unites the first unitable pair (or the first pair that makes the wanted compound), settles, dissipates and checks the limits.
+     */
+    private static Outcome<Libation> uniteOnce(Libation input, Principle.Polarity polarity, @Nullable Holder<Principle> wanted, VesselLimits limits) {
+        if (input.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
+        }
+        Optional<PairAt> pair = firstUnitable(input.chain().links(), polarity, wanted);
+        if (pair.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
+        }
+        Unite united = unite(input.chain().links(), pair.get());
+        return checked(settleAndDissipate(united.chain(), input.volume(), input.ka(), UNION_DISSIPATION), limits);
+    }
+
+    /**
+     * @return the first pair of neighbouring primals, from the front, that unions with the polarity. If wanted is set, only the pair
+     * that makes that compound counts.
+     */
+    private static Optional<PairAt> firstUnitable(List<Link> links, Principle.Polarity polarity, @Nullable Holder<Principle> wanted) {
+        for (int index = 0; index + 1 < links.size(); index++) {
+            Link a = links.get(index);
+            Link b = links.get(index + 1);
+            if (!a.principle().value().isPrimal() || !b.principle().value().isPrimal()) {
+                continue;
+            }
+            Optional<Holder<Principle>> compound = Principles.union(a.principle(), b.principle(), polarity);
+            if (compound.isEmpty() || (wanted != null && !Principles.isSame(compound.get(), wanted))) {
+                continue;
+            }
+            return Optional.of(new PairAt(index, compound.get()));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Replaces the pair by the compound. The shared multiplicity becomes the compound, the rest of the larger side stays on its side.
+     */
+    private static Unite unite(List<Link> links, PairAt pair) {
+        Link a = links.get(pair.index());
+        Link b = links.get(pair.index() + 1);
+        int shared = Math.min(a.multiplicity(), b.multiplicity());
+        List<Link> chain = new ArrayList<>(links.subList(0, pair.index()));
+        int remnantIndex = -1;
+        if (a.multiplicity() > shared) {
+            remnantIndex = chain.size();
+            chain.add(new Link(a.principle(), a.multiplicity() - shared));
+        }
+        chain.add(new Link(pair.compound(), shared));
+        if (b.multiplicity() > shared) {
+            remnantIndex = chain.size();
+            chain.add(new Link(b.principle(), b.multiplicity() - shared));
+        }
+        chain.addAll(links.subList(pair.index() + 2, links.size()));
+        return new Unite(chain, remnantIndex);
+    }
+
+    /**
+     * Settles the chain internally at the Ka it has, then dissipates the percentage and derives the volume.
+     */
+    private static Libation settleAndDissipate(List<Link> links, int volume, int ka, int percent) {
+        SettledChain settled = settleInternally(links, volume, ka);
+        return Libation.fromKa(settled.chain(), dissipateKa(settled.ka(), percent));
     }
 
     /**
@@ -202,6 +340,13 @@ public final class Operations {
     private static Outcome<Libation> checked(Libation result, VesselLimits limits) {
         return limits.check(result)
                 .<Outcome<Libation>>map(Outcome.Blocked::new)
+                .orElseGet(() -> new Outcome.Ok<>(result));
+    }
+
+    private static Outcome<Split> checkedSplit(Split result, VesselLimits limits) {
+        return limits.check(result.main())
+                .or(() -> limits.check(result.byproduct()))
+                .<Outcome<Split>>map(Outcome.Blocked::new)
                 .orElseGet(() -> new Outcome.Ok<>(result));
     }
 }

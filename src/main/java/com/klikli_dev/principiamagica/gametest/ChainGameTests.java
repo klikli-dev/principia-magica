@@ -224,8 +224,8 @@ public class ChainGameTests {
      * byproduct Ka 100 -> 90, so 90 mB.
      */
     public static void purificationExamples(GameTestHelper helper) {
-        Outcome<Operations.Purification> outcome = Operations.purify(lib(100, l("silt"), l("ash", 2)), VesselLimits.T1);
-        Operations.Purification purified = expectOk(helper, outcome, "purification");
+        Outcome<Operations.Split> outcome = Operations.purify(lib(100, l("silt"), l("ash", 2)), VesselLimits.T1);
+        Operations.Split purified = expectOk(helper, outcome, "purification");
         expectLibation(helper, purified.main(), lib(90, l("silt"), l("ash")), "purified main chain");
         expectLibation(helper, purified.byproduct(), lib(90, l("ash")), "purified byproduct");
 

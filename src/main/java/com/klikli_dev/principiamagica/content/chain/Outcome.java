@@ -76,7 +76,15 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
         /**
          * The result does not fit into the output, so the process waits.
          */
-        OUTPUT_FULL;
+        OUTPUT_FULL,
+        /**
+         * The Directed technique has no filter, or the filter is not a Compound of the vessel's polarity.
+         */
+        NO_FILTER,
+        /**
+         * A sealed contact needs Bitumen charge, and the slab has not enough of it. The offering waits.
+         */
+        NO_BITUMEN;
 
         /**
          * @return the reason with the given name, or null if there is none.
