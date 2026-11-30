@@ -17,15 +17,19 @@ import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
@@ -295,6 +299,26 @@ public class AlchemyGameTests {
                     "A storage jar should take an identical chain, accepted " + accepted);
             helper.succeed();
         });
+    }
+
+    /**
+     * A save from before the queue had its full number of slots holds fewer stacks, with a gap at the front. It loads with the
+     * stacks moved to the front and the full queue of slots, so that the queue still takes new items behind them.
+     */
+    public static void slabLoadsOlderSaveWithFullQueue(GameTestHelper helper) {
+        LibationSlabBlockEntity slab = slabWithoutWater(helper, ORIGIN);
+        ItemStacksResourceHandler oldQueue = new ItemStacksResourceHandler(2);
+        oldQueue.set(1, ItemResource.of(new ItemStack(Items.GRAVEL)), 1);
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        oldQueue.serialize(output.child("items"));
+        slab.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), output.buildResult()));
+
+        helper.assertTrue(slab.getQueue().size() == 1 && slab.getQueue().get(0).is(Items.GRAVEL),
+                "The saved stack should move to the front of the queue, queue is " + slab.getQueue());
+        insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
+        helper.assertTrue(slab.getQueue().size() == 2 && slab.getQueue().get(1).is(Items.COAL),
+                "The loaded queue should take a new item behind the saved one, queue is " + slab.getQueue());
+        helper.succeed();
     }
 
     /**

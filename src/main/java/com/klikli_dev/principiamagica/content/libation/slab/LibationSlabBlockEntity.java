@@ -25,6 +25,7 @@ import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -53,6 +54,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Holds water, a queue of offerings and an internal {@link LibationTank}.
@@ -100,7 +102,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
      */
     public List<ItemStack> getQueue() {
         List<ItemStack> stacks = new ArrayList<>();
-        for (int index = 0; index < QUEUE_SIZE; index++) {
+        for (int index = 0; index < this.queue.size(); index++) {
             ItemResource resource = this.queue.getResource(index);
             if (!resource.isEmpty()) {
                 stacks.add(resource.toStack(this.queue.getAmountAsInt(index)));
@@ -114,7 +116,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
      */
     public int getQueuedItems() {
         int count = 0;
-        for (int index = 0; index < QUEUE_SIZE; index++) {
+        for (int index = 0; index < this.queue.size(); index++) {
             count += this.queue.getAmountAsInt(index);
         }
         return count;
@@ -418,12 +420,37 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
+     * Fits saved stacks to a handler of the given size. The handler takes its size from the saved list, so saves that held a different
+     * number of slots (older saves held one) would otherwise change it. The non-empty stacks keep their order and move to the front,
+     * the remaining slots are empty, and stacks beyond the size are dropped.
+     */
+    private static <S> NonNullList<S> fitToSize(List<S> saved, int size, S empty, Predicate<S> isEmpty) {
+        NonNullList<S> fitted = NonNullList.withSize(size, empty);
+        int next = 0;
+        for (S stack : saved) {
+            if (!isEmpty.test(stack) && next < size) {
+                fitted.set(next++, stack);
+            }
+        }
+        return fitted;
+    }
+
+    /**
      * The queue of offerings. Slot 0 is the front, the queue never has gaps. Only offerings are accepted, and a stack merges only
      * into the last stack of the queue.
      */
     private final class QueueHandler extends ItemStacksResourceHandler {
         private QueueHandler() {
             super(QUEUE_SIZE);
+        }
+
+        /**
+         * Loads the saved stacks, then fits them to {@link #QUEUE_SIZE}, see {@link #fitToSize}.
+         */
+        @Override
+        public void deserialize(ValueInput input) {
+            super.deserialize(input);
+            this.setStacks(fitToSize(this.copyToList(), QUEUE_SIZE, ItemStack.EMPTY, ItemStack::isEmpty));
         }
 
         @Override
@@ -499,6 +526,15 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     private final class WaterHandler extends FluidStacksResourceHandler {
         private WaterHandler() {
             super(1, WATER_CAPACITY);
+        }
+
+        /**
+         * Loads the saved stacks, then fits them to the single slot, see {@link #fitToSize}.
+         */
+        @Override
+        public void deserialize(ValueInput input) {
+            super.deserialize(input);
+            this.setStacks(fitToSize(this.copyToList(), 1, FluidStack.EMPTY, FluidStack::isEmpty));
         }
 
         @Override

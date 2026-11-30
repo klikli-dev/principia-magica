@@ -492,6 +492,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_WAITS_FOR_WATER =
             TEST_FUNCTIONS.register("alchemy_slab_waits_for_water", () -> AlchemyGameTests::slabWaitsForWater);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_LOADS_OLDER_SAVE_WITH_FULL_QUEUE =
+            TEST_FUNCTIONS.register("alchemy_slab_loads_older_save_with_full_queue", () -> AlchemyGameTests::slabLoadsOlderSaveWithFullQueue);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_BASIN_UNIONS_IN_LIGHT =
             TEST_FUNCTIONS.register("alchemy_basin_unions_in_light", () -> AlchemyGameTests::basinUnionsInLight);
 
@@ -898,6 +901,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_SLAB_DISSOLVES_FRONT_FIRST, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_SLAB_DISSOLVES_COAL_FIRST, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_SLAB_QUEUE_MERGES_ONLY_INTO_LAST_STACK, environment, structure, 40, 0);
+        registerTest(event, ALCHEMY_SLAB_LOADS_OLDER_SAVE_WITH_FULL_QUEUE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_SLAB_REFUSES_WHEN_LIMITS_ARE_EXCEEDED, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_SLAB_WAITS_FOR_WATER, environment, structure, 200, 0);
         registerTest(event, ALCHEMY_BASIN_UNIONS_IN_LIGHT, environment, structure, 300, 0);
