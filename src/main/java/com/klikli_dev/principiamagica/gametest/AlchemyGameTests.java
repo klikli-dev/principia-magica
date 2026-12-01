@@ -13,17 +13,23 @@ import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -31,6 +37,8 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import java.util.List;
 
 /**
  * Gametests of the alchemical machines of T1: the libation slab queue, the vessels that run a pass (Wabet Basin, Steeping Jar,
@@ -363,6 +371,56 @@ public class AlchemyGameTests {
         helper.assertTrue(slab.getQueue().size() == 2 && slab.getQueue().get(1).is(Items.COAL),
                 "The loaded queue should take a new item behind the saved one, queue is " + slab.getQueue());
         helper.succeed();
+    }
+
+    /**
+     * A creative player breaks a slab with water and a queued coal. The loot table is skipped in creative, so the slab drops its
+     * item itself, and the item keeps the water and the queue.
+     */
+    public static void creativeBreakDropsFilledSlab(GameTestHelper helper) {
+        slabWithWater(helper, ORIGIN);
+        insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
+        BlockPos absolute = helper.absolutePos(ORIGIN);
+        breakAsCreative(helper, absolute);
+
+        List<ItemEntity> drops = droppedItems(helper, absolute);
+        helper.assertTrue(drops.size() == 1, "A creative break of a filled slab should drop one item, found " + drops.size());
+        ItemStack stack = drops.getFirst().getItem();
+        helper.assertTrue(stack.is(ItemRegistry.LIBATION_SLAB.get()), "The dropped item should be a libation slab, got " + stack);
+        helper.assertTrue(stack.getOrDefault(DataComponentRegistry.STORED_WATER.get(), 0) > 0,
+                "The dropped slab should keep its water, got " + stack.get(DataComponentRegistry.STORED_WATER.get()));
+        List<ItemStack> queued = stack.getOrDefault(DataComponentRegistry.STORED_QUEUE.get(), List.of());
+        helper.assertTrue(queued.size() == 1 && queued.getFirst().is(Items.COAL),
+                "The dropped slab should keep its queue, got " + queued);
+        helper.succeed();
+    }
+
+    /**
+     * A creative player breaks an empty slab. It has nothing to keep, so nothing drops.
+     */
+    public static void creativeBreakDropsNothingFromEmptySlab(GameTestHelper helper) {
+        slabWithoutWater(helper, ORIGIN);
+        BlockPos absolute = helper.absolutePos(ORIGIN);
+        breakAsCreative(helper, absolute);
+
+        helper.assertTrue(droppedItems(helper, absolute).isEmpty(), "A creative break of an empty slab should drop nothing");
+        helper.succeed();
+    }
+
+    /**
+     * Runs the break of a creative player, the way the server does before it removes the block.
+     */
+    private static void breakAsCreative(GameTestHelper helper, BlockPos absolute) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        // The mock player reports the game mode, but only the abilities let it skip the drops.
+        player.getAbilities().instabuild = true;
+        BlockState state = helper.getLevel().getBlockState(absolute);
+        state.getBlock().playerWillDestroy(helper.getLevel(), absolute, state, player);
+        helper.getLevel().removeBlock(absolute, false);
+    }
+
+    private static List<ItemEntity> droppedItems(GameTestHelper helper, BlockPos absolute) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(absolute).inflate(2));
     }
 
     /**
