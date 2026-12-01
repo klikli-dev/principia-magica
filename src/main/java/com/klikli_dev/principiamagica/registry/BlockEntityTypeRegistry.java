@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockEntity;
@@ -25,6 +26,9 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LibationSpoutBlockEntity>> LIBATION_SPOUT = BLOCK_ENTITY_TYPES.register("libation_spout",
             () -> new BlockEntityType<>(LibationSpoutBlockEntity::new, BlockRegistry.LIBATION_SPOUT.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChannelBlockEntity>> LIBATION_CHANNEL = BLOCK_ENTITY_TYPES.register("libation_channel",
+            () -> new BlockEntityType<>(ChannelBlockEntity::new, BlockRegistry.LIBATION_CHANNEL.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselTapBlockEntity>> VESSEL_TAP = BLOCK_ENTITY_TYPES.register("vessel_tap",
             () -> new BlockEntityType<>(VesselTapBlockEntity::new, BlockRegistry.VESSEL_TAP.get()));

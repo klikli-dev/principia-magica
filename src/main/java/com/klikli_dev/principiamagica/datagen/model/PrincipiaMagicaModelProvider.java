@@ -86,6 +86,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
 
         openableBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get(), "libation_spout_off", "libation_spout_on");
         openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");
+        channelBlockState(blockModels, BlockRegistry.LIBATION_CHANNEL.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_CHANNEL.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_channel")));
     }
 
     /**
@@ -148,6 +150,17 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             VariantMutator rotation = yRotation(facing);
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(closedName).with(rotation));
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(openName).with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The channel model flows north, the blockstate turns it to the facing it flows to.
+     */
+    private static void channelBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("libation_channel").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

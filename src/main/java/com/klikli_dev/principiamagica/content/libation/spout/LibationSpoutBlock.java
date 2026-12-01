@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The stone channel of the libation slab. Tilts up when closed and down when open.
+ * The stone spout of the libation slab. Tilts up when closed and down when open. Not to be confused with the libation channel, which carries libation down a staircase.
  */
 public class LibationSpoutBlock extends SpoutBlock {
     public static final MapCodec<LibationSpoutBlock> CODEC = simpleCodec(LibationSpoutBlock::new);

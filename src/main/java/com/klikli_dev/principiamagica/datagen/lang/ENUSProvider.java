@@ -43,6 +43,8 @@ this.add("block.principiamagica.alembic", "Alembic");
         this.add("jei.principiamagica.info.dregs_jar", "Dregs: holds a libation unchanged, runs no operation. Catches the byproduct of a separating machine set directly above it, identical chains only, up to its capacity.");
 this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.dregs_jar", "Dregs Jar");
+        this.add("block.principiamagica.libation_channel", "Libation Channel");
+        this.add("jei.principiamagica.info.libation_channel", "Channel: carries its libation one block forward and one down, into whatever is there. Flows on its own, holds up to 100 mB of identical chains.");
 this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.drying_slab", "Drying Slab");
 
