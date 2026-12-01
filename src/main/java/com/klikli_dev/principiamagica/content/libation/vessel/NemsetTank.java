@@ -46,9 +46,27 @@ public final class NemsetTank extends LibationTank {
         return this.pour;
     }
 
+    /**
+     * The volume the jar can still take: its capacity less the stored chain and the pending pour. The pour tank alone has the full capacity,
+     * so every input path is clamped to this room.
+     *
+     * @return the room in mB, never negative.
+     */
+    private int room() {
+        return Math.max(0, this.capacity() - this.volume() - this.pour.volume());
+    }
+
+    /**
+     * Takes only what fits into the room, the rest stays at the source.
+     */
     @Override
     public Libation accepting(Libation offered) {
-        return this.pour.accepting(offered);
+        int room = this.room();
+        if (room <= 0) {
+            return Libation.EMPTY;
+        }
+        Libation accepted = this.pour.accepting(offered);
+        return accepted.volume() > room ? accepted.portion(room) : accepted;
     }
 
     @Override
@@ -61,8 +79,15 @@ public final class NemsetTank extends LibationTank {
         return this.pour.isValid(index, resource);
     }
 
+    /**
+     * Inserts at most the room, the rest stays with the source.
+     */
     @Override
     public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
-        return this.pour.insert(index, resource, amount, transaction);
+        int room = this.room();
+        if (room <= 0) {
+            return 0;
+        }
+        return this.pour.insert(index, resource, Math.min(amount, room), transaction);
     }
 }

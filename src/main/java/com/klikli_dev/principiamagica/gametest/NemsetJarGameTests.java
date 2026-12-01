@@ -11,6 +11,11 @@ import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.FluidRegistry;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
@@ -313,6 +318,32 @@ public class NemsetJarGameTests {
                 helper.assertTrue(placed.pendingPour().isEmpty(), "The restored pour should be joined, pending " + placed.pendingPour());
                 helper.succeed();
             });
+        });
+    }
+
+    /**
+     * The jar takes no more than its capacity. With 1900 mB stored, a 200 mB offer is cut to the 100 mB that fit, through the fluid capability and
+     * through the tank alike. Once that 100 mB is pending, nothing more fits.
+     */
+    public static void pourIsClampedToRemainingCapacity(GameTestHelper helper) {
+        NemsetJarBlockEntity jar = jar(helper);
+        pour(helper, jar, Libation.ofVolume(Chain.of(sap(1)), 1900));
+
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(jar.libationTank().volume() == 1900, "The jar should hold 1900 mB, holds " + jar.libationTank().volume());
+            ResourceHandler<FluidResource> handler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(JAR), Direction.UP);
+            helper.assertTrue(handler != null, "The jar should expose a fluid capability");
+
+            int inserted;
+            try (Transaction transaction = Transaction.open(null)) {
+                inserted = handler.insert(FluidRegistry.resourceFor(Chain.of(sap(1))), 200, transaction);
+                transaction.commit();
+            }
+            helper.assertTrue(inserted == 100, "The capability should take only the 100 mB that fit, took " + inserted);
+
+            Libation refused = jar.libationTank().fill(Libation.ofVolume(Chain.of(sap(1)), 200), false);
+            helper.assertTrue(refused.isEmpty(), "Nothing should fit once the 100 mB are pending, took " + refused.volume());
+            helper.succeed();
         });
     }
 
