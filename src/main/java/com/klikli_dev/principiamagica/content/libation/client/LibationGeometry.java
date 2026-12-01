@@ -28,7 +28,11 @@ public final class LibationGeometry {
 
     public static final float PIXEL = 1.0F / 16.0F;
 
-    public static final LiquidArea TROUGH = new LiquidArea(2.0F, 14.0F, 2.0F, 14.0F, 1.0F, 6.5F, VesselLimits.T1.maxVolume());
+    /**
+     * Minimum film of the trough in pixels, so a small amount of libation still shows as a layer above the floor.
+     */
+    public static final float TROUGH_MIN_FILM = 1.5F;
+    public static final LiquidArea TROUGH = new LiquidArea(2.0F, 14.0F, 2.0F, 14.0F, 1.0F, 6.5F, VesselLimits.T1.maxVolume(), TROUGH_MIN_FILM);
 
     public static final float SLAB_SURFACE_Y = 11.0F;
     public static final float DRYING_SURFACE_Y = 3.5F;
