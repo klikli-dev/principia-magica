@@ -50,6 +50,10 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
          */
         NOT_ENOUGH_WATER,
         /**
+         * A slab holds a different libation, so the next item cannot dissolve into it. The slab takes only the identical chain.
+         */
+        DIFFERENT_LIBATION,
+        /**
          * A Wabet Basin is not lit enough to run its union.
          */
         TOO_DARK,

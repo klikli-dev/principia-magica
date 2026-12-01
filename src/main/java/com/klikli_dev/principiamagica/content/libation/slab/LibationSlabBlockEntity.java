@@ -65,9 +65,10 @@ import java.util.function.Predicate;
  * <p>
  * The queue is ordered and holds up to {@link #QUEUE_SIZE} stacks. Insertion appends to the queue: a stack merges only into the
  * last stack, when it holds the same item and components. The front of the queue dissolves one item at a time: each item
- * dissolves into a {@link Libation} (its {@link Offering}) that is settled into the internal tank, which needs water for the
- * dissolved volume. The slab waits, with a reason, while the water or the tank cannot take the next item. The libation drains
- * through an open spout into the drain target below the spout.
+ * dissolves into a {@link Libation} (its {@link Offering}) that joins the internal tank, which needs water for the dissolved volume.
+ * The tank takes the libation only when it is empty or holds the identical chain, then the Ka adds up. Only the volume is limited. The
+ * slab waits, with a reason, while the water or the tank cannot take the next item. Chains are built in the Nemset Jar, not here.
+ * The libation drains through an open spout into the drain target below the spout.
  * <p>
  * Pipes and hoppers insert through the block capabilities. Only libation can be extracted by them, from the tank through the fluid
  * capability: the water and the queued items are insert-only. Players take the last stack of the queue back.
@@ -325,8 +326,8 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             this.setBlocked(Outcome.Reason.NOT_ENOUGH_WATER);
             return;
         }
-        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1);
-        if (settled instanceof Outcome.Blocked<Settling.Settled> blockedOutcome) {
+        Outcome<Libation> joined = this.joinDissolved(dissolved);
+        if (joined instanceof Outcome.Blocked<Libation> blockedOutcome) {
             this.setBlocked(blockedOutcome.reason());
             return;
         }
@@ -339,7 +340,30 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     }
 
     /**
-     * Completes the dissolving item: it is settled into the internal tank, from where the libation drains through a spout.
+     * Joins a dissolved libation into the internal tank. The slab does no settling between libations: the offering may only dissolve into
+     * an empty tank or one that holds the identical chain, and then its Ka adds up. Only the volume is limited. The offering's own unsettled
+     * parts (e.g. rotten flesh) are settled on their own first, and what they annul is lost.
+     *
+     * @return the libation the tank holds after the join, or the reason the join is refused.
+     */
+    private Outcome<Libation> joinDissolved(Libation dissolved) {
+        Libation held = this.tank.libation();
+        Libation offering = Settling.selfSettle(dissolved).libation();
+        if (offering.isEmpty()) {
+            return new Outcome.Ok<>(held);
+        }
+        if (!held.isEmpty() && !held.chain().equals(offering.chain())) {
+            return new Outcome.Blocked<>(Reason.DIFFERENT_LIBATION);
+        }
+        Libation joined = Libation.fromKa(offering.chain(), held.ka() + offering.ka());
+        if (joined.volume() > VesselLimits.T1.maxVolume()) {
+            return new Outcome.Blocked<>(Reason.TOO_MUCH_VOLUME);
+        }
+        return new Outcome.Ok<>(joined);
+    }
+
+    /**
+     * Completes the dissolving item: it is joined into the internal tank, from where the libation drains through a spout.
      * Runs as the completion of the dissolve progress.
      */
     private void finishDissolve() {
@@ -348,8 +372,8 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             this.dissolveSlot = NO_SLOT;
             return;
         }
-        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1);
-        if (!(settled instanceof Outcome.Ok<Settling.Settled> ok) || this.getWater() < waterCost(dissolved)) {
+        Outcome<Libation> joined = this.joinDissolved(dissolved);
+        if (!(joined instanceof Outcome.Ok<Libation> ok) || this.getWater() < waterCost(dissolved)) {
             this.dissolveSlot = NO_SLOT;
             return;
         }
@@ -362,7 +386,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         if (this.queue.getAmountAsInt(0) == 0) {
             this.queue.shiftForward();
         }
-        this.tank.set(ok.value().libation());
+        this.tank.set(ok.value());
         this.dissolveColor = dissolved.chain().color();
         this.dissolveSlot = NO_SLOT;
         this.sync.syncNow();

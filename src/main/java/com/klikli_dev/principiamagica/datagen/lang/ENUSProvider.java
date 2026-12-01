@@ -297,6 +297,7 @@ this.add("hud.principiamagica.blocked.too_many_links", "Too many links for this 
 this.add("hud.principiamagica.blocked.too_high_multiplicity", "A principle repeats too often");
 this.add("hud.principiamagica.blocked.too_much_volume", "More than this vessel holds");
 this.add("hud.principiamagica.blocked.not_enough_water", "Not enough water to dissolve");
+        this.add("hud.principiamagica.blocked.different_libation", "Different libation in slab");
 this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or more");
         this.add("hud.principiamagica.blocked.empty", "Nothing to work on");
         this.add("hud.principiamagica.blocked.no_recipe", "Nothing takes this item");

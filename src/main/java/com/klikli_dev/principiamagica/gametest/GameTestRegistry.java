@@ -654,11 +654,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BASIN_BALANCED =
             TEST_FUNCTIONS.register("technique_basin_balanced_draws_remnant", () -> TechniqueGameTests::basinBalancedDrawsRemnant);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_TOP_UP =
-            TEST_FUNCTIONS.register("technique_slab_top_up_settles_offering", () -> TechniqueGameTests::slabTopUpSettlesOffering);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_REFUSES_DIFFERENT_LIBATION =
+            TEST_FUNCTIONS.register("technique_slab_refuses_different_libation", () -> TechniqueGameTests::slabRefusesDifferentLibation);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_TOP_UP_SHARD_SAPLING =
-            TEST_FUNCTIONS.register("technique_slab_top_up_shard_then_sapling", () -> TechniqueGameTests::slabTopUpShardThenSaplingReachesPotencyThree);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_TAKES_IDENTICAL_CHAIN =
+            TEST_FUNCTIONS.register("technique_slab_takes_identical_chain", () -> TechniqueGameTests::slabTakesIdenticalChainAndAddsKa);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_TAP_DRAINS_MAIN =
             TEST_FUNCTIONS.register("technique_tap_drains_main_libation", () -> TechniqueGameTests::tapDrainsMainLibation);
@@ -1013,7 +1013,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     private static void registerLibationTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, LIBATION_SPOUT_OPENS_HOLE_IN_SLAB, environment, structure, 40, 0);
         registerTest(event, LIBATION_SPOUT_POPS_OFF_WHEN_HOST_IS_REMOVED, environment, structure, 40, 0);
-        registerTest(event, LIBATION_SPOUT_OPENS_FROM_REDSTONE, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SPOUT_IS_PLACED_OPEN, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SPOUT_CLOSES_FROM_REDSTONE, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SPOUT_REOPENS_WHEN_UNPOWERED, environment, structure, 40, 0);
+        registerTest(event, LIBATION_HAND_OPENED_SPOUT_SURVIVES_NEIGHBOUR_UPDATE, environment, structure, 40, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
         registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);

@@ -173,37 +173,35 @@ public class TechniqueGameTests {
     }
 
     /**
-     * A leftover is topped up: Silt · Ash poured into the slab stays, and gravel (Silt) dissolved on top of it appends: Silt · Ash · Silt, 366 mB.
+     * The slab takes only the identical chain: Silt · Ash is stored, and gravel (Silt) waits in the queue with the reason that the slab holds
+     * a different libation. The stored libation does not change.
      */
-    public static void slabTopUpSettlesOffering(GameTestHelper helper) {
+    public static void slabRefusesDifferentLibation(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
-        insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("silt"), l("ash")), 500));
-        helper.assertTrue(slab.getStored().equals(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 500)),
-                "The slab should hold the topped up libation, holds " + slab.getStored());
+        Libation stored = Libation.ofVolume(Chain.of(l("silt"), l("ash")), 500);
+        insertLibation(helper, ORIGIN, stored);
         insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
 
         helper.runAfterDelay(120, () -> {
-            expectLibation(helper, slab.getStored(), lib(1100, l("silt"), l("ash"), l("silt")), "gravel on top of the topped up slab");
-            helper.assertTrue(slab.getQueue().isEmpty(), "The gravel should have dissolved, queue is " + slab.getQueue());
+            expectLibation(helper, slab.getStored(), stored, "the slab after gravel waits on top of Silt · Ash");
+            helper.assertTrue(slab.getQueue().size() == 1, "The gravel should wait in the queue, queue is " + slab.getQueue());
+            helper.assertTrue(slab.blockedReason() == Outcome.Reason.DIFFERENT_LIBATION,
+                    "The slab should say it holds a different libation, reason is " + slab.blockedReason());
             helper.succeed();
         });
     }
 
     /**
-     * Felling route, in the world: Shard 400 mB (Ka 800) poured back into an empty slab, then a sapling (Ka 100) dissolves on top and is
-     * appended: {@code Shard · Sap} at Ka 900, 300 mB.
+     * The slab takes the identical chain: Shard poured in, and more Shard poured on top, adds up to the Ka of both, the chain stays Shard.
      */
-    public static void slabTopUpShardThenSaplingReachesPotencyThree(GameTestHelper helper) {
+    public static void slabTakesIdenticalChainAndAddsKa(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
         insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("shard")), 400));
-        helper.assertTrue(slab.getStored().equals(Libation.ofVolume(Chain.of(l("shard")), 400)),
-                "The empty slab should take the Shard back, holds " + slab.getStored());
-        insertItem(helper, ORIGIN, new ItemStack(Items.OAK_SAPLING));
+        insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("shard")), 200));
 
-        helper.runAfterDelay(120, () -> {
-            expectLibation(helper, slab.getStored(), lib(900, l("shard"), l("sap")), "Shard then sapling in the slab");
-            helper.assertTrue(slab.getStored().ka() == 900, "Shard · Sap should be Ka 900, was " + slab.getStored().ka());
-            helper.assertTrue(slab.getQueue().isEmpty(), "The sapling should have dissolved, queue is " + slab.getQueue());
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(slab.getStored().equals(Libation.ofVolume(Chain.of(l("shard")), 600)),
+                    "Shard on Shard should add the Ka and keep the chain, holds " + slab.getStored());
             helper.succeed();
         });
     }
