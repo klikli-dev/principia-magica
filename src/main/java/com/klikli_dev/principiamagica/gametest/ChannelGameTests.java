@@ -55,6 +55,14 @@ public class ChannelGameTests {
      * A spot for a channel placed from a broken channel's item.
      */
     private static final BlockPos PLACED = new BlockPos(6, 3, 3);
+    /**
+     * Placement layout of the placement tests: the upstream channel, the one in front of it, the staircase step below the front, and a
+     * parallel channel beside the upstream one.
+     */
+    private static final BlockPos UPSTREAM = new BlockPos(3, 3, 3);
+    private static final BlockPos DOWNSTREAM = new BlockPos(4, 3, 3);
+    private static final BlockPos STAIR_NEXT = new BlockPos(4, 2, 3);
+    private static final BlockPos SIDE = new BlockPos(3, 3, 4);
 
     private static final Chain SILT_ASH = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
 
@@ -277,6 +285,102 @@ public class ChannelGameTests {
         player.setShiftKeyDown(sneaking);
         BlockPos clicked = helper.absolutePos(pos);
         return stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false)));
+    }
+
+    /**
+     * Two channels in a row facing each other's back: the downstream channel placed later is refused, its spout would reach into the
+     * upstream channel's cell and the models would overlap.
+     */
+    public static void channelRefusedBackToFrontWhenDownstreamPlacedLater(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayerInLevel();
+        InteractionResult upstream = placeChannelItem(helper, player, UPSTREAM, Direction.EAST);
+        helper.assertTrue(upstream.consumesAction() && helper.getBlockState(UPSTREAM).is(BlockRegistry.LIBATION_CHANNEL.get()),
+                "The upstream channel should place, got " + upstream);
+
+        ItemStack stack = new ItemStack(ItemRegistry.LIBATION_CHANNEL.get());
+        InteractionResult downstream = placeChannelItem(helper, player, DOWNSTREAM, Direction.EAST, stack);
+        helper.assertTrue(!downstream.consumesAction() && helper.getBlockState(DOWNSTREAM).isAir(),
+                "A channel whose back meets the upstream channel's spout should be refused, got " + downstream);
+        helper.assertTrue(stack.getCount() == 1, "A refused channel should not use up the item, count " + stack.getCount());
+        helper.succeed();
+    }
+
+    /**
+     * The same overlap the other way round: the downstream channel is there first, and the upstream channel placed in front of its back is
+     * refused.
+     */
+    public static void channelRefusedBackToFrontWhenUpstreamPlacedLater(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayerInLevel();
+        InteractionResult downstream = placeChannelItem(helper, player, DOWNSTREAM, Direction.EAST);
+        helper.assertTrue(downstream.consumesAction() && helper.getBlockState(DOWNSTREAM).is(BlockRegistry.LIBATION_CHANNEL.get()),
+                "The downstream channel should place, got " + downstream);
+
+        ItemStack stack = new ItemStack(ItemRegistry.LIBATION_CHANNEL.get());
+        InteractionResult upstream = placeChannelItem(helper, player, UPSTREAM, Direction.EAST, stack);
+        helper.assertTrue(!upstream.consumesAction() && helper.getBlockState(UPSTREAM).isAir(),
+                "A channel whose spout reaches the downstream channel should be refused, got " + upstream);
+        helper.assertTrue(stack.getCount() == 1, "A refused channel should not use up the item, count " + stack.getCount());
+        helper.succeed();
+    }
+
+    /**
+     * Two channels facing each other: both spouts would reach into the other channel, so the second one placed is refused.
+     */
+    public static void channelRefusedHeadToHead(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayerInLevel();
+        InteractionResult first = placeChannelItem(helper, player, UPSTREAM, Direction.EAST);
+        helper.assertTrue(first.consumesAction(), "The first channel should place, got " + first);
+
+        ItemStack stack = new ItemStack(ItemRegistry.LIBATION_CHANNEL.get());
+        InteractionResult facing = placeChannelItem(helper, player, DOWNSTREAM, Direction.WEST, stack);
+        helper.assertTrue(!facing.consumesAction() && helper.getBlockState(DOWNSTREAM).isAir(),
+                "A channel facing the first one head to head should be refused, got " + facing);
+        helper.assertTrue(stack.getCount() == 1, "A refused channel should not use up the item, count " + stack.getCount());
+        helper.succeed();
+    }
+
+    /**
+     * The staircase is allowed: the next channel sits one forward and one down, so its spout lands in the channel below, not beside it.
+     */
+    public static void channelStaircaseAllowed(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayerInLevel();
+        InteractionResult upstream = placeChannelItem(helper, player, UPSTREAM, Direction.EAST);
+        helper.assertTrue(upstream.consumesAction(), "The upstream channel should place, got " + upstream);
+        helper.assertTrue(helper.getBlockState(UPSTREAM).getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.EAST,
+                "A channel should flow away from the player, facing " + helper.getBlockState(UPSTREAM).getValue(BlockStateProperties.HORIZONTAL_FACING));
+        InteractionResult next = placeChannelItem(helper, player, STAIR_NEXT, Direction.EAST);
+        helper.assertTrue(next.consumesAction() && helper.getBlockState(STAIR_NEXT).is(BlockRegistry.LIBATION_CHANNEL.get()),
+                "The next channel one forward and down should place, got " + next);
+        helper.succeed();
+    }
+
+    /**
+     * Parallel channels side by side are allowed: neither spout reaches the other channel.
+     */
+    public static void channelSideBySideAllowed(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayerInLevel();
+        InteractionResult first = placeChannelItem(helper, player, UPSTREAM, Direction.EAST);
+        helper.assertTrue(first.consumesAction(), "The first channel should place, got " + first);
+        InteractionResult second = placeChannelItem(helper, player, SIDE, Direction.EAST);
+        helper.assertTrue(second.consumesAction() && helper.getBlockState(SIDE).is(BlockRegistry.LIBATION_CHANNEL.get()),
+                "A parallel channel beside the first should place, got " + second);
+        helper.succeed();
+    }
+
+    /**
+     * Places a channel item on the top of the block below pos, as a click does, with the player facing the flow direction.
+     */
+    private static InteractionResult placeChannelItem(GameTestHelper helper, Player player, BlockPos pos, Direction facing) {
+        return placeChannelItem(helper, player, pos, facing, new ItemStack(ItemRegistry.LIBATION_CHANNEL.get()));
+    }
+
+    private static InteractionResult placeChannelItem(GameTestHelper helper, Player player, BlockPos pos, Direction facing, ItemStack stack) {
+        helper.setBlock(pos.below(), Blocks.STONE);
+        player.setYRot(facing.toYRot());
+        BlockPos clicked = helper.absolutePos(pos.below());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        return stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(clicked).add(0.0, 0.5, 0.0), Direction.UP, clicked, false)));
     }
 
     private static LibationContainer placeJar(GameTestHelper helper, BlockPos pos) {

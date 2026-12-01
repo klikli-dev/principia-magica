@@ -546,6 +546,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_BREAK_KEEPS_CONTENTS =
             TEST_FUNCTIONS.register("channel_break_keeps_contents", () -> ChannelGameTests::channelBreakKeepsContents);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSED_BACK_TO_FRONT_DOWNSTREAM_LATER =
+            TEST_FUNCTIONS.register("channel_refused_back_to_front_downstream_later", () -> ChannelGameTests::channelRefusedBackToFrontWhenDownstreamPlacedLater);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSED_BACK_TO_FRONT_UPSTREAM_LATER =
+            TEST_FUNCTIONS.register("channel_refused_back_to_front_upstream_later", () -> ChannelGameTests::channelRefusedBackToFrontWhenUpstreamPlacedLater);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSED_HEAD_TO_HEAD =
+            TEST_FUNCTIONS.register("channel_refused_head_to_head", () -> ChannelGameTests::channelRefusedHeadToHead);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_STAIRCASE_ALLOWED =
+            TEST_FUNCTIONS.register("channel_staircase_allowed", () -> ChannelGameTests::channelStaircaseAllowed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SIDE_BY_SIDE_ALLOWED =
+            TEST_FUNCTIONS.register("channel_side_by_side_allowed", () -> ChannelGameTests::channelSideBySideAllowed);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
             TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
 
@@ -1034,6 +1049,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHANNEL_SAVE_ROUND_TRIP_KEEPS_CONTENTS, environment, structure, 40, 0);
         registerTest(event, CHANNEL_KEEPS_DRAIN_COLOUR_ACROSS_SAVE, environment, structure, 200, 0);
         registerTest(event, CHANNEL_BREAK_KEEPS_CONTENTS, environment, structure, 60, 0);
+        registerTest(event, CHANNEL_REFUSED_BACK_TO_FRONT_DOWNSTREAM_LATER, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_REFUSED_BACK_TO_FRONT_UPSTREAM_LATER, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_REFUSED_HEAD_TO_HEAD, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_STAIRCASE_ALLOWED, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_SIDE_BY_SIDE_ALLOWED, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
         registerTest(event, TECHNIQUE_ALEMBIC_REVERSES, environment, structure, 200, 0);

@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The stone trough that carries a libation down a staircase, see {@link ChannelBlockEntity}. Its model flows north, and it is placed
@@ -57,11 +58,37 @@ public class ChannelBlock extends BaseEntityBlock {
     }
 
     /**
-     * The channel flows away from the player who places it.
+     * The channel flows away from the player who places it. A channel is refused where its spout would overlap another channel on the same
+     * level, see {@link #overlapsChannel}: the placement fails and the item is not used up.
      */
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection());
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction facing = context.getHorizontalDirection();
+        BlockPos pos = context.getClickedPos();
+        if (overlapsChannel(context.getLevel(), pos, facing)) {
+            return null;
+        }
+        return this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+    }
+
+    /**
+     * A channel at pos facing the direction would overlap another channel on the same level, in two cases. Its own spout reaches into the
+     * block in front of it, and that block is a channel. Or a channel beside it has its spout reaching into pos. The spout overhangs
+     * into the neighbouring cell, so the models would overlap, and a channel only ever flows one forward and one down, so the spout has no
+     * function there. Channels above or below, and side by side, are fine.
+     */
+    private static boolean overlapsChannel(Level level, BlockPos pos, Direction facing) {
+        if (level.getBlockState(pos.relative(facing)).getBlock() instanceof ChannelBlock) {
+            return true;
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbour = pos.relative(side);
+            BlockState state = level.getBlockState(neighbour);
+            if (state.getBlock() instanceof ChannelBlock && neighbour.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING)).equals(pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
