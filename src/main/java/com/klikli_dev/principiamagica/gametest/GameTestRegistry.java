@@ -528,6 +528,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS =
             TEST_FUNCTIONS.register("channel_refuses_other_chain_and_holds", () -> ChannelGameTests::channelRefusesOtherChainAndHolds);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_IGNORES_EMPTY_CLAY_PHIAL =
+            TEST_FUNCTIONS.register("channel_ignores_empty_clay_phial", () -> ChannelGameTests::channelIgnoresEmptyClayPhial);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_IGNORES_FILLED_CLAY_PHIAL =
+            TEST_FUNCTIONS.register("channel_ignores_filled_clay_phial", () -> ChannelGameTests::channelIgnoresFilledClayPhial);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_IGNORES_NATRON_SPONGE =
+            TEST_FUNCTIONS.register("channel_ignores_natron_sponge", () -> ChannelGameTests::channelIgnoresNatronSponge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SAVE_ROUND_TRIP_KEEPS_CONTENTS =
+            TEST_FUNCTIONS.register("channel_save_round_trip_keeps_contents", () -> ChannelGameTests::channelSaveRoundTripKeepsContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_KEEPS_DRAIN_COLOUR_ACROSS_SAVE =
+            TEST_FUNCTIONS.register("channel_keeps_drain_colour_across_save", () -> ChannelGameTests::channelKeepsDrainColourAcrossSave);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_BREAK_KEEPS_CONTENTS =
+            TEST_FUNCTIONS.register("channel_break_keeps_contents", () -> ChannelGameTests::channelBreakKeepsContents);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
             TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
 
@@ -1013,6 +1031,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHANNEL_CHAIN_DESCENDS, environment, structure, 500, 0);
         registerTest(event, CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES, environment, structure, 400, 0);
         registerTest(event, CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS, environment, structure, 300, 0);
+        registerTest(event, CHANNEL_IGNORES_EMPTY_CLAY_PHIAL, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_IGNORES_FILLED_CLAY_PHIAL, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_IGNORES_NATRON_SPONGE, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_SAVE_ROUND_TRIP_KEEPS_CONTENTS, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_KEEPS_DRAIN_COLOUR_ACROSS_SAVE, environment, structure, 200, 0);
+        registerTest(event, CHANNEL_BREAK_KEEPS_CONTENTS, environment, structure, 60, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
         registerTest(event, TECHNIQUE_ALEMBIC_REVERSES, environment, structure, 200, 0);

@@ -8,13 +8,29 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Gametests of the libation channel: it flows one block forward and one down into the block there, and holds what it cannot pass on.
@@ -35,6 +51,10 @@ public class ChannelGameTests {
      * One block forward and one down from {@link #NEXT}, for the chain of two channels.
      */
     private static final BlockPos FAR = new BlockPos(4, 1, 1);
+    /**
+     * A spot for a channel placed from a broken channel's item.
+     */
+    private static final BlockPos PLACED = new BlockPos(6, 3, 3);
 
     private static final Chain SILT_ASH = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
 
@@ -117,6 +137,146 @@ public class ChannelGameTests {
             expectKa(helper, receiver.libationTank().libation(), Chain.of(new Link(PrincipleRegistry.ASH, 1)), 100, "the receiver should keep its Ash");
             helper.succeed();
         });
+    }
+
+    /**
+     * An empty clay phial used on a channel does nothing, in either click: the channel keeps its libation and the phial stays empty.
+     */
+    public static void channelIgnoresEmptyClayPhial(GameTestHelper helper) {
+        ChannelBlockEntity channel = filledChannel(helper);
+        Libation before = channel.getLibation();
+        Player player = helper.makeMockServerPlayerInLevel();
+        ItemStack phial = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
+
+        InteractionResult normal = useHandTool(helper, player, phial, CHANNEL, false);
+        InteractionResult sneak = useHandTool(helper, player, phial, CHANNEL, true);
+        helper.assertTrue(normal == InteractionResult.PASS && sneak == InteractionResult.PASS,
+                "A phial should pass a channel by, got " + normal + " and " + sneak);
+        helper.assertTrue(channel.getLibation().equals(before), "The channel should keep its libation, holds " + channel.getLibation());
+        helper.assertTrue(phial.isEmpty() || phial.get(DataComponentRegistry.STORED_LIBATION.get()) == null,
+                "The phial should stay empty");
+        helper.succeed();
+    }
+
+    /**
+     * A filled clay phial used on a channel does nothing, pouring or topping up: the channel keeps its libation and the phial keeps its own.
+     */
+    public static void channelIgnoresFilledClayPhial(GameTestHelper helper) {
+        ChannelBlockEntity channel = filledChannel(helper);
+        Libation before = channel.getLibation();
+        Player player = helper.makeMockServerPlayerInLevel();
+        Libation phialContents = Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1)), 50);
+        ItemStack phial = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
+        phial.set(DataComponentRegistry.STORED_LIBATION.get(), phialContents);
+
+        InteractionResult normal = useHandTool(helper, player, phial, CHANNEL, false);
+        InteractionResult sneak = useHandTool(helper, player, phial, CHANNEL, true);
+        helper.assertTrue(normal == InteractionResult.PASS && sneak == InteractionResult.PASS,
+                "A phial should pass a channel by, got " + normal + " and " + sneak);
+        helper.assertTrue(channel.getLibation().equals(before), "The channel should keep its libation, holds " + channel.getLibation());
+        helper.assertTrue(phialContents.equals(phial.get(DataComponentRegistry.STORED_LIBATION.get())),
+                "The phial should keep its libation, holds " + phial.get(DataComponentRegistry.STORED_LIBATION.get()));
+        helper.succeed();
+    }
+
+    /**
+     * The natron sponge used on a channel does nothing: the channel keeps its libation, and the sponge is not used.
+     */
+    public static void channelIgnoresNatronSponge(GameTestHelper helper) {
+        ChannelBlockEntity channel = filledChannel(helper);
+        Libation before = channel.getLibation();
+        Player player = helper.makeMockServerPlayerInLevel();
+        ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get());
+
+        InteractionResult normal = useHandTool(helper, player, sponge, CHANNEL, false);
+        InteractionResult sneak = useHandTool(helper, player, sponge, CHANNEL, true);
+        helper.assertTrue(normal == InteractionResult.PASS && sneak == InteractionResult.PASS,
+                "A sponge should pass a channel by, got " + normal + " and " + sneak);
+        helper.assertTrue(channel.getLibation().equals(before), "The sponge should not empty the channel, holds " + channel.getLibation());
+        helper.succeed();
+    }
+
+    /**
+     * The contents of a channel survive saving and loading: the update tag that the clients get, read back into a fresh block entity,
+     * holds the same chain and Ka.
+     */
+    public static void channelSaveRoundTripKeepsContents(GameTestHelper helper) {
+        ChannelBlockEntity channel = filledChannel(helper);
+        Libation before = channel.getLibation();
+        HolderLookup.Provider registries = helper.getLevel().registryAccess();
+
+        CompoundTag tag = channel.getUpdateTag(registries);
+        ChannelBlockEntity loaded = new ChannelBlockEntity(channel.getBlockPos(), channel.getBlockState());
+        loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
+
+        helper.assertTrue(loaded.getLibation().equals(before) && loaded.getLibation().ka() == before.ka(),
+                "The saved channel should load Ka " + before.ka() + " of " + before.chain().text().getString() + ", got " + loaded.getLibation());
+        helper.succeed();
+    }
+
+    /**
+     * A channel that has flowed keeps its drain colour across a save, and is empty after it. The colour is what the drip shows.
+     */
+    public static void channelKeepsDrainColourAcrossSave(GameTestHelper helper) {
+        ChannelBlockEntity channel = filledChannel(helper);
+        helper.setBlock(NEXT, BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(channel.getLibation().isEmpty(), "The channel should have flowed on, holds " + channel.getLibation());
+            int colour = channel.getDrainColor();
+            helper.assertTrue(colour == SILT_ASH.color(), "The channel should remember the colour it drained, was " + colour);
+
+            HolderLookup.Provider registries = helper.getLevel().registryAccess();
+            ChannelBlockEntity loaded = new ChannelBlockEntity(channel.getBlockPos(), channel.getBlockState());
+            loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, channel.getUpdateTag(registries)));
+            helper.assertTrue(loaded.getDrainColor() == colour, "The drain colour should survive a save, got " + loaded.getDrainColor());
+            helper.assertTrue(loaded.getLibation().isEmpty(), "An empty channel should load empty, got " + loaded.getLibation());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A broken channel keeps its contents in its item, and placing the item again restores them. The placed channel does not flow them on
+     * while there is nothing below it.
+     */
+    public static void channelBreakKeepsContents(GameTestHelper helper) {
+        ChannelBlockEntity channel = filledChannel(helper);
+        Libation before = channel.getLibation();
+        DataComponentMap components = channel.collectComponents();
+        ItemStack item = new ItemStack(ItemRegistry.LIBATION_CHANNEL.get());
+        item.applyComponents(components);
+
+        helper.setBlock(CHANNEL, Blocks.AIR);
+        helper.setBlock(PLACED, BlockRegistry.LIBATION_CHANNEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        ChannelBlockEntity placed = (ChannelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(PLACED));
+        placed.applyComponentsFromItemStack(item);
+
+        helper.assertTrue(placed.getLibation().equals(before), "The placed channel should hold the broken channel's libation, holds " + placed.getLibation());
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(placed.getLibation().equals(before), "The placed channel should keep its libation, holds " + placed.getLibation());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A channel at {@link #CHANNEL} facing north, holding 100 mB of Silt A- Ash, with nothing below it that takes libation.
+     */
+    private static ChannelBlockEntity filledChannel(GameTestHelper helper) {
+        helper.setBlock(NEXT, Blocks.AIR);
+        placeChannel(helper, CHANNEL, Direction.NORTH);
+        ChannelBlockEntity channel = (ChannelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(CHANNEL));
+        channel.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
+        return channel;
+    }
+
+    /**
+     * Uses the hand tool in the main hand on the block at pos, as a click on its top face would, normally or sneaking.
+     */
+    private static InteractionResult useHandTool(GameTestHelper helper, Player player, ItemStack stack, BlockPos pos, boolean sneaking) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.setShiftKeyDown(sneaking);
+        BlockPos clicked = helper.absolutePos(pos);
+        return stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false)));
     }
 
     private static LibationContainer placeJar(GameTestHelper helper, BlockPos pos) {
