@@ -627,9 +627,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BALANCED_EXAMPLES =
             TEST_FUNCTIONS.register("technique_balanced_examples", () -> TechniqueGameTests::balancedExamples);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SEALING_EXAMPLES =
-            TEST_FUNCTIONS.register("technique_sealing_examples", () -> TechniqueGameTests::sealingExamples);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_ALEMBIC_REVERSES =
             TEST_FUNCTIONS.register("technique_alembic_reverses_last_link_to_front", () -> TechniqueGameTests::alembicReversesLastLinkToFront);
 
@@ -644,12 +641,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_TOP_UP_SHARD_SAPLING =
             TEST_FUNCTIONS.register("technique_slab_top_up_shard_then_sapling", () -> TechniqueGameTests::slabTopUpShardThenSaplingReachesPotencyThree);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_SEALS =
-            TEST_FUNCTIONS.register("technique_slab_seals_rotten_flesh", () -> TechniqueGameTests::slabSealsRottenFlesh);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_SEALING_WAITS =
-            TEST_FUNCTIONS.register("technique_slab_sealing_waits_without_bitumen", () -> TechniqueGameTests::slabSealingWaitsWithoutBitumen);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_TAP_DRAINS_MAIN =
             TEST_FUNCTIONS.register("technique_tap_drains_main_libation", () -> TechniqueGameTests::tapDrainsMainLibation);
@@ -803,7 +794,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TECHNIQUE_REVERSE_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, TECHNIQUE_DIRECTED_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, TECHNIQUE_BALANCED_EXAMPLES, environment, structure, 40, 0);
-        registerTest(event, TECHNIQUE_SEALING_EXAMPLES, environment, structure, 40, 0);
     }
 
     private static void registerProgressionTests(RegisterGameTestsEvent event) {
@@ -1061,8 +1051,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TECHNIQUE_BASIN_BALANCED, environment, structure, 250 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, TECHNIQUE_SLAB_TOP_UP, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_SLAB_TOP_UP_SHARD_SAPLING, environment, structure, 200, 0);
-        registerTest(event, TECHNIQUE_SLAB_SEALS, environment, structure, 200, 0);
-        registerTest(event, TECHNIQUE_SLAB_SEALING_WAITS, environment, structure, 300, 0);
         registerTest(event, TECHNIQUE_TAP_DRAINS_MAIN, environment, structure, 600, 0);
         registerTest(event, TECHNIQUE_STYLUS_CYCLES, environment, structure, 60, 0);
         registerTest(event, TECHNIQUE_STYLUS_FILTER, environment, structure, 60, 0);

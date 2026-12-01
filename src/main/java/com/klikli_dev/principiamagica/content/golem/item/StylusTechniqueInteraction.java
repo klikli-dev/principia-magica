@@ -34,7 +34,7 @@ import java.util.Optional;
  *     <li>vessel with techniques, sneaking: cycles its technique, e.g. the Alembic between distillation and reverse</li>
  *     <li>vessel that runs the Directed technique, sneaking with an item in the off hand: sets the filter from the item's first
  *     principle, the item is not consumed</li>
- *     <li>Libation Slab, sneaking: cycles between dissolution and sealing</li>
+ *     <li>Libation Slab, sneaking: cycles its technique, see {@link LibationSlabBlockEntity#cycleTechnique}</li>
  * </ul>
  * Machines without techniques (the Natron Bed, the Storage Jar) are not handled, so the click keeps its golem meaning.
  */

@@ -107,9 +107,6 @@ public class LibationHud {
             barColor = stored.chain().color();
             lines.add(Component.translatable("hud.principiamagica.water", slab.getWater()));
             lines.add(techniqueLine(slab.technique()));
-            if (slab.technique() == Technique.SEALING) {
-                lines.add(Component.translatable("hud.principiamagica.slab.charge", slab.getBitumenCharge().volume()));
-            }
             if (slab.isDissolving()) {
                 lines.add(Component.translatable("hud.principiamagica.slab.dissolving"));
             } else if (slab.blockedReason() != null) {

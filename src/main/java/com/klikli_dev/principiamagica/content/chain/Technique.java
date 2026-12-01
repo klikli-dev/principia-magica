@@ -14,15 +14,13 @@ import java.util.Locale;
  *     <li>{@link #REVERSE}: Alembic, the last link moves to the front</li>
  *     <li>{@link #DIRECTED}: Wabet Basin and Steeping Jar, unites the pair that makes the filter Compound</li>
  *     <li>{@link #BALANCED}: Wabet Basin and Steeping Jar, the remnant is drawn off as a separate Libation</li>
- *     <li>{@link #SEALING}: Libation Slab, opposed Principles are kept apart by Bitumen instead of annulling</li>
  * </ul>
  */
 public enum Technique {
     STANDARD,
     REVERSE,
     DIRECTED,
-    BALANCED,
-    SEALING;
+    BALANCED;
 
     /**
      * @return the technique after this one in the given options, wrapping around. The first option if this one is not an option.

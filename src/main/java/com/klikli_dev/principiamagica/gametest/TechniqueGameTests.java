@@ -10,9 +10,7 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Operations;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
-import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.Technique;
-import com.klikli_dev.principiamagica.content.chain.ValueTier;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
@@ -44,11 +42,9 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import java.util.Optional;
-
 /**
  * Gametests of the techniques: the Alembic reverse, the Wabet Basin and Steeping Jar directed and balanced unions, the Libation Slab
- * top-up and sealing, the tap, and the copper stylus gestures that cycle techniques and set the filter. The pure chain examples
+ * top-up, the tap, and the copper stylus gestures that cycle techniques and set the filter. The pure chain examples
  * of the techniques come first.
  */
 public class TechniqueGameTests {
@@ -115,25 +111,6 @@ public class TechniqueGameTests {
                 VesselLimits.T1), "balanced without remnant");
         expectLibation(helper, balanced.main(), lib(160, l("shard")), "balanced without remnant main");
         helper.assertTrue(balanced.byproduct().isEmpty(), "Without a remnant the byproduct should be empty, got " + balanced.byproduct());
-        helper.succeed();
-    }
-
-    /**
-     * Sealing: rotten flesh ({@code Sap · Ash}, Ka 100) dissolves into {@code Sap · Bitumen · Ash} with 100 Ka of Bitumen charge (50 mB, Ka 200,
-     * W 4, 50 mB), instead of annulling to nothing. Without enough charge the offering waits.
-     */
-    public static void sealingExamples(GameTestHelper helper) {
-        Libation rottenFlesh = offering(Chain.of(l("sap"), l("ash")), ValueTier.COMMON);
-        Settling.Settled result = expectOk(helper, Settling.offer(Libation.EMPTY, rottenFlesh, VesselLimits.T1, Optional.of(100)),
-                "sealed rotten flesh");
-        expectLibation(helper, result.libation(), lib(200, l("sap"), l("bitumen"), l("ash")), "sealed rotten flesh");
-        helper.assertTrue(result.bitumenKa() == 100, "A sealed contact should spend 100 Ka of Bitumen, spent " + result.bitumenKa());
-
-        expectBlocked(helper, Settling.offer(Libation.EMPTY, rottenFlesh, VesselLimits.T1, Optional.of(49)),
-                Outcome.Reason.NO_BITUMEN, "rotten flesh with too little Bitumen");
-        helper.assertTrue(Settling.offer(Libation.EMPTY, rottenFlesh, VesselLimits.T1, Optional.empty())
-                        instanceof Outcome.Ok<Settling.Settled> annulled && annulled.value().libation().isEmpty(),
-                "Rotten flesh without sealing should annul to nothing");
         helper.succeed();
     }
 
@@ -232,45 +209,6 @@ public class TechniqueGameTests {
     }
 
     /**
-     * Sealing: Bitumen charge goes into the charge tank, and rotten flesh dissolves into {@code Sap · Bitumen · Ash} at 50 mB, spending 50 mB of charge.
-     */
-    public static void slabSealsRottenFlesh(GameTestHelper helper) {
-        LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
-        slab.setTechnique(Technique.SEALING);
-        insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("bitumen")), 100));
-        helper.assertTrue(slab.getBitumenCharge().volume() == 100, "Bitumen should go into the charge, charge is " + slab.getBitumenCharge());
-        helper.assertTrue(slab.getStored().isEmpty(), "Bitumen should not go into the tank while sealing, tank is " + slab.getStored());
-        insertItem(helper, ORIGIN, new ItemStack(Items.ROTTEN_FLESH));
-
-        helper.runAfterDelay(120, () -> {
-            expectLibation(helper, slab.getStored(), lib(200, l("sap"), l("bitumen"), l("ash")), "sealed rotten flesh in the slab");
-            helper.assertTrue(slab.getBitumenCharge().volume() == 50, "Sealing should spend 50 mB of charge, charge is " + slab.getBitumenCharge());
-            helper.succeed();
-        });
-    }
-
-    /**
-     * Without Bitumen charge the rotten flesh waits with the reason. Charge poured in later lets it dissolve.
-     */
-    public static void slabSealingWaitsWithoutBitumen(GameTestHelper helper) {
-        LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
-        slab.setTechnique(Technique.SEALING);
-        insertItem(helper, ORIGIN, new ItemStack(Items.ROTTEN_FLESH));
-
-        helper.runAfterDelay(60, () -> {
-            helper.assertTrue(slab.blockedReason() == Outcome.Reason.NO_BITUMEN,
-                    "The rotten flesh should wait for Bitumen, reason is " + slab.blockedReason());
-            helper.assertTrue(slab.getQueuedItems() == 1 && slab.getStored().isEmpty(),
-                    "The flesh should stay in the queue, queue is " + slab.getQueuedItems());
-            insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("bitumen")), 50));
-            helper.runAfterDelay(120, () -> {
-                expectLibation(helper, slab.getStored(), lib(200, l("sap"), l("bitumen"), l("ash")), "flesh after Bitumen arrives");
-                helper.succeed();
-            });
-        });
-    }
-
-    /**
      * A tap drains the libation of the Basin into the storage jar below the tap. The Basin is not lit, so it keeps its contents
      * until the tap has drained them all.
      */
@@ -357,10 +295,6 @@ public class TechniqueGameTests {
      */
     private static Libation mb(int volume, Link... links) {
         return Libation.ofVolume(Chain.of(links), volume);
-    }
-
-    private static Libation offering(Chain chain, ValueTier tier) {
-        return Libation.fromKa(chain, tier.ka());
     }
 
     private static void expectLibation(GameTestHelper helper, Libation actual, Libation expected, String what) {

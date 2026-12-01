@@ -4,9 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.slab;
 
-import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
-import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
@@ -27,8 +25,6 @@ import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
-import com.klikli_dev.principiamagica.registry.FluidRegistry;
-import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -46,7 +42,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.CombinedResourceHandler;
-import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -61,7 +56,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
@@ -80,16 +74,11 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     public static final int DISSOLVE_TIME = 40;
     public static final int QUEUE_SIZE = 8;
     public static final int NO_SLOT = -1;
-    /**
-     * The capacity of the Bitumen charge in mB.
-     */
-    public static final int BITUMEN_CAPACITY = 1000;
 
     /**
      * The techniques the slab cycles through, see {@link #cycleTechnique}.
      */
-    private static final List<Technique> TECHNIQUES = List.of(Technique.STANDARD, Technique.SEALING);
-    private static final Chain BITUMEN_CHAIN = Chain.of(new Link(PrincipleRegistry.BITUMEN, 1));
+    private static final List<Technique> TECHNIQUES = List.of(Technique.STANDARD);
     private static final String BLOCKED_KEY = "blocked";
     private static final String TECHNIQUE_KEY = "technique";
 
@@ -102,15 +91,10 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     private final ProgressTracker dissolve = new ProgressTracker(this.sync);
     private int dissolveColor = Libation.EMPTY.chain().color();
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync);
-    /**
-     * The Bitumen charge of the Sealing technique. Bitumen poured in while sealing goes here instead of into the tank.
-     */
-    private final LibationTank charge = new LibationTank(new VesselLimits(VesselLimits.T1.maxLinks(), VesselLimits.T1.maxMultiplicity(), BITUMEN_CAPACITY), this.sync);
-    private final ResourceHandler<FluidResource> libationHandler = new LibationHandler();
-    private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.libationHandler);
+    private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.tank);
     private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
     /**
-     * The technique of the slab, cycled with the copper stylus: normal dissolution, or sealing with Bitumen.
+     * The technique of the slab, cycled with the copper stylus, see {@link #TECHNIQUES}.
      */
     private Technique technique = Technique.STANDARD;
     private @Nullable Reason blocked;
@@ -217,7 +201,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     }
 
     /**
-     * @return the technique of the slab: {@link Technique#STANDARD} or {@link Technique#SEALING}.
+     * @return the technique of the slab.
      */
     public Technique technique() {
         return this.technique;
@@ -248,24 +232,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         return this.technique;
     }
 
-    /**
-     * @return the Bitumen charge of the Sealing technique, as a libation. {@link Libation#EMPTY} if there is none.
-     */
-    public Libation getBitumenCharge() {
-        return this.charge.libation();
-    }
-
-    private boolean sealing() {
-        return this.technique == Technique.SEALING;
-    }
-
-    /**
-     * @return the Bitumen charge in Ka the settling may spend while sealing, empty when the slab annuls.
-     */
-    private Optional<Integer> sealingCharge() {
-        return this.sealing() ? Optional.of(this.charge.libation().ka()) : Optional.empty();
-    }
-
     @Override
     public Libation getLibation() {
         return this.tank.libation();
@@ -274,21 +240,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     @Override
     public LibationTank libationTank() {
         return this.tank;
-    }
-
-    /**
-     * While sealing, exact Bitumen flows into the Bitumen charge, everything else into the tank.
-     */
-    @Override
-    public LibationTank intake(Chain chain) {
-        return this.sealing() && BITUMEN_CHAIN.equals(chain) ? this.charge : this.tank;
-    }
-
-    /**
-     * @return whether the resource is exactly Bitumen, the only libation that the Sealing charge takes.
-     */
-    private static boolean isBitumen(FluidResource resource) {
-        return BITUMEN_CHAIN.equals(FluidRegistry.chainOf(resource));
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, LibationSlabBlockEntity blockEntity) {
@@ -412,7 +363,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             this.setBlocked(Outcome.Reason.NOT_ENOUGH_WATER);
             return;
         }
-        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1, this.sealingCharge());
+        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1);
         if (settled instanceof Outcome.Blocked<Settling.Settled> blockedOutcome) {
             this.setBlocked(blockedOutcome.reason());
             return;
@@ -435,7 +386,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             this.dissolveSlot = NO_SLOT;
             return;
         }
-        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1, this.sealingCharge());
+        Outcome<Settling.Settled> settled = Settling.offer(this.tank.libation(), dissolved, VesselLimits.T1);
         if (!(settled instanceof Outcome.Ok<Settling.Settled> ok) || this.getWater() < waterCost(dissolved)) {
             this.dissolveSlot = NO_SLOT;
             return;
@@ -448,9 +399,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         }
         if (this.queue.getAmountAsInt(0) == 0) {
             this.queue.shiftForward();
-        }
-        if (ok.value().bitumenKa() > 0) {
-            this.charge.set(this.charge.libation().consumeKa(ok.value().bitumenKa()));
         }
         this.tank.set(ok.value().libation());
         this.dissolveColor = dissolved.chain().color();
@@ -499,9 +447,9 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         this.dissolve.load(input);
         this.dissolveColor = input.getIntOr("dissolve_color", Libation.EMPTY.chain().color());
         this.tank.deserialize(input.childOrEmpty("libation"));
-        this.charge.deserialize(input.childOrEmpty("charge"));
         this.drain.load(input);
-        this.technique = input.getStringOr(TECHNIQUE_KEY, "").equals(Technique.SEALING.name()) ? Technique.SEALING : Technique.STANDARD;
+        String technique = input.getStringOr(TECHNIQUE_KEY, "");
+        this.technique = TECHNIQUES.stream().filter(option -> option.name().equals(technique)).findFirst().orElse(Technique.STANDARD);
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
     }
 
@@ -514,7 +462,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         this.dissolve.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putInt("dissolve_color", this.dissolveColor);
         this.tank.serialize(output.child("libation"));
-        this.charge.serialize(output.child("charge"));
         this.drain.save(output);
         output.putString(TECHNIQUE_KEY, this.technique.name());
         if (this.blocked != null) {
@@ -545,39 +492,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             }
         }
         return fitted;
-    }
-
-    /**
-     * The libation of the slab as a fluid handler. Libation poured or inserted into the slab, e.g. from a phial, a spout or a tap above it,
-     * goes into the tank, under the same rules as any vessel: an empty tank or the identical chain. While sealing, exact Bitumen goes into
-     * the Bitumen charge instead. Extraction takes from the tank. The slab exposes the tank once, with both directions.
-     */
-    private final class LibationHandler extends DelegatingResourceHandler<FluidResource> {
-
-        private LibationHandler() {
-            super(LibationSlabBlockEntity.this.tank);
-        }
-
-        private LibationTank target(FluidResource resource) {
-            return LibationSlabBlockEntity.this.sealing() && isBitumen(resource)
-                    ? LibationSlabBlockEntity.this.charge
-                    : LibationSlabBlockEntity.this.tank;
-        }
-
-        @Override
-        public boolean isValid(int index, FluidResource resource) {
-            return this.target(resource).isValid(0, resource);
-        }
-
-        @Override
-        public int insert(FluidResource resource, int amount, TransactionContext transaction) {
-            return this.target(resource).insert(resource, amount, transaction);
-        }
-
-        @Override
-        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
-            return this.target(resource).insert(resource, amount, transaction);
-        }
     }
 
     /**
