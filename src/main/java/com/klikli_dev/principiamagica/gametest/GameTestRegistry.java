@@ -439,6 +439,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_dissolves_without_spout", () -> LibationGameTests::slabDissolvesWithoutSpout);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_BREAK_KEEPS_CONTENTS =
+            TEST_FUNCTIONS.register("libation_slab_break_keeps_contents", () -> LibationGameTests::slabBreakKeepsContentsAcrossReplace);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_drains_only_through_open_spout", () -> LibationGameTests::slabDrainsOnlyThroughOpenSpout);
 
@@ -997,6 +1000,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_SPOUT_POPS_OFF_WHEN_HOST_IS_REMOVED, environment, structure, 40, 0);
         registerTest(event, LIBATION_SPOUT_OPENS_FROM_REDSTONE, environment, structure, 40, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
+        registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);
         registerTest(event, LIBATION_DRAIN_STOPS_WHEN_STORAGE_IS_EMPTY, environment, structure, 600, 0);
         registerTest(event, LIBATION_SYNC_THROTTLE_FLUSHES_AT_THE_INTERVAL, environment, structure, 40, 0);

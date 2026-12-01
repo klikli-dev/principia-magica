@@ -28,7 +28,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        this.dropSelf(BlockRegistry.LIBATION_SLAB.get());
+        this.add(BlockRegistry.LIBATION_SLAB.get(), this.createSlabTable());
         this.dropSelf(BlockRegistry.LIBATION_SPOUT.get());
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
         this.add(BlockRegistry.DRYING_SLAB.get(), this.createLibationContainerTable(BlockRegistry.DRYING_SLAB.get()));
@@ -54,6 +54,21 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(DataComponentRegistry.STORED_LIBATION.get())
                                         .include(DataComponentRegistry.STORED_PASS.get()))));
+    }
+
+    /**
+     * Drops the slab with the water, the libation and the queue it holds, stored in {@link DataComponentRegistry#STORED_WATER},
+     * {@link DataComponentRegistry#STORED_LIBATION} and {@link DataComponentRegistry#STORED_QUEUE}. They are restored when the item is placed again.
+     */
+    private LootTable.Builder createSlabTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.LIBATION_SLAB.get())
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.STORED_LIBATION.get())
+                                        .include(DataComponentRegistry.STORED_WATER.get())
+                                        .include(DataComponentRegistry.STORED_QUEUE.get()))));
     }
 
     @Override

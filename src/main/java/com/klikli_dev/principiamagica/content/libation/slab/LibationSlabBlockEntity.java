@@ -24,9 +24,12 @@ import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -392,9 +395,41 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         return Math.max(1, dissolved.volume());
     }
 
+    /**
+     * Restores the water, the libation and the queue that a broken slab kept in its item.
+     */
     @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        this.dropItems(this.getQueue().toArray(new ItemStack[0]));
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        this.tank.set(components.getOrDefault(DataComponentRegistry.STORED_LIBATION.get(), Libation.EMPTY));
+        int water = components.getOrDefault(DataComponentRegistry.STORED_WATER.get(), 0);
+        if (water > 0) {
+            try (Transaction transaction = Transaction.open(null)) {
+                this.water.insert(0, FluidResource.of(Fluids.WATER), water, transaction);
+                transaction.commit();
+            }
+        }
+        List<ItemStack> queued = components.getOrDefault(DataComponentRegistry.STORED_QUEUE.get(), List.of());
+        for (int index = 0; index < Math.min(queued.size(), QUEUE_SIZE); index++) {
+            ItemStack stack = queued.get(index);
+            this.queue.set(index, ItemResource.of(stack), stack.getCount());
+        }
+    }
+
+    /**
+     * Keeps the water, the libation and the queue, so a broken slab does not lose them. Empty parts are left out of the item.
+     */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        if (!this.tank.isEmpty()) {
+            components.set(DataComponentRegistry.STORED_LIBATION.get(), this.tank.libation());
+        }
+        if (this.getWater() > 0) {
+            components.set(DataComponentRegistry.STORED_WATER.get(), this.getWater());
+        }
+        List<ItemStack> queued = this.getQueue();
+        if (!queued.isEmpty()) {
+            components.set(DataComponentRegistry.STORED_QUEUE.get(), queued);
+        }
     }
 
     @Override

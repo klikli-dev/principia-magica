@@ -44,6 +44,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -58,6 +60,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -134,6 +137,68 @@ public class LibationGameTests {
             helper.assertTrue(be.getStored().volume() == 250, "The slab should store the 50 mB of ash without a spout, stored " + be.getStored().volume());
             helper.succeed();
         });
+    }
+
+    /**
+     * Breaking a slab keeps its water, its libation and its queue in the item, and placing the item again restores all three. The queue
+     * is not dropped into the world.
+     */
+    public static void slabBreakKeepsContentsAcrossReplace(GameTestHelper helper) {
+        BlockPos slab = new BlockPos(3, 2, 3);
+        helper.setBlock(slab.below(), Blocks.STONE);
+        LibationSlabBlockEntity be = TechniqueGameTests.slabWithWater(helper, slab);
+        TechniqueGameTests.insertLibation(helper, slab, Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1)), 500));
+        TechniqueGameTests.insertItem(helper, slab, new ItemStack(Items.GRAVEL, 2));
+        TechniqueGameTests.insertItem(helper, slab, new ItemStack(Items.OAK_SAPLING));
+
+        int water = be.getWater();
+        Libation stored = be.getStored();
+        List<ItemStack> queue = be.getQueue();
+        helper.assertTrue(water > 0 && !stored.isEmpty() && queue.size() == 2,
+                "The slab should hold water, libation and two queued stacks before it is broken");
+
+        // The helper's destroyBlock does not drop the loot, so the level breaks the block with its drops
+        helper.getLevel().destroyBlock(helper.absolutePos(slab), true);
+        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(slab)).inflate(2));
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().is(ItemRegistry.LIBATION_SLAB.get()),
+                "Breaking the slab should drop one slab item and nothing else, dropped " + drops.size() + " entities");
+        ItemStack item = drops.getFirst().getItem().copy();
+        drops.getFirst().discard();
+
+        Player player = helper.makeMockServerPlayerInLevel();
+        player.setItemInHand(InteractionHand.MAIN_HAND, item);
+        BlockPos floor = helper.absolutePos(slab.below());
+        item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+
+        helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(slab)) instanceof LibationSlabBlockEntity,
+                "Placing the slab item should place a slab");
+        LibationSlabBlockEntity placed = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(slab));
+        helper.assertTrue(placed.getWater() == water, "The water should survive the break, was " + water + ", is " + placed.getWater());
+        helper.assertTrue(placed.getStored().equals(stored), "The libation should survive the break, was " + stored + ", is " + placed.getStored());
+        helper.assertTrue(sameStacks(placed.getQueue(), queue), "The queue should survive the break, was " + describeStacks(queue) + ", is " + describeStacks(placed.getQueue()));
+        helper.succeed();
+    }
+
+    /**
+     * Stacks are the same when they hold the same item with the same components, in the same count, in the same order. Compared
+     * this way, because the restored stacks carry the item's default components explicitly.
+     */
+    private static boolean sameStacks(List<ItemStack> actual, List<ItemStack> expected) {
+        if (actual.size() != expected.size()) {
+            return false;
+        }
+        for (int index = 0; index < actual.size(); index++) {
+            ItemStack a = actual.get(index);
+            ItemStack e = expected.get(index);
+            if (a.getCount() != e.getCount() || !ItemStack.isSameItemSameComponents(a, e)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String describeStacks(List<ItemStack> stacks) {
+        return stacks.stream().map(stack -> stack.getCount() + " " + stack.getItem()).toList().toString();
     }
 
     /**

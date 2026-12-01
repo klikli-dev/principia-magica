@@ -316,7 +316,7 @@ public class TechniqueGameTests {
                 what + " should be blocked with " + reason + " but was " + outcome);
     }
 
-    private static LibationSlabBlockEntity slabWithWater(GameTestHelper helper, BlockPos pos) {
+    static LibationSlabBlockEntity slabWithWater(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
         LibationSlabBlockEntity slab = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
         Player player = helper.makeMockServerPlayerInLevel();
@@ -330,7 +330,7 @@ public class TechniqueGameTests {
     /**
      * Pours the libation into the slab through its fluid capability, the way a spout, tap or phial does.
      */
-    private static void insertLibation(GameTestHelper helper, BlockPos pos, Libation libation) {
+    static void insertLibation(GameTestHelper helper, BlockPos pos, Libation libation) {
         ResourceHandler<FluidResource> handler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(pos), Direction.UP);
         helper.assertTrue(handler != null, "The slab should expose a fluid capability");
         try (Transaction tx = Transaction.open(null)) {
@@ -343,7 +343,7 @@ public class TechniqueGameTests {
     /**
      * Inserts the stack through the item capability of the slab, the way a hopper or pipe does.
      */
-    private static void insertItem(GameTestHelper helper, BlockPos pos, ItemStack stack) {
+    static void insertItem(GameTestHelper helper, BlockPos pos, ItemStack stack) {
         ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), Direction.UP);
         helper.assertTrue(handler != null, "The slab should expose an item capability");
         try (Transaction tx = Transaction.open(null)) {
