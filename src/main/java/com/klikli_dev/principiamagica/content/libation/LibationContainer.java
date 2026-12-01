@@ -34,4 +34,14 @@ public interface LibationContainer {
         return this.libationTank();
     }
 
+    /**
+     * Whether the hand tools of the player, the clay phial and the natron sponge, act on this container. A container that only passes libation
+     * on to the blocks below it, like the libation channel, returns false: the tools pass through it, and it is only fed by spouts and channels.
+     *
+     * @return true by default.
+     */
+    default boolean acceptsHandTools() {
+        return true;
+    }
+
 }

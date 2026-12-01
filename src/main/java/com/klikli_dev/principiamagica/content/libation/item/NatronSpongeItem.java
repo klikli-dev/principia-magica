@@ -6,8 +6,8 @@ package com.klikli_dev.principiamagica.content.libation.item;
 
 import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
-import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.ChatFormatting;
@@ -44,10 +44,11 @@ public class NatronSpongeItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        // A libation channel has no fluid capability, its tank is poured out directly. Other blocks expose their libation through it.
-        ResourceHandler<FluidResource> blockHandler = level.getBlockEntity(pos) instanceof ChannelBlockEntity channel
-                ? channel.libationTank()
-                : level.getCapability(Capabilities.Fluid.BLOCK, pos, context.getClickedFace());
+        // A container that does not accept hand tools (the libation channel) passes the sponge by
+        if (level.getBlockEntity(pos) instanceof LibationContainer container && !container.acceptsHandTools()) {
+            return InteractionResult.PASS;
+        }
+        ResourceHandler<FluidResource> blockHandler = level.getCapability(Capabilities.Fluid.BLOCK, pos, context.getClickedFace());
         if (blockHandler == null) {
             return InteractionResult.PASS;
         }

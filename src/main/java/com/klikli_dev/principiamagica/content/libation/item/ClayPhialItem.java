@@ -106,7 +106,11 @@ public class ClayPhialItem extends Item {
             return InteractionResult.PASS;
         }
         // A container of ours moves Ka directly through its tank. Other blocks take mB through their fluid capability.
+        // A container that does not accept hand tools (the libation channel) passes the phial by, with no fallback.
         if (level.getBlockEntity(pos) instanceof LibationContainer container) {
+            if (!container.acceptsHandTools()) {
+                return InteractionResult.PASS;
+            }
             if (level.isClientSide()) {
                 return InteractionResult.SUCCESS;
             }

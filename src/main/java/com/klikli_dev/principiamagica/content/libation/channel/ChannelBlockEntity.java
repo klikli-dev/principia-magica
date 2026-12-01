@@ -73,6 +73,14 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
     }
 
     /**
+     * The channel is fed by spouts and channels only: clay phials and natron sponges pass through it.
+     */
+    @Override
+    public boolean acceptsHandTools() {
+        return false;
+    }
+
+    /**
      * @return the colour of the chain that flowed last, see {@link LibationDrain#color()}.
      */
     public int getDrainColor() {
