@@ -14,7 +14,6 @@ import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
-import com.klikli_dev.principiamagica.content.libation.ExtractOnlyResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
@@ -47,6 +46,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.CombinedResourceHandler;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -106,9 +106,8 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
      * The Bitumen charge of the Sealing technique. Bitumen poured in while sealing goes here instead of into the tank.
      */
     private final LibationTank charge = new LibationTank(new VesselLimits(VesselLimits.T1.maxLinks(), VesselLimits.T1.maxMultiplicity(), BITUMEN_CAPACITY), this.sync);
-    private final ResourceHandler<FluidResource> libationInput = new LibationInput();
-    private final ResourceHandler<FluidResource> libationOutput = new ExtractOnlyResourceHandler<>(this.tank);
-    private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.libationInput, this.libationOutput);
+    private final ResourceHandler<FluidResource> libationHandler = new LibationHandler();
+    private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.libationHandler);
     private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
     /**
      * The technique of the slab, cycled with the copper stylus: normal dissolution, or sealing with Bitumen.
@@ -549,12 +548,13 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     }
 
     /**
-     * Libation poured or inserted into the slab, e.g. from a phial, a spout or a tap above it. It goes into the tank, under the same rules as
-     * any vessel: an empty tank or the identical chain. While sealing, exact Bitumen goes into the Bitumen charge instead.
+     * The libation of the slab as a fluid handler. Libation poured or inserted into the slab, e.g. from a phial, a spout or a tap above it,
+     * goes into the tank, under the same rules as any vessel: an empty tank or the identical chain. While sealing, exact Bitumen goes into
+     * the Bitumen charge instead. Extraction takes from the tank. The slab exposes the tank once, with both directions.
      */
-    private final class LibationInput extends InsertOnlyResourceHandler<FluidResource> {
+    private final class LibationHandler extends DelegatingResourceHandler<FluidResource> {
 
-        private LibationInput() {
+        private LibationHandler() {
             super(LibationSlabBlockEntity.this.tank);
         }
 
