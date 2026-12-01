@@ -71,7 +71,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     private static final String FILTER_KEY = "filter";
     private static final Codec<Holder<Principle>> PRINCIPLE_CODEC = PrincipiaMagicaRegistries.PRINCIPLE.holderByNameCodec();
 
-    private final SyncThrottle sync = new SyncThrottle(this);
+    protected final SyncThrottle sync = new SyncThrottle(this);
     private final VesselProperties vessel;
     private final LibationTank tank;
     private final LibationDrain drain;
@@ -95,9 +95,18 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     public VesselBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, VesselProperties vessel) {
         super(type, pos, state);
         this.vessel = vessel;
-        this.tank = new LibationTank(VesselLimits.T1, this.sync, this::onTankChanged);
+        this.tank = this.createTank();
         this.tank.setInputOpen(() -> !this.processed);
         this.drain = new LibationDrain(this.tank, this.sync);
+    }
+
+    /**
+     * Creates the tank of the vessel. Called by the constructor, so it must not read the fields of subclasses.
+     *
+     * @return the tank that holds the libation of the vessel.
+     */
+    protected LibationTank createTank() {
+        return new LibationTank(VesselLimits.T1, this.sync, this::onTankChanged);
     }
 
     /**
@@ -237,6 +246,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         registerVessel(event, BlockEntityTypeRegistry.NATRON_BED.get());
         registerVessel(event, BlockEntityTypeRegistry.STORAGE_JAR.get());
         registerVessel(event, BlockEntityTypeRegistry.DREGS_JAR.get());
+        registerVessel(event, BlockEntityTypeRegistry.NEMSET_JAR.get());
     }
 
     private static void registerVessel(RegisterCapabilitiesEvent event, BlockEntityType<VesselBlockEntity> type) {
@@ -401,7 +411,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         }
     }
 
-    private void setBlocked(@Nullable Reason reason) {
+    protected void setBlocked(@Nullable Reason reason) {
         if (this.blocked != reason) {
             this.blocked = reason;
             this.sync.syncNow();
