@@ -58,6 +58,7 @@ public class ItemRegistry {
     public static final DeferredItem<VesselBlockItem> ALEMBIC = ITEMS.registerItem("alembic", p -> new VesselBlockItem(BlockRegistry.ALEMBIC.get(), p));
     public static final DeferredItem<VesselBlockItem> NATRON_BED = ITEMS.registerItem("natron_bed", p -> new VesselBlockItem(BlockRegistry.NATRON_BED.get(), p));
     public static final DeferredItem<VesselBlockItem> STORAGE_JAR = ITEMS.registerItem("storage_jar", p -> new VesselBlockItem(BlockRegistry.STORAGE_JAR.get(), p));
+    public static final DeferredItem<VesselBlockItem> DREGS_JAR = ITEMS.registerItem("dregs_jar", p -> new VesselBlockItem(BlockRegistry.DREGS_JAR.get(), p));
 
     public static final DeferredItem<ClayPhialItem> CLAY_PHIAL = ITEMS.registerItem("clay_phial",
             p -> new ClayPhialItem(p.stacksTo(ClayPhialItem.STACK_SIZE)));

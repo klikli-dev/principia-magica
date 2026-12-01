@@ -56,6 +56,10 @@ public class BlockEntityTypeRegistry {
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.STORAGE_JAR.get(), pos, state, VesselProperties.STORAGE_JAR),
                     BlockRegistry.STORAGE_JAR.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> DREGS_JAR = BLOCK_ENTITY_TYPES.register("dregs_jar",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.DREGS_JAR.get(), pos, state, VesselProperties.DREGS_JAR),
+                    BlockRegistry.DREGS_JAR.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingSlabBlockEntity>> DRYING_SLAB = BLOCK_ENTITY_TYPES.register("drying_slab",
             () -> new BlockEntityType<>(DryingSlabBlockEntity::new, BlockRegistry.DRYING_SLAB.get()));
 }

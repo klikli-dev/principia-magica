@@ -70,6 +70,8 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
                 Component.translatable("jei.principiamagica.info.natron_bed"));
         registration.addItemStackInfo(new ItemStack(ItemRegistry.STORAGE_JAR.get()),
                 Component.translatable("jei.principiamagica.info.storage_jar"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.DREGS_JAR.get()),
+                Component.translatable("jei.principiamagica.info.dregs_jar"));
     }
 
     /**

@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Shared behaviour of the vessels: the Wabet Basin, Steeping Jar, Alembic, Natron Bed and Storage Jar. They hold a libation,
+ * Shared behaviour of the vessels: the Wabet Basin, Steeping Jar, Alembic, Natron Bed, Storage Jar and Dregs Jar. They hold a libation,
  * run their operation (if any) and drain it through an open spout. The spout is a separate vessel tap block placed beside the vessel.
  */
 public abstract class VesselBlock extends BaseEntityBlock {

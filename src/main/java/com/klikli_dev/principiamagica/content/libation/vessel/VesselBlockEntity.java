@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
+import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -27,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -49,7 +51,8 @@ import java.util.Optional;
  * processed: it takes no input until its tank is empty. While unprocessed the tank takes identical chains only (see
  * {@link LibationTank}), and any increase of the volume restarts the pass.
  * <p>
- * A separating vessel (Natron Bed, balanced union) has one tank: the byproduct of a pass is not kept here.
+ * A separating vessel (Natron Bed, balanced union) keeps one tank. The byproduct of a pass settles into a {@link DregsJarBlock}
+ * directly below the vessel, if there is one, and is lost otherwise.
  */
 public class VesselBlockEntity extends LibationBlockEntity implements LibationContainer {
 
@@ -233,6 +236,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         registerVessel(event, BlockEntityTypeRegistry.ALEMBIC.get());
         registerVessel(event, BlockEntityTypeRegistry.NATRON_BED.get());
         registerVessel(event, BlockEntityTypeRegistry.STORAGE_JAR.get());
+        registerVessel(event, BlockEntityTypeRegistry.DREGS_JAR.get());
     }
 
     private static void registerVessel(RegisterCapabilitiesEvent event, BlockEntityType<VesselBlockEntity> type) {
@@ -306,9 +310,32 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
             return;
         }
         this.tank.set(ok.value().main());
+        this.settleByproduct(ok.value().byproduct());
         this.processed = true;
         this.level.playSound(null, this.worldPosition, SoundRegistry.VESSEL_CURE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         this.sync.syncNow();
+    }
+
+    /**
+     * Hands the byproduct of a pass to the dregs jar below, if there is one. The jar takes it Ka-exact, like any libation poured into it:
+     * into an empty jar or one with the identical chain, up to its capacity. What does not fit is lost, and dissipates with a small splash.
+     */
+    private void settleByproduct(Libation byproduct) {
+        if (byproduct.isEmpty()) {
+            return;
+        }
+        Libation settled = Libation.EMPTY;
+        if (this.level.getBlockEntity(this.worldPosition.below()) instanceof VesselBlockEntity jar
+                && jar.properties().equals(VesselProperties.DREGS_JAR)) {
+            settled = jar.libationTank().fill(byproduct, false);
+        }
+        if (settled.ka() >= byproduct.ka() || !(this.level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        serverLevel.playSound(null, this.worldPosition, SoundRegistry.NATRON_SPONGE_BLOT.get(), SoundSource.BLOCKS, 0.4F, 1.0F);
+        serverLevel.sendParticles(new PrincipleSplashOptions(byproduct.chain().color()),
+                this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.85, this.worldPosition.getZ() + 0.5,
+                4, 0.2, 0.1, 0.2, 0.05);
     }
 
     /**

@@ -38,6 +38,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.ALEMBIC.get(), this.createLibationContainerTable(BlockRegistry.ALEMBIC.get()));
         this.add(BlockRegistry.NATRON_BED.get(), this.createLibationContainerTable(BlockRegistry.NATRON_BED.get()));
         this.add(BlockRegistry.STORAGE_JAR.get(), this.createLibationContainerTable(BlockRegistry.STORAGE_JAR.get()));
+        this.add(BlockRegistry.DREGS_JAR.get(), this.createLibationContainerTable(BlockRegistry.DREGS_JAR.get()));
     }
 
     /**
@@ -66,6 +67,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.ALEMBIC.get(),
                 BlockRegistry.NATRON_BED.get(),
                 BlockRegistry.STORAGE_JAR.get(),
+                BlockRegistry.DREGS_JAR.get(),
                 BlockRegistry.DRYING_SLAB.get()
         );
     }

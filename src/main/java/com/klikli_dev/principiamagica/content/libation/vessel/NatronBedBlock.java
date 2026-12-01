@@ -17,7 +17,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The natron bed runs purification: its main tank is drained through a spout or a phial, its byproduct is taken from below.
+ * The natron bed runs purification: its main tank is drained through a spout or a phial, and the byproduct it splits off settles into a
+ * dregs jar set below it.
  */
 public class NatronBedBlock extends VesselBlock {
     public static final MapCodec<NatronBedBlock> CODEC = simpleCodec(NatronBedBlock::new);

@@ -64,6 +64,10 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
             new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 3.0F, 13.5F, VesselLimits.T1.maxVolume()),
             Operation.NONE, 1, false, List.of(Technique.STANDARD));
 
+    public static final VesselProperties DREGS_JAR = new VesselProperties(
+            new LiquidArea(3.0F, 13.0F, 3.0F, 13.0F, 2.0F, 10.5F, VesselLimits.T1.maxVolume()),
+            Operation.NONE, 1, false, List.of(Technique.STANDARD));
+
     /**
      * @return whether the vessel cycles through more than one technique, so the stylus can change it.
      */
