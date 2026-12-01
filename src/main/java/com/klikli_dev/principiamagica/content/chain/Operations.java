@@ -225,6 +225,10 @@ public final class Operations {
 
         Libation main = Libation.fromKa(new Chain(links), dissipateKa(mainKa, PURIFICATION_DISSIPATION));
         Libation byproduct = Libation.fromKa(Chain.of(new Link(last.principle(), 1)), dissipateKa(byproductKa, PURIFICATION_DISSIPATION));
+        // Dissipation can take a small main libation below one mB: the main would be lost, so the purification is blocked
+        if (main.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.MAIN_WOULD_EMPTY);
+        }
         return checkedSplit(new Split(main, byproduct), limits);
     }
 
@@ -232,7 +236,7 @@ public final class Operations {
      * @return the Ka after dissipating the given percentage: {@code floor(ka × (100 − percent) / 100)}.
      */
     public static int dissipateKa(int ka, int percent) {
-        return ka * (100 - percent) / 100;
+        return (int) ((long) ka * (100 - percent) / 100);
     }
 
     /**
