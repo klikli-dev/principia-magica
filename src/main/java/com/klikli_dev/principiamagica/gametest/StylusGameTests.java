@@ -75,9 +75,8 @@ public class StylusGameTests {
         var quickenedClay = new ItemStack(ItemRegistry.QUICKENED_CLAY.get());
 
         CraftingRecipe axiomTablet = craftingRecipe(helper, "axiom_tablet");
-        var clayBall = new ItemStack(Items.CLAY_BALL);
-        CraftingInput axiomTabletInput = grid(stylus, clayBall, clayBall);
-        helper.assertTrue(axiomTablet.matches(axiomTabletInput, level), "Axiom tablet should match stylus and two clay balls");
+        CraftingInput axiomTabletInput = grid(stylus, quickenedClay);
+        helper.assertTrue(axiomTablet.matches(axiomTabletInput, level), "Axiom tablet should match stylus and one quickened clay");
         assertOnlyStylusReturned(helper, axiomTablet.getRemainingItems(axiomTabletInput), "axiom tablet");
 
         CraftingRecipe golemWood = craftingRecipe(helper, "golem/wood");

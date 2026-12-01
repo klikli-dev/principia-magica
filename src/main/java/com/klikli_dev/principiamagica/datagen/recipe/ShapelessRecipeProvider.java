@@ -73,7 +73,7 @@ public class ShapelessRecipeProvider implements DataProvider {
 
         this.shapeless(consumer, ItemRegistry.IMPRINT_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), Items.CLAY_BALL));
 
-        this.shapeless(consumer, ItemRegistry.AXIOM_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), Items.CLAY_BALL, Items.CLAY_BALL));
+        this.shapeless(consumer, ItemRegistry.AXIOM_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), ItemRegistry.QUICKENED_CLAY.get()));
 
         Ingredient sand = Ingredient.of(this.items.getOrThrow(ItemTags.SAND));
         this.shapelessIngredients(consumer, ItemRegistry.NATRON_SPONGE.get(), 8, List.of(
