@@ -479,5 +479,7 @@
   "tooltip.principiamagica.imprint_tablet.hint_clear": "%s: clear clipboard",
   "tooltip.principiamagica.imprint_tablet.hint_copy_paste": "%s golem: copy workplace / paste clipboard",
   "tooltip.principiamagica.libation": "Libation: %s (%s mB, %s Ka)",
-  "tooltip.principiamagica.natron_sponge.hint_pour": "%s container: pour out its libation"
+  "tooltip.principiamagica.natron_sponge.hint_pour": "%s container: pour out its libation",
+  "tooltip.principiamagica.slab.queue": "Queued: %s items",
+  "tooltip.principiamagica.slab.water": "Water: %s mB"
 }

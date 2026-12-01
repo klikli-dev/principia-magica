@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import net.minecraft.core.component.DataComponentPatch;
@@ -42,7 +43,7 @@ public class ItemRegistry {
     public static final DeferredItem<ImprintTabletItem> IMPRINT_TABLET = ITEMS.registerItem("imprint_tablet",
             p -> new ImprintTabletItem(p.stacksTo(1)));
 
-    public static final DeferredItem<BlockItem> LIBATION_SLAB = ITEMS.registerSimpleBlockItem("libation_slab", BlockRegistry.LIBATION_SLAB);
+    public static final DeferredItem<LibationSlabBlockItem> LIBATION_SLAB = ITEMS.registerItem("libation_slab", p -> new LibationSlabBlockItem(BlockRegistry.LIBATION_SLAB.get(), p));
 
     public static final DeferredItem<BlockItem> LIBATION_SPOUT = ITEMS.registerSimpleBlockItem("libation_spout", BlockRegistry.LIBATION_SPOUT);
 
