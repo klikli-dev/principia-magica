@@ -72,7 +72,8 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
      * The Nemset Jar builds chains from pours, see {@link NemsetJarBlockEntity}. It runs no pass.
      */
     public static final VesselProperties NEMSET_JAR = new VesselProperties(
-            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 3.0F, 13.5F, VesselLimits.T1.maxVolume()),
+            // Pixels: the surface stays 2 px below the top of the model (y 14), and 3 px above the old minimum
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 6.0F, 12.0F, VesselLimits.T1.maxVolume()),
             Operation.NONE, 1, false, List.of(Technique.STANDARD));
 
     /**
