@@ -66,7 +66,8 @@ import java.util.function.Predicate;
  * dissolved volume. The slab waits, with a reason, while the water or the tank cannot take the next item. The libation drains
  * through an open spout into the drain target below the spout.
  * <p>
- * Pipes and hoppers insert through the block capabilities and cannot extract. Players take the last stack of the queue back.
+ * Pipes and hoppers insert through the block capabilities. Only libation can be extracted by them, from the tank through the fluid
+ * capability: the water and the queued items are insert-only. Players take the last stack of the queue back.
  */
 public class LibationSlabBlockEntity extends LibationBlockEntity implements LibationContainer {
     public static final int WATER_CAPACITY = LibationFlow.CAPACITY;
