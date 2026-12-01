@@ -165,7 +165,7 @@ public final class Settling {
             int share = last ? libation.ka() - assigned : Libation.share(libation.ka(), link.weight(), weight);
             assigned += share;
             Libation piece = Libation.fromKa(Chain.of(link), share);
-            Joined joined = join(current, piece, seal);
+            Joined joined = join(current, piece, seal, false);
             if (joined.blocked()) {
                 return new Run(current, annulled, joined.seal(), true);
             }
@@ -205,13 +205,21 @@ public final class Settling {
      * as the seal has charge for it.
      */
     static Joined join(Libation base, Libation piece, @Nullable Seal seal) {
+        return join(base, piece, seal, true);
+    }
+
+    /**
+     * @param mergeIdentical true to merge an identical chain as a whole batch, the Ka adds up. False to stack the links instead, as
+     *                       self settling feeds single links, which must stack with an identical link (Silt followed by Silt becomes Silt x2).
+     */
+    private static Joined join(Libation base, Libation piece, @Nullable Seal seal, boolean mergeIdentical) {
         if (base.isEmpty()) {
             return new Joined(piece.chain(), piece.ka(), 0, seal, false);
         }
         if (piece.isEmpty()) {
             return new Joined(base.chain(), base.ka(), 0, seal, false);
         }
-        if (base.chain().equals(piece.chain())) {
+        if (mergeIdentical && base.chain().equals(piece.chain())) {
             return new Joined(base.chain(), base.ka() + piece.ka(), 0, seal, false);
         }
 
