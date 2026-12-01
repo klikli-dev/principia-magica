@@ -42,6 +42,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
@@ -181,6 +182,55 @@ public class LibationGameTests {
             helper.assertBlockProperty(spout, BlockStateProperties.OPEN, true);
             helper.succeed();
         });
+    }
+
+    /**
+     * A spout placed on a slab by a plain right-click with the spout in hand. The slab takes no water, queues nothing and keeps its libation.
+     */
+    public static void spoutPlacesOnSlabFromHand(GameTestHelper helper) {
+        BlockPos slab = new BlockPos(3, 2, 3);
+        BlockPos spout = new BlockPos(3, 2, 2);
+        helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        LibationSlabBlockEntity be = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(slab));
+        Libation stored = be.getStored();
+        int water = be.getWater();
+
+        useItemOnHost(helper, slab, Direction.NORTH, new ItemStack(ItemRegistry.LIBATION_SPOUT.get()));
+
+        helper.assertBlockState(spout, state -> state.is(BlockRegistry.LIBATION_SPOUT.get()),
+                state -> Component.literal("A plain right-click with a spout should place it on the slab"));
+        helper.assertTrue(be.getQueuedItems() == 0 && be.getWater() == water && be.getStored().equals(stored),
+                "The slab should not take the spout, queued " + be.getQueuedItems() + ", water " + be.getWater());
+        helper.succeed();
+    }
+
+    /**
+     * A plain right-click on the imbuing trough with a vessel tap in hand does not take the tap into the trough. The tap is not placed either,
+     * as the trough is not a host of a tap.
+     */
+    public static void tapIsNotTakenByTrough(GameTestHelper helper) {
+        BlockPos trough = new BlockPos(3, 2, 3);
+        BlockPos tap = new BlockPos(3, 2, 2);
+        helper.setBlock(trough, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlockEntity be = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
+
+        useItemOnHost(helper, trough, Direction.NORTH, new ItemStack(ItemRegistry.VESSEL_TAP.get()));
+
+        helper.assertTrue(be.getInput().isEmpty(), "The trough should not take the tap, holds " + be.getInput());
+        helper.assertBlockState(tap, state -> state.isAir(), state -> Component.literal("A tap should not be placed on a trough"));
+        helper.succeed();
+    }
+
+    /**
+     * A right-click on a host with an item in hand, as a player makes it: the vanilla item use of the server, with the host's block use first.
+     * Returns the result of the use.
+     */
+    static InteractionResult useItemOnHost(GameTestHelper helper, BlockPos host, Direction face, ItemStack stack) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos absolute = helper.absolutePos(host);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), face, absolute, false);
+        return player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, hit);
     }
 
     /**

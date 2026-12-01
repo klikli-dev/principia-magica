@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.datagen.tag;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
+import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.HolderLookup;
@@ -26,6 +27,10 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
         this.tag(AxiomItem.AXIOMS)
                 .add(ItemRegistry.AXIOM_OF_HARVEST.get())
                 .add(ItemRegistry.AXIOM_OF_FELLING.get());
+
+        this.tag(LibationUtils.SPOUTS)
+                .add(ItemRegistry.LIBATION_SPOUT.get())
+                .add(ItemRegistry.VESSEL_TAP.get());
 
         this.tag(NemsetJarBlock.CORNERS)
                 .addTag(Tags.Items.DYES_BLUE)

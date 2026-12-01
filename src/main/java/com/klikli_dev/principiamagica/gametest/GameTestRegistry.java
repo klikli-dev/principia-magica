@@ -478,6 +478,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_BROKEN_JAR_KEEPS_PENDING_POUR_APART =
             TEST_FUNCTIONS.register("nemset_broken_jar_keeps_pending_pour_apart", () -> NemsetJarGameTests::brokenJarKeepsPendingPourApart);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_TAP_PLACES_FROM_HAND =
+            TEST_FUNCTIONS.register("nemset_tap_places_from_hand", () -> NemsetJarGameTests::tapPlacesOnNemsetJarFromHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLAB_SPOUT_PLACES_FROM_HAND =
+            TEST_FUNCTIONS.register("libation_slab_spout_places_from_hand", () -> LibationGameTests::spoutPlacesOnSlabFromHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROUGH_DOES_NOT_TAKE_TAP =
+            TEST_FUNCTIONS.register("libation_trough_does_not_take_tap", () -> LibationGameTests::tapIsNotTakenByTrough);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_REDSTONE_EDGE_STARTS_RELEASE =
             TEST_FUNCTIONS.register("nemset_redstone_edge_starts_release", () -> NemsetJarGameTests::redstoneEdgeStartsRelease);
 
@@ -1062,6 +1071,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, NEMSET_COLLECTING_DOES_NOT_FLOW_OUT, environment, structure, 200, 0);
         registerTest(event, NEMSET_COMPARATOR_SHOWS_LINKS, environment, structure, 80, 0);
         registerTest(event, NEMSET_REDSTONE_EDGE_STARTS_RELEASE, environment, structure, 120, 0);
+        registerTest(event, NEMSET_TAP_PLACES_FROM_HAND, environment, structure, 80, 0);
+        registerTest(event, SLAB_SPOUT_PLACES_FROM_HAND, environment, structure, 40, 0);
+        registerTest(event, TROUGH_DOES_NOT_TAKE_TAP, environment, structure, 40, 0);
         registerTest(event, NEMSET_BROKEN_JAR_KEEPS_PENDING_POUR_APART, environment, structure, 200, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
         registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);

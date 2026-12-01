@@ -34,12 +34,13 @@ public abstract class LibationBlockEntity extends BlockEntity {
     }
 
     /**
-     * Called when the player uses the block with an item in hand.
+     * Called when the player uses the block with an item in hand. By default an empty hand falls through to {@link #useWithoutItem}, and a
+     * held item passes on to the item, so that it is placed or used by its own item use. Hosts that take items override this.
      *
-     * @return the result of the interaction, {@link InteractionResult#PASS} by default.
+     * @return the result of the interaction.
      */
     public InteractionResult useItemOn(ItemStack held, Player player, InteractionHand hand) {
-        return InteractionResult.PASS;
+        return held.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
     }
 
     /**

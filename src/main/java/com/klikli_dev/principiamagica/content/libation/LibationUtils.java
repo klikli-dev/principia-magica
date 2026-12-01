@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation;
 
+import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -14,11 +15,14 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -35,6 +39,12 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 public final class LibationUtils {
+
+    /**
+     * The items that place a spout on a host: the libation spout and the vessel tap. A host of a spout lets them through its item use,
+     * see {@link #useItemOn}.
+     */
+    public static final TagKey<Item> SPOUTS = TagKey.create(Registries.ITEM, PrincipiaMagica.loc("spouts"));
 
     private LibationUtils() {
     }
@@ -159,9 +169,14 @@ public final class LibationUtils {
     }
 
     /**
-     * Forwards a use with an item in hand to the libation block entity at the position.
+     * Forwards a use with an item in hand to the libation block entity at the position. A spout or a tap in hand passes the use on, so the
+     * item is placed. The host must not take it, or the click is consumed before the placement runs. Every client and server take this
+     * same branch, as the tag is data.
      */
     public static InteractionResult useItemOn(Level level, BlockPos pos, ItemStack held, Player player, InteractionHand hand) {
+        if (held.is(SPOUTS)) {
+            return InteractionResult.PASS;
+        }
         return level.getBlockEntity(pos) instanceof LibationBlockEntity blockEntity ? blockEntity.useItemOn(held, player, hand) : InteractionResult.PASS;
     }
 

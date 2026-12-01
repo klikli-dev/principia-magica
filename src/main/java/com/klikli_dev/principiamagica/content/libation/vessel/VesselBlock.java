@@ -8,6 +8,10 @@ import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -15,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Shared behaviour of the vessels: the Wabet Basin, Steeping Jar, Alembic, Natron Bed, Storage Jar and Dregs Jar. They hold a libation,
@@ -44,6 +49,15 @@ public abstract class VesselBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return LibationUtils.ticker(level, type, this.blockEntityType(), VesselBlockEntity::tick, LibationClientEffects.get()::tickVessel);
+    }
+
+    /**
+     * A held item goes to the vessel's item use: a spout or tap is placed, anything else is used by its own item use. Only an empty hand
+     * falls through to {@link #useWithoutItem}, where the Nemset Jar releases.
+     */
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        return LibationUtils.useItemOn(level, pos, stack, player, hand);
     }
 
     @Override

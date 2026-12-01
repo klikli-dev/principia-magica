@@ -23,6 +23,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -225,6 +226,27 @@ public class NemsetJarGameTests {
 
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(jar.comparatorSignal() == 2, "Silt · Ash should show 2 links, shows " + jar.comparatorSignal());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A plain right-click on the Nemset Jar with a vessel tap in hand places the tap beside the jar. The jar does not start its release, and
+     * keeps its chain.
+     */
+    public static void tapPlacesOnNemsetJarFromHand(GameTestHelper helper) {
+        NemsetJarBlockEntity jar = jar(helper);
+        Libation stored = Libation.ofVolume(Chain.of(sap(1)), 100);
+        pour(helper, jar, stored);
+
+        helper.runAfterDelay(40, () -> {
+            LibationGameTests.useItemOnHost(helper, JAR, Direction.EAST, new ItemStack(ItemRegistry.VESSEL_TAP.get()));
+
+            helper.assertBlockState(TAP, state -> state.is(BlockRegistry.VESSEL_TAP.get()),
+                    state -> Component.literal("A plain right-click with a tap should place it beside the jar"));
+            helper.assertTrue(jar.mode() == NemsetJarBlockEntity.Mode.COLLECTING,
+                    "The jar should not release on a right-click with the tap, mode is " + jar.mode());
+            expectLibation(helper, jar.libationTank().libation(), stored, "the jar keeps its chain");
             helper.succeed();
         });
     }
