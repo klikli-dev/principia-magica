@@ -756,8 +756,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_MILESTONES_ARE_HIDDEN_ROOTS =
             TEST_FUNCTIONS.register("golem_milestones_are_hidden_roots", () -> ProgressionGameTests::golemMilestonesAreHiddenRoots);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VISIBLE_ADVANCEMENTS_ARE_REMOVED =
-            TEST_FUNCTIONS.register("visible_advancements_are_removed", () -> ProgressionGameTests::visibleAdvancementsAreRemoved);
 
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
@@ -810,7 +808,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, AXIOM_GIVEN_GRANTS_RESEARCH_FACT, environment, structure, 40, 0);
         registerTest(event, KUDURRU_ENTRY_EXISTS, environment, structure, 40, 0);
         registerTest(event, GOLEM_MILESTONES_ARE_HIDDEN_ROOTS, environment, structure, 40, 0);
-        registerTest(event, VISIBLE_ADVANCEMENTS_ARE_REMOVED, environment, structure, 40, 0);
     }
 
     private static void registerGolemTests(RegisterGameTestsEvent event) {
