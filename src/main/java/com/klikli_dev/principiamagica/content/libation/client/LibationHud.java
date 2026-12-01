@@ -10,8 +10,10 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
@@ -25,10 +27,13 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -41,7 +46,8 @@ import java.util.Optional;
 
 /**
  * Crosshair panel for the libation blocks. Vessels, troughs and the slab show their libation with the chain, the volume and the
- * Ka, the slab also shows its water and whether it dissolves, the drying slab shows the drying progress of its input.
+ * Ka, the slab also shows its water and whether it dissolves, the drying slab shows the drying progress of its input. Spouts show
+ * whether they are open, and the machines with an attached spout show the state of that spout.
  * <p>
  * Hidden with F1 and while a screen is open.
  */
@@ -139,6 +145,16 @@ public class LibationHud {
             barColor = libation.chain().color();
         }
 
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof SpoutBlock) {
+            lines.add(spoutLine(state));
+        } else {
+            Direction spoutSide = LibationUtils.spoutSide(level, pos);
+            if (spoutSide != null) {
+                lines.add(spoutLine(level.getBlockState(pos.relative(spoutSide))));
+            }
+        }
+
         if (lines.isEmpty()) {
             return;
         }
@@ -214,6 +230,14 @@ public class LibationHud {
         return vessel.filter()
                 .<Component>map(principle -> Component.translatable("hud.principiamagica.filter", principle.value().name()))
                 .orElseGet(() -> Component.translatable("hud.principiamagica.filter.none"));
+    }
+
+    /**
+     * @return the line with whether the spout is open or closed.
+     */
+    private static Component spoutLine(BlockState spout) {
+        String state = spout.getValue(BlockStateProperties.OPEN) ? "hud.principiamagica.spout.open" : "hud.principiamagica.spout.closed";
+        return Component.translatable("hud.principiamagica.spout", Component.translatable(state));
     }
 
     /**

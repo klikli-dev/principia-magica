@@ -148,6 +148,9 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.water", "Water: %s mB");
         this.add("hud.principiamagica.drying", "Drying: %s%%");
         this.add("hud.principiamagica.slab.dissolving", "Dissolving");
+        this.add("hud.principiamagica.spout", "Spout: %s");
+        this.add("hud.principiamagica.spout.open", "Open");
+        this.add("hud.principiamagica.spout.closed", "Closed");
 
         this.add("golem_material.principiamagica.wood", "Wooden");
 
