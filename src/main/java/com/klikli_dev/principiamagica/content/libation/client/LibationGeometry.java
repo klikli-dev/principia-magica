@@ -65,6 +65,12 @@ public final class LibationGeometry {
     public static final float RIM_GAP_MAX_X = 10.0F;
 
     /**
+     * Drip point of a libation channel, at the tip of its spout, in the model of the channel facing north. The drip hangs from the
+     * spout tip and falls one block forward and down onto the channel below it, see {@code ChannelBlockEntity#targetOf}.
+     */
+    public static final Point CHANNEL_DRIP = new Point(8.0F, 0.5F, -5.25F);
+
+    /**
      * Drip point of a Wabet Basin or Steeping Jar. The vessel tap nozzle ends above the centre of the cell below it, so drips fall straight down.
      */
     public static final Point VESSEL_DRIP = new Point(8.0F, 1.5F, 8.0F);

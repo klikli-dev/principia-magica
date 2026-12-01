@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.libation.client.DryingSlabRenderer
 import com.klikli_dev.principiamagica.content.libation.client.LibationEffects;
 import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSlabRenderer;
+import com.klikli_dev.principiamagica.content.libation.client.ChannelRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSpoutRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.PrincipleDripParticle;
 import com.klikli_dev.principiamagica.content.libation.client.PrincipleSplashParticle;
@@ -91,6 +92,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.NATRON_BED.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.STORAGE_JAR.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DREGS_JAR.get(), VesselRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_CHANNEL.get(), ChannelRenderer::new);
     }
 
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {

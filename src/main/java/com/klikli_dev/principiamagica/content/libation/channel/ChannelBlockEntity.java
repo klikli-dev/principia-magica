@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.level.Level;
@@ -100,9 +101,15 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
         if (level.isClientSide()) {
             return;
         }
-        BlockPos target = pos.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING)).below();
-        channel.drain.tickTo(channel, pos, target);
+        channel.drain.tickTo(channel, pos, targetOf(pos, state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
         channel.sync.tick();
+    }
+
+    /**
+     * @return the block a channel at pos flowing to the facing flows into: one block forward and one down.
+     */
+    public static BlockPos targetOf(BlockPos pos, Direction facing) {
+        return pos.relative(facing).below();
     }
 
     /**

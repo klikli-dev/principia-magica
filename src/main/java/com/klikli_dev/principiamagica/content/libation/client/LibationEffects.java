@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.PrincipleDripOptions;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
@@ -82,6 +83,18 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         VesselEffects.tick(level, pos, state, vessel);
     }
 
+    /**
+     * Drips from the tip of a libation channel. The drip falls onto the surface of the block one forward and down.
+     */
+    @Override
+    public void tickChannel(Level level, BlockPos pos, BlockState state, ChannelBlockEntity channel) {
+        if (!(level instanceof ClientLevel clientLevel) || !channel.getDrips().tick()) {
+            return;
+        }
+        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        spawnDrip(clientLevel, pos, facing, LibationGeometry.CHANNEL_DRIP, channel.getDrainColor(), ChannelBlockEntity.targetOf(pos, facing));
+    }
+
     @Override
     public void tickDrying(Level level, BlockPos pos, BlockState state, DryingSlabBlockEntity drying) {
         if (!(level instanceof ClientLevel clientLevel) || level.getMaxLocalRawBrightness(pos.above()) <= 0) {
@@ -139,6 +152,9 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     private static LiquidArea liquidOf(BlockEntity blockEntity) {
         if (blockEntity instanceof VesselBlockEntity vessel) {
             return vessel.properties().liquid();
+        }
+        if (blockEntity instanceof ChannelBlockEntity) {
+            return ChannelBlockEntity.LIQUID;
         }
         if (blockEntity instanceof ImbuingTroughBlockEntity) {
             return LibationGeometry.TROUGH;
