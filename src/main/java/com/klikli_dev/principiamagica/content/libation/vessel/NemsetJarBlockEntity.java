@@ -73,7 +73,15 @@ public class NemsetJarBlockEntity extends VesselBlockEntity {
 
     @Override
     protected LibationTank createTank() {
-        return new NemsetTank(this.sync, () -> {}, this::pourOpen, this::onPourChanged);
+        return new NemsetTank(this.sync, () -> {}, this::pourOpen, this::onPourChanged, this::releasesLibation);
+    }
+
+    /**
+     * The stored chain leaves the jar only while it releases: a collecting jar holds it back from pipes, sponges and clay phials.
+     */
+    @Override
+    public boolean releasesLibation() {
+        return this.mode == Mode.RELEASING;
     }
 
     private NemsetTank nemsetTank() {

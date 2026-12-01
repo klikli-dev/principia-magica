@@ -347,6 +347,58 @@ public class NemsetJarGameTests {
         });
     }
 
+    /**
+     * The fluid capability, which pipes and sponges use, takes nothing from a collecting jar. Once the jar releases, the same extraction works.
+     */
+    public static void capabilityExtractsOnlyWhileReleasing(GameTestHelper helper) {
+        NemsetJarBlockEntity jar = jar(helper);
+        Libation stored = Libation.ofVolume(Chain.of(sap(1)), 100);
+        pour(helper, jar, stored);
+
+        helper.runAfterDelay(40, () -> {
+            ResourceHandler<FluidResource> handler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(JAR), Direction.UP);
+            helper.assertTrue(handler != null, "The jar should expose a fluid capability");
+            FluidResource sap = FluidRegistry.resourceFor(Chain.of(sap(1)));
+
+            int refused;
+            try (Transaction transaction = Transaction.open(null)) {
+                refused = handler.extract(sap, 100, transaction);
+                transaction.commit();
+            }
+            helper.assertTrue(refused == 0, "A collecting jar should give nothing through the capability, gave " + refused);
+            expectLibation(helper, jar.libationTank().libation(), stored, "a collecting jar keeps its chain after a refused extraction");
+
+            Player player = helper.makeMockServerPlayerInLevel();
+            jar.useWithoutItem(player);
+            helper.assertTrue(jar.mode() == NemsetJarBlockEntity.Mode.RELEASING, "The empty-hand use should start the release");
+
+            int released;
+            try (Transaction transaction = Transaction.open(null)) {
+                released = handler.extract(sap, 100, transaction);
+                transaction.commit();
+            }
+            helper.assertTrue(released == 100, "A releasing jar should give its chain through the capability, gave " + released);
+            helper.assertTrue(jar.libationTank().isEmpty(), "The extraction should empty the jar, holds " + jar.libationTank().libation());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A clay phial cannot fill from a collecting jar: the jar keeps its chain. Pouring into the jar is still allowed, see the pour tests.
+     */
+    public static void phialCannotTakeFromCollectingJar(GameTestHelper helper) {
+        NemsetJarBlockEntity jar = jar(helper);
+        Libation stored = Libation.ofVolume(Chain.of(sap(1)), 100);
+        pour(helper, jar, stored);
+
+        helper.runAfterDelay(40, () -> {
+            LibationGameTests.useItemOnHost(helper, JAR, Direction.EAST, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
+
+            expectLibation(helper, jar.libationTank().libation(), stored, "a clay phial should not take from a collecting jar");
+            helper.succeed();
+        });
+    }
+
     private static boolean sameLibation(Libation a, Libation b) {
         return a.chain().equals(b.chain()) && a.ka() == b.ka();
     }

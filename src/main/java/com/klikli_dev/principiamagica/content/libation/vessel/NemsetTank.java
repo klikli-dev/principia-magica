@@ -26,17 +26,29 @@ import java.util.function.BooleanSupplier;
 public final class NemsetTank extends LibationTank {
 
     private final LibationTank pour;
+    private final BooleanSupplier outflowOpen;
 
     /**
      * @param sync            the throttle of the owning block entity, shared with the pour.
      * @param onStoredChanged runs whenever the stored chain changes.
      * @param pourOpen        whether the pour takes input right now.
      * @param onPourChanged   runs whenever the pending pour changes.
+     * @param outflowOpen     whether the stored chain may leave through the fluid capability right now.
      */
-    public NemsetTank(SyncThrottle sync, Runnable onStoredChanged, BooleanSupplier pourOpen, Runnable onPourChanged) {
+    public NemsetTank(SyncThrottle sync, Runnable onStoredChanged, BooleanSupplier pourOpen, Runnable onPourChanged, BooleanSupplier outflowOpen) {
         super(VesselLimits.T1, sync, onStoredChanged);
         this.pour = new LibationTank(VesselLimits.T1, sync, onPourChanged);
         this.pour.setInputOpen(pourOpen);
+        this.outflowOpen = outflowOpen;
+    }
+
+    /**
+     * Only while the jar releases: pipes and sponges cannot take the stored chain while it collects. The drains of the jar are gated by the
+     * block entity, see {@link NemsetJarBlockEntity}.
+     */
+    @Override
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        return this.outflowOpen.getAsBoolean() ? super.extract(index, resource, amount, transaction) : 0;
     }
 
     /**
