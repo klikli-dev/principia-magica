@@ -7,6 +7,8 @@ package com.klikli_dev.principiamagica.content.libation.item;
 import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -30,13 +32,18 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.ResourceStack;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.function.Consumer;
 
 /**
- * Small terracotta unguentarium that holds up to {@value #CAPACITY} mB of a single {@link Libation}.
- * Empty phials and phials holding the exact same libation and amount stack up to {@value #STACK_SIZE}.
+ * Small terracotta unguentarium that holds up to {@value #CAPACITY} mB of a single {@link Libation}. The contents are stored as Ka.
+ * Empty phials and phials holding the exact same libation stack up to {@value #STACK_SIZE}.
+ * <p>
+ * Fills, pours and top-ups with our own blocks ({@link LibationContainer}) move the Ka directly, a full move keeps the sub-mB
+ * remainder. Other fluid blocks are served through their fluid capability in mB, see {@link ClayPhialResourceHandler}.
  */
 public class ClayPhialItem extends Item {
 
@@ -69,11 +76,14 @@ public class ClayPhialItem extends Item {
         return getStored(stack).volume() >= CAPACITY;
     }
 
+    /**
+     * @return a phial holding the chain at the given volume in mB, clamped to {@link #CAPACITY}.
+     */
     public static ItemStack createFilled(Chain chain, int amount) {
         ItemStack stack = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
         int clamped = Math.min(amount, CAPACITY);
         if (clamped > 0) {
-            stack.set(DataComponentRegistry.STORED_LIBATION.get(), new Libation(chain, clamped));
+            stack.set(DataComponentRegistry.STORED_LIBATION.get(), Libation.ofVolume(chain, clamped));
         }
         return stack;
     }
@@ -91,12 +101,20 @@ public class ClayPhialItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        ResourceHandler<FluidResource> blockHandler = level.getCapability(Capabilities.Fluid.BLOCK, pos, context.getClickedFace());
-        if (blockHandler == null) {
-            return InteractionResult.PASS;
-        }
         Player player = context.getPlayer();
         if (player == null) {
+            return InteractionResult.PASS;
+        }
+        // A face that exposes a tank of a container of ours moves Ka directly. Other faces (the byproduct of a Natron Bed from below) take mB.
+        if (level.getBlockEntity(pos) instanceof LibationContainer container && container.tankFor(context.getClickedFace()) != null) {
+            if (level.isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            return this.useOnContainer(level, pos, container, container.tankFor(context.getClickedFace()), player, context.getHand());
+        }
+
+        ResourceHandler<FluidResource> blockHandler = level.getCapability(Capabilities.Fluid.BLOCK, pos, context.getClickedFace());
+        if (blockHandler == null) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) {
@@ -122,7 +140,7 @@ public class ClayPhialItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        // Normal click pours into the block; crouch-click (or blocks that refuse insertion like Libation Slab) tops up.
+        // Normal click pours into the block; crouch-click tops up, unless the phial is full.
         if (!player.isShiftKeyDown() || phialAmount >= CAPACITY) {
             ResourceStack<FluidResource> poured = ResourceHandlerUtil.moveFirst(
                     phialHandler, blockHandler, FluidRegistry::isLibation, CAPACITY, null);
@@ -142,6 +160,85 @@ public class ClayPhialItem extends Item {
         }
 
         return InteractionResult.PASS;
+    }
+
+    /**
+     * Uses the phial on one of our containers, moving Ka directly. Normal click pours into the container, crouch-click tops up from
+     * it. Pouring into an empty phial is a fill.
+     */
+    private InteractionResult useOnContainer(Level level, BlockPos pos, LibationContainer container, LibationTank tank, Player player, InteractionHand hand) {
+        ItemAccess itemAccess = ItemAccess.forPlayerInteraction(player, hand).oneByOne();
+        if (!itemAccess.getResource().is(ItemRegistry.CLAY_PHIAL.get())) {
+            return InteractionResult.PASS;
+        }
+        Libation phial = stored(itemAccess.getResource());
+
+        if (!phial.isEmpty() && (!player.isShiftKeyDown() || phial.volume() >= CAPACITY)) {
+            if (pour(itemAccess, phial, container)) {
+                level.playSound(null, pos, SoundRegistry.PHIAL_EMPTY.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                return InteractionResult.SUCCESS;
+            }
+        }
+        if (phial.volume() < CAPACITY && fill(itemAccess, phial, tank)) {
+            level.playSound(null, pos, SoundRegistry.PHIAL_FILL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
+    /**
+     * Pours the whole phial into the container's intake, what the intake takes. Writes the phial first, so the Ka is never duplicated.
+     */
+    private static boolean pour(ItemAccess itemAccess, Libation phial, LibationContainer container) {
+        LibationTank intake = container.intake(phial.chain());
+        Libation moved = intake.accepting(phial);
+        if (moved.isEmpty() || !store(itemAccess, phial.minus(moved))) {
+            return false;
+        }
+        intake.receive(moved);
+        return true;
+    }
+
+    /**
+     * Fills the phial from the tank up to its capacity, the portion the phial takes, see {@link Libation#accepted}.
+     */
+    private static boolean fill(ItemAccess itemAccess, Libation phial, LibationTank tank) {
+        Libation moved = Libation.accepted(phial, tank.libation().portion(CAPACITY - phial.volume()), CAPACITY);
+        if (moved.isEmpty() || !store(itemAccess, phial.plus(moved))) {
+            return false;
+        }
+        tank.release(moved);
+        return true;
+    }
+
+    /**
+     * @return the libation stored in the phial item, empty if it holds none.
+     */
+    public static Libation stored(ItemResource resource) {
+        if (!resource.is(ItemRegistry.CLAY_PHIAL.get())) {
+            return Libation.EMPTY;
+        }
+        Libation libation = resource.get(DataComponentRegistry.STORED_LIBATION.get());
+        return libation == null ? Libation.EMPTY : libation;
+    }
+
+    /**
+     * Writes the libation of the phial in the access, by exchanging the held phial for one with the new contents.
+     *
+     * @return whether the phial was written.
+     */
+    static boolean store(ItemAccess itemAccess, Libation libation) {
+        ItemResource current = itemAccess.getResource();
+        ItemResource next = libation.isEmpty()
+                ? current.without(DataComponentRegistry.STORED_LIBATION.get())
+                : current.with(DataComponentRegistry.STORED_LIBATION.get(), libation);
+        try (Transaction transaction = Transaction.open(null)) {
+            if (itemAccess.exchange(next, 1, transaction) == 1) {
+                transaction.commit();
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

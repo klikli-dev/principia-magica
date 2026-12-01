@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.content.libation.ExtractOnlyResourceHandle
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
@@ -74,7 +75,7 @@ import java.util.function.Predicate;
  * <p>
  * Pipes and hoppers insert through the block capabilities and cannot extract. Players take the last stack of the queue back.
  */
-public class LibationSlabBlockEntity extends LibationBlockEntity {
+public class LibationSlabBlockEntity extends LibationBlockEntity implements LibationContainer {
     public static final int WATER_CAPACITY = LibationFlow.CAPACITY;
     public static final int DISSOLVE_TIME = 40;
     public static final int QUEUE_SIZE = 8;
@@ -260,10 +261,28 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the Bitumen charge the settling may spend while sealing, empty when the slab annuls.
+     * @return the Bitumen charge in Ka the settling may spend while sealing, empty when the slab annuls.
      */
     private Optional<Integer> sealingCharge() {
-        return this.sealing() ? Optional.of(this.charge.libation().volume()) : Optional.empty();
+        return this.sealing() ? Optional.of(this.charge.libation().ka()) : Optional.empty();
+    }
+
+    @Override
+    public Libation getLibation() {
+        return this.tank.libation();
+    }
+
+    @Override
+    public LibationTank libationTank() {
+        return this.tank;
+    }
+
+    /**
+     * While sealing, exact Bitumen flows into the Bitumen charge, everything else into the tank.
+     */
+    @Override
+    public LibationTank intake(Chain chain) {
+        return this.sealing() && BITUMEN_CHAIN.equals(chain) ? this.charge : this.tank;
     }
 
     /**
@@ -431,9 +450,8 @@ public class LibationSlabBlockEntity extends LibationBlockEntity {
         if (this.queue.getAmountAsInt(0) == 0) {
             this.queue.shiftForward();
         }
-        if (ok.value().bitumenMb() > 0) {
-            Libation bitumen = this.charge.libation();
-            this.charge.set(bitumen.withVolume(bitumen.volume() - ok.value().bitumenMb()));
+        if (ok.value().bitumenKa() > 0) {
+            this.charge.set(this.charge.libation().consumeKa(ok.value().bitumenKa()));
         }
         this.tank.set(ok.value().libation());
         this.dissolveColor = dissolved.chain().color();

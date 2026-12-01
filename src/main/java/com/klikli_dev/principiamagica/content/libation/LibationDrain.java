@@ -102,13 +102,8 @@ public final class LibationDrain {
         }
         this.cooldown = 0;
 
-        ResourceHandler<FluidResource> target = LibationUtils.drainTarget(level, spout);
-        if (target == null) {
-            this.stop();
-            return;
-        }
         Libation before = this.tank.libation();
-        int moved = ResourceHandlerUtil.move(this.tank, target, FluidRegistry::isLibation, LibationFlow.DRAIN_AMOUNT, null);
+        int moved = this.drainThrough(level, spout);
         if (moved <= 0) {
             this.stop();
             return;
@@ -126,6 +121,26 @@ public final class LibationDrain {
         if (this.playDripSound) {
             level.playSound(null, spout.below(), SoundRegistry.SPOUT_DRIP.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
+    }
+
+    /**
+     * Moves one portion through the spout into the block below it, see {@link LibationFlow#DRAIN_AMOUNT}.
+     * <p>
+     * A block of ours that holds libation receives the Ka directly ({@link LibationTank#move}), a full portion keeps the sub-mB
+     * remainder. Any other block receives mB through its fluid capability, see {@link LibationTank} for that rule.
+     *
+     * @return the volume in mB that moved.
+     */
+    private int drainThrough(Level level, BlockPos spout) {
+        BlockPos below = spout.below();
+        if (level.getBlockEntity(below) instanceof LibationContainer container) {
+            return LibationTank.move(this.tank, container.intake(this.tank.libation().chain()), LibationFlow.DRAIN_AMOUNT).volume();
+        }
+        ResourceHandler<FluidResource> target = LibationUtils.drainTarget(level, spout);
+        if (target == null) {
+            return 0;
+        }
+        return ResourceHandlerUtil.move(this.tank, target, FluidRegistry::isLibation, LibationFlow.DRAIN_AMOUNT, null);
     }
 
     /**

@@ -68,13 +68,13 @@ public class TechniqueGameTests {
      * A single link cannot reverse.
      */
     public static void reverseExamples(GameTestHelper helper) {
-        Libation siltAshLoam = lib(100, l("silt"), l("ash"), l("loam"));
+        Libation siltAshLoam = mb(100, l("silt"), l("ash"), l("loam"));
         helper.assertTrue(siltAshLoam.ka() == 400, "Silt · Ash · Loam at 100 mB should be Ka 400, was " + siltAshLoam.ka());
         expectLibation(helper, expectOk(helper, Operations.reverse(siltAshLoam, VesselLimits.T1), "reverse"),
-                lib(90, l("loam"), l("silt"), l("ash")), "Silt · Ash · Loam reversed");
-        expectLibation(helper, expectOk(helper, Operations.reverse(lib(100, l("silt"), l("sap"), l("silt")), VesselLimits.T1), "reverse"),
-                lib(90, l("silt", 2), l("sap")), "Silt · Sap · Silt reversed");
-        expectBlocked(helper, Operations.reverse(lib(100, l("silt")), VesselLimits.T1), Outcome.Reason.TOO_FEW_LINKS, "single link reverse");
+                lib(360, l("loam"), l("silt"), l("ash")), "Silt · Ash · Loam reversed");
+        expectLibation(helper, expectOk(helper, Operations.reverse(mb(100, l("silt"), l("sap"), l("silt")), VesselLimits.T1), "reverse"),
+                lib(270, l("silt", 2), l("sap")), "Silt · Sap · Silt reversed");
+        expectBlocked(helper, Operations.reverse(mb(100, l("silt")), VesselLimits.T1), Outcome.Reason.TOO_FEW_LINKS, "single link reverse");
         helper.succeed();
     }
 
@@ -85,17 +85,17 @@ public class TechniqueGameTests {
      * other polarity, or no pair for the filter, the operation is blocked.
      */
     public static void directedExamples(GameTestHelper helper) {
-        expectLibation(helper, expectOk(helper, Operations.directed(lib(100, l("sap"), l("silt"), l("ash")), Principle.Polarity.LIGHT,
+        expectLibation(helper, expectOk(helper, Operations.directed(mb(100, l("sap"), l("silt"), l("ash")), Principle.Polarity.LIGHT,
                         PrincipleRegistry.SHARD, VesselLimits.T1), "directed shard"),
-                lib(80, l("sap"), l("shard")), "Sap · Silt · Ash directed to Shard");
-        expectLibation(helper, expectOk(helper, Operations.directed(lib(100, l("silt"), l("ash"), l("gleam")), Principle.Polarity.LIGHT,
+                lib(240, l("sap"), l("shard")), "Sap · Silt · Ash directed to Shard");
+        expectLibation(helper, expectOk(helper, Operations.directed(mb(100, l("silt"), l("ash"), l("gleam")), Principle.Polarity.LIGHT,
                         PrincipleRegistry.GLAZE, VesselLimits.T1), "directed glaze"),
-                lib(80, l("silt"), l("glaze")), "Silt · Ash · Gleam directed to Glaze");
-        expectBlocked(helper, Operations.directed(lib(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, null, VesselLimits.T1),
+                lib(240, l("silt"), l("glaze")), "Silt · Ash · Gleam directed to Glaze");
+        expectBlocked(helper, Operations.directed(mb(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, null, VesselLimits.T1),
                 Outcome.Reason.NO_FILTER, "directed without filter");
-        expectBlocked(helper, Operations.directed(lib(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, PrincipleRegistry.BITUMEN,
+        expectBlocked(helper, Operations.directed(mb(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, PrincipleRegistry.BITUMEN,
                 VesselLimits.T1), Outcome.Reason.NO_FILTER, "dark filter in the light");
-        expectBlocked(helper, Operations.directed(lib(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, PrincipleRegistry.GLAZE,
+        expectBlocked(helper, Operations.directed(mb(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, PrincipleRegistry.GLAZE,
                 VesselLimits.T1), Outcome.Reason.NO_UNITABLE_PAIR, "filter with no pair");
         helper.succeed();
     }
@@ -106,14 +106,14 @@ public class TechniqueGameTests {
      * Without a remnant the byproduct is empty.
      */
     public static void balancedExamples(GameTestHelper helper) {
-        Operations.Split split = expectOk(helper, Operations.balanced(lib(100, l("silt", 2), l("ash")), Principle.Polarity.LIGHT,
+        Operations.Split split = expectOk(helper, Operations.balanced(mb(100, l("silt", 2), l("ash")), Principle.Polarity.LIGHT,
                 VesselLimits.T1), "balanced with remnant");
-        expectLibation(helper, split.main(), lib(80, l("shard")), "balanced main");
+        expectLibation(helper, split.main(), lib(160, l("shard")), "balanced main");
         expectLibation(helper, split.byproduct(), lib(80, l("silt")), "balanced byproduct");
 
-        Operations.Split balanced = expectOk(helper, Operations.balanced(lib(100, l("silt"), l("ash")), Principle.Polarity.LIGHT,
+        Operations.Split balanced = expectOk(helper, Operations.balanced(mb(100, l("silt"), l("ash")), Principle.Polarity.LIGHT,
                 VesselLimits.T1), "balanced without remnant");
-        expectLibation(helper, balanced.main(), lib(80, l("shard")), "balanced without remnant main");
+        expectLibation(helper, balanced.main(), lib(160, l("shard")), "balanced without remnant main");
         helper.assertTrue(balanced.byproduct().isEmpty(), "Without a remnant the byproduct should be empty, got " + balanced.byproduct());
         helper.succeed();
     }
@@ -126,8 +126,8 @@ public class TechniqueGameTests {
         Libation rottenFlesh = offering(Chain.of(l("sap"), l("ash")), ValueTier.COMMON);
         Settling.Settled result = expectOk(helper, Settling.offer(Libation.EMPTY, rottenFlesh, VesselLimits.T1, Optional.of(100)),
                 "sealed rotten flesh");
-        expectLibation(helper, result.libation(), lib(50, l("sap"), l("bitumen"), l("ash")), "sealed rotten flesh");
-        helper.assertTrue(result.bitumenMb() == 50, "A sealed contact should spend 50 mB of Bitumen, spent " + result.bitumenMb());
+        expectLibation(helper, result.libation(), lib(200, l("sap"), l("bitumen"), l("ash")), "sealed rotten flesh");
+        helper.assertTrue(result.bitumenKa() == 100, "A sealed contact should spend 100 Ka of Bitumen, spent " + result.bitumenKa());
 
         expectBlocked(helper, Settling.offer(Libation.EMPTY, rottenFlesh, VesselLimits.T1, Optional.of(49)),
                 Outcome.Reason.NO_BITUMEN, "rotten flesh with too little Bitumen");
@@ -146,10 +146,10 @@ public class TechniqueGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
         VesselBlockEntity alembic = vessel(helper, ORIGIN);
         helper.assertTrue(alembic.setTechnique(Technique.REVERSE), "The Alembic should take the reverse technique");
-        alembic.libationTank().fill(new Libation(Chain.of(l("silt"), l("sap"), l("silt")), 100), false);
+        alembic.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("sap"), l("silt")), 100), false);
 
         helper.runAfterDelay(140, () -> {
-            expectLibation(helper, alembic.libationTank().libation(), lib(90, l("silt", 2), l("sap")), "reversed in the Alembic");
+            expectLibation(helper, alembic.libationTank().libation(), lib(270, l("silt", 2), l("sap")), "reversed in the Alembic");
             helper.succeed();
         });
     }
@@ -163,10 +163,10 @@ public class TechniqueGameTests {
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         basin.setTechnique(Technique.DIRECTED);
         basin.setFilter(PrincipleRegistry.GLAZE);
-        basin.libationTank().fill(new Libation(Chain.of(l("silt"), l("ash"), l("gleam")), 100), false);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash"), l("gleam")), 100), false);
 
         helper.runAfterDelay(130, () -> {
-            expectLibation(helper, basin.libationTank().libation(), lib(80, l("silt"), l("glaze")), "directed in the basin");
+            expectLibation(helper, basin.libationTank().libation(), lib(240, l("silt"), l("glaze")), "directed in the basin");
             helper.succeed();
         });
     }
@@ -179,10 +179,10 @@ public class TechniqueGameTests {
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         basin.setTechnique(Technique.BALANCED);
-        basin.libationTank().fill(new Libation(Chain.of(l("silt", 2), l("ash")), 100), false);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt", 2), l("ash")), 100), false);
 
         helper.runAfterDelay(130, () -> {
-            expectLibation(helper, basin.libationTank().libation(), lib(80, l("shard")), "balanced main in the basin");
+            expectLibation(helper, basin.libationTank().libation(), lib(160, l("shard")), "balanced main in the basin");
             expectLibation(helper, basin.getByproduct(), lib(80, l("silt")), "balanced byproduct in the basin");
             helper.succeed();
         });
@@ -193,13 +193,13 @@ public class TechniqueGameTests {
      */
     public static void slabTopUpSettlesOffering(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
-        insertLibation(helper, ORIGIN, new Libation(Chain.of(l("silt"), l("ash")), 500));
-        helper.assertTrue(slab.getStored().equals(new Libation(Chain.of(l("silt"), l("ash")), 500)),
+        insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("silt"), l("ash")), 500));
+        helper.assertTrue(slab.getStored().equals(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 500)),
                 "The slab should hold the topped up libation, holds " + slab.getStored());
         insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
 
         helper.runAfterDelay(120, () -> {
-            expectLibation(helper, slab.getStored(), lib(366, l("silt"), l("ash"), l("silt")), "gravel on top of the topped up slab");
+            expectLibation(helper, slab.getStored(), lib(1100, l("silt"), l("ash"), l("silt")), "gravel on top of the topped up slab");
             helper.assertTrue(slab.getQueue().isEmpty(), "The gravel should have dissolved, queue is " + slab.getQueue());
             helper.succeed();
         });
@@ -211,13 +211,13 @@ public class TechniqueGameTests {
      */
     public static void slabTopUpShardThenSaplingReachesPotencyThree(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
-        insertLibation(helper, ORIGIN, new Libation(Chain.of(l("shard")), 400));
-        helper.assertTrue(slab.getStored().equals(new Libation(Chain.of(l("shard")), 400)),
+        insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("shard")), 400));
+        helper.assertTrue(slab.getStored().equals(Libation.ofVolume(Chain.of(l("shard")), 400)),
                 "The empty slab should take the Shard back, holds " + slab.getStored());
         insertItem(helper, ORIGIN, new ItemStack(Items.OAK_SAPLING));
 
         helper.runAfterDelay(120, () -> {
-            expectLibation(helper, slab.getStored(), lib(300, l("shard"), l("sap")), "Shard then sapling in the slab");
+            expectLibation(helper, slab.getStored(), lib(900, l("shard"), l("sap")), "Shard then sapling in the slab");
             helper.assertTrue(slab.getStored().ka() == 900, "Shard · Sap should be Ka 900, was " + slab.getStored().ka());
             helper.assertTrue(slab.getQueue().isEmpty(), "The sapling should have dissolved, queue is " + slab.getQueue());
             helper.succeed();
@@ -230,13 +230,13 @@ public class TechniqueGameTests {
     public static void slabSealsRottenFlesh(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
         slab.setTechnique(Technique.SEALING);
-        insertLibation(helper, ORIGIN, new Libation(Chain.of(l("bitumen")), 100));
+        insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("bitumen")), 100));
         helper.assertTrue(slab.getBitumenCharge().volume() == 100, "Bitumen should go into the charge, charge is " + slab.getBitumenCharge());
         helper.assertTrue(slab.getStored().isEmpty(), "Bitumen should not go into the tank while sealing, tank is " + slab.getStored());
         insertItem(helper, ORIGIN, new ItemStack(Items.ROTTEN_FLESH));
 
         helper.runAfterDelay(120, () -> {
-            expectLibation(helper, slab.getStored(), lib(50, l("sap"), l("bitumen"), l("ash")), "sealed rotten flesh in the slab");
+            expectLibation(helper, slab.getStored(), lib(200, l("sap"), l("bitumen"), l("ash")), "sealed rotten flesh in the slab");
             helper.assertTrue(slab.getBitumenCharge().volume() == 50, "Sealing should spend 50 mB of charge, charge is " + slab.getBitumenCharge());
             helper.succeed();
         });
@@ -255,9 +255,9 @@ public class TechniqueGameTests {
                     "The rotten flesh should wait for Bitumen, reason is " + slab.blockedReason());
             helper.assertTrue(slab.getQueuedItems() == 1 && slab.getStored().isEmpty(),
                     "The flesh should stay in the queue, queue is " + slab.getQueuedItems());
-            insertLibation(helper, ORIGIN, new Libation(Chain.of(l("bitumen")), 50));
+            insertLibation(helper, ORIGIN, Libation.ofVolume(Chain.of(l("bitumen")), 50));
             helper.runAfterDelay(120, () -> {
-                expectLibation(helper, slab.getStored(), lib(50, l("sap"), l("bitumen"), l("ash")), "flesh after Bitumen arrives");
+                expectLibation(helper, slab.getStored(), lib(200, l("sap"), l("bitumen"), l("ash")), "flesh after Bitumen arrives");
                 helper.succeed();
             });
         });
@@ -271,7 +271,7 @@ public class TechniqueGameTests {
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         basin.setTechnique(Technique.BALANCED);
-        basin.libationTank().fill(new Libation(Chain.of(l("silt", 2), l("ash")), 100), false);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt", 2), l("ash")), 100), false);
         // The jar goes in first: a neighbour update would close the unpowered valve of a tap placed before it
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
         helper.setBlock(TAP, tap(true));
@@ -280,7 +280,7 @@ public class TechniqueGameTests {
             VesselBlockEntity jar = vessel(helper, TAP.below());
             helper.assertTrue(basin.getByproduct().isEmpty(), "The byproduct tap should drain the byproduct, still holds " + basin.getByproduct());
             expectLibation(helper, jar.libationTank().libation(), lib(80, l("silt")), "byproduct in the storage jar");
-            expectLibation(helper, basin.libationTank().libation(), lib(80, l("shard")), "main libation kept in the basin");
+            expectLibation(helper, basin.libationTank().libation(), lib(160, l("shard")), "main libation kept in the basin");
             helper.succeed();
         });
     }
@@ -344,8 +344,18 @@ public class TechniqueGameTests {
         return new Link(p(name), multiplicity);
     }
 
-    private static Libation lib(int volume, Link... links) {
-        return new Libation(Chain.of(links), volume);
+    /**
+     * A libation of exactly this Ka, for expectations.
+     */
+    private static Libation lib(int ka, Link... links) {
+        return Libation.fromKa(Chain.of(links), ka);
+    }
+
+    /**
+     * A libation of this many mB of volume (Ka {@code volume × W}), for inputs written in mB.
+     */
+    private static Libation mb(int volume, Link... links) {
+        return Libation.ofVolume(Chain.of(links), volume);
     }
 
     private static Libation offering(Chain chain, ValueTier tier) {
@@ -353,9 +363,9 @@ public class TechniqueGameTests {
     }
 
     private static void expectLibation(GameTestHelper helper, Libation actual, Libation expected, String what) {
-        helper.assertTrue(actual.chain().equals(expected.chain()) && actual.volume() == expected.volume(),
-                what + ": expected " + expected.volume() + " mB of " + expected.chain().text().getString()
-                        + " but was " + actual.volume() + " mB of " + actual.chain().text().getString());
+        helper.assertTrue(actual.chain().equals(expected.chain()) && actual.ka() == expected.ka(),
+                what + ": expected Ka " + expected.ka() + " of " + expected.chain().text().getString()
+                        + " but was Ka " + actual.ka() + " (" + actual.volume() + " mB) of " + actual.chain().text().getString());
     }
 
     private static <T> T expectOk(GameTestHelper helper, Outcome<T> outcome, String what) {

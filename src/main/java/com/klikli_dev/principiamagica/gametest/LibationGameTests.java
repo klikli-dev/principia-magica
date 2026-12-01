@@ -410,19 +410,92 @@ public class LibationGameTests {
         LibationTank tank = trough.libationTank();
         Chain siltAsh = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
 
-        helper.assertTrue(tank.fill(new Libation(siltAsh, 100), false) == 100, "An empty tank should take the libation");
-        helper.assertTrue(tank.fill(new Libation(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 50), false) == 0,
+        helper.assertTrue(tank.fill(Libation.ofVolume(siltAsh, 100), false).volume() == 100, "An empty tank should take the libation");
+        helper.assertTrue(tank.fill(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 50), false).volume() == 0,
                 "A different chain should be refused by a tank that holds a libation");
-        helper.assertTrue(tank.fill(new Libation(siltAsh, 50), false) == 50, "The identical chain should merge");
+        helper.assertTrue(tank.fill(Libation.ofVolume(siltAsh, 50), false).volume() == 50, "The identical chain should merge");
         helper.assertTrue(tank.libation().volume() == 150, "The tank should hold 150 mB, holds " + tank.libation().volume());
 
         Chain fiveLinks = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1), new Link(PrincipleRegistry.SILT, 1),
                 new Link(PrincipleRegistry.ASH, 1), new Link(PrincipleRegistry.SILT, 1));
-        helper.assertTrue(!tank.limits().fits(new Libation(fiveLinks, 1)), "A chain of five links should not fit the T1 limits");
-        helper.assertTrue(tank.fill(new Libation(fiveLinks, 100), false) == 0, "A chain beyond the limits should be refused");
+        helper.assertTrue(!tank.limits().fits(Libation.ofVolume(fiveLinks, 1)), "A chain of five links should not fit the T1 limits");
+        helper.assertTrue(tank.fill(Libation.ofVolume(fiveLinks, 100), false).volume() == 0, "A chain beyond the limits should be refused");
 
-        helper.assertTrue(tank.fill(new Libation(siltAsh, 3000), false) == 1850, "The tank should cap the volume at its capacity");
+        helper.assertTrue(tank.fill(Libation.ofVolume(siltAsh, 3000), false).volume() == 1850, "The tank should cap the volume at its capacity");
         helper.assertTrue(tank.libation().volume() == 2000, "The tank should be full at 2000 mB, holds " + tank.libation().volume());
+        helper.succeed();
+    }
+
+    /**
+     * Our own transfers move Ka. Silt · Ash at Ka 501 (250 mB, one Ka left over) is a partial move of 100 mB first: 200 Ka move and the
+     * remaining 301 Ka keep their remainder. Then the whole volume moves, and all the Ka arrives, the sub-mB remainder included.
+     */
+    public static void fullTransferKeepsRemainder(GameTestHelper helper) {
+        BlockPos from = new BlockPos(3, 2, 3);
+        BlockPos to = new BlockPos(6, 2, 3);
+        helper.setBlock(from, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        helper.setBlock(to, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        LibationTank source = ((ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(from))).libationTank();
+        LibationTank target = ((ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(to))).libationTank();
+        Chain siltAsh = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
+        source.set(Libation.fromKa(siltAsh, 501));
+
+        Libation partial = LibationTank.move(source, target, 100);
+        helper.assertTrue(partial.ka() == 200 && partial.volume() == 100, "A partial move of 100 mB should move 200 Ka, moved " + partial.ka());
+        helper.assertTrue(source.libation().ka() == 301 && source.volume() == 150, "The source should keep 301 Ka, holds " + source.libation().ka());
+        helper.assertTrue(target.libation().ka() == 200, "The target should hold 200 Ka, holds " + target.libation().ka());
+
+        Libation whole = LibationTank.move(source, target, 1000);
+        helper.assertTrue(whole.ka() == 301, "A whole move should take all 301 Ka including the remainder, took " + whole.ka());
+        helper.assertTrue(source.isEmpty(), "The source should be empty after the whole move, holds " + source.libation());
+        helper.assertTrue(target.libation().ka() == 501 && target.volume() == 250,
+                "The target should hold all 501 Ka, holds " + target.libation().ka());
+        helper.succeed();
+    }
+
+    /**
+     * The fluid capability speaks mB. An extract of n mB removes {@code n × W} Ka, and all the Ka if n is at least the volume. An insert of n mB
+     * adds {@code n × W} Ka. Silt · Ash at Ka 501: extracting 100 mB removes 200 Ka, the rest is 301 Ka (150 mB). Extracting more than the
+     * volume takes all of it, the remainder included. Inserting 150 mB into an empty trough adds exactly 300 Ka: the sub-mB remainder that
+     * left through the capability is not restored, the documented rule of foreign transfers.
+     */
+    public static void externalCapabilityWorksInMb(GameTestHelper helper) {
+        BlockPos from = new BlockPos(3, 2, 3);
+        BlockPos to = new BlockPos(6, 2, 3);
+        helper.setBlock(from, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        helper.setBlock(to, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        LibationTank source = ((ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(from))).libationTank();
+        LibationTank target = ((ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(to))).libationTank();
+        ResourceHandler<FluidResource> sourceHandler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(from), Direction.UP);
+        ResourceHandler<FluidResource> targetHandler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(to), Direction.UP);
+        helper.assertTrue(sourceHandler != null && targetHandler != null, "The troughs should expose their libation as fluid");
+
+        Chain siltAsh = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
+        FluidResource resource = FluidRegistry.resourceFor(siltAsh);
+        source.set(Libation.fromKa(siltAsh, 501));
+        helper.assertTrue(sourceHandler.getAmountAsInt(0) == 250, "The fluid amount should be the derived volume, 250 mB, was " + sourceHandler.getAmountAsInt(0));
+
+        int extracted;
+        try (Transaction transaction = Transaction.open(null)) {
+            extracted = sourceHandler.extract(resource, 100, transaction);
+            transaction.commit();
+        }
+        helper.assertTrue(extracted == 100 && source.libation().ka() == 301, "Extracting 100 mB should remove 200 Ka, holds " + source.libation().ka());
+
+        int all;
+        try (Transaction transaction = Transaction.open(null)) {
+            all = sourceHandler.extract(resource, 1000, transaction);
+            transaction.commit();
+        }
+        helper.assertTrue(all == 150 && source.isEmpty(), "Extracting more than the volume should take all of it, took " + all);
+
+        int inserted;
+        try (Transaction transaction = Transaction.open(null)) {
+            inserted = targetHandler.insert(resource, 150, transaction);
+            transaction.commit();
+        }
+        helper.assertTrue(inserted == 150 && target.libation().ka() == 300, "Inserting 150 mB should add 300 Ka, holds " + target.libation().ka());
+        helper.assertTrue(targetHandler.getAmountAsInt(0) == 150, "The fluid amount should follow the volume, was " + targetHandler.getAmountAsInt(0));
         helper.succeed();
     }
 
@@ -433,7 +506,7 @@ public class LibationGameTests {
         BlockPos pos = new BlockPos(3, 2, 3);
         helper.setBlock(pos, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
         ImbuingTroughBlockEntity trough = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
-        Libation libation = new Libation(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 2)), 333);
+        Libation libation = Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 2)), 333);
         trough.libationTank().set(libation);
 
         ServerLevel level = helper.getLevel();

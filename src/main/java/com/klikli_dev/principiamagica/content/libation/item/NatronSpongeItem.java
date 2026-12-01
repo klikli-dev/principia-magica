@@ -89,7 +89,8 @@ public class NatronSpongeItem extends Item {
         if (extracted == null) {
             return Libation.EMPTY;
         }
-        return new Libation(FluidRegistry.chainOf(extracted.resource()), extracted.amount());
+        // The sponge discards the libation, the amount is the volume that the capability extracted (all of its Ka)
+        return Libation.ofVolume(FluidRegistry.chainOf(extracted.resource()), extracted.amount());
     }
 
     @Override

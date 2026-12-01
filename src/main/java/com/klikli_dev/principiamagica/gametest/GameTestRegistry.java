@@ -615,6 +615,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_SURVIVES_RELOAD =
             TEST_FUNCTIONS.register("libation_tank_survives_reload", () -> LibationGameTests::libationTankSurvivesReload);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_FULL_TRANSFER_KEEPS_REMAINDER =
+            TEST_FUNCTIONS.register("libation_full_transfer_keeps_remainder", () -> LibationGameTests::fullTransferKeepsRemainder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_EXTERNAL_CAPABILITY_WORKS_IN_MB =
+            TEST_FUNCTIONS.register("libation_external_capability_works_in_mb", () -> LibationGameTests::externalCapabilityWorksInMb);
+
     // --- Chain math (pure) ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_VAULT_EXAMPLES =
@@ -655,6 +661,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_IMBUING_CORE_AND_CONSUMPTION =
             TEST_FUNCTIONS.register("chain_imbuing_core_and_consumption", () -> ChainGameTests::imbuingCoreAndConsumption);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_DISSIPATION_ROUNDS_KA_DOWN =
+            TEST_FUNCTIONS.register("chain_dissipation_rounds_ka_down", () -> ChainGameTests::dissipationRoundsKaDown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_PARTIAL_AND_FULL_PORTIONS_RULE =
+            TEST_FUNCTIONS.register("chain_partial_and_full_portions_rule", () -> ChainGameTests::partialAndFullPortionsRule);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP =
             TEST_FUNCTIONS.register("chain_codec_shorthand_and_round_trip", () -> ChainGameTests::chainCodecShorthandAndRoundTrip);
@@ -735,6 +747,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHAIN_DISTILLATION_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_PURIFICATION_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_IMBUING_CORE_AND_CONSUMPTION, environment, structure, 40, 0);
+        registerTest(event, CHAIN_DISSIPATION_ROUNDS_KA_DOWN, environment, structure, 40, 0);
+        registerTest(event, CHAIN_PARTIAL_AND_FULL_PORTIONS_RULE, environment, structure, 40, 0);
         registerTest(event, CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP, environment, structure, 40, 0);
         registerTest(event, CHAIN_PRINCIPLE_RULES_AND_UNION_TABLE, environment, structure, 40, 0);
         registerTest(event, TECHNIQUE_REVERSE_EXAMPLES, environment, structure, 40, 0);
@@ -956,6 +970,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_DRYING_SLAB_TOP_UP_KEEPS_PROGRESS, environment, structure, 600, 0);
         registerTest(event, LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS, environment, structure, 40, 0);
         registerTest(event, LIBATION_TANK_SURVIVES_RELOAD, environment, structure, 40, 0);
+        registerTest(event, LIBATION_FULL_TRANSFER_KEEPS_REMAINDER, environment, structure, 40, 0);
+        registerTest(event, LIBATION_EXTERNAL_CAPABILITY_WORKS_IN_MB, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);

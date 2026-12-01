@@ -19,45 +19,43 @@ import java.util.Optional;
  * link of the offering), repeatedly:
  * <ul>
  *     <li>same principle: the multiplicities are stacked, the rest of the offering is appended, done;</li>
- *     <li>opposed principles: k = min of both multiplicities is annulled on both sides, destroying
- *     {@code baseVolume × k × w + offeringVolume × k × w} per side. Emptied links are removed and the next links meet;</li>
+ *     <li>opposed principles: k = min of both multiplicities is annulled on both sides. Each side loses its Ka share of the
+ *     annulled link, {@code side Ka × (k × w) / side W}, rounded down (see {@link Libation#share}). Emptied links are
+ *     removed and the next links meet;</li>
  *     <li>otherwise: the rest of the offering is appended, done.</li>
  * </ul>
- * An offering whose chain is identical to the base chain is merged: the volumes add.
+ * An offering whose chain is identical to the base chain is merged: the Ka adds up.
  * <p>
  * Sealing (the Libation Slab technique): instead of annulling, opposed principles at a contact are kept apart by a Bitumen link.
- * Each sealed contact spends {@value #BITUMEN_PER_CONTACT} mB of Bitumen charge and adds its Ka ({@value #BITUMEN_KA_PER_CONTACT}) to the
- * result. Without enough charge the offering waits.
+ * Each sealed contact spends {@link #BITUMEN_KA_PER_CONTACT} Ka of Bitumen charge, which is added to the result. Without enough
+ * charge the offering waits.
  * <p>
  * The Ka of the result is {@code baseKa + offeringKa − annulled (+ sealed Ka)}, the volume is {@code Ka / W}. Offerings whose chains
- * are not settled (e.g. rotten flesh {@code Sap · Ash}) are settled on their own first, by feeding their links one at a time with
- * the offering volume.
+ * are not settled (e.g. rotten flesh {@code Sap · Ash}) are settled on their own first, by feeding their links one at a time. Each
+ * link takes its share of the offering Ka, {@code ka × (m × w) / W}, rounded down, and the last link takes the rest, so no Ka is lost
+ * to rounding.
  * <p>
  * Pure logic, apart from the Bitumen principle that sealing inserts.
  */
 public final class Settling {
 
     /**
-     * Bitumen charge that one sealed contact spends, in mB.
+     * Bitumen charge that one sealed contact spends, in Ka.
      */
-    public static final int BITUMEN_PER_CONTACT = 50;
-    /**
-     * Ka that one sealed contact adds: the charge in mB times the weight of Bitumen (2).
-     */
-    public static final int BITUMEN_KA_PER_CONTACT = BITUMEN_PER_CONTACT * 2;
+    public static final int BITUMEN_KA_PER_CONTACT = 100;
 
     /**
      * A successful settling.
      *
      * @param libation   the resulting libation (empty if everything annulled).
      * @param annulledKa the Ka destroyed by annulment, including the annulment of the offering's own unsettled parts.
-     * @param bitumenMb  the Bitumen charge spent on sealed contacts, in mB. Zero when not sealing.
+     * @param bitumenKa  the Ka of Bitumen charge spent on sealed contacts. Zero when not sealing.
      */
-    public record Settled(Libation libation, int annulledKa, int bitumenMb) {
+    public record Settled(Libation libation, int annulledKa, int bitumenKa) {
     }
 
     /**
-     * A joined chain with its exact Ka, before the volume is derived from the Ka (which floors).
+     * A joined chain with its exact Ka, the volume is derived from the Ka (which floors).
      *
      * @param chain    the joined chain.
      * @param ka       the exact Ka of the joined chain.
@@ -71,13 +69,13 @@ public final class Settling {
     /**
      * The Bitumen charge of one offering, and how many contacts it already sealed.
      *
-     * @param charge the Bitumen charge available, in mB.
+     * @param charge the Bitumen charge available, in Ka.
      * @param used   the number of contacts sealed so far.
      */
     record Seal(int charge, int used) {
 
         boolean canSeal() {
-            return (this.used + 1) * BITUMEN_PER_CONTACT <= this.charge;
+            return (this.used + 1) * BITUMEN_KA_PER_CONTACT <= this.charge;
         }
 
         Seal sealed() {
@@ -85,7 +83,7 @@ public final class Settling {
         }
 
         int spent() {
-            return this.used * BITUMEN_PER_CONTACT;
+            return this.used * BITUMEN_KA_PER_CONTACT;
         }
     }
 
@@ -115,10 +113,10 @@ public final class Settling {
      * Offers a libation to a base libation. If {@code bitumenCharge} is present, the settling seals opposed contacts with Bitumen
      * instead of annulling them, spending the charge. Without enough charge the offering is blocked with {@link Outcome.Reason#NO_BITUMEN}.
      *
-     * @param base           the libation already in the vessel, may be empty.
-     * @param offering       the libation to dissolve in.
-     * @param limits         the limits of the vessel receiving the result.
-     * @param bitumenCharge  the Bitumen charge in mB if sealing, empty to annul.
+     * @param base          the libation already in the vessel, may be empty.
+     * @param offering      the libation to dissolve in.
+     * @param limits        the limits of the vessel receiving the result.
+     * @param bitumenCharge the Bitumen charge in Ka if sealing, empty to annul.
      * @return the settled libation with the charge it spent, or the reason it is blocked.
      */
     public static Outcome<Settled> offer(Libation base, Libation offering, VesselLimits limits, Optional<Integer> bitumenCharge) {
@@ -143,7 +141,7 @@ public final class Settling {
     }
 
     /**
-     * Settles an unsettled libation on its own, by feeding its links one at a time with the same volume.
+     * Settles an unsettled libation on its own, by feeding its links one at a time, each with its share of the Ka.
      *
      * @return the settled libation and the Ka annulled while settling. Not limit checked.
      */
@@ -156,10 +154,17 @@ public final class Settling {
         if (libation.isEmpty()) {
             return new Run(Libation.EMPTY, 0, seal, false);
         }
+        List<Link> links = mergeAdjacent(libation.chain().links());
+        int weight = libation.chain().weight();
         Libation current = Libation.EMPTY;
         int annulled = 0;
-        for (Link link : mergeAdjacent(libation.chain().links())) {
-            Libation piece = new Libation(Chain.of(link), libation.volume());
+        int assigned = 0;
+        for (int index = 0; index < links.size(); index++) {
+            Link link = links.get(index);
+            boolean last = index == links.size() - 1;
+            int share = last ? libation.ka() - assigned : Libation.share(libation.ka(), link.weight(), weight);
+            assigned += share;
+            Libation piece = Libation.fromKa(Chain.of(link), share);
             Joined joined = join(current, piece, seal);
             if (joined.blocked()) {
                 return new Run(current, annulled, joined.seal(), true);
@@ -203,12 +208,18 @@ public final class Settling {
         if (base.isEmpty()) {
             return new Joined(piece.chain(), piece.ka(), 0, seal, false);
         }
+        if (piece.isEmpty()) {
+            return new Joined(base.chain(), base.ka(), 0, seal, false);
+        }
         if (base.chain().equals(piece.chain())) {
             return new Joined(base.chain(), base.ka() + piece.ka(), 0, seal, false);
         }
 
         List<Link> chain = new ArrayList<>(base.chain().links());
         List<Link> rest = new ArrayList<>(piece.chain().links());
+        // The Ka of each side moves as links are annulled, the annulled Ka is the Ka that leaves both sides
+        int baseKa = base.ka();
+        int pieceKa = piece.ka();
         int annulled = 0;
         int sealedKa = 0;
         while (!rest.isEmpty()) {
@@ -230,7 +241,7 @@ public final class Settling {
             if (Principles.isOpposed(last.principle(), first.principle())) {
                 if (seal != null) {
                     if (!seal.canSeal()) {
-                        return new Joined(new Chain(chain), base.ka() + piece.ka(), annulled, seal, true);
+                        return new Joined(new Chain(chain), baseKa + pieceKa, annulled, seal, true);
                     }
                     // Bitumen keeps the two apart: both sides stay as they are and the rest follows the Bitumen
                     chain.add(new Link(PrincipleRegistry.BITUMEN, 1));
@@ -241,8 +252,12 @@ public final class Settling {
                 }
 
                 int k = Math.min(last.multiplicity(), first.multiplicity());
-                annulled += base.volume() * k * last.principle().value().weight()
-                        + piece.volume() * k * first.principle().value().weight();
+                int baseDestroyed = Libation.share(baseKa, k * last.principle().value().weight(), Chain.weightOf(chain));
+                int pieceDestroyed = Libation.share(pieceKa, k * first.principle().value().weight(), Chain.weightOf(rest));
+                annulled += baseDestroyed + pieceDestroyed;
+                baseKa -= baseDestroyed;
+                pieceKa -= pieceDestroyed;
+
                 int remainingLast = last.multiplicity() - k;
                 if (remainingLast > 0) {
                     chain.set(lastIndex, new Link(last.principle(), remainingLast));
@@ -262,7 +277,7 @@ public final class Settling {
             break;
         }
 
-        return new Joined(new Chain(chain), base.ka() + piece.ka() - annulled + sealedKa, annulled, seal, false);
+        return new Joined(new Chain(chain), baseKa + pieceKa + sealedKa, annulled, seal, false);
     }
 
     private static Outcome<Settled> checked(Libation libation, int annulled, @Nullable Seal seal, VesselLimits limits) {

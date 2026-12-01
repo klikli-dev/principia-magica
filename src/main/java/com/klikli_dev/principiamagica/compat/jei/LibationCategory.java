@@ -59,14 +59,19 @@ public class LibationCategory extends AbstractRecipeCategory<Dissolution> {
         }
     }
 
+    /**
+     * Under the output: the exact Ka the item yields, with the volume it is in mB (Ka divided by the weight, rounded down). An item that
+     * yields nothing says so.
+     */
     @Override
     public void draw(Dissolution recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         JeiText.drawPlus(guiGraphics, this.plus, JeiText.INPUT_X, WATER_X, JeiText.SLOT_Y);
         JeiText.drawArrow(guiGraphics, this.arrow, JeiText.ARROW_X);
-        if (yielded(recipe.offering().dissolve()).isEmpty()) {
-            JeiText.drawCentered(guiGraphics, Minecraft.getInstance().font,
-                    Component.translatable("jei.principiamagica.libation.no_yield"), WIDTH, JeiText.SLOT_Y + JeiText.SLOT_SIZE + 3);
-        }
+        Libation yielded = yielded(recipe.offering().dissolve());
+        Component text = yielded.isEmpty()
+                ? Component.translatable("jei.principiamagica.libation.no_yield")
+                : Component.translatable("jei.principiamagica.libation.ka", yielded.ka(), yielded.volume());
+        JeiText.drawCentered(guiGraphics, Minecraft.getInstance().font, text, WIDTH, JeiText.SLOT_Y + JeiText.SLOT_SIZE + 3);
     }
 
     /**

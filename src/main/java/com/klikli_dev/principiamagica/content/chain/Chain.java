@@ -53,8 +53,15 @@ public record Chain(List<Link> links) {
      * @return the sum of the weights of all links, W in the Ka formula {@code Ka = volume × W}.
      */
     public int weight() {
+        return weightOf(this.links);
+    }
+
+    /**
+     * @return the sum of the weights of the links, see {@link #weight()}.
+     */
+    public static int weightOf(List<Link> links) {
         int weight = 0;
-        for (Link link : this.links) {
+        for (Link link : links) {
             weight += link.weight();
         }
         return weight;

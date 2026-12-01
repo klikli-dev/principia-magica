@@ -8,29 +8,36 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.TransferPreconditions;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 /**
- * The single libation held by a vessel, exposed as a NeoForge {@link FluidStacksResourceHandler} with one slot.
+ * The single libation held by a vessel. The contents are stored as Ka, the volume in mB is derived from the Ka ({@link Libation#volume()}).
  * <p>
- * The capacity is the maximum volume of the {@link VesselLimits}. The slot only accepts libations whose chain is within the
- * limits, and only into an empty slot or one with the identical chain (identity of the libation fluid resource). A libation that
- * would exceed the limits in volume is cut to the capacity by the builtin insert.
+ * Two views of the same contents:
+ * <ul>
+ *     <li>Our own transfers (drains, phials, slab top-ups, sponges) move the Ka directly: {@link #accepting}, {@link #receive},
+ *     {@link #release}, {@link #move}. A full transfer moves all Ka including the sub-mB remainder.</li>
+ *     <li>The NeoForge fluid capability (pipes, buckets, other mods) speaks mB: the amount is the derived volume, an insert of n mB
+ *     adds {@code n × W} Ka, an extract of n mB removes {@code n × W} Ka, and all Ka if n is at least the volume.</li>
+ * </ul>
+ * The capacity is the maximum volume of the {@link VesselLimits}. The tank only accepts libations whose chain is within the limits,
+ * into an empty tank or one with the identical chain (identity of the libation fluid resource).
  * <p>
- * Changes are committed through the builtin snapshotting. A root commit notifies {@link #onContentsChanged}, which syncs the
- * owner through its {@link SyncThrottle}: at once when the tank becomes empty or non-empty, and requested otherwise. Rolled back
- * changes never reach the owner.
+ * Changes through the capability are committed through transactions (snapshots). A root commit notifies the owner through its
+ * {@link SyncThrottle}: at once when the tank becomes empty or non-empty, and requested otherwise. Rolled back changes never reach
+ * the owner. Our own transfers notify the owner the same way.
  */
-public class LibationTank extends FluidStacksResourceHandler {
+public class LibationTank implements ResourceHandler<FluidResource>, ValueIOSerializable {
 
     private static final String SAVE_KEY = "libation";
 
@@ -42,13 +49,11 @@ public class LibationTank extends FluidStacksResourceHandler {
      */
     private BooleanSupplier inputOpen = () -> true;
     /**
-     * True while {@link #set(Libation)} replaces the contents, which does not sync the owner.
-     */
-    private boolean replacing;
-    /**
      * Whether the tank was empty at the last sync, so that emptiness changes are synced at once.
      */
     private boolean wasEmpty = true;
+    private Libation contents = Libation.EMPTY;
+    private final ContentsJournal journal = new ContentsJournal();
 
     /**
      * @param limits the limits of the vessel, the capacity is its maximum volume.
@@ -64,7 +69,6 @@ public class LibationTank extends FluidStacksResourceHandler {
      * @param onContentsChanged runs whenever the contents change, after a transaction commits or the contents are replaced.
      */
     public LibationTank(VesselLimits limits, SyncThrottle sync, Runnable onContentsChanged) {
-        super(1, limits.maxVolume());
         this.limits = limits;
         this.sync = sync;
         this.onContentsChanged = onContentsChanged;
@@ -72,6 +76,13 @@ public class LibationTank extends FluidStacksResourceHandler {
 
     public VesselLimits limits() {
         return this.limits;
+    }
+
+    /**
+     * @return the capacity in mB of volume.
+     */
+    public int capacity() {
+        return this.limits.maxVolume();
     }
 
     /**
@@ -87,31 +98,94 @@ public class LibationTank extends FluidStacksResourceHandler {
      * @return the libation held, as a snapshot. {@link Libation#EMPTY} if the tank is empty.
      */
     public Libation libation() {
-        FluidResource resource = this.getResource(0);
-        Chain chain = FluidRegistry.chainOf(resource);
-        if (chain == null) {
-            return Libation.EMPTY;
-        }
-        return new Libation(chain, this.getAmountAsInt(0));
+        return this.contents;
+    }
+
+    /**
+     * @return the volume in mB of the contents, derived from the Ka.
+     */
+    public int volume() {
+        return this.contents.volume();
+    }
+
+    public boolean isEmpty() {
+        return this.contents.isEmpty();
     }
 
     /**
      * Replaces the libation without syncing the owner, for loading and for moves the owner syncs itself. The content listener
-     * still runs, as cached state depends on the contents. Libations that do not fit the limits are cut to the capacity.
+     * still runs, as cached state depends on the contents. Libations that do not fit the capacity are cut to it.
      */
     public void set(Libation libation) {
-        this.replacing = true;
-        try {
-            if (libation.isEmpty()) {
-                this.set(0, FluidResource.EMPTY, 0);
-            } else {
-                this.set(0, FluidRegistry.resourceFor(libation.chain()), Math.min(libation.volume(), this.capacity));
-            }
-        } finally {
-            this.replacing = false;
-        }
+        this.contents = libation.volume() > this.capacity() ? Libation.fromKa(libation.chain(), this.capacity() * libation.chain().weight()) : libation;
         this.wasEmpty = this.isEmpty();
         this.onContentsChanged.run();
+    }
+
+    /**
+     * @return the comparator signal of the volume relative to the capacity.
+     */
+    public int comparatorSignal() {
+        return LibationUtils.comparatorSignal(this.volume(), this.capacity());
+    }
+
+    /**
+     * @param offered the libation offered to the tank.
+     * @return the portion of the offer the tank takes right now, see {@link Libation#accepted}. Empty if the tank is closed for the
+     * chain, the chain is outside the limits, or the tank holds another chain.
+     */
+    public Libation accepting(Libation offered) {
+        if (offered.isEmpty() || !this.inputOpen.getAsBoolean() || !this.limits.fits(Libation.ofVolume(offered.chain(), 1))) {
+            return Libation.EMPTY;
+        }
+        return Libation.accepted(this.contents, offered, this.capacity());
+    }
+
+    /**
+     * Adds the Ka of a portion that {@link #accepting} returned. Notifies the owner.
+     */
+    public void receive(Libation portion) {
+        this.contents = this.contents.plus(portion);
+        this.changed();
+    }
+
+    /**
+     * Removes the Ka of a portion that was taken from this tank. Notifies the owner.
+     */
+    public void release(Libation portion) {
+        this.contents = this.contents.minus(portion);
+        this.changed();
+    }
+
+    /**
+     * Offers a libation to the tank, accepting what {@link #accepting} takes.
+     *
+     * @param offered  the libation to move in.
+     * @param simulate if true, nothing is changed.
+     * @return the portion that was accepted.
+     */
+    public Libation fill(Libation offered, boolean simulate) {
+        Libation accepted = this.accepting(offered);
+        if (!simulate && !accepted.isEmpty()) {
+            this.receive(accepted);
+        }
+        return accepted;
+    }
+
+    /**
+     * Moves up to {@code volume} mB of the contents of {@code from} into {@code to}, Ka to Ka. A move of the whole volume moves all the
+     * Ka, including the sub-mB remainder. The target may take less, then the source keeps the rest.
+     *
+     * @return the libation that moved. Empty if nothing moved.
+     */
+    public static Libation move(LibationTank from, LibationTank to, int volume) {
+        Libation moved = to.accepting(from.libation().portion(volume));
+        if (moved.isEmpty()) {
+            return Libation.EMPTY;
+        }
+        from.release(moved);
+        to.receive(moved);
+        return moved;
     }
 
     /**
@@ -119,9 +193,8 @@ public class LibationTank extends FluidStacksResourceHandler {
      */
     @Override
     public void serialize(ValueOutput output) {
-        Libation libation = this.libation();
-        if (!libation.isEmpty()) {
-            output.store(SAVE_KEY, Libation.CODEC, libation);
+        if (!this.isEmpty()) {
+            output.store(SAVE_KEY, Libation.CODEC, this.contents);
         }
     }
 
@@ -133,75 +206,10 @@ public class LibationTank extends FluidStacksResourceHandler {
         this.set(input.read(SAVE_KEY, Libation.CODEC).orElse(Libation.EMPTY));
     }
 
-    public boolean isEmpty() {
-        return this.getAmountAsInt(0) == 0;
-    }
-
     /**
-     * @return the comparator signal of the volume relative to the capacity.
+     * Notifies the owner of a change of the contents: at once when the emptiness changed, otherwise requested.
      */
-    public int comparatorSignal() {
-        return LibationUtils.comparatorSignal(this.getAmountAsInt(0), this.capacity);
-    }
-
-    /**
-     * Offers a libation to the tank. Accepts as much as the tank takes, only into an empty tank or one with the identical chain.
-     *
-     * @param offered  the libation to move in.
-     * @param simulate if true, nothing is changed.
-     * @return the volume that was accepted, in mB.
-     */
-    public int fill(Libation offered, boolean simulate) {
-        if (offered.isEmpty()) {
-            return 0;
-        }
-        int moved;
-        try (Transaction tx = Transaction.open(null)) {
-            moved = this.insert(FluidRegistry.resourceFor(offered.chain()), offered.volume(), tx);
-            if (!simulate) {
-                tx.commit();
-            }
-        }
-        return moved;
-    }
-
-    /**
-     * A slot accepts only libations within the limits of the vessel chain-wise, and only into an empty slot or the slot's own chain.
-     */
-    @Override
-    public boolean isValid(int index, FluidResource resource) {
-        Chain chain = FluidRegistry.chainOf(resource);
-        if (chain == null || !this.limits.fits(new Libation(chain, 1)) || !this.inputOpen.getAsBoolean()) {
-            return false;
-        }
-        return this.getResource(index).isEmpty() || this.getResource(index).equals(resource);
-    }
-
-    @Override
-    protected int getCapacity(int index, FluidResource resource) {
-        return this.capacity;
-    }
-
-    @Override
-    public int insert(FluidResource resource, int amount, TransactionContext transaction) {
-        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
-        return this.insert(0, resource, amount, transaction);
-    }
-
-    @Override
-    public int extract(FluidResource resource, int amount, TransactionContext transaction) {
-        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
-        return this.extract(0, resource, amount, transaction);
-    }
-
-    /**
-     * Syncs the owner when the contents change in a committed transaction.
-     */
-    @Override
-    protected void onContentsChanged(int index, FluidStack previousContents) {
-        if (this.replacing) {
-            return;
-        }
+    private void changed() {
         boolean empty = this.isEmpty();
         boolean emptinessChanged = empty != this.wasEmpty;
         this.wasEmpty = empty;
@@ -211,5 +219,105 @@ public class LibationTank extends FluidStacksResourceHandler {
             this.sync.requestSync();
         }
         this.onContentsChanged.run();
+    }
+
+    @Override
+    public int size() {
+        return 1;
+    }
+
+    @Override
+    public FluidResource getResource(int index) {
+        Objects.checkIndex(index, 1);
+        return this.contents.isEmpty() ? FluidResource.EMPTY : FluidRegistry.resourceFor(this.contents.chain());
+    }
+
+    /**
+     * The fluid amount of the capability is the derived volume in mB.
+     */
+    @Override
+    public long getAmountAsLong(int index) {
+        Objects.checkIndex(index, 1);
+        return this.volume();
+    }
+
+    @Override
+    public long getCapacityAsLong(int index, FluidResource resource) {
+        Objects.checkIndex(index, 1);
+        return resource.isEmpty() || this.isValid(index, resource) ? this.capacity() : 0;
+    }
+
+    /**
+     * A slot accepts only libations within the limits of the vessel chain-wise, and only into an empty slot or the slot's own chain.
+     */
+    @Override
+    public boolean isValid(int index, FluidResource resource) {
+        Objects.checkIndex(index, 1);
+        Chain chain = FluidRegistry.chainOf(resource);
+        if (chain == null || !this.inputOpen.getAsBoolean() || !this.limits.fits(Libation.ofVolume(chain, 1))) {
+            return false;
+        }
+        return this.contents.isEmpty() || this.contents.chain().equals(chain);
+    }
+
+    /**
+     * Inserts n mB through the capability: adds {@code accepted × W} Ka, where accepted is the volume that fits. The volume is
+     * never cut in the middle of a mB, so the Ka added is exact.
+     */
+    @Override
+    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        Objects.checkIndex(index, 1);
+        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+        Chain chain = FluidRegistry.chainOf(resource);
+        if (chain == null || !this.isValid(index, resource)) {
+            return 0;
+        }
+        int inserted = Math.min(amount, this.capacity() - this.volume());
+        if (inserted <= 0) {
+            return 0;
+        }
+        this.journal.updateSnapshots(transaction);
+        this.contents = Libation.fromKa(chain, this.contents.ka() + inserted * chain.weight());
+        return inserted;
+    }
+
+    /**
+     * Extracts n mB through the capability: removes {@code n × W} Ka, or all Ka (including the remainder) if n is at least the volume.
+     */
+    @Override
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        Objects.checkIndex(index, 1);
+        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+        if (this.contents.isEmpty() || !this.getResource(index).equals(resource)) {
+            return 0;
+        }
+        int extracted = Math.min(amount, this.volume());
+        if (extracted <= 0) {
+            return 0;
+        }
+        this.journal.updateSnapshots(transaction);
+        this.contents = this.contents.minus(this.contents.portion(extracted));
+        return extracted;
+    }
+
+    /**
+     * Reverts and commits the contents of transactions. A root commit notifies the owner.
+     */
+    private final class ContentsJournal extends SnapshotJournal<Libation> {
+
+        @Override
+        protected Libation createSnapshot() {
+            return LibationTank.this.contents;
+        }
+
+        @Override
+        protected void revertToSnapshot(Libation snapshot) {
+            LibationTank.this.contents = snapshot;
+        }
+
+        @Override
+        protected void onRootCommit(Libation originalState) {
+            LibationTank.this.changed();
+        }
     }
 }

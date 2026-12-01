@@ -145,13 +145,15 @@ public class AlchemyGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(new Libation(SILT_ASH, 500), false);
+        basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
 
         helper.runAfterDelay(170, () -> {
             helper.assertTrue(basin.libationTank().libation().chain().equals(Chain.of(new Link(PrincipleRegistry.SHARD, 1))),
                     "The basin should union Silt and Ash into Shard, got " + basin.libationTank().libation().chain().text().getString());
+            helper.assertTrue(basin.libationTank().libation().ka() == 800,
+                    "Light union should dissipate 20% of Ka 1000 to Ka 800, got Ka " + basin.libationTank().libation().ka());
             helper.assertTrue(basin.libationTank().libation().volume() == 400,
-                    "Light union should dissipate 20% to 400 mB, got " + basin.libationTank().libation().volume());
+                    "Ka 800 at W 2 is 400 mB, got " + basin.libationTank().libation().volume());
             helper.assertTrue(basin.isProcessed(), "The basin should be processed after its pass");
             helper.succeed();
         });
@@ -164,7 +166,7 @@ public class AlchemyGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(new Libation(SILT_ASH, 500), false);
+        basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
 
         helper.runAfterDelay(170, () -> {
             helper.assertTrue(basin.libationTank().libation().chain().equals(SILT_ASH),
@@ -183,7 +185,7 @@ public class AlchemyGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
         enclose(helper, ORIGIN);
         VesselBlockEntity jar = vessel(helper, ORIGIN);
-        jar.libationTank().fill(new Libation(SILT_ASH, 500), false);
+        jar.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
 
         helper.runAfterDelay(320, () -> {
             helper.assertTrue(jar.libationTank().libation().chain().equals(Chain.of(new Link(PrincipleRegistry.BITUMEN, 1))),
@@ -199,11 +201,12 @@ public class AlchemyGameTests {
     public static void alembicDistills(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
         VesselBlockEntity alembic = vessel(helper, ORIGIN);
-        alembic.libationTank().fill(new Libation(ASH_SILT, 500), false);
+        alembic.libationTank().fill(Libation.ofVolume(ASH_SILT, 500), false);
 
         helper.runAfterDelay(160, () -> {
             helper.assertTrue(alembic.libationTank().libation().chain().equals(SILT_ASH),
                     "The alembic should distill Ash A- Silt into Silt A- Ash, got " + alembic.libationTank().libation().chain().text().getString());
+            helper.assertTrue(alembic.libationTank().libation().ka() == 900, "Distillation should dissipate 10% of Ka 1000 to Ka 900");
             helper.assertTrue(alembic.libationTank().libation().volume() == 450, "Distillation should dissipate 10% to 450 mB");
             helper.assertTrue(alembic.isProcessed(), "The alembic should be processed after its pass");
             helper.succeed();
@@ -217,13 +220,13 @@ public class AlchemyGameTests {
     public static void natronBedPurifiesIntoByproduct(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
         VesselBlockEntity bed = vessel(helper, ORIGIN);
-        bed.libationTank().fill(new Libation(SILT_ASH_TWICE, 500), false);
+        bed.libationTank().fill(Libation.ofVolume(SILT_ASH_TWICE, 500), false);
 
         helper.runAfterDelay(160, () -> {
             helper.assertTrue(bed.libationTank().libation().chain().equals(SILT_ASH),
                     "The main tank should keep Silt A- Ash, got " + bed.libationTank().libation().chain().text().getString());
             helper.assertTrue(bed.libationTank().libation().volume() == 450, "The main tank should hold 450 mB, got " + bed.libationTank().libation().volume());
-            helper.assertTrue(bed.getByproduct().equals(new Libation(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 450)),
+            helper.assertTrue(bed.getByproduct().equals(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 450)),
                     "The byproduct should be 450 mB of Ash, got " + bed.getByproduct());
             helper.assertTrue(bed.isProcessed(), "The bed should be processed until both tanks are empty");
 
@@ -260,13 +263,13 @@ public class AlchemyGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(new Libation(SILT_ASH, 500), false);
+        basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
 
         helper.runAfterDelay(170, () -> {
             helper.assertTrue(basin.isProcessed(), "The basin should be processed before the input is tested");
             // Offer the stored chain, so that only the processed gate can refuse the offer.
-            Libation offer = new Libation(basin.libationTank().libation().chain(), 100);
-            int refused = basin.libationTank().fill(offer, false);
+            Libation offer = Libation.ofVolume(basin.libationTank().libation().chain(), 100);
+            int refused = basin.libationTank().fill(offer, false).volume();
             helper.assertTrue(refused == 0, "A processed vessel should refuse input, accepted " + refused);
 
             try (Transaction tx = Transaction.open(null)) {
@@ -275,7 +278,7 @@ public class AlchemyGameTests {
             }
             helper.runAfterDelay(2, () -> {
                 helper.assertTrue(!basin.isProcessed(), "An emptied vessel should not be processed");
-                int accepted = basin.libationTank().fill(new Libation(SILT_ASH, 100), false);
+                int accepted = basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false).volume();
                 helper.assertTrue(accepted == 100, "An emptied vessel should take input again, accepted " + accepted);
                 helper.succeed();
             });
@@ -288,13 +291,13 @@ public class AlchemyGameTests {
     public static void storageJarHoldsWithoutOperation(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.STORAGE_JAR.get().defaultBlockState());
         VesselBlockEntity jar = vessel(helper, ORIGIN);
-        jar.libationTank().fill(new Libation(SILT_ASH, 500), false);
+        jar.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
 
         helper.runAfterDelay(200, () -> {
-            helper.assertTrue(jar.libationTank().libation().equals(new Libation(SILT_ASH, 500)),
+            helper.assertTrue(jar.libationTank().libation().equals(Libation.ofVolume(SILT_ASH, 500)),
                     "A storage jar should hold its libation unchanged, got " + jar.libationTank().libation());
             helper.assertTrue(!jar.isProcessed(), "A storage jar should never be processed");
-            int accepted = jar.libationTank().fill(new Libation(SILT_ASH, 100), false);
+            int accepted = jar.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false).volume();
             helper.assertTrue(accepted == 100 && jar.libationTank().libation().volume() == 600,
                     "A storage jar should take an identical chain, accepted " + accepted);
             helper.succeed();

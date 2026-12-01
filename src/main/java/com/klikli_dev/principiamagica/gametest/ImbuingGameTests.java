@@ -42,8 +42,7 @@ import java.util.List;
  * Gametests of imbuing in the Imbuing Trough, the axiom potency and modifiers, drying of imbued items and crystallisation on the
  * Drying Slab.
  * <p>
- * Ka is volume times chain weight, so the volumes below are chosen to make the Ka exact. Consumption rounds the volume up to
- * whole mB, see {@link Libation#consumeKa}.
+ * Ka is the stored quantity and the volume follows from it. Consumption takes exactly the Ka it costs, see {@link Libation#consumeKa}.
  */
 public class ImbuingGameTests {
 
@@ -63,7 +62,7 @@ public class ImbuingGameTests {
      */
     public static void imbuingQuickenedClayConsumesExactKa(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
-        trough.libationTank().set(new Libation(UNGUENT, 100));
+        trough.libationTank().set(Libation.ofVolume(UNGUENT, 100));
         insert(helper, ORIGIN, new ItemStack(Items.CLAY_BALL));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/quickened_clay") + 10, () -> {
@@ -77,12 +76,12 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Shard and Sap weigh 3, so 300 mB is 900 Ka. That is three levels of 250 Ka: the axiom gets potency III, and 750 Ka leave
-     * 250 mB, which is 150 Ka left in the trough.
+     * Shard and Sap weigh 3, so 300 mB is 900 Ka. That is three levels of 250 Ka: the axiom gets potency III, and the 750 Ka it costs
+     * leave exactly 150 Ka in the trough (50 mB).
      */
     public static void imbuingAxiomReachesMaximumPotency(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
-        trough.libationTank().set(new Libation(SHARD_SAP, 300));
+        trough.libationTank().set(Libation.ofVolume(SHARD_SAP, 300));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 10, () -> {
@@ -97,16 +96,16 @@ public class ImbuingGameTests {
     }
 
     /**
-     * 402 Ka is one level of 250 Ka, so the axiom gets potency I. The 250 Ka take 84 mB (ceil(250 / 3)), leaving 50 mB, 150 Ka.
+     * 400 Ka is one level of 250 Ka, so the axiom gets potency I. The 250 Ka it costs are taken exactly, leaving 150 Ka.
      */
     public static void imbuingAxiomTakesOnlyTheLevelsItCanPay(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
-        trough.libationTank().set(new Libation(SHARD_SAP, 134));
+        trough.libationTank().set(Libation.fromKa(SHARD_SAP, 400));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 10, () -> {
             Imbuement imbuement = trough.getOutput().get(DataComponentRegistry.IMBUEMENT.get());
-            helper.assertTrue(imbuement != null && imbuement.potency() == 1, "402 Ka should give potency 1, got " + imbuement);
+            helper.assertTrue(imbuement != null && imbuement.potency() == 1, "400 Ka should give potency 1, got " + imbuement);
             helper.assertTrue(trough.getLibation().ka() == 150, "One level should leave 150 Ka, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
@@ -117,7 +116,7 @@ public class ImbuingGameTests {
      */
     public static void imbuingKeepsModifiersAfterTheCore(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
-        trough.libationTank().set(new Libation(LOAM_SAP_GLEAM, 100));
+        trough.libationTank().set(Libation.ofVolume(LOAM_SAP_GLEAM, 100));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_harvest") + 10, () -> {
@@ -137,13 +136,13 @@ public class ImbuingGameTests {
      */
     public static void imbuingRefusesWrongCore(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
-        trough.libationTank().set(new Libation(SHARD_SAP_TWICE, 300));
+        trough.libationTank().set(Libation.ofVolume(SHARD_SAP_TWICE, 300));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 60, () -> {
             helper.assertTrue(trough.getOutput().isEmpty(), "A libation with the wrong core should not imbue, output is " + trough.getOutput());
             helper.assertTrue(trough.getInput().is(ItemRegistry.AXIOM_TABLET.get()), "The tablet should stay in the input, input is " + trough.getInput());
-            helper.assertTrue(trough.getLibation().equals(new Libation(SHARD_SAP_TWICE, 300)), "A refused imbuing should keep the libation, holds " + trough.getLibation());
+            helper.assertTrue(trough.getLibation().equals(Libation.ofVolume(SHARD_SAP_TWICE, 300)), "A refused imbuing should keep the libation, holds " + trough.getLibation());
             helper.assertTrue(trough.blockedReason() == Outcome.Reason.NO_MATCHING_CORE, "The trough should say the core does not match, reason " + trough.blockedReason());
             helper.succeed();
         });
@@ -173,7 +172,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationIronWithSeed(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
-        slab.libationTank().set(new Libation(SILT_ASH, 250));
+        slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
         insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
         helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 10, () -> {
@@ -190,7 +189,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationRefusesWrongChain(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
-        slab.libationTank().set(new Libation(SILT_ASH, 250));
+        slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
         insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
 
         helper.runAfterDelay(recipeTime(helper, "crystallisation/copper_ingot") + 60, () -> {
@@ -207,7 +206,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationNeedsLight(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, false);
-        slab.libationTank().set(new Libation(SILT_ASH, 250));
+        slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
         insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
         helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 60, () -> {
@@ -225,7 +224,7 @@ public class ImbuingGameTests {
     public static void vesselBreakKeepsProcessedAndByproduct(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
         VesselBlockEntity bed = (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(ORIGIN));
-        bed.libationTank().set(new Libation(SILT_ASH_TWICE, 100));
+        bed.libationTank().set(Libation.ofVolume(SILT_ASH_TWICE, 100));
 
         helper.runAfterDelay(400, () -> {
             helper.assertTrue(bed.isProcessed(), "The bed should run its purification, it is not processed");

@@ -16,9 +16,11 @@ import java.util.Optional;
 /**
  * The alchemical operations that act on a libation inside a vessel: union, distillation, purification and their techniques.
  * <p>
- * Each operation runs once per pass, then dissipates a percentage of the Ka. Chains settle internally where the operation
- * created neighbours that stack or annul (same volume on both sides). Every operation checks the {@link VesselLimits}: if the
- * result would exceed them, the operation is blocked and the input is untouched.
+ * Everything is computed in Ka. Each operation runs once per pass, then dissipates a percentage of the Ka, the volumes follow from
+ * the Ka. Where an operation splits a libation into two outputs, the byproduct takes its Ka share, {@code floor(Ka × w / W)}, and the
+ * main output keeps the rest, so the two outputs add up to the input Ka before dissipation. Chains settle internally where the
+ * operation created neighbours that stack or annul. Every operation checks the {@link VesselLimits}: if the result would exceed
+ * them, the operation is blocked and the input is untouched.
  * <p>
  * Pure logic, no world dependencies.
  */
@@ -50,7 +52,7 @@ public final class Operations {
     /**
      * The chain after a union, with the remnant of the larger side kept in place.
      *
-     * @param chain       the chain with the pair replaced by the compound, and the remnant (if any) on its side.
+     * @param chain        the chain with the pair replaced by the compound, and the remnant (if any) on its side.
      * @param remnantIndex the index of the remnant in {@code chain}, or -1 if the pair had no remnant.
      */
     private record Unite(List<Link> chain, int remnantIndex) {
@@ -58,6 +60,12 @@ public final class Operations {
         private @Nullable Link remnant() {
             return this.remnantIndex < 0 ? null : this.chain.get(this.remnantIndex);
         }
+    }
+
+    /**
+     * A chain with its exact Ka after internal settling.
+     */
+    private record SettledChain(Chain chain, int ka) {
     }
 
     private Operations() {
@@ -101,12 +109,12 @@ public final class Operations {
 
     /**
      * Balanced union (Wabet Basin and Steeping Jar technique): unites the first unitable pair as {@link #union} does, but the
-     * remnant of the larger side is drawn off as a separate libation of the same volume instead of staying in the chain.
+     * remnant of the larger side is drawn off as a separate libation instead of staying in the chain.
      * <p>
-     * Ka is conserved between the two outputs before dissipation: the main libation keeps {@code V × (W − remnant weight)}, the
-     * byproduct {@code V × remnant weight}. Both dissipate {@value #UNION_DISSIPATION}%. Without a remnant the byproduct is empty.
+     * The byproduct takes the Ka share of the remnant, {@code byproductKa = floor(Ka × remnant weight / W)}, the main libation keeps
+     * {@code Ka − byproductKa}. Both dissipate {@value #UNION_DISSIPATION}%. Without a remnant the byproduct is empty.
      * <p>
-     * {@code Silt² · Ash} with light becomes {@code Shard} and the byproduct {@code Silt}.
+     * {@code Silt² · Ash} (Ka 3000 at 1000 mB) with light becomes {@code Shard} and the byproduct {@code Silt}.
      *
      * @param input    the libation to act on.
      * @param polarity the polarity of the union, light or dark.
@@ -121,26 +129,26 @@ public final class Operations {
             return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
         }
         Unite united = unite(input.chain().links(), pair.get());
-        int volume = input.volume();
         Link remnant = united.remnant();
         if (remnant == null) {
-            Libation main = settleAndDissipate(united.chain(), volume, input.ka(), UNION_DISSIPATION);
+            Libation main = settleAndDissipate(united.chain(), input.ka(), UNION_DISSIPATION);
             return checkedSplit(new Split(main, Libation.EMPTY), limits);
         }
 
         List<Link> mainLinks = new ArrayList<>(united.chain());
         mainLinks.remove(united.remnantIndex());
-        int remnantWeight = remnant.weight();
-        int mainKa = volume * (input.chain().weight() - remnantWeight);
-        SettledChain settled = settleInternally(mainLinks, volume, mainKa);
+        int byproductKa = Libation.share(input.ka(), remnant.weight(), input.chain().weight());
+        int mainKa = input.ka() - byproductKa;
+        SettledChain settled = settleInternally(mainLinks, mainKa);
         Libation main = Libation.fromKa(settled.chain(), dissipateKa(settled.ka(), UNION_DISSIPATION));
-        Libation byproduct = Libation.fromKa(Chain.of(remnant), dissipateKa(volume * remnantWeight, UNION_DISSIPATION));
+        Libation byproduct = Libation.fromKa(Chain.of(remnant), dissipateKa(byproductKa, UNION_DISSIPATION));
         return checkedSplit(new Split(main, byproduct), limits);
     }
 
     /**
      * Distillation (Alembic): the first link moves to the end of the chain and settles there, like an offering arriving at the end.
-     * {@value #DISTILLATION_DISSIPATION}% dissipates.
+     * The moved link takes its Ka share, {@code floor(Ka × its weight / W)}, the rest keeps the others. {@value #DISTILLATION_DISSIPATION}%
+     * dissipates.
      * <p>
      * {@code Ash · Silt} becomes {@code Silt · Ash}. Needs at least two links.
      *
@@ -155,11 +163,11 @@ public final class Operations {
         if (links.size() < 2) {
             return new Outcome.Blocked<>(Outcome.Reason.TOO_FEW_LINKS);
         }
-        Libation rest = new Libation(new Chain(links.subList(1, links.size())), input.volume());
-        Libation moved = new Libation(Chain.of(links.getFirst()), input.volume());
+        int movedKa = Libation.share(input.ka(), links.getFirst().weight(), input.chain().weight());
+        Libation rest = Libation.fromKa(new Chain(links.subList(1, links.size())), input.ka() - movedKa);
+        Libation moved = Libation.fromKa(Chain.of(links.getFirst()), movedKa);
         Settling.Joined joined = Settling.join(rest, moved);
-        int dissipated = dissipateKa(joined.ka(), DISTILLATION_DISSIPATION);
-        return checked(Libation.fromKa(joined.chain(), dissipated), limits);
+        return checked(Libation.fromKa(joined.chain(), dissipateKa(joined.ka(), DISTILLATION_DISSIPATION)), limits);
     }
 
     /**
@@ -182,12 +190,13 @@ public final class Operations {
         List<Link> reversed = new ArrayList<>();
         reversed.add(links.getLast());
         reversed.addAll(links.subList(0, links.size() - 1));
-        return checked(settleAndDissipate(reversed, input.volume(), input.ka(), DISTILLATION_DISSIPATION), limits);
+        return checked(settleAndDissipate(reversed, input.ka(), DISTILLATION_DISSIPATION), limits);
     }
 
     /**
-     * Purification (Natron Bed): one unit is taken from the last link and becomes the byproduct, a libation of that principle with
-     * the same volume. The main chain keeps the same volume minus that unit. Both dissipate {@value #PURIFICATION_DISSIPATION}%.
+     * Purification (Natron Bed): one unit is taken from the last link and becomes the byproduct, a libation of that principle. The
+     * byproduct takes its Ka share, {@code floor(Ka × w / W)} of the unit's weight, the main chain keeps the rest. Both dissipate
+     * {@value #PURIFICATION_DISSIPATION}%.
      * <p>
      * {@code Silt · Ash²} becomes {@code Silt · Ash} and {@code Ash}. The main chain may not become empty.
      *
@@ -206,9 +215,8 @@ public final class Operations {
         }
 
         int unitWeight = last.principle().value().weight();
-        int volume = input.volume();
-        int mainKa = volume * (input.chain().weight() - unitWeight);
-        int byproductKa = volume * unitWeight;
+        int byproductKa = Libation.share(input.ka(), unitWeight, input.chain().weight());
+        int mainKa = input.ka() - byproductKa;
         if (last.multiplicity() > 1) {
             links.set(lastIndex, new Link(last.principle(), last.multiplicity() - 1));
         } else {
@@ -239,7 +247,7 @@ public final class Operations {
             return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
         }
         Unite united = unite(input.chain().links(), pair.get());
-        return checked(settleAndDissipate(united.chain(), input.volume(), input.ka(), UNION_DISSIPATION), limits);
+        return checked(settleAndDissipate(united.chain(), input.ka(), UNION_DISSIPATION), limits);
     }
 
     /**
@@ -287,22 +295,17 @@ public final class Operations {
     /**
      * Settles the chain internally at the Ka it has, then dissipates the percentage and derives the volume.
      */
-    private static Libation settleAndDissipate(List<Link> links, int volume, int ka, int percent) {
-        SettledChain settled = settleInternally(links, volume, ka);
+    private static Libation settleAndDissipate(List<Link> links, int ka, int percent) {
+        SettledChain settled = settleInternally(links, ka);
         return Libation.fromKa(settled.chain(), dissipateKa(settled.ka(), percent));
     }
 
     /**
-     * A chain with its exact Ka after internal settling.
+     * Settles neighbours of a chain: equal neighbours stack, opposed neighbours annul k = min of both multiplicities on both sides.
+     * The annulment destroys the Ka share {@code ka × k × (wa + wb) / W}, rounded down, where W is the weight of the chain as it is
+     * before the annulment. Repeats until nothing changes.
      */
-    private record SettledChain(Chain chain, int ka) {
-    }
-
-    /**
-     * Settles neighbours of a chain of uniform volume: equal neighbours stack, opposed neighbours annul k = min of both
-     * multiplicities on both sides, destroying {@code volume × k × (wa + wb)} Ka. Repeats until nothing changes.
-     */
-    private static SettledChain settleInternally(List<Link> chain, int volume, int ka) {
+    private static SettledChain settleInternally(List<Link> chain, int ka) {
         List<Link> links = new ArrayList<>(chain);
         int remainingKa = ka;
         boolean changed = true;
@@ -319,7 +322,8 @@ public final class Operations {
                 }
                 if (Principles.isOpposed(a.principle(), b.principle())) {
                     int k = Math.min(a.multiplicity(), b.multiplicity());
-                    remainingKa -= volume * k * (a.principle().value().weight() + b.principle().value().weight());
+                    int destroyed = Libation.share(remainingKa, k * (a.principle().value().weight() + b.principle().value().weight()), Chain.weightOf(links));
+                    remainingKa -= destroyed;
                     List<Link> replacement = new ArrayList<>();
                     if (a.multiplicity() - k > 0) {
                         replacement.add(new Link(a.principle(), a.multiplicity() - k));

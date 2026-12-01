@@ -279,10 +279,22 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
      * The main tank is exposed on every side. The byproduct of a Natron Bed is exposed from below only.
      */
     private ResourceHandler<FluidResource> fluidFor(@Nullable Direction side) {
-        if (side == Direction.DOWN && this.vessel.operation() == VesselProperties.Operation.PURIFICATION) {
+        if (this.byproductFace(side)) {
             return this.byproductOutput;
         }
         return this.tank;
+    }
+
+    private boolean byproductFace(@Nullable Direction side) {
+        return side == Direction.DOWN && this.vessel.operation() == VesselProperties.Operation.PURIFICATION;
+    }
+
+    /**
+     * The main tank on every face, except the byproduct face of a Natron Bed, which exposes no tank: its byproduct goes through the capability.
+     */
+    @Override
+    public @Nullable LibationTank tankFor(@Nullable Direction side) {
+        return this.byproductFace(side) ? null : this.tank;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, VesselBlockEntity blockEntity) {
