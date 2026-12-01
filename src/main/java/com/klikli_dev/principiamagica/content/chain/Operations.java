@@ -31,8 +31,8 @@ public final class Operations {
     public static final int PURIFICATION_DISSIPATION = 10;
 
     /**
-     * The outcome of an operation that leaves two libations: the main libation that stays in the vessel and a second one that
-     * leaves through the byproduct output. Purification gives the purified unit, the balanced union the remnant.
+     * The outcome of an operation that leaves two libations: the main libation that stays in the vessel and a second one, the
+     * byproduct, that settles into a dregs jar below. Purification gives the purified unit, the balanced union the remnant.
      *
      * @param main      the libation that remains in the vessel.
      * @param byproduct the separate libation, {@link Libation#EMPTY} if there is none.
