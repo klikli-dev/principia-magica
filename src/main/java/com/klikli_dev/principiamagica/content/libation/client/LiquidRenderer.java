@@ -38,6 +38,7 @@ public final class LiquidRenderer {
     public static void extract(LiquidRenderState state, LiquidArea liquid, float amount, int tint) {
         state.liquid = liquid;
         state.visible = amount > 0.0F;
+        state.surfaceLevel = liquid.surfaceLevel(amount);
         state.surfaceY = liquid.surfaceY(amount);
         state.color = SURFACE_ALPHA << 24 | tint;
     }
