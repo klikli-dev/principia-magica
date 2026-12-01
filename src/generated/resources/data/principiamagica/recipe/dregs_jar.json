@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:coal",
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    "TCT",
+    "T T",
+    "TTT"
+  ],
+  "result": {
+    "id": "principiamagica:dregs_jar"
+  }
+}

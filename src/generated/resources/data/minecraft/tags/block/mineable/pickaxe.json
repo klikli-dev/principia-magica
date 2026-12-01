@@ -9,6 +9,7 @@
     "principiamagica:alembic",
     "principiamagica:natron_bed",
     "principiamagica:storage_jar",
+    "principiamagica:dregs_jar",
     "principiamagica:drying_slab"
   ]
 }
