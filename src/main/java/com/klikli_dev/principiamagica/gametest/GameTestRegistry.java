@@ -516,6 +516,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_REFUSES_OTHER_CHAIN =
             TEST_FUNCTIONS.register("alchemy_dregs_jar_refuses_other_chain", () -> AlchemyGameTests::dregsJarRefusesOtherChain);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_DELIVERS_ONE_FORWARD_AND_DOWN =
+            TEST_FUNCTIONS.register("channel_delivers_one_forward_and_down", () -> ChannelGameTests::channelDeliversOneForwardAndDown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_CHAIN_DESCENDS =
+            TEST_FUNCTIONS.register("channel_chain_descends", () -> ChannelGameTests::channelChainDescends);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES =
+            TEST_FUNCTIONS.register("channel_holds_when_receiver_refuses", () -> ChannelGameTests::channelHoldsWhenReceiverRefuses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS =
+            TEST_FUNCTIONS.register("channel_refuses_other_chain_and_holds", () -> ChannelGameTests::channelRefusesOtherChainAndHolds);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
             TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
 
@@ -997,6 +1009,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_NATRON_BED_LOSES_BYPRODUCT_WITHOUT_DREGS_JAR, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_REFUSES_OTHER_CHAIN, environment, structure, 400, 0);
+        registerTest(event, CHANNEL_DELIVERS_ONE_FORWARD_AND_DOWN, environment, structure, 400, 0);
+        registerTest(event, CHANNEL_CHAIN_DESCENDS, environment, structure, 500, 0);
+        registerTest(event, CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES, environment, structure, 400, 0);
+        registerTest(event, CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
         registerTest(event, TECHNIQUE_ALEMBIC_REVERSES, environment, structure, 200, 0);
