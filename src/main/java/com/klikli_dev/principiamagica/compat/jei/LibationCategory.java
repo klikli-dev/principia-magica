@@ -21,6 +21,7 @@ import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.Fluids;
@@ -32,9 +33,14 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public class LibationCategory extends AbstractRecipeCategory<Dissolution> {
 
     public static final int WIDTH = 140;
-    public static final int HEIGHT = 32;
+    public static final int HEIGHT = 42;
 
     private static final int WATER_X = JeiText.inputX(JeiText.INPUT_X, 1);
+    /**
+     * The chain of the yielded libation, then its Ka and volume, one line each under the row of slots.
+     */
+    private static final int CHAIN_Y = JeiText.SLOT_Y + JeiText.SLOT_SIZE + 3;
+    private static final int KA_Y = CHAIN_Y + 11;
 
     private final IDrawableStatic plus;
     private final IDrawableStatic arrow;
@@ -56,22 +62,29 @@ public class LibationCategory extends AbstractRecipeCategory<Dissolution> {
         Libation yielded = yielded(dissolved);
         if (!yielded.isEmpty()) {
             output.add(NeoForgeTypes.FLUID_STACK, FluidRegistry.resourceFor(yielded.chain()).toStack(yielded.volume()));
+            // The fluid is named just "Libation" by the game, so the tooltip names the chain, as the item tooltips do.
+            output.addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.translatable("tooltip.principiamagica.libation",
+                    yielded.chain().text(), yielded.volume(), yielded.ka())));
         }
     }
 
     /**
-     * Under the output: the exact Ka the item yields, with the volume it is in mB (Ka divided by the weight, rounded down). An item that
-     * yields nothing says so.
+     * Under the output: the chain of the yielded libation, then the exact Ka it yields, with the volume it is in mB (Ka divided by the
+     * weight, rounded down). An item that yields nothing says so.
      */
     @Override
     public void draw(Dissolution recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         JeiText.drawPlus(guiGraphics, this.plus, JeiText.INPUT_X, WATER_X, JeiText.SLOT_Y);
         JeiText.drawArrow(guiGraphics, this.arrow, JeiText.ARROW_X);
+        Font font = Minecraft.getInstance().font;
         Libation yielded = yielded(recipe.offering().dissolve());
-        Component text = yielded.isEmpty()
-                ? Component.translatable("jei.principiamagica.libation.no_yield")
-                : Component.translatable("jei.principiamagica.libation.ka", yielded.ka(), yielded.volume());
-        JeiText.drawCentered(guiGraphics, Minecraft.getInstance().font, text, WIDTH, JeiText.SLOT_Y + JeiText.SLOT_SIZE + 3);
+        if (yielded.isEmpty()) {
+            JeiText.drawCentered(guiGraphics, font, Component.translatable("jei.principiamagica.libation.no_yield"), WIDTH, CHAIN_Y);
+            return;
+        }
+        JeiText.drawCentered(guiGraphics, font, yielded.chain().text(), WIDTH, CHAIN_Y);
+        JeiText.drawCentered(guiGraphics, font, Component.translatable("jei.principiamagica.libation.ka", yielded.ka(), yielded.volume()),
+                WIDTH, KA_Y);
     }
 
     /**
