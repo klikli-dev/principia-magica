@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.chain;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -32,7 +33,8 @@ public record Chain(List<Link> links) {
 
     public static final Chain EMPTY = new Chain(List.of());
 
-    public static final Codec<Chain> CODEC = Link.CODEC.listOf().xmap(Chain::of, Chain::links);
+    public static final Codec<Chain> CODEC = Link.CODEC.listOf().xmap(Chain::of, Chain::links)
+            .validate(Chain::validateWeight);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Chain> STREAM_CODEC = Link.STREAM_CODEC.apply(ByteBufCodecs.list())
             .map(Chain::of, Chain::links);
@@ -47,6 +49,21 @@ public record Chain(List<Link> links) {
 
     public static Chain of(List<Link> links) {
         return new Chain(links);
+    }
+
+    /**
+     * Rejects datapack chains whose total weight does not fit the int weight, which would otherwise wrap and break the volume math.
+     */
+    private static DataResult<Chain> validateWeight(Chain chain) {
+        long total = 0;
+        for (Link link : chain.links()) {
+            total += (long) link.multiplicity() * link.principle().value().weight();
+        }
+        if (total > Integer.MAX_VALUE) {
+            long exceeded = total;
+            return DataResult.error(() -> "Chain weight " + exceeded + " exceeds " + Integer.MAX_VALUE);
+        }
+        return DataResult.success(chain);
     }
 
     /**
