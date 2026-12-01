@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -47,9 +48,11 @@ final class StylusTechniqueInteraction {
     }
 
     /**
+     * @param hand the hand that used the stylus. The off hand item is only a filter for the main hand, a stylus used from the off hand
+     *             is itself in the off hand and cycles the technique.
      * @return whether the click was a technique gesture on a machine, and was handled
      */
-    static boolean interact(ServerLevel level, ServerPlayer player, BlockPos pos) {
+    static boolean interact(ServerLevel level, ServerPlayer player, BlockPos pos, InteractionHand hand) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof VesselTapBlock) {
             return toggleTap(level, player, pos, state);
@@ -58,7 +61,7 @@ final class StylusTechniqueInteraction {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof VesselBlockEntity vessel && vessel.properties().hasTechniques()) {
             ItemStack offhand = player.getOffhandItem();
-            if (!offhand.isEmpty() && vessel.properties().techniques().contains(Technique.DIRECTED)) {
+            if (hand == InteractionHand.MAIN_HAND && !offhand.isEmpty() && vessel.properties().techniques().contains(Technique.DIRECTED)) {
                 return setFilter(level, player, pos, vessel, offhand);
             }
             return cycle(level, player, pos, vessel.cycleTechnique());

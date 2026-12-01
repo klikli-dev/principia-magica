@@ -94,7 +94,7 @@ public class StylusItem extends Item {
         ItemStack stack = context.getItemInHand();
         // Sneaking on a machine cycles its technique, unless the golem on the stylus owns that spot (a link or footprint)
         if (player.isShiftKeyDown() && !claimedByGolem(serverLevel, player, stack, context.getClickedPos())
-                && StylusTechniqueInteraction.interact(serverLevel, player, context.getClickedPos())) {
+                && StylusTechniqueInteraction.interact(serverLevel, player, context.getClickedPos(), context.getHand())) {
             return InteractionResult.SUCCESS;
         }
 
