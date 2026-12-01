@@ -188,9 +188,11 @@ public class LibationGameTests {
      */
     private static void placeSpoutByItem(GameTestHelper helper, BlockPos slab, BlockPos spout) {
         Player player = helper.makeMockServerPlayerInLevel();
+        ItemStack stack = new ItemStack(ItemRegistry.LIBATION_SPOUT.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos absoluteSlab = helper.absolutePos(slab);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absoluteSlab), Direction.NORTH, absoluteSlab, false);
-        new ItemStack(ItemRegistry.LIBATION_SPOUT.get()).useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
         helper.assertBlockState(spout, state -> state.is(BlockRegistry.LIBATION_SPOUT.get()), state -> Component.literal("The spout item should place a spout"));
     }
 
