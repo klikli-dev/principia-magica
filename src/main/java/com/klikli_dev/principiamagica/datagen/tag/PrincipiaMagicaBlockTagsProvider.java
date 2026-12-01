@@ -61,6 +61,7 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
             .add(BlockRegistry.NATRON_BED.get())
             .add(BlockRegistry.STORAGE_JAR.get())
             .add(BlockRegistry.DREGS_JAR.get())
+            .add(BlockRegistry.NEMSET_JAR.get())
             .add(BlockRegistry.LIBATION_CHANNEL.get())
                 .add(BlockRegistry.DRYING_SLAB.get());
     }

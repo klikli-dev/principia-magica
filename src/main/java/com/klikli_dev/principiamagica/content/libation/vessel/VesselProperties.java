@@ -69,6 +69,13 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
             Operation.NONE, 1, false, List.of(Technique.STANDARD));
 
     /**
+     * The Nemset Jar builds chains from pours, see {@link NemsetJarBlockEntity}. It runs no pass.
+     */
+    public static final VesselProperties NEMSET_JAR = new VesselProperties(
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 3.0F, 13.5F, VesselLimits.T1.maxVolume()),
+            Operation.NONE, 1, false, List.of(Technique.STANDARD));
+
+    /**
      * @return whether the vessel cycles through more than one technique, so the stylus can change it.
      */
     public boolean hasTechniques() {

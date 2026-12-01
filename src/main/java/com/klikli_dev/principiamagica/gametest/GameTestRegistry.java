@@ -445,6 +445,39 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_HAND_OPENED_SPOUT_SURVIVES_NEIGHBOUR_UPDATE =
             TEST_FUNCTIONS.register("libation_hand_opened_spout_survives_neighbour_update", () -> LibationGameTests::handOpenedSpoutSurvivesNeighbourUpdate);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SINGLE_POUR_TAKES_EMPTY_JAR =
+            TEST_FUNCTIONS.register("nemset_single_pour_takes_empty_jar", () -> NemsetJarGameTests::singlePourTakesEmptyJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_CONTINUOUS_STREAM_IS_ONE_ADDITION =
+            TEST_FUNCTIONS.register("nemset_continuous_stream_is_one_addition", () -> NemsetJarGameTests::continuousStreamIsOneAddition);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SEPARATE_POURS_STACK =
+            TEST_FUNCTIONS.register("nemset_separate_pours_stack", () -> NemsetJarGameTests::separatePoursOfSameChainStack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SAME_CHAIN_APPENDS_AT_CONTACT =
+            TEST_FUNCTIONS.register("nemset_same_chain_appends_at_contact", () -> NemsetJarGameTests::pourOfSameChainAppendsAtContact);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_DIFFERENT_CHAIN_APPENDS =
+            TEST_FUNCTIONS.register("nemset_different_chain_appends", () -> NemsetJarGameTests::pourOfDifferentChainAppends);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_OPPOSED_PRINCIPLE_ANNULS =
+            TEST_FUNCTIONS.register("nemset_opposed_principle_annuls", () -> NemsetJarGameTests::pourOfOpposedPrincipleAnnuls);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_REFUSED_JOIN_STAYS_PENDING =
+            TEST_FUNCTIONS.register("nemset_refused_join_stays_pending", () -> NemsetJarGameTests::refusedJoinStaysPending);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_RELEASE_DRAINS_THROUGH_TAP =
+            TEST_FUNCTIONS.register("nemset_release_drains_through_tap", () -> NemsetJarGameTests::releaseDrainsThroughTap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_COLLECTING_DOES_NOT_FLOW_OUT =
+            TEST_FUNCTIONS.register("nemset_collecting_does_not_flow_out", () -> NemsetJarGameTests::collectingDoesNotFlowOut);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_COMPARATOR_SHOWS_LINKS =
+            TEST_FUNCTIONS.register("nemset_comparator_shows_links", () -> NemsetJarGameTests::comparatorShowsLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_REDSTONE_EDGE_STARTS_RELEASE =
+            TEST_FUNCTIONS.register("nemset_redstone_edge_starts_release", () -> NemsetJarGameTests::redstoneEdgeStartsRelease);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_dissolves_without_spout", () -> LibationGameTests::slabDissolvesWithoutSpout);
 
@@ -498,8 +531,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_QUEUE_MERGES_ONLY_INTO_LAST_STACK =
             TEST_FUNCTIONS.register("alchemy_slab_queue_merges_only_into_last_stack", () -> AlchemyGameTests::slabQueueMergesOnlyIntoLastStack);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_REFUSES_WHEN_LIMITS_ARE_EXCEEDED =
-            TEST_FUNCTIONS.register("alchemy_slab_refuses_when_limits_are_exceeded", () -> AlchemyGameTests::slabRefusesWhenLimitsAreExceeded);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_WAITS_FOR_WATER =
             TEST_FUNCTIONS.register("alchemy_slab_waits_for_water", () -> AlchemyGameTests::slabWaitsForWater);
@@ -1017,6 +1048,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_SPOUT_CLOSES_FROM_REDSTONE, environment, structure, 40, 0);
         registerTest(event, LIBATION_SPOUT_REOPENS_WHEN_UNPOWERED, environment, structure, 40, 0);
         registerTest(event, LIBATION_HAND_OPENED_SPOUT_SURVIVES_NEIGHBOUR_UPDATE, environment, structure, 40, 0);
+        registerTest(event, NEMSET_SINGLE_POUR_TAKES_EMPTY_JAR, environment, structure, 80, 0);
+        registerTest(event, NEMSET_CONTINUOUS_STREAM_IS_ONE_ADDITION, environment, structure, 120, 0);
+        registerTest(event, NEMSET_SEPARATE_POURS_STACK, environment, structure, 120, 0);
+        registerTest(event, NEMSET_SAME_CHAIN_APPENDS_AT_CONTACT, environment, structure, 120, 0);
+        registerTest(event, NEMSET_DIFFERENT_CHAIN_APPENDS, environment, structure, 120, 0);
+        registerTest(event, NEMSET_OPPOSED_PRINCIPLE_ANNULS, environment, structure, 120, 0);
+        registerTest(event, NEMSET_REFUSED_JOIN_STAYS_PENDING, environment, structure, 120, 0);
+        registerTest(event, NEMSET_RELEASE_DRAINS_THROUGH_TAP, environment, structure, 420, 0);
+        registerTest(event, NEMSET_COLLECTING_DOES_NOT_FLOW_OUT, environment, structure, 200, 0);
+        registerTest(event, NEMSET_COMPARATOR_SHOWS_LINKS, environment, structure, 80, 0);
+        registerTest(event, NEMSET_REDSTONE_EDGE_STARTS_RELEASE, environment, structure, 120, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
         registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);
@@ -1044,7 +1086,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_SLAB_LOADS_OLDER_SAVE_WITH_FULL_QUEUE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_CREATIVE_BREAK_DROPS_FILLED_SLAB, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_CREATIVE_BREAK_DROPS_NOTHING_FROM_EMPTY_SLAB, environment, structure, 40, 0);
-        registerTest(event, ALCHEMY_SLAB_REFUSES_WHEN_LIMITS_ARE_EXCEEDED, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_SLAB_WAITS_FOR_WATER, environment, structure, 200, 0);
         registerTest(event, ALCHEMY_BASIN_UNIONS_IN_LIGHT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_BASIN_IDLES_IN_DARKNESS, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);

@@ -83,6 +83,26 @@ public final class Settling {
     }
 
     /**
+     * Joins a pour to the end of the stored libation, for the Nemset Jar. A pour is always a new addition: an identical chain is not merged
+     * as a whole, its links meet at the contact point and stack, annul or append like any other chain. So Sap poured onto Sap is Sap × 2.
+     * An empty stored libation takes the pour.
+     *
+     * @return the joined libation, or {@link Outcome.Blocked} with the limit that the result would exceed.
+     */
+    public static Outcome<Settled> pour(Libation stored, Libation pour, VesselLimits limits) {
+        Joined joined = join(stored, pour, false);
+        return checked(Libation.fromKa(joined.chain(), joined.ka()), joined.annulled(), limits);
+    }
+
+    /**
+     * The join of {@link #pour} without the vessel limits, for keeping a pending pour in a broken item.
+     */
+    public static Libation pourUnchecked(Libation stored, Libation pour) {
+        Joined joined = join(stored, pour, false);
+        return Libation.fromKa(joined.chain(), joined.ka());
+    }
+
+    /**
      * Settles an unsettled libation on its own, by feeding its links one at a time, each with its share of the Ka.
      *
      * @return the settled libation and the Ka annulled while settling. Not limit checked.

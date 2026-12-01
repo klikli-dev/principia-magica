@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -123,6 +124,20 @@ public class LibationHud {
             barFraction = libation.volume() / (float) trough.libationTank().limits().maxVolume();
             barColor = libation.chain().color();
             lines.addAll(imbuingLines(trough, libation, level.getGameTime(), partialTick));
+        } else if (blockEntity instanceof NemsetJarBlockEntity nemset) {
+            Libation libation = nemset.getLibation();
+            lines.add(libationLine(libation));
+            barFraction = libation.volume() / (float) nemset.libationTank().limits().maxVolume();
+            barColor = libation.chain().color();
+            Libation pending = nemset.pendingPour();
+            if (!pending.isEmpty()) {
+                lines.add(Component.translatable("hud.principiamagica.nemset.pending", libationLine(pending)));
+            }
+            String mode = nemset.mode() == NemsetJarBlockEntity.Mode.RELEASING ? "hud.principiamagica.nemset.releasing" : "hud.principiamagica.nemset.collecting";
+            lines.add(Component.translatable(mode));
+            if (nemset.blockedReason() != null) {
+                lines.add(blockedLine(nemset.blockedReason()));
+            }
         } else if (blockEntity instanceof VesselBlockEntity vessel) {
             Libation libation = vessel.getLibation();
             lines.add(libationLine(libation));

@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
@@ -96,6 +97,13 @@ public class BlockRegistry {
                     .noOcclusion());
 
     public static final DeferredBlock<StorageJarBlock> STORAGE_JAR = BLOCKS.registerBlock("storage_jar", StorageJarBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<NemsetJarBlock> NEMSET_JAR = BLOCKS.registerBlock("nemset_jar", NemsetJarBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_BROWN)
                     .strength(HARDNESS, 6.0F)

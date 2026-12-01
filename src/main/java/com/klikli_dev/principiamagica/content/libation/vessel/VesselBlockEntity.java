@@ -257,10 +257,26 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         if (level.isClientSide()) {
             return;
         }
-        blockEntity.drain.tick(blockEntity);
-        blockEntity.tickPass();
-        blockEntity.updateLid(level, pos, state);
-        blockEntity.sync.tick();
+        blockEntity.serverTick(level, pos, state);
+    }
+
+    /**
+     * The server tick of the vessel. Subclasses add their own behaviour before or after it.
+     */
+    protected void serverTick(Level level, BlockPos pos, BlockState state) {
+        if (this.canDrain()) {
+            this.drain.tick(this);
+        }
+        this.tickPass();
+        this.updateLid(level, pos, state);
+        this.sync.tick();
+    }
+
+    /**
+     * @return whether the vessel drains its libation through an open spout right now. True by default.
+     */
+    protected boolean canDrain() {
+        return true;
     }
 
     /**

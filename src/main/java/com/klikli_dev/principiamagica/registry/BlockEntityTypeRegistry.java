@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
@@ -63,6 +64,9 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> DREGS_JAR = BLOCK_ENTITY_TYPES.register("dregs_jar",
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.DREGS_JAR.get(), pos, state, VesselProperties.DREGS_JAR),
                     BlockRegistry.DREGS_JAR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> NEMSET_JAR = BLOCK_ENTITY_TYPES.register("nemset_jar",
+            () -> new BlockEntityType<>(NemsetJarBlockEntity::new, BlockRegistry.NEMSET_JAR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingSlabBlockEntity>> DRYING_SLAB = BLOCK_ENTITY_TYPES.register("drying_slab",
             () -> new BlockEntityType<>(DryingSlabBlockEntity::new, BlockRegistry.DRYING_SLAB.get()));

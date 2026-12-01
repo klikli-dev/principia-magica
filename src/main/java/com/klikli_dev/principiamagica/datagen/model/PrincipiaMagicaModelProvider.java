@@ -83,6 +83,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NATRON_BED.get(), plainVariant("natron_bed")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.STORAGE_JAR.get(), plainVariant("storage_jar")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.DREGS_JAR.get(), plainVariant("dregs_jar")));
+        // Placeholder: the model inherits the storage jar model, until the Nemset Jar has its own
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NEMSET_JAR.get(), plainVariant("nemset_jar")));
 
         openableBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get(), "libation_spout_off", "libation_spout_on");
         openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");

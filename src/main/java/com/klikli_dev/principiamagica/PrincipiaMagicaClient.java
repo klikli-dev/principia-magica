@@ -91,6 +91,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.ALEMBIC.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.NATRON_BED.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.STORAGE_JAR.get(), VesselRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.NEMSET_JAR.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DREGS_JAR.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_CHANNEL.get(), ChannelRenderer::new);
     }

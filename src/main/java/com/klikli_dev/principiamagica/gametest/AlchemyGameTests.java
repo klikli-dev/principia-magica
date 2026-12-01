@@ -50,6 +50,8 @@ public class AlchemyGameTests {
 
     private static final Chain SILT_ASH = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
     private static final Chain ASH_SILT = Chain.of(new Link(PrincipleRegistry.ASH, 1), new Link(PrincipleRegistry.SILT, 1));
+    private static final Chain SILT = Chain.of(new Link(PrincipleRegistry.SILT, 1));
+    private static final Chain ASH = Chain.of(new Link(PrincipleRegistry.ASH, 1));
     private static final Chain SILT_ASH_TWICE = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 2));
 
     /**
@@ -59,7 +61,7 @@ public class AlchemyGameTests {
     private static final int SILT_ASH_VOLUME = 175;
 
     /**
-     * Gravel then coal: the front item dissolves first, so the chain is Silt A- Ash.
+     * Gravel then coal: the gravel dissolves first, then the coal waits, because the slab holds Silt and takes only the identical chain.
      */
     public static void slabDissolvesFrontFirst(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
@@ -67,17 +69,17 @@ public class AlchemyGameTests {
         insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(slab.getStored().chain().equals(SILT_ASH),
-                    "Gravel then coal should settle to Silt A- Ash, got " + slab.getStored().chain().text().getString());
-            helper.assertTrue(slab.getStored().volume() == SILT_ASH_VOLUME,
-                    "The joined libation should be " + SILT_ASH_VOLUME + " mB, got " + slab.getStored().volume());
-            helper.assertTrue(slab.getQueue().isEmpty(), "Both items should have dissolved, queue is " + slab.getQueue());
+            helper.assertTrue(slab.getStored().chain().equals(SILT),
+                    "Gravel should dissolve into Silt, got " + slab.getStored().chain().text().getString());
+            helper.assertTrue(slab.getQueuedItems() == 1, "The coal should wait in the queue, queued " + slab.getQueuedItems());
+            helper.assertTrue(slab.blockedReason() == Outcome.Reason.DIFFERENT_LIBATION,
+                    "The coal should wait for a different libation, reason is " + slab.blockedReason());
             helper.succeed();
         });
     }
 
     /**
-     * Coal then gravel: the coal dissolves first, so the chain is Ash A- Silt, the order of the chain follows the queue.
+     * Coal then gravel: the coal dissolves first, and the gravel waits, because the slab holds Ash and takes only the identical chain.
      */
     public static void slabDissolvesCoalFirst(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
@@ -85,10 +87,9 @@ public class AlchemyGameTests {
         insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(slab.getStored().chain().equals(ASH_SILT),
-                    "Coal then gravel should settle to Ash A- Silt, got " + slab.getStored().chain().text().getString());
-            helper.assertTrue(slab.getStored().volume() == SILT_ASH_VOLUME,
-                    "The joined libation should be " + SILT_ASH_VOLUME + " mB, got " + slab.getStored().volume());
+            helper.assertTrue(slab.getStored().chain().equals(ASH),
+                    "Coal should dissolve into Ash, got " + slab.getStored().chain().text().getString());
+            helper.assertTrue(slab.getQueuedItems() == 1, "The gravel should wait in the queue, queued " + slab.getQueuedItems());
             helper.succeed();
         });
     }
@@ -106,25 +107,6 @@ public class AlchemyGameTests {
         helper.assertTrue(slab.getQueue().size() == 3, "Gravel, coal and gravel should not merge across the coal, queue is " + slab.getQueue());
         helper.assertTrue(slab.getQueue().get(1).getCount() == 2, "Two coals should merge into one stack, queue is " + slab.getQueue());
         helper.succeed();
-    }
-
-    /**
-     * Stacking Silt beyond the multiplicity limit of the T1 vessel is refused: the third gravel waits in the queue with a reason.
-     */
-    public static void slabRefusesWhenLimitsAreExceeded(GameTestHelper helper) {
-        LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
-        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
-        insertItem(helper, ORIGIN, new ItemStack(Items.COBBLESTONE));
-        insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
-
-        helper.runAfterDelay(200, () -> {
-            helper.assertTrue(slab.getQueuedItems() == 1, "The third item should wait in the queue, queued " + slab.getQueuedItems());
-            helper.assertTrue(slab.blockedReason() == Outcome.Reason.TOO_HIGH_MULTIPLICITY,
-                    "The slab should say the multiplicity is too high, reason is " + slab.blockedReason());
-            helper.assertTrue(slab.getStored().chain().links().get(0).multiplicity() == 3,
-                    "The tank should keep Silt cubed, got " + slab.getStored().chain().text().getString());
-            helper.succeed();
-        });
     }
 
     /**

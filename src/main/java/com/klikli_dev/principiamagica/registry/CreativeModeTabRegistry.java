@@ -34,6 +34,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.NATRON_BED.get());
                 output.accept(ItemRegistry.STORAGE_JAR.get());
                 output.accept(ItemRegistry.DREGS_JAR.get());
+                output.accept(ItemRegistry.NEMSET_JAR.get());
                 output.accept(ItemRegistry.VESSEL_TAP.get());
                 output.accept(ItemRegistry.DRYING_SLAB.get());
                 output.accept(ItemRegistry.UNFIRED_CLAY_PHIAL.get());

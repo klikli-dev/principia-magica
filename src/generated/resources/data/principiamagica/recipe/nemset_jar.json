@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    "TIT",
+    "T T",
+    "TTT"
+  ],
+  "result": {
+    "id": "principiamagica:nemset_jar"
+  }
+}
