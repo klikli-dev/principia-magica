@@ -171,17 +171,21 @@ public class TechniqueGameTests {
     }
 
     /**
-     * The Wabet Basin in light, balanced: the Shard stays in the basin, the Silt remnant leaves as the byproduct, both at 80 mB.
+     * The Wabet Basin in light, balanced: the Shard stays in the basin, the Silt remnant leaves as the byproduct, 80 mB, and settles into
+     * the dregs jar below the basin.
      */
     public static void basinBalancedDrawsRemnant(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
+        helper.setBlock(ORIGIN.below(), BlockRegistry.DREGS_JAR.get().defaultBlockState());
         VesselBlockEntity basin = vessel(helper, ORIGIN);
+        VesselBlockEntity jar = vessel(helper, ORIGIN.below());
         basin.setTechnique(Technique.BALANCED);
         basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt", 2), l("ash")), 100), false);
 
         helper.runAfterDelay(130, () -> {
             expectLibation(helper, basin.libationTank().libation(), lib(160, l("shard")), "balanced main in the basin");
+            expectLibation(helper, jar.libationTank().libation(), lib(80, l("silt")), "balanced byproduct in the dregs jar");
             helper.succeed();
         });
     }

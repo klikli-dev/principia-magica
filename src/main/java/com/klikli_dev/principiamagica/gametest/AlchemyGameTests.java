@@ -213,18 +213,22 @@ public class AlchemyGameTests {
     }
 
     /**
-     * The Natron Bed takes one Ash off the end: the main tank keeps Silt A- Ash, 450 mB. The bed stays processed until its tank is empty,
-     * then runs again.
+     * The Natron Bed takes one Ash off the end: the main tank keeps Silt A- Ash, 450 mB, and the byproduct Ash, 450 mB, settles into the
+     * dregs jar below. The bed stays processed until its tank is empty, then runs again.
      */
     public static void natronBedPurifiesIntoByproduct(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
+        helper.setBlock(ORIGIN.below(), BlockRegistry.DREGS_JAR.get().defaultBlockState());
         VesselBlockEntity bed = vessel(helper, ORIGIN);
+        VesselBlockEntity jar = vessel(helper, ORIGIN.below());
         bed.libationTank().fill(Libation.ofVolume(SILT_ASH_TWICE, 500), false);
 
         helper.runAfterDelay(160, () -> {
             helper.assertTrue(bed.libationTank().libation().chain().equals(SILT_ASH),
                     "The main tank should keep Silt A- Ash, got " + bed.libationTank().libation().chain().text().getString());
             helper.assertTrue(bed.libationTank().libation().volume() == 450, "The main tank should hold 450 mB, got " + bed.libationTank().libation().volume());
+            helper.assertTrue(jar.libationTank().libation().equals(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 450)),
+                    "The dregs jar should hold 450 mB of Ash, got " + jar.libationTank().libation());
             helper.assertTrue(bed.isProcessed(), "The bed should be processed until its tank is empty");
 
             try (Transaction tx = Transaction.open(null)) {
@@ -235,6 +239,54 @@ public class AlchemyGameTests {
                 helper.assertTrue(!bed.isProcessed(), "The bed should run again once its tank is empty");
                 helper.succeed();
             });
+        });
+    }
+
+    /**
+     * Only a dregs jar catches the byproduct: a storage jar below the Natron Bed stays empty, and the byproduct is lost. The bed still
+     * runs again once its main tank is empty.
+     */
+    public static void natronBedLosesByproductWithoutDregsJar(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
+        helper.setBlock(ORIGIN.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        VesselBlockEntity bed = vessel(helper, ORIGIN);
+        VesselBlockEntity jar = vessel(helper, ORIGIN.below());
+        bed.libationTank().fill(Libation.ofVolume(SILT_ASH_TWICE, 500), false);
+
+        helper.runAfterDelay(160, () -> {
+            helper.assertTrue(bed.libationTank().libation().equals(Libation.ofVolume(SILT_ASH, 450)),
+                    "The main tank should keep 450 mB of Silt A- Ash, got " + bed.libationTank().libation());
+            helper.assertTrue(jar.libationTank().isEmpty(), "A storage jar should not catch the byproduct, holds " + jar.libationTank().libation());
+            helper.assertTrue(bed.isProcessed(), "The bed should be processed until its tank is empty");
+
+            try (Transaction tx = Transaction.open(null)) {
+                bed.libationTank().extract(FluidRegistry.resourceFor(SILT_ASH), 5000, tx);
+                tx.commit();
+            }
+            helper.runAfterDelay(2, () -> {
+                helper.assertTrue(!bed.isProcessed(), "The bed should run again once its tank is empty");
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * A dregs jar that holds another chain refuses the byproduct: the Ash is lost, and the jar keeps its Silt.
+     */
+    public static void dregsJarRefusesOtherChain(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
+        helper.setBlock(ORIGIN.below(), BlockRegistry.DREGS_JAR.get().defaultBlockState());
+        VesselBlockEntity bed = vessel(helper, ORIGIN);
+        VesselBlockEntity jar = vessel(helper, ORIGIN.below());
+        jar.libationTank().fill(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1)), 100), false);
+        bed.libationTank().fill(Libation.ofVolume(SILT_ASH_TWICE, 500), false);
+
+        helper.runAfterDelay(160, () -> {
+            helper.assertTrue(jar.libationTank().libation().equals(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1)), 100)),
+                    "The dregs jar should keep its Silt and refuse the Ash, holds " + jar.libationTank().libation());
+            helper.assertTrue(bed.libationTank().libation().equals(Libation.ofVolume(SILT_ASH, 450)),
+                    "The main tank should keep 450 mB of Silt A- Ash, got " + bed.libationTank().libation());
+            helper.succeed();
         });
     }
 
