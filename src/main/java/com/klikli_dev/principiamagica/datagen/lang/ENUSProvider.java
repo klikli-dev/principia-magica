@@ -282,7 +282,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.hint.select", "%s: select");
         this.add("hud.principiamagica.stylus.hint.deselect", "%s: deselect");
         this.add("hud.principiamagica.libation.empty", "Empty");
-this.add("hud.principiamagica.slab.queue", "Queue: %s");
 this.add("hud.principiamagica.vessel.processing", "Processing: %s%%");
 this.add("hud.principiamagica.vessel.processed", "Processed, empties to run again");
 this.add("hud.principiamagica.blocked", "Waiting: %s");

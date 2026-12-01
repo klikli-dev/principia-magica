@@ -231,7 +231,6 @@
   "hud.principiamagica.libation.empty": "Empty",
   "hud.principiamagica.slab.charge": "Bitumen charge: %s mB",
   "hud.principiamagica.slab.dissolving": "Dissolving",
-  "hud.principiamagica.slab.queue": "Queue: %s",
   "hud.principiamagica.stylus.corner_locked": "Corner locked (look away to release)",
   "hud.principiamagica.stylus.hint.cancel": "%s air: cancel",
   "hud.principiamagica.stylus.hint.carve_opposite": "%s a block: carve the opposite corner",
