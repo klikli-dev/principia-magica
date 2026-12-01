@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
@@ -156,14 +157,16 @@ public class ImbuingGameTests {
         Imbuement imbuement = new Imbuement(2, List.of(new Link(PrincipleRegistry.GLEAM, 1)));
         ItemStack wet = new ItemStack(ItemRegistry.WET_AXIOM_OF_FELLING.get());
         wet.set(DataComponentRegistry.IMBUEMENT.get(), imbuement);
-        insert(helper, ORIGIN, wet);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            insert(helper, ORIGIN, wet);
 
-        helper.runAfterDelay(recipeTime(helper, "drying/axiom_of_felling") + 10, () -> {
-            ItemStack output = slab.getOutput();
-            helper.assertTrue(output.is(ItemRegistry.AXIOM_OF_FELLING.get()), "The wet axiom should dry into an axiom, output is " + output);
-            helper.assertTrue(imbuement.equals(output.get(DataComponentRegistry.IMBUEMENT.get())),
-                    "Drying should copy the imbuement, got " + output.get(DataComponentRegistry.IMBUEMENT.get()));
-            helper.succeed();
+            helper.runAfterDelay(recipeTime(helper, "drying/axiom_of_felling") + 10, () -> {
+                ItemStack output = slab.getOutput();
+                helper.assertTrue(output.is(ItemRegistry.AXIOM_OF_FELLING.get()), "The wet axiom should dry into an axiom, output is " + output);
+                helper.assertTrue(imbuement.equals(output.get(DataComponentRegistry.IMBUEMENT.get())),
+                        "Drying should copy the imbuement, got " + output.get(DataComponentRegistry.IMBUEMENT.get()));
+                helper.succeed();
+            });
         });
     }
 
@@ -172,15 +175,17 @@ public class ImbuingGameTests {
      */
     public static void crystallisationIronWithSeed(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
-        slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
-        insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
+            insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
-        helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 10, () -> {
-            ItemStack output = slab.getOutput();
-            helper.assertTrue(output.is(Items.IRON_INGOT) && output.getCount() == 2, "The seed should crystallise into two iron ingots, output is " + output);
-            helper.assertTrue(slab.getInput().isEmpty(), "The seed should be used up, input is " + slab.getInput());
-            helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all 250 mB of Silt Ash, holds " + slab.getLibation());
-            helper.succeed();
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 10, () -> {
+                ItemStack output = slab.getOutput();
+                helper.assertTrue(output.is(Items.IRON_INGOT) && output.getCount() == 2, "The seed should crystallise into two iron ingots, output is " + output);
+                helper.assertTrue(slab.getInput().isEmpty(), "The seed should be used up, input is " + slab.getInput());
+                helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all 250 mB of Silt Ash, holds " + slab.getLibation());
+                helper.succeed();
+            });
         });
     }
 
@@ -189,15 +194,17 @@ public class ImbuingGameTests {
      */
     public static void crystallisationRefusesWrongChain(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
-        slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
-        insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
+            insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
 
-        helper.runAfterDelay(recipeTime(helper, "crystallisation/copper_ingot") + 60, () -> {
-            helper.assertTrue(slab.getOutput().isEmpty(), "A wrong chain should not crystallise, output is " + slab.getOutput());
-            helper.assertTrue(slab.getInput().is(Items.RAW_COPPER), "The seed should stay in the input, input is " + slab.getInput());
-            helper.assertTrue(slab.getLibation().volume() == 250, "A refused crystallisation should keep the libation, holds " + slab.getLibation());
-            helper.assertTrue(slab.blockedReason() == Outcome.Reason.WRONG_CHAIN, "The slab should say the chain is wrong, reason " + slab.blockedReason());
-            helper.succeed();
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/copper_ingot") + 60, () -> {
+                helper.assertTrue(slab.getOutput().isEmpty(), "A wrong chain should not crystallise, output is " + slab.getOutput());
+                helper.assertTrue(slab.getInput().is(Items.RAW_COPPER), "The seed should stay in the input, input is " + slab.getInput());
+                helper.assertTrue(slab.getLibation().volume() == 250, "A refused crystallisation should keep the libation, holds " + slab.getLibation());
+                helper.assertTrue(slab.blockedReason() == Outcome.Reason.WRONG_CHAIN, "The slab should say the chain is wrong, reason " + slab.blockedReason());
+                helper.succeed();
+            });
         });
     }
 
@@ -206,14 +213,16 @@ public class ImbuingGameTests {
      */
     public static void crystallisationNeedsLight(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, false);
-        slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
-        insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
+        LightSettle.then(helper, ORIGIN.above(), 0, () -> {
+            slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
+            insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
-        helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 60, () -> {
-            helper.assertTrue(slab.getOutput().isEmpty(), "Nothing should crystallise in the dark, output is " + slab.getOutput());
-            helper.assertTrue(slab.getLibation().volume() == 250, "The libation should keep its Ka in the dark, holds " + slab.getLibation());
-            helper.assertTrue(slab.blockedReason() == Outcome.Reason.NO_LIGHT, "The slab should say it needs light, reason " + slab.blockedReason());
-            helper.succeed();
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 60, () -> {
+                helper.assertTrue(slab.getOutput().isEmpty(), "Nothing should crystallise in the dark, output is " + slab.getOutput());
+                helper.assertTrue(slab.getLibation().volume() == 250, "The libation should keep its Ka in the dark, holds " + slab.getLibation());
+                helper.assertTrue(slab.blockedReason() == Outcome.Reason.NO_LIGHT, "The slab should say it needs light, reason " + slab.blockedReason());
+                helper.succeed();
+            });
         });
     }
 

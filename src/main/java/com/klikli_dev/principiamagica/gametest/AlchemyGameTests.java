@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -144,17 +145,19 @@ public class AlchemyGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
 
-        helper.runAfterDelay(170, () -> {
-            helper.assertTrue(basin.libationTank().libation().chain().equals(Chain.of(new Link(PrincipleRegistry.SHARD, 1))),
-                    "The basin should union Silt and Ash into Shard, got " + basin.libationTank().libation().chain().text().getString());
-            helper.assertTrue(basin.libationTank().libation().ka() == 800,
-                    "Light union should dissipate 20% of Ka 1000 to Ka 800, got Ka " + basin.libationTank().libation().ka());
-            helper.assertTrue(basin.libationTank().libation().volume() == 400,
-                    "Ka 800 at W 2 is 400 mB, got " + basin.libationTank().libation().volume());
-            helper.assertTrue(basin.isProcessed(), "The basin should be processed after its pass");
-            helper.succeed();
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
+            helper.runAfterDelay(170, () -> {
+                helper.assertTrue(basin.libationTank().libation().chain().equals(Chain.of(new Link(PrincipleRegistry.SHARD, 1))),
+                        "The basin should union Silt and Ash into Shard, got " + basin.libationTank().libation().chain().text().getString());
+                helper.assertTrue(basin.libationTank().libation().ka() == 800,
+                        "Light union should dissipate 20% of Ka 1000 to Ka 800, got Ka " + basin.libationTank().libation().ka());
+                helper.assertTrue(basin.libationTank().libation().volume() == 400,
+                        "Ka 800 at W 2 is 400 mB, got " + basin.libationTank().libation().volume());
+                helper.assertTrue(basin.isProcessed(), "The basin should be processed after its pass");
+                helper.succeed();
+            });
         });
     }
 
@@ -165,15 +168,17 @@ public class AlchemyGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
 
-        helper.runAfterDelay(170, () -> {
-            helper.assertTrue(basin.libationTank().libation().chain().equals(SILT_ASH),
-                    "A dark basin should keep its chain, got " + basin.libationTank().libation().chain().text().getString());
-            helper.assertTrue(basin.libationTank().libation().volume() == 500, "A dark basin should keep its volume");
-            helper.assertTrue(!basin.isProcessed(), "A dark basin should not be processed");
-            helper.assertTrue(basin.blockedReason() == Outcome.Reason.TOO_DARK, "A dark basin should say it is too dark, reason " + basin.blockedReason());
-            helper.succeed();
+        LightSettle.then(helper, ORIGIN.above(), 0, () -> {
+            basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
+            helper.runAfterDelay(170, () -> {
+                helper.assertTrue(basin.libationTank().libation().chain().equals(SILT_ASH),
+                        "A dark basin should keep its chain, got " + basin.libationTank().libation().chain().text().getString());
+                helper.assertTrue(basin.libationTank().libation().volume() == 500, "A dark basin should keep its volume");
+                helper.assertTrue(!basin.isProcessed(), "A dark basin should not be processed");
+                helper.assertTrue(basin.blockedReason() == Outcome.Reason.TOO_DARK, "A dark basin should say it is too dark, reason " + basin.blockedReason());
+                helper.succeed();
+            });
         });
     }
 
@@ -297,24 +302,26 @@ public class AlchemyGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
 
-        helper.runAfterDelay(170, () -> {
-            helper.assertTrue(basin.isProcessed(), "The basin should be processed before the input is tested");
-            // Offer the stored chain, so that only the processed gate can refuse the offer.
-            Libation offer = Libation.ofVolume(basin.libationTank().libation().chain(), 100);
-            int refused = basin.libationTank().fill(offer, false).volume();
-            helper.assertTrue(refused == 0, "A processed vessel should refuse input, accepted " + refused);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 500), false);
+            helper.runAfterDelay(170, () -> {
+                helper.assertTrue(basin.isProcessed(), "The basin should be processed before the input is tested");
+                // Offer the stored chain, so that only the processed gate can refuse the offer.
+                Libation offer = Libation.ofVolume(basin.libationTank().libation().chain(), 100);
+                int refused = basin.libationTank().fill(offer, false).volume();
+                helper.assertTrue(refused == 0, "A processed vessel should refuse input, accepted " + refused);
 
-            try (Transaction tx = Transaction.open(null)) {
-                basin.libationTank().extract(FluidRegistry.resourceFor(basin.libationTank().libation().chain()), 5000, tx);
-                tx.commit();
-            }
-            helper.runAfterDelay(2, () -> {
-                helper.assertTrue(!basin.isProcessed(), "An emptied vessel should not be processed");
-                int accepted = basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false).volume();
-                helper.assertTrue(accepted == 100, "An emptied vessel should take input again, accepted " + accepted);
-                helper.succeed();
+                try (Transaction tx = Transaction.open(null)) {
+                    basin.libationTank().extract(FluidRegistry.resourceFor(basin.libationTank().libation().chain()), 5000, tx);
+                    tx.commit();
+                }
+                helper.runAfterDelay(2, () -> {
+                    helper.assertTrue(!basin.isProcessed(), "An emptied vessel should not be processed");
+                    int accepted = basin.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false).volume();
+                    helper.assertTrue(accepted == 100, "An emptied vessel should take input again, accepted " + accepted);
+                    helper.succeed();
+                });
             });
         });
     }

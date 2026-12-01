@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.RecipeCache;
@@ -169,12 +170,15 @@ public class LibationGameTests {
     public static void dryingSlabDriesIntoOutput(GameTestHelper helper) {
         int time = dryingTime(helper);
         BlockPos slab = new BlockPos(3, 2, 3);
-        DryingSlabBlockEntity be = dryingSlabWithInput(helper, slab, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()));
+        DryingSlabBlockEntity be = dryingSlabPlaced(helper, slab);
 
-        helper.runAfterDelay(time + 10, () -> {
-            helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()), "The slab should dry the item into the axiom, output is " + be.getOutput());
-            helper.assertTrue(be.getInput().isEmpty(), "The dried item should leave the input, holds " + be.getInput());
-            helper.succeed();
+        LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
+            holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
+            helper.runAfterDelay(time + 10, () -> {
+                helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()), "The slab should dry the item into the axiom, output is " + be.getOutput());
+                helper.assertTrue(be.getInput().isEmpty(), "The dried item should leave the input, holds " + be.getInput());
+                helper.succeed();
+            });
         });
     }
 
@@ -185,16 +189,19 @@ public class LibationGameTests {
     public static void dryingSlabStallsWhenOutputIsFull(GameTestHelper helper) {
         int time = dryingTime(helper);
         BlockPos slab = new BlockPos(3, 2, 3);
-        DryingSlabBlockEntity be = dryingSlabWithInput(helper, slab, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()));
+        DryingSlabBlockEntity be = dryingSlabPlaced(helper, slab);
 
-        helper.runAfterDelay(time + 10, () -> {
-            helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()) && be.getOutput().getCount() == 1, "The first item should be dried into one axiom, output is " + be.getOutput());
+        LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
             holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
-
             helper.runAfterDelay(time + 10, () -> {
-                helper.assertTrue(be.getInput().getCount() == 1, "The second item should not be consumed while the output is full, input is " + be.getInput());
-                helper.assertTrue(be.getOutput().getCount() == 1, "The output should stay at one axiom, output is " + be.getOutput());
-                helper.succeed();
+                helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()) && be.getOutput().getCount() == 1, "The first item should be dried into one axiom, output is " + be.getOutput());
+                holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
+
+                helper.runAfterDelay(time + 10, () -> {
+                    helper.assertTrue(be.getInput().getCount() == 1, "The second item should not be consumed while the output is full, input is " + be.getInput());
+                    helper.assertTrue(be.getOutput().getCount() == 1, "The output should stay at one axiom, output is " + be.getOutput());
+                    helper.succeed();
+                });
             });
         });
     }
@@ -213,41 +220,43 @@ public class LibationGameTests {
         helper.assertTrue(handler != null, "The drying slab should expose an item capability");
         ItemStack steeped = new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get());
 
-        int refused;
-        int accepted;
-        int extractedInput;
-        try (Transaction transaction = Transaction.open(null)) {
-            refused = handler.insert(ItemResource.of(new ItemStack(Items.DIRT)), 1, transaction);
-            accepted = handler.insert(ItemResource.of(steeped), 1, transaction);
-            transaction.commit();
-        }
-        try (Transaction transaction = Transaction.open(null)) {
-            extractedInput = handler.extract(ItemResource.of(steeped), 1, transaction);
-            transaction.commit();
-        }
-        helper.assertTrue(refused == 0, "The slab should refuse items that do not dry, accepted " + refused);
-        helper.assertTrue(accepted == 1, "The slab should accept a drying input into its empty input, accepted " + accepted);
-        helper.assertTrue(extractedInput == 0, "The input should not be extractable from outside, extracted " + extractedInput);
-        helper.assertTrue(be.getInput().is(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), "The input should hold the inserted item, got " + be.getInput());
-
-        int topUp;
-        try (Transaction transaction = Transaction.open(null)) {
-            topUp = handler.insert(ItemResource.of(steeped), 1, transaction);
-            transaction.commit();
-        }
-        helper.assertTrue(topUp == 1 && be.getInput().getCount() == 2,
-                "The slab should stack the same input on the one that dries, accepted " + topUp + ", input is " + be.getInput());
-
-        helper.runAfterDelay(time + 10, () -> {
-            helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()), "The input should dry into the output, got " + be.getOutput());
-            int extractedOutput;
+        LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
+            int refused;
+            int accepted;
+            int extractedInput;
             try (Transaction transaction = Transaction.open(null)) {
-                extractedOutput = handler.extract(ItemResource.of(new ItemStack(ItemRegistry.AXIOM_OF_HARVEST.get())), 1, transaction);
+                refused = handler.insert(ItemResource.of(new ItemStack(Items.DIRT)), 1, transaction);
+                accepted = handler.insert(ItemResource.of(steeped), 1, transaction);
                 transaction.commit();
             }
-            helper.assertTrue(extractedOutput == 1, "A hopper should extract the finished axiom, extracted " + extractedOutput);
-            helper.assertTrue(be.getOutput().isEmpty(), "The output should be empty after the extraction, got " + be.getOutput());
-            helper.succeed();
+            try (Transaction transaction = Transaction.open(null)) {
+                extractedInput = handler.extract(ItemResource.of(steeped), 1, transaction);
+                transaction.commit();
+            }
+            helper.assertTrue(refused == 0, "The slab should refuse items that do not dry, accepted " + refused);
+            helper.assertTrue(accepted == 1, "The slab should accept a drying input into its empty input, accepted " + accepted);
+            helper.assertTrue(extractedInput == 0, "The input should not be extractable from outside, extracted " + extractedInput);
+            helper.assertTrue(be.getInput().is(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), "The input should hold the inserted item, got " + be.getInput());
+
+            int topUp;
+            try (Transaction transaction = Transaction.open(null)) {
+                topUp = handler.insert(ItemResource.of(steeped), 1, transaction);
+                transaction.commit();
+            }
+            helper.assertTrue(topUp == 1 && be.getInput().getCount() == 2,
+                    "The slab should stack the same input on the one that dries, accepted " + topUp + ", input is " + be.getInput());
+
+            helper.runAfterDelay(time + 10, () -> {
+                helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()), "The input should dry into the output, got " + be.getOutput());
+                int extractedOutput;
+                try (Transaction transaction = Transaction.open(null)) {
+                    extractedOutput = handler.extract(ItemResource.of(new ItemStack(ItemRegistry.AXIOM_OF_HARVEST.get())), 1, transaction);
+                    transaction.commit();
+                }
+                helper.assertTrue(extractedOutput == 1, "A hopper should extract the finished axiom, extracted " + extractedOutput);
+                helper.assertTrue(be.getOutput().isEmpty(), "The output should be empty after the extraction, got " + be.getOutput());
+                helper.succeed();
+            });
         });
     }
 
@@ -265,31 +274,34 @@ public class LibationGameTests {
         ItemResource steeped = ItemResource.of(new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()));
         ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(slab), Direction.UP);
         helper.assertTrue(handler != null, "The drying slab should expose an item capability");
-        holdAndUse(player, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
 
-        helper.runAfterDelay(time / 2, () -> {
-            float before = be.getProgress();
-            helper.assertTrue(before > 0, "The first item should be drying, progress is " + before);
+        LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
+            holdAndUse(player, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
 
-            holdAndUse(player, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get(), 2), be);
-            helper.assertTrue(be.getInput().getCount() == 3, "A player should top up the input, input is " + be.getInput());
-            helper.assertTrue(be.getProgress() >= before, "Topping up should not reset the progress, was " + before + " is " + be.getProgress());
+            helper.runAfterDelay(time / 2, () -> {
+                float before = be.getProgress();
+                helper.assertTrue(before > 0, "The first item should be drying, progress is " + before);
 
-            int hopperTopUp;
-            try (Transaction transaction = Transaction.open(null)) {
-                hopperTopUp = handler.insert(steeped, 1, transaction);
-                transaction.commit();
-            }
-            helper.assertTrue(hopperTopUp == 1 && be.getInput().getCount() == 4,
-                    "A hopper should top up the input, accepted " + hopperTopUp + ", input is " + be.getInput());
-            helper.assertTrue(be.getProgress() >= before, "A hopper top-up should not reset the progress, is " + be.getProgress());
+                holdAndUse(player, new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get(), 2), be);
+                helper.assertTrue(be.getInput().getCount() == 3, "A player should top up the input, input is " + be.getInput());
+                helper.assertTrue(be.getProgress() >= before, "Topping up should not reset the progress, was " + before + " is " + be.getProgress());
 
-            helper.runAfterDelay(time / 2 + 10, () -> {
-                // The first item finishes at the drying time as if nothing was stacked, the others wait behind it.
-                helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()) && be.getOutput().getCount() == 1,
-                        "The first item should dry at its own time, output is " + be.getOutput());
-                helper.assertTrue(be.getInput().getCount() == 3, "Three items should wait in the input, input is " + be.getInput());
-                helper.succeed();
+                int hopperTopUp;
+                try (Transaction transaction = Transaction.open(null)) {
+                    hopperTopUp = handler.insert(steeped, 1, transaction);
+                    transaction.commit();
+                }
+                helper.assertTrue(hopperTopUp == 1 && be.getInput().getCount() == 4,
+                        "A hopper should top up the input, accepted " + hopperTopUp + ", input is " + be.getInput());
+                helper.assertTrue(be.getProgress() >= before, "A hopper top-up should not reset the progress, is " + be.getProgress());
+
+                helper.runAfterDelay(time / 2 + 10, () -> {
+                    // The first item finishes at the drying time as if nothing was stacked, the others wait behind it.
+                    helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()) && be.getOutput().getCount() == 1,
+                            "The first item should dry at its own time, output is " + be.getOutput());
+                    helper.assertTrue(be.getInput().getCount() == 3, "Three items should wait in the input, input is " + be.getInput());
+                    helper.succeed();
+                });
             });
         });
     }
@@ -518,14 +530,13 @@ public class LibationGameTests {
     }
 
     /**
-     * Places a drying slab with light above it, the glowstone gives full light, and puts the input into it.
+     * Places a drying slab with a glowstone above it for full light. The caller waits for the light to settle, see {@link LightSettle}, and
+     * then puts the input into the slab.
      */
-    private static DryingSlabBlockEntity dryingSlabWithInput(GameTestHelper helper, BlockPos pos, ItemStack input) {
+    private static DryingSlabBlockEntity dryingSlabPlaced(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, BlockRegistry.DRYING_SLAB.get().defaultBlockState());
         helper.setBlock(pos.above(), Blocks.GLOWSTONE);
-        DryingSlabBlockEntity slab = (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
-        holdAndUse(helper.makeMockServerPlayerInLevel(), input, slab);
-        return slab;
+        return (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
     }
 
     /**

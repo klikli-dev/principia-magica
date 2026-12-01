@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.chain.ValueTier;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
+import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -160,13 +161,15 @@ public class TechniqueGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.setTechnique(Technique.DIRECTED);
-        basin.setFilter(PrincipleRegistry.GLAZE);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash"), l("gleam")), 100), false);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            basin.setTechnique(Technique.DIRECTED);
+            basin.setFilter(PrincipleRegistry.GLAZE);
+            basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash"), l("gleam")), 100), false);
 
-        helper.runAfterDelay(130, () -> {
-            expectLibation(helper, basin.libationTank().libation(), lib(240, l("silt"), l("glaze")), "directed in the basin");
-            helper.succeed();
+            helper.runAfterDelay(130, () -> {
+                expectLibation(helper, basin.libationTank().libation(), lib(240, l("silt"), l("glaze")), "directed in the basin");
+                helper.succeed();
+            });
         });
     }
 
@@ -180,13 +183,15 @@ public class TechniqueGameTests {
         helper.setBlock(ORIGIN.below(), BlockRegistry.DREGS_JAR.get().defaultBlockState());
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         VesselBlockEntity jar = vessel(helper, ORIGIN.below());
-        basin.setTechnique(Technique.BALANCED);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt", 2), l("ash")), 100), false);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            basin.setTechnique(Technique.BALANCED);
+            basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt", 2), l("ash")), 100), false);
 
-        helper.runAfterDelay(130, () -> {
-            expectLibation(helper, basin.libationTank().libation(), lib(160, l("shard")), "balanced main in the basin");
-            expectLibation(helper, jar.libationTank().libation(), lib(80, l("silt")), "balanced byproduct in the dregs jar");
-            helper.succeed();
+            helper.runAfterDelay(130, () -> {
+                expectLibation(helper, basin.libationTank().libation(), lib(160, l("shard")), "balanced main in the basin");
+                expectLibation(helper, jar.libationTank().libation(), lib(80, l("silt")), "balanced byproduct in the dregs jar");
+                helper.succeed();
+            });
         });
     }
 

@@ -996,11 +996,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_DRAIN_STOPS_WHEN_STORAGE_IS_EMPTY, environment, structure, 600, 0);
         registerTest(event, LIBATION_SYNC_THROTTLE_FLUSHES_AT_THE_INTERVAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT, environment, structure, 40, 0);
-        registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600, 0);
-        registerTest(event, LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL, environment, structure, 1000, 0);
-        registerTest(event, LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS, environment, structure, 600, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL, environment, structure, 1000 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_SLAB_HOPPER_INSERTS_WASHABLE_ONLY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_DRYING_SLAB_TOP_UP_KEEPS_PROGRESS, environment, structure, 600, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_TOP_UP_KEEPS_PROGRESS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS, environment, structure, 40, 0);
         registerTest(event, LIBATION_TANK_SURVIVES_RELOAD, environment, structure, 40, 0);
         registerTest(event, LIBATION_FULL_TRANSFER_KEEPS_REMAINDER, environment, structure, 40, 0);
@@ -1017,8 +1017,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_SLAB_LOADS_OLDER_SAVE_WITH_FULL_QUEUE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_SLAB_REFUSES_WHEN_LIMITS_ARE_EXCEEDED, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_SLAB_WAITS_FOR_WATER, environment, structure, 200, 0);
-        registerTest(event, ALCHEMY_BASIN_UNIONS_IN_LIGHT, environment, structure, 300, 0);
-        registerTest(event, ALCHEMY_BASIN_IDLES_IN_DARKNESS, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_BASIN_UNIONS_IN_LIGHT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, ALCHEMY_BASIN_IDLES_IN_DARKNESS, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STEEPING_JAR_UNIONS_IN_DARKNESS, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_ALEMBIC_DISTILLS, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
@@ -1034,11 +1034,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHANNEL_SAVE_ROUND_TRIP_KEEPS_CONTENTS, environment, structure, 40, 0);
         registerTest(event, CHANNEL_KEEPS_DRAIN_COLOUR_ACROSS_SAVE, environment, structure, 200, 0);
         registerTest(event, CHANNEL_BREAK_KEEPS_CONTENTS, environment, structure, 60, 0);
-        registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
         registerTest(event, TECHNIQUE_ALEMBIC_REVERSES, environment, structure, 200, 0);
-        registerTest(event, TECHNIQUE_BASIN_DIRECTED, environment, structure, 250, 0);
-        registerTest(event, TECHNIQUE_BASIN_BALANCED, environment, structure, 250, 0);
+        registerTest(event, TECHNIQUE_BASIN_DIRECTED, environment, structure, 250 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, TECHNIQUE_BASIN_BALANCED, environment, structure, 250 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, TECHNIQUE_SLAB_TOP_UP, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_SLAB_TOP_UP_SHARD_SAPLING, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_SLAB_SEALS, environment, structure, 200, 0);
@@ -1054,10 +1054,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY, environment, structure, 300, 0);
         registerTest(event, IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE, environment, structure, 300, 0);
         registerTest(event, IMBUING_REFUSES_WRONG_CORE, environment, structure, 400, 0);
-        registerTest(event, IMBUING_DRYING_COPIES_IMBUEMENT, environment, structure, 500, 0);
-        registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500, 0);
-        registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550, 0);
-        registerTest(event, IMBUING_CRYSTALLISATION_NEEDS_LIGHT, environment, structure, 550, 0);
+        registerTest(event, IMBUING_DRYING_COPIES_IMBUEMENT, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_NEEDS_LIGHT, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
     }
 
