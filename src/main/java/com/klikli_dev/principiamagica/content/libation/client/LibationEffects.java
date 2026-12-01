@@ -74,7 +74,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
 
         Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         LibationGeometry.Point drip = state.getBlock() instanceof LibationSpoutBlock ? LibationGeometry.SPOUT_DRIP : LibationGeometry.VESSEL_DRIP;
-        spawnDrip(clientLevel, pos, facing, drip, hostColor(level, pos, facing));
+        spawnDrip(clientLevel, pos, facing, drip, hostColor(level, pos, facing), pos.below());
     }
 
     @Override
@@ -98,20 +98,21 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     }
 
     /**
-     * Drops a principle drip from a spout or tap tip. The drip hangs, then falls straight down onto the surface of the recipient below the spout.
+     * Drops a principle drip from a spout, tap or channel tip. The drip hangs, then falls straight down onto the surface of the target it flows into.
+     *
+     * @param target the block the drip flows into, below the spout for taps and one forward and down for a channel.
      */
-    static void spawnDrip(ClientLevel level, BlockPos pos, Direction facing, LibationGeometry.Point drip, int color) {
+    static void spawnDrip(ClientLevel level, BlockPos pos, Direction facing, LibationGeometry.Point drip, int color, BlockPos target) {
         Vec3 origin = LibationGeometry.toWorld(pos, facing, drip.x(), drip.y(), drip.z());
-        float landY = pos.getY() + recipientSurfaceY(level, pos);
+        float landY = pos.getY() + recipientSurfaceY(level, pos, target);
         level.addParticle(new PrincipleDripOptions(color, landY), origin.x, origin.y, origin.z, 0.0, 0.0, 0.0);
     }
 
     /**
-     * Height of the surface that receives the drain of the spout at pos, relative to that spout. Uses the liquid level of a
+     * Height of the surface of the target that receives the drain at spout, relative to that spout. Uses the liquid level of a
      * trough, basin or jar, or the top of the target block.
      */
-    static float recipientSurfaceY(Level level, BlockPos spout) {
-        BlockPos target = spout.below();
+    static float recipientSurfaceY(Level level, BlockPos spout, BlockPos target) {
         float base = target.getY() - spout.getY();
         BlockEntity blockEntity = level.getBlockEntity(target);
         LiquidArea liquid = liquidOf(blockEntity);

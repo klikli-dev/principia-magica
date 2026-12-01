@@ -12,9 +12,6 @@ import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -68,13 +65,6 @@ public final class LibationUtils {
             }
         }
         return null;
-    }
-
-    /**
-     * @return the fluid handler below the spout, which receives its drain, or null.
-     */
-    public static @Nullable ResourceHandler<FluidResource> drainTarget(Level level, BlockPos spout) {
-        return level.getCapability(Capabilities.Fluid.BLOCK, spout.below(), Direction.UP);
     }
 
     public static Optional<RecipeHolder<DryingRecipe>> drying(Level level, ItemStack stack) {

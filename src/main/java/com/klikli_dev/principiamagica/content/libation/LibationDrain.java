@@ -9,21 +9,24 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 /**
- * Drains the libation of a {@link LibationTank} through an open spout into the drain target below the spout, at the rate of
- * {@link LibationFlow}. Waits while the spout is closed, there is no target, or the target does not accept the portion.
+ * Drains the libation of a {@link LibationTank} into the block at a target position, one portion at a time at the rate of
+ * {@link LibationFlow}. Waits while there is no target, or the target does not accept the portion.
  * <p>
- * Owns the cooldown and the colour of the last portion, so a block entity holds a drain and ticks it, and only the drain-capable
- * block entities pay for it. Starting and stopping the drain sync the host at once, portions are requested.
+ * A vessel drains through an open spout ({@link #tick}), the libation channel drains to the block one forward and down ({@link #tickTo}).
+ * Owns the cooldown and the colour of the last portion, so a block entity holds a drain and ticks it. Starting and stopping the
+ * drain sync the host at once, portions are requested.
  */
 public final class LibationDrain {
 
@@ -40,8 +43,6 @@ public final class LibationDrain {
     private int color = Chain.EMPTY.color();
 
     /**
-     * A drain of the libation through any open spout.
-     *
      * @param tank the tank that is drained.
      * @param sync the throttle of the host of the tank.
      */
@@ -61,8 +62,7 @@ public final class LibationDrain {
     }
 
     /**
-     * Ticks the drain of the host, which owns the tank. Sends the drip event to the clients when a portion moved, and syncs the
-     * host: at once when the drain starts or stops, otherwise with the portion as a request.
+     * Ticks the drain of a vessel through its open spout: the spout is the drip source, the block below it the target.
      */
     public void tick(BlockEntity host) {
         Level level = host.getLevel();
@@ -70,8 +70,26 @@ public final class LibationDrain {
             return;
         }
         BlockPos spout = LibationUtils.openSpout(level, host.getBlockPos());
-        // A spout that would drain into its own host is refused: the libation would only go round in circles
-        if (spout == null || this.tank.isEmpty() || spout.below().equals(host.getBlockPos())) {
+        if (spout == null) {
+            this.stop();
+            return;
+        }
+        this.tickTo(host, spout, spout.below());
+    }
+
+    /**
+     * Ticks the drain of the host, which owns the tank. Moves one portion per interval into the target, if the target takes it. Sends the
+     * drip event to the clients at the source when a portion moved, and syncs the host: at once when the drain starts or stops, otherwise
+     * with the portion as a request.
+     *
+     * @param host   the block entity that owns the tank.
+     * @param source the block that drips, it receives the drip event.
+     * @param target the block the libation flows into. Never the host itself.
+     */
+    public void tickTo(BlockEntity host, BlockPos source, BlockPos target) {
+        Level level = host.getLevel();
+        // A target that is the host itself is refused: the libation would only go round in circles
+        if (level == null || this.tank.isEmpty() || target.equals(host.getBlockPos())) {
             this.stop();
             return;
         }
@@ -81,7 +99,7 @@ public final class LibationDrain {
         this.cooldown = 0;
 
         Libation before = this.tank.libation();
-        int moved = this.drainThrough(level, spout);
+        int moved = moveInto(level, this.tank, target);
         if (moved <= 0) {
             this.stop();
             return;
@@ -94,31 +112,34 @@ public final class LibationDrain {
         } else {
             this.sync.requestSync();
         }
-        level.blockEvent(spout, level.getBlockState(spout).getBlock(), LibationFlow.EVENT_DRIP, moved);
+        level.blockEvent(source, level.getBlockState(source).getBlock(), LibationFlow.EVENT_DRIP, moved);
         this.playDripSound = !this.playDripSound;
         if (this.playDripSound) {
-            level.playSound(null, spout.below(), SoundRegistry.SPOUT_DRIP.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, target, SoundRegistry.SPOUT_DRIP.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
     /**
-     * Moves one portion through the spout into the block below it, see {@link LibationFlow#DRAIN_AMOUNT}.
+     * Moves one portion out of the tank into the block at the target, see {@link LibationFlow#DRAIN_AMOUNT}. Shared by the drains and the
+     * libation channel.
      * <p>
      * A block of ours that holds libation receives the Ka directly ({@link LibationTank#move}), a full portion keeps the sub-mB
      * remainder. Any other block receives mB through its fluid capability, see {@link LibationTank} for that rule.
      *
+     * @param level  the level of the target.
+     * @param tank   the tank that gives the portion.
+     * @param target the block the portion flows into.
      * @return the volume in mB that moved.
      */
-    private int drainThrough(Level level, BlockPos spout) {
-        BlockPos below = spout.below();
-        if (level.getBlockEntity(below) instanceof LibationContainer container) {
-            return LibationTank.move(this.tank, container.intake(this.tank.libation().chain()), LibationFlow.DRAIN_AMOUNT).volume();
+    public static int moveInto(Level level, LibationTank tank, BlockPos target) {
+        if (level.getBlockEntity(target) instanceof LibationContainer container) {
+            return LibationTank.move(tank, container.intake(tank.libation().chain()), LibationFlow.DRAIN_AMOUNT).volume();
         }
-        ResourceHandler<FluidResource> target = LibationUtils.drainTarget(level, spout);
-        if (target == null) {
+        ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, target, Direction.UP);
+        if (handler == null) {
             return 0;
         }
-        return ResourceHandlerUtil.move(this.tank, target, FluidRegistry::isLibation, LibationFlow.DRAIN_AMOUNT, null);
+        return ResourceHandlerUtil.move(tank, handler, FluidRegistry::isLibation, LibationFlow.DRAIN_AMOUNT, null);
     }
 
     /**
