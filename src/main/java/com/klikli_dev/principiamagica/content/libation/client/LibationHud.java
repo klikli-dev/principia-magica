@@ -106,7 +106,6 @@ public class LibationHud {
             barFraction = stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY;
             barColor = stored.chain().color();
             lines.add(Component.translatable("hud.principiamagica.water", slab.getWater()));
-            lines.add(techniqueLine(slab.technique()));
             if (slab.isDissolving()) {
                 lines.add(Component.translatable("hud.principiamagica.slab.dissolving"));
             } else if (slab.blockedReason() != null) {

@@ -9,7 +9,6 @@ import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
 import com.klikli_dev.principiamagica.content.chain.Settling;
-import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
@@ -75,12 +74,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     public static final int QUEUE_SIZE = 8;
     public static final int NO_SLOT = -1;
 
-    /**
-     * The techniques the slab cycles through, see {@link #cycleTechnique}.
-     */
-    private static final List<Technique> TECHNIQUES = List.of(Technique.STANDARD);
     private static final String BLOCKED_KEY = "blocked";
-    private static final String TECHNIQUE_KEY = "technique";
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final QueueHandler queue = new QueueHandler();
@@ -93,10 +87,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync);
     private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.tank);
     private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
-    /**
-     * The technique of the slab, cycled with the copper stylus, see {@link #TECHNIQUES}.
-     */
-    private Technique technique = Technique.STANDARD;
     private @Nullable Reason blocked;
     /**
      * Client-only: the water level shown, eased towards the synced water, see {@link #getDisplayedWater}.
@@ -200,38 +190,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         return this.drain.color();
     }
 
-    /**
-     * @return the technique of the slab.
-     */
-    public Technique technique() {
-        return this.technique;
-    }
-
-    /**
-     * Sets the technique. A change keeps the queue and the tank; the dissolving item settles under the new technique.
-     *
-     * @return whether the technique changed.
-     */
-    public boolean setTechnique(Technique technique) {
-        if (this.technique == technique || !TECHNIQUES.contains(technique)) {
-            return false;
-        }
-        this.technique = technique;
-        this.setBlocked(null);
-        this.sync.syncNow();
-        return true;
-    }
-
-    /**
-     * Cycles the technique of the slab, see {@link Technique#next}.
-     *
-     * @return the technique after the change.
-     */
-    public Technique cycleTechnique() {
-        this.setTechnique(this.technique.next(TECHNIQUES));
-        return this.technique;
-    }
-
     @Override
     public Libation getLibation() {
         return this.tank.libation();
@@ -261,7 +219,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         if (held.isEmpty()) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        // The copper stylus cycles the technique of the slab, see StylusItem
+        // The copper stylus is used on the slab by StylusItem, e.g. to select or link
         if (held.getItem() instanceof StylusItem) {
             return InteractionResult.PASS;
         }
@@ -448,8 +406,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         this.dissolveColor = input.getIntOr("dissolve_color", Libation.EMPTY.chain().color());
         this.tank.deserialize(input.childOrEmpty("libation"));
         this.drain.load(input);
-        String technique = input.getStringOr(TECHNIQUE_KEY, "");
-        this.technique = TECHNIQUES.stream().filter(option -> option.name().equals(technique)).findFirst().orElse(Technique.STANDARD);
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
     }
 
@@ -463,7 +419,6 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         output.putInt("dissolve_color", this.dissolveColor);
         this.tank.serialize(output.child("libation"));
         this.drain.save(output);
-        output.putString(TECHNIQUE_KEY, this.technique.name());
         if (this.blocked != null) {
             output.putString(BLOCKED_KEY, this.blocked.name());
         }
