@@ -170,14 +170,10 @@ public class LibationHud {
     }
 
     /**
-     * @return the lines of the Nemset Jar after its libation: the pending pour, the mode and the reason it waits. Shared with the Jade plugin.
+     * @return the lines of the Nemset Jar after its libation: the mode and the reason it waits. Shared with the Jade plugin.
      */
     public static List<Component> nemsetLines(NemsetJarBlockEntity nemset) {
         List<Component> lines = new ArrayList<>();
-        Libation pending = nemset.pendingPour();
-        if (!pending.isEmpty()) {
-            lines.add(Component.translatable("hud.principiamagica.nemset.pending", libationLine(pending)));
-        }
         String mode = nemset.mode() == NemsetJarBlockEntity.Mode.RELEASING ? "hud.principiamagica.nemset.releasing" : "hud.principiamagica.nemset.collecting";
         lines.add(Component.translatable(mode));
         if (nemset.blockedReason() != null) {

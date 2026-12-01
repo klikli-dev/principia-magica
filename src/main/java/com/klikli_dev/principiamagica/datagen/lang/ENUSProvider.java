@@ -45,7 +45,6 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.dregs_jar", "Dregs Jar");
         this.add("block.principiamagica.nemset_jar", "Nemset Jar");
         this.add("jei.principiamagica.info.nemset_jar", "Nemset: builds chains. Libation poured in stays pending while it keeps arriving, and joins the stored chain once the pour ends. Two separate pours of the same chain stack (Sap, then Sap, is Sap × 2). Empty-hand use or a redstone pulse releases the stored chain through a tap, and the jar collects again once it is empty. The comparator shows the links.");
-        this.add("hud.principiamagica.nemset.pending", "Pending pour: %s");
         this.add("hud.principiamagica.nemset.collecting", "Collecting");
         this.add("hud.principiamagica.nemset.releasing", "Releasing");
         this.add("block.principiamagica.libation_channel", "Libation Channel");

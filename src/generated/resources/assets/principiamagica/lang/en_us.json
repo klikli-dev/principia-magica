@@ -232,7 +232,6 @@
   "hud.principiamagica.libation": "%s (%s mB, %s Ka)",
   "hud.principiamagica.libation.empty": "Empty",
   "hud.principiamagica.nemset.collecting": "Collecting",
-  "hud.principiamagica.nemset.pending": "Pending pour: %s",
   "hud.principiamagica.nemset.releasing": "Releasing",
   "hud.principiamagica.slab.dissolving": "Dissolving",
   "hud.principiamagica.spout": "Spout: %s",
