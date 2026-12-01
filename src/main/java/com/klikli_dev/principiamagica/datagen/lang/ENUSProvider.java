@@ -149,6 +149,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("tooltip.principiamagica.slab.water", "Water: %s mB");
         this.add("tooltip.principiamagica.slab.queue", "Queued: %s items");
         this.add("fluid.principiamagica.libation", "Libation");
+        this.add("fluid.principiamagica.libation.chain", "Libation (%s)");
         this.add("hud.principiamagica.libation", "%s (%s mB, %s Ka)");
         this.add("hud.principiamagica.water", "Water: %s mB");
         this.add("hud.principiamagica.drying", "Drying: %s%%");

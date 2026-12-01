@@ -122,6 +122,7 @@
   "counts.principiamagica.unavailable_links.zero": "%s unavailable container links",
   "entity.principiamagica.golem": "Golem",
   "fluid.principiamagica.libation": "Libation",
+  "fluid.principiamagica.libation.chain": "Libation (%s)",
   "golem_job.principiamagica.farming": "Farming",
   "golem_job.principiamagica.lumberjack": "Lumberjack",
   "golem_material.principiamagica.wood": "Wooden",
