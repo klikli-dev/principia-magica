@@ -191,15 +191,15 @@ public class ClayPhialItem extends Item {
     }
 
     /**
-     * Pours the whole phial into the container's intake, what the intake takes. Writes the phial first, so the Ka is never duplicated.
+     * Pours the whole phial into the container's tank, what the tank takes. Writes the phial first, so the Ka is never duplicated.
      */
     private static boolean pour(ItemAccess itemAccess, Libation phial, LibationContainer container) {
-        LibationTank intake = container.intake(phial.chain());
-        Libation moved = intake.accepting(phial);
+        LibationTank tank = container.libationTank();
+        Libation moved = tank.accepting(phial);
         if (moved.isEmpty() || !store(itemAccess, phial.minus(moved))) {
             return false;
         }
-        intake.receive(moved);
+        tank.receive(moved);
         return true;
     }
 

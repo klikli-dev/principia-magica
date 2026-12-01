@@ -133,7 +133,7 @@ public final class LibationDrain {
      */
     public static int moveInto(Level level, LibationTank tank, BlockPos target) {
         if (level.getBlockEntity(target) instanceof LibationContainer container) {
-            return LibationTank.move(tank, container.intake(tank.libation().chain()), LibationFlow.DRAIN_AMOUNT).volume();
+            return LibationTank.move(tank, container.libationTank(), LibationFlow.DRAIN_AMOUNT).volume();
         }
         ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, target, Direction.UP);
         if (handler == null) {
