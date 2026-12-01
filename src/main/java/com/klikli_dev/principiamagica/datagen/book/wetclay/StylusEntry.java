@@ -44,7 +44,7 @@ public class StylusEntry extends PrincipiaEntryProvider {
                 As a configuration tool, it selects a golem, carves, lifts and moves its work boundaries, and links its containers.
                 \\
                 \\
-                Crouch and touch a machine to turn its technique: the Alembic reverses its chain, a basin or jar unites directed or balanced, a slab seals with Bitumen. Crouch with an offering in the other hand to name the principle a basin seeks. A slab takes leftovers back: pour libation into it, and it is topped up.
+                Crouch and touch a machine to turn its technique: the Alembic reverses its chain, a basin or jar unites directed or balanced, a slab seals with Bitumen. A balanced basin sends its remnant into a dregs jar set below it. Crouch with an offering in the other hand to name the principle a basin seeks. A slab takes leftovers back: pour libation into it, and it is topped up.
                 """
         );
     }
