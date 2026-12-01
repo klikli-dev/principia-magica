@@ -101,6 +101,15 @@ public class DataComponentRegistry {
     );
 
     /**
+     * The pending pour of a Nemset Jar when it was broken. Kept apart from the stored libation: it is restored as a pending pour when the
+     * item is placed, and joined through the normal, limit-checked path then. The pour timer is not kept, like the progress of a pass.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Libation>> STORED_POUR = DATA_COMPONENTS.registerComponentType("stored_pour", builder -> builder
+            .persistent(Libation.CODEC)
+            .networkSynchronized(Libation.STREAM_CODEC)
+    );
+
+    /**
      * The water in mB of a libation slab when it was broken, restored when the item is placed.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_WATER = DATA_COMPONENTS.registerComponentType("stored_water", builder -> builder

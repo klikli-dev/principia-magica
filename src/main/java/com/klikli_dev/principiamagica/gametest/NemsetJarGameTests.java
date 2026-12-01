@@ -11,15 +11,26 @@ import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 /**
  * The Nemset Jar: pours join the stored chain when they end, the same principle stacks, opposed principles annul, other chains append.
@@ -233,6 +244,58 @@ public class NemsetJarGameTests {
                 helper.succeed();
             });
         });
+    }
+
+    /**
+     * A jar broken with a pending pour keeps the pour apart from its stored chain: the item holds both, as separate components. Placing the
+     * item again restores the pour as pending, and it joins through the normal path once it ends, like any pour.
+     */
+    public static void brokenJarKeepsPendingPourApart(GameTestHelper helper) {
+        BlockPos floor = JAR.below();
+        helper.setBlock(floor, Blocks.STONE);
+        NemsetJarBlockEntity jar = jar(helper);
+        pour(helper, jar, Libation.ofVolume(Chain.of(sap(1)), 100));
+
+        helper.runAfterDelay(40, () -> {
+            Libation stored = jar.libationTank().libation();
+            Libation silt = Libation.ofVolume(Chain.of(silt(1)), 100);
+            pour(helper, jar, silt);
+            helper.assertTrue(!jar.pendingPour().isEmpty(), "The silt should be pending before the jar breaks");
+
+            helper.getLevel().destroyBlock(helper.absolutePos(JAR), true);
+            List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(JAR)).inflate(2));
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().is(ItemRegistry.NEMSET_JAR.get()),
+                    "Breaking the jar should drop one jar item, dropped " + drops.size() + " entities");
+            ItemStack item = drops.getFirst().getItem().copy();
+            drops.getFirst().discard();
+
+            Libation keptStored = item.get(DataComponentRegistry.STORED_LIBATION.get());
+            Libation keptPour = item.get(DataComponentRegistry.STORED_POUR.get());
+            helper.assertTrue(keptStored != null && sameLibation(keptStored, stored), "The item should keep the stored chain, holds " + keptStored);
+            helper.assertTrue(keptPour != null && sameLibation(keptPour, silt), "The item should keep the pending pour apart, holds " + keptPour);
+
+            Player player = helper.makeMockServerPlayerInLevel();
+            player.setItemInHand(InteractionHand.MAIN_HAND, item);
+            BlockPos floorAbs = helper.absolutePos(floor);
+            item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floorAbs), Direction.UP, floorAbs, false)));
+
+            helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(JAR)) instanceof NemsetJarBlockEntity,
+                    "Placing the jar item should place a jar");
+            NemsetJarBlockEntity placed = (NemsetJarBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(JAR));
+            helper.assertTrue(sameLibation(placed.libationTank().libation(), stored), "The stored chain should come back, holds " + placed.libationTank().libation());
+            helper.assertTrue(sameLibation(placed.pendingPour(), silt), "The pour should come back as pending, holds " + placed.pendingPour());
+
+            helper.runAfterDelay(40, () -> {
+                expectLibation(helper, placed.libationTank().libation(), Libation.fromKa(Chain.of(sap(1), silt(1)), stored.ka() + silt.ka()),
+                        "the restored pour joined through the normal path");
+                helper.assertTrue(placed.pendingPour().isEmpty(), "The restored pour should be joined, pending " + placed.pendingPour());
+                helper.succeed();
+            });
+        });
+    }
+
+    private static boolean sameLibation(Libation a, Libation b) {
+        return a.chain().equals(b.chain()) && a.ka() == b.ka();
     }
 
     private static NemsetJarBlockEntity jar(GameTestHelper helper) {

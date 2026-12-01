@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -202,14 +203,27 @@ public class NemsetJarBlockEntity extends VesselBlockEntity {
     }
 
     /**
-     * The pending pour survives a break in the item, joined to the stored chain. The limits are not checked there, so nothing is lost.
+     * A broken jar keeps its pending pour as its own component, next to the stored libation. The pour is not joined, so it is not
+     * checked against the limits when it is broken, and it waits as pending when the item is placed again.
      */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         Libation pour = this.pendingPour();
         if (!pour.isEmpty()) {
-            components.set(DataComponentRegistry.STORED_LIBATION.get(), Settling.pourUnchecked(this.libationTank().libation(), pour));
+            components.set(DataComponentRegistry.STORED_POUR.get(), pour);
+        }
+    }
+
+    /**
+     * A placed item restores its pending pour as pending. The pour timer starts over, so the pour is joined by the normal path.
+     */
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        Libation pour = components.getOrDefault(DataComponentRegistry.STORED_POUR.get(), Libation.EMPTY);
+        if (!pour.isEmpty()) {
+            this.nemsetTank().pour().set(pour);
         }
     }
 

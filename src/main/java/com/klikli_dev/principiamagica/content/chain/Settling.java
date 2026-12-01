@@ -95,14 +95,6 @@ public final class Settling {
     }
 
     /**
-     * The join of {@link #pour} without the vessel limits, for keeping a pending pour in a broken item.
-     */
-    public static Libation pourUnchecked(Libation stored, Libation pour) {
-        Joined joined = join(stored, pour, false);
-        return Libation.fromKa(joined.chain(), joined.ka());
-    }
-
-    /**
      * Settles an unsettled libation on its own, by feeding its links one at a time, each with its share of the Ka.
      *
      * @return the settled libation and the Ka annulled while settling. Not limit checked.
