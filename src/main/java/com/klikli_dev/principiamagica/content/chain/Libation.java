@@ -115,10 +115,14 @@ public record Libation(Chain chain, int ka) {
         if (!current.isEmpty() && !current.chain().equals(offered.chain())) {
             return EMPTY;
         }
-        if (current.plus(offered).volume() <= capacity) {
+        // Summed in long: the combined Ka may exceed the int range, and the partial path must keep the sum representable
+        long weight = offered.chain().weight();
+        long totalKa = (long) current.ka() + offered.ka();
+        if (totalKa <= Integer.MAX_VALUE && totalKa / weight <= capacity) {
             return offered;
         }
-        int volume = Math.min(offered.volume() - 1, capacity - current.volume());
+        long kaRoom = (Integer.MAX_VALUE - (long) current.ka()) / weight;
+        int volume = (int) Math.min(Math.min(offered.volume() - 1, capacity - current.volume()), kaRoom);
         return volume > 0 ? offered.portion(volume) : EMPTY;
     }
 
@@ -151,7 +155,7 @@ public record Libation(Chain chain, int ka) {
      * @param percent the percentage of Ka that dissipates, e.g. 20.
      */
     public Libation dissipate(int percent) {
-        return fromKa(this.chain, this.ka * (100 - percent) / 100);
+        return fromKa(this.chain, (int) ((long) this.ka * (100 - percent) / 100));
     }
 
     /**
