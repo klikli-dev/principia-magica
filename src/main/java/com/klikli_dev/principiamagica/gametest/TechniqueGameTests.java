@@ -15,7 +15,6 @@ import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.chain.ValueTier;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -48,7 +47,7 @@ import java.util.Optional;
 
 /**
  * Gametests of the techniques: the Alembic reverse, the Wabet Basin and Steeping Jar directed and balanced unions, the Libation Slab
- * top-up and sealing, the byproduct tap, and the copper stylus gestures that cycle techniques and set the filter. The pure chain examples
+ * top-up and sealing, the tap, and the copper stylus gestures that cycle techniques and set the filter. The pure chain examples
  * of the techniques come first.
  */
 public class TechniqueGameTests {
@@ -183,7 +182,6 @@ public class TechniqueGameTests {
 
         helper.runAfterDelay(130, () -> {
             expectLibation(helper, basin.libationTank().libation(), lib(160, l("shard")), "balanced main in the basin");
-            expectLibation(helper, basin.getByproduct(), lib(80, l("silt")), "balanced byproduct in the basin");
             helper.succeed();
         });
     }
@@ -264,31 +262,29 @@ public class TechniqueGameTests {
     }
 
     /**
-     * The byproduct tap drains only the byproduct of the Basin: the Silt goes into the storage jar below the tap, the Shard stays in the basin.
+     * A tap drains the libation of the Basin into the storage jar below the tap. The Basin is not lit, so it keeps its contents
+     * until the tap has drained them all.
      */
-    public static void byproductTapDrainsOnlyByproduct(GameTestHelper helper) {
+    public static void tapDrainsMainLibation(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
-        helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.setTechnique(Technique.BALANCED);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt", 2), l("ash")), 100), false);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
         // The jar goes in first: a neighbour update would close the unpowered valve of a tap placed before it
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
-        helper.setBlock(TAP, tap(true));
+        helper.setBlock(TAP, tap());
 
         helper.runAfterDelay(400, () -> {
             VesselBlockEntity jar = vessel(helper, TAP.below());
-            helper.assertTrue(basin.getByproduct().isEmpty(), "The byproduct tap should drain the byproduct, still holds " + basin.getByproduct());
-            expectLibation(helper, jar.libationTank().libation(), lib(80, l("silt")), "byproduct in the storage jar");
-            expectLibation(helper, basin.libationTank().libation(), lib(160, l("shard")), "main libation kept in the basin");
+            helper.assertTrue(basin.libationTank().isEmpty(), "The tap should drain the basin, still holds " + basin.libationTank().libation());
+            expectLibation(helper, jar.libationTank().libation(), lib(200, l("silt"), l("ash")), "drained libation in the storage jar");
             helper.succeed();
         });
     }
 
     /**
-     * Sneaking with the stylus on the Alembic cycles its technique, and on the tap flips its role.
+     * Sneaking with the stylus on the Alembic cycles its technique.
      */
-    public static void stylusCyclesTechniqueAndTapRole(GameTestHelper helper) {
+    public static void stylusCyclesTechnique(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
         VesselBlockEntity alembic = vessel(helper, ORIGIN);
         Player player = helper.makeMockServerPlayerInLevel();
@@ -301,10 +297,6 @@ public class TechniqueGameTests {
         helper.assertTrue(alembic.technique() == Technique.REVERSE, "A sneaking click should cycle to reverse, is " + alembic.technique());
         sneakClick(helper, player, stylus, ORIGIN);
         helper.assertTrue(alembic.technique() == Technique.STANDARD, "A second click should cycle back to standard, is " + alembic.technique());
-
-        helper.setBlock(TAP, tap(false));
-        sneakClick(helper, player, stylus, TAP);
-        helper.assertTrue(helper.getBlockState(TAP).getValue(VesselTapBlock.BYPRODUCT), "A sneaking click should flip the tap to the byproduct");
         helper.succeed();
     }
 
@@ -425,13 +417,12 @@ public class TechniqueGameTests {
     }
 
     /**
-     * A vessel tap facing east at the tap position, open, with the given role.
+     * A vessel tap facing east at the tap position, open.
      */
-    private static BlockState tap(boolean byproduct) {
+    private static BlockState tap() {
         return BlockRegistry.VESSEL_TAP.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)
-                .setValue(BlockStateProperties.OPEN, true)
-                .setValue(VesselTapBlock.BYPRODUCT, byproduct);
+                .setValue(BlockStateProperties.OPEN, true);
     }
 
     /**

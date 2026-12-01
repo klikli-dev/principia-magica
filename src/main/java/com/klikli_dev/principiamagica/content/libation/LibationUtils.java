@@ -5,7 +5,6 @@
 package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
-import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
@@ -57,24 +56,14 @@ public final class LibationUtils {
     }
 
     /**
-     * A tap whose byproduct role is set drains the byproduct of its host, every other spout drains the main tank.
-     *
-     * @return true if the spout state is a tap set to the byproduct role.
+     * @return the position of an open spout of the host, or null if it has none.
      */
-    public static boolean isByproductTap(BlockState state) {
-        return state.hasProperty(VesselTapBlock.BYPRODUCT) && state.getValue(VesselTapBlock.BYPRODUCT);
-    }
-
-    /**
-     * @param byproduct true to find a byproduct tap, false to find a main spout.
-     * @return the position of an open spout of the host with the given role, or null if it has none.
-     */
-    public static @Nullable BlockPos openSpout(BlockGetter level, BlockPos host, boolean byproduct) {
+    public static @Nullable BlockPos openSpout(BlockGetter level, BlockPos host) {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos spout = host.relative(side);
             BlockState state = level.getBlockState(spout);
             if (state.getBlock() instanceof SpoutBlock && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == side
-                    && state.getValue(BlockStateProperties.OPEN) && isByproductTap(state) == byproduct) {
+                    && state.getValue(BlockStateProperties.OPEN)) {
                 return spout;
             }
         }

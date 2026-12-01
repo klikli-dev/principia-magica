@@ -137,9 +137,6 @@ public class LibationHud {
             if (pass != null) {
                 lines.add(pass);
             }
-            if (!vessel.getByproduct().isEmpty()) {
-                lines.add(Component.translatable("hud.principiamagica.natron_bed.byproduct", vessel.getByproduct().volume()));
-            }
         } else if (blockEntity instanceof LibationContainer container) {
             Libation libation = container.getLibation();
             lines.add(libationLine(libation));

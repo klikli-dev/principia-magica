@@ -27,7 +27,6 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -214,8 +213,8 @@ public class AlchemyGameTests {
     }
 
     /**
-     * The Natron Bed takes one Ash off the end: the main tank keeps Silt A- Ash and the byproduct is Ash, 450 mB each.
-     * The byproduct only comes out from below, and only once the main tank is empty.
+     * The Natron Bed takes one Ash off the end: the main tank keeps Silt A- Ash, 450 mB. The bed stays processed until its tank is empty,
+     * then runs again.
      */
     public static void natronBedPurifiesIntoByproduct(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
@@ -226,31 +225,14 @@ public class AlchemyGameTests {
             helper.assertTrue(bed.libationTank().libation().chain().equals(SILT_ASH),
                     "The main tank should keep Silt A- Ash, got " + bed.libationTank().libation().chain().text().getString());
             helper.assertTrue(bed.libationTank().libation().volume() == 450, "The main tank should hold 450 mB, got " + bed.libationTank().libation().volume());
-            helper.assertTrue(bed.getByproduct().equals(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 450)),
-                    "The byproduct should be 450 mB of Ash, got " + bed.getByproduct());
-            helper.assertTrue(bed.isProcessed(), "The bed should be processed until both tanks are empty");
-
-            ResourceHandler<FluidResource> below = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(ORIGIN), Direction.DOWN);
-            helper.assertTrue(below != null, "The natron bed should expose its byproduct from below");
-            FluidResource ash = FluidRegistry.resourceFor(Chain.of(new Link(PrincipleRegistry.ASH, 1)));
-            int early;
-            try (Transaction tx = Transaction.open(null)) {
-                early = below.extract(ash, 450, tx);
-            }
-            helper.assertTrue(early == 0, "The byproduct should not come out while the main tank holds libation, took " + early);
+            helper.assertTrue(bed.isProcessed(), "The bed should be processed until its tank is empty");
 
             try (Transaction tx = Transaction.open(null)) {
                 bed.libationTank().extract(FluidRegistry.resourceFor(SILT_ASH), 5000, tx);
                 tx.commit();
             }
-            int taken;
-            try (Transaction tx = Transaction.open(null)) {
-                taken = below.extract(ash, 450, tx);
-                tx.commit();
-            }
-            helper.assertTrue(taken == 450, "The byproduct should come out once the main tank is empty, took " + taken);
             helper.runAfterDelay(2, () -> {
-                helper.assertTrue(!bed.isProcessed(), "The bed should run again once both tanks are empty");
+                helper.assertTrue(!bed.isProcessed(), "The bed should run again once its tank is empty");
                 helper.succeed();
             });
         });

@@ -11,7 +11,6 @@ import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
 import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
-import com.klikli_dev.principiamagica.content.libation.ExtractOnlyResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
@@ -25,7 +24,6 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -38,9 +36,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -51,11 +46,10 @@ import java.util.Optional;
  * <p>
  * A pass runs on the contents of the tank. Its progress advances at a rate of one per tick, or at the light rate for
  * light driven vessels, and completes after {@link #passTime} ticks. The result replaces the contents, and the vessel is
- * processed: it takes no input until both its tank and its byproduct tank are empty. While unprocessed the tank takes
- * identical chains only (see {@link LibationTank}), and any increase of the volume restarts the pass.
+ * processed: it takes no input until its tank is empty. While unprocessed the tank takes identical chains only (see
+ * {@link LibationTank}), and any increase of the volume restarts the pass.
  * <p>
- * The Natron Bed also holds a byproduct, which is exposed to the fluid capability from below and only gives out once the
- * main tank is empty.
+ * A separating vessel (Natron Bed, balanced union) has one tank: the byproduct of a pass is not kept here.
  */
 public class VesselBlockEntity extends LibationBlockEntity implements LibationContainer {
 
@@ -77,10 +71,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     private final SyncThrottle sync = new SyncThrottle(this);
     private final VesselProperties vessel;
     private final LibationTank tank;
-    private final LibationTank byproduct;
-    private final ResourceHandler<FluidResource> byproductOutput;
     private final LibationDrain drain;
-    private final LibationDrain byproductDrain;
     private final ProgressTracker pass = new ProgressTracker(this.sync);
     /**
      * Client-only: the volume shown, eased towards the synced volume, see {@link #getDisplayedVolume}.
@@ -103,10 +94,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.vessel = vessel;
         this.tank = new LibationTank(VesselLimits.T1, this.sync, this::onTankChanged);
         this.tank.setInputOpen(() -> !this.processed);
-        this.byproduct = new LibationTank(VesselLimits.T1, this.sync);
-        this.byproductOutput = new ByproductOutput(this.byproduct, this.tank);
         this.drain = new LibationDrain(this.tank, this.sync);
-        this.byproductDrain = new LibationDrain(this.byproduct, this.sync, true, this::byproductOpen);
     }
 
     /**
@@ -160,13 +148,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * The byproduct leaves through a byproduct tap, and a Natron Bed releases it only once its main tank is empty.
-     */
-    private boolean byproductOpen() {
-        return this.vessel.operation() != VesselProperties.Operation.PURIFICATION || this.tank.isEmpty();
-    }
-
-    /**
      * The duration of a pass in ticks: {@code (BASE + volume / 10) * factor}. Light driven passes scale this by their light rate.
      *
      * @param volume the volume of the libation in mB.
@@ -191,24 +172,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * @return the libation of the byproduct tank, only used by the Natron Bed. {@link Libation#EMPTY} for other vessels.
-     */
-    public Libation getByproduct() {
-        return this.byproduct.libation();
-    }
-
-    /**
-     * Empties both tanks, for the Natron Sponge, which discards the whole Natron Bed. Used from any face, as the bottom face only
-     * exposes the byproduct and cannot pour out the main tank.
-     */
-    public void discardBed() {
-        this.tank.set(Libation.EMPTY);
-        this.byproduct.set(Libation.EMPTY);
-        this.sync.syncNow();
-    }
-
-    /**
-     * @return true once the pass ran on the contents, until both tanks are empty.
+     * @return true once the pass ran on the contents, until the tank is empty.
      */
     public boolean isProcessed() {
         return this.processed;
@@ -258,13 +222,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         return this.drain.color();
     }
 
-    /**
-     * @return the colour of the byproduct drained last through a byproduct tap, kept after the byproduct tank empties.
-     */
-    public int getByproductDrainColor() {
-        return this.byproductDrain.color();
-    }
-
     @Override
     public int comparatorSignal() {
         return this.tank.comparatorSignal();
@@ -279,29 +236,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     private static void registerVessel(RegisterCapabilitiesEvent event, BlockEntityType<VesselBlockEntity> type) {
-        event.registerBlockEntity(Capabilities.Fluid.BLOCK, type, (vessel, side) -> vessel.fluidFor(side));
-    }
-
-    /**
-     * The main tank is exposed on every side. The byproduct of a Natron Bed is exposed from below only.
-     */
-    private ResourceHandler<FluidResource> fluidFor(@Nullable Direction side) {
-        if (this.byproductFace(side)) {
-            return this.byproductOutput;
-        }
-        return this.tank;
-    }
-
-    private boolean byproductFace(@Nullable Direction side) {
-        return side == Direction.DOWN && this.vessel.operation() == VesselProperties.Operation.PURIFICATION;
-    }
-
-    /**
-     * The main tank on every face, except the byproduct face of a Natron Bed, which exposes no tank: its byproduct goes through the capability.
-     */
-    @Override
-    public @Nullable LibationTank tankFor(@Nullable Direction side) {
-        return this.byproductFace(side) ? null : this.tank;
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, type, (vessel, side) -> vessel.libationTank());
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, VesselBlockEntity blockEntity) {
@@ -309,14 +244,13 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
             return;
         }
         blockEntity.drain.tick(blockEntity);
-        blockEntity.byproductDrain.tick(blockEntity);
         blockEntity.tickPass();
         blockEntity.updateLid(level, pos, state);
         blockEntity.sync.tick();
     }
 
     /**
-     * Runs the pass on the contents, or waits with a reason. A processed vessel waits for it to empty.
+     * Runs the pass on the contents, or waits with a reason. A processed vessel waits for its tank to empty.
      */
     private void tickPass() {
         if (this.vessel.operation() == VesselProperties.Operation.NONE) {
@@ -325,7 +259,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         if (this.processed) {
             this.pass.stop();
             this.setBlocked(null);
-            if (this.tank.isEmpty() && this.byproduct.isEmpty()) {
+            if (this.tank.isEmpty()) {
                 this.processed = false;
                 this.sync.syncNow();
             }
@@ -372,7 +306,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
             return;
         }
         this.tank.set(ok.value().main());
-        this.byproduct.set(ok.value().byproduct());
         this.processed = true;
         this.level.playSound(null, this.worldPosition, SoundRegistry.VESSEL_CURE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         this.sync.syncNow();
@@ -421,7 +354,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * The libation left in the main tank and in the byproduct tank after a pass.
+     * The libation left in the tank after a pass, and the byproduct that the pass split off.
      */
     private record PassResult(Libation main, Libation byproduct) {
     }
@@ -449,7 +382,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * A committed change of the main tank. A rise of the volume restarts the pass, the pass runs on the new volume.
+     * A committed change of the tank. A rise of the volume restarts the pass, the pass runs on the new volume.
      */
     private void onTankChanged() {
         int volume = this.tank.libation().volume();
@@ -460,14 +393,13 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * Restores the libation, and the pass state (processed, byproduct) that a broken vessel kept in its item.
+     * Restores the libation, and the pass state (processed, technique, filter) that a broken vessel kept in its item.
      */
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         this.tank.set(components.getOrDefault(DataComponentRegistry.STORED_LIBATION.get(), Libation.EMPTY));
         VesselPass pass = components.get(DataComponentRegistry.STORED_PASS.get());
         if (pass != null) {
-            this.byproduct.set(pass.byproduct());
             this.processed = pass.processed();
             this.technique = pass.technique();
             this.filter = pass.filter().orElse(null);
@@ -484,7 +416,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         if (!this.tank.isEmpty()) {
             components.set(DataComponentRegistry.STORED_LIBATION.get(), this.tank.libation());
         }
-        VesselPass pass = new VesselPass(this.processed, this.byproduct.libation(), this.technique, this.filter());
+        VesselPass pass = new VesselPass(this.processed, this.technique, this.filter());
         if (!pass.isDefault()) {
             components.set(DataComponentRegistry.STORED_PASS.get(), pass);
         }
@@ -494,9 +426,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.tank.deserialize(input.childOrEmpty("libation"));
-        this.byproduct.deserialize(input.childOrEmpty("byproduct"));
         this.drain.load(input);
-        this.byproductDrain.load(input);
         this.pass.load(input);
         this.processed = input.getBooleanOr(PROCESSED_KEY, false);
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
@@ -509,9 +439,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         this.tank.serialize(output.child("libation"));
-        this.byproduct.serialize(output.child("byproduct"));
         this.drain.save(output);
-        this.byproductDrain.save(output);
         this.pass.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putBoolean(PROCESSED_KEY, this.processed);
         output.putString(TECHNIQUE_KEY, this.technique.name());
@@ -542,28 +470,5 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
             }
         }
         return null;
-    }
-
-    /**
-     * The fluid view of the byproduct of a Natron Bed: it gives out only once the main tank is empty, and takes no input.
-     */
-    private static final class ByproductOutput extends ExtractOnlyResourceHandler<FluidResource> {
-
-        private final LibationTank main;
-
-        private ByproductOutput(LibationTank byproduct, LibationTank main) {
-            super(byproduct);
-            this.main = main;
-        }
-
-        @Override
-        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
-            return this.main.isEmpty() ? super.extract(index, resource, amount, transaction) : 0;
-        }
-
-        @Override
-        public int extract(FluidResource resource, int amount, TransactionContext transaction) {
-            return this.main.isEmpty() ? super.extract(resource, amount, transaction) : 0;
-        }
     }
 }

@@ -11,7 +11,6 @@ import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -25,9 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
 
@@ -38,7 +35,6 @@ import java.util.Optional;
  *     <li>vessel that runs the Directed technique, sneaking with an item in the off hand: sets the filter from the item's first
  *     principle, the item is not consumed</li>
  *     <li>Libation Slab, sneaking: cycles between dissolution and sealing</li>
- *     <li>vessel tap, sneaking: flips the tap between the main libation and the byproduct</li>
  * </ul>
  * Machines without techniques (the Natron Bed, the Storage Jar) are not handled, so the click keeps its golem meaning.
  */
@@ -53,11 +49,6 @@ final class StylusTechniqueInteraction {
      * @return whether the click was a technique gesture on a machine, and was handled
      */
     static boolean interact(ServerLevel level, ServerPlayer player, BlockPos pos, InteractionHand hand) {
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof VesselTapBlock) {
-            return toggleTap(level, player, pos, state);
-        }
-
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof VesselBlockEntity vessel && vessel.properties().hasTechniques()) {
             ItemStack offhand = player.getOffhandItem();
@@ -70,16 +61,6 @@ final class StylusTechniqueInteraction {
             return cycle(level, player, pos, slab.cycleTechnique());
         }
         return false;
-    }
-
-    private static boolean toggleTap(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
-        BlockState toggled = state.cycle(VesselTapBlock.BYPRODUCT);
-        level.setBlock(pos, toggled, Block.UPDATE_ALL);
-        level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        String role = toggled.getValue(VesselTapBlock.BYPRODUCT) ? "byproduct" : "main";
-        player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.tap_role",
-                Component.translatable("tap_role.principiamagica." + role)));
-        return true;
     }
 
     private static boolean cycle(ServerLevel level, ServerPlayer player, BlockPos pos, Technique technique) {

@@ -105,12 +105,12 @@ public class ClayPhialItem extends Item {
         if (player == null) {
             return InteractionResult.PASS;
         }
-        // A face that exposes a tank of a container of ours moves Ka directly. Other faces (the byproduct of a Natron Bed from below) take mB.
-        if (level.getBlockEntity(pos) instanceof LibationContainer container && container.tankFor(context.getClickedFace()) != null) {
+        // A container of ours moves Ka directly through its tank. Other blocks take mB through their fluid capability.
+        if (level.getBlockEntity(pos) instanceof LibationContainer container) {
             if (level.isClientSide()) {
                 return InteractionResult.SUCCESS;
             }
-            return this.useOnContainer(level, pos, container, container.tankFor(context.getClickedFace()), player, context.getHand());
+            return this.useOnContainer(level, pos, container, container.libationTank(), player, context.getHand());
         }
 
         ResourceHandler<FluidResource> blockHandler = level.getCapability(Capabilities.Fluid.BLOCK, pos, context.getClickedFace());

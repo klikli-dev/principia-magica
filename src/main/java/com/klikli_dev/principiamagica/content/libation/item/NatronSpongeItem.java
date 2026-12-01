@@ -7,7 +7,6 @@ package com.klikli_dev.principiamagica.content.libation.item;
 import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
-import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.ChatFormatting;
@@ -57,20 +56,7 @@ public class NatronSpongeItem extends Item {
         }
 
         Libation poured = pourOut(blockHandler);
-        // A natron bed is discarded as a whole, whatever face is used. From the bottom face only its byproduct is exposed, so pouring
-        // out yields nothing while the main tank is full: the main libation is then taken from the bed and shown as poured.
-        boolean discarded = false;
-        if (level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
-            Libation remaining = vessel.libationTank().libation();
-            if (poured.isEmpty()) {
-                poured = remaining;
-            }
-            if (!remaining.isEmpty() || !vessel.getByproduct().isEmpty()) {
-                vessel.discardBed();
-                discarded = true;
-            }
-        }
-        if (poured.isEmpty() && !discarded) {
+        if (poured.isEmpty()) {
             return InteractionResult.PASS;
         }
 

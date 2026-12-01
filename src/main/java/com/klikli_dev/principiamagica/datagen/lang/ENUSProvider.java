@@ -281,7 +281,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
 this.add("hud.principiamagica.slab.queue", "Queue: %s");
 this.add("hud.principiamagica.vessel.processing", "Processing: %s%%");
 this.add("hud.principiamagica.vessel.processed", "Processed, empties to run again");
-this.add("hud.principiamagica.natron_bed.byproduct", "Byproduct: %s mB");
 this.add("hud.principiamagica.blocked", "Waiting: %s");
 this.add("hud.principiamagica.blocked.too_few_links", "Needs at least two links");
 this.add("hud.principiamagica.blocked.no_unitable_pair", "No two primals can unite here");
@@ -309,8 +308,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("technique.principiamagica.directed", "Directed");
         this.add("technique.principiamagica.balanced", "Balanced");
         this.add("technique.principiamagica.sealing", "Sealing");
-        this.add("tap_role.principiamagica.main", "main libation");
-        this.add("tap_role.principiamagica.byproduct", "byproduct");
         this.add("hud.principiamagica.imbuing.potency", "Imbuing: Potency %s");
         this.add("hud.principiamagica.imbuing.progress", "Imbuing: %s%%");
         this.add("hud.principiamagica.crystallising", "Crystallising: %s%%");
@@ -388,7 +385,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.stylus.technique_set", "Technique: %s");
         this.add("message.principiamagica.stylus.filter_set", "Filter: %s");
         this.add("message.principiamagica.stylus.no_filter_item", "Hold an offering or a phial in the off hand to set the filter");
-        this.add("message.principiamagica.stylus.tap_role", "Tap drains the %s");
         this.add("message.principiamagica.stylus.picked_up", "Golem picked up, its workplace is kept");
 
         this.add("tooltip.principiamagica.copper_stylus.selected", "Selected golem: %s");

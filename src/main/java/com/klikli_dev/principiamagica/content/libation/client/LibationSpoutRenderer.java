@@ -37,8 +37,7 @@ public class LibationSpoutRenderer implements BlockEntityRenderer<LibationSpoutB
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facing = blockEntity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         state.flowing = blockEntity.getDrips().isActive();
-        state.flowColor = LibationEffects.hostColor(blockEntity.getLevel(), blockEntity.getBlockPos(), state.facing,
-                LibationEffects.byproductTap(blockEntity.getBlockState()));
+        state.flowColor = LibationEffects.hostColor(blockEntity.getLevel(), blockEntity.getBlockPos(), state.facing);
     }
 
     @Override

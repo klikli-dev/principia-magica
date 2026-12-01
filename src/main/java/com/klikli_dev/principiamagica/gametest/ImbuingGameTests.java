@@ -218,10 +218,10 @@ public class ImbuingGameTests {
     }
 
     /**
-     * A processed Natron Bed keeps its processed flag and its byproduct when it is broken and placed again: the placed vessel does
-     * not run its pass again, and holds the same main libation and byproduct.
+     * A processed Natron Bed keeps its processed flag when it is broken and placed again: the placed vessel does not run its pass
+     * again, and holds the same main libation.
      */
-    public static void vesselBreakKeepsProcessedAndByproduct(GameTestHelper helper) {
+    public static void vesselBreakKeepsProcessed(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
         VesselBlockEntity bed = (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(ORIGIN));
         bed.libationTank().set(Libation.ofVolume(SILT_ASH_TWICE, 100));
@@ -229,8 +229,7 @@ public class ImbuingGameTests {
         helper.runAfterDelay(400, () -> {
             helper.assertTrue(bed.isProcessed(), "The bed should run its purification, it is not processed");
             Libation main = bed.getLibation();
-            Libation byproduct = bed.getByproduct();
-            helper.assertTrue(!byproduct.isEmpty(), "The bed should hold a byproduct");
+            helper.assertTrue(!main.isEmpty(), "The bed should hold its main libation");
 
             DataComponentMap components = bed.collectComponents();
             ItemStack item = new ItemStack(ItemRegistry.NATRON_BED.get());
@@ -243,7 +242,6 @@ public class ImbuingGameTests {
 
             helper.assertTrue(placed.isProcessed(), "A broken processed vessel should be processed when placed again");
             helper.assertTrue(placed.getLibation().equals(main), "The main libation should survive the break, got " + placed.getLibation());
-            helper.assertTrue(placed.getByproduct().equals(byproduct), "The byproduct should survive the break, got " + placed.getByproduct());
 
             helper.runAfterDelay(40, () -> {
                 helper.assertTrue(placed.isProcessed() && placed.getLibation().equals(main),

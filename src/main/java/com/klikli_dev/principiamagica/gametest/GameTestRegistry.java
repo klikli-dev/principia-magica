@@ -556,8 +556,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_NEEDS_LIGHT =
             TEST_FUNCTIONS.register("imbuing_crystallisation_needs_light", () -> ImbuingGameTests::crystallisationNeedsLight);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED_AND_BYPRODUCT =
-            TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed_and_byproduct", () -> ImbuingGameTests::vesselBreakKeepsProcessedAndByproduct);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED =
+            TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed", () -> ImbuingGameTests::vesselBreakKeepsProcessed);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =
             TEST_FUNCTIONS.register("alchemy_processed_vessel_rejects_input", () -> AlchemyGameTests::processedVesselRejectsInput);
@@ -600,11 +600,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_SEALING_WAITS =
             TEST_FUNCTIONS.register("technique_slab_sealing_waits_without_bitumen", () -> TechniqueGameTests::slabSealingWaitsWithoutBitumen);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BYPRODUCT_TAP =
-            TEST_FUNCTIONS.register("technique_byproduct_tap_drains_only_byproduct", () -> TechniqueGameTests::byproductTapDrainsOnlyByproduct);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_TAP_DRAINS_MAIN =
+            TEST_FUNCTIONS.register("technique_tap_drains_main_libation", () -> TechniqueGameTests::tapDrainsMainLibation);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_STYLUS_CYCLES =
-            TEST_FUNCTIONS.register("technique_stylus_cycles_technique_and_tap_role", () -> TechniqueGameTests::stylusCyclesTechniqueAndTapRole);
+            TEST_FUNCTIONS.register("technique_stylus_cycles_technique", () -> TechniqueGameTests::stylusCyclesTechnique);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_STYLUS_FILTER =
             TEST_FUNCTIONS.register("technique_stylus_sets_filter_from_offhand", () -> TechniqueGameTests::stylusSetsFilterFromOffhand);
@@ -998,7 +998,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TECHNIQUE_SLAB_TOP_UP_SHARD_SAPLING, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_SLAB_SEALS, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_SLAB_SEALING_WAITS, environment, structure, 300, 0);
-        registerTest(event, TECHNIQUE_BYPRODUCT_TAP, environment, structure, 600, 0);
+        registerTest(event, TECHNIQUE_TAP_DRAINS_MAIN, environment, structure, 600, 0);
         registerTest(event, TECHNIQUE_STYLUS_CYCLES, environment, structure, 60, 0);
         registerTest(event, TECHNIQUE_STYLUS_FILTER, environment, structure, 60, 0);
     }
@@ -1013,7 +1013,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_NEEDS_LIGHT, environment, structure, 550, 0);
-        registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED_AND_BYPRODUCT, environment, structure, 500, 0);
+        registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
     }
 
     private static void registerTest(

@@ -18,8 +18,6 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
-import java.util.function.BooleanSupplier;
-
 /**
  * Drains the libation of a {@link LibationTank} through an open spout into the drain target below the spout, at the rate of
  * {@link LibationFlow}. Waits while the spout is closed, there is no target, or the target does not accept the portion.
@@ -30,22 +28,9 @@ import java.util.function.BooleanSupplier;
 public final class LibationDrain {
 
     private static final String COLOR_KEY = "drain_color";
-    private static final String BYPRODUCT_COLOR_KEY = "byproduct_drain_color";
 
     private final LibationTank tank;
     private final SyncThrottle sync;
-    /**
-     * Whether this drain takes the byproduct of its host, through a byproduct tap, instead of the main libation.
-     */
-    private final boolean byproduct;
-    /**
-     * The key the colour is saved under, separate for the main and the byproduct drain so both survive a save.
-     */
-    private final String colorKey;
-    /**
-     * Whether the drain may run right now, e.g. a Natron Bed releases its byproduct only once its main tank is empty.
-     */
-    private final BooleanSupplier open;
     private int cooldown;
     /**
      * True from the portion that starts the drain until the drain stops, so the stop is synced once.
@@ -55,27 +40,14 @@ public final class LibationDrain {
     private int color = Chain.EMPTY.color();
 
     /**
-     * A drain of the main libation through any open spout.
+     * A drain of the libation through any open spout.
      *
      * @param tank the tank that is drained.
      * @param sync the throttle of the host of the tank.
      */
     public LibationDrain(LibationTank tank, SyncThrottle sync) {
-        this(tank, sync, false, () -> true);
-    }
-
-    /**
-     * @param tank      the tank that is drained.
-     * @param sync      the throttle of the host of the tank.
-     * @param byproduct true to drain through byproduct taps only, false for the main spouts.
-     * @param open      whether the drain may run right now.
-     */
-    public LibationDrain(LibationTank tank, SyncThrottle sync, boolean byproduct, BooleanSupplier open) {
         this.tank = tank;
         this.sync = sync;
-        this.byproduct = byproduct;
-        this.colorKey = byproduct ? BYPRODUCT_COLOR_KEY : COLOR_KEY;
-        this.open = open;
     }
 
     /**
@@ -97,9 +69,9 @@ public final class LibationDrain {
         if (level == null) {
             return;
         }
-        BlockPos spout = LibationUtils.openSpout(level, host.getBlockPos(), this.byproduct);
+        BlockPos spout = LibationUtils.openSpout(level, host.getBlockPos());
         // A spout that would drain into its own host is refused: the libation would only go round in circles
-        if (spout == null || this.tank.isEmpty() || !this.open.getAsBoolean() || spout.below().equals(host.getBlockPos())) {
+        if (spout == null || this.tank.isEmpty() || spout.below().equals(host.getBlockPos())) {
             this.stop();
             return;
         }
@@ -162,10 +134,10 @@ public final class LibationDrain {
     }
 
     public void load(ValueInput input) {
-        this.color = input.getIntOr(this.colorKey, Chain.EMPTY.color());
+        this.color = input.getIntOr(COLOR_KEY, Chain.EMPTY.color());
     }
 
     public void save(ValueOutput output) {
-        output.putInt(this.colorKey, this.color);
+        output.putInt(COLOR_KEY, this.color);
     }
 }
