@@ -258,6 +258,13 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         return this.drain.color();
     }
 
+    /**
+     * @return the colour of the byproduct drained last through a byproduct tap, kept after the byproduct tank empties.
+     */
+    public int getByproductDrainColor() {
+        return this.byproductDrain.color();
+    }
+
     @Override
     public int comparatorSignal() {
         return this.tank.comparatorSignal();
@@ -489,6 +496,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.tank.deserialize(input.childOrEmpty("libation"));
         this.byproduct.deserialize(input.childOrEmpty("byproduct"));
         this.drain.load(input);
+        this.byproductDrain.load(input);
         this.pass.load(input);
         this.processed = input.getBooleanOr(PROCESSED_KEY, false);
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
@@ -503,6 +511,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.tank.serialize(output.child("libation"));
         this.byproduct.serialize(output.child("byproduct"));
         this.drain.save(output);
+        this.byproductDrain.save(output);
         this.pass.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putBoolean(PROCESSED_KEY, this.processed);
         output.putString(TECHNIQUE_KEY, this.technique.name());

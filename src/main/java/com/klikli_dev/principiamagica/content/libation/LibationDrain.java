@@ -30,6 +30,7 @@ import java.util.function.BooleanSupplier;
 public final class LibationDrain {
 
     private static final String COLOR_KEY = "drain_color";
+    private static final String BYPRODUCT_COLOR_KEY = "byproduct_drain_color";
 
     private final LibationTank tank;
     private final SyncThrottle sync;
@@ -37,6 +38,10 @@ public final class LibationDrain {
      * Whether this drain takes the byproduct of its host, through a byproduct tap, instead of the main libation.
      */
     private final boolean byproduct;
+    /**
+     * The key the colour is saved under, separate for the main and the byproduct drain so both survive a save.
+     */
+    private final String colorKey;
     /**
      * Whether the drain may run right now, e.g. a Natron Bed releases its byproduct only once its main tank is empty.
      */
@@ -69,6 +74,7 @@ public final class LibationDrain {
         this.tank = tank;
         this.sync = sync;
         this.byproduct = byproduct;
+        this.colorKey = byproduct ? BYPRODUCT_COLOR_KEY : COLOR_KEY;
         this.open = open;
     }
 
@@ -156,10 +162,10 @@ public final class LibationDrain {
     }
 
     public void load(ValueInput input) {
-        this.color = input.getIntOr(COLOR_KEY, Chain.EMPTY.color());
+        this.color = input.getIntOr(this.colorKey, Chain.EMPTY.color());
     }
 
     public void save(ValueOutput output) {
-        output.putInt(COLOR_KEY, this.color);
+        output.putInt(this.colorKey, this.color);
     }
 }

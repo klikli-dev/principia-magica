@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.chain.Chain;
@@ -74,7 +75,14 @@ public final class LibationEffects implements LibationClientEffects.Handler {
 
         Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         LibationGeometry.Point drip = state.getBlock() instanceof LibationSpoutBlock ? LibationGeometry.SPOUT_DRIP : LibationGeometry.VESSEL_DRIP;
-        spawnDrip(clientLevel, pos, facing, drip, hostColor(level, pos, facing));
+        spawnDrip(clientLevel, pos, facing, drip, hostColor(level, pos, facing, byproductTap(state)));
+    }
+
+    /**
+     * @return whether the state is a vessel tap that drains the byproduct of its vessel.
+     */
+    static boolean byproductTap(BlockState state) {
+        return state.getBlock() instanceof VesselTapBlock && state.getValue(VesselTapBlock.BYPRODUCT);
     }
 
     @Override
@@ -122,15 +130,16 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     }
 
     /**
-     * @return the drain colour of the host of a spout, the run-off of a slab or the drain of a vessel.
+     * @param byproduct true for a byproduct tap, which takes the colour of the byproduct drain of its vessel.
+     * @return the drain colour of the host of a spout: the run-off of a slab, or the main or byproduct drain of a vessel.
      */
-    static int hostColor(@Nullable Level level, BlockPos spout, Direction facing) {
+    static int hostColor(@Nullable Level level, BlockPos spout, Direction facing, boolean byproduct) {
         BlockEntity host = level == null ? null : level.getBlockEntity(spout.relative(facing.getOpposite()));
         if (host instanceof LibationSlabBlockEntity slab) {
             return slab.getDrainColor();
         }
         if (host instanceof VesselBlockEntity vessel) {
-            return vessel.getDrainColor();
+            return byproduct ? vessel.getByproductDrainColor() : vessel.getDrainColor();
         }
         return Chain.EMPTY.color();
     }
