@@ -49,6 +49,7 @@ public abstract class SpoutBlock extends BaseEntityBlock {
         }
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+                .setValue(BlockStateProperties.POWERED, false)
                 .setValue(BlockStateProperties.OPEN, false));
     }
 
@@ -113,11 +114,12 @@ public abstract class SpoutBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.OPEN);
+        builder.add(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.OPEN, BlockStateProperties.POWERED);
     }
 
     /**
-     * The spout must be placed on a horizontal side of a valid host, and the host may hold only one spout.
+     * The spout must be placed on a horizontal side of a valid host, and the host may hold only one spout. A spout placed without
+     * a redstone signal is open, one placed with a signal is closed.
      */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -129,7 +131,11 @@ public abstract class SpoutBlock extends BaseEntityBlock {
         if (!this.acceptsHost(context.getLevel().getBlockEntity(host)) || LibationUtils.spoutSide(context.getLevel(), host) != null) {
             return null;
         }
-        return this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        boolean powered = context.getLevel().hasNeighborSignal(context.getClickedPos());
+        return this.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
+                .setValue(BlockStateProperties.POWERED, powered)
+                .setValue(BlockStateProperties.OPEN, !powered);
     }
 
     @Override
@@ -138,7 +144,8 @@ public abstract class SpoutBlock extends BaseEntityBlock {
     }
 
     /**
-     * Drops the spout as an item once its host is gone. Redstone opens and closes it.
+     * Drops the spout as an item once its host is gone. Redstone is a stop valve: a rising edge closes the spout, a falling edge opens it.
+     * Only the edges change the spout, so a spout opened by hand stays open until the next edge.
      */
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
@@ -150,9 +157,9 @@ public abstract class SpoutBlock extends BaseEntityBlock {
             return;
         }
         boolean powered = level.hasNeighborSignal(pos);
-        if (powered != state.getValue(BlockStateProperties.OPEN)) {
-            level.setBlock(pos, state.setValue(BlockStateProperties.OPEN, powered), Block.UPDATE_ALL);
-            this.playToggleSound(level, pos, powered);
+        if (powered != state.getValue(BlockStateProperties.POWERED)) {
+            level.setBlock(pos, state.setValue(BlockStateProperties.POWERED, powered).setValue(BlockStateProperties.OPEN, !powered), Block.UPDATE_ALL);
+            this.playToggleSound(level, pos, !powered);
         }
     }
 

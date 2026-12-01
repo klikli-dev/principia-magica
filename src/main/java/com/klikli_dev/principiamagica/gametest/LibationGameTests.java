@@ -109,20 +109,89 @@ public class LibationGameTests {
     }
 
     /**
-     * A redstone signal at the spout opens it, the same way it opened the vessel taps.
+     * A spout placed on the side of a slab is open when no redstone signal reaches it.
      */
-    public static void spoutOpensFromRedstone(GameTestHelper helper) {
+    public static void spoutIsPlacedOpen(GameTestHelper helper) {
+        BlockPos slab = new BlockPos(3, 2, 3);
+        BlockPos spout = new BlockPos(3, 2, 2);
+        helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        placeSpoutByItem(helper, slab, spout);
+
+        helper.runAfterDelay(1, () -> {
+            helper.assertBlockProperty(spout, BlockStateProperties.OPEN, true);
+            helper.assertBlockProperty(spout, BlockStateProperties.POWERED, false);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Redstone is a stop valve: a signal at the spout closes it, the same way it closed the vessel taps.
+     */
+    public static void spoutClosesFromRedstone(GameTestHelper helper) {
         BlockPos slab = new BlockPos(3, 2, 3);
         BlockPos spout = new BlockPos(3, 2, 2);
         BlockPos power = new BlockPos(3, 2, 1);
         helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
-        helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        placeSpoutByItem(helper, slab, spout);
         helper.setBlock(power, Blocks.REDSTONE_BLOCK);
 
+        helper.runAfterDelay(2, () -> {
+            helper.assertBlockProperty(spout, BlockStateProperties.POWERED, true);
+            helper.assertBlockProperty(spout, BlockStateProperties.OPEN, false);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Once the redstone signal ends the spout opens again, on the falling edge.
+     */
+    public static void spoutReopensWhenUnpowered(GameTestHelper helper) {
+        BlockPos slab = new BlockPos(3, 2, 3);
+        BlockPos spout = new BlockPos(3, 2, 2);
+        BlockPos power = new BlockPos(3, 2, 1);
+        helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        placeSpoutByItem(helper, slab, spout);
+        helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+
+        helper.runAfterDelay(2, () -> {
+            helper.assertBlockProperty(spout, BlockStateProperties.OPEN, false);
+            helper.setBlock(power, Blocks.AIR);
+            helper.runAfterDelay(2, () -> {
+                helper.assertBlockProperty(spout, BlockStateProperties.POWERED, false);
+                helper.assertBlockProperty(spout, BlockStateProperties.OPEN, true);
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * A spout opened by hand stays open through neighbour updates. Only a redstone edge changes it.
+     */
+    public static void handOpenedSpoutSurvivesNeighbourUpdate(GameTestHelper helper) {
+        BlockPos slab = new BlockPos(3, 2, 3);
+        BlockPos spout = new BlockPos(3, 2, 2);
+        BlockPos neighbour = new BlockPos(3, 1, 2);
+        helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+                .setValue(BlockStateProperties.OPEN, true));
+
+        helper.setBlock(neighbour, Blocks.STONE);
         helper.runAfterDelay(2, () -> {
             helper.assertBlockProperty(spout, BlockStateProperties.OPEN, true);
             helper.succeed();
         });
+    }
+
+    /**
+     * Places a spout item on the north side of the slab, the way a player does, so the spout takes its placement state.
+     */
+    private static void placeSpoutByItem(GameTestHelper helper, BlockPos slab, BlockPos spout) {
+        Player player = helper.makeMockServerPlayerInLevel();
+        BlockPos absoluteSlab = helper.absolutePos(slab);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absoluteSlab), Direction.NORTH, absoluteSlab, false);
+        new ItemStack(ItemRegistry.LIBATION_SPOUT.get()).useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        helper.assertBlockState(spout, state -> state.is(BlockRegistry.LIBATION_SPOUT.get()), state -> Component.literal("The spout item should place a spout"));
     }
 
     /**
@@ -385,7 +454,7 @@ public class LibationGameTests {
         LibationSlabBlockEntity be = stockSlab(helper, slab);
         ImbuingTroughBlockEntity troughBe = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
 
-        // The spout opens once the storage is full, as in slabDrainsOnlyThroughOpenSpout: neighbour updates close an unpowered spout.
+        // The spout is opened by hand once the storage is full, as in slabDrainsOnlyThroughOpenSpout.
         helper.runAfterDelay(60, () -> {
             helper.assertTrue(be.getStored().volume() == 250, "The slab should store the 50 mB of ash while the spout is closed, stored " + be.getStored().volume());
             helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState()

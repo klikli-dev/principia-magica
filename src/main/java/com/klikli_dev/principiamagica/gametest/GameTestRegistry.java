@@ -433,8 +433,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_POPS_OFF_WHEN_HOST_IS_REMOVED =
             TEST_FUNCTIONS.register("libation_spout_pops_off_when_host_is_removed", () -> LibationGameTests::spoutPopsOffWhenHostIsRemoved);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_OPENS_FROM_REDSTONE =
-            TEST_FUNCTIONS.register("libation_spout_opens_from_redstone", () -> LibationGameTests::spoutOpensFromRedstone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_IS_PLACED_OPEN =
+            TEST_FUNCTIONS.register("libation_spout_is_placed_open", () -> LibationGameTests::spoutIsPlacedOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_CLOSES_FROM_REDSTONE =
+            TEST_FUNCTIONS.register("libation_spout_closes_from_redstone", () -> LibationGameTests::spoutClosesFromRedstone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_REOPENS_WHEN_UNPOWERED =
+            TEST_FUNCTIONS.register("libation_spout_reopens_when_unpowered", () -> LibationGameTests::spoutReopensWhenUnpowered);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_HAND_OPENED_SPOUT_SURVIVES_NEIGHBOUR_UPDATE =
+            TEST_FUNCTIONS.register("libation_hand_opened_spout_survives_neighbour_update", () -> LibationGameTests::handOpenedSpoutSurvivesNeighbourUpdate);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_dissolves_without_spout", () -> LibationGameTests::slabDissolvesWithoutSpout);
@@ -1061,8 +1070,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TECHNIQUE_ALEMBIC_REVERSES, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_BASIN_DIRECTED, environment, structure, 250 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, TECHNIQUE_BASIN_BALANCED, environment, structure, 250 + LightSettle.MAX_WAIT_TICKS, 0);
-        registerTest(event, TECHNIQUE_SLAB_TOP_UP, environment, structure, 200, 0);
-        registerTest(event, TECHNIQUE_SLAB_TOP_UP_SHARD_SAPLING, environment, structure, 200, 0);
+        registerTest(event, TECHNIQUE_SLAB_REFUSES_DIFFERENT_LIBATION, environment, structure, 200, 0);
+        registerTest(event, TECHNIQUE_SLAB_TAKES_IDENTICAL_CHAIN, environment, structure, 200, 0);
         registerTest(event, TECHNIQUE_TAP_DRAINS_MAIN, environment, structure, 600, 0);
         registerTest(event, TECHNIQUE_STYLUS_CYCLES, environment, structure, 60, 0);
         registerTest(event, TECHNIQUE_STYLUS_FILTER, environment, structure, 60, 0);
