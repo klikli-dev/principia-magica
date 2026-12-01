@@ -19,15 +19,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Renders the water of the slab and its queue: each stack of the queue lies on the water in its own place, the front stack first.
+ * Renders the water of the slab and the front stack of its queue, which lies in the centre of the water while it dissolves.
  */
 public class LibationSlabRenderer implements BlockEntityRenderer<LibationSlabBlockEntity, LibationSlabRenderState> {
 
-    private static final float ITEM_SCALE = 0.25F;
+    private static final float ITEM_SCALE = 0.55F;
     private static final float MIN_DISSOLVE_SCALE = 0.05F;
 
     private final ItemModelResolver itemModelResolver;
@@ -47,7 +46,7 @@ public class LibationSlabRenderer implements BlockEntityRenderer<LibationSlabBlo
     public void extractRenderState(LibationSlabBlockEntity blockEntity, LibationSlabRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.spoutSide = blockEntity.getBlockState().getValue(LibationSlabBlock.SPOUT).direction();
-        state.items = FlatItems.extract(this.itemModelResolver, blockEntity.getLevel(), singles(blockEntity.getQueue()), blockEntity.getBlockPos());
+        state.items = FlatItems.extract(this.itemModelResolver, blockEntity.getLevel(), front(blockEntity.getQueue()), blockEntity.getBlockPos());
         state.dissolvingSlot = blockEntity.getDissolveSlot();
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
         state.dissolveScale = blockEntity.isDissolving()
@@ -71,23 +70,18 @@ public class LibationSlabRenderer implements BlockEntityRenderer<LibationSlabBlo
         float surfaceY = state.water.visible
                 ? state.water.surfaceY + LibationGeometry.ITEM_LIFT
                 : LibationGeometry.SLAB_SURFACE_Y * LibationGeometry.PIXEL;
-        int slots = Math.min(state.items.size(), LibationGeometry.QUEUE_X.length);
-        for (int index = 0; index < slots; index++) {
-            float scale = ITEM_SCALE * (index == 0 ? state.dissolveScale : 1.0F);
-            FlatItems.submit(poseStack, submitNodeCollector, state.items.get(index),
-                    LibationGeometry.QUEUE_X[index] * LibationGeometry.PIXEL, surfaceY, LibationGeometry.QUEUE_Z[index] * LibationGeometry.PIXEL,
-                    0.0F, scale, state.lightCoords);
+        if (!state.items.isEmpty()) {
+            float center = LibationGeometry.SLAB_ITEM_CENTER * LibationGeometry.PIXEL;
+            FlatItems.submit(poseStack, submitNodeCollector, state.items.get(0), center, surfaceY, center, 0.0F,
+                    ITEM_SCALE * state.dissolveScale, state.lightCoords);
         }
     }
 
     /**
-     * A single copy of each stack, so the queue shows one item per stack regardless of the count.
+     * A single copy of the front stack, or an empty list if the queue is empty. The slab shows one item regardless of the count.
+     * The waiting stacks are not drawn: beside the front item there is no room on the water for them.
      */
-    private static List<ItemStack> singles(List<ItemStack> stacks) {
-        List<ItemStack> singles = new ArrayList<>(stacks.size());
-        for (ItemStack stack : stacks) {
-            singles.add(stack.copyWithCount(1));
-        }
-        return singles;
+    private static List<ItemStack> front(List<ItemStack> stacks) {
+        return stacks.isEmpty() ? List.of() : List.of(stacks.get(0).copyWithCount(1));
     }
 }
