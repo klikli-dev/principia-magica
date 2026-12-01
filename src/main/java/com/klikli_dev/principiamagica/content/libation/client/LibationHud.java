@@ -129,15 +129,7 @@ public class LibationHud {
             lines.add(libationLine(libation));
             barFraction = libation.volume() / (float) nemset.libationTank().limits().maxVolume();
             barColor = libation.chain().color();
-            Libation pending = nemset.pendingPour();
-            if (!pending.isEmpty()) {
-                lines.add(Component.translatable("hud.principiamagica.nemset.pending", libationLine(pending)));
-            }
-            String mode = nemset.mode() == NemsetJarBlockEntity.Mode.RELEASING ? "hud.principiamagica.nemset.releasing" : "hud.principiamagica.nemset.collecting";
-            lines.add(Component.translatable(mode));
-            if (nemset.blockedReason() != null) {
-                lines.add(blockedLine(nemset.blockedReason()));
-            }
+            lines.addAll(nemsetLines(nemset));
         } else if (blockEntity instanceof VesselBlockEntity vessel) {
             Libation libation = vessel.getLibation();
             lines.add(libationLine(libation));
@@ -178,9 +170,26 @@ public class LibationHud {
     }
 
     /**
-     * @return the chain, the volume and the Ka of the libation, or the empty line.
+     * @return the lines of the Nemset Jar after its libation: the pending pour, the mode and the reason it waits. Shared with the Jade plugin.
      */
-    private static Component libationLine(Libation libation) {
+    public static List<Component> nemsetLines(NemsetJarBlockEntity nemset) {
+        List<Component> lines = new ArrayList<>();
+        Libation pending = nemset.pendingPour();
+        if (!pending.isEmpty()) {
+            lines.add(Component.translatable("hud.principiamagica.nemset.pending", libationLine(pending)));
+        }
+        String mode = nemset.mode() == NemsetJarBlockEntity.Mode.RELEASING ? "hud.principiamagica.nemset.releasing" : "hud.principiamagica.nemset.collecting";
+        lines.add(Component.translatable(mode));
+        if (nemset.blockedReason() != null) {
+            lines.add(blockedLine(nemset.blockedReason()));
+        }
+        return lines;
+    }
+
+    /**
+     * @return the chain, the volume and the Ka of the libation, or the empty line. Shared with the Jade plugin.
+     */
+    public static Component libationLine(Libation libation) {
         if (libation.isEmpty()) {
             return Component.translatable("hud.principiamagica.libation.empty");
         }
