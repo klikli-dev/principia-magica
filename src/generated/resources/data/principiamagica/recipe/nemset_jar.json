@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "L": "minecraft:lapis_lazuli",
+    "L": "#principiamagica:nemset_jar_corners",
     "S": "principiamagica:libation_slab",
     "T": "minecraft:terracotta"
   },

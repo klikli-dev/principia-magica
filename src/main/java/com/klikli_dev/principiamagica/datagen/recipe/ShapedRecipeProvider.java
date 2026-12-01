@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
+import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderGetter;
@@ -119,9 +120,11 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("TCT", "T T", "TTT"),
                 Map.of('T', Items.TERRACOTTA, 'C', Items.COAL));
 
-        this.shaped(consumer, ItemRegistry.NEMSET_JAR.get(),
+        this.recipe(consumer, PrincipiaMagica.loc("nemset_jar"), ItemRegistry.NEMSET_JAR.get(), 1, DataComponentPatch.EMPTY,
                 List.of("LTL", "TST", "LTL"),
-                Map.of('T', Items.TERRACOTTA, 'L', Items.LAPIS_LAZULI, 'S', ItemRegistry.LIBATION_SLAB.get()));
+                Map.of('T', Ingredient.of(Items.TERRACOTTA),
+                        'L', Ingredient.of(this.items.getOrThrow(NemsetJarBlock.CORNERS)),
+                        'S', Ingredient.of(ItemRegistry.LIBATION_SLAB.get())));
 
         this.recipe(consumer, PrincipiaMagica.loc("libation_channel"), ItemRegistry.LIBATION_CHANNEL.get(), 4, DataComponentPatch.EMPTY,
                 List.of("TTT", "T T"),
