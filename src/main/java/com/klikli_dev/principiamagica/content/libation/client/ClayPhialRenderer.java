@@ -4,9 +4,11 @@
 
 package com.klikli_dev.principiamagica.content.libation.client;
 
+import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderState.PrincipleMark;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -21,6 +23,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +31,10 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Draws a fired clay phial, modelled on the alchemical derivative renderer of Theurgy.
@@ -102,6 +108,11 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
      */
     private static final int ICON_COLOR = 0xFFFFFFFF;
 
+    /**
+     * Principle textures by their icon texture id, cached so that each frame only looks them up.
+     */
+    private static final Function<Identifier, Identifier> PRINCIPLE_TEXTURE = Util.memoize(Principle::texture);
+
     @Override
     public void submit(@Nullable ClayPhialRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay, boolean hasFoil, int outlineColor) {
         if (state == null) return;
@@ -111,19 +122,19 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
         poseStack.translate(0.5f, 0.5f, 0.5f);
 
         // Shift in the GUI shows only the principle at full size.
-        Identifier principle = state.principle();
-        if (state.shiftDown() && principle != null) {
-            this.submitPrinciple(principle, FULL_ICON_SCALE, 0f, FULL_OUTLINE_Z, FULL_ICON_Z, poseStack, submitNodeCollector, light, overlay);
+        List<PrincipleMark> principles = state.principles();
+        if (state.shiftDown() && !principles.isEmpty()) {
+            this.submitPrinciple(principles.getFirst().texture(), FULL_ICON_SCALE, 0f, FULL_OUTLINE_Z, FULL_ICON_Z, poseStack, submitNodeCollector, light, overlay);
             return;
         }
 
         // Empty phials are open. Phials holding a principle use the body with the label painted on.
-        Item body = principle == null ? ItemRegistry.CLAY_PHIAL_OPEN_ICON.get() : ItemRegistry.CLAY_PHIAL_LABELED_ICON.get();
+        Item body = principles.isEmpty() ? ItemRegistry.CLAY_PHIAL_OPEN_ICON.get() : ItemRegistry.CLAY_PHIAL_LABELED_ICON.get();
         this.submitItem(new ItemStack(body), ItemDisplayContext.NONE, poseStack, submitNodeCollector, light, overlay, outlineColor);
 
-        if (principle == null) return;
+        if (principles.isEmpty()) return;
 
-        this.submitPrinciple(principle, ICON_SCALE, BELLY_OFFSET_Y, OUTLINE_Z, ICON_Z, poseStack, submitNodeCollector, light, overlay);
+        this.submitPrinciple(principles.getFirst().texture(), ICON_SCALE, BELLY_OFFSET_Y, OUTLINE_Z, ICON_Z, poseStack, submitNodeCollector, light, overlay);
     }
 
     private void submitItem(ItemStack itemStack, ItemDisplayContext displayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay, int outlineColor) {
@@ -143,8 +154,8 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
      * @param outlineZ the z of the outline quads, in block units from the item centre
      * @param iconZ    the z of the icon quad, in block units from the item centre
      */
-    private void submitPrinciple(Identifier principle, float size, float offsetY, float outlineZ, float iconZ, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
-        RenderType renderType = RenderTypes.itemCutout(Principle.texture(principle));
+    private void submitPrinciple(Identifier texture, float size, float offsetY, float outlineZ, float iconZ, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
+        RenderType renderType = RenderTypes.itemCutout(texture);
         float half = size / 2f;
         float texel = size / 16f;
 
@@ -190,9 +201,24 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
         if (stack.isEmpty()) return null;
 
         Libation stored = ClayPhialItem.getStored(stack);
-        Identifier principle = stored.isEmpty() ? null : PrincipiaMagicaRegistries.PRINCIPLE.getKey(stored.chain().links().getFirst().principle().value());
         boolean shiftDown = this.shiftView && Minecraft.getInstance().hasShiftDown();
-        return new ClayPhialRenderState(principle, shiftDown);
+        return new ClayPhialRenderState(marksOf(stored), shiftDown);
+    }
+
+    /**
+     * @return one mark per link of the libation's chain, in chain order. Multiplicity is not represented. Empty if the libation is empty.
+     */
+    private static List<PrincipleMark> marksOf(Libation libation) {
+        List<Link> links = libation.chain().links();
+        if (links.isEmpty()) return List.of();
+
+        List<PrincipleMark> marks = new ArrayList<>(links.size());
+        for (Link link : links) {
+            Principle principle = link.principle().value();
+            Identifier id = PrincipiaMagicaRegistries.PRINCIPLE.getKey(principle);
+            marks.add(new PrincipleMark(PRINCIPLE_TEXTURE.apply(id), principle.color()));
+        }
+        return marks;
     }
 
     @Override
