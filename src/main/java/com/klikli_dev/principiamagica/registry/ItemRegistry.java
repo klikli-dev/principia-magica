@@ -61,6 +61,8 @@ public class ItemRegistry {
     public static final DeferredItem<VesselBlockItem> STORAGE_JAR = ITEMS.registerItem("storage_jar", p -> new VesselBlockItem(BlockRegistry.STORAGE_JAR.get(), p));
     public static final DeferredItem<VesselBlockItem> LIBATION_CHANNEL = ITEMS.registerItem("libation_channel", p -> new VesselBlockItem(BlockRegistry.LIBATION_CHANNEL.get(), p));
 
+    public static final DeferredItem<VesselBlockItem> LIBATION_LIFT = ITEMS.registerItem("libation_lift", p -> new VesselBlockItem(BlockRegistry.LIBATION_LIFT.get(), p));
+
     public static final DeferredItem<BlockItem> LIBATION_RISER = ITEMS.registerSimpleBlockItem("libation_riser", BlockRegistry.LIBATION_RISER);
     public static final DeferredItem<VesselBlockItem> DREGS_JAR = ITEMS.registerItem("dregs_jar", p -> new VesselBlockItem(BlockRegistry.DREGS_JAR.get(), p));
 

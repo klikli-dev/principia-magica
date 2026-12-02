@@ -28,6 +28,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.LIBATION_SLAB.get());
                 output.accept(ItemRegistry.LIBATION_SPOUT.get());
                 output.accept(ItemRegistry.LIBATION_CHANNEL.get());
+        output.accept(ItemRegistry.LIBATION_LIFT.get());
         output.accept(ItemRegistry.LIBATION_RISER.get());
                 output.accept(ItemRegistry.IMBUING_TROUGH.get());
                 output.accept(ItemRegistry.WABET_BASIN.get());

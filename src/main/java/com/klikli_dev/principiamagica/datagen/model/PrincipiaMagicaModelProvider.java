@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
@@ -98,8 +99,27 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");
         channelBlockState(blockModels, BlockRegistry.LIBATION_CHANNEL.get());
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_CHANNEL.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_channel")));
+        liftBlockState(blockModels, BlockRegistry.LIBATION_LIFT.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_LIFT.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_lift")));
         riserBlockState(blockModels, BlockRegistry.LIBATION_RISER.get());
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_RISER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_riser")));
+    }
+
+    /**
+     * The model is modelled for north with the firebox at the front, so it turns to the facing. The lit model swaps in while it moves
+     * libation. Each inlet is modelled for north on its side, and turns to that side.
+     */
+    private static void liftBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            generator.with(facingCondition(facing).term(BlockStateProperties.LIT, false), plainVariant("libation_lift").with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.LIT, true), plainVariant("libation_lift_lit").with(rotation));
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            generator.with(new ConditionBuilder().term(FireLiftBlock.inletProperty(side), true), plainVariant("libation_lift_inlet").with(yRotation(side)));
+        }
+        blockModels.blockStateOutput.accept(generator);
     }
 
     /**

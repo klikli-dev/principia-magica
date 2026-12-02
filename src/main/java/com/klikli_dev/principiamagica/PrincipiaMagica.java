@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationAudit;
@@ -99,6 +100,7 @@ public class PrincipiaMagica {
         modEventBus.addListener(VesselBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ImbuingTroughBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ClayPhialItem::onRegisterCapabilities);
+        modEventBus.addListener(FireLiftBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(PrincipiaMagicaDataGenerators::onGatherData);
     }
 

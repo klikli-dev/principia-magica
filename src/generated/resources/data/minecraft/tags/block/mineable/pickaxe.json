@@ -16,6 +16,7 @@
     "principiamagica:sema_table",
     "principiamagica:libation_channel",
     "principiamagica:libation_riser",
+    "principiamagica:libation_lift",
     "principiamagica:drying_slab"
   ]
 }

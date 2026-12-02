@@ -15,6 +15,8 @@ import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
@@ -232,9 +234,9 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
     private void updateDistance(Level level, BlockPos pos, BlockState state) {
         int nearest = state.getValue(ChannelBlock.EXIT) ? 0 : UNREACHABLE;
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            ChannelBlockEntity neighbour = this.connectedNeighbour(level, pos, state, side);
+            Partner neighbour = this.connectedNeighbour(level, pos, state, side);
             if (neighbour != null) {
-                nearest = Math.min(nearest, neighbour.distance + 1);
+                nearest = Math.min(nearest, neighbour.distance() + 1);
             }
         }
         nearest = Math.min(nearest, UNREACHABLE);
@@ -243,9 +245,9 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
         }
         this.distance = nearest;
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            ChannelBlockEntity neighbour = this.connectedNeighbour(level, pos, state, side);
-            if (neighbour != null) {
-                neighbour.wake();
+            Partner neighbour = this.connectedNeighbour(level, pos, state, side);
+            if (neighbour != null && neighbour.channel() != null) {
+                neighbour.channel().wake();
             }
         }
     }
@@ -258,28 +260,45 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
      * @return true if libation moved.
      */
     private boolean shareWith(Level level, BlockPos pos, BlockState state, Direction side) {
-        ChannelBlockEntity neighbour = this.connectedNeighbour(level, pos, state, side);
+        Partner neighbour = this.connectedNeighbour(level, pos, state, side);
         if (neighbour == null) {
             return false;
         }
-        boolean towardsExit = neighbour.distance < this.distance;
-        int amount = transferAmount(this.tank.volume(), neighbour.tank.volume(), towardsExit);
-        return amount > 0 && !LibationTank.move(this.tank, neighbour.tank, amount).isEmpty();
+        boolean towardsExit = neighbour.distance() < this.distance;
+        int amount = transferAmount(this.tank.volume(), neighbour.tank().volume(), towardsExit);
+        return amount > 0 && !LibationTank.move(this.tank, neighbour.tank(), amount).isEmpty();
     }
 
     /**
-     * @return the channel on the side if both channels are connected through it, null otherwise.
+     * What a channel shares with across a side: a connected channel, or a fire lift whose inlet is open. A lift is a sink at distance zero,
+     * like an exit, so the network drains into it. The channel is null for a lift.
+     *
+     * @param channel  the channel on the side, or null for a lift.
+     * @param tank     the tank that takes the libation.
+     * @param distance the distance to the exits of the partner, zero for a lift.
      */
-    private @Nullable ChannelBlockEntity connectedNeighbour(Level level, BlockPos pos, BlockState state, Direction side) {
+    private record Partner(@Nullable ChannelBlockEntity channel, LibationTank tank, int distance) {
+    }
+
+    /**
+     * @return what the side connects to, if both sides are open: a channel, or a fire lift with an inlet open on that side. Null otherwise.
+     */
+    private @Nullable Partner connectedNeighbour(Level level, BlockPos pos, BlockState state, Direction side) {
         if (state.getValue(ChannelBlock.sideProperty(side)) != ChannelSide.CONNECTED) {
             return null;
         }
         BlockPos neighbourPos = pos.relative(side);
+        BlockState neighbourState = level.getBlockState(neighbourPos);
+        if (neighbourState.getBlock() instanceof FireLiftBlock) {
+            return neighbourState.getValue(FireLiftBlock.inletProperty(side.getOpposite()))
+                    && level.getBlockEntity(neighbourPos) instanceof FireLiftBlockEntity lift
+                    ? new Partner(null, lift.libationTank(), 0) : null;
+        }
         if (!(level.getBlockEntity(neighbourPos) instanceof ChannelBlockEntity neighbour)) {
             return null;
         }
-        BlockState neighbourState = level.getBlockState(neighbourPos);
-        return neighbourState.getValue(ChannelBlock.sideProperty(side.getOpposite())) == ChannelSide.CONNECTED ? neighbour : null;
+        return neighbourState.getValue(ChannelBlock.sideProperty(side.getOpposite())) == ChannelSide.CONNECTED
+                ? new Partner(neighbour, neighbour.tank, neighbour.distance) : null;
     }
 
     /**

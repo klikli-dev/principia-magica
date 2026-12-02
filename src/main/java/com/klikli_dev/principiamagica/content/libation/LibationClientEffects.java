@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
@@ -60,6 +61,9 @@ public final class LibationClientEffects {
         }
 
         default void tickChannel(Level level, BlockPos pos, BlockState state, ChannelBlockEntity channel) {
+        }
+
+        default void tickFireLift(Level level, BlockPos pos, BlockState state, FireLiftBlockEntity lift) {
         }
     }
 }

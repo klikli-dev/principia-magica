@@ -126,5 +126,6 @@ public class FireRiserBlock extends Block implements ChannelConnectable {
         if (!updated.equals(state)) {
             level.setBlock(pos, updated, Block.UPDATE_ALL);
         }
+        FireLiftBlockEntity.invalidateColumn(level, pos);
     }
 }
