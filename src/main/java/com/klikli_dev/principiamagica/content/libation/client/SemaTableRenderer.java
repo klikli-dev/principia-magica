@@ -39,14 +39,14 @@ public class SemaTableRenderer implements BlockEntityRenderer<VesselBlockEntity,
     /**
      * Length of a channel along its top, from the basin to the vase, in pixels. Both models are this long.
      */
-    private static final float CHANNEL_LENGTH = 11.0F;
+    private static final float CHANNEL_LENGTH = 12.0F;
     /**
      * The film stops one pixel short of the vase, so it does not reach into the vase.
      */
     private static final float FILM_LENGTH = CHANNEL_LENGTH - 1.0F;
     private static final int SEGMENTS = 6;
     /**
-     * Half the width of the film: the channel is six pixels wide between its walls.
+     * Half the width of the film: the channel is four pixels wide between its walls.
      */
     private static final float HALF_WIDTH = 1.75F;
     private static final float TEXTURE_PIXELS = 8.0F;
@@ -58,14 +58,16 @@ public class SemaTableRenderer implements BlockEntityRenderer<VesselBlockEntity,
      */
     private static final float CHANNEL_X = 8.0F;
     /**
-     * The top of the Lotus Vase channel, which rests on the rim at y 12. It is horizontal.
+     * The top of the floor of the Lotus Vase channel. It is horizontal, its floor rests on the rims at y 12 and is thick enough to cover the
+     * middle petal of the crown.
      */
-    private static final float LOTUS_TOP_Y = 13.0F;
+    private static final float LOTUS_TOP_Y = 15.0F;
     /**
-     * The pivot of the Papyrus Vase channel, at the basin end of its floor. It is tilted by {@link #PAPYRUS_ANGLE_DEGREES} around it.
+     * The pivot of the Papyrus Vase channel, at the bottom of the basin end of its floor. It is tilted by {@link #PAPYRUS_ANGLE_DEGREES}
+     * around it, high enough that its floor clears the umbel. Both channels end at {@link #PIVOT_Z} over the basin.
      */
-    private static final float PIVOT_Y = 12.0F;
-    private static final float PIVOT_Z = 5.0F;
+    private static final float PIVOT_Y = 12.6F;
+    private static final float PIVOT_Z = 6.0F;
     private static final float PAPYRUS_ANGLE_DEGREES = 22.5F;
 
     private final SpriteGetter sprites;
