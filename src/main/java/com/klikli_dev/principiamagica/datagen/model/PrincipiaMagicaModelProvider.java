@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
+import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -82,7 +83,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         alembicBlockState(blockModels, BlockRegistry.ALEMBIC.get());
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NATRON_BED.get(), plainVariant("natron_bed")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.STORAGE_JAR.get(), plainVariant("storage_jar")));
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.DREGS_JAR.get(), plainVariant("dregs_jar")));
+        dregsJarBlockState(blockModels, BlockRegistry.DREGS_JAR.get());
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NEMSET_JAR.get(), plainVariant("nemset_jar")));
         // Placeholders: the vases use the jar geometry with the textures of the other vessels, until they have their own models
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LOTUS_VASE.get(), plainVariant("lotus_vase")));
@@ -119,6 +120,13 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     /**
      * The jar gets its lid while it cures.
      */
+    private static void dregsJarBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(plainVariant("dregs_jar"));
+        generator.with(new ConditionBuilder().term(DregsJarBlock.UP, true), plainVariant("dregs_jar_support"));
+        blockModels.blockStateOutput.accept(generator);
+    }
+
     private static void jarBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         generator.with(plainVariant("steeping_jar"));

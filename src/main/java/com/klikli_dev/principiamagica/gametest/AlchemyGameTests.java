@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -333,6 +334,25 @@ public class AlchemyGameTests {
                     "A storage jar should take an identical chain, accepted " + accepted);
             helper.succeed();
         });
+    }
+
+    /**
+     * A vessel set on the dregs jar raises its support, and removing the vessel clears it. A block with a full bottom, such as stone,
+     * gets no support.
+     */
+    public static void dregsJarSupportsVesselAbove(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.DREGS_JAR.get().defaultBlockState());
+        helper.assertTrue(!helper.getBlockState(ORIGIN).getValue(DregsJarBlock.UP), "An empty cell above should give no support");
+
+        helper.setBlock(ORIGIN.above(), BlockRegistry.STEEPING_JAR.get().defaultBlockState());
+        helper.assertTrue(helper.getBlockState(ORIGIN).getValue(DregsJarBlock.UP), "A vessel above should raise the support");
+
+        helper.setBlock(ORIGIN.above(), Blocks.AIR);
+        helper.assertTrue(!helper.getBlockState(ORIGIN).getValue(DregsJarBlock.UP), "Removing the vessel should clear the support");
+
+        helper.setBlock(ORIGIN.above(), Blocks.STONE);
+        helper.assertTrue(!helper.getBlockState(ORIGIN).getValue(DregsJarBlock.UP), "A full block above should get no support");
+        helper.succeed();
     }
 
     /**

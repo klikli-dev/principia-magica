@@ -713,6 +713,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED =
             TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed", () -> ImbuingGameTests::vesselBreakKeepsProcessed);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE =
+            TEST_FUNCTIONS.register("alchemy_dregs_jar_supports_vessel_above", () -> AlchemyGameTests::dregsJarSupportsVesselAbove);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =
             TEST_FUNCTIONS.register("alchemy_processed_vessel_rejects_input", () -> AlchemyGameTests::processedVesselRejectsInput);
 
@@ -1189,6 +1191,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHANNEL_REFUSED_HEAD_TO_HEAD, environment, structure, 40, 0);
         registerTest(event, CHANNEL_STAIRCASE_ALLOWED, environment, structure, 40, 0);
         registerTest(event, CHANNEL_SIDE_BY_SIDE_ALLOWED, environment, structure, 40, 0);
+        registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
         registerTest(event, TECHNIQUE_ALEMBIC_REVERSES, environment, structure, 200, 0);
