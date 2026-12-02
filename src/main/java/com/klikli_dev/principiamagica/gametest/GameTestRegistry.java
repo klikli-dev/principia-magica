@@ -1182,9 +1182,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_NATRON_BED_LOSES_BYPRODUCT_WITHOUT_DREGS_JAR, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_REFUSES_OTHER_CHAIN, environment, structure, 400, 0);
-        registerTest(event, CHANNEL_LINE_CARRIES_TO_FAR_EXIT, environment, structure, 700, 0);
-        registerTest(event, CHANNEL_CORNER_CARRIES_TO_EXIT, environment, structure, 900, 0);
-        registerTest(event, CHANNEL_JUNCTION_SPLITS_TO_TWO_EXITS, environment, structure, 700, 0);
+        registerTest(event, CHANNEL_LINE_CARRIES_TO_FAR_EXIT, environment, structure, 800, 0);
+        registerTest(event, CHANNEL_CORNER_CARRIES_TO_EXIT, environment, structure, 1000, 0);
+        registerTest(event, CHANNEL_JUNCTION_SPLITS_TO_TWO_EXITS, environment, structure, 800, 0);
         registerTest(event, CHANNEL_SEALED_SIDE_STOPS_FLOW, environment, structure, 500, 0);
         registerTest(event, CHANNEL_DIFFERENT_CHAINS_DO_NOT_MIX, environment, structure, 300, 0);
         registerTest(event, CHANNEL_EXIT_FOLLOWS_BLOCK_BELOW, environment, structure, 40, 0);

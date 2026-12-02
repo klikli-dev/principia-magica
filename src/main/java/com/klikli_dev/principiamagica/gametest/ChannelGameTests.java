@@ -34,6 +34,9 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Gametests of the libation channel: channels connect sideways and carry their libation along the connected channels. Only an exit, a
  * channel with a receiver below it, drains out of the network, straight down into the receiver.
@@ -68,19 +71,19 @@ public class ChannelGameTests {
     private static final Chain SILT = Chain.of(new Link(PrincipleRegistry.SILT, 1));
 
     /**
-     * The host holds 1500 mB of Silt A- Ash. The tap feeds the row of 16 channels at 2.5 mB per tick, once primed, the far exit takes it
-     * all. Over the 200 ticks after priming, 500 mB arrive, Ka 1000. The test asks for 90% of that.
+     * The host holds 2000 mB of Silt A- Ash. The tap feeds the row of 16 channels at 2.5 mB per tick. The row primes by diffusion, so the
+     * test samples after 550 ticks, and over the 200 ticks after that the far exit takes 500 mB, Ka 1000. The test asks for 90% of that.
      */
     public static void channelLineCarriesToFarExit(GameTestHelper helper) {
         LibationContainer host = placeJar(helper, HOST);
-        host.libationTank().fill(Libation.ofVolume(SILT_ASH, 1500), false);
+        host.libationTank().fill(Libation.ofVolume(SILT_ASH, 2000), false);
         placeJar(helper, FAR_JAR);
         placeRow(helper, 0, 15);
         placeTap(helper);
 
         int[] atPriming = {0};
-        helper.runAfterDelay(400, () -> atPriming[0] = container(helper, FAR_JAR).libationTank().libation().ka());
-        helper.runAfterDelay(600, () -> {
+        helper.runAfterDelay(550, () -> atPriming[0] = container(helper, FAR_JAR).libationTank().libation().ka());
+        helper.runAfterDelay(750, () -> {
             int delivered = container(helper, FAR_JAR).libationTank().libation().ka() - atPriming[0];
             helper.assertTrue(delivered >= 900, "The far exit should take 2.5 mB per tick over 200 ticks, Ka 1000, got Ka " + delivered);
             helper.succeed();
@@ -88,23 +91,32 @@ public class ChannelGameTests {
     }
 
     /**
-     * The row turns a corner: a leg of channels goes north from the end of the first leg, and its exit is the last channel. All 300 mB
-     * of the host reach the exit, and nothing is left in the channels.
+     * The row turns a corner: a leg of channels goes north from the end of the first leg, and its exit is the last channel. The host
+     * empties into the corner, and the exit takes all of it. Nothing is left on the slope towards the exit.
      */
     public static void channelCornerCarriesToExit(GameTestHelper helper) {
         LibationContainer host = placeJar(helper, HOST);
         host.libationTank().fill(Libation.ofVolume(SILT_ASH, 300), false);
         BlockPos exit = new BlockPos(8, 4, 3);
         LibationContainer jar = placeJar(helper, exit.below());
-        placeRow(helper, 0, 8);
+        List<BlockPos> corner = new ArrayList<>();
+        for (int x = 0; x <= 8; x++) {
+            corner.add(new BlockPos(x, ROW_Y, ROW_Z));
+        }
         for (int z = 7; z >= 3; z--) {
-            placeChannel(helper, new BlockPos(8, ROW_Y, z));
+            corner.add(new BlockPos(8, ROW_Y, z));
+        }
+        for (BlockPos pos : corner) {
+            placeChannel(helper, pos);
         }
         placeTap(helper);
 
         helper.runAfterDelay(900, () -> {
             expectKa(helper, host.libationTank().libation(), null, 0, "the host should be drained");
             expectKa(helper, jar.libationTank().libation(), SILT_ASH, 600, "the exit at the end of the corner should take all of it");
+            for (BlockPos pos : corner) {
+                expectKa(helper, container(helper, pos).libationTank().libation(), null, 0, "no channel of the corner should keep libation, at " + pos);
+            }
             helper.succeed();
         });
     }
