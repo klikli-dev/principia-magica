@@ -111,7 +111,7 @@ public class ShapedRecipeProvider implements DataProvider {
 
         this.shaped(consumer, ItemRegistry.NATRON_BED.get(),
                 List.of("SSS", "CCC"),
-                Map.of('S', Items.SAND, 'C', Items.CALCITE));
+                Map.of('S', Items.SAND, 'C', Items.STONE));
 
         this.shaped(consumer, ItemRegistry.STORAGE_JAR.get(),
                 List.of("TTT", "T T", "TTT"),
