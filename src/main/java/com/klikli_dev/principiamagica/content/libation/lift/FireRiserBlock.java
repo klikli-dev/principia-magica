@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
@@ -45,9 +46,30 @@ public class FireRiserBlock extends Block implements ChannelConnectable {
     public static final BooleanProperty CAP = BooleanProperty.create("cap");
 
     /**
-     * The pipe of the riser, four pixels in from each side of the cell.
+     * The pipe of the riser, and its band. Each box is x1, y1, z1, x2, y2, z2 in pixels, in the model for north.
      */
-    private static final VoxelShape PIPE = Block.box(4, 0, 4, 12, 16, 12);
+    private static final double[][] PIPE_BOXES = {
+            {5, 0, 5, 11, 16, 11},
+            {4, 8, 4, 12, 10, 12}
+    };
+    /**
+     * The trough of an outlet, from the model of the outlet for north: the floor and walls of the trough, and the nozzle with its roof.
+     */
+    private static final double[][] OUTLET_BOXES = {
+            {3, 0, 0, 13, 2, 3},
+            {3, 2, 0, 5, 5, 3},
+            {11, 2, 0, 13, 5, 3},
+            {5, 0, 3, 11, 2, 5},
+            {5, 2, 3, 6, 5, 5},
+            {10, 2, 3, 11, 5, 5},
+            {5, 5, 3, 11, 6, 5},
+            {6, 2, 4, 10, 5, 5}
+    };
+
+    /**
+     * One shape per combination of outlets, bit i for the i-th of {@link Direction.Plane#HORIZONTAL}.
+     */
+    private static final VoxelShape[] SHAPES = buildShapes();
 
     public FireRiserBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -87,7 +109,53 @@ public class FireRiserBlock extends Block implements ChannelConnectable {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return PIPE;
+        int mask = 0;
+        int bit = 1;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (state.getValue(outletProperty(side))) {
+                mask |= bit;
+            }
+            bit <<= 1;
+        }
+        return SHAPES[mask];
+    }
+
+    private static VoxelShape[] buildShapes() {
+        VoxelShape[] shapes = new VoxelShape[16];
+        for (int mask = 0; mask < shapes.length; mask++) {
+            VoxelShape shape = addBoxes(Shapes.empty(), PIPE_BOXES, Direction.NORTH);
+            int bit = 1;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if ((mask & bit) != 0) {
+                    shape = addBoxes(shape, OUTLET_BOXES, side);
+                }
+                bit <<= 1;
+            }
+            shapes[mask] = shape;
+        }
+        return shapes;
+    }
+
+    private static VoxelShape addBoxes(VoxelShape shape, double[][] boxes, Direction side) {
+        VoxelShape result = shape;
+        for (double[] box : boxes) {
+            double[] r = rotate(box, side);
+            result = Shapes.or(result, Block.box(r[0], r[1], r[2], r[3], r[4], r[5]));
+        }
+        return result;
+    }
+
+    /**
+     * Turns a box of the north model to the side, a quarter turn clockwise per step as seen from above, the same turn as the blockstate.
+     */
+    private static double[] rotate(double[] box, Direction side) {
+        double x1 = box[0], y1 = box[1], z1 = box[2], x2 = box[3], y2 = box[4], z2 = box[5];
+        return switch (side) {
+            case EAST -> new double[]{16 - z2, y1, x1, 16 - z1, y2, x2};
+            case SOUTH -> new double[]{16 - x2, y1, 16 - z2, 16 - x1, y2, 16 - z1};
+            case WEST -> new double[]{z1, y1, 16 - x2, z2, y2, 16 - x1};
+            default -> box.clone();
+        };
     }
 
     @Override
