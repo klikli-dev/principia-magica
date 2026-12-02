@@ -40,9 +40,10 @@ import java.util.function.Function;
 /**
  * Draws a fired clay phial, modelled on the alchemical derivative renderer of Theurgy.
  * <p>
- * An empty phial is the open body. A phial holding a libation is the closed body with the label painted on the belly, and
- * one pixel per principle of the chain on the label, in chain order, each coloured with its principle. Shift in the GUI
- * shows the principles' icons as a grid instead of the phial.
+ * An empty phial is the open body. A phial holding a libation is the closed body with the label painted on the belly. A chain
+ * of one link shows the icon of its principle on the label, and a longer chain shows one pixel per principle on the label,
+ * in chain order, each coloured with its principle. Shift in the GUI shows the principles' icons as a grid instead of the
+ * phial.
  * <p>
  * The body is a dummy item (flat model) drawn in the same pose. The principle icon is a raw texture, so it is drawn as a
  * custom quad with its outline. The label pixels are quads of a white texture, tinted by the vertex colour.
@@ -99,6 +100,22 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     private static final float PIXEL_Z = BODY_FRONT_Z + 0.002f;
 
     /**
+     * The icon of a single-link chain sits on the label, centred 3.25 px below the item centre, which is canvas y 11.25.
+     */
+    private static final float ICON_OFFSET_Y = -3.25f * PIXEL;
+
+    /**
+     * Principle icon at 0.252 of the canvas, which is about 4 px. The outline is one texel of the icon, so it follows.
+     */
+    private static final float ICON_SCALE = 0.252f;
+
+    /**
+     * The icon of a single-link chain sits 0.002 block in front of the body face, and its outline 0.001 block behind the icon.
+     */
+    private static final float ICON_OUTLINE_Z = BODY_FRONT_Z + 0.001f;
+    private static final float ICON_Z = BODY_FRONT_Z + 0.002f;
+
+    /**
      * Share of its grid cell that a principle icon fills in the shift grid. The rest is the gap around it.
      */
     private static final float GRID_ICON_FILL = 0.9f;
@@ -144,6 +161,12 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
         this.submitItem(new ItemStack(body), ItemDisplayContext.NONE, poseStack, submitNodeCollector, light, overlay, outlineColor);
 
         if (principles.isEmpty()) return;
+
+        if (principles.size() == 1) {
+            // A single link is one principle, so its icon fills the label as it did before the label pixels.
+            this.submitIcon(principles.getFirst().texture(), ICON_SCALE, 0f, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, poseStack, submitNodeCollector, light, overlay);
+            return;
+        }
 
         this.submitLabel(principles, poseStack, submitNodeCollector, light, overlay);
     }
