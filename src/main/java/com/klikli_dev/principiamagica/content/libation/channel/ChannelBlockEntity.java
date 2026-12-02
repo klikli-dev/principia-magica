@@ -122,11 +122,26 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
         List<LiquidArea> sections = new ArrayList<>();
         sections.add(LIQUID_CORE);
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (state.getValue(ChannelBlock.sideProperty(side)) == ChannelSide.CONNECTED) {
+            ChannelSide sideState = state.getValue(ChannelBlock.sideProperty(side));
+            if (sideState == ChannelSide.CONNECTED) {
                 sections.add(armLiquid(side));
+            } else if (sideState == ChannelSide.SEALED) {
+                sections.add(sealedLiquid(side));
             }
         }
         return sections;
+    }
+
+    /**
+     * @return the liquid area of a sealed side: the strip between the core and the clay plug, from the plug at the cell edge to the core.
+     */
+    private static LiquidArea sealedLiquid(Direction side) {
+        return switch (side) {
+            case EAST -> new LiquidArea(11.0F, 14.0F, 5.0F, 11.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
+            case SOUTH -> new LiquidArea(5.0F, 11.0F, 11.0F, 14.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
+            case WEST -> new LiquidArea(2.0F, 5.0F, 5.0F, 11.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
+            default -> new LiquidArea(5.0F, 11.0F, 2.0F, 5.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
+        };
     }
 
     /**
