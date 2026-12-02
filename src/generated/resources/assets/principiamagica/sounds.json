@@ -418,6 +418,27 @@
     ],
     "subtitle": "subtitles.principiamagica.phial.fill"
   },
+  "sema_table.join": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.amethyst_block.chime",
+        "pitch": 0.9,
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.sema_table.join"
+  },
+  "sema_table.pour": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.bucket.empty",
+        "volume": 0.2
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.sema_table.pour"
+  },
   "spout.drip": {
     "sounds": [
       {

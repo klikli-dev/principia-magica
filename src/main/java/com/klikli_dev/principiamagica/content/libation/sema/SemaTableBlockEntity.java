@@ -47,6 +47,12 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
      */
     public static final int CYCLE_TICKS = 40;
 
+    /**
+     * The ticks between two pours while a cycle runs. Each pour draws the next gap from this range.
+     */
+    private static final int POUR_MIN_TICKS = 20;
+    private static final int POUR_MAX_TICKS = 40;
+
     private static final String CYCLE_KEY = "cycle";
 
     private final ProgressTracker cycle = new ProgressTracker(this.sync);
@@ -54,6 +60,10 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
      * The comparator signal last sent to the neighbours. Not saved, the signal is sent again after loading.
      */
     private int lastSignal = -1;
+    /**
+     * The ticks until the next pour sound. Not saved, a pour is due again soon after loading.
+     */
+    private int pourCountdown;
 
     /**
      * The vases beside a table. {@code invalid} is the reason the table cannot run with them, or null if they are one base and one addition.
@@ -240,6 +250,10 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
         }
 
         this.setBlocked(null);
+        if (--this.pourCountdown <= 0) {
+            this.pourCountdown = level.getRandom().nextIntBetweenInclusive(POUR_MIN_TICKS, POUR_MAX_TICKS);
+            level.playSound(null, pos, SoundRegistry.SEMA_TABLE_POUR.get(), SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+        }
         this.cycle.advance(1.0F, CYCLE_TICKS, () -> this.complete(level, pos));
     }
 
@@ -259,7 +273,7 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
             this.libationTank().receive(plan.result());
         }
         this.setBlocked(null);
-        level.playSound(null, pos, SoundRegistry.VESSEL_CURE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos, SoundRegistry.SEMA_TABLE_JOIN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         this.sync.syncNow();
     }
 

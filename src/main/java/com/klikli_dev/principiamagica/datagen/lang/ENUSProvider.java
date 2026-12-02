@@ -78,6 +78,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("subtitles.principiamagica.vessel.tap_open", "Tap opens");
         this.add("subtitles.principiamagica.vessel.tap_close", "Tap closes");
         this.add("subtitles.principiamagica.vessel.cure", "Principles cure");
+        this.add("subtitles.principiamagica.sema_table.pour", "Principles pour");
+        this.add("subtitles.principiamagica.sema_table.join", "Principles join");
         this.add("subtitles.principiamagica.steeping_jar.lid_close", "Steeping jar closes");
         this.add("subtitles.principiamagica.steeping_jar.lid_open", "Steeping jar opens");
         this.add("subtitles.principiamagica.drying_slab.dried", "Item dries");

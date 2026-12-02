@@ -75,6 +75,14 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                         sound("minecraft:block/bubble_column/upwards_ambient2").volume(0.15F).pitch(1.0F),
                         sound("minecraft:block/bubble_column/upwards_ambient3").volume(0.15F).pitch(1.1F)));
 
+        add(SoundRegistry.SEMA_TABLE_POUR, definition()
+                .subtitle("subtitles.principiamagica.sema_table.pour")
+                .with(event(SoundEvents.BUCKET_EMPTY).volume(0.2F)));
+
+        add(SoundRegistry.SEMA_TABLE_JOIN, definition()
+                .subtitle("subtitles.principiamagica.sema_table.join")
+                .with(event(SoundEvents.AMETHYST_BLOCK_CHIME).volume(0.4F).pitch(0.9F)));
+
         add(SoundRegistry.DRYING_SLAB_DRIED, definition()
                 .subtitle("subtitles.principiamagica.drying_slab.dried")
                 .with(
