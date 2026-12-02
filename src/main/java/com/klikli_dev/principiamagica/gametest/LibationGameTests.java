@@ -9,11 +9,14 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.chain.Offering;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.RecipeCache;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
@@ -598,6 +601,186 @@ public class LibationGameTests {
     }
 
     /**
+     * A water bucket tops off a partly filled slab. The slab fills to its capacity, the rest of the water is voided and the bucket empties
+     * into an empty bucket in survival. A full slab takes no more water.
+     */
+    public static void waterBucketTopsOffPartlyFilledSlab(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        LibationSlabBlockEntity slab = slabAt(helper, pos);
+        insertWater(helper, pos, 68);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(!player.hasInfiniteMaterials(), "The test player should play in survival");
+        useHeldOnSlab(player, new ItemStack(Items.WATER_BUCKET), slab);
+        helper.assertTrue(slab.getWater() == LibationSlabBlockEntity.WATER_CAPACITY,
+                "The water bucket should top the slab off to its capacity, holds " + slab.getWater());
+        helper.assertTrue(player.getMainHandItem().is(Items.BUCKET) && player.getMainHandItem().getCount() == 1,
+                "The bucket should empty into an empty bucket, holds " + player.getMainHandItem());
+        helper.assertTrue(player.getInventory().countItem(Items.WATER_BUCKET) == 0,
+                "The excess water should be voided, not kept in a bucket");
+
+        useHeldOnSlab(player, new ItemStack(Items.WATER_BUCKET), slab);
+        helper.assertTrue(slab.getWater() == LibationSlabBlockEntity.WATER_CAPACITY && player.getMainHandItem().is(Items.WATER_BUCKET),
+                "A full slab should refuse another water bucket, holds " + slab.getWater() + " and " + player.getMainHandItem());
+        helper.succeed();
+    }
+
+    /**
+     * A pipe inserts water exactly through the fluid capability: it gets only what fits, and the slab never voids water for automation.
+     */
+    public static void pipeWaterInsertIsExact(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        LibationSlabBlockEntity slab = slabAt(helper, pos);
+        insertWater(helper, pos, 68);
+
+        ResourceHandler<FluidResource> handler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(pos), Direction.UP);
+        helper.assertTrue(handler != null, "The slab should expose a fluid capability");
+        int accepted;
+        try (Transaction tx = Transaction.open(null)) {
+            accepted = handler.insert(FluidResource.of(Fluids.WATER), 1000, tx);
+            tx.commit();
+        }
+        helper.assertTrue(accepted == LibationSlabBlockEntity.WATER_CAPACITY - 68, "A pipe should insert only the water that fits, inserted " + accepted);
+        helper.assertTrue(slab.getWater() == LibationSlabBlockEntity.WATER_CAPACITY, "The slab should be full, holds " + slab.getWater());
+        helper.succeed();
+    }
+
+    /**
+     * An empty bucket takes the 1000 mB of a full slab as a water bucket, and the empty bucket is used up in survival.
+     */
+    public static void emptyBucketTakesWaterFromFullSlab(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        LibationSlabBlockEntity slab = slabAt(helper, pos);
+        insertWater(helper, pos, LibationSlabBlockEntity.WATER_CAPACITY);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        useHeldOnSlab(player, new ItemStack(Items.BUCKET), slab);
+        helper.assertTrue(slab.getWater() == 0, "A full slab should give up its 1000 mB, holds " + slab.getWater());
+        helper.assertTrue(player.getInventory().countItem(Items.WATER_BUCKET) == 1,
+                "The player should get one water bucket, holds " + player.getInventory().countItem(Items.WATER_BUCKET));
+        helper.assertTrue(player.getInventory().countItem(Items.BUCKET) == 0, "The empty bucket should be used up in survival");
+        helper.succeed();
+    }
+
+    /**
+     * An empty bucket on a partly filled slab pours the water out. The bucket stays empty, so no water bucket is made from the partial amount.
+     */
+    public static void emptyBucketPoursOutPartialWater(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        LibationSlabBlockEntity slab = slabAt(helper, pos);
+        insertWater(helper, pos, 68);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        useHeldOnSlab(player, new ItemStack(Items.BUCKET), slab);
+        helper.assertTrue(slab.getWater() == 0, "Pouring out should clear the water, holds " + slab.getWater());
+        helper.assertTrue(player.getMainHandItem().is(Items.BUCKET) && player.getMainHandItem().getCount() == 1,
+                "The bucket should stay empty, holds " + player.getMainHandItem());
+        helper.assertTrue(player.getInventory().countItem(Items.WATER_BUCKET) == 0,
+                "No water bucket should be made from the partial amount");
+        helper.succeed();
+    }
+
+    /**
+     * A creative player keeps the container, as with vanilla buckets: a top-off keeps the water bucket in hand, and emptying a full slab
+     * gives the water bucket to the inventory and keeps the empty bucket in hand.
+     */
+    public static void creativeKeepsBucketsOnSlab(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        LibationSlabBlockEntity slab = slabAt(helper, pos);
+        insertWater(helper, pos, 68);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getAbilities().instabuild = true;
+        helper.assertTrue(player.hasInfiniteMaterials(), "The test player should be in creative");
+        useHeldOnSlab(player, new ItemStack(Items.WATER_BUCKET), slab);
+        helper.assertTrue(slab.getWater() == LibationSlabBlockEntity.WATER_CAPACITY && player.getMainHandItem().is(Items.WATER_BUCKET),
+                "A creative top-off should keep the water bucket in hand, holds " + player.getMainHandItem());
+
+        useHeldOnSlab(player, new ItemStack(Items.BUCKET), slab);
+        helper.assertTrue(slab.getWater() == 0, "Emptying a full slab should clear it, holds " + slab.getWater());
+        helper.assertTrue(player.getMainHandItem().is(Items.BUCKET) && player.getMainHandItem().getCount() == 1,
+                "A creative player should keep the empty bucket, holds " + player.getMainHandItem());
+        helper.assertTrue(player.getInventory().countItem(Items.WATER_BUCKET) == 1,
+                "A creative player should get the water bucket in the inventory, holds " + player.getInventory().countItem(Items.WATER_BUCKET));
+        helper.succeed();
+    }
+
+    /**
+     * Emptying the water leaves the libation and the queue as they are. The queued item waits for water and neither dissolves nor disappears.
+     */
+    public static void emptyingKeepsLibationAndQueue(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        LibationSlabBlockEntity slab = slabAt(helper, pos);
+        insertWater(helper, pos, LibationSlabBlockEntity.WATER_CAPACITY);
+        Libation stored = Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1)), 500);
+        TechniqueGameTests.insertLibation(helper, pos, stored);
+        TechniqueGameTests.insertItem(helper, pos, new ItemStack(Items.GRAVEL));
+        List<ItemStack> queue = slab.getQueue();
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        useHeldOnSlab(player, new ItemStack(Items.BUCKET), slab);
+        helper.assertTrue(slab.getWater() == 0, "The full slab should be emptied, holds " + slab.getWater());
+        helper.assertTrue(slab.getStored().equals(stored), "Emptying a full slab should keep the libation, is " + slab.getStored());
+        helper.assertTrue(sameStacks(slab.getQueue(), queue), "Emptying a full slab should keep the queue, is " + describeStacks(slab.getQueue()));
+
+        insertWater(helper, pos, 68);
+        useHeldOnSlab(player, new ItemStack(Items.BUCKET), slab);
+        helper.assertTrue(slab.getWater() == 0, "Pouring out should clear the water, holds " + slab.getWater());
+        helper.assertTrue(slab.getStored().equals(stored), "Pouring out should keep the libation, is " + slab.getStored());
+        helper.assertTrue(sameStacks(slab.getQueue(), queue), "Pouring out should keep the queue, is " + describeStacks(slab.getQueue()));
+
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(slab.getStored().equals(stored), "The libation should stay in the slab, is " + slab.getStored());
+            helper.assertTrue(sameStacks(slab.getQueue(), queue), "The queue should wait unchanged, is " + describeStacks(slab.getQueue()));
+            helper.assertTrue(slab.blockedReason() == Outcome.Reason.NOT_ENOUGH_WATER,
+                    "The queue should wait for water, reason is " + slab.blockedReason());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Emptying the slab while an item dissolves stalls the dissolution, and loses neither the item nor the water it would take. The item
+     * stays at the front of the queue and dissolves once water is back, into exactly the water it costs.
+     */
+    public static void emptyingDuringDissolutionKeepsItemUntilWaterIsBack(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        LibationSlabBlockEntity slab = slabAt(helper, pos);
+        insertWater(helper, pos, LibationSlabBlockEntity.WATER_CAPACITY);
+        TechniqueGameTests.insertItem(helper, pos, new ItemStack(Items.GRAVEL));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        int cost = LibationSlabBlockEntity.waterCost(Offerings.get(Items.GRAVEL).map(Offering::dissolve).orElseThrow());
+
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(slab.isDissolving(), "The gravel should be dissolving, queue is " + slab.getQueue());
+            useHeldOnSlab(player, new ItemStack(Items.BUCKET), slab);
+            helper.assertTrue(slab.getWater() == 0, "The water should be taken during the dissolution, holds " + slab.getWater());
+
+            helper.runAfterDelay(LibationSlabBlockEntity.DISSOLVE_TIME + 10, () -> {
+                helper.assertTrue(slab.getQueuedItems() == 1, "The gravel should stay in the queue without water, queue is " + slab.getQueue());
+                helper.assertTrue(slab.getStored().isEmpty(), "The stalled dissolution should make no libation, holds " + slab.getStored());
+                helper.assertTrue(slab.blockedReason() == Outcome.Reason.NOT_ENOUGH_WATER,
+                        "The slab should wait for water, reason is " + slab.blockedReason());
+
+                insertWater(helper, pos, LibationSlabBlockEntity.WATER_CAPACITY);
+                helper.runAfterDelay(LibationSlabBlockEntity.DISSOLVE_TIME * 2 + 10, () -> {
+                    helper.assertTrue(slab.getQueuedItems() == 0, "The gravel should dissolve once water is back, queue is " + slab.getQueue());
+                    helper.assertTrue(slab.getStored().volume() > 0, "The gravel should leave libation in the tank");
+                    helper.assertTrue(slab.getWater() == LibationSlabBlockEntity.WATER_CAPACITY - cost,
+                            "The gravel should cost exactly " + cost + " mB of water, water is " + slab.getWater());
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    /**
      * The tank of a vessel takes one libation: an empty tank or the identical chain. Another chain is refused, a chain beyond the
      * vessel limits is refused, and the volume is capped at the capacity of the tank.
      */
@@ -737,6 +920,31 @@ public class LibationGameTests {
         DryingRecipe recipe = (DryingRecipe) helper.getLevel().getServer().getRecipeManager()
                 .byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("drying/axiom_of_harvest"))).orElseThrow().value();
         return recipe.time();
+    }
+
+    private static LibationSlabBlockEntity slabAt(GameTestHelper helper, BlockPos pos) {
+        return (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+    }
+
+    /**
+     * Puts water into the slab through its fluid capability, the way a pipe does, so the amount is exact.
+     */
+    private static void insertWater(GameTestHelper helper, BlockPos pos, int amount) {
+        ResourceHandler<FluidResource> handler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(pos), Direction.UP);
+        helper.assertTrue(handler != null, "The slab should expose a fluid capability");
+        try (Transaction tx = Transaction.open(null)) {
+            int accepted = handler.insert(FluidResource.of(Fluids.WATER), amount, tx);
+            helper.assertTrue(accepted == amount, "The slab should take " + amount + " mB of water, took " + accepted);
+            tx.commit();
+        }
+    }
+
+    /**
+     * Holds the stack in the main hand of the player and uses it on the slab, the way a click does.
+     */
+    private static void useHeldOnSlab(Player player, ItemStack held, LibationSlabBlockEntity slab) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        slab.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
     }
 
     /**
