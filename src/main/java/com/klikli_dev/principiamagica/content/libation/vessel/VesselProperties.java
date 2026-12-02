@@ -94,6 +94,13 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
             Operation.NONE, 1, false, List.of(Technique.STANDARD), VesselLimits.VASE);
 
     /**
+     * The Sema Table holds the output of its joins, see the Sema Table block entity. It takes no input, and runs no pass.
+     */
+    public static final VesselProperties SEMA_TABLE = new VesselProperties(
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 6.0F, 12.0F, VesselLimits.SEMA_OUTPUT.maxVolume()),
+            Operation.NONE, 1, false, List.of(Technique.STANDARD), VesselLimits.SEMA_OUTPUT);
+
+    /**
      * @return whether the vessel cycles through more than one technique, so the stylus can change it.
      */
     public boolean hasTechniques() {

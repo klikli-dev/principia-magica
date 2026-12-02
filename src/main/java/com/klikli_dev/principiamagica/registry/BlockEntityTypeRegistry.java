@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import net.minecraft.core.registries.Registries;
@@ -75,6 +76,9 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> PAPYRUS_VASE = BLOCK_ENTITY_TYPES.register("papyrus_vase",
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.PAPYRUS_VASE.get(), pos, state,
                     VesselProperties.PAPYRUS_VASE), BlockRegistry.PAPYRUS_VASE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> SEMA_TABLE = BLOCK_ENTITY_TYPES.register("sema_table",
+            () -> new BlockEntityType<VesselBlockEntity>((pos, state) -> new SemaTableBlockEntity(pos, state), BlockRegistry.SEMA_TABLE.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingSlabBlockEntity>> DRYING_SLAB = BLOCK_ENTITY_TYPES.register("drying_slab",
             () -> new BlockEntityType<>(DryingSlabBlockEntity::new, BlockRegistry.DRYING_SLAB.get()));

@@ -68,6 +68,8 @@ public class ItemRegistry {
 
     public static final DeferredItem<VesselBlockItem> PAPYRUS_VASE = ITEMS.registerItem("papyrus_vase", p -> new VesselBlockItem(BlockRegistry.PAPYRUS_VASE.get(), p));
 
+    public static final DeferredItem<VesselBlockItem> SEMA_TABLE = ITEMS.registerItem("sema_table", p -> new VesselBlockItem(BlockRegistry.SEMA_TABLE.get(), p));
+
     public static final DeferredItem<ClayPhialItem> CLAY_PHIAL = ITEMS.registerItem("clay_phial",
             p -> new ClayPhialItem(p.stacksTo(ClayPhialItem.STACK_SIZE)));
 

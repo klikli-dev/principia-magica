@@ -1,0 +1,9 @@
+{
+  "parent": "principiamagica:block/nemset_jar",
+  "textures": {
+    "particle": "principiamagica:block/natron_bed_side",
+    "side": "principiamagica:block/natron_bed_side",
+    "inner": "principiamagica:block/natron_bed_inner",
+    "top": "principiamagica:block/natron_bed_top"
+  }
+}

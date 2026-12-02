@@ -84,7 +84,35 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
         /**
          * The Directed technique has no filter, or the filter is not a Compound of the vessel's polarity.
          */
-        NO_FILTER;
+        NO_FILTER,
+        /**
+         * The Sema Table has no Lotus Vase beside it, the base of its joins.
+         */
+        NO_BASE_VASE,
+        /**
+         * The Sema Table has more than one Lotus Vase beside it, so it does not know which to take.
+         */
+        TOO_MANY_BASE_VASES,
+        /**
+         * The Sema Table has no Papyrus Vase beside it, the addition of its joins.
+         */
+        NO_ADDITION_VASE,
+        /**
+         * The Sema Table has more than one Papyrus Vase beside it, so it does not know which to take.
+         */
+        TOO_MANY_ADDITION_VASES,
+        /**
+         * One of the vases of the Sema Table holds less than one measure.
+         */
+        NO_MEASURE,
+        /**
+         * The output of the Sema Table holds another libation than the join makes, so the join waits.
+         */
+        OUTPUT_OTHER_CHAIN,
+        /**
+         * A redstone signal pauses the Sema Table.
+         */
+        PAUSED_BY_REDSTONE;
 
         /**
          * @return the reason with the given name, or null if there is none.

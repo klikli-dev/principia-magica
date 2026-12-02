@@ -83,6 +83,18 @@ public final class Settling {
     }
 
     /**
+     * Joins an addition to the end of a base, for the Sema Table. The links meet at the contact point and stack, annul or append, see the
+     * class documentation. Two identical chains do not merge as a whole: Silt joined to Silt is Silt², the Ka adds up with the stacked
+     * multiplicity. An empty base takes the addition.
+     *
+     * @return the joined libation, or {@link Outcome.Blocked} with the limit that the result would exceed.
+     */
+    public static Outcome<Settled> combine(Libation base, Libation addition, VesselLimits limits) {
+        Joined joined = join(base, addition, false);
+        return checked(Libation.fromKa(joined.chain(), joined.ka()), joined.annulled(), limits);
+    }
+
+    /**
      * Settles an unsettled libation on its own, by feeding its links one at a time, each with its share of the Ka.
      *
      * @return the settled libation and the Ka annulled while settling. Not limit checked.

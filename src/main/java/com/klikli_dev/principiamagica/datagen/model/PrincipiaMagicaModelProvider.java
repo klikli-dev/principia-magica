@@ -83,11 +83,11 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NATRON_BED.get(), plainVariant("natron_bed")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.STORAGE_JAR.get(), plainVariant("storage_jar")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.DREGS_JAR.get(), plainVariant("dregs_jar")));
-        // Placeholder: the model inherits the storage jar model, until the Nemset Jar has its own
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NEMSET_JAR.get(), plainVariant("nemset_jar")));
         // Placeholders: the vases use the jar geometry with the textures of the other vessels, until they have their own models
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LOTUS_VASE.get(), plainVariant("lotus_vase")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.PAPYRUS_VASE.get(), plainVariant("papyrus_vase")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEMA_TABLE.get(), plainVariant("sema_table")));
 
         openableBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get(), "libation_spout_off", "libation_spout_on");
         openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");

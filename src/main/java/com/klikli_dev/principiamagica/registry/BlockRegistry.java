@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.LotusVaseBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.PapyrusVaseBlock;
@@ -122,6 +123,13 @@ public class BlockRegistry {
     public static final DeferredBlock<PapyrusVaseBlock> PAPYRUS_VASE = BLOCKS.registerBlock("papyrus_vase", PapyrusVaseBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_GREEN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SemaTableBlock> SEMA_TABLE = BLOCKS.registerBlock("sema_table", SemaTableBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.DECORATED_POT)
                     .noOcclusion());

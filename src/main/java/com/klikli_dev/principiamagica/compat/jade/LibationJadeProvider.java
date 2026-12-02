@@ -7,7 +7,10 @@ package com.klikli_dev.principiamagica.compat.jade;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -28,7 +31,13 @@ public class LibationJadeProvider implements IBlockComponentProvider {
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         BlockEntity blockEntity = accessor.getBlockEntity();
-        if (blockEntity instanceof LibationContainer container) {
+        if (blockEntity instanceof SemaTableBlockEntity sema) {
+            Level level = accessor.getLevel();
+            tooltip.add(LibationHud.libationLine(sema.getLibation()));
+            for (Component line : LibationHud.semaLines(sema, level, level.getGameTime(), 0.0F)) {
+                tooltip.add(line);
+            }
+        } else if (blockEntity instanceof LibationContainer container) {
             tooltip.add(LibationHud.libationLine(container.getLibation()));
         }
     }

@@ -27,6 +27,11 @@ public record VesselLimits(int maxLinks, int maxMultiplicity, int maxVolume) {
     public static final VesselLimits VASE = new VesselLimits(4, 3, 1000);
 
     /**
+     * The limits of the output of the Sema Table: the chain limits, five measures of volume.
+     */
+    public static final VesselLimits SEMA_OUTPUT = new VesselLimits(4, 3, 500);
+
+    /**
      * @return the reason the libation exceeds these limits, or empty if it is within them. Empty libations always fit.
      */
     public Optional<Outcome.Reason> check(Libation libation) {

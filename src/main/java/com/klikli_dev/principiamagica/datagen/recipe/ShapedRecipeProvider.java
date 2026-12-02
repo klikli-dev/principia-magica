@@ -134,6 +134,10 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("TCT", "T T", "TTT"),
                 Map.of('T', Items.TERRACOTTA, 'C', Items.SUGAR_CANE));
 
+        this.shaped(consumer, ItemRegistry.SEMA_TABLE.get(),
+                List.of("CCC", "TST"),
+                Map.of('C', Items.COPPER_INGOT, 'T', Items.TERRACOTTA, 'S', ItemRegistry.LIBATION_SLAB.get()));
+
         this.recipe(consumer, PrincipiaMagica.loc("libation_channel"), ItemRegistry.LIBATION_CHANNEL.get(), 4, DataComponentPatch.EMPTY,
                 List.of("TTT", "T T"),
                 Map.of('T', Ingredient.of(Items.TERRACOTTA)));

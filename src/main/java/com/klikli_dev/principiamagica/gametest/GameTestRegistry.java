@@ -484,6 +484,54 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VASE_LOTUS_DRAINS_THROUGH_OPEN_TAP =
             TEST_FUNCTIONS.register("vase_lotus_drains_through_open_tap", () -> VaseGameTests::lotusVaseDrainsThroughOpenTap);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_SILT_ASH_JOINS =
+            TEST_FUNCTIONS.register("sema_silt_ash_joins", () -> SemaTableGameTests::siltAshJoinsIntoOutput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_SILT_TWICE_STACKS =
+            TEST_FUNCTIONS.register("sema_silt_twice_stacks", () -> SemaTableGameTests::siltTwiceStacks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_ASH_STACKS_AT_CONTACT =
+            TEST_FUNCTIONS.register("sema_ash_stacks_at_contact", () -> SemaTableGameTests::ashStacksAtContact);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_DIFFERENT_CHAIN_APPENDS =
+            TEST_FUNCTIONS.register("sema_different_chain_appends", () -> SemaTableGameTests::differentChainAppends);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OPPOSED_PRINCIPLE_ANNULS =
+            TEST_FUNCTIONS.register("sema_opposed_principle_annuls", () -> SemaTableGameTests::opposedPrincipleAnnuls);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_ANNIHILATION_MAKES_NOTHING =
+            TEST_FUNCTIONS.register("sema_annihilation_makes_nothing", () -> SemaTableGameTests::annihilationMakesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_LIMIT_BLOCKS_JOIN =
+            TEST_FUNCTIONS.register("sema_limit_blocks_join", () -> SemaTableGameTests::limitBlocksJoin);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OTHER_CHAIN_IN_OUTPUT_BLOCKS =
+            TEST_FUNCTIONS.register("sema_other_chain_in_output_blocks", () -> SemaTableGameTests::otherChainInOutputBlocks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_FULL_OUTPUT_BLOCKS_JOIN =
+            TEST_FUNCTIONS.register("sema_full_output_blocks_join", () -> SemaTableGameTests::fullOutputBlocksJoin);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_REDSTONE_PAUSES_CYCLE =
+            TEST_FUNCTIONS.register("sema_redstone_pauses_cycle", () -> SemaTableGameTests::redstonePausesCycle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_TWO_BASE_VASES_INVALID =
+            TEST_FUNCTIONS.register("sema_two_base_vases_invalid", () -> SemaTableGameTests::twoBaseVasesAreInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_SHORT_VASE_WAITS =
+            TEST_FUNCTIONS.register("sema_short_vase_waits", () -> SemaTableGameTests::vaseWithoutMeasureWaits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_SHARED_BASE_FEEDS_TWO_TABLES =
+            TEST_FUNCTIONS.register("sema_shared_base_feeds_two_tables", () -> SemaTableGameTests::sharedBaseVaseFeedsTwoTables);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OUTPUT_DRAINS_THROUGH_TAP =
+            TEST_FUNCTIONS.register("sema_output_drains_through_tap", () -> SemaTableGameTests::outputDrainsThroughTap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_COMPARATOR_SHOWS_CYCLES =
+            TEST_FUNCTIONS.register("sema_comparator_shows_cycles", () -> SemaTableGameTests::comparatorShowsCycles);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_TAKES_NO_INPUT =
+            TEST_FUNCTIONS.register("sema_takes_no_input", () -> SemaTableGameTests::takesNoInput);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_dissolves_without_spout", () -> LibationGameTests::slabDissolvesWithoutSpout);
 
@@ -1067,6 +1115,22 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, VASE_LOTUS_CAPACITY_IS_1000, environment, structure, 40, 0);
         registerTest(event, VASE_PAPYRUS_KEEPS_CONTENTS_WHEN_BROKEN, environment, structure, 100, 0);
         registerTest(event, VASE_LOTUS_DRAINS_THROUGH_OPEN_TAP, environment, structure, 160, 0);
+        registerTest(event, SEMA_SILT_ASH_JOINS, environment, structure, 80, 0);
+        registerTest(event, SEMA_SILT_TWICE_STACKS, environment, structure, 80, 0);
+        registerTest(event, SEMA_ASH_STACKS_AT_CONTACT, environment, structure, 80, 0);
+        registerTest(event, SEMA_DIFFERENT_CHAIN_APPENDS, environment, structure, 80, 0);
+        registerTest(event, SEMA_OPPOSED_PRINCIPLE_ANNULS, environment, structure, 80, 0);
+        registerTest(event, SEMA_ANNIHILATION_MAKES_NOTHING, environment, structure, 80, 0);
+        registerTest(event, SEMA_LIMIT_BLOCKS_JOIN, environment, structure, 80, 0);
+        registerTest(event, SEMA_OTHER_CHAIN_IN_OUTPUT_BLOCKS, environment, structure, 80, 0);
+        registerTest(event, SEMA_FULL_OUTPUT_BLOCKS_JOIN, environment, structure, 80, 0);
+        registerTest(event, SEMA_REDSTONE_PAUSES_CYCLE, environment, structure, 160, 0);
+        registerTest(event, SEMA_TWO_BASE_VASES_INVALID, environment, structure, 80, 0);
+        registerTest(event, SEMA_SHORT_VASE_WAITS, environment, structure, 80, 0);
+        registerTest(event, SEMA_SHARED_BASE_FEEDS_TWO_TABLES, environment, structure, 80, 0);
+        registerTest(event, SEMA_OUTPUT_DRAINS_THROUGH_TAP, environment, structure, 260, 0);
+        registerTest(event, SEMA_COMPARATOR_SHOWS_CYCLES, environment, structure, 40, 0);
+        registerTest(event, SEMA_TAKES_NO_INPUT, environment, structure, 40, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
         registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);

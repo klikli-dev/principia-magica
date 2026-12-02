@@ -27,6 +27,11 @@ public record Libation(Chain chain, int ka) {
 
     public static final Libation EMPTY = new Libation(Chain.EMPTY, 0);
 
+    /**
+     * The measure of the Sema Table: each cycle takes one measure from each of its vases, and a vase needs at least one measure to run.
+     */
+    public static final int MEASURE = 100;
+
     public static final Codec<Libation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Chain.CODEC.fieldOf("chain").forGetter(Libation::chain),
             Codec.intRange(0, Integer.MAX_VALUE).fieldOf("ka").forGetter(Libation::ka)

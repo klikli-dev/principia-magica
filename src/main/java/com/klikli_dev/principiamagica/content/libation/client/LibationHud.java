@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
@@ -31,6 +32,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -123,6 +125,12 @@ public class LibationHud {
             barFraction = libation.volume() / (float) trough.libationTank().limits().maxVolume();
             barColor = libation.chain().color();
             lines.addAll(imbuingLines(trough, libation, level.getGameTime(), partialTick));
+        } else if (blockEntity instanceof SemaTableBlockEntity sema) {
+            Libation libation = sema.getLibation();
+            lines.add(libationLine(libation));
+            barFraction = libation.volume() / (float) sema.libationTank().limits().maxVolume();
+            barColor = libation.chain().color();
+            lines.addAll(semaLines(sema, level, level.getGameTime(), partialTick));
         } else if (blockEntity instanceof VesselBlockEntity vessel) {
             Libation libation = vessel.getLibation();
             lines.add(libationLine(libation));
@@ -160,6 +168,48 @@ public class LibationHud {
         }
         this.renderPanel(graphics, minecraft.font, lines, barFraction, barColor, minecraft.getWindow().getGuiScaledWidth() / 2 + OFFSET_X,
                 minecraft.getWindow().getGuiScaledHeight() / 2 + OFFSET_Y);
+    }
+
+    /**
+     * @return the lines of the Sema Table after its output: the two vases and the join they make, then the progress of the cycle or the
+     * reason it waits. Shared with the Jade plugin.
+     */
+    public static List<Component> semaLines(SemaTableBlockEntity sema, Level level, long gameTime, float partialTick) {
+        List<Component> lines = new ArrayList<>();
+        SemaTableBlockEntity.Plan plan = sema.plan(level);
+        lines.add(Component.translatable("hud.principiamagica.sema.recipe",
+                vaseText(plan.vases().base(), plan.base()),
+                vaseText(plan.vases().addition(), plan.addition()),
+                resultText(plan)));
+
+        Outcome.Reason reason = plan.blocked() != null ? plan.blocked() : sema.blockedReason();
+        if (reason != null) {
+            lines.add(blockedLine(reason));
+        } else {
+            float progress = sema.getCycleProgress(gameTime, partialTick) / SemaTableBlockEntity.CYCLE_TICKS;
+            lines.add(Component.translatable("hud.principiamagica.sema.progress", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100)));
+        }
+        return lines;
+    }
+
+    /**
+     * @return the vase as its chain and volume, or that it is missing or empty.
+     */
+    private static Component vaseText(@Nullable VesselBlockEntity vase, Libation libation) {
+        if (vase == null) {
+            return Component.translatable("hud.principiamagica.sema.vase_missing");
+        }
+        if (libation.isEmpty()) {
+            return Component.translatable("hud.principiamagica.sema.vase_empty");
+        }
+        return Component.translatable("hud.principiamagica.sema.vase", libation.chain().text(), libation.volume());
+    }
+
+    /**
+     * @return the chain the join makes, or a dash if it makes none.
+     */
+    private static Component resultText(SemaTableBlockEntity.Plan plan) {
+        return plan.result().isEmpty() ? Component.translatable("hud.principiamagica.sema.none") : plan.result().chain().text();
     }
 
     /**
