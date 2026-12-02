@@ -16,13 +16,14 @@ import net.minecraft.world.phys.Vec3;
  * Client-only essentia streams of the Sema Table: while its cycle runs, the Lotus Vase and the Papyrus Vase beside it each send a stream
  * into the table, coloured with their own chain.
  * <p>
- * Each stream rises straight up from the centre of its vase to a peak about one block above the vase top, crosses over the table at
- * that height, and spirals down over the table centre in a descending twirl. It ends on the lid, at the centre of the table top.
+ * Each stream rises straight up from the centre of its vase to a peak about one block above the vase top. The corner at the peak is rounded,
+ * so the stream bends over the table in a smooth arc. It then spirals down over the table centre in a descending twirl, and it ends on the lid,
+ * at the centre of the table top.
  * <p>
  * The streams are spawned every {@link #EMIT_INTERVAL} ticks with a stable key per table, vase and side (see {@link #streamKey}). Emits with
- * the same key extend the live stream, so one stream per vase runs across cycles and short pauses, and a colour change blends into it. The
- * body is capped at {@link #MAX_BODY_TICKS}, so the stream reads as a short flow that keeps moving. Once the cycle stops, nothing is spawned
- * and the stream drains into the table in about the same time.
+ * the same key extend the live stream, so one stream per vase runs across cycles and short pauses, and a colour change blends into it. The tail
+ * is anchored at the vase while the cycle runs, so the stream stays connected from the vase to the lid. Once the cycle stops, nothing is spawned,
+ * and the tail travels along the stream, so it drains into the table in about the time the stream takes to fly.
  */
 public final class SemaTableEffects {
 
@@ -39,16 +40,6 @@ public final class SemaTableEffects {
      */
     private static final float SPEED = 1.0F;
     /**
-     * Body length in ticks of travel when the stream is created. Merges then grow it up to {@link #MAX_BODY_TICKS}.
-     */
-    private static final int BODY_TICKS = 14;
-    /**
-     * Cap on the body in ticks, including merges. At one block per second, 30 ticks is about 1.5 blocks of body, and the stream drains
-     * in about that time once the cycle stops.
-     */
-    private static final int MAX_BODY_TICKS = 30;
-    private static final int EXTEND_TICKS = 0;
-    /**
      * Distance at which the head counts a steered waypoint as reached. Tight, so the turns are sharp rather than cut.
      */
     private static final float WAYPOINT_REACH = 0.1F;
@@ -56,6 +47,11 @@ public final class SemaTableEffects {
      * Pull of the head back onto the line of its current leg, so the lift and the drop stay vertical.
      */
     private static final float LEG_STIFFNESS = 0.6F;
+    /**
+     * Radius of the arc that rounds the corner at the peak, where the rise turns over the table. The rise is at least 0.75 blocks, so an arc of
+     * this radius fits in both legs at the corner.
+     */
+    private static final float CORNER_RADIUS = 0.35F;
 
     /**
      * Heights in blocks, relative to the bottom of the table. The vases and the table share one bottom.
@@ -110,7 +106,8 @@ public final class SemaTableEffects {
 
     /**
      * Spawns the stream of one vase into the table. The stream leaves the centre of the vase at the given height and rises straight up to
-     * the peak. It crosses over the table at the peak, spirals down over the table centre, and drops onto the lid.
+     * the peak. The corner at the peak is rounded, so the stream turns over the table in an arc. It then spirals down over the table centre,
+     * and drops onto the lid.
      * <p>
      * The launch is straight up: without a direction the library launches the stream sideways from its seed, which can carry it into a
      * wall. The via points and the tight waypoint reach with leg stiffness keep the rise and the drop vertical.
@@ -141,11 +138,11 @@ public final class SemaTableEffects {
                 .to(end)
                 .radius(RADIUS)
                 .speed(SPEED)
-                .length(BODY_TICKS)
-                .extend(EXTEND_TICKS)
+                .extend(0)
                 .waypointReach(WAYPOINT_REACH)
                 .legStiffness(LEG_STIFFNESS)
-                .maxBodyTicks(MAX_BODY_TICKS)
+                .cornerRadius(CORNER_RADIUS)
+                .anchorTail(true)
                 .build();
         EssentiaStreams.spawn(level, options);
     }
