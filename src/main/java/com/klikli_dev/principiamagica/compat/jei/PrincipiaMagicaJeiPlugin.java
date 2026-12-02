@@ -103,6 +103,10 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
                 Component.translatable("jei.principiamagica.info.sema_table"));
         registration.addItemStackInfo(new ItemStack(ItemRegistry.LIBATION_CHANNEL.get()),
                 Component.translatable("jei.principiamagica.info.libation_channel"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.LIBATION_LIFT.get()),
+                Component.translatable("jei.principiamagica.info.libation_lift"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.LIBATION_RISER.get()),
+                Component.translatable("jei.principiamagica.info.libation_riser"));
     }
 
     /**

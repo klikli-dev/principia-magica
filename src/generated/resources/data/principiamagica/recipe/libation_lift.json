@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:furnace",
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    "C C",
+    "CFC",
+    "TTT"
+  ],
+  "result": {
+    "id": "principiamagica:libation_lift"
+  }
+}
