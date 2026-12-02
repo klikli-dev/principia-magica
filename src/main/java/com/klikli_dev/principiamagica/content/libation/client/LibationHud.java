@@ -51,6 +51,8 @@ import java.util.Optional;
  * Ka, the slab also shows its water and whether it dissolves, the drying slab shows the drying progress of its input. Spouts show
  * whether they are open, and the machines with an attached spout show the state of that spout.
  * <p>
+ * The libation bar sits directly below the libation line, the crafting progress bars sit below their progress lines.
+ * <p>
  * Hidden with F1 and while a screen is open.
  */
 public class LibationHud {
@@ -59,11 +61,15 @@ public class LibationHud {
     private static final int OFFSET_Y = 6;
     private static final int PADDING = 3;
     private static final int LINE_HEIGHT = 9;
-    private static final int BAR_GAP = 3;
+    private static final int BAR_GAP = 2;
     private static final int BAR_WIDTH = 60;
     private static final int BAR_HEIGHT = 3;
     private static final int BACKGROUND_COLOR = 0xA0000000;
     private static final int BAR_TRACK_COLOR = 0xFF303030;
+    /**
+     * The gold of the crafting progress bars, the libation bar is in the color of its chain.
+     */
+    private static final int PROGRESS_COLOR = 0xFFFFD36B;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
 
     public void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
@@ -82,114 +88,100 @@ public class LibationHud {
 
         BlockPos pos = hit.getBlockPos();
         float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
-        List<Component> lines = new ArrayList<>();
-        float barFraction = -1.0F;
-        int barColor = TEXT_COLOR;
+        List<Row> rows = new ArrayList<>();
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof DryingSlabBlockEntity drying) {
             Libation libation = drying.getLibation();
             if (!libation.isEmpty()) {
-                lines.add(libationLine(libation));
-                barFraction = libation.volume() / (float) drying.libationTank().limits().maxVolume();
-                barColor = libation.chain().color();
+                rows.add(libationRow(libation, libation.volume() / (float) drying.libationTank().limits().maxVolume()));
             }
             Optional<DryingRecipe> recipe = drying.getInput().isEmpty() ? Optional.empty() : LibationRecipes.drying(drying.getInput());
             Optional<CrystallisationRecipe> crystallisation = recipe.isPresent()
                     ? Optional.empty()
                     : LibationRecipes.crystallisation(drying.getInput(), libation);
             if (recipe.isPresent()) {
-                float progress = drying.getDisplayProgress(level.getGameTime(), partialTick) / recipe.get().time();
-                lines.add(Component.translatable("hud.principiamagica.drying", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100)));
+                rows.add(progressRow("hud.principiamagica.drying",
+                        drying.getDisplayProgress(level.getGameTime(), partialTick) / recipe.get().time()));
             } else if (crystallisation.isPresent()) {
-                float progress = drying.getDisplayProgress(level.getGameTime(), partialTick) / crystallisation.get().time();
-                lines.add(Component.translatable("hud.principiamagica.crystallising", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100)));
+                rows.add(progressRow("hud.principiamagica.crystallising",
+                        drying.getDisplayProgress(level.getGameTime(), partialTick) / crystallisation.get().time()));
             }
             if (drying.blockedReason() != null) {
-                lines.add(blockedLine(drying.blockedReason()));
+                rows.add(Row.plain(blockedLine(drying.blockedReason())));
             }
         } else if (blockEntity instanceof LibationSlabBlockEntity slab) {
             Libation stored = slab.getStored();
-            lines.add(libationLine(stored));
-            barFraction = stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY;
-            barColor = stored.chain().color();
-            lines.add(Component.translatable("hud.principiamagica.water", slab.getWater()));
+            rows.add(libationRow(stored, stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY));
+            rows.add(Row.plain(Component.translatable("hud.principiamagica.water", slab.getWater())));
             if (slab.isDissolving()) {
-                lines.add(Component.translatable("hud.principiamagica.slab.dissolving"));
+                rows.add(Row.plain(Component.translatable("hud.principiamagica.slab.dissolving")));
             } else if (slab.blockedReason() != null) {
-                lines.add(blockedLine(slab.blockedReason()));
+                rows.add(Row.plain(blockedLine(slab.blockedReason())));
             }
         } else if (blockEntity instanceof ImbuingTroughBlockEntity trough) {
             Libation libation = trough.getLibation();
-            lines.add(libationLine(libation));
-            barFraction = libation.volume() / (float) trough.libationTank().limits().maxVolume();
-            barColor = libation.chain().color();
-            lines.addAll(imbuingLines(trough, libation, level.getGameTime(), partialTick));
+            rows.add(libationRow(libation, libation.volume() / (float) trough.libationTank().limits().maxVolume()));
+            rows.addAll(imbuingRows(trough, libation, level.getGameTime(), partialTick));
         } else if (blockEntity instanceof SemaTableBlockEntity sema) {
             Libation libation = sema.getLibation();
-            lines.add(libationLine(libation));
-            barFraction = libation.volume() / (float) sema.libationTank().limits().maxVolume();
-            barColor = libation.chain().color();
-            lines.addAll(semaLines(sema, level, level.getGameTime(), partialTick));
+            rows.add(libationRow(libation, libation.volume() / (float) sema.libationTank().limits().maxVolume()));
+            rows.addAll(semaRows(sema, level, level.getGameTime(), partialTick));
         } else if (blockEntity instanceof VesselBlockEntity vessel) {
             Libation libation = vessel.getLibation();
-            lines.add(libationLine(libation));
-            barFraction = libation.volume() / (float) vessel.libationTank().limits().maxVolume();
-            barColor = libation.chain().color();
+            rows.add(libationRow(libation, libation.volume() / (float) vessel.libationTank().limits().maxVolume()));
             if (vessel.properties().hasTechniques()) {
-                lines.add(techniqueLine(vessel.technique()));
+                rows.add(Row.plain(techniqueLine(vessel.technique())));
                 if (vessel.technique() == Technique.DIRECTED) {
-                    lines.add(filterLine(vessel));
+                    rows.add(Row.plain(filterLine(vessel)));
                 }
             }
-            Component pass = passLine(vessel, level.getGameTime(), partialTick);
+            Row pass = passRow(vessel, level.getGameTime(), partialTick);
             if (pass != null) {
-                lines.add(pass);
+                rows.add(pass);
             }
         } else if (blockEntity instanceof LibationContainer container) {
             Libation libation = container.getLibation();
-            lines.add(libationLine(libation));
-            barFraction = libation.volume() / (float) container.libationTank().limits().maxVolume();
-            barColor = libation.chain().color();
+            rows.add(libationRow(libation, libation.volume() / (float) container.libationTank().limits().maxVolume()));
         }
 
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof SpoutBlock) {
-            lines.add(spoutLine(state));
+            rows.add(Row.plain(spoutLine(state)));
         } else {
             Direction spoutSide = LibationUtils.spoutSide(level, pos);
             if (spoutSide != null) {
-                lines.add(spoutLine(level.getBlockState(pos.relative(spoutSide))));
+                rows.add(Row.plain(spoutLine(level.getBlockState(pos.relative(spoutSide)))));
             }
         }
 
-        if (lines.isEmpty()) {
+        if (rows.isEmpty()) {
             return;
         }
-        this.renderPanel(graphics, minecraft.font, lines, barFraction, barColor, minecraft.getWindow().getGuiScaledWidth() / 2 + OFFSET_X,
+        this.renderPanel(graphics, minecraft.font, rows, minecraft.getWindow().getGuiScaledWidth() / 2 + OFFSET_X,
                 minecraft.getWindow().getGuiScaledHeight() / 2 + OFFSET_Y);
     }
 
     /**
-     * @return the lines of the Sema Table after its output: the two vases and the join they make, then the progress of the cycle or the
-     * reason it waits. Shared with the Jade plugin.
+     * @return the rows of the Sema Table after its output: the two vases and the join they make, then the progress of the cycle or the
+     * reason it waits. The Jade plugin shows the text of these rows.
      */
-    public static List<Component> semaLines(SemaTableBlockEntity sema, Level level, long gameTime, float partialTick) {
-        List<Component> lines = new ArrayList<>();
+    public static List<Row> semaRows(SemaTableBlockEntity sema, Level level, long gameTime, float partialTick) {
+        List<Row> rows = new ArrayList<>();
         SemaTableBlockEntity.Plan plan = sema.plan(level);
-        lines.add(Component.translatable("hud.principiamagica.sema.recipe",
+        rows.add(Row.plain(Component.translatable("hud.principiamagica.sema.recipe",
                 vaseText(plan.vases().base(), plan.base()),
                 vaseText(plan.vases().addition(), plan.addition()),
-                resultText(plan)));
+                resultText(plan))));
 
         Outcome.Reason reason = plan.blocked() != null ? plan.blocked() : sema.blockedReason();
         if (reason != null) {
-            lines.add(blockedLine(reason));
+            rows.add(Row.plain(blockedLine(reason)));
         } else {
-            float progress = sema.getCycleProgress(gameTime, partialTick) / SemaTableBlockEntity.CYCLE_TICKS;
-            lines.add(Component.translatable("hud.principiamagica.sema.progress", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100)));
+            rows.add(progressRow("hud.principiamagica.sema.progress",
+                    sema.getCycleProgress(gameTime, partialTick) / SemaTableBlockEntity.CYCLE_TICKS));
         }
-        return lines;
+        return rows;
     }
 
     /**
@@ -223,50 +215,49 @@ public class LibationHud {
     }
 
     /**
-     * @return the lines of the imbuing trough: the potency the item would get, its progress, or the reason it waits.
+     * @return the rows of the imbuing trough: the potency the item would get, its progress, or the reason it waits.
      */
-    private static List<Component> imbuingLines(ImbuingTroughBlockEntity trough, Libation libation, long gameTime, float partialTick) {
-        List<Component> lines = new ArrayList<>();
+    private static List<Row> imbuingRows(ImbuingTroughBlockEntity trough, Libation libation, long gameTime, float partialTick) {
+        List<Row> rows = new ArrayList<>();
         ItemStack input = trough.getInput();
         if (input.isEmpty()) {
-            return lines;
+            return rows;
         }
         if (trough.previewPotency() > 0) {
-            lines.add(Component.translatable("hud.principiamagica.imbuing.potency", Imbuement.roman(trough.previewPotency())));
+            rows.add(Row.plain(Component.translatable("hud.principiamagica.imbuing.potency", Imbuement.roman(trough.previewPotency()))));
         }
         Optional<ImbuingRecipe> recipe = LibationRecipes.imbuing(input, libation);
         if (recipe.isPresent() && trough.blockedReason() == null) {
-            float progress = trough.getDisplayProgress(gameTime, partialTick) / recipe.get().time();
-            lines.add(Component.translatable("hud.principiamagica.imbuing.progress", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100)));
+            rows.add(progressRow("hud.principiamagica.imbuing.progress",
+                    trough.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
         }
         if (trough.blockedReason() != null) {
-            lines.add(blockedLine(trough.blockedReason()));
+            rows.add(Row.plain(blockedLine(trough.blockedReason())));
         }
-        return lines;
+        return rows;
     }
 
     /**
-     * @return the status of the pass: processed, the reason it waits, or the progress in percent. Null while the vessel is empty.
+     * @return the row of the pass: processed, the reason it waits, or the progress with its bar. Null while the vessel is empty.
      */
-    private static @Nullable Component passLine(VesselBlockEntity vessel, long gameTime, float partialTick) {
+    private static @Nullable Row passRow(VesselBlockEntity vessel, long gameTime, float partialTick) {
         if (vessel.properties().operation() == VesselProperties.Operation.NONE) {
             return null;
         }
         if (vessel.isProcessed()) {
-            return Component.translatable("hud.principiamagica.vessel.processed");
+            return Row.plain(Component.translatable("hud.principiamagica.vessel.processed"));
         }
         if (vessel.blockedReason() != null) {
-            return blockedLine(vessel.blockedReason());
+            return Row.plain(blockedLine(vessel.blockedReason()));
         }
         if (vessel.getLibation().isEmpty()) {
             return null;
         }
-        float progress = vessel.getPassProgress(gameTime, partialTick) / vessel.currentPassTime();
-        return Component.translatable("hud.principiamagica.vessel.processing", (int) (Mth.clamp(progress, 0.0F, 1.0F) * 100));
+        return progressRow("hud.principiamagica.vessel.processing", vessel.getPassProgress(gameTime, partialTick) / vessel.currentPassTime());
     }
 
     /**
-     * @return the line with the technique the machine runs.
+     * @return the row with the technique the machine runs.
      */
     private static Component techniqueLine(Technique technique) {
         return Component.translatable("hud.principiamagica.technique",
@@ -298,27 +289,69 @@ public class LibationHud {
                 Component.translatable("hud.principiamagica.blocked." + reason.name().toLowerCase(Locale.ROOT)));
     }
 
-    private void renderPanel(GuiGraphicsExtractor graphics, Font font, List<Component> lines, float barFraction, int barColor, int x, int y) {
+    /**
+     * @return the row of a libation: its chain, volume and Ka, with the fill of the tank below it in the color of the chain.
+     */
+    private static Row libationRow(Libation libation, float fraction) {
+        return new Row(libationLine(libation), fraction, libation.chain().color());
+    }
+
+    /**
+     * @return the row of a crafting progress, with its progress bar below the text.
+     */
+    private static Row progressRow(String key, float progress) {
+        float clamped = Mth.clamp(progress, 0.0F, 1.0F);
+        return new Row(Component.translatable(key, (int) (clamped * 100)), clamped, PROGRESS_COLOR);
+    }
+
+    private void renderPanel(GuiGraphicsExtractor graphics, Font font, List<Row> rows, int x, int y) {
         int width = 0;
-        for (Component line : lines) {
-            width = Math.max(width, font.width(line));
+        int height = 0;
+        for (Row row : rows) {
+            width = Math.max(width, font.width(row.text()));
+            if (row.hasBar()) {
+                width = Math.max(width, BAR_WIDTH);
+            }
+            height += row.height();
         }
-        if (barFraction >= 0.0F) {
-            width = Math.max(width, BAR_WIDTH);
-        }
-        int height = lines.size() * LINE_HEIGHT + (barFraction >= 0.0F ? BAR_GAP + BAR_HEIGHT : 0);
         graphics.fill(x, y, x + width + 2 * PADDING, y + height + 2 * PADDING, BACKGROUND_COLOR);
 
-        int textX = x + PADDING;
-        int textY = y + PADDING;
-        for (int index = 0; index < lines.size(); index++) {
-            graphics.text(font, lines.get(index), textX, textY + index * LINE_HEIGHT, TEXT_COLOR, true);
+        int rowX = x + PADDING;
+        int rowY = y + PADDING;
+        for (Row row : rows) {
+            graphics.text(font, row.text(), rowX, rowY, TEXT_COLOR, true);
+            if (row.hasBar()) {
+                int barY = rowY + LINE_HEIGHT;
+                graphics.fill(rowX, barY, rowX + BAR_WIDTH, barY + BAR_HEIGHT, BAR_TRACK_COLOR);
+                graphics.fill(rowX, barY, rowX + Math.round(BAR_WIDTH * Mth.clamp(row.barFraction(), 0.0F, 1.0F)), barY + BAR_HEIGHT,
+                        ARGB.opaque(row.barColor()));
+            }
+            rowY += row.height();
         }
-        if (barFraction >= 0.0F) {
-            int barY = textY + lines.size() * LINE_HEIGHT + BAR_GAP;
-            graphics.fill(textX, barY, textX + BAR_WIDTH, barY + BAR_HEIGHT, BAR_TRACK_COLOR);
-            graphics.fill(textX, barY, textX + Math.round(BAR_WIDTH * Mth.clamp(barFraction, 0.0F, 1.0F)), barY + BAR_HEIGHT,
-                    ARGB.opaque(barColor));
+    }
+
+    /**
+     * A line of the panel, with an optional bar directly below it.
+     *
+     * @param text        the text of the line.
+     * @param barFraction the fill of the bar in [0, 1], negative if the line has no bar.
+     * @param barColor    the color of the fill of the bar.
+     */
+    public record Row(Component text, float barFraction, int barColor) {
+
+        /**
+         * @return a line without a bar.
+         */
+        public static Row plain(Component text) {
+            return new Row(text, -1.0F, TEXT_COLOR);
+        }
+
+        boolean hasBar() {
+            return this.barFraction >= 0.0F;
+        }
+
+        int height() {
+            return LINE_HEIGHT + (this.hasBar() ? BAR_HEIGHT + BAR_GAP : 0);
         }
     }
 }
