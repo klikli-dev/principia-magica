@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntit
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
+import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
@@ -101,6 +102,13 @@ public final class LibationInfo {
         } else if (blockEntity instanceof VesselBlockEntity vessel) {
             Libation libation = vessel.getLibation();
             rows.add(libationRow(libation, libation.volume() / (float) vessel.libationTank().limits().maxVolume()));
+            BlockPos spout = LibationUtils.openSpout(level, pos);
+            if (spout != null && !libation.isEmpty()) {
+                VesselBlockEntity.DrainHold hold = vessel.drainHold(level.getBlockState(spout));
+                if (hold != null) {
+                    rows.add(InfoRow.colored(drainHoldText(hold), InfoRow.NEUTRAL_COLOR));
+                }
+            }
             InfoRow pass = passRow(vessel, gameTime, partialTick);
             if (pass != null) {
                 rows.add(pass);
@@ -123,6 +131,9 @@ public final class LibationInfo {
 
         if (state.getBlock() instanceof SpoutBlock) {
             rows.add(InfoRow.plain(spoutLine(state)));
+            if (state.getBlock() instanceof VesselTapBlock && VesselTapBlock.hasMode(level, pos, state)) {
+                rows.add(tapModeRow(state));
+            }
         } else {
             Direction spoutSide = LibationUtils.spoutSide(level, pos);
             if (spoutSide != null) {
@@ -410,6 +421,23 @@ public final class LibationInfo {
             }
         }
         return false;
+    }
+
+    /**
+     * @return the line that says why the spout of a vessel holds its libation back.
+     */
+    private static Component drainHoldText(VesselBlockEntity.DrainHold hold) {
+        return Component.translatable(hold == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS
+                ? "hud.principiamagica.vessel.holds.pass"
+                : "hud.principiamagica.vessel.holds.result");
+    }
+
+    /**
+     * @return the line with the mode of a vessel tap: what it drains.
+     */
+    private static InfoRow tapModeRow(BlockState tap) {
+        Component mode = Component.translatable("hud.principiamagica.tap.mode." + tap.getValue(VesselTapBlock.MODE).key());
+        return InfoRow.plain(Component.translatable("hud.principiamagica.tap.mode", mode));
     }
 
     /**

@@ -17,6 +17,8 @@ import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
+import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -215,19 +217,39 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
      * The server tick of the vessel. Subclasses add their own behaviour before or after it.
      */
     protected void serverTick(Level level, BlockPos pos, BlockState state) {
-        if (this.canDrain()) {
-            this.drain.tick(this);
-        }
+        this.drain.tick(this, spout -> this.drainHold(spout) == null);
         this.tickPass();
         this.updateLid(level, pos, state);
         this.sync.tick();
     }
 
     /**
-     * @return whether the vessel drains its libation through an open spout right now. True by default.
+     * Why an open spout holds the libation of the vessel back, see {@link #drainHold}.
      */
-    protected boolean canDrain() {
-        return true;
+    public enum DrainHold {
+        /** A pass runs on the contents, or waits with its progress kept. The contents stay until the pass completes. */
+        PASS_IN_PROGRESS,
+        /** The contents are raw input, not yet processed, and the spout only drains results. */
+        AWAITING_RESULT
+    }
+
+    /**
+     * The gate of the drain. A vessel that runs a pass does not drain while the pass is in progress. Before its result, a processing vessel
+     * drains only through a tap in {@link TapMode#ALL}. A finished result drains freely, and so does a vessel without a pass, like storage
+     * or a pool. The client evaluates the same gate from the synced state, for the hint of the HUD.
+     *
+     * @param spout the state of the spout that drains the vessel.
+     * @return why the spout holds the libation back, or null if it drains.
+     */
+    public @Nullable DrainHold drainHold(BlockState spout) {
+        if (this.vessel.operation() == VesselProperties.Operation.NONE || this.processed) {
+            return null;
+        }
+        if (this.pass.progress() > 0.0F) {
+            return DrainHold.PASS_IN_PROGRESS;
+        }
+        boolean all = spout.getBlock() instanceof VesselTapBlock && spout.getValue(VesselTapBlock.MODE) == TapMode.ALL;
+        return all ? null : DrainHold.AWAITING_RESULT;
     }
 
     /**

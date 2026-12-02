@@ -12,6 +12,8 @@ import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
+import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
+import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -96,7 +98,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEMA_TABLE.get(), plainVariant("sema_table")));
 
         openableBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get(), "libation_spout_off", "libation_spout_on");
-        openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");
+        vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
         channelBlockState(blockModels, BlockRegistry.LIBATION_CHANNEL.get());
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_CHANNEL.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_channel")));
         liftBlockState(blockModels, BlockRegistry.LIBATION_LIFT.get());
@@ -196,6 +198,26 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     /**
      * The model is rotated by facing and picked by OPEN, so each facing gets its own parts.
      */
+    /**
+     * The vessel tap: open or closed, and for the mode that drains all libation, the pass variants of the models. The results mode keeps the
+     * plain models.
+     */
+    private static void vesselTapBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false).term(VesselTapBlock.MODE, TapMode.RESULTS),
+                    plainVariant("vessel_tap_closed").with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true).term(VesselTapBlock.MODE, TapMode.RESULTS),
+                    plainVariant("vessel_tap_open").with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false).term(VesselTapBlock.MODE, TapMode.ALL),
+                    plainVariant("vessel_tap_closed_pass").with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true).term(VesselTapBlock.MODE, TapMode.ALL),
+                    plainVariant("vessel_tap_open_pass").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
     private static void openableBlockState(BlockModelGenerators blockModels, Block block, String closedName, String openName) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {

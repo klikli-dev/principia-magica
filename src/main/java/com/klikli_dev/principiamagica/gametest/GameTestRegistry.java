@@ -786,8 +786,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_SLAB_TAKES_IDENTICAL_CHAIN =
             TEST_FUNCTIONS.register("container_slab_takes_identical_chain", () -> ContainerGameTests::slabTakesIdenticalChainAndAddsKa);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_DRAINS_MAIN =
-            TEST_FUNCTIONS.register("container_tap_drains_main_libation", () -> ContainerGameTests::tapDrainsMainLibation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_RESULTS_HOLDS_RAW =
+            TEST_FUNCTIONS.register("container_tap_results_holds_raw_input", () -> ContainerGameTests::resultsTapHoldsRawInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_ALL_PASSES =
+            TEST_FUNCTIONS.register("container_tap_all_passes_unprocessable_input", () -> ContainerGameTests::allTapPassesUnprocessableInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_RESULTS_DRAINS =
+            TEST_FUNCTIONS.register("container_tap_results_drains_result", () -> ContainerGameTests::resultsTapDrainsResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STEEPING_MID_CURE =
+            TEST_FUNCTIONS.register("container_steeping_jar_mid_cure_does_not_drain", () -> ContainerGameTests::steepingJarMidCureDoesNotDrain);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VESSEL_OLD_SAVES_LOAD =
             TEST_FUNCTIONS.register("vessel_old_saves_load", () -> ContainerGameTests::oldVesselSavesLoad);
@@ -1241,7 +1250,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
         registerTest(event, CONTAINER_SLAB_REFUSES_DIFFERENT_LIBATION, environment, structure, 200, 0);
         registerTest(event, CONTAINER_SLAB_TAKES_IDENTICAL_CHAIN, environment, structure, 200, 0);
-        registerTest(event, CONTAINER_TAP_DRAINS_MAIN, environment, structure, 600, 0);
+        registerTest(event, CONTAINER_TAP_RESULTS_HOLDS_RAW, environment, structure, 100, 0);
+        registerTest(event, CONTAINER_TAP_ALL_PASSES, environment, structure, 150, 0);
+        registerTest(event, CONTAINER_TAP_RESULTS_DRAINS, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, CONTAINER_STEEPING_MID_CURE, environment, structure, 150, 0);
         registerTest(event, VESSEL_OLD_SAVES_LOAD, environment, structure, 40, 0);
     }
 

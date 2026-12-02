@@ -10,6 +10,9 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.LibationFlow;
+import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
+import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -28,6 +31,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -84,21 +88,78 @@ public class ContainerGameTests {
     }
 
     /**
-     * A tap drains the libation of the Basin into the storage jar below the tap. The Basin is not lit, so it keeps its contents
-     * until the tap has drained them all.
+     * A results tap holds raw input back: the unlit Basin cannot process a single Silt, and the tap keeps it in the basin.
      */
-    public static void tapDrainsMainLibation(GameTestHelper helper) {
+    public static void resultsTapHoldsRawInput(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
-        // The jar goes in first: a neighbour update would close the unpowered valve of a tap placed before it
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
-        helper.setBlock(TAP, tap());
+        helper.setBlock(TAP, tap(TapMode.RESULTS));
 
-        helper.runAfterDelay(400, () -> {
-            VesselBlockEntity jar = vessel(helper, TAP.below());
-            helper.assertTrue(basin.libationTank().isEmpty(), "The tap should drain the basin, still holds " + basin.libationTank().libation());
-            expectLibation(helper, jar.libationTank().libation(), lib(200, l("silt"), l("ash")), "drained libation in the storage jar");
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(basin.libationTank().libation().volume() == 100,
+                    "A results tap should hold the raw Silt in the basin, holds " + basin.libationTank().libation());
+            helper.assertTrue(vessel(helper, TAP.below()).libationTank().isEmpty(), "No raw input should reach the storage jar");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * An all-libation tap passes unprocessable input through: the same single Silt drains into the storage jar.
+     */
+    public static void allTapPassesUnprocessableInput(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
+        helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        helper.setBlock(TAP, tap(TapMode.ALL));
+
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(basin.libationTank().libation().volume() < 100, "An all-libation tap should drain the raw Silt");
+            helper.assertTrue(!vessel(helper, TAP.below()).libationTank().isEmpty(), "The storage jar should receive the raw Silt");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A results tap drains the result of a pass once it is processed: the lit Basin unites Silt and Ash into Shard, 80 mB, and the tap
+     * empties the basin into the jar below.
+     */
+    public static void resultsTapDrainsResult(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
+        helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        helper.setBlock(TAP, tap(TapMode.RESULTS));
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
+
+            helper.runAfterDelay(200, () -> {
+                helper.assertTrue(basin.libationTank().isEmpty(), "The processed basin should drain, still holds " + basin.libationTank().libation());
+                expectLibation(helper, vessel(helper, TAP.below()).libationTank().libation(), lib(160, l("shard")),
+                        "the result of the pass in the storage jar");
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * The Steeping Jar mid-cure does not drain, even through an all-libation tap: the dark union of Silt and Ash takes 220 ticks, and the
+     * jar keeps its contents until the pass completes.
+     */
+    public static void steepingJarMidCureDoesNotDrain(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
+        VesselBlockEntity jar = vessel(helper, ORIGIN);
+        jar.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
+        helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        helper.setBlock(TAP, tap(TapMode.ALL));
+
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(!jar.isProcessed(), "The steeping jar should still be curing at tick 100");
+            helper.assertTrue(jar.libationTank().libation().volume() == 100,
+                    "A curing steeping jar should not drain, holds " + jar.libationTank().libation());
+            helper.assertTrue(vessel(helper, TAP.below()).libationTank().isEmpty(), "No libation should reach the storage jar mid-cure");
             helper.succeed();
         });
     }
@@ -202,11 +263,12 @@ public class ContainerGameTests {
     }
 
     /**
-     * A vessel tap facing east at the tap position, open.
+     * A vessel tap facing east at the tap position, open, in the given mode.
      */
-    private static BlockState tap() {
+    private static BlockState tap(TapMode mode) {
         return BlockRegistry.VESSEL_TAP.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)
-                .setValue(BlockStateProperties.OPEN, true);
+                .setValue(BlockStateProperties.OPEN, true)
+                .setValue(VesselTapBlock.MODE, mode);
     }
 }

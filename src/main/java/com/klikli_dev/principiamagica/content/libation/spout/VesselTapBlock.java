@@ -5,32 +5,50 @@
 package com.klikli_dev.principiamagica.content.libation.spout;
 
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The bronze tap that drains a Wabet Basin or Steeping Jar. Its valve is open when the tap is open.
+ * The bronze tap that drains a vessel. Its valve is open when the tap is open.
+ * <p>
+ * The tap has a {@link TapMode} while its host runs a pass: on a storage vessel, a pool or the Sema Table it has none, and drains the same
+ * whatever its mode. The mode is kept in the block state, so breaking the tap resets it to {@link TapMode#RESULTS}.
  */
 public class VesselTapBlock extends SpoutBlock {
     public static final MapCodec<VesselTapBlock> CODEC = simpleCodec(VesselTapBlock::new);
 
+    public static final EnumProperty<TapMode> MODE = EnumProperty.create("mode", TapMode.class);
+
     public VesselTapBlock(BlockBehaviour.Properties properties) {
         super(properties);
+        this.registerDefaultState(this.defaultBlockState().setValue(MODE, TapMode.RESULTS));
     }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(MODE);
     }
 
     /**
@@ -59,5 +77,14 @@ public class VesselTapBlock extends SpoutBlock {
     @Override
     protected void playToggleSound(Level level, BlockPos pos, boolean open) {
         level.playSound(null, pos, open ? SoundRegistry.VESSEL_TAP_OPEN.get() : SoundRegistry.VESSEL_TAP_CLOSE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    /**
+     * @return true if the tap has a mode at this position: its host is a vessel that runs a pass. The client and the server agree, the host
+     * and its operation are read from the level.
+     */
+    public static boolean hasMode(BlockGetter level, BlockPos pos, BlockState state) {
+        BlockPos host = pos.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite());
+        return level.getBlockEntity(host) instanceof VesselBlockEntity vessel && vessel.properties().operation() != VesselProperties.Operation.NONE;
     }
 }

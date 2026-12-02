@@ -6,6 +6,7 @@
       },
       "when": {
         "facing": "north",
+        "mode": "results",
         "open": "false"
       }
     },
@@ -15,6 +16,27 @@
       },
       "when": {
         "facing": "north",
+        "mode": "results",
+        "open": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/vessel_tap_closed_pass"
+      },
+      "when": {
+        "facing": "north",
+        "mode": "all",
+        "open": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/vessel_tap_open_pass"
+      },
+      "when": {
+        "facing": "north",
+        "mode": "all",
         "open": "true"
       }
     },
@@ -25,6 +47,7 @@
       },
       "when": {
         "facing": "east",
+        "mode": "results",
         "open": "false"
       }
     },
@@ -35,6 +58,29 @@
       },
       "when": {
         "facing": "east",
+        "mode": "results",
+        "open": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/vessel_tap_closed_pass",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "mode": "all",
+        "open": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/vessel_tap_open_pass",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "mode": "all",
         "open": "true"
       }
     },
@@ -45,6 +91,7 @@
       },
       "when": {
         "facing": "south",
+        "mode": "results",
         "open": "false"
       }
     },
@@ -55,6 +102,29 @@
       },
       "when": {
         "facing": "south",
+        "mode": "results",
+        "open": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/vessel_tap_closed_pass",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "mode": "all",
+        "open": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/vessel_tap_open_pass",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "mode": "all",
         "open": "true"
       }
     },
@@ -65,6 +135,7 @@
       },
       "when": {
         "facing": "west",
+        "mode": "results",
         "open": "false"
       }
     },
@@ -75,6 +146,29 @@
       },
       "when": {
         "facing": "west",
+        "mode": "results",
+        "open": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/vessel_tap_closed_pass",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "mode": "all",
+        "open": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/vessel_tap_open_pass",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "mode": "all",
         "open": "true"
       }
     }

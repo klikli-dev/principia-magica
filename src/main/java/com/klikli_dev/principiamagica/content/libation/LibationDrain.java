@@ -13,12 +13,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+
+import java.util.function.Predicate;
 
 /**
  * Drains the libation of a {@link LibationTank} into the block at a target position, one portion at a time at the rate of
@@ -62,15 +65,25 @@ public final class LibationDrain {
     }
 
     /**
-     * Ticks the drain of a vessel through its open spout: the spout is the drip source, the block below it the target.
+     * Ticks the drain of a host through its open spout, which drains into the block below it.
      */
     public void tick(BlockEntity host) {
+        this.tick(host, spout -> true);
+    }
+
+    /**
+     * Ticks the drain of a host through its open spout, if the spout is allowed to drain it: the spout is the drip source, the block below
+     * it the target. A spout that is not allowed holds the libation back, and the drain stops.
+     *
+     * @param allowed decides from the state of the spout whether it drains now.
+     */
+    public void tick(BlockEntity host, Predicate<BlockState> allowed) {
         Level level = host.getLevel();
         if (level == null) {
             return;
         }
         BlockPos spout = LibationUtils.openSpout(level, host.getBlockPos());
-        if (spout == null) {
+        if (spout == null || !allowed.test(level.getBlockState(spout))) {
             this.stop();
             return;
         }
