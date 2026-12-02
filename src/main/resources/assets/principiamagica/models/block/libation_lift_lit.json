@@ -1,0 +1,489 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/libation_lift_side",
+    "side": "principiamagica:block/libation_lift_side",
+    "top": "principiamagica:block/libation_lift_top",
+    "hearth": "principiamagica:block/libation_lift_hearth",
+    "fire": "principiamagica:block/libation_lift_fire_lit",
+    "pipe": "principiamagica:block/libation_riser",
+    "pipe_top": "principiamagica:block/libation_riser_top"
+  },
+  "elements": [
+    {
+      "name": "hearth",
+      "from": [
+        2,
+        0,
+        5
+      ],
+      "to": [
+        14,
+        6,
+        14
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            2,
+            10,
+            11,
+            16
+          ],
+          "texture": "#hearth"
+        },
+        "south": {
+          "uv": [
+            2,
+            10,
+            14,
+            16
+          ],
+          "texture": "#hearth"
+        },
+        "west": {
+          "uv": [
+            5,
+            10,
+            14,
+            16
+          ],
+          "texture": "#hearth"
+        },
+        "up": {
+          "uv": [
+            2,
+            5,
+            14,
+            14
+          ],
+          "texture": "#hearth"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            14,
+            11
+          ],
+          "texture": "#hearth",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "jamb_w",
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        5,
+        6,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            10,
+            14,
+            16
+          ],
+          "texture": "#hearth"
+        },
+        "west": {
+          "uv": [
+            2,
+            10,
+            5,
+            16
+          ],
+          "texture": "#hearth"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            5,
+            5
+          ],
+          "texture": "#hearth"
+        },
+        "east": {
+          "uv": [
+            0,
+            10,
+            3,
+            16
+          ],
+          "texture": "#fire"
+        },
+        "down": {
+          "uv": [
+            2,
+            11,
+            5,
+            14
+          ],
+          "texture": "#hearth",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "jamb_e",
+      "from": [
+        11,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        6,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            10,
+            5,
+            16
+          ],
+          "texture": "#hearth"
+        },
+        "east": {
+          "uv": [
+            11,
+            10,
+            14,
+            16
+          ],
+          "texture": "#hearth"
+        },
+        "up": {
+          "uv": [
+            11,
+            2,
+            14,
+            5
+          ],
+          "texture": "#hearth"
+        },
+        "west": {
+          "uv": [
+            13,
+            10,
+            16,
+            16
+          ],
+          "texture": "#fire"
+        },
+        "down": {
+          "uv": [
+            11,
+            11,
+            14,
+            14
+          ],
+          "texture": "#hearth",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "lintel",
+      "from": [
+        5,
+        5,
+        2
+      ],
+      "to": [
+        11,
+        6,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            10,
+            11,
+            11
+          ],
+          "texture": "#hearth"
+        },
+        "up": {
+          "uv": [
+            5,
+            2,
+            11,
+            5
+          ],
+          "texture": "#hearth"
+        },
+        "down": {
+          "uv": [
+            5,
+            0,
+            11,
+            3
+          ],
+          "texture": "#fire"
+        }
+      }
+    },
+    {
+      "name": "fire_back",
+      "from": [
+        5,
+        0,
+        4
+      ],
+      "to": [
+        11,
+        5,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            11,
+            11,
+            16
+          ],
+          "texture": "#fire"
+        }
+      },
+      "light_emission": 15
+    },
+    {
+      "name": "coals",
+      "from": [
+        5,
+        0,
+        2
+      ],
+      "to": [
+        11,
+        1,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            8,
+            11,
+            9
+          ],
+          "texture": "#fire"
+        },
+        "up": {
+          "uv": [
+            5,
+            6,
+            11,
+            8
+          ],
+          "texture": "#fire"
+        },
+        "down": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#hearth",
+          "cullface": "down"
+        }
+      },
+      "light_emission": 15
+    },
+    {
+      "name": "vessel",
+      "from": [
+        3,
+        6,
+        3
+      ],
+      "to": [
+        13,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            2,
+            13,
+            10
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            3,
+            2,
+            13,
+            10
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            3,
+            2,
+            13,
+            10
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            3,
+            2,
+            13,
+            10
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "shoulder",
+      "from": [
+        4,
+        14,
+        4
+      ],
+      "to": [
+        12,
+        15,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            1,
+            12,
+            2
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            4,
+            1,
+            12,
+            2
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            4,
+            1,
+            12,
+            2
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            4,
+            1,
+            12,
+            2
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "outlet_stub",
+      "from": [
+        5,
+        15,
+        5
+      ],
+      "to": [
+        11,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#pipe_top",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}
