@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:sugar_cane",
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    "TCT",
+    "T T",
+    "TTT"
+  ],
+  "result": {
+    "id": "principiamagica:papyrus_vase"
+  }
+}

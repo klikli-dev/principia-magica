@@ -207,7 +207,7 @@ public class NemsetJarGameTests {
         });
     }
 
-    private static boolean sameLibation(Libation a, Libation b) {
+    static boolean sameLibation(Libation a, Libation b) {
         return a.chain().equals(b.chain()) && a.ka() == b.ka();
     }
 
@@ -216,7 +216,7 @@ public class NemsetJarGameTests {
         return vessel(helper, JAR);
     }
 
-    private static VesselBlockEntity vessel(GameTestHelper helper, BlockPos pos) {
+    static VesselBlockEntity vessel(GameTestHelper helper, BlockPos pos) {
         helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof VesselBlockEntity,
                 "A vessel block entity should be at " + pos);
         return (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
@@ -225,7 +225,7 @@ public class NemsetJarGameTests {
     /**
      * Pours into the jar through its tank, the way a spout or a phial does. The tank takes the whole portion.
      */
-    private static void pour(GameTestHelper helper, VesselBlockEntity jar, Libation libation) {
+    static void pour(GameTestHelper helper, VesselBlockEntity jar, Libation libation) {
         Libation accepted = jar.libationTank().fill(libation, false);
         helper.assertTrue(accepted.volume() == libation.volume(),
                 "The jar should take the pour of " + libation.volume() + " mB, took " + accepted.volume());
@@ -234,27 +234,27 @@ public class NemsetJarGameTests {
     /**
      * A vessel tap facing east at the tap position, open. Its host is the jar to the west.
      */
-    private static BlockState tap() {
+    static BlockState tap() {
         return BlockRegistry.VESSEL_TAP.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)
                 .setValue(BlockStateProperties.OPEN, true);
     }
 
-    private static void expectLibation(GameTestHelper helper, Libation actual, Libation expected, String what) {
+    static void expectLibation(GameTestHelper helper, Libation actual, Libation expected, String what) {
         helper.assertTrue(actual.chain().equals(expected.chain()) && actual.ka() == expected.ka(),
                 what + ": expected Ka " + expected.ka() + " of " + expected.chain().text().getString()
                         + " but was Ka " + actual.ka() + " (" + actual.volume() + " mB) of " + actual.chain().text().getString());
     }
 
-    private static Link sap(int multiplicity) {
+    static Link sap(int multiplicity) {
         return new Link(PrincipleRegistry.SAP, multiplicity);
     }
 
-    private static Link silt(int multiplicity) {
+    static Link silt(int multiplicity) {
         return new Link(PrincipleRegistry.SILT, multiplicity);
     }
 
-    private static Link ash(int multiplicity) {
+    static Link ash(int multiplicity) {
         return new Link(PrincipleRegistry.ASH, multiplicity);
     }
 }

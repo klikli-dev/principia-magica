@@ -22,6 +22,11 @@ public record VesselLimits(int maxLinks, int maxMultiplicity, int maxVolume) {
     public static final VesselLimits T1 = new VesselLimits(4, 3, 2000);
 
     /**
+     * The limits of the Lotus Vase and the Papyrus Vase, the pools that feed the Sema Table: the same chain limits, half the volume.
+     */
+    public static final VesselLimits VASE = new VesselLimits(4, 3, 1000);
+
+    /**
      * @return the reason the libation exceeds these limits, or empty if it is within them. Empty libations always fit.
      */
     public Optional<Outcome.Reason> check(Libation libation) {

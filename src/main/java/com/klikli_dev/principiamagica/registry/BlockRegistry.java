@@ -9,7 +9,9 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.LotusVaseBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.PapyrusVaseBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
@@ -106,6 +108,20 @@ public class BlockRegistry {
     public static final DeferredBlock<NemsetJarBlock> NEMSET_JAR = BLOCKS.registerBlock("nemset_jar", NemsetJarBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<LotusVaseBlock> LOTUS_VASE = BLOCKS.registerBlock("lotus_vase", LotusVaseBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_CYAN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<PapyrusVaseBlock> PAPYRUS_VASE = BLOCKS.registerBlock("papyrus_vase", PapyrusVaseBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_GREEN)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.DECORATED_POT)
                     .noOcclusion());

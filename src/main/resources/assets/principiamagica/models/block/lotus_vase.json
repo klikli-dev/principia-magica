@@ -1,0 +1,9 @@
+{
+  "parent": "principiamagica:block/nemset_jar",
+  "textures": {
+    "particle": "principiamagica:block/wabet_basin_side",
+    "side": "principiamagica:block/wabet_basin_side",
+    "inner": "principiamagica:block/wabet_basin_inner",
+    "top": "principiamagica:block/wabet_basin_top"
+  }
+}

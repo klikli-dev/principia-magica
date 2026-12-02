@@ -475,6 +475,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SLAB_CLAY_POOLS_SILT =
             TEST_FUNCTIONS.register("nemset_slab_clay_pools_silt", () -> NemsetJarGameTests::slabClayPoolsSiltInJar);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VASE_LOTUS_CAPACITY_IS_1000 =
+            TEST_FUNCTIONS.register("vase_lotus_capacity_is_1000", () -> VaseGameTests::lotusVaseCapacityIs1000);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VASE_PAPYRUS_KEEPS_CONTENTS_WHEN_BROKEN =
+            TEST_FUNCTIONS.register("vase_papyrus_keeps_contents_when_broken", () -> VaseGameTests::papyrusVaseKeepsContentsWhenBroken);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VASE_LOTUS_DRAINS_THROUGH_OPEN_TAP =
+            TEST_FUNCTIONS.register("vase_lotus_drains_through_open_tap", () -> VaseGameTests::lotusVaseDrainsThroughOpenTap);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_dissolves_without_spout", () -> LibationGameTests::slabDissolvesWithoutSpout);
 
@@ -1055,6 +1064,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, NEMSET_EMPTY_PHIAL_TAKES_FROM_JAR, environment, structure, 40, 0);
         registerTest(event, NEMSET_BROKEN_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, NEMSET_SLAB_CLAY_POOLS_SILT, environment, structure, 500, 0);
+        registerTest(event, VASE_LOTUS_CAPACITY_IS_1000, environment, structure, 40, 0);
+        registerTest(event, VASE_PAPYRUS_KEEPS_CONTENTS_WHEN_BROKEN, environment, structure, 100, 0);
+        registerTest(event, VASE_LOTUS_DRAINS_THROUGH_OPEN_TAP, environment, structure, 160, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
         registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);

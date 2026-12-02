@@ -80,6 +80,20 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
             Operation.NONE, 1, false, List.of(Technique.STANDARD), VesselLimits.T1);
 
     /**
+     * The Lotus Vase is the base of the Sema Table's joins, a pool of one identical chain up to {@link VesselLimits#VASE}.
+     */
+    public static final VesselProperties LOTUS_VASE = new VesselProperties(
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 6.0F, 12.0F, VesselLimits.VASE.maxVolume()),
+            Operation.NONE, 1, false, List.of(Technique.STANDARD), VesselLimits.VASE);
+
+    /**
+     * The Papyrus Vase is the addition of the Sema Table's joins, a pool of one identical chain up to {@link VesselLimits#VASE}.
+     */
+    public static final VesselProperties PAPYRUS_VASE = new VesselProperties(
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 6.0F, 12.0F, VesselLimits.VASE.maxVolume()),
+            Operation.NONE, 1, false, List.of(Technique.STANDARD), VesselLimits.VASE);
+
+    /**
      * @return whether the vessel cycles through more than one technique, so the stylus can change it.
      */
     public boolean hasTechniques() {

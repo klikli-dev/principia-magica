@@ -68,6 +68,14 @@ public class BlockEntityTypeRegistry {
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.NEMSET_JAR.get(), pos, state,
                     VesselProperties.NEMSET_JAR), BlockRegistry.NEMSET_JAR.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> LOTUS_VASE = BLOCK_ENTITY_TYPES.register("lotus_vase",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.LOTUS_VASE.get(), pos, state,
+                    VesselProperties.LOTUS_VASE), BlockRegistry.LOTUS_VASE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> PAPYRUS_VASE = BLOCK_ENTITY_TYPES.register("papyrus_vase",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.PAPYRUS_VASE.get(), pos, state,
+                    VesselProperties.PAPYRUS_VASE), BlockRegistry.PAPYRUS_VASE.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingSlabBlockEntity>> DRYING_SLAB = BLOCK_ENTITY_TYPES.register("drying_slab",
             () -> new BlockEntityType<>(DryingSlabBlockEntity::new, BlockRegistry.DRYING_SLAB.get()));
 }

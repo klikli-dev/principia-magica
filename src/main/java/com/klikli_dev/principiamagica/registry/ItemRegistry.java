@@ -64,6 +64,10 @@ public class ItemRegistry {
 
     public static final DeferredItem<VesselBlockItem> NEMSET_JAR = ITEMS.registerItem("nemset_jar", p -> new VesselBlockItem(BlockRegistry.NEMSET_JAR.get(), p));
 
+    public static final DeferredItem<VesselBlockItem> LOTUS_VASE = ITEMS.registerItem("lotus_vase", p -> new VesselBlockItem(BlockRegistry.LOTUS_VASE.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> PAPYRUS_VASE = ITEMS.registerItem("papyrus_vase", p -> new VesselBlockItem(BlockRegistry.PAPYRUS_VASE.get(), p));
+
     public static final DeferredItem<ClayPhialItem> CLAY_PHIAL = ITEMS.registerItem("clay_phial",
             p -> new ClayPhialItem(p.stacksTo(ClayPhialItem.STACK_SIZE)));
 

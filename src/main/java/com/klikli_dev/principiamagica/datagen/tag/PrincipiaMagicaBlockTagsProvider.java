@@ -62,6 +62,8 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
             .add(BlockRegistry.STORAGE_JAR.get())
             .add(BlockRegistry.DREGS_JAR.get())
             .add(BlockRegistry.NEMSET_JAR.get())
+            .add(BlockRegistry.LOTUS_VASE.get())
+            .add(BlockRegistry.PAPYRUS_VASE.get())
             .add(BlockRegistry.LIBATION_CHANNEL.get())
                 .add(BlockRegistry.DRYING_SLAB.get());
     }

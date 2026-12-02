@@ -257,6 +257,8 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         registerVessel(event, BlockEntityTypeRegistry.STORAGE_JAR.get());
         registerVessel(event, BlockEntityTypeRegistry.DREGS_JAR.get());
         registerVessel(event, BlockEntityTypeRegistry.NEMSET_JAR.get());
+        registerVessel(event, BlockEntityTypeRegistry.LOTUS_VASE.get());
+        registerVessel(event, BlockEntityTypeRegistry.PAPYRUS_VASE.get());
     }
 
     private static void registerVessel(RegisterCapabilitiesEvent event, BlockEntityType<VesselBlockEntity> type) {

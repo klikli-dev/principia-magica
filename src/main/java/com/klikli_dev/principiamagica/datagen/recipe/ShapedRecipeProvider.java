@@ -126,6 +126,14 @@ public class ShapedRecipeProvider implements DataProvider {
                         'L', Ingredient.of(this.items.getOrThrow(NemsetJarBlock.CORNERS)),
                         'S', Ingredient.of(ItemRegistry.LIBATION_SLAB.get())));
 
+        this.shaped(consumer, ItemRegistry.LOTUS_VASE.get(),
+                List.of("TLT", "T T", "TTT"),
+                Map.of('T', Items.TERRACOTTA, 'L', Items.LILY_PAD));
+
+        this.shaped(consumer, ItemRegistry.PAPYRUS_VASE.get(),
+                List.of("TCT", "T T", "TTT"),
+                Map.of('T', Items.TERRACOTTA, 'C', Items.SUGAR_CANE));
+
         this.recipe(consumer, PrincipiaMagica.loc("libation_channel"), ItemRegistry.LIBATION_CHANNEL.get(), 4, DataComponentPatch.EMPTY,
                 List.of("TTT", "T T"),
                 Map.of('T', Ingredient.of(Items.TERRACOTTA)));

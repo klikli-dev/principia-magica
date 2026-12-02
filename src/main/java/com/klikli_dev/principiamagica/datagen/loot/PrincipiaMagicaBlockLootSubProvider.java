@@ -40,6 +40,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.STORAGE_JAR.get(), this.createLibationContainerTable(BlockRegistry.STORAGE_JAR.get()));
         this.add(BlockRegistry.DREGS_JAR.get(), this.createLibationContainerTable(BlockRegistry.DREGS_JAR.get()));
         this.add(BlockRegistry.NEMSET_JAR.get(), this.createLibationContainerTable(BlockRegistry.NEMSET_JAR.get()));
+        this.add(BlockRegistry.LOTUS_VASE.get(), this.createLibationContainerTable(BlockRegistry.LOTUS_VASE.get()));
+        this.add(BlockRegistry.PAPYRUS_VASE.get(), this.createLibationContainerTable(BlockRegistry.PAPYRUS_VASE.get()));
         this.add(BlockRegistry.LIBATION_CHANNEL.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_CHANNEL.get()));
     }
 
@@ -86,6 +88,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.STORAGE_JAR.get(),
                 BlockRegistry.DREGS_JAR.get(),
                 BlockRegistry.NEMSET_JAR.get(),
+                BlockRegistry.LOTUS_VASE.get(),
+                BlockRegistry.PAPYRUS_VASE.get(),
                 BlockRegistry.LIBATION_CHANNEL.get(),
                 BlockRegistry.DRYING_SLAB.get()
         );

@@ -74,6 +74,10 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
                 Component.translatable("jei.principiamagica.info.dregs_jar"));
         registration.addItemStackInfo(new ItemStack(ItemRegistry.NEMSET_JAR.get()),
                 Component.translatable("jei.principiamagica.info.nemset_jar"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.LOTUS_VASE.get()),
+                Component.translatable("jei.principiamagica.info.lotus_vase"));
+        registration.addItemStackInfo(new ItemStack(ItemRegistry.PAPYRUS_VASE.get()),
+                Component.translatable("jei.principiamagica.info.papyrus_vase"));
         registration.addItemStackInfo(new ItemStack(ItemRegistry.LIBATION_CHANNEL.get()),
                 Component.translatable("jei.principiamagica.info.libation_channel"));
     }
