@@ -331,8 +331,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.riser.over_limit", "Not served: above the lift's %s risers");
         this.add("hud.principiamagica.riser.no_lift", "Not served: no lift below");
         this.add("hud.principiamagica.channel.hint.seal", "%s on a side, empty hand: seal or reconnect");
-        this.add("hud.principiamagica.stylus.mode.technique", "%s: next technique (now %s)");
-        this.add("hud.principiamagica.stylus.mode.technique_reset", "%s: next technique (now %s, resets progress)");
 
         this.add("hud.principiamagica.imprint_tablet.clipboard_empty", "Clipboard: empty");
         this.add("hud.principiamagica.imprint_tablet.clipboard", "Clipboard: %s, %s");
@@ -372,9 +370,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.blocked.no_measure", "A vase holds less than a measure");
         this.add("hud.principiamagica.blocked.output_other_chain", "The output holds another libation");
         this.add("hud.principiamagica.blocked.paused_by_redstone", "Paused by redstone");
-        this.add("hud.principiamagica.technique", "Technique: %s");
-        this.add("technique.principiamagica.standard", "Standard");
-        this.add("technique.principiamagica.balanced", "Balanced");
         this.add("hud.principiamagica.imbuing.potency", "Imbuing: Potency %s");
         this.add("hud.principiamagica.imbuing.progress", "Imbuing: %s%%");
         this.add("hud.principiamagica.trough.input", "Input: %s");
@@ -462,8 +457,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("counts.principiamagica.unavailable_links.one", "%s unavailable container link");
         this.add("counts.principiamagica.unavailable_links.other", "%s unavailable container links");
         this.add("message.principiamagica.stylus.link_removed", "Container link removed");
-        this.add("message.principiamagica.stylus.technique_set", "Technique: %s");
-        this.add("message.principiamagica.stylus.technique_set_reset", "Technique: %s, pass progress reset");
         this.add("message.principiamagica.stylus.picked_up", "Golem picked up, its workplace is kept");
 
         this.add("tooltip.principiamagica.copper_stylus.selected", "Selected golem: %s");

@@ -85,7 +85,7 @@ public class DataComponentRegistry {
     );
 
     /**
-     * The pass state of a vessel when it was broken: processed, technique and filter. Restored with the libation when placed.
+     * The pass state of a vessel when it was broken: whether the pass ran on its contents. Restored with the libation when placed.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<VesselPass>> STORED_PASS = DATA_COMPONENTS.registerComponentType("stored_pass", builder -> builder
             .persistent(VesselPass.CODEC)

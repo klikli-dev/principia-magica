@@ -7,14 +7,13 @@ package com.klikli_dev.principiamagica.content.chain;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.Principles;
 import net.minecraft.core.Holder;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The alchemical operations that act on a libation inside a vessel: union, distillation, purification and the balanced union.
+ * The alchemical operations that act on a libation inside a vessel: union, distillation and purification.
  * <p>
  * Everything is computed in Ka. Each operation runs once per pass, then dissipates a percentage of the Ka, the volumes follow from
  * the Ka. Where an operation splits a libation into two outputs, the byproduct takes its Ka share, {@code floor(Ka × w / W)}, and the
@@ -32,7 +31,7 @@ public final class Operations {
 
     /**
      * The outcome of an operation that leaves two libations: the main libation that stays in the vessel and a second one, the
-     * byproduct, that settles into a dregs jar below. Purification gives the purified unit, the balanced union the remnant.
+     * byproduct, that settles into a dregs jar below. Only the purification gives one: the purified unit.
      *
      * @param main      the libation that remains in the vessel.
      * @param byproduct the separate libation, {@link Libation#EMPTY} if there is none.
@@ -47,19 +46,6 @@ public final class Operations {
      * @param compound the compound principle of the union.
      */
     private record PairAt(int index, Holder<Principle> compound) {
-    }
-
-    /**
-     * The chain after a union, with the remnant of the larger side kept in place.
-     *
-     * @param chain        the chain with the pair replaced by the compound, and the remnant (if any) on its side.
-     * @param remnantIndex the index of the remnant in {@code chain}, or -1 if the pair had no remnant.
-     */
-    private record Unite(List<Link> chain, int remnantIndex) {
-
-        private @Nullable Link remnant() {
-            return this.remnantIndex < 0 ? null : this.chain.get(this.remnantIndex);
-        }
     }
 
     /**
@@ -83,44 +69,6 @@ public final class Operations {
      */
     public static Outcome<Libation> union(Libation input, Principle.Polarity polarity, VesselLimits limits) {
         return uniteOnce(input, polarity, limits);
-    }
-
-    /**
-     * Balanced union (Wabet Basin and Steeping Jar technique): unites the first unitable pair as {@link #union} does, but the
-     * remnant of the larger side is drawn off as a separate libation instead of staying in the chain.
-     * <p>
-     * The byproduct takes the Ka share of the remnant, {@code byproductKa = floor(Ka × remnant weight / W)}, the main libation keeps
-     * {@code Ka − byproductKa}. Both dissipate {@value #UNION_DISSIPATION}%. Without a remnant the byproduct is empty.
-     * <p>
-     * {@code Silt² · Ash} (Ka 3000 at 1000 mB) with light becomes {@code Shard} and the byproduct {@code Silt}.
-     *
-     * @param input    the libation to act on.
-     * @param polarity the polarity of the union, light or dark.
-     * @param limits   the vessel limits both outputs must respect.
-     */
-    public static Outcome<Split> balanced(Libation input, Principle.Polarity polarity, VesselLimits limits) {
-        if (input.isEmpty()) {
-            return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
-        }
-        Optional<PairAt> pair = firstUnitable(input.chain().links(), polarity);
-        if (pair.isEmpty()) {
-            return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
-        }
-        Unite united = unite(input.chain().links(), pair.get());
-        Link remnant = united.remnant();
-        if (remnant == null) {
-            Libation main = settleAndDissipate(united.chain(), input.ka(), UNION_DISSIPATION);
-            return checkedSplit(new Split(main, Libation.EMPTY), limits);
-        }
-
-        List<Link> mainLinks = new ArrayList<>(united.chain());
-        mainLinks.remove(united.remnantIndex());
-        int byproductKa = Libation.share(input.ka(), remnant.weight(), input.chain().weight());
-        int mainKa = input.ka() - byproductKa;
-        SettledChain settled = settleInternally(mainLinks, mainKa);
-        Libation main = Libation.fromKa(settled.chain(), dissipateKa(settled.ka(), UNION_DISSIPATION));
-        Libation byproduct = Libation.fromKa(Chain.of(remnant), dissipateKa(byproductKa, UNION_DISSIPATION));
-        return checkedSplit(new Split(main, byproduct), limits);
     }
 
     /**
@@ -205,8 +153,8 @@ public final class Operations {
         if (pair.isEmpty()) {
             return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
         }
-        Unite united = unite(input.chain().links(), pair.get());
-        return checked(settleAndDissipate(united.chain(), input.ka(), UNION_DISSIPATION), limits);
+        List<Link> united = unite(input.chain().links(), pair.get());
+        return checked(settleAndDissipate(united, input.ka(), UNION_DISSIPATION), limits);
     }
 
     /**
@@ -231,23 +179,20 @@ public final class Operations {
     /**
      * Replaces the pair by the compound. The shared multiplicity becomes the compound, the rest of the larger side stays on its side.
      */
-    private static Unite unite(List<Link> links, PairAt pair) {
+    private static List<Link> unite(List<Link> links, PairAt pair) {
         Link a = links.get(pair.index());
         Link b = links.get(pair.index() + 1);
         int shared = Math.min(a.multiplicity(), b.multiplicity());
         List<Link> chain = new ArrayList<>(links.subList(0, pair.index()));
-        int remnantIndex = -1;
         if (a.multiplicity() > shared) {
-            remnantIndex = chain.size();
             chain.add(new Link(a.principle(), a.multiplicity() - shared));
         }
         chain.add(new Link(pair.compound(), shared));
         if (b.multiplicity() > shared) {
-            remnantIndex = chain.size();
             chain.add(new Link(b.principle(), b.multiplicity() - shared));
         }
         chain.addAll(links.subList(pair.index() + 2, links.size()));
-        return new Unite(chain, remnantIndex);
+        return chain;
     }
 
     /**

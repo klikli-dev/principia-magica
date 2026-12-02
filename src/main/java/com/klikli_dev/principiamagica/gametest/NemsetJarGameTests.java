@@ -190,8 +190,8 @@ public class NemsetJarGameTests {
         BlockPos jarBelow = new BlockPos(3, 2, 2);
         helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
         helper.setBlock(jarBelow, BlockRegistry.NEMSET_JAR.get().defaultBlockState());
-        LibationSlabBlockEntity slabBe = TechniqueGameTests.slabWithWater(helper, slab);
-        TechniqueGameTests.insertItem(helper, slab, new ItemStack(Items.CLAY_BALL, 3));
+        LibationSlabBlockEntity slabBe = ContainerGameTests.slabWithWater(helper, slab);
+        ContainerGameTests.insertItem(helper, slab, new ItemStack(Items.CLAY_BALL, 3));
 
         helper.runAfterDelay(200, () -> {
             helper.assertTrue(slabBe.getStored().volume() == 150, "The slab should dissolve three clay into 150 mB, stored " + slabBe.getStored());

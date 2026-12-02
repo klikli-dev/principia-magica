@@ -9,7 +9,6 @@ import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
-import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
@@ -102,9 +101,6 @@ public final class LibationInfo {
         } else if (blockEntity instanceof VesselBlockEntity vessel) {
             Libation libation = vessel.getLibation();
             rows.add(libationRow(libation, libation.volume() / (float) vessel.libationTank().limits().maxVolume()));
-            if (vessel.properties().hasTechniques()) {
-                rows.add(InfoRow.plain(techniqueLine(vessel.technique())));
-            }
             InfoRow pass = passRow(vessel, gameTime, partialTick);
             if (pass != null) {
                 rows.add(pass);
@@ -414,14 +410,6 @@ public final class LibationInfo {
             }
         }
         return false;
-    }
-
-    /**
-     * @return the line with the technique the machine runs.
-     */
-    private static Component techniqueLine(Technique technique) {
-        return Component.translatable("hud.principiamagica.technique",
-                Component.translatable("technique.principiamagica." + technique.key()));
     }
 
     /**

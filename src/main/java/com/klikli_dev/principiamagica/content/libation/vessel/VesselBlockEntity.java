@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Operations;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
-import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
@@ -51,7 +50,7 @@ import java.util.Optional;
  * processed: it takes no input until its tank is empty. While unprocessed the tank takes identical chains only (see
  * {@link LibationTank}), and any increase of the volume restarts the pass.
  * <p>
- * A separating vessel (Natron Bed, balanced union) keeps one tank. The byproduct of a pass settles into a {@link DregsJarBlock}
+ * A separating vessel (Natron Bed) keeps one tank. The byproduct of a pass settles into a {@link DregsJarBlock}
  * directly below the vessel, if there is one, and is lost otherwise.
  */
 public class VesselBlockEntity extends LibationBlockEntity implements LibationContainer {
@@ -67,7 +66,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
 
     private static final String BLOCKED_KEY = "blocked";
     private static final String PROCESSED_KEY = "processed";
-    private static final String TECHNIQUE_KEY = "technique";
 
     protected final SyncThrottle sync = new SyncThrottle(this);
     private final VesselProperties vessel;
@@ -81,10 +79,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     private boolean processed;
     private @Nullable Reason blocked;
     private int lastVolume;
-    /**
-     * The technique the pass runs, cycled with the copper stylus. Always one of {@link VesselProperties#techniques()}.
-     */
-    private Technique technique = Technique.STANDARD;
 
     public VesselBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, VesselProperties vessel) {
         super(type, pos, state);
@@ -111,45 +105,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
      */
     protected boolean acceptsInput() {
         return !this.processed;
-    }
-
-    /**
-     * @return the technique the pass runs.
-     */
-    public Technique technique() {
-        return this.technique;
-    }
-
-    /**
-     * Sets the technique. A change restarts the pass progress; the processed flag stays.
-     *
-     * @return whether the technique changed.
-     */
-    public boolean setTechnique(Technique technique) {
-        if (this.technique == technique || !this.vessel.techniques().contains(technique)) {
-            return false;
-        }
-        this.technique = technique;
-        this.pass.restart();
-        this.sync.syncNow();
-        return true;
-    }
-
-    /**
-     * @return true if the pass has progressed, so a change of the technique would reset it. Server side, used by the stylus message.
-     */
-    public boolean hasPassProgress() {
-        return this.pass.progress() > 0.0F;
-    }
-
-    /**
-     * Cycles to the next technique of the vessel, see {@link Technique#next}.
-     *
-     * @return the technique after the change.
-     */
-    public Technique cycleTechnique() {
-        this.setTechnique(this.technique.next(this.vessel.techniques()));
-        return this.technique;
     }
 
     /**
@@ -367,20 +322,10 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         VesselLimits limits = this.tank.limits();
         return switch (this.vessel.operation()) {
             case NONE -> new Outcome.Blocked<PassResult>(Outcome.Reason.EMPTY);
-            case UNION_LIGHT -> union(input, Principle.Polarity.LIGHT, limits);
-            case UNION_DARK -> union(input, Principle.Polarity.DARK, limits);
+            case UNION_LIGHT -> single(Operations.union(input, Principle.Polarity.LIGHT, limits));
+            case UNION_DARK -> single(Operations.union(input, Principle.Polarity.DARK, limits));
             case DISTILLATION -> single(Operations.distill(input, limits));
             case PURIFICATION -> split(Operations.purify(input, limits));
-        };
-    }
-
-    /**
-     * The union of the Wabet Basin and the Steeping Jar, run as its technique: standard or balanced.
-     */
-    private Outcome<PassResult> union(Libation input, Principle.Polarity polarity, VesselLimits limits) {
-        return switch (this.technique) {
-            case BALANCED -> split(Operations.balanced(input, polarity, limits));
-            default -> single(Operations.union(input, polarity, limits));
         };
     }
 
@@ -439,7 +384,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * Restores the libation, and the pass state (processed, technique, filter) that a broken vessel kept in its item.
+     * Restores the libation, and whether the pass ran on it, that a broken vessel kept in its item.
      */
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
@@ -447,21 +392,19 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         VesselPass pass = components.get(DataComponentRegistry.STORED_PASS.get());
         if (pass != null) {
             this.processed = pass.processed();
-            this.technique = this.supportedTechnique(pass.technique());
             this.lastVolume = this.tank.libation().volume();
         }
     }
 
     /**
-     * Keeps the libation, and the pass state, the technique and the filter when they are not the defaults, so a broken vessel does
-     * not lose them.
+     * Keeps the libation, and whether the pass ran on it, so a broken vessel does not lose them.
      */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         if (!this.tank.isEmpty()) {
             components.set(DataComponentRegistry.STORED_LIBATION.get(), this.tank.libation());
         }
-        VesselPass pass = new VesselPass(this.processed, this.technique);
+        VesselPass pass = new VesselPass(this.processed);
         if (!pass.isDefault()) {
             components.set(DataComponentRegistry.STORED_PASS.get(), pass);
         }
@@ -475,7 +418,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.pass.load(input);
         this.processed = input.getBooleanOr(PROCESSED_KEY, false);
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
-        this.technique = this.supportedTechnique(Technique.parse(input.getStringOr(TECHNIQUE_KEY, "")));
         this.lastVolume = this.tank.libation().volume();
     }
 
@@ -486,18 +428,9 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.drain.save(output);
         this.pass.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putBoolean(PROCESSED_KEY, this.processed);
-        output.putString(TECHNIQUE_KEY, this.technique.name());
         if (this.blocked != null) {
             output.putString(BLOCKED_KEY, this.blocked.name());
         }
-    }
-
-    /**
-     * @return the technique if this vessel runs it, otherwise the standard technique. A stored technique that the vessel no longer has,
-     * like the removed ones, falls back to the standard one.
-     */
-    private Technique supportedTechnique(Technique stored) {
-        return this.vessel.techniques().contains(stored) ? stored : Technique.STANDARD;
     }
 
     private static @Nullable Reason reasonOf(String name) {

@@ -270,10 +270,10 @@ public class LibationGameTests {
     public static void slabBreakKeepsContentsAcrossReplace(GameTestHelper helper) {
         BlockPos slab = new BlockPos(3, 2, 3);
         helper.setBlock(slab.below(), Blocks.STONE);
-        LibationSlabBlockEntity be = TechniqueGameTests.slabWithWater(helper, slab);
-        TechniqueGameTests.insertLibation(helper, slab, Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1)), 500));
-        TechniqueGameTests.insertItem(helper, slab, new ItemStack(Items.GRAVEL, 2));
-        TechniqueGameTests.insertItem(helper, slab, new ItemStack(Items.OAK_SAPLING));
+        LibationSlabBlockEntity be = ContainerGameTests.slabWithWater(helper, slab);
+        ContainerGameTests.insertLibation(helper, slab, Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1)), 500));
+        ContainerGameTests.insertItem(helper, slab, new ItemStack(Items.GRAVEL, 2));
+        ContainerGameTests.insertItem(helper, slab, new ItemStack(Items.OAK_SAPLING));
 
         int water = be.getWater();
         Libation stored = be.getStored();
@@ -719,8 +719,8 @@ public class LibationGameTests {
         LibationSlabBlockEntity slab = slabAt(helper, pos);
         insertWater(helper, pos, LibationSlabBlockEntity.WATER_CAPACITY);
         Libation stored = Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1)), 500);
-        TechniqueGameTests.insertLibation(helper, pos, stored);
-        TechniqueGameTests.insertItem(helper, pos, new ItemStack(Items.GRAVEL));
+        ContainerGameTests.insertLibation(helper, pos, stored);
+        ContainerGameTests.insertItem(helper, pos, new ItemStack(Items.GRAVEL));
         List<ItemStack> queue = slab.getQueue();
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -753,7 +753,7 @@ public class LibationGameTests {
         helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
         LibationSlabBlockEntity slab = slabAt(helper, pos);
         insertWater(helper, pos, LibationSlabBlockEntity.WATER_CAPACITY);
-        TechniqueGameTests.insertItem(helper, pos, new ItemStack(Items.GRAVEL));
+        ContainerGameTests.insertItem(helper, pos, new ItemStack(Items.GRAVEL));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         int cost = LibationSlabBlockEntity.waterCost(Offerings.get(Items.GRAVEL).map(Offering::dissolve).orElseThrow());
 

@@ -778,25 +778,19 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION =
             TEST_FUNCTIONS.register("alchemy_storage_jar_holds_without_operation", () -> AlchemyGameTests::storageJarHoldsWithoutOperation);
 
-    // --- Techniques ---
+    // --- Containers: the slab and the vessel tap ---
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BALANCED_EXAMPLES =
-            TEST_FUNCTIONS.register("technique_balanced_examples", () -> TechniqueGameTests::balancedExamples);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_SLAB_REFUSES_DIFFERENT_LIBATION =
+            TEST_FUNCTIONS.register("container_slab_refuses_different_libation", () -> ContainerGameTests::slabRefusesDifferentLibation);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_BASIN_BALANCED =
-            TEST_FUNCTIONS.register("technique_basin_balanced_draws_remnant", () -> TechniqueGameTests::basinBalancedDrawsRemnant);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_SLAB_TAKES_IDENTICAL_CHAIN =
+            TEST_FUNCTIONS.register("container_slab_takes_identical_chain", () -> ContainerGameTests::slabTakesIdenticalChainAndAddsKa);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_REFUSES_DIFFERENT_LIBATION =
-            TEST_FUNCTIONS.register("technique_slab_refuses_different_libation", () -> TechniqueGameTests::slabRefusesDifferentLibation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_DRAINS_MAIN =
+            TEST_FUNCTIONS.register("container_tap_drains_main_libation", () -> ContainerGameTests::tapDrainsMainLibation);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_SLAB_TAKES_IDENTICAL_CHAIN =
-            TEST_FUNCTIONS.register("technique_slab_takes_identical_chain", () -> TechniqueGameTests::slabTakesIdenticalChainAndAddsKa);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_TAP_DRAINS_MAIN =
-            TEST_FUNCTIONS.register("technique_tap_drains_main_libation", () -> TechniqueGameTests::tapDrainsMainLibation);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TECHNIQUE_STYLUS_CYCLES =
-            TEST_FUNCTIONS.register("technique_stylus_cycles_technique", () -> TechniqueGameTests::stylusCyclesTechnique);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VESSEL_OLD_SAVES_LOAD =
+            TEST_FUNCTIONS.register("vessel_old_saves_load", () -> ContainerGameTests::oldVesselSavesLoad);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS =
             TEST_FUNCTIONS.register("libation_tank_only_accepts_identical_chains_within_limits", () -> LibationGameTests::libationTankOnlyAcceptsIdenticalChainsWithinLimits);
@@ -946,7 +940,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHAIN_PRINCIPLE_RULES_AND_UNION_TABLE, environment, structure, 40, 0);
         registerTest(event, CHAIN_FILLED_PHIAL_PER_PRINCIPLE, environment, structure, 40, 0);
         registerTest(event, CHAIN_FILLED_PHIAL_JOINS_PRINCIPLES, environment, structure, 40, 0);
-        registerTest(event, TECHNIQUE_BALANCED_EXAMPLES, environment, structure, 40, 0);
     }
 
     private static void registerProgressionTests(RegisterGameTestsEvent event) {
@@ -1246,11 +1239,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
-        registerTest(event, TECHNIQUE_BASIN_BALANCED, environment, structure, 250 + LightSettle.MAX_WAIT_TICKS, 0);
-        registerTest(event, TECHNIQUE_SLAB_REFUSES_DIFFERENT_LIBATION, environment, structure, 200, 0);
-        registerTest(event, TECHNIQUE_SLAB_TAKES_IDENTICAL_CHAIN, environment, structure, 200, 0);
-        registerTest(event, TECHNIQUE_TAP_DRAINS_MAIN, environment, structure, 600, 0);
-        registerTest(event, TECHNIQUE_STYLUS_CYCLES, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_SLAB_REFUSES_DIFFERENT_LIBATION, environment, structure, 200, 0);
+        registerTest(event, CONTAINER_SLAB_TAKES_IDENTICAL_CHAIN, environment, structure, 200, 0);
+        registerTest(event, CONTAINER_TAP_DRAINS_MAIN, environment, structure, 600, 0);
+        registerTest(event, VESSEL_OLD_SAVES_LOAD, environment, structure, 40, 0);
     }
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
