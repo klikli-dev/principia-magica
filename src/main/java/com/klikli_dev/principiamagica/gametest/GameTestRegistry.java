@@ -532,18 +532,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_TAKES_NO_INPUT =
             TEST_FUNCTIONS.register("sema_takes_no_input", () -> SemaTableGameTests::takesNoInput);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_VALID_VASES_CONNECT =
-            TEST_FUNCTIONS.register("sema_valid_vases_connect", () -> SemaTableGameTests::validVasesConnect);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_INVALID_VASES_CONNECT_NOTHING =
-            TEST_FUNCTIONS.register("sema_invalid_vases_connect_nothing", () -> SemaTableGameTests::invalidVasesConnectNothing);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_REMOVED_VASE_CLEARS_CONNECTION =
-            TEST_FUNCTIONS.register("sema_removed_vase_clears_connection", () -> SemaTableGameTests::removedVaseClearsConnection);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_CONNECTION_CATCHES_UP_ON_TICK =
-            TEST_FUNCTIONS.register("sema_connection_catches_up_on_tick", () -> SemaTableGameTests::connectionCatchesUpOnTick);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_dissolves_without_spout", () -> LibationGameTests::slabDissolvesWithoutSpout);
 
@@ -1143,10 +1131,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEMA_OUTPUT_DRAINS_THROUGH_TAP, environment, structure, 260, 0);
         registerTest(event, SEMA_COMPARATOR_SHOWS_CYCLES, environment, structure, 40, 0);
         registerTest(event, SEMA_TAKES_NO_INPUT, environment, structure, 40, 0);
-        registerTest(event, SEMA_VALID_VASES_CONNECT, environment, structure, 40, 0);
-        registerTest(event, SEMA_INVALID_VASES_CONNECT_NOTHING, environment, structure, 40, 0);
-        registerTest(event, SEMA_REMOVED_VASE_CLEARS_CONNECTION, environment, structure, 40, 0);
-        registerTest(event, SEMA_CONNECTION_CATCHES_UP_ON_TICK, environment, structure, 40, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
         registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);

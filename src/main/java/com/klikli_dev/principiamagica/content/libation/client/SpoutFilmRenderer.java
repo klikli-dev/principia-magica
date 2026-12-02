@@ -103,9 +103,8 @@ public final class SpoutFilmRenderer {
 
     /**
      * Emits a quad on both sides. Each corner is {x, y, z, u, v} with the position in pixels and the uv in the sprite fraction.
-     * Shared with the film of the Sema Table channels, see {@link SemaTableRenderer}.
      */
-    static void quad(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, float[]... corners) {
+    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, float[]... corners) {
         for (int i = 0; i < corners.length; i++) {
             vertex(pose, buffer, sprite, corners[i], color, light);
         }

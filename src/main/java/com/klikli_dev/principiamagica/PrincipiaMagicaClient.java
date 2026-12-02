@@ -23,7 +23,6 @@ import com.klikli_dev.principiamagica.content.libation.client.LibationSlabRender
 import com.klikli_dev.principiamagica.content.libation.client.ChannelRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSpoutRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.PrincipleDripParticle;
-import com.klikli_dev.principiamagica.content.libation.client.SemaTableRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.PrincipleSplashParticle;
 import com.klikli_dev.principiamagica.client.principle.PrincipleTooltips;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
@@ -95,7 +94,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.NEMSET_JAR.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LOTUS_VASE.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.PAPYRUS_VASE.get(), VesselRenderer::new);
-        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEMA_TABLE.get(), SemaTableRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEMA_TABLE.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DREGS_JAR.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_CHANNEL.get(), ChannelRenderer::new);
     }
