@@ -822,6 +822,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_FILLED_PHIAL_PER_PRINCIPLE =
             TEST_FUNCTIONS.register("chain_filled_phial_per_principle", () -> ChainGameTests::filledPhialPerPrinciple);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_FILLED_PHIAL_JOINS_PRINCIPLES =
+            TEST_FUNCTIONS.register("chain_filled_phial_joins_principles", () -> ChainGameTests::filledPhialJoinsPrinciples);
+
     // --- Persistence ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PERSISTENCE_SAVE_AND_LOAD_KEEPS_EVERYTHING =
@@ -898,6 +901,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP, environment, structure, 40, 0);
         registerTest(event, CHAIN_PRINCIPLE_RULES_AND_UNION_TABLE, environment, structure, 40, 0);
         registerTest(event, CHAIN_FILLED_PHIAL_PER_PRINCIPLE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_FILLED_PHIAL_JOINS_PRINCIPLES, environment, structure, 40, 0);
         registerTest(event, TECHNIQUE_REVERSE_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, TECHNIQUE_DIRECTED_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, TECHNIQUE_BALANCED_EXAMPLES, environment, structure, 40, 0);

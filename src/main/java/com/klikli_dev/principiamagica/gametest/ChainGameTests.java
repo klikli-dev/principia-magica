@@ -30,6 +30,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Pure chain math, in exact Ka: settling, operations, imbuing helpers and the principle rules, checked against the examples of the
@@ -481,5 +482,55 @@ public class ChainGameTests {
                     name + ": Ka is the capacity times the weight, but was " + stored.ka());
         }
         helper.succeed();
+    }
+
+    /**
+     * Joining a principle onto a phial, as the JEI cheat give does: the principle is appended, stacked, annulled or refused by the limits,
+     * the same as a Sema Table join of 250 mB. The phial that is joined onto is not changed.
+     */
+    public static void filledPhialJoinsPrinciples(GameTestHelper helper) {
+        ItemStack silt = ClayPhialItem.createFilled(p("silt"));
+
+        // Silt then Loam: Ka 250 + 500 over W 3 is 250 mB, the phial stays full
+        ItemStack appended = joinedPhial(helper, silt, p("loam"), "append Loam");
+        expectLibation(helper, ClayPhialItem.getStored(appended), lib(750, l("silt"), l("loam")), "Silt then Loam");
+
+        // Silt then Silt stacks to Silt x2 at the same 250 mB
+        expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, silt, p("silt"), "stack Silt")), lib(500, l("silt", 2)),
+                "Silt then Silt");
+
+        // Silt x2 at 250 mB meets Gleam: one Silt is annulled, Silt keeps Ka 250
+        ItemStack silt2 = ClayPhialItem.createFilled(Chain.of(l("silt", 2)), ClayPhialItem.CAPACITY);
+        expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, silt2, p("gleam"), "annul Gleam")), lib(250, l("silt")),
+                "Silt x2 then Gleam");
+
+        // Silt meets Gleam with equal volumes: everything annuls, the phial is left empty
+        helper.assertTrue(ClayPhialItem.isEmpty(joinedPhial(helper, silt, p("gleam"), "annul all")),
+                "Silt then Gleam annuls to an empty phial");
+
+        // A fifth link and a fourth Silt are refused by the T1 limits
+        ItemStack fourLinks = ClayPhialItem.createFilled(Chain.of(l("silt"), l("ash"), l("loam"), l("shard")), ClayPhialItem.CAPACITY);
+        helper.assertTrue(ClayPhialItem.withAppended(fourLinks, p("gleam")).isEmpty(), "a fifth link is blocked by the limits");
+        ItemStack silt3 = ClayPhialItem.createFilled(Chain.of(l("silt", 3)), ClayPhialItem.CAPACITY);
+        helper.assertTrue(ClayPhialItem.withAppended(silt3, p("silt")).isEmpty(), "a fourth Silt is blocked by the limits");
+
+        // A phial that holds nothing takes the principle as a fresh phial
+        expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, new ItemStack(ItemRegistry.CLAY_PHIAL.get()), p("silt"), "empty")),
+                lib(250, l("silt")), "empty phial then Silt");
+
+        // The phial joined onto keeps its libation
+        expectLibation(helper, ClayPhialItem.getStored(silt), lib(250, l("silt")), "the joined phial is unchanged");
+        helper.succeed();
+    }
+
+    /**
+     * @return the phial joined with the principle, failing the test if the join is blocked.
+     */
+    private static ItemStack joinedPhial(GameTestHelper helper, ItemStack phial, Holder<Principle> principle, String what) {
+        Optional<ItemStack> joined = ClayPhialItem.withAppended(phial, principle);
+        if (joined.isEmpty()) {
+            helper.fail(what + " should not be blocked");
+        }
+        return joined.orElse(ItemStack.EMPTY);
     }
 }

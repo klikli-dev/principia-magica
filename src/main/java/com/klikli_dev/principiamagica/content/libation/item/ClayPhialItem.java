@@ -8,6 +8,9 @@ import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.chain.Settling;
+import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -39,6 +42,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.ResourceStack;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -83,12 +87,7 @@ public class ClayPhialItem extends Item {
      * @return a phial holding the chain at the given volume in mB, clamped to {@link #CAPACITY}.
      */
     public static ItemStack createFilled(Chain chain, int amount) {
-        ItemStack stack = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
-        int clamped = Math.min(amount, CAPACITY);
-        if (clamped > 0) {
-            stack.set(DataComponentRegistry.STORED_LIBATION.get(), Libation.ofVolume(chain, clamped));
-        }
-        return stack;
+        return ofLibation(Libation.ofVolume(chain, Math.min(amount, CAPACITY)));
     }
 
     /**
@@ -97,6 +96,38 @@ public class ClayPhialItem extends Item {
      */
     public static ItemStack createFilled(Holder<Principle> principle) {
         return createFilled(Chain.of(new Link(principle, 1)), CAPACITY);
+    }
+
+    /**
+     * Joins one measure of the principle onto the end of the libation of a phial, the way the Sema Table joins a measure, see
+     * {@link Settling#combine}: the principle stacks on the same principle, annuls an opposed one, or is appended. The measure is
+     * {@link #CAPACITY} mB of the principle, so an appended phial stays at its capacity. The phial is not changed.
+     * <p>
+     * Used by the JEI cheat give, to join a principle onto the phial on the cursor.
+     *
+     * @param phial     the phial to join onto. A phial that holds nothing takes the principle as a fresh phial.
+     * @param principle the principle to join.
+     * @return the phial holding the joined libation. Empty if the join exceeds the limits of {@link VesselLimits#T1}. A join that
+     * annuls the whole libation gives an empty phial.
+     */
+    public static Optional<ItemStack> withAppended(ItemStack phial, Holder<Principle> principle) {
+        Libation base = getStored(phial).portion(CAPACITY);
+        Libation addition = Libation.ofVolume(Chain.of(new Link(principle, 1)), CAPACITY);
+        return switch (Settling.combine(base, addition, VesselLimits.T1)) {
+            case Outcome.Blocked<Settling.Settled> blocked -> Optional.empty();
+            case Outcome.Ok<Settling.Settled> ok -> Optional.of(ofLibation(ok.value().libation()));
+        };
+    }
+
+    /**
+     * @return a phial holding the libation, or an empty phial if the libation is empty.
+     */
+    private static ItemStack ofLibation(Libation libation) {
+        ItemStack stack = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
+        if (!libation.isEmpty()) {
+            stack.set(DataComponentRegistry.STORED_LIBATION.get(), libation);
+        }
+        return stack;
     }
 
     @Override
