@@ -129,7 +129,7 @@ public class BlockRegistry {
 
     public static final DeferredBlock<SemaTableBlock> SEMA_TABLE = BLOCKS.registerBlock("sema_table", SemaTableBlock::new,
             () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
+                    .mapColor(MapColor.SAND)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.DECORATED_POT)
                     .noOcclusion());
