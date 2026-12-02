@@ -70,6 +70,7 @@ public final class LibationInfo {
             } else if (slab.blockedReason() != null) {
                 rows.add(InfoRow.plain(blockedLine(slab.blockedReason())));
             }
+            rows.addAll(slabHintRows(slab));
         } else if (blockEntity instanceof ImbuingTroughBlockEntity trough) {
             Libation libation = trough.getLibation();
             ItemStack input = trough.getInput();
@@ -242,6 +243,24 @@ public final class LibationInfo {
             rows.add(InfoRow.plain(blockedLine(trough.blockedReason())));
         }
         return rows;
+    }
+
+    /**
+     * The hints of the libation slab, for a right-click with a container of water or with an empty bucket. A water container fills the slab
+     * while it is not full. An empty bucket takes the water of a full slab, and pours out the water of a partly filled one.
+     */
+    private static List<InfoRow> slabHintRows(LibationSlabBlockEntity slab) {
+        List<InfoRow> hints = new ArrayList<>();
+        int water = slab.getWater();
+        if (water < LibationSlabBlockEntity.WATER_CAPACITY) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.slab.hint.fill", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        if (water >= LibationSlabBlockEntity.WATER_CAPACITY) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.slab.hint.take_water", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        } else if (water > 0) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.slab.hint.pour_out", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        return hints;
     }
 
     /**
