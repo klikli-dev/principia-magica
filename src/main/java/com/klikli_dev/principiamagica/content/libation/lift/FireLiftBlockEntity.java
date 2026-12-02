@@ -13,6 +13,9 @@ import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelTopology;
 import com.klikli_dev.principiamagica.content.libation.slab.InsertOnlyResourceHandler;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -41,8 +44,12 @@ import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The Fire Lift holds the libation of its tank and the fuel of its firebox. Every {@link LibationFlow#DRAIN_INTERVAL} ticks it moves one
@@ -64,6 +71,11 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
      * Ticks the firebox stays lit after a portion moved.
      */
     private static final int LIT_TIMEOUT = 40;
+
+    /**
+     * The most channels a network may have for the loop check, see {@link #leadsBackTo}.
+     */
+    private static final int MAX_NETWORK = 256;
 
     private static final String FUEL_KEY = "fuel";
     private static final String BURN_KEY = "burn";
@@ -87,9 +99,14 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     private final DripEmitter drips = new DripEmitter();
     private final List<Outlet> outlets = new ArrayList<>();
     private boolean columnDirty = true;
+    /**
+     * The version of the channel topology the outlets were validated at, see {@link ChannelTopology}.
+     */
+    private int validatedVersion = -1;
     private int cooldown;
     private int nextOutlet;
     private int burnRemaining;
+    private int portionsMoved;
     /**
      * The ticks the burn in progress lasts in total, for the burn bar of the HUD.
      */
@@ -141,7 +158,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
                 break;
             }
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                if (state.getValue(FireRiserBlock.outletProperty(side))) {
+                if (state.getValue(FireRiserBlock.outletProperty(side)) && !leadsBackTo(level, pos, riser.relative(side))) {
                     found.add(new Outlet(riser, riser.relative(side), Direction.UP, side));
                 }
             }
@@ -156,6 +173,51 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         return found;
     }
 
+    /**
+     * Whether the channel network that starts at the channel leads back into an inlet of the lift at {@code lift}. A libation sent into such
+     * a network comes straight back into the lift, so the outlet is skipped. The search walks only connected channels, and it is bounded:
+     * a network larger than {@link #MAX_NETWORK} channels counts as leading back.
+     */
+    private static boolean leadsBackTo(Level level, BlockPos lift, BlockPos start) {
+        Set<BlockPos> seen = new HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        seen.add(start);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            if (seen.size() > MAX_NETWORK) {
+                return true;
+            }
+            BlockPos channel = queue.poll();
+            BlockState channelState = level.getBlockState(channel);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (channelState.getValue(ChannelBlock.sideProperty(side)) != ChannelSide.CONNECTED) {
+                    continue;
+                }
+                BlockPos next = channel.relative(side);
+                BlockState nextState = level.getBlockState(next);
+                if (nextState.getBlock() instanceof FireLiftBlock) {
+                    if (next.equals(lift) && nextState.getValue(FireLiftBlock.inletProperty(side.getOpposite()))) {
+                        return true;
+                    }
+                } else if (nextState.getBlock() instanceof ChannelBlock && nextState.getValue(ChannelBlock.sideProperty(side.getOpposite())) == ChannelSide.CONNECTED
+                        && seen.add(next)) {
+                    queue.add(next);
+                }
+            }
+            // An exit drains straight down into its receiver, which is part of the network too
+            if (channelState.getValue(ChannelBlock.EXIT)) {
+                BlockPos below = channel.below();
+                if (below.equals(lift)) {
+                    return true;
+                }
+                if (level.getBlockState(below).getBlock() instanceof ChannelBlock && seen.add(below)) {
+                    queue.add(below);
+                }
+            }
+        }
+        return false;
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, FireLiftBlockEntity lift) {
         if (level.isClientSide()) {
             return;
@@ -165,10 +227,11 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     }
 
     private void serverTick(Level level, BlockPos pos, BlockState state) {
-        if (this.columnDirty) {
+        if (this.columnDirty || this.validatedVersion != ChannelTopology.version()) {
             this.outlets.clear();
             this.outlets.addAll(scanColumn(level, pos));
             this.columnDirty = false;
+            this.validatedVersion = ChannelTopology.version();
         }
         if (!level.hasNeighborSignal(pos) && ++this.cooldown >= LibationFlow.DRAIN_INTERVAL) {
             this.cooldown = 0;
@@ -194,6 +257,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
             int moved = LibationDrain.moveInto(level, this.tank, outlet.target(), outlet.face());
             if (moved > 0) {
                 this.nextOutlet = (index + 1) % this.outlets.size();
+                this.portionsMoved++;
                 this.burn(level);
                 this.drainColor = colour;
                 this.lastMove = level.getGameTime();
@@ -299,6 +363,13 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
      */
     public int getDrainColor() {
         return this.drainColor;
+    }
+
+    /**
+     * @return the number of portions moved since the lift was loaded. Not saved. Tests use it to see that no portion went where it should not.
+     */
+    public int portionsMoved() {
+        return this.portionsMoved;
     }
 
     /**

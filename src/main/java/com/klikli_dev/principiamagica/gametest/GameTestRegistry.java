@@ -541,6 +541,27 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_drains_only_through_open_spout", () -> LibationGameTests::slabDrainsOnlyThroughOpenSpout);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_WATER_BUCKET_TOPS_OFF =
+            TEST_FUNCTIONS.register("libation_slab_water_bucket_tops_off", () -> LibationGameTests::waterBucketTopsOffPartlyFilledSlab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_PIPE_WATER_INSERT_IS_EXACT =
+            TEST_FUNCTIONS.register("libation_slab_pipe_water_insert_is_exact", () -> LibationGameTests::pipeWaterInsertIsExact);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_EMPTY_BUCKET_TAKES_FULL_WATER =
+            TEST_FUNCTIONS.register("libation_slab_empty_bucket_takes_full_water", () -> LibationGameTests::emptyBucketTakesWaterFromFullSlab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_EMPTY_BUCKET_POURS_OUT_PARTIAL_WATER =
+            TEST_FUNCTIONS.register("libation_slab_empty_bucket_pours_out_partial_water", () -> LibationGameTests::emptyBucketPoursOutPartialWater);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_CREATIVE_KEEPS_BUCKETS =
+            TEST_FUNCTIONS.register("libation_slab_creative_keeps_buckets", () -> LibationGameTests::creativeKeepsBucketsOnSlab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_EMPTYING_KEEPS_LIBATION_AND_QUEUE =
+            TEST_FUNCTIONS.register("libation_slab_emptying_keeps_libation_and_queue", () -> LibationGameTests::emptyingKeepsLibationAndQueue);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_EMPTYING_DURING_DISSOLUTION_KEEPS_ITEM =
+            TEST_FUNCTIONS.register("libation_slab_emptying_during_dissolution_keeps_item", () -> LibationGameTests::emptyingDuringDissolutionKeepsItemUntilWaterIsBack);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRAIN_STOPS_WHEN_STORAGE_IS_EMPTY =
             TEST_FUNCTIONS.register("libation_drain_stops_when_storage_is_empty", () -> LibationGameTests::drainStopsWhenStorageIsEmpty);
 
@@ -693,6 +714,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_REFUSES_OTHER_CHAIN =
             TEST_FUNCTIONS.register("lift_refuses_other_chain", () -> LiftGameTests::liftRefusesOtherChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SKIPS_LOOPING_OUTLET_AND_RECOVERS =
+            TEST_FUNCTIONS.register("lift_skips_looping_outlet_and_recovers", () -> LiftGameTests::liftSkipsLoopingOutletAndRecovers);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
             TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
@@ -1231,6 +1255,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIFT_FUEL_BURNS_ONLY_WHILE_MOVING, environment, structure, 500, 0);
         registerTest(event, LIFT_REDSTONE_PAUSES_IT, environment, structure, 600, 0);
         registerTest(event, LIFT_REFUSES_OTHER_CHAIN, environment, structure, 250, 0);
+        registerTest(event, LIFT_SKIPS_LOOPING_OUTLET_AND_RECOVERS, environment, structure, 600, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);

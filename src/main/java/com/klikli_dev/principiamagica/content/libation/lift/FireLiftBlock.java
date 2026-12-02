@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelConnectable;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelTopology;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.serialization.MapCodec;
@@ -147,6 +148,7 @@ public class FireLiftBlock extends BaseEntityBlock implements ChannelConnectable
         }
         if (!updated.equals(state)) {
             level.setBlock(pos, updated, Block.UPDATE_ALL);
+            ChannelTopology.changed();
         }
     }
 

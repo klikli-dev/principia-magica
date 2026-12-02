@@ -200,6 +200,37 @@ public class LiftGameTests {
         });
     }
 
+    /**
+     * The east outlet of the riser at y 1 is a channel at (3,1,2) that is an exit above the inlet channel at (3,0,2): it drains down into
+     * the inlet, and the inlet drains into the lift. That loop is skipped, so no libation and no fuel go into it, and the west outlet at y 2
+     * takes all 100 mB and burns one coal. Breaking the inlet, without any other change, makes the first outlet served again.
+     */
+    public static void liftSkipsLoopingOutletAndRecovers(GameTestHelper helper) {
+        placeLift(helper);
+        placeRisers(helper, 1, 2);
+        lift(helper).libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
+        insertFuel(helper, 64);
+        BlockPos loopStart = new BlockPos(3, 1, 2);
+        placeChannel(helper, loopStart);
+        placeChannel(helper, SOURCE);
+        placeChannel(helper, new BlockPos(1, 2, 2));
+        LibationContainer jar = placeJar(helper, new BlockPos(1, 1, 2));
+
+        helper.runAfterDelay(250, () -> {
+            expectKa(helper, container(helper, loopStart).libationTank().libation(), null, 0, "the looping outlet should get nothing");
+            expectKa(helper, jar.libationTank().libation(), SILT_ASH, 200, "the served outlet should take all of it, the lift holds " + lift(helper).libationTank().libation());
+            helper.assertTrue(lift(helper).portionsMoved() == 4, "Exactly the 4 portions of the served outlet should move, moved " + lift(helper).portionsMoved());
+            helper.assertTrue(lift(helper).fuelCount() == 63, "Only the served portions should burn fuel, the firebox holds " + lift(helper).fuelCount());
+            helper.setBlock(SOURCE, Blocks.AIR);
+            lift(helper).libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
+        });
+        helper.runAfterDelay(550, () -> {
+            helper.assertTrue(container(helper, loopStart).libationTank().libation().ka() > 0,
+                    "With the loop cut, the first outlet should be served again, got Ka " + container(helper, loopStart).libationTank().libation().ka());
+            helper.succeed();
+        });
+    }
+
     private static void placeLift(GameTestHelper helper) {
         helper.setBlock(LIFT, BlockRegistry.LIBATION_LIFT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
     }
