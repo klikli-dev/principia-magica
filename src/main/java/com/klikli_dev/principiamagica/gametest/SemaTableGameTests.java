@@ -8,7 +8,9 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlock;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.sema.VaseFeed;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
@@ -16,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The Sema Table: a Lotus Vase beside it is the base, a Papyrus Vase the addition. Each cycle of 40 ticks takes a measure (100 mB) from
@@ -340,6 +343,74 @@ public class SemaTableGameTests {
         Libation refused = table.libationTank().fill(Libation.ofVolume(Chain.of(NemsetJarGameTests.silt(1)), 100), false);
         helper.assertTrue(refused.isEmpty(), "The Sema Table should take no input, took " + refused.volume() + " mB");
         helper.succeed();
+    }
+
+    /**
+     * A valid table feeds both channels: the Lotus Vase on its west side, the Papyrus Vase on its north side. The other sides stay open.
+     */
+    public static void validVasesConnect(GameTestHelper helper) {
+        table(helper);
+        vase(helper, LOTUS, BlockRegistry.LOTUS_VASE.get());
+        vase(helper, PAPYRUS, BlockRegistry.PAPYRUS_VASE.get());
+        expectFeeds(helper, VaseFeed.PAPYRUS, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.LOTUS, "one Lotus Vase and one Papyrus Vase");
+        helper.succeed();
+    }
+
+    /**
+     * Two Lotus Vases beside the table are invalid, so no channel is set, not even the one of the valid Papyrus Vase.
+     */
+    public static void invalidVasesConnectNothing(GameTestHelper helper) {
+        table(helper);
+        vase(helper, LOTUS, BlockRegistry.LOTUS_VASE.get());
+        vase(helper, PAPYRUS, BlockRegistry.PAPYRUS_VASE.get());
+        vase(helper, TABLE.south(), BlockRegistry.LOTUS_VASE.get());
+        expectFeeds(helper, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.NONE, "two Lotus Vases");
+        helper.succeed();
+    }
+
+    /**
+     * Removing the Papyrus Vase clears both channels, as the table is invalid without it. Placing it again connects them.
+     */
+    public static void removedVaseClearsConnection(GameTestHelper helper) {
+        table(helper);
+        vase(helper, LOTUS, BlockRegistry.LOTUS_VASE.get());
+        vase(helper, PAPYRUS, BlockRegistry.PAPYRUS_VASE.get());
+        helper.setBlock(PAPYRUS, Blocks.AIR);
+        expectFeeds(helper, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.NONE, "the Papyrus Vase removed");
+
+        helper.runAfterDelay(2, () -> {
+            expectFeeds(helper, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.NONE, "the Papyrus Vase removed, after a tick");
+            vase(helper, PAPYRUS, BlockRegistry.PAPYRUS_VASE.get());
+            expectFeeds(helper, VaseFeed.PAPYRUS, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.LOTUS, "the Papyrus Vase placed again");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A table placed after its vases does not hear the vases when it is placed. Its first tick connects the channels.
+     */
+    public static void connectionCatchesUpOnTick(GameTestHelper helper) {
+        vase(helper, LOTUS, BlockRegistry.LOTUS_VASE.get());
+        vase(helper, PAPYRUS, BlockRegistry.PAPYRUS_VASE.get());
+        table(helper);
+
+        helper.runAfterDelay(2, () -> {
+            expectFeeds(helper, VaseFeed.PAPYRUS, VaseFeed.NONE, VaseFeed.NONE, VaseFeed.LOTUS, "the table placed after its vases");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The feed of each side of the table, which the model draws as a channel. The sides are named by their direction.
+     */
+    private static void expectFeeds(GameTestHelper helper, VaseFeed north, VaseFeed east, VaseFeed south, VaseFeed west, String when) {
+        BlockState state = helper.getBlockState(TABLE);
+        boolean matches = state.getValue(SemaTableBlock.NORTH_FEED) == north
+                && state.getValue(SemaTableBlock.EAST_FEED) == east
+                && state.getValue(SemaTableBlock.SOUTH_FEED) == south
+                && state.getValue(SemaTableBlock.WEST_FEED) == west;
+        helper.assertTrue(matches, "With " + when + " the feeds should be north " + north + ", east " + east + ", south " + south + ", west " + west
+                + ", the table is " + state);
     }
 
     private static Link gleam(int multiplicity) {

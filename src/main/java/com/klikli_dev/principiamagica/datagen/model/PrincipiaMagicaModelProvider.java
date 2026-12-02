@@ -7,6 +7,8 @@ package com.klikli_dev.principiamagica.datagen.model;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlock;
+import com.klikli_dev.principiamagica.content.libation.sema.VaseFeed;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -87,7 +89,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         // Placeholders: the vases use the jar geometry with the textures of the other vessels, until they have their own models
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LOTUS_VASE.get(), plainVariant("lotus_vase")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.PAPYRUS_VASE.get(), plainVariant("papyrus_vase")));
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEMA_TABLE.get(), plainVariant("sema_table")));
+        semaTableBlockState(blockModels, BlockRegistry.SEMA_TABLE.get());
 
         openableBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get(), "libation_spout_off", "libation_spout_on");
         openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");
@@ -155,6 +157,20 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             VariantMutator rotation = yRotation(facing);
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(closedName).with(rotation));
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(openName).with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The table model has its channels on the sides that hold a vase: the Lotus Vase channel rests on the rim, the Papyrus Vase channel
+     * tilts down from its umbel. Both models face north, the blockstate turns them to the side of the table.
+     */
+    private static void semaTableBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(plainVariant("sema_table"));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            generator.with(new ConditionBuilder().term(SemaTableBlock.feed(side), VaseFeed.LOTUS), plainVariant("sema_table_channel_lotus").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(SemaTableBlock.feed(side), VaseFeed.PAPYRUS), plainVariant("sema_table_channel_papyrus").with(yRotation(side)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

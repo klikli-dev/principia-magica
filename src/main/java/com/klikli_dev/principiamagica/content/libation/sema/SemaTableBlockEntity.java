@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -197,8 +198,16 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
         return this.cycle.display(gameTime, partialTick);
     }
 
+    /**
+     * @return true while the cycle advances, so the channels flow. Synced to the clients with the progress.
+     */
+    public boolean isCycling() {
+        return this.cycle.running();
+    }
+
     @Override
     protected void serverTick(Level level, BlockPos pos, BlockState state) {
+        this.updateFeeds(level, pos, state);
         this.tickCycle(level, pos);
         super.serverTick(level, pos, state);
 
@@ -207,6 +216,17 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
         if (signal != this.lastSignal) {
             this.lastSignal = signal;
             level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        }
+    }
+
+    /**
+     * Brings the feeds of the channels in line with the vases. Neighbour updates do this as the vases change. The tick also catches
+     * up after loading, when the vases may have changed while the table was unloaded.
+     */
+    private static void updateFeeds(Level level, BlockPos pos, BlockState state) {
+        BlockState feeds = SemaTableBlock.withFeeds(state, level, pos);
+        if (!feeds.equals(state)) {
+            level.setBlock(pos, feeds, Block.UPDATE_ALL);
         }
     }
 

@@ -45,6 +45,14 @@ public final class ProgressTracker {
     }
 
     /**
+     * @return true while the progress advances, that is while its rate is set. Paused, stalled and stopped progress is not running. The
+     * rate is synced, so the clients know too.
+     */
+    public boolean running() {
+        return this.rate != 0.0F;
+    }
+
+    /**
      * @return the progress interpolated from the synced progress and rate, so that it is smooth on the client.
      * @see LibationUtils#displayProgress
      */
