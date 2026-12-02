@@ -15,14 +15,15 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Client-only essentia streams of the Sema Table: while its cycle runs, the Lotus Vase and the Papyrus Vase beside it each send a stream
- * into the basin of the table, coloured with their own chain.
+ * into the table, coloured with their own chain.
  * <p>
- * The streams match the Everfull Urn stream of Thaumaturge: the same radius, speed and body length, and a spawn that merges into a live
- * stream every {@link #EMIT_INTERVAL} ticks. The route is fixed: up out of the vase, over the table, and straight down into the basin.
+ * The streams match the Everfull Urn stream of Thaumaturge: the same radius and speed, and a spawn that merges into a live stream every
+ * {@link #EMIT_INTERVAL} ticks. The route is fixed: from the centre of the vase straight up to a peak above the table, across over the
+ * table, and straight down onto the lid at its centre.
  * <p>
  * The streams are spawned every {@link #EMIT_INTERVAL} ticks. Spawning the same endpoints and colour again while a stream is alive extends
  * that stream instead of stacking a new one, so this interval keeps each stream running without growing it. Once the cycle stops, nothing
- * is spawned and the streams drain into the basin.
+ * is spawned and the streams drain into the table.
  */
 public final class SemaTableEffects {
 
@@ -41,26 +42,27 @@ public final class SemaTableEffects {
     /**
      * Body length in ticks of travel, and the extension of a merge in ticks. The library adds at least five ticks per merge.
      */
-    private static final int BODY_TICKS = 20;
+    private static final int BODY_TICKS = 14;
     private static final int EXTEND_TICKS = 0;
 
     /**
-     * Heights in blocks, relative to the bottom of the block. The vases and the table share one bottom, so these are offsets from the
-     * table's bottom as well.
+     * Heights in blocks, relative to the bottom of the table. The vases and the table share one bottom.
      */
     private static final double LOTUS_RIM_Y = 12.0D / 16.0D;
     private static final double PAPYRUS_TOP_Y = 1.0D;
-    private static final double BASIN_Y = 10.75D / 16.0D;
+    /**
+     * The top of the table, where the stream ends.
+     */
+    private static final double LID_Y = 12.0D / 16.0D;
     /**
      * Height of the centre line at the top of the arc. The library's turn overshoots this slightly, and the body radius adds about
      * {@link #RADIUS} above the centre line, so the visible top is about one block above the Papyrus top, at y 2.0.
      */
-    private static final double PEAK_Y = 1.9D;
+    private static final double PEAK_Y = 1.6D;
     /**
-     * Horizontal offset of the start and the basin end of a stream from the centre of its block, towards the other block.
+     * Height of the centre line over the table centre, on the way down. The drop starts here, so the stream comes down onto the lid.
      */
-    private static final double VASE_OFFSET = 0.2D;
-    private static final double BASIN_OFFSET = 0.2D;
+    private static final double DROP_Y = 1.2D;
     private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
 
     private SemaTableEffects() {
@@ -84,12 +86,11 @@ public final class SemaTableEffects {
     }
 
     /**
-     * Spawns the stream of one vase into the basin of the table. The stream leaves the vase inside its opening, rises straight up to
-     * the peak above the table, crosses over the table, and comes straight down into the basin.
+     * Spawns the stream of one vase into the table. The stream leaves the centre of the vase at the given height, rises straight up to
+     * the peak, crosses over the table, and comes straight down onto the lid at the centre of the table.
      * <p>
-     * The route is given by via points, and the launch is straight up. Without a direction the library launches the stream sideways
-     * from its seed, which can carry it into a wall. The via points are at the peak height, so the vertical legs are vertical: the
-     * horizontal position of the lift leg and the descent is the same at both ends.
+     * The launch is set to straight up: without a direction the library launches the stream sideways from its seed, which can carry it
+     * into a wall. The via points keep the lift and the drop vertical; the library's turns cut the corners slightly.
      *
      * @param table the position of the Sema Table.
      * @param vase  the vase beside the table.
@@ -97,21 +98,21 @@ public final class SemaTableEffects {
      */
     private static void emit(ClientLevel level, BlockPos table, VesselBlockEntity vase, double y) {
         BlockPos vasePos = vase.getBlockPos();
-        // Points from the vase to the table: the vases are horizontal neighbours of the table
-        Vec3 towardTable = Vec3.atLowerCornerOf(table.subtract(vasePos));
-
         double baseY = table.getY();
-        Vec3 start = Vec3.atLowerCornerOf(vasePos).add(0.5D, 0.0D, 0.5D).add(towardTable.scale(VASE_OFFSET)).add(0.0D, y, 0.0D);
+
+        Vec3 start = Vec3.atLowerCornerOf(vasePos).add(0.5D, y, 0.5D);
+        Vec3 centre = Vec3.atLowerCornerOf(table).add(0.5D, 0.0D, 0.5D);
         Vec3 lift = new Vec3(start.x, baseY + PEAK_Y, start.z);
-        Vec3 basin = Vec3.atLowerCornerOf(table).add(0.5D, 0.0D, 0.5D).subtract(towardTable.scale(BASIN_OFFSET));
-        Vec3 above = new Vec3(basin.x, baseY + PEAK_Y, basin.z);
-        Vec3 end = new Vec3(basin.x, baseY + BASIN_Y, basin.z);
+        Vec3 above = new Vec3(centre.x, baseY + PEAK_Y, centre.z);
+        Vec3 drop = new Vec3(centre.x, baseY + DROP_Y, centre.z);
+        Vec3 end = new Vec3(centre.x, baseY + LID_Y, centre.z);
 
         EssentiaStreamParticleOptions options = EssentiaStreamParticleOptions.builder(vase.getLibation().chain().color())
                 .from(start)
                 .launchDirection(UP)
                 .via(lift)
                 .via(above)
+                .via(drop)
                 .to(end)
                 .radius(RADIUS)
                 .speed(SPEED)
