@@ -139,6 +139,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("message.principiamagica.libation_slab.full", "The slab is full");
         this.add("message.principiamagica.libation_slab.water_full", "The slab already holds water");
         this.add("message.principiamagica.libation_slab.water_only", "The slab only takes water");
+        this.add("message.principiamagica.libation_slab.no_water", "The slab holds no water");
 
         this.addPrinciple("silt", "Silt", "Foundation. The weight and permanence of earth, stone and clay.");
         this.addPrinciple("gleam", "Gleam", "Radiance. The clarity of sky, light and polished things.");

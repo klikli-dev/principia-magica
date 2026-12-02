@@ -30,10 +30,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -236,6 +238,9 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             return InteractionResult.SUCCESS;
         }
 
+        if (held.is(Items.BUCKET)) {
+            return this.useEmptyBucket(player, hand);
+        }
         if (this.topOffFromHand(player, hand)) {
             return InteractionResult.SUCCESS;
         }
@@ -295,6 +300,46 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         }
         this.sync.syncNow();
         return true;
+    }
+
+    /**
+     * An empty bucket takes the water of a full slab as a water bucket. A partly filled slab has its water poured out instead, and the
+     * bucket stays empty, so no full bucket is made from a partial amount. Survival swaps the empty bucket for the water bucket, creative
+     * keeps the empty one and gets the water bucket in its inventory.
+     * <p>
+     * Only the water changes here: the libation and the queue stay. Water poured out during a dissolution stops it while the water is
+     * short, the item stays at the front of the queue and dissolves once water is back.
+     */
+    private InteractionResult useEmptyBucket(Player player, InteractionHand hand) {
+        int water = this.getWater();
+        if (water <= 0) {
+            LibationUtils.message(player, "message.principiamagica.libation_slab.no_water");
+            return InteractionResult.SUCCESS;
+        }
+        if (water < WATER_CAPACITY) {
+            try (Transaction transaction = Transaction.open(null)) {
+                this.water.extract(0, FluidResource.of(Fluids.WATER), water, transaction);
+                transaction.commit();
+            }
+            this.level.playSound(null, this.worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            this.sync.syncNow();
+            return InteractionResult.SUCCESS;
+        }
+
+        try (Transaction transaction = Transaction.open(null)) {
+            int taken = this.water.extract(0, FluidResource.of(Fluids.WATER), WATER_CAPACITY, transaction);
+            if (taken != WATER_CAPACITY) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!player.hasInfiniteMaterials()) {
+                player.getItemInHand(hand).shrink(1);
+            }
+            PlayerInventoryWrapper.of(player).placeItemBackInInventory(ItemResource.of(new ItemStack(Items.WATER_BUCKET)), 1, transaction);
+            transaction.commit();
+        }
+        this.level.playSound(null, this.worldPosition, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+        this.sync.syncNow();
+        return InteractionResult.SUCCESS;
     }
 
     /**

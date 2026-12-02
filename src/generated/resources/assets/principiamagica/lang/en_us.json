@@ -386,6 +386,7 @@
   "message.principiamagica.imprint_tablet.copied": "Copied workplace: %s, %s",
   "message.principiamagica.imprint_tablet.pasted": "Pasted workplace",
   "message.principiamagica.libation_slab.full": "The slab is full",
+  "message.principiamagica.libation_slab.no_water": "The slab holds no water",
   "message.principiamagica.libation_slab.not_washable": "Nothing can be washed from this",
   "message.principiamagica.libation_slab.water_full": "The slab already holds water",
   "message.principiamagica.libation_slab.water_only": "The slab only takes water",
