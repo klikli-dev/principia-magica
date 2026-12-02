@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.registry;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
+import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -42,6 +43,8 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.DRYING_SLAB.get());
                 output.accept(ItemRegistry.UNFIRED_CLAY_PHIAL.get());
                 output.accept(ItemRegistry.CLAY_PHIAL.get());
+                // A full phial of each principle, for testing. Listed after the empty phial, in registry order.
+                PrincipiaMagicaRegistries.PRINCIPLE.listElements().forEach(principle -> output.accept(ClayPhialItem.createFilled(principle)));
                 output.accept(ItemRegistry.NATRON_SPONGE.get());
                 output.accept(ItemRegistry.COPPER_STYLUS.get());
                 output.accept(ItemRegistry.IMPRINT_TABLET.get());

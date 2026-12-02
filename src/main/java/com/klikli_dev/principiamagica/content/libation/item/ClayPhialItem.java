@@ -7,14 +7,17 @@ package com.klikli_dev.principiamagica.content.libation.item;
 import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
+import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -86,6 +89,14 @@ public class ClayPhialItem extends Item {
             stack.set(DataComponentRegistry.STORED_LIBATION.get(), Libation.ofVolume(chain, clamped));
         }
         return stack;
+    }
+
+    /**
+     * @return a full phial of a single principle: a chain of one link, at the capacity of the phial. Its Ka is the volume times the weight of
+     * the chain, so the libation is valid. Used by the creative tab and by the JEI cheat give.
+     */
+    public static ItemStack createFilled(Holder<Principle> principle) {
+        return createFilled(Chain.of(new Link(principle, 1)), CAPACITY);
     }
 
     @Override

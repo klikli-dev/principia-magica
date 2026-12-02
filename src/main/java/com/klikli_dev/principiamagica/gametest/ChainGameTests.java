@@ -18,13 +18,16 @@ import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.ValueTier;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.Principles;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
@@ -454,6 +457,29 @@ public class ChainGameTests {
                 "Silt + Ash light is Shard");
         helper.assertTrue(Principles.union(p("silt"), p("gleam"), Principle.Polarity.LIGHT).isEmpty(), "opposed primals do not union");
         helper.assertTrue(Principles.union(p("silt"), p("silt"), Principle.Polarity.LIGHT).isEmpty(), "a principle does not union with itself");
+        helper.succeed();
+    }
+
+    // --- filled phials ---
+
+    /**
+     * The filled phial of each principle, as the creative tab and the JEI cheat give it: a full phial of a single link, with Ka equal to
+     * its capacity times the weight of the principle, so the libation is valid.
+     */
+    public static void filledPhialPerPrinciple(GameTestHelper helper) {
+        for (Holder.Reference<Principle> holder : PrincipiaMagicaRegistries.PRINCIPLE.listElements().toList()) {
+            ItemStack stack = ClayPhialItem.createFilled(holder);
+            Libation stored = ClayPhialItem.getStored(stack);
+            String name = holder.key().identifier().getPath();
+
+            helper.assertTrue(stack.is(ItemRegistry.CLAY_PHIAL.get()), name + ": the filled phial is a Clay Phial");
+            helper.assertTrue(stored.chain().links().size() == 1 && Principles.isSame(stored.chain().links().getFirst().principle(), holder),
+                    name + ": the phial holds a single link of the principle");
+            helper.assertTrue(ClayPhialItem.isFull(stack) && stored.volume() == ClayPhialItem.CAPACITY,
+                    name + ": the phial is full at its capacity");
+            helper.assertTrue(stored.ka() == ClayPhialItem.CAPACITY * holder.value().weight(),
+                    name + ": Ka is the capacity times the weight, but was " + stored.ka());
+        }
         helper.succeed();
     }
 }
