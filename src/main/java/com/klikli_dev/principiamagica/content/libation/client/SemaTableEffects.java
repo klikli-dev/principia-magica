@@ -19,9 +19,10 @@ import net.minecraft.world.phys.Vec3;
  * Each stream rises straight up from the centre of its vase to a peak about one block above the vase top, crosses over the table at
  * that height, and spirals down over the table centre in a descending twirl. It ends on the lid, at the centre of the table top.
  * <p>
- * The streams are spawned every {@link #EMIT_INTERVAL} ticks. Spawning the same endpoints and colour again while a stream is alive merges
- * into it, which adds to its body, but the body is capped at {@link #MAX_BODY_TICKS}, so the stream reads as a short flow that keeps
- * moving. Once the cycle stops, nothing is spawned and the stream drains into the table in about the same time.
+ * The streams are spawned every {@link #EMIT_INTERVAL} ticks with a stable key per table, vase and side (see {@link #streamKey}). Emits with
+ * the same key extend the live stream, so one stream per vase runs across cycles and short pauses, and a colour change blends into it. The
+ * body is capped at {@link #MAX_BODY_TICKS}, so the stream reads as a short flow that keeps moving. Once the cycle stops, nothing is spawned
+ * and the stream drains into the table in about the same time.
  */
 public final class SemaTableEffects {
 
@@ -80,6 +81,8 @@ public final class SemaTableEffects {
     private static final float TWIRL_RADIUS = 0.25F;
     private static final float TWIRL_TURNS = 1.25F;
     private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
+    private static final String LOTUS_SIDE = "lotus";
+    private static final String PAPYRUS_SIDE = "papyrus";
 
     private SemaTableEffects() {
     }
@@ -101,8 +104,8 @@ public final class SemaTableEffects {
         }
 
         SemaTableBlockEntity.Vases vases = plan.vases();
-        emit(clientLevel, pos, vases.base().getBlockPos(), plan.base().chain().color(), LOTUS_RIM_Y);
-        emit(clientLevel, pos, vases.addition().getBlockPos(), plan.addition().chain().color(), PAPYRUS_TOP_Y);
+        emit(clientLevel, pos, vases.base().getBlockPos(), plan.base().chain().color(), LOTUS_RIM_Y, LOTUS_SIDE);
+        emit(clientLevel, pos, vases.addition().getBlockPos(), plan.addition().chain().color(), PAPYRUS_TOP_Y, PAPYRUS_SIDE);
     }
 
     /**
@@ -116,8 +119,9 @@ public final class SemaTableEffects {
      * @param vasePos the position of the vase beside the table.
      * @param color the colour of the chain in the vase, which is never the colour of an empty vase.
      * @param y     the height of the start of the stream on the vase, in blocks above the bottom of the vase.
+     * @param side  the name of the vase's side of the table, part of the stream key.
      */
-    private static void emit(ClientLevel level, BlockPos table, BlockPos vasePos, int color, double y) {
+    private static void emit(ClientLevel level, BlockPos table, BlockPos vasePos, int color, double y, String side) {
         double baseY = table.getY();
 
         Vec3 start = Vec3.atLowerCornerOf(vasePos).add(0.5D, y, 0.5D);
@@ -128,6 +132,7 @@ public final class SemaTableEffects {
         Vec3 end = new Vec3(centre.x, baseY + LID_Y, centre.z);
 
         EssentiaStreamParticleOptions options = EssentiaStreamParticleOptions.builder(color)
+                .key(streamKey(table, vasePos, side))
                 .from(start)
                 .launchDirection(UP)
                 .via(lift)
@@ -143,5 +148,15 @@ public final class SemaTableEffects {
                 .maxBodyTicks(MAX_BODY_TICKS)
                 .build();
         EssentiaStreams.spawn(level, options);
+    }
+
+    /**
+     * The key of a vase's stream: one per table, vase and side. Emits with the same key extend the live stream, across cycles and short
+     * pauses, and a moved vase gets a new key and route. The key holds the vase position, because the route starts there.
+     *
+     * @return the key, in the form {@code principiamagica:sema/<table>/<side>/<vase>}, with the positions as packed longs.
+     */
+    private static String streamKey(BlockPos table, BlockPos vasePos, String side) {
+        return "principiamagica:sema/" + table.asLong() + "/" + side + "/" + vasePos.asLong();
     }
 }
