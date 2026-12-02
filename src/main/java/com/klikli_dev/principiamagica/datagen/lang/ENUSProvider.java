@@ -354,6 +354,16 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("principle.principiamagica.amount", "%s mB");
         this.add(Principle.PREFIXED_NAME_KEY, "Principle: %s");
         this.add("jei.principiamagica.principle.amount", "Amount: %s");
+        this.add("jei.principiamagica.principle.grade", "%s, weight %s");
+        this.add("jei.principiamagica.principle.grade.primal", "Primal");
+        this.add("jei.principiamagica.principle.grade.compound", "Compound");
+        this.add("jei.principiamagica.principle.grade.exalted", "Exalted");
+        this.add("jei.principiamagica.principle.polarity", "Polarity: %s");
+        this.add("jei.principiamagica.principle.polarity.light", "Light");
+        this.add("jei.principiamagica.principle.polarity.dark", "Dark");
+        this.add("jei.principiamagica.principle.opposite", "Opposite: %s");
+        this.add("jei.principiamagica.principle.union", "Union: %s");
+        this.add("jei.principiamagica.principle.multiplicity", "Repeated %s times");
         this.add("jei.principiamagica.libation", "Libation");
         this.add("jei.principiamagica.libation.no_yield", "No yield: the offering annuls itself");
         this.add("jei.principiamagica.libation.ka", "%s Ka, %s mB");

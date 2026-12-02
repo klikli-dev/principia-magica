@@ -8,23 +8,31 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
+import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientHelper;
+import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientRenderer;
+import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientType;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
+import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,6 +42,19 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     @Override
     public Identifier getPluginUid() {
         return PrincipiaMagica.loc("jei");
+    }
+
+    /**
+     * Principles are their own ingredient type, shown with their icon. Primal first, then compound, then exalted, each in registry order.
+     */
+    @Override
+    public void registerIngredients(IModIngredientRegistration registration) {
+        List<Holder<Principle>> principles = PrincipiaMagicaRegistries.PRINCIPLE.listElements()
+                .<Holder<Principle>>map(holder -> holder)
+                .sorted(Comparator.comparing((Holder<Principle> holder) -> holder.value().grade()))
+                .toList();
+        registration.register(PrincipleIngredientType.INSTANCE, principles, new PrincipleIngredientHelper(), new PrincipleIngredientRenderer(),
+                PrincipiaMagicaRegistries.PRINCIPLE.holderByNameCodec());
     }
 
     @Override
