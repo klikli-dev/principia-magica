@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.compat.jade;
 
-import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
@@ -25,7 +24,7 @@ public class LibationJadeProvider implements IBlockComponentProvider {
 
     @Override
     public Identifier getUid() {
-        return PrincipiaMagica.loc("libation");
+        return JadeUids.LIBATION;
     }
 
     @Override

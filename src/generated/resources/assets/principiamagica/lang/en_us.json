@@ -114,6 +114,7 @@
   "book.principiamagica.principia.the_wet_clay.wet_clay.stage.wet_clay.title": "Wet clay",
   "book.principiamagica.principia.the_wet_clay.wet_clay.tab.recipe.title": "Axiom Tablet",
   "book.principiamagica.principia.tooltip": "A notebook of copied tablets.\n§o(In-Game Guide for Principia Magica)§r",
+  "config.jade.plugin_principiamagica.libation": "Libation",
   "counts.principiamagica.container_links.one": "%s container link",
   "counts.principiamagica.container_links.other": "%s container links",
   "counts.principiamagica.container_links.zero": "%s container links",

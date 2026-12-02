@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.datagen.lang;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.compat.jade.JadeUids;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
@@ -61,6 +62,9 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("jei.principiamagica.info.libation_channel", "Channel: carries its libation one block forward and one down, into whatever is there. Flows on its own, holds up to 100 mB of identical chains.");
 this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.drying_slab", "Drying Slab");
+
+        // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
+        this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");
 
         this.add("subtitles.principiamagica.libation_slab.pour", "Principles pour");
         this.add("subtitles.principiamagica.libation_slab.dissolve", "Item dissolves");
