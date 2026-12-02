@@ -13,6 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -27,6 +29,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -183,6 +187,50 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         refresh(level, pos, state);
+    }
+
+    /**
+     * Sneak-use with an empty hand seals a connected side, or reconnects a sealed one. The side is the one the click is nearest to. The
+     * neighbour's side is changed with it, so the seal holds from both channels. A side without a channel does nothing.
+     */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        Direction side = sideAt(pos, hitResult.getLocation());
+        ChannelSide current = state.getValue(sideProperty(side));
+        if (current == ChannelSide.NONE) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide()) {
+            setSide(level, pos, side, current == ChannelSide.CONNECTED ? ChannelSide.SEALED : ChannelSide.CONNECTED);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Sets the side of the channel at pos, and the side of the channel on that side that faces back to it.
+     */
+    private static void setSide(Level level, BlockPos pos, Direction side, ChannelSide value) {
+        level.setBlock(pos, level.getBlockState(pos).setValue(sideProperty(side), value), Block.UPDATE_ALL);
+        BlockPos neighbourPos = pos.relative(side);
+        BlockState neighbour = level.getBlockState(neighbourPos);
+        if (neighbour.getBlock() instanceof ChannelBlock) {
+            level.setBlock(neighbourPos, neighbour.setValue(sideProperty(side.getOpposite()), value), Block.UPDATE_ALL);
+        }
+    }
+
+    /**
+     * @return the horizontal side of the block at pos that the location is nearest to, measured from the centre of the block.
+     */
+    private static Direction sideAt(BlockPos pos, Vec3 location) {
+        double dx = location.x - (pos.getX() + 0.5);
+        double dz = location.z - (pos.getZ() + 0.5);
+        if (Math.abs(dx) >= Math.abs(dz)) {
+            return dx >= 0 ? Direction.EAST : Direction.WEST;
+        }
+        return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
     }
 
     /**
