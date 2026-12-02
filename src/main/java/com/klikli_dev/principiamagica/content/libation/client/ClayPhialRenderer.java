@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.libation.client;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderState.PrincipleMark;
+import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -39,11 +40,12 @@ import java.util.function.Function;
 /**
  * Draws a fired clay phial, modelled on the alchemical derivative renderer of Theurgy.
  * <p>
- * An empty phial is the open body. A phial holding a principle is the closed body with the label painted on the belly,
- * and the icon of the principle on the belly with a dark outline. Shift in the GUI shows the principle at full size.
+ * An empty phial is the open body. A phial holding a libation is the closed body with the label painted on the belly, and
+ * one pixel per principle of the chain on the label, in chain order, each coloured with its principle. Shift in the GUI
+ * shows the first principle at full size.
  * <p>
  * The body is a dummy item (flat model) drawn in the same pose. The principle icon is a raw texture, so it is drawn as a
- * custom quad with its outline.
+ * custom quad with its outline. The label pixels are quads of a white texture, tinted by the vertex colour.
  */
 public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderState> {
 
@@ -59,15 +61,29 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     private static final float PIXEL = 1f / 16f;
 
     /**
-     * The belly label is centred at canvas y 11.0 in the art. The icon sits 3.25 px below the item centre at 8, which is
-     * canvas y 11.25, a quarter pixel above the old 11.5.
+     * The cream label on the belly of the labeled body, in canvas pixels: columns {@link #LABEL_LEFT} to
+     * {@link #LABEL_LEFT} + {@link #LABEL_COLUMNS} − 1, rows {@link #LABEL_TOP} to {@link #LABEL_TOP} + {@link #LABEL_ROWS} − 1.
+     * The label is centred on canvas x 8 and y 11.
      */
-    private static final float BELLY_OFFSET_Y = -3.25f * PIXEL;
+    private static final int LABEL_LEFT = 5;
+    private static final int LABEL_TOP = 9;
+    private static final int LABEL_COLUMNS = 6;
+    private static final int LABEL_ROWS = 4;
 
     /**
-     * Principle icon at 0.252 of the canvas, which is about 4 px. The outline is one texel of the icon, so it follows.
+     * Each principle is one pixel of the label, so a label fits this many principles. Longer chains are clipped.
      */
-    private static final float ICON_SCALE = 0.252f;
+    private static final int LABEL_CAPACITY = LABEL_COLUMNS * LABEL_ROWS;
+
+    /**
+     * The canvas centre, in canvas pixels. Canvas pixels are converted to block units from it.
+     */
+    private static final float CANVAS_CENTRE = 8f;
+
+    /**
+     * A plain white texture. The label pixels are quads of this texture, tinted by the principle colour in the vertices.
+     */
+    private static final Identifier WHITE_TEXTURE = PrincipiaMagica.loc("textures/misc/white.png");
 
     /**
      * Front face of the body, in block units from the item centre. An item/generated body is extruded over z 7.5 to 8.5
@@ -78,14 +94,9 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     private static final float BODY_FRONT_Z = 0.5f * PIXEL;
 
     /**
-     * Outline sits 0.001 block in front of the body face, which avoids z-fighting.
+     * Label pixels sit 0.002 block in front of the body face, so they do not z-fight with it.
      */
-    private static final float OUTLINE_Z = BODY_FRONT_Z + 0.001f;
-
-    /**
-     * Icon sits 0.002 block in front of the body face, which is 0.001 block in front of the outline.
-     */
-    private static final float ICON_Z = BODY_FRONT_Z + 0.002f;
+    private static final float PIXEL_Z = BODY_FRONT_Z + 0.002f;
 
     /**
      * Principle icon shown at full size while shift is held. Nothing else is drawn there, so it sits at the origin.
@@ -134,7 +145,46 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
 
         if (principles.isEmpty()) return;
 
-        this.submitPrinciple(principles.getFirst().texture(), ICON_SCALE, BELLY_OFFSET_Y, OUTLINE_Z, ICON_Z, poseStack, submitNodeCollector, light, overlay);
+        this.submitLabel(principles, poseStack, submitNodeCollector, light, overlay);
+    }
+
+    /**
+     * Draws one pixel per principle on the label, in chain order. The label fills row by row, from the top, and each row is
+     * centred. Principles beyond {@link #LABEL_CAPACITY} are not drawn.
+     */
+    private void submitLabel(List<PrincipleMark> principles, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
+        int count = Math.min(principles.size(), LABEL_CAPACITY);
+        int rows = (count + LABEL_COLUMNS - 1) / LABEL_COLUMNS;
+        // Rows are centred vertically on the label, the first row is the upper one.
+        int firstRow = LABEL_TOP + (LABEL_ROWS - rows) / 2;
+
+        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.itemCutout(WHITE_TEXTURE), (pose, buffer) -> {
+            for (int index = 0; index < count; index++) {
+                int row = index / LABEL_COLUMNS;
+                int inRow = Math.min(LABEL_COLUMNS, count - row * LABEL_COLUMNS);
+                int column = (LABEL_COLUMNS - inRow) / 2 + index % LABEL_COLUMNS;
+
+                float left = canvasToBlockX(LABEL_LEFT + column);
+                float top = canvasToBlockY(firstRow + row);
+                // The pixel is one canvas pixel wide and high.
+                addQuad(pose, buffer, left, top - PIXEL, left + PIXEL, top, PIXEL_Z,
+                        0xFF000000 | principles.get(index).color(), light, overlay);
+            }
+        });
+    }
+
+    /**
+     * @return the block x of a canvas x, measured from the item centre.
+     */
+    private static float canvasToBlockX(int canvasX) {
+        return (canvasX - CANVAS_CENTRE) * PIXEL;
+    }
+
+    /**
+     * @return the block y of a canvas y, measured from the item centre. Canvas y grows downwards, block y upwards.
+     */
+    private static float canvasToBlockY(int canvasY) {
+        return (CANVAS_CENTRE - canvasY) * PIXEL;
     }
 
     private void submitItem(ItemStack itemStack, ItemDisplayContext displayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay, int outlineColor) {
@@ -177,10 +227,18 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
      * Adds one square facing the viewer (+Z), centred on (dx, dy) at depth z. The texture's top row is at the top.
      */
     private static void addPrincipleQuad(PoseStack.Pose pose, VertexConsumer buffer, float half, float dx, float dy, float z, int color, int light, int overlay) {
-        addPrincipleVertex(pose, buffer, -half + dx, half + dy, z, 0f, 0f, color, light, overlay);
-        addPrincipleVertex(pose, buffer, -half + dx, -half + dy, z, 0f, 1f, color, light, overlay);
-        addPrincipleVertex(pose, buffer, half + dx, -half + dy, z, 1f, 1f, color, light, overlay);
-        addPrincipleVertex(pose, buffer, half + dx, half + dy, z, 1f, 0f, color, light, overlay);
+        addQuad(pose, buffer, -half + dx, -half + dy, half + dx, half + dy, z, color, light, overlay);
+    }
+
+    /**
+     * Adds one quad facing the viewer (+Z) spanning the given block coordinates at depth z, with the whole texture on it. The
+     * texture's top row is at the top.
+     */
+    private static void addQuad(PoseStack.Pose pose, VertexConsumer buffer, float left, float bottom, float right, float top, float z, int color, int light, int overlay) {
+        addPrincipleVertex(pose, buffer, left, top, z, 0f, 0f, color, light, overlay);
+        addPrincipleVertex(pose, buffer, left, bottom, z, 0f, 1f, color, light, overlay);
+        addPrincipleVertex(pose, buffer, right, bottom, z, 1f, 1f, color, light, overlay);
+        addPrincipleVertex(pose, buffer, right, top, z, 1f, 0f, color, light, overlay);
     }
 
     /**
