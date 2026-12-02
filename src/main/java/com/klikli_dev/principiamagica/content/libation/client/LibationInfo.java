@@ -150,8 +150,7 @@ public final class LibationInfo {
         SemaTableBlockEntity.Plan plan = sema.plan(level);
         rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.sema.recipe",
                 vaseText(plan.vases().base(), plan.base()),
-                vaseText(plan.vases().addition(), plan.addition()),
-                resultText(plan))));
+                vaseText(plan.vases().addition(), plan.addition()))));
 
         Outcome.Reason reason = plan.blocked() != null ? plan.blocked() : sema.blockedReason();
         if (reason != null) {
@@ -210,13 +209,6 @@ public final class LibationInfo {
             return Component.translatable("hud.principiamagica.sema.vase_empty");
         }
         return Component.translatable("hud.principiamagica.sema.vase", libation.chain().text(), libation.volume());
-    }
-
-    /**
-     * @return the chain the join makes, or a dash if it makes none.
-     */
-    private static Component resultText(SemaTableBlockEntity.Plan plan) {
-        return plan.result().isEmpty() ? Component.translatable("hud.principiamagica.sema.none") : plan.result().chain().text();
     }
 
     /**

@@ -7,15 +7,23 @@ package com.klikli_dev.principiamagica.client.hud;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Draws a panel of {@link InfoRow rows} on a translucent background. Also measures it, so overlays can be stacked without fixed offsets.
+ * Lays out and draws a panel of {@link InfoRow rows} on a translucent background. A row whose text is wider than the panel allows wraps
+ * onto more lines, so a panel never runs past the edge of the screen. Layout is computed first, so overlays can be stacked by their
+ * measured sizes instead of fixed offsets.
  */
 public final class InfoPanel {
 
     public static final int PADDING = 3;
+    /**
+     * The gap kept between a panel and the edge of the screen.
+     */
+    public static final int EDGE_MARGIN = 4;
     private static final int LINE_HEIGHT = 9;
     private static final int ICON_SIZE = 16;
     private static final int ICON_GAP = 3;
@@ -24,6 +32,10 @@ public final class InfoPanel {
     private static final int BAR_GAP = 2;
     private static final int BAR_HEIGHT = 3;
     private static final int BAR_WIDTH = 60;
+    /**
+     * The narrowest text a wrapped line may get, so a row beside a large icon still wraps into readable lines.
+     */
+    private static final int MIN_TEXT_WIDTH = 24;
     private static final int BACKGROUND_COLOR = 0xA0000000;
     private static final int BAR_TRACK_COLOR = 0xFF303030;
 
@@ -31,85 +43,135 @@ public final class InfoPanel {
     }
 
     /**
-     * @return the height of the line without its bar.
+     * The measured and wrapped form of a panel, ready to draw.
      */
-    private static int contentHeight(InfoRow row) {
-        return row.hasItem() ? ICON_SIZE : LINE_HEIGHT;
-    }
+    public static final class Layout {
 
-    private static int rowHeight(InfoRow row) {
-        return contentHeight(row) + (row.hasBar() ? BAR_HEIGHT + BAR_GAP : 0);
+        private final Font font;
+        private final List<RowLayout> rows;
+        private final int width;
+        private final int height;
+
+        private Layout(Font font, List<RowLayout> rows, int width, int height) {
+            this.font = font;
+            this.rows = rows;
+            this.width = width;
+            this.height = height;
+        }
+
+        /**
+         * @return the width of the whole panel with its padding, zero for no rows.
+         */
+        public int width() {
+            return this.width;
+        }
+
+        /**
+         * @return the height of the whole panel with its padding, zero for no rows.
+         */
+        public int height() {
+            return this.height;
+        }
+
+        /**
+         * Draws the panel with its top left corner at the position.
+         */
+        public void draw(GuiGraphicsExtractor graphics, int x, int y) {
+            if (this.height == 0) {
+                return;
+            }
+            graphics.fill(x, y, x + this.width, y + this.height, BACKGROUND_COLOR);
+
+            int rowY = y + PADDING;
+            for (RowLayout layout : this.rows) {
+                InfoRow row = layout.row();
+                int cursor = x + PADDING;
+                if (row.marker() != 0) {
+                    int markerY = rowY + (layout.content() - MARKER_SIZE) / 2;
+                    graphics.fill(cursor, markerY, cursor + MARKER_SIZE, markerY + MARKER_SIZE, row.marker());
+                    cursor += MARKER_SIZE + MARKER_GAP;
+                }
+                if (row.hasItem()) {
+                    graphics.item(row.item(), cursor, rowY);
+                    cursor += ICON_SIZE + ICON_GAP;
+                }
+                int textY = rowY + (layout.content() - layout.textHeight()) / 2;
+                for (int line = 0; line < layout.lines().size(); line++) {
+                    graphics.text(this.font, layout.lines().get(line), cursor, textY + line * LINE_HEIGHT, row.color(), true);
+                }
+
+                if (row.hasBar()) {
+                    int barY = rowY + layout.content();
+                    graphics.fill(x + PADDING, barY, x + PADDING + BAR_WIDTH, barY + BAR_HEIGHT, BAR_TRACK_COLOR);
+                    graphics.fill(x + PADDING, barY, x + PADDING + Math.round(BAR_WIDTH * row.barFraction()), barY + BAR_HEIGHT,
+                            ARGB.opaque(row.barColor()));
+                }
+                rowY += layout.height();
+            }
+        }
     }
 
     /**
-     * @return the height of the whole panel, with its padding. Zero for no rows.
+     * One row, wrapped: its text lines and the sizes of its parts.
      */
-    public static int height(List<InfoRow> rows) {
+    private record RowLayout(InfoRow row, List<FormattedCharSequence> lines, int textHeight, int content, int height) {
+    }
+
+    /**
+     * Lays out the rows so that the panel is at most {@code maxWidth} wide. Text that does not fit wraps onto more lines.
+     *
+     * @param maxWidth the widest the whole panel may be, including its padding.
+     */
+    public static Layout layout(Font font, List<InfoRow> rows, int maxWidth) {
         if (rows.isEmpty()) {
-            return 0;
+            return new Layout(font, List.of(), 0, 0);
         }
+
+        int innerWidth = Math.max(maxWidth - 2 * PADDING, MIN_TEXT_WIDTH);
+        List<RowLayout> layouts = new ArrayList<>();
+        int width = 0;
         int height = 2 * PADDING;
         for (InfoRow row : rows) {
-            height += rowHeight(row);
-        }
-        return height;
-    }
+            int prefix = (row.marker() != 0 ? MARKER_SIZE + MARKER_GAP : 0) + (row.hasItem() ? ICON_SIZE + ICON_GAP : 0);
+            int textWidth = Math.max(innerWidth - prefix, MIN_TEXT_WIDTH);
+            List<FormattedCharSequence> lines = wrap(font, row, textWidth);
 
-    /**
-     * @return the width of the whole panel, with its padding. Zero for no rows.
-     */
-    public static int width(Font font, List<InfoRow> rows) {
-        if (rows.isEmpty()) {
-            return 0;
-        }
-        int width = 0;
-        for (InfoRow row : rows) {
-            int rowWidth = font.width(row.text());
-            if (row.hasItem()) {
-                rowWidth += ICON_SIZE + ICON_GAP;
-            }
-            if (row.marker() != 0) {
-                rowWidth += MARKER_SIZE + MARKER_GAP;
+            int textHeight = lines.size() * LINE_HEIGHT;
+            int content = row.hasItem() ? Math.max(textHeight, ICON_SIZE) : textHeight;
+            int rowHeight = content + (row.hasBar() ? BAR_HEIGHT + BAR_GAP : 0);
+
+            int rowWidth = prefix;
+            for (FormattedCharSequence line : lines) {
+                rowWidth = Math.max(rowWidth, prefix + font.width(line));
             }
             if (row.hasBar()) {
                 rowWidth = Math.max(rowWidth, BAR_WIDTH);
             }
             width = Math.max(width, rowWidth);
+            height += rowHeight;
+            layouts.add(new RowLayout(row, lines, textHeight, content, rowHeight));
         }
-        return width + 2 * PADDING;
+        return new Layout(font, layouts, Math.min(width + 2 * PADDING, maxWidth), height);
     }
 
     /**
-     * Draws the panel with its top left corner at the position.
+     * @return the text of the row split into lines that fit the width. Never empty, so every row takes a line.
      */
-    public static void draw(GuiGraphicsExtractor graphics, Font font, List<InfoRow> rows, int x, int y) {
-        if (rows.isEmpty()) {
-            return;
-        }
-        graphics.fill(x, y, x + width(font, rows), y + height(rows), BACKGROUND_COLOR);
+    private static List<FormattedCharSequence> wrap(Font font, InfoRow row, int width) {
+        List<FormattedCharSequence> lines = font.split(row.text(), width);
+        return lines.isEmpty() ? List.of(FormattedCharSequence.EMPTY) : lines;
+    }
 
-        int rowY = y + PADDING;
-        for (InfoRow row : rows) {
-            int content = contentHeight(row);
-            int cursor = x + PADDING;
-            if (row.marker() != 0) {
-                int markerY = rowY + (content - MARKER_SIZE) / 2;
-                graphics.fill(cursor, markerY, cursor + MARKER_SIZE, markerY + MARKER_SIZE, row.marker());
-                cursor += MARKER_SIZE + MARKER_GAP;
-            }
-            if (row.hasItem()) {
-                graphics.item(row.item(), cursor, rowY);
-                cursor += ICON_SIZE + ICON_GAP;
-            }
-            graphics.text(font, row.text(), cursor, rowY + (content - LINE_HEIGHT) / 2, row.color(), true);
-
-            if (row.hasBar()) {
-                int barY = rowY + content;
-                graphics.fill(x + PADDING, barY, x + PADDING + BAR_WIDTH, barY + BAR_HEIGHT, BAR_TRACK_COLOR);
-                graphics.fill(x + PADDING, barY, x + PADDING + Math.round(BAR_WIDTH * row.barFraction()), barY + BAR_HEIGHT,
-                        ARGB.opaque(row.barColor()));
-            }
-            rowY += rowHeight(row);
-        }
+    /**
+     * Moves the x of a panel so that the whole panel is on the screen, as far as the panel allows.
+     *
+     * @param anchorX    the x the panel would start at.
+     * @param panelWidth the width of the panel.
+     * @param screenWidth the width of the screen in GUI pixels.
+     * @return the x to draw the panel at.
+     */
+    public static int clampX(int anchorX, int panelWidth, int screenWidth) {
+        int maxX = screenWidth - EDGE_MARGIN - panelWidth;
+        return Math.max(EDGE_MARGIN, Math.min(anchorX, maxX));
     }
 }
