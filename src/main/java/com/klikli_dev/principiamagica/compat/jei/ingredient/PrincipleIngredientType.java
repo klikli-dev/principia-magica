@@ -11,7 +11,7 @@ import net.minecraft.core.Holder;
 
 /**
  * JEI ingredient type of the principles. A principle is an ingredient of its own, not an item: it is shown with its icon, and a cheat
- * give hands out a phial filled with it, see {@link PrincipleIngredientHelper}.
+ * give hands out a phial filled with it, or joins it onto the phial on the cursor, see {@link PrincipleIngredientHelper}.
  */
 public final class PrincipleIngredientType implements IIngredientType<Holder<Principle>> {
 
