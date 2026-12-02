@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -126,17 +127,18 @@ public class ShapedRecipeProvider implements DataProvider {
                         'L', Ingredient.of(this.items.getOrThrow(NemsetJarBlock.CORNERS)),
                         'S', Ingredient.of(ItemRegistry.LIBATION_SLAB.get())));
 
-        this.shaped(consumer, ItemRegistry.LOTUS_VASE.get(),
-                List.of("TLT", "T T", "TTT"),
-                Map.of('T', Items.TERRACOTTA, 'L', Items.LILY_PAD));
+        this.recipe(consumer, PrincipiaMagica.loc("lotus_vase"), ItemRegistry.LOTUS_VASE.get(), 1, DataComponentPatch.EMPTY,
+                List.of("B B", "TTT", " T "),
+                Map.of('B', Ingredient.of(this.items.getOrThrow(Tags.Items.DYES_BLUE)),
+                        'T', Ingredient.of(Items.TERRACOTTA)));
 
         this.shaped(consumer, ItemRegistry.PAPYRUS_VASE.get(),
-                List.of("TCT", "T T", "TTT"),
-                Map.of('T', Items.TERRACOTTA, 'C', Items.SUGAR_CANE));
+                List.of(" C ", " T ", "TTT"),
+                Map.of('C', Items.COPPER_INGOT, 'T', Items.TERRACOTTA));
 
         this.shaped(consumer, ItemRegistry.SEMA_TABLE.get(),
-                List.of("CCC", "TST"),
-                Map.of('C', Items.COPPER_INGOT, 'T', Items.TERRACOTTA, 'S', ItemRegistry.LIBATION_SLAB.get()));
+                List.of("C C", "CLC", "SSS"),
+                Map.of('C', Items.COPPER_INGOT, 'L', ItemRegistry.LIBATION_SLAB.get(), 'S', Items.SANDSTONE));
 
         this.recipe(consumer, PrincipiaMagica.loc("libation_channel"), ItemRegistry.LIBATION_CHANNEL.get(), 4, DataComponentPatch.EMPTY,
                 List.of("TTT", "T T"),

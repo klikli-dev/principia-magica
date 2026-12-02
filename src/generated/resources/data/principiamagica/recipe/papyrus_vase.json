@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "minecraft:sugar_cane",
+    "C": "minecraft:copper_ingot",
     "T": "minecraft:terracotta"
   },
   "pattern": [
-    "TCT",
-    "T T",
+    " C ",
+    " T ",
     "TTT"
   ],
   "result": {

@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "L": "minecraft:lily_pad",
+    "B": "#c:dyes/blue",
     "T": "minecraft:terracotta"
   },
   "pattern": [
-    "TLT",
-    "T T",
-    "TTT"
+    "B B",
+    "TTT",
+    " T "
   ],
   "result": {
     "id": "principiamagica:lotus_vase"

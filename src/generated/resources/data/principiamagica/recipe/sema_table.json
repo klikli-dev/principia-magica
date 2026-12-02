@@ -3,12 +3,13 @@
   "category": "misc",
   "key": {
     "C": "minecraft:copper_ingot",
-    "S": "principiamagica:libation_slab",
-    "T": "minecraft:terracotta"
+    "L": "principiamagica:libation_slab",
+    "S": "minecraft:sandstone"
   },
   "pattern": [
-    "CCC",
-    "TST"
+    "C C",
+    "CLC",
+    "SSS"
   ],
   "result": {
     "id": "principiamagica:sema_table"
