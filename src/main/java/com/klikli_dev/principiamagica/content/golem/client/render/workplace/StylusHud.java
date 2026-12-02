@@ -18,7 +18,9 @@ import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
+import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -28,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -71,9 +74,21 @@ public final class StylusHud {
             return golemRows(golem, isSelected);
         }
 
-        List<InfoRow> rows = new ArrayList<>();
         // Also while a corner is pending, so the sneak-click unlink hint of a linked container is shown
         TargetedContainer container = WorkplaceTargeting.containerAtCrosshair(minecraft);
+        // A machine with techniques takes the sneak-click gestures of the stylus, unless the golem has a claim on what is targeted
+        boolean workplaceTargeted = container != null
+                || WorkplaceTargeting.pendingGlyph(stylus, level) != null
+                || WorkplaceTargeting.targetedCorner(minecraft) != null
+                || WorkplaceTargeting.targetedZone(minecraft) != null;
+        if (!workplaceTargeted) {
+            List<InfoRow> modes = blockModeRows(minecraft, level);
+            if (!modes.isEmpty()) {
+                return modes;
+            }
+        }
+
+        List<InfoRow> rows = new ArrayList<>();
         if (container != null) {
             Component status = container.role() == null
                     ? Component.translatable("hud.principiamagica.stylus.not_linked")
@@ -81,6 +96,29 @@ public final class StylusHud {
             rows.add(InfoRow.plain(status));
         }
         rows.addAll(workplaceHints(minecraft, stylus, level, container));
+        return rows;
+    }
+
+    /**
+     * The gestures of the stylus on the machine under the crosshair, as {@link StylusTechniqueInteraction} handles them: a sneak-click cycles
+     * the technique of a machine that has techniques, and on a Directed machine a sneak-click with an item in the off hand sets its filter.
+     *
+     * @return the rows of those gestures, empty if the block under the crosshair has none.
+     */
+    private static List<InfoRow> blockModeRows(Minecraft minecraft, ClientLevel level) {
+        if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+            return List.of();
+        }
+        if (!(level.getBlockEntity(hit.getBlockPos()) instanceof VesselBlockEntity vessel) || !vessel.properties().hasTechniques()) {
+            return List.of();
+        }
+
+        List<InfoRow> rows = new ArrayList<>();
+        Component technique = Component.translatable("technique.principiamagica." + vessel.technique().key());
+        rows.add(neutral(Component.translatable("hud.principiamagica.stylus.mode.technique", KeyCombo.CROUCH_RIGHT_CLICK.component(), technique)));
+        if (vessel.properties().techniques().contains(Technique.DIRECTED)) {
+            rows.add(neutral(Component.translatable("hud.principiamagica.stylus.mode.filter", KeyCombo.CROUCH_RIGHT_CLICK.component())));
+        }
         return rows;
     }
 

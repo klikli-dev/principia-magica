@@ -297,6 +297,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.hint.move_corner", "%s: pick up and move corner");
         this.add("hud.principiamagica.stylus.hint.erase", "%s: erase work area");
         this.add("hud.principiamagica.stylus.hint.corner_options", "Aim at a corner glyph for more options");
+        this.add("hud.principiamagica.stylus.mode.technique", "%s: next technique (now %s)");
+        this.add("hud.principiamagica.stylus.mode.filter", "%s with an item in off hand: set filter");
 
         this.add("hud.principiamagica.imprint_tablet.clipboard_empty", "Clipboard: empty");
         this.add("hud.principiamagica.imprint_tablet.clipboard", "Clipboard: %s, %s");
