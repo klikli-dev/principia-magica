@@ -85,6 +85,10 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     private final QueueHandler queue = new QueueHandler();
     private final FluidStacksResourceHandler water = new WaterHandler();
     private final ResourceHandler<FluidResource> waterInput = new InsertOnlyResourceHandler<>(this.water);
+    /**
+     * The hand's top-off: fills the slab and voids the rest of the container, see {@link #topOffFromHand}.
+     */
+    private final ResourceHandler<FluidResource> waterTopOff = new TopOffResourceHandler<>(this.water);
     private final ResourceHandler<ItemResource> itemInput = new InsertOnlyResourceHandler<>(this.queue);
     private int dissolveSlot = NO_SLOT;
     private final ProgressTracker dissolve = new ProgressTracker(this.sync);
@@ -232,12 +236,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             return InteractionResult.SUCCESS;
         }
 
-        int waterBefore = this.getWater();
-        if (FluidUtil.interactWithFluidHandler(player, hand, this.worldPosition, this.waterInput, null)) {
-            if (this.getWater() > waterBefore) {
-                this.level.playSound(null, this.worldPosition, SoundRegistry.LIBATION_SLAB_POUR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-            }
-            this.sync.syncNow();
+        if (this.topOffFromHand(player, hand)) {
             return InteractionResult.SUCCESS;
         }
         // Phials and sponges act on the stored libation. They are left to their own use, which runs after this block.
@@ -270,6 +269,32 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         }
         LibationUtils.message(player, "message.principiamagica.libation_slab.full");
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * A container of water in hand tops the slab off: the slab fills up to its capacity and the rest of the water is voided, so the
+     * container empties the way a bucket does. A full slab takes nothing. Survival gets the empty container back, a creative player keeps
+     * the container as it was, like vanilla buckets. Pipes and hoppers insert exactly, through {@link #waterInput}, and never void fluid.
+     *
+     * @return true if the container was used.
+     */
+    private boolean topOffFromHand(Player player, InteractionHand hand) {
+        if (this.getWater() >= WATER_CAPACITY) {
+            return false;
+        }
+        int waterBefore = this.getWater();
+        ItemStack before = player.getItemInHand(hand).copy();
+        if (!FluidUtil.interactWithFluidHandler(player, hand, this.worldPosition, this.waterTopOff, null)) {
+            return false;
+        }
+        if (player.hasInfiniteMaterials()) {
+            player.setItemInHand(hand, before);
+        }
+        if (this.getWater() > waterBefore) {
+            this.level.playSound(null, this.worldPosition, SoundRegistry.LIBATION_SLAB_POUR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        this.sync.syncNow();
+        return true;
     }
 
     /**
