@@ -59,12 +59,14 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("hud.principiamagica.sema.none", "-");
         this.add("hud.principiamagica.sema.progress", "Joining: %s%%");
         this.add("block.principiamagica.libation_channel", "Libation Channel");
-        this.add("jei.principiamagica.info.libation_channel", "Channel: carries its libation one block forward and one down, into whatever is there. Flows on its own, holds up to 100 mB of identical chains.");
+        this.add("jei.principiamagica.info.libation_channel", "Channel: connects sideways to the channels next to it and carries its libation along them, around corners and through junctions. Pours straight down only where a container or another channel is below it. Sneak-use with an empty hand on a connected side to seal it off, and again to reconnect it. Holds up to 100 mB of identical chains.");
 this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.drying_slab", "Drying Slab");
 
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");
+        this.add("config.principiamagica.block_hud", "Block info in HUD");
+        this.add("config.principiamagica.jade_info", "Libation info in Jade");
 
         this.add("subtitles.principiamagica.libation_slab.pour", "Principles pour");
         this.add("subtitles.principiamagica.libation_slab.dissolve", "Item dissolves");
