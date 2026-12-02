@@ -20,7 +20,6 @@ import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
-import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -43,9 +42,8 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
- * Gametests of the techniques: the Alembic reverse, the Wabet Basin and Steeping Jar directed and balanced unions, the Libation Slab
- * top-up, the tap, and the copper stylus gestures that cycle techniques and set the filter. The pure chain examples
- * of the techniques come first.
+ * Gametests of the techniques: the balanced union of the Wabet Basin, the Libation Slab top-up, the tap, and the copper stylus gesture
+ * that cycles the technique. The pure chain examples of the techniques come first.
  */
 public class TechniqueGameTests {
 
@@ -56,45 +54,6 @@ public class TechniqueGameTests {
     private static final BlockPos TAP = ORIGIN.east();
 
     // --- pure chain examples ---
-
-    /**
-     * Reverse: the last link moves to the front and settles against the link that was first. Ka is kept, the Alembic dissipates 10%.
-     * Canonical: {@code Silt · Ash · Loam} (Ka 400 at 100 mB, W 4) becomes {@code Loam · Silt · Ash} before dissipation, and
-     * dissipates to Ka 360, 90 mB. {@code Silt · Sap · Silt} (Ka 300) becomes {@code Silt² · Sap} (Ka 270, W 3, 90 mB).
-     * A single link cannot reverse.
-     */
-    public static void reverseExamples(GameTestHelper helper) {
-        Libation siltAshLoam = mb(100, l("silt"), l("ash"), l("loam"));
-        helper.assertTrue(siltAshLoam.ka() == 400, "Silt · Ash · Loam at 100 mB should be Ka 400, was " + siltAshLoam.ka());
-        expectLibation(helper, expectOk(helper, Operations.reverse(siltAshLoam, VesselLimits.T1), "reverse"),
-                lib(360, l("loam"), l("silt"), l("ash")), "Silt · Ash · Loam reversed");
-        expectLibation(helper, expectOk(helper, Operations.reverse(mb(100, l("silt"), l("sap"), l("silt")), VesselLimits.T1), "reverse"),
-                lib(270, l("silt", 2), l("sap")), "Silt · Sap · Silt reversed");
-        expectBlocked(helper, Operations.reverse(mb(100, l("silt")), VesselLimits.T1), Outcome.Reason.TOO_FEW_LINKS, "single link reverse");
-        helper.succeed();
-    }
-
-    /**
-     * Directed: unites the first neighbouring pair that makes the filter Compound, not the first unitable pair. {@code Sap · Silt · Ash}
-     * with filter Shard (light) gives {@code Sap · Shard}: Ka 300 dissipates 20% to 240, W 3, 80 mB. {@code Silt · Ash · Gleam} with filter
-     * Glaze unites Ash and Gleam (the first unitable pair is Silt and Ash), giving {@code Silt · Glaze}, 80 mB. Without a filter, a filter of the
-     * other polarity, or no pair for the filter, the operation is blocked.
-     */
-    public static void directedExamples(GameTestHelper helper) {
-        expectLibation(helper, expectOk(helper, Operations.directed(mb(100, l("sap"), l("silt"), l("ash")), Principle.Polarity.LIGHT,
-                        PrincipleRegistry.SHARD, VesselLimits.T1), "directed shard"),
-                lib(240, l("sap"), l("shard")), "Sap · Silt · Ash directed to Shard");
-        expectLibation(helper, expectOk(helper, Operations.directed(mb(100, l("silt"), l("ash"), l("gleam")), Principle.Polarity.LIGHT,
-                        PrincipleRegistry.GLAZE, VesselLimits.T1), "directed glaze"),
-                lib(240, l("silt"), l("glaze")), "Silt · Ash · Gleam directed to Glaze");
-        expectBlocked(helper, Operations.directed(mb(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, null, VesselLimits.T1),
-                Outcome.Reason.NO_FILTER, "directed without filter");
-        expectBlocked(helper, Operations.directed(mb(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, PrincipleRegistry.BITUMEN,
-                VesselLimits.T1), Outcome.Reason.NO_FILTER, "dark filter in the light");
-        expectBlocked(helper, Operations.directed(mb(100, l("silt"), l("ash")), Principle.Polarity.LIGHT, PrincipleRegistry.GLAZE,
-                VesselLimits.T1), Outcome.Reason.NO_UNITABLE_PAIR, "filter with no pair");
-        helper.succeed();
-    }
 
     /**
      * Balanced: unites as usual, but the remnant is drawn off as a separate libation of the same volume. {@code Silt² · Ash} (Ka 300): the
@@ -115,40 +74,6 @@ public class TechniqueGameTests {
     }
 
     // --- world ---
-
-    /**
-     * The Alembic reverses: {@code Silt · Sap · Silt} at 100 mB becomes {@code Silt² · Sap} at 90 mB.
-     */
-    public static void alembicReversesLastLinkToFront(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
-        VesselBlockEntity alembic = vessel(helper, ORIGIN);
-        helper.assertTrue(alembic.setTechnique(Technique.REVERSE), "The Alembic should take the reverse technique");
-        alembic.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("sap"), l("silt")), 100), false);
-
-        helper.runAfterDelay(140, () -> {
-            expectLibation(helper, alembic.libationTank().libation(), lib(270, l("silt", 2), l("sap")), "reversed in the Alembic");
-            helper.succeed();
-        });
-    }
-
-    /**
-     * The Wabet Basin in light, directed to Glaze: Ash and Gleam unite, not Silt and Ash.
-     */
-    public static void basinDirectedUnitesFilterPair(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
-        helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
-        VesselBlockEntity basin = vessel(helper, ORIGIN);
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            basin.setTechnique(Technique.DIRECTED);
-            basin.setFilter(PrincipleRegistry.GLAZE);
-            basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash"), l("gleam")), 100), false);
-
-            helper.runAfterDelay(130, () -> {
-                expectLibation(helper, basin.libationTank().libation(), lib(240, l("silt"), l("glaze")), "directed in the basin");
-                helper.succeed();
-            });
-        });
-    }
 
     /**
      * The Wabet Basin in light, balanced: the Shard stays in the basin, the Silt remnant leaves as the byproduct, 80 mB, and settles into
@@ -227,29 +152,10 @@ public class TechniqueGameTests {
     }
 
     /**
-     * Sneaking with the stylus on the Alembic cycles its technique.
+     * Sneaking with the stylus on the Wabet Basin cycles its technique between standard and balanced, and an item in the off hand does
+     * nothing to it.
      */
     public static void stylusCyclesTechnique(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
-        VesselBlockEntity alembic = vessel(helper, ORIGIN);
-        Player player = helper.makeMockServerPlayerInLevel();
-        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
-        player.setShiftKeyDown(true);
-
-        helper.assertTrue(alembic.technique() == Technique.STANDARD, "The Alembic should start with the standard technique");
-        sneakClick(helper, player, stylus, ORIGIN);
-        helper.assertTrue(alembic.technique() == Technique.REVERSE, "A sneaking click should cycle to reverse, is " + alembic.technique());
-        sneakClick(helper, player, stylus, ORIGIN);
-        helper.assertTrue(alembic.technique() == Technique.STANDARD, "A second click should cycle back to standard, is " + alembic.technique());
-        helper.succeed();
-    }
-
-    /**
-     * Sneaking with an item in the off hand sets the filter of the Basin from the item's first principle: flint gives Silt. The item is not
-     * consumed and the technique does not change.
-     */
-    public static void stylusSetsFilterFromOffhand(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         Player player = helper.makeMockServerPlayerInLevel();
@@ -258,11 +164,11 @@ public class TechniqueGameTests {
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.FLINT));
         player.setShiftKeyDown(true);
 
+        helper.assertTrue(basin.technique() == Technique.STANDARD, "The basin should start with the standard technique");
         sneakClick(helper, player, stylus, ORIGIN);
-        helper.assertTrue(basin.filter().isPresent() && basin.filter().get().value() == PrincipleRegistry.SILT.value(),
-                "The off hand flint should set the filter to Silt, filter is " + basin.filter());
-        helper.assertTrue(basin.technique() == Technique.STANDARD, "Setting a filter should not cycle the technique");
-        helper.assertTrue(player.getOffhandItem().getCount() == 1, "The filter item should not be consumed");
+        helper.assertTrue(basin.technique() == Technique.BALANCED, "A sneaking click should cycle to balanced, is " + basin.technique());
+        sneakClick(helper, player, stylus, ORIGIN);
+        helper.assertTrue(basin.technique() == Technique.STANDARD, "A second click should cycle back to standard, is " + basin.technique());
         helper.succeed();
     }
 

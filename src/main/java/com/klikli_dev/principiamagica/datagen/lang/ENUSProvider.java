@@ -333,7 +333,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.channel.hint.seal", "%s on a side, empty hand: seal or reconnect");
         this.add("hud.principiamagica.stylus.mode.technique", "%s: next technique (now %s)");
         this.add("hud.principiamagica.stylus.mode.technique_reset", "%s: next technique (now %s, resets progress)");
-        this.add("hud.principiamagica.stylus.mode.filter", "%s with an item in off hand: set filter");
 
         this.add("hud.principiamagica.imprint_tablet.clipboard_empty", "Clipboard: empty");
         this.add("hud.principiamagica.imprint_tablet.clipboard", "Clipboard: %s, %s");
@@ -366,7 +365,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.blocked.wrong_chain", "The libation is not the chain this takes");
         this.add("hud.principiamagica.blocked.not_enough_ka", "Not enough Ka");
         this.add("hud.principiamagica.blocked.output_full", "The output is full");
-        this.add("hud.principiamagica.blocked.no_filter", "No filter, or it is not a Compound of this vessel");
         this.add("hud.principiamagica.blocked.no_base_vase", "No Lotus Vase beside the table");
         this.add("hud.principiamagica.blocked.too_many_base_vases", "More than one Lotus Vase beside the table");
         this.add("hud.principiamagica.blocked.no_addition_vase", "No Papyrus Vase beside the table");
@@ -375,11 +373,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.blocked.output_other_chain", "The output holds another libation");
         this.add("hud.principiamagica.blocked.paused_by_redstone", "Paused by redstone");
         this.add("hud.principiamagica.technique", "Technique: %s");
-        this.add("hud.principiamagica.filter", "Filter: %s");
-        this.add("hud.principiamagica.filter.none", "Filter: none, offer an item in the off hand");
         this.add("technique.principiamagica.standard", "Standard");
-        this.add("technique.principiamagica.reverse", "Reverse");
-        this.add("technique.principiamagica.directed", "Directed");
         this.add("technique.principiamagica.balanced", "Balanced");
         this.add("hud.principiamagica.imbuing.potency", "Imbuing: Potency %s");
         this.add("hud.principiamagica.imbuing.progress", "Imbuing: %s%%");
@@ -470,8 +464,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.stylus.link_removed", "Container link removed");
         this.add("message.principiamagica.stylus.technique_set", "Technique: %s");
         this.add("message.principiamagica.stylus.technique_set_reset", "Technique: %s, pass progress reset");
-        this.add("message.principiamagica.stylus.filter_set", "Filter: %s");
-        this.add("message.principiamagica.stylus.no_filter_item", "Hold an offering or a phial in the off hand to set the filter");
         this.add("message.principiamagica.stylus.picked_up", "Golem picked up, its workplace is kept");
 
         this.add("tooltip.principiamagica.copper_stylus.selected", "Selected golem: %s");

@@ -42,9 +42,9 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
     }
 
     /**
-     * The techniques of a union vessel: the standard union, the directed union with a filter and the balanced union with a byproduct.
+     * The techniques of a union vessel: the standard union and the balanced union with a byproduct.
      */
-    private static final List<Technique> UNION_TECHNIQUES = List.of(Technique.STANDARD, Technique.DIRECTED, Technique.BALANCED);
+    private static final List<Technique> UNION_TECHNIQUES = List.of(Technique.STANDARD, Technique.BALANCED);
 
     public static final VesselProperties WABET_BASIN = new VesselProperties(
             new LiquidArea(3.0F, 13.0F, 3.0F, 13.0F, 3.0F, 11.5F, VesselLimits.T1.maxVolume()),
@@ -56,7 +56,7 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
 
     public static final VesselProperties ALEMBIC = new VesselProperties(
             new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 3.0F, 8.5F, VesselLimits.T1.maxVolume()),
-            Operation.DISTILLATION, 1, false, List.of(Technique.STANDARD, Technique.REVERSE), VesselLimits.T1);
+            Operation.DISTILLATION, 1, false, List.of(Technique.STANDARD), VesselLimits.T1);
 
     public static final VesselProperties NATRON_BED = new VesselProperties(
             new LiquidArea(3.0F, 13.0F, 3.0F, 13.0F, 1.0F, 6.5F, VesselLimits.T1.maxVolume()),

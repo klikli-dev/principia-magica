@@ -82,10 +82,6 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
          */
         OUTPUT_FULL,
         /**
-         * The Directed technique has no filter, or the filter is not a Compound of the vessel's polarity.
-         */
-        NO_FILTER,
-        /**
          * The Sema Table has no Lotus Vase beside it, the base of its joins.
          */
         NO_BASE_VASE,

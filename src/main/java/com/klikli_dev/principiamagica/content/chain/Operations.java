@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The alchemical operations that act on a libation inside a vessel: union, distillation, purification and their techniques.
+ * The alchemical operations that act on a libation inside a vessel: union, distillation, purification and the balanced union.
  * <p>
  * Everything is computed in Ka. Each operation runs once per pass, then dissipates a percentage of the Ka, the volumes follow from
  * the Ka. Where an operation splits a libation into two outputs, the byproduct takes its Ka share, {@code floor(Ka × w / W)}, and the
@@ -82,29 +82,7 @@ public final class Operations {
      * @param limits   the vessel limits the result must respect.
      */
     public static Outcome<Libation> union(Libation input, Principle.Polarity polarity, VesselLimits limits) {
-        return uniteOnce(input, polarity, null, limits);
-    }
-
-    /**
-     * Directed union (Wabet Basin and Steeping Jar technique): unites the first neighbouring pair that makes the filter Compound,
-     * instead of the first unitable pair. The rest works as {@link #union}.
-     * <p>
-     * {@code Sap · Silt · Ash} with the filter Shard (light) becomes {@code Sap · Shard}. Blocked without a filter, if the filter is
-     * not a Compound of the polarity, or if no pair makes it.
-     *
-     * @param input    the libation to act on.
-     * @param polarity the polarity of the vessel.
-     * @param filter   the filter principle, or null if the vessel has none.
-     * @param limits   the vessel limits the result must respect.
-     */
-    public static Outcome<Libation> directed(Libation input, Principle.Polarity polarity, @Nullable Holder<Principle> filter, VesselLimits limits) {
-        if (input.isEmpty()) {
-            return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
-        }
-        if (filter == null || filter.value().isPrimal() || filter.value().polarity().orElse(null) != polarity) {
-            return new Outcome.Blocked<>(Outcome.Reason.NO_FILTER);
-        }
-        return uniteOnce(input, polarity, filter, limits);
+        return uniteOnce(input, polarity, limits);
     }
 
     /**
@@ -124,7 +102,7 @@ public final class Operations {
         if (input.isEmpty()) {
             return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
         }
-        Optional<PairAt> pair = firstUnitable(input.chain().links(), polarity, null);
+        Optional<PairAt> pair = firstUnitable(input.chain().links(), polarity);
         if (pair.isEmpty()) {
             return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
         }
@@ -168,29 +146,6 @@ public final class Operations {
         Libation moved = Libation.fromKa(Chain.of(links.getFirst()), movedKa);
         Settling.Joined joined = Settling.join(rest, moved);
         return checked(Libation.fromKa(joined.chain(), dissipateKa(joined.ka(), DISTILLATION_DISSIPATION)), limits);
-    }
-
-    /**
-     * Reverse distillation (Alembic technique): the last link moves to the front and settles against the link that was first.
-     * {@value #DISTILLATION_DISSIPATION}% dissipates, as for {@link #distill}.
-     * <p>
-     * {@code Silt · Sap · Silt} becomes {@code Silt² · Sap}. Needs at least two links.
-     *
-     * @param input  the libation to act on.
-     * @param limits the vessel limits the result must respect.
-     */
-    public static Outcome<Libation> reverse(Libation input, VesselLimits limits) {
-        if (input.isEmpty()) {
-            return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
-        }
-        List<Link> links = input.chain().links();
-        if (links.size() < 2) {
-            return new Outcome.Blocked<>(Outcome.Reason.TOO_FEW_LINKS);
-        }
-        List<Link> reversed = new ArrayList<>();
-        reversed.add(links.getLast());
-        reversed.addAll(links.subList(0, links.size() - 1));
-        return checked(settleAndDissipate(reversed, input.ka(), DISTILLATION_DISSIPATION), limits);
     }
 
     /**
@@ -240,13 +195,13 @@ public final class Operations {
     }
 
     /**
-     * Unites the first unitable pair (or the first pair that makes the wanted compound), settles, dissipates and checks the limits.
+     * Unites the first unitable pair, settles, dissipates and checks the limits.
      */
-    private static Outcome<Libation> uniteOnce(Libation input, Principle.Polarity polarity, @Nullable Holder<Principle> wanted, VesselLimits limits) {
+    private static Outcome<Libation> uniteOnce(Libation input, Principle.Polarity polarity, VesselLimits limits) {
         if (input.isEmpty()) {
             return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
         }
-        Optional<PairAt> pair = firstUnitable(input.chain().links(), polarity, wanted);
+        Optional<PairAt> pair = firstUnitable(input.chain().links(), polarity);
         if (pair.isEmpty()) {
             return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
         }
@@ -255,10 +210,9 @@ public final class Operations {
     }
 
     /**
-     * @return the first pair of neighbouring primals, from the front, that unions with the polarity. If wanted is set, only the pair
-     * that makes that compound counts.
+     * @return the first pair of neighbouring primals, from the front, that unions with the polarity.
      */
-    private static Optional<PairAt> firstUnitable(List<Link> links, Principle.Polarity polarity, @Nullable Holder<Principle> wanted) {
+    private static Optional<PairAt> firstUnitable(List<Link> links, Principle.Polarity polarity) {
         for (int index = 0; index + 1 < links.size(); index++) {
             Link a = links.get(index);
             Link b = links.get(index + 1);
@@ -266,7 +220,7 @@ public final class Operations {
                 continue;
             }
             Optional<Holder<Principle>> compound = Principles.union(a.principle(), b.principle(), polarity);
-            if (compound.isEmpty() || (wanted != null && !Principles.isSame(compound.get(), wanted))) {
+            if (compound.isEmpty()) {
                 continue;
             }
             return Optional.of(new PairAt(index, compound.get()));

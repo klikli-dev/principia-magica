@@ -104,9 +104,6 @@ public final class LibationInfo {
             rows.add(libationRow(libation, libation.volume() / (float) vessel.libationTank().limits().maxVolume()));
             if (vessel.properties().hasTechniques()) {
                 rows.add(InfoRow.plain(techniqueLine(vessel.technique())));
-                if (vessel.technique() == Technique.DIRECTED) {
-                    rows.add(InfoRow.plain(filterLine(vessel)));
-                }
             }
             InfoRow pass = passRow(vessel, gameTime, partialTick);
             if (pass != null) {
@@ -425,15 +422,6 @@ public final class LibationInfo {
     private static Component techniqueLine(Technique technique) {
         return Component.translatable("hud.principiamagica.technique",
                 Component.translatable("technique.principiamagica." + technique.key()));
-    }
-
-    /**
-     * @return the line with the filter principle of the Directed technique, or that none is set.
-     */
-    private static Component filterLine(VesselBlockEntity vessel) {
-        return vessel.filter()
-                .<Component>map(principle -> Component.translatable("hud.principiamagica.filter", principle.value().name()))
-                .orElseGet(() -> Component.translatable("hud.principiamagica.filter.none"));
     }
 
     /**

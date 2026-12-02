@@ -18,7 +18,6 @@ import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
-import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -101,7 +100,7 @@ public final class StylusHud {
 
     /**
      * The gestures of the stylus on the machine under the crosshair, as {@link StylusTechniqueInteraction} handles them: a sneak-click cycles
-     * the technique of a machine that has techniques, and on a Directed machine a sneak-click with an item in the off hand sets its filter.
+     * the technique of a machine that has techniques.
      *
      * @return the rows of those gestures, empty if the block under the crosshair has none.
      */
@@ -119,9 +118,6 @@ public final class StylusHud {
         boolean progressed = vessel.getPassProgress(level.getGameTime(), 0.0F) > 0.0F;
         String key = progressed ? "hud.principiamagica.stylus.mode.technique_reset" : "hud.principiamagica.stylus.mode.technique";
         rows.add(neutral(Component.translatable(key, KeyCombo.CROUCH_RIGHT_CLICK.component(), technique)));
-        if (vessel.properties().techniques().contains(Technique.DIRECTED)) {
-            rows.add(neutral(Component.translatable("hud.principiamagica.stylus.mode.filter", KeyCombo.CROUCH_RIGHT_CLICK.component())));
-        }
         return rows;
     }
 

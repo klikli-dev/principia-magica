@@ -8,18 +8,15 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A technique is a variant of a machine's operation. Each machine runs one technique at a time, cycled with the copper stylus.
+ * A technique is a variant of a machine's operation. A machine runs one technique at a time, cycled with the copper stylus. Only the
+ * machines with more than one technique in their properties can change it.
  * <ul>
- *     <li>{@link #STANDARD}: the basic operation of the machine (distillation, union, dissolution, purification, storage)</li>
- *     <li>{@link #REVERSE}: Alembic, the last link moves to the front</li>
- *     <li>{@link #DIRECTED}: Wabet Basin and Steeping Jar, unites the pair that makes the filter Compound</li>
+ *     <li>{@link #STANDARD}: the basic operation of the machine (distillation, union, purification, storage)</li>
  *     <li>{@link #BALANCED}: Wabet Basin and Steeping Jar, the remnant is drawn off as a separate Libation</li>
  * </ul>
  */
 public enum Technique {
     STANDARD,
-    REVERSE,
-    DIRECTED,
     BALANCED;
 
     /**
@@ -34,9 +31,24 @@ public enum Technique {
     }
 
     /**
-     * @return the key of the technique in the language file, e.g. {@code technique.principiamagica.reverse}.
+     * @return the key of the technique in the language file, e.g. {@code technique.principiamagica.balanced}.
      */
     public String key() {
         return this.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Reads a stored technique by its name. A name that is no longer a technique, like the techniques removed from the game, reads as
+     * {@link #STANDARD}, so old saves still load.
+     *
+     * @return the technique with the name, or {@link #STANDARD} if there is none.
+     */
+    public static Technique parse(String name) {
+        for (Technique technique : values()) {
+            if (technique.name().equals(name)) {
+                return technique;
+            }
+        }
+        return STANDARD;
     }
 }

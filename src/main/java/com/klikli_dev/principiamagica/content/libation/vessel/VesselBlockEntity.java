@@ -68,8 +68,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     private static final String BLOCKED_KEY = "blocked";
     private static final String PROCESSED_KEY = "processed";
     private static final String TECHNIQUE_KEY = "technique";
-    private static final String FILTER_KEY = "filter";
-    private static final Codec<Holder<Principle>> PRINCIPLE_CODEC = PrincipiaMagicaRegistries.PRINCIPLE.holderByNameCodec();
 
     protected final SyncThrottle sync = new SyncThrottle(this);
     private final VesselProperties vessel;
@@ -87,10 +85,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
      * The technique the pass runs, cycled with the copper stylus. Always one of {@link VesselProperties#techniques()}.
      */
     private Technique technique = Technique.STANDARD;
-    /**
-     * The filter principle of the Directed technique, set from an item in the off hand. Null if none is set.
-     */
-    private @Nullable Holder<Principle> filter;
 
     public VesselBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, VesselProperties vessel) {
         super(type, pos, state);
@@ -127,13 +121,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * @return the filter principle of the Directed technique, empty if none is set.
-     */
-    public Optional<Holder<Principle>> filter() {
-        return Optional.ofNullable(this.filter);
-    }
-
-    /**
      * Sets the technique. A change restarts the pass progress; the processed flag stays.
      *
      * @return whether the technique changed.
@@ -163,17 +150,6 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     public Technique cycleTechnique() {
         this.setTechnique(this.technique.next(this.vessel.techniques()));
         return this.technique;
-    }
-
-    /**
-     * Sets the filter of the Directed technique. The pass restarts, as the filter changes what it unites.
-     *
-     * @param principle the principle to filter for, or null to clear it.
-     */
-    public void setFilter(@Nullable Holder<Principle> principle) {
-        this.filter = principle;
-        this.pass.restart();
-        this.sync.syncNow();
     }
 
     /**
@@ -393,19 +369,16 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
             case NONE -> new Outcome.Blocked<PassResult>(Outcome.Reason.EMPTY);
             case UNION_LIGHT -> union(input, Principle.Polarity.LIGHT, limits);
             case UNION_DARK -> union(input, Principle.Polarity.DARK, limits);
-            case DISTILLATION -> single(this.technique == Technique.REVERSE
-                    ? Operations.reverse(input, limits)
-                    : Operations.distill(input, limits));
+            case DISTILLATION -> single(Operations.distill(input, limits));
             case PURIFICATION -> split(Operations.purify(input, limits));
         };
     }
 
     /**
-     * The union of the Wabet Basin and the Steeping Jar, run as its technique: standard, directed by the filter or balanced.
+     * The union of the Wabet Basin and the Steeping Jar, run as its technique: standard or balanced.
      */
     private Outcome<PassResult> union(Libation input, Principle.Polarity polarity, VesselLimits limits) {
         return switch (this.technique) {
-            case DIRECTED -> single(Operations.directed(input, polarity, this.filter, limits));
             case BALANCED -> split(Operations.balanced(input, polarity, limits));
             default -> single(Operations.union(input, polarity, limits));
         };
@@ -474,8 +447,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         VesselPass pass = components.get(DataComponentRegistry.STORED_PASS.get());
         if (pass != null) {
             this.processed = pass.processed();
-            this.technique = pass.technique();
-            this.filter = pass.filter().orElse(null);
+            this.technique = this.supportedTechnique(pass.technique());
             this.lastVolume = this.tank.libation().volume();
         }
     }
@@ -489,7 +461,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         if (!this.tank.isEmpty()) {
             components.set(DataComponentRegistry.STORED_LIBATION.get(), this.tank.libation());
         }
-        VesselPass pass = new VesselPass(this.processed, this.technique, this.filter());
+        VesselPass pass = new VesselPass(this.processed, this.technique);
         if (!pass.isDefault()) {
             components.set(DataComponentRegistry.STORED_PASS.get(), pass);
         }
@@ -503,8 +475,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.pass.load(input);
         this.processed = input.getBooleanOr(PROCESSED_KEY, false);
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));
-        this.technique = techniqueOf(input.getStringOr(TECHNIQUE_KEY, ""));
-        this.filter = input.read(FILTER_KEY, PRINCIPLE_CODEC).orElse(null);
+        this.technique = this.supportedTechnique(Technique.parse(input.getStringOr(TECHNIQUE_KEY, "")));
         this.lastVolume = this.tank.libation().volume();
     }
 
@@ -516,24 +487,17 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.pass.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putBoolean(PROCESSED_KEY, this.processed);
         output.putString(TECHNIQUE_KEY, this.technique.name());
-        if (this.filter != null) {
-            output.store(FILTER_KEY, PRINCIPLE_CODEC, this.filter);
-        }
         if (this.blocked != null) {
             output.putString(BLOCKED_KEY, this.blocked.name());
         }
     }
 
     /**
-     * @return the technique with the given name, the standard technique if the name is unknown.
+     * @return the technique if this vessel runs it, otherwise the standard technique. A stored technique that the vessel no longer has,
+     * like the removed ones, falls back to the standard one.
      */
-    private static Technique techniqueOf(String name) {
-        for (Technique technique : Technique.values()) {
-            if (technique.name().equals(name)) {
-                return technique;
-            }
-        }
-        return Technique.STANDARD;
+    private Technique supportedTechnique(Technique stored) {
+        return this.vessel.techniques().contains(stored) ? stored : Technique.STANDARD;
     }
 
     private static @Nullable Reason reasonOf(String name) {

@@ -214,26 +214,25 @@ public class ChainGameTests {
     }
 
     /**
-     * Felling, oak log × 2 (directed): {@code Sap · Silt · Ash}, Ka 250 each, Ka 500 for two. The directed basin with filter Shard unites
-     * Silt and Ash (Sap and Silt would make Loam): {@code Sap · Shard} at Ka 400. The Alembic moves the Sap to the end: {@code Shard · Sap}
-     * at Ka 360 after 10%. Imbuing takes potency 1 and leaves Ka 110.
+     * Felling, oak log × 2: {@code Sap · Silt · Ash}, Ka 250 each, Ka 500 for two. The basin unites the first pair, Sap and Silt, into
+     * Loam, then 20% dissipates: {@code Loam · Ash} at Ka 400. The Alembic moves the Loam to the end: {@code Ash · Loam} at Ka 360 after
+     * 10%. Imbuing takes potency 1 and leaves Ka 110.
      */
-    public static void routeOakLogTwiceDirectedAlembicImbuing(GameTestHelper helper) {
+    public static void routeOakLogTwiceUnionAlembicImbuing(GameTestHelper helper) {
         Libation log = offering(Chain.of(l("sap"), l("silt"), l("ash")), ValueTier.BASIC);
         Libation twice = settle(helper, settle(helper, Libation.EMPTY, log, "first log"), log, "second log");
         expectLibation(helper, twice, lib(500, l("sap"), l("silt"), l("ash")), "oak log × 2");
 
-        Libation basin = expectOk(helper, Operations.directed(twice, Principle.Polarity.LIGHT, p("shard"), VesselLimits.T1),
-                "directed basin");
-        expectLibation(helper, basin, lib(400, l("sap"), l("shard")), "oak log × 2 directed to Shard");
+        Libation basin = expectOk(helper, Operations.union(twice, Principle.Polarity.LIGHT, VesselLimits.T1), "union basin");
+        expectLibation(helper, basin, lib(400, l("loam"), l("ash")), "oak log × 2 united");
 
         Libation alembic = expectOk(helper, Operations.distill(basin, VesselLimits.T1), "alembic");
-        expectLibation(helper, alembic, lib(360, l("shard"), l("sap")), "Sap · Shard distilled");
+        expectLibation(helper, alembic, lib(360, l("ash"), l("loam")), "Loam · Ash distilled");
 
         int potency = Imbuing.potency(alembic.ka(), 250, Imbuing.T1_MAX_POTENCY);
         helper.assertTrue(potency == 1, "Ka 360 should reach potency 1, was " + potency);
         Libation left = alembic.consumeKa(potency * 250);
-        expectLibation(helper, left, lib(110, l("shard"), l("sap")), "after imbuing potency 1");
+        expectLibation(helper, left, lib(110, l("ash"), l("loam")), "after imbuing potency 1");
         helper.succeed();
     }
 
