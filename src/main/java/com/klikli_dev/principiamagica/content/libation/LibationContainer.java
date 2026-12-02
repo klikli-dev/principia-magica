@@ -31,14 +31,4 @@ public interface LibationContainer {
         return true;
     }
 
-    /**
-     * Whether libation may be taken out of this container right now, by the fluid capability (pipes, sponges) or by a clay phial. Reads, such
-     * as the HUD and the comparator, are not affected. A container that holds its libation back, like the Nemset Jar while it collects, returns false.
-     *
-     * @return true by default.
-     */
-    default boolean releasesLibation() {
-        return true;
-    }
-
 }

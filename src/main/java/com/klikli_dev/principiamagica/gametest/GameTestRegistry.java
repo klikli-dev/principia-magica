@@ -445,59 +445,35 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_HAND_OPENED_SPOUT_SURVIVES_NEIGHBOUR_UPDATE =
             TEST_FUNCTIONS.register("libation_hand_opened_spout_survives_neighbour_update", () -> LibationGameTests::handOpenedSpoutSurvivesNeighbourUpdate);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SINGLE_POUR_TAKES_EMPTY_JAR =
-            TEST_FUNCTIONS.register("nemset_single_pour_takes_empty_jar", () -> NemsetJarGameTests::singlePourTakesEmptyJar);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_CONTINUOUS_STREAM_IS_ONE_ADDITION =
-            TEST_FUNCTIONS.register("nemset_continuous_stream_is_one_addition", () -> NemsetJarGameTests::continuousStreamIsOneAddition);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SEPARATE_POURS_STACK =
-            TEST_FUNCTIONS.register("nemset_separate_pours_stack", () -> NemsetJarGameTests::separatePoursOfSameChainStack);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SAME_CHAIN_APPENDS_AT_CONTACT =
-            TEST_FUNCTIONS.register("nemset_same_chain_appends_at_contact", () -> NemsetJarGameTests::pourOfSameChainAppendsAtContact);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_DIFFERENT_CHAIN_APPENDS =
-            TEST_FUNCTIONS.register("nemset_different_chain_appends", () -> NemsetJarGameTests::pourOfDifferentChainAppends);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_OPPOSED_PRINCIPLE_ANNULS =
-            TEST_FUNCTIONS.register("nemset_opposed_principle_annuls", () -> NemsetJarGameTests::pourOfOpposedPrincipleAnnuls);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_REFUSED_JOIN_STAYS_PENDING =
-            TEST_FUNCTIONS.register("nemset_refused_join_stays_pending", () -> NemsetJarGameTests::refusedJoinStaysPending);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_RELEASE_DRAINS_THROUGH_TAP =
-            TEST_FUNCTIONS.register("nemset_release_drains_through_tap", () -> NemsetJarGameTests::releaseDrainsThroughTap);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_COLLECTING_DOES_NOT_FLOW_OUT =
-            TEST_FUNCTIONS.register("nemset_collecting_does_not_flow_out", () -> NemsetJarGameTests::collectingDoesNotFlowOut);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_COMPARATOR_SHOWS_LINKS =
-            TEST_FUNCTIONS.register("nemset_comparator_shows_links", () -> NemsetJarGameTests::comparatorShowsLinks);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_BROKEN_JAR_KEEPS_PENDING_POUR_APART =
-            TEST_FUNCTIONS.register("nemset_broken_jar_keeps_pending_pour_apart", () -> NemsetJarGameTests::brokenJarKeepsPendingPourApart);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_TAP_PLACES_FROM_HAND =
-            TEST_FUNCTIONS.register("nemset_tap_places_from_hand", () -> NemsetJarGameTests::tapPlacesOnNemsetJarFromHand);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLAB_SPOUT_PLACES_FROM_HAND =
             TEST_FUNCTIONS.register("libation_slab_spout_places_from_hand", () -> LibationGameTests::spoutPlacesOnSlabFromHand);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROUGH_DOES_NOT_TAKE_TAP =
             TEST_FUNCTIONS.register("libation_trough_does_not_take_tap", () -> LibationGameTests::tapIsNotTakenByTrough);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_POUR_CLAMPED_TO_CAPACITY =
-            TEST_FUNCTIONS.register("nemset_pour_clamped_to_capacity", () -> NemsetJarGameTests::pourIsClampedToRemainingCapacity);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_TAKES_IDENTICAL_CHAIN_ONLY =
+            TEST_FUNCTIONS.register("nemset_takes_identical_chain_only", () -> NemsetJarGameTests::takesIdenticalChainOnly);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_CAPABILITY_EXTRACTS_ONLY_WHILE_RELEASING =
-            TEST_FUNCTIONS.register("nemset_capability_extracts_only_while_releasing", () -> NemsetJarGameTests::capabilityExtractsOnlyWhileReleasing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_CAPACITY_IS_2000 =
+            TEST_FUNCTIONS.register("nemset_capacity_is_2000", () -> NemsetJarGameTests::capacityIs2000);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_PHIAL_CANNOT_TAKE_FROM_COLLECTING =
-            TEST_FUNCTIONS.register("nemset_phial_cannot_take_from_collecting", () -> NemsetJarGameTests::phialCannotTakeFromCollectingJar);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_DRAINS_THROUGH_OPEN_TAP =
+            TEST_FUNCTIONS.register("nemset_drains_through_open_tap", () -> NemsetJarGameTests::drainsThroughOpenTap);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_REDSTONE_EDGE_STARTS_RELEASE =
-            TEST_FUNCTIONS.register("nemset_redstone_edge_starts_release", () -> NemsetJarGameTests::redstoneEdgeStartsRelease);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_COMPARATOR_SHOWS_FILL_LEVEL =
+            TEST_FUNCTIONS.register("nemset_comparator_shows_fill_level", () -> NemsetJarGameTests::comparatorShowsFillLevel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_CAPABILITY_DRAINS_POOL =
+            TEST_FUNCTIONS.register("nemset_capability_drains_pool", () -> NemsetJarGameTests::capabilityDrainsPool);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_EMPTY_PHIAL_TAKES_FROM_JAR =
+            TEST_FUNCTIONS.register("nemset_empty_phial_takes_from_jar", () -> NemsetJarGameTests::emptyPhialTakesFromJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_BROKEN_KEEPS_CONTENTS =
+            TEST_FUNCTIONS.register("nemset_broken_keeps_contents", () -> NemsetJarGameTests::brokenJarKeepsContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SLAB_CLAY_POOLS_SILT =
+            TEST_FUNCTIONS.register("nemset_slab_clay_pools_silt", () -> NemsetJarGameTests::slabClayPoolsSiltInJar);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_dissolves_without_spout", () -> LibationGameTests::slabDissolvesWithoutSpout);
@@ -1069,24 +1045,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_SPOUT_CLOSES_FROM_REDSTONE, environment, structure, 40, 0);
         registerTest(event, LIBATION_SPOUT_REOPENS_WHEN_UNPOWERED, environment, structure, 40, 0);
         registerTest(event, LIBATION_HAND_OPENED_SPOUT_SURVIVES_NEIGHBOUR_UPDATE, environment, structure, 40, 0);
-        registerTest(event, NEMSET_SINGLE_POUR_TAKES_EMPTY_JAR, environment, structure, 80, 0);
-        registerTest(event, NEMSET_CONTINUOUS_STREAM_IS_ONE_ADDITION, environment, structure, 120, 0);
-        registerTest(event, NEMSET_SEPARATE_POURS_STACK, environment, structure, 120, 0);
-        registerTest(event, NEMSET_SAME_CHAIN_APPENDS_AT_CONTACT, environment, structure, 120, 0);
-        registerTest(event, NEMSET_DIFFERENT_CHAIN_APPENDS, environment, structure, 120, 0);
-        registerTest(event, NEMSET_OPPOSED_PRINCIPLE_ANNULS, environment, structure, 120, 0);
-        registerTest(event, NEMSET_REFUSED_JOIN_STAYS_PENDING, environment, structure, 120, 0);
-        registerTest(event, NEMSET_RELEASE_DRAINS_THROUGH_TAP, environment, structure, 420, 0);
-        registerTest(event, NEMSET_COLLECTING_DOES_NOT_FLOW_OUT, environment, structure, 200, 0);
-        registerTest(event, NEMSET_COMPARATOR_SHOWS_LINKS, environment, structure, 80, 0);
-        registerTest(event, NEMSET_REDSTONE_EDGE_STARTS_RELEASE, environment, structure, 120, 0);
-        registerTest(event, NEMSET_POUR_CLAMPED_TO_CAPACITY, environment, structure, 120, 0);
-        registerTest(event, NEMSET_CAPABILITY_EXTRACTS_ONLY_WHILE_RELEASING, environment, structure, 120, 0);
-        registerTest(event, NEMSET_PHIAL_CANNOT_TAKE_FROM_COLLECTING, environment, structure, 120, 0);
-        registerTest(event, NEMSET_TAP_PLACES_FROM_HAND, environment, structure, 80, 0);
         registerTest(event, SLAB_SPOUT_PLACES_FROM_HAND, environment, structure, 40, 0);
         registerTest(event, TROUGH_DOES_NOT_TAKE_TAP, environment, structure, 40, 0);
-        registerTest(event, NEMSET_BROKEN_JAR_KEEPS_PENDING_POUR_APART, environment, structure, 200, 0);
+        registerTest(event, NEMSET_TAKES_IDENTICAL_CHAIN_ONLY, environment, structure, 40, 0);
+        registerTest(event, NEMSET_CAPACITY_IS_2000, environment, structure, 40, 0);
+        registerTest(event, NEMSET_DRAINS_THROUGH_OPEN_TAP, environment, structure, 160, 0);
+        registerTest(event, NEMSET_COMPARATOR_SHOWS_FILL_LEVEL, environment, structure, 40, 0);
+        registerTest(event, NEMSET_CAPABILITY_DRAINS_POOL, environment, structure, 40, 0);
+        registerTest(event, NEMSET_EMPTY_PHIAL_TAKES_FROM_JAR, environment, structure, 40, 0);
+        registerTest(event, NEMSET_BROKEN_KEEPS_CONTENTS, environment, structure, 100, 0);
+        registerTest(event, NEMSET_SLAB_CLAY_POOLS_SILT, environment, structure, 500, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
         registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);

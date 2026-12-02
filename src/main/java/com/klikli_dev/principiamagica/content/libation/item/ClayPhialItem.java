@@ -183,8 +183,7 @@ public class ClayPhialItem extends Item {
                 return InteractionResult.SUCCESS;
             }
         }
-        // A container that holds its libation back (a collecting Nemset Jar) gives nothing to the phial, pouring into it still works
-        if (phial.volume() < CAPACITY && container.releasesLibation() && fill(itemAccess, phial, tank)) {
+        if (phial.volume() < CAPACITY && fill(itemAccess, phial, tank)) {
             level.playSound(null, pos, SoundRegistry.PHIAL_FILL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
         }

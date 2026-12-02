@@ -7,8 +7,6 @@ package com.klikli_dev.principiamagica.compat.jade;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
-import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlockEntity;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
@@ -30,12 +28,7 @@ public class LibationJadeProvider implements IBlockComponentProvider {
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         BlockEntity blockEntity = accessor.getBlockEntity();
-        if (blockEntity instanceof NemsetJarBlockEntity nemset) {
-            tooltip.add(LibationHud.libationLine(nemset.getLibation()));
-            for (Component line : LibationHud.nemsetLines(nemset)) {
-                tooltip.add(line);
-            }
-        } else if (blockEntity instanceof LibationContainer container) {
+        if (blockEntity instanceof LibationContainer container) {
             tooltip.add(LibationHud.libationLine(container.getLibation()));
         }
     }

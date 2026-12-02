@@ -15,7 +15,6 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -124,12 +123,6 @@ public class LibationHud {
             barFraction = libation.volume() / (float) trough.libationTank().limits().maxVolume();
             barColor = libation.chain().color();
             lines.addAll(imbuingLines(trough, libation, level.getGameTime(), partialTick));
-        } else if (blockEntity instanceof NemsetJarBlockEntity nemset) {
-            Libation libation = nemset.getLibation();
-            lines.add(libationLine(libation));
-            barFraction = libation.volume() / (float) nemset.libationTank().limits().maxVolume();
-            barColor = libation.chain().color();
-            lines.addAll(nemsetLines(nemset));
         } else if (blockEntity instanceof VesselBlockEntity vessel) {
             Libation libation = vessel.getLibation();
             lines.add(libationLine(libation));
@@ -167,19 +160,6 @@ public class LibationHud {
         }
         this.renderPanel(graphics, minecraft.font, lines, barFraction, barColor, minecraft.getWindow().getGuiScaledWidth() / 2 + OFFSET_X,
                 minecraft.getWindow().getGuiScaledHeight() / 2 + OFFSET_Y);
-    }
-
-    /**
-     * @return the lines of the Nemset Jar after its libation: the mode and the reason it waits. Shared with the Jade plugin.
-     */
-    public static List<Component> nemsetLines(NemsetJarBlockEntity nemset) {
-        List<Component> lines = new ArrayList<>();
-        String mode = nemset.mode() == NemsetJarBlockEntity.Mode.RELEASING ? "hud.principiamagica.nemset.releasing" : "hud.principiamagica.nemset.collecting";
-        lines.add(Component.translatable(mode));
-        if (nemset.blockedReason() != null) {
-            lines.add(blockedLine(nemset.blockedReason()));
-        }
-        return lines;
     }
 
     /**

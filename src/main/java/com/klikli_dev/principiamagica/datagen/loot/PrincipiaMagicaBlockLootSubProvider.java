@@ -54,8 +54,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                         .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(DataComponentRegistry.STORED_LIBATION.get())
-                                        .include(DataComponentRegistry.STORED_PASS.get())
-                                        .include(DataComponentRegistry.STORED_POUR.get()))));
+                                        .include(DataComponentRegistry.STORED_PASS.get()))));
     }
 
     /**

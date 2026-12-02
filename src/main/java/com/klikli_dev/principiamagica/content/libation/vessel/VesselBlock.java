@@ -52,8 +52,7 @@ public abstract class VesselBlock extends BaseEntityBlock {
     }
 
     /**
-     * A held item goes to the vessel's item use: a spout or tap is placed, anything else is used by its own item use. Only an empty hand
-     * falls through to {@link #useWithoutItem}, where the Nemset Jar releases.
+     * A held item goes to the vessel's item use: a spout or tap is placed, anything else is used by its own item use.
      */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {

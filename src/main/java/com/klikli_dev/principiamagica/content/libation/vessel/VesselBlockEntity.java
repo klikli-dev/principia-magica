@@ -96,17 +96,27 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         super(type, pos, state);
         this.vessel = vessel;
         this.tank = this.createTank();
-        this.tank.setInputOpen(() -> !this.processed);
+        this.tank.setInputOpen(this::acceptsInput);
         this.drain = new LibationDrain(this.tank, this.sync);
     }
 
     /**
-     * Creates the tank of the vessel. Called by the constructor, so it must not read the fields of subclasses.
+     * Creates the tank of the vessel, with the limits of its properties. Called by the constructor, so it must not read the fields of
+     * subclasses.
      *
      * @return the tank that holds the libation of the vessel.
      */
     protected LibationTank createTank() {
-        return new LibationTank(VesselLimits.T1, this.sync, this::onTankChanged);
+        return new LibationTank(this.vessel.limits(), this.sync, this::onTankChanged);
+    }
+
+    /**
+     * Whether the tank takes input right now. A processed vessel takes none until its tank is empty.
+     *
+     * @return true if the tank takes input.
+     */
+    protected boolean acceptsInput() {
+        return !this.processed;
     }
 
     /**

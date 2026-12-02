@@ -13,7 +13,7 @@ import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 
 /**
- * Jade integration: the libation hosts show their libation, and the Nemset Jar its mode and blocked reason. Jade finds this class by its annotation,
+ * Jade integration: the libation hosts show their libation. Jade finds this class by its annotation,
  * so nothing loads it when Jade is absent.
  */
 @WailaPlugin
