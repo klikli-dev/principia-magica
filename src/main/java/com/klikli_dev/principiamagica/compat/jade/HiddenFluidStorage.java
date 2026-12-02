@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.compat.jade;
 
 import net.minecraft.resources.Identifier;
+import snownee.jade.addon.universal.FluidStorageProvider;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.view.ClientViewGroup;
 import snownee.jade.api.view.FluidView;
@@ -15,10 +16,12 @@ import snownee.jade.api.view.ViewGroup;
 import java.util.List;
 
 /**
- * Jade's universal fluid storage would show the libation of a libation host a second time, as a generic fluid. Jade takes the
- * fluid rows of the first server extension provider, sorted by priority, that returns a non-null list, and it sorts ascending: the
- * universal provider has priority 9999 and is only the fallback. This provider answers for the libation hosts with an empty list at
- * a lower priority, so the generic fluid rows are never sent. The libation provider shows the libation instead.
+ * Jade's generic fluid row of the libation containers, hidden while our own information shows the libation (see {@link JadeCoverage}).
+ * <p>
+ * Jade sends the fluid rows of the first server extension provider, sorted by ascending priority, that returns a non-null list. The
+ * universal provider has priority 9999. This provider comes first at 1000 and sends the same data as the universal provider, so the
+ * server is not affected by the config. The client then drops the rows if our information covers them, and otherwise passes them on to
+ * the universal provider, so the rows come back when neither the block HUD nor the Jade info is on.
  */
 public class HiddenFluidStorage implements IServerExtensionProvider<FluidView.Data>, IClientExtensionProvider<FluidView.Data, FluidView> {
 
@@ -40,12 +43,20 @@ public class HiddenFluidStorage implements IServerExtensionProvider<FluidView.Da
     }
 
     @Override
+    public boolean shouldRequestData(Accessor<?> accessor) {
+        return FluidStorageProvider.Extension.INSTANCE.shouldRequestData(accessor);
+    }
+
+    @Override
     public List<ViewGroup<FluidView.Data>> getGroups(Accessor<?> accessor) {
-        return List.of();
+        return FluidStorageProvider.Extension.INSTANCE.getGroups(accessor);
     }
 
     @Override
     public List<ClientViewGroup<FluidView>> getClientGroups(Accessor<?> accessor, List<ViewGroup<FluidView.Data>> groups) {
-        return List.of();
+        if (JadeCoverage.coversFluid(accessor)) {
+            return List.of();
+        }
+        return FluidStorageProvider.Extension.INSTANCE.getClientGroups(accessor, groups);
     }
 }

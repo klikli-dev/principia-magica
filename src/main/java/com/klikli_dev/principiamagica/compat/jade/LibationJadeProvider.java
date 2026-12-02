@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.compat.jade;
 
+import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.content.libation.client.LibationInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -24,6 +25,9 @@ public class LibationJadeProvider implements IBlockComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+        if (!ClientConfig.JADE_INFO.get()) {
+            return;
+        }
         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         JadeRows.add(tooltip, LibationInfo.rows(accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(),
                 accessor.getBlockEntity(), partialTick));

@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.client;
 
+import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.client.hud.InfoRow;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -30,7 +31,7 @@ public final class LibationHud {
      */
     public static List<InfoRow> rows(Minecraft minecraft, DeltaTracker deltaTracker) {
         ClientLevel level = minecraft.level;
-        if (level == null || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+        if (!ClientConfig.BLOCK_HUD.get() || level == null || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
             return List.of();
         }
 

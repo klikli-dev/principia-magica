@@ -36,6 +36,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
@@ -51,6 +52,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public class PrincipiaMagicaClient {
     public PrincipiaMagicaClient(IEventBus modEventBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         GuiStyles.register();
 
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterEntityRenderers);
