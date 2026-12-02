@@ -83,21 +83,24 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
      * The Lotus Vase is the base of the Sema Table's joins, a pool of one identical chain up to {@link VesselLimits#VASE}.
      */
     public static final VesselProperties LOTUS_VASE = new VesselProperties(
-            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 6.0F, 12.0F, VesselLimits.VASE.maxVolume()),
+            // Pixels: the bowl is open 3..13 from its floor (y 5) up to the rim (y 12)
+            new LiquidArea(3.0F, 13.0F, 3.0F, 13.0F, 5.0F, 11.5F, VesselLimits.VASE.maxVolume()),
             Operation.NONE, 1, false, List.of(Technique.STANDARD), VesselLimits.VASE);
 
     /**
      * The Papyrus Vase is the addition of the Sema Table's joins, a pool of one identical chain up to {@link VesselLimits#VASE}.
      */
     public static final VesselProperties PAPYRUS_VASE = new VesselProperties(
-            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 6.0F, 12.0F, VesselLimits.VASE.maxVolume()),
+            // Pixels: the column is open 4..12 from its floor (y 2) up through the umbel (y 16)
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 2.0F, 15.0F, VesselLimits.VASE.maxVolume()),
             Operation.NONE, 1, false, List.of(Technique.STANDARD), VesselLimits.VASE);
 
     /**
      * The Sema Table holds the output of its joins, see the Sema Table block entity. It takes no input, and runs no pass.
      */
     public static final VesselProperties SEMA_TABLE = new VesselProperties(
-            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 6.0F, 12.0F, VesselLimits.SEMA_OUTPUT.maxVolume()),
+            // Pixels: the basin is open 4..12 from its floor (y 10) up to the rim (y 12)
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 10.0F, 11.5F, VesselLimits.SEMA_OUTPUT.maxVolume()),
             Operation.NONE, 1, false, List.of(Technique.STANDARD), VesselLimits.SEMA_OUTPUT);
 
     /**

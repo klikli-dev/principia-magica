@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -26,7 +27,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SemaTableBlock extends VesselBlock {
     public static final MapCodec<SemaTableBlock> CODEC = simpleCodec(SemaTableBlock::new);
 
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 14, 14);
+    /**
+     * Plinth, core and the rim around the basin, approximating the model.
+     */
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(1, 0, 1, 15, 2, 15),
+            Block.box(2, 2, 2, 14, 10, 14),
+            Block.box(1, 10, 1, 15, 12, 15));
 
     public SemaTableBlock(BlockBehaviour.Properties properties) {
         super(properties);

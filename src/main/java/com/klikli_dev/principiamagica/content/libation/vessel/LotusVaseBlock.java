@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -22,7 +23,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class LotusVaseBlock extends VesselBlock {
     public static final MapCodec<LotusVaseBlock> CODEC = simpleCodec(LotusVaseBlock::new);
 
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 14, 14);
+    /**
+     * Stem, bowl and the flared rim with its petals, approximating the model.
+     */
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(4, 0, 4, 12, 4, 12),
+            Block.box(2, 4, 2, 14, 10, 14),
+            Block.box(1, 10, 1, 15, 15, 15));
 
     public LotusVaseBlock(BlockBehaviour.Properties properties) {
         super(properties);

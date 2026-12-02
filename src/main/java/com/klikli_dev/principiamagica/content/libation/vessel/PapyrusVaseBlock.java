@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -22,7 +23,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class PapyrusVaseBlock extends VesselBlock {
     public static final MapCodec<PapyrusVaseBlock> CODEC = simpleCodec(PapyrusVaseBlock::new);
 
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 14, 14);
+    /**
+     * Column, cord and the flared umbel, approximating the model.
+     */
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(2, 0, 2, 14, 11, 14),
+            Block.box(1, 11, 1, 15, 15, 15),
+            Block.box(0, 15, 0, 16, 16, 16));
 
     public PapyrusVaseBlock(BlockBehaviour.Properties properties) {
         super(properties);
