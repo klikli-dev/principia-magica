@@ -4,11 +4,10 @@
 
 package com.klikli_dev.principiamagica;
 
+import com.klikli_dev.principiamagica.client.hud.CrosshairHud;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
-import com.klikli_dev.principiamagica.content.golem.client.ImprintTabletHud;
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
-import com.klikli_dev.principiamagica.content.golem.client.render.workplace.StylusHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceOverlayRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
@@ -18,7 +17,6 @@ import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.VesselRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.DryingSlabRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationEffects;
-import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSlabRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ChannelRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSpoutRenderer;
@@ -63,12 +61,8 @@ public class PrincipiaMagicaClient {
         modEventBus.addListener(WorkplaceRenderTypes::onRegisterRenderPipelines);
         LibationClientEffects.install(new LibationEffects());
         WorkplaceOverlayRenderer workplaceOverlay = new WorkplaceOverlayRenderer();
-        StylusHud stylusHud = new StylusHud();
-        modEventBus.addListener(stylusHud::onRegisterGuiLayers);
-        ImprintTabletHud imprintTabletHud = new ImprintTabletHud();
-        modEventBus.addListener(imprintTabletHud::onRegisterGuiLayers);
-        LibationHud libationHud = new LibationHud();
-        modEventBus.addListener(libationHud::onRegisterGuiLayers);
+        CrosshairHud crosshairHud = new CrosshairHud();
+        modEventBus.addListener(crosshairHud::onRegisterGuiLayers);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onClientTick);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onMouseScrolling);

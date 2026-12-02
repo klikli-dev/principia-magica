@@ -1,0 +1,280 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.libation.client;
+
+import com.klikli_dev.principiamagica.client.hud.InfoRow;
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
+import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.chain.Technique;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
+import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * The single source of truth for what the libation blocks show: the rows of a block, for the crosshair HUD and for the Jade tooltip alike.
+ * Each renderer only draws the rows, so both always show the same content.
+ */
+public final class LibationInfo {
+
+    private LibationInfo() {
+    }
+
+    /**
+     * @param level        the level of the block.
+     * @param pos          the position of the block.
+     * @param state        the state of the block.
+     * @param blockEntity  the block entity at the position, may be null.
+     * @param partialTick  the partial tick for the interpolated progress, zero on the server side of a tooltip.
+     * @return the rows of the block, empty if it shows nothing.
+     */
+    public static List<InfoRow> rows(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, float partialTick) {
+        List<InfoRow> rows = new ArrayList<>();
+        long gameTime = level.getGameTime();
+
+        if (blockEntity instanceof DryingSlabBlockEntity drying) {
+            rows.addAll(dryingRows(drying, gameTime, partialTick));
+        } else if (blockEntity instanceof LibationSlabBlockEntity slab) {
+            Libation stored = slab.getStored();
+            rows.add(libationRow(stored, stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY));
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.water", slab.getWater())));
+            if (slab.isDissolving()) {
+                rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.slab.dissolving")));
+            } else if (slab.blockedReason() != null) {
+                rows.add(InfoRow.plain(blockedLine(slab.blockedReason())));
+            }
+        } else if (blockEntity instanceof ImbuingTroughBlockEntity trough) {
+            Libation libation = trough.getLibation();
+            rows.add(libationRow(libation, libation.volume() / (float) trough.libationTank().limits().maxVolume()));
+            rows.addAll(imbuingRows(trough, libation, gameTime, partialTick));
+        } else if (blockEntity instanceof SemaTableBlockEntity sema) {
+            Libation libation = sema.getLibation();
+            rows.add(libationRow(libation, libation.volume() / (float) sema.libationTank().limits().maxVolume()));
+            rows.addAll(semaRows(sema, level, gameTime, partialTick));
+        } else if (blockEntity instanceof VesselBlockEntity vessel) {
+            Libation libation = vessel.getLibation();
+            rows.add(libationRow(libation, libation.volume() / (float) vessel.libationTank().limits().maxVolume()));
+            if (vessel.properties().hasTechniques()) {
+                rows.add(InfoRow.plain(techniqueLine(vessel.technique())));
+                if (vessel.technique() == Technique.DIRECTED) {
+                    rows.add(InfoRow.plain(filterLine(vessel)));
+                }
+            }
+            InfoRow pass = passRow(vessel, gameTime, partialTick);
+            if (pass != null) {
+                rows.add(pass);
+            }
+        } else if (blockEntity instanceof LibationContainer container) {
+            Libation libation = container.getLibation();
+            rows.add(libationRow(libation, libation.volume() / (float) container.libationTank().limits().maxVolume()));
+        }
+
+        if (state.getBlock() instanceof SpoutBlock) {
+            rows.add(InfoRow.plain(spoutLine(state)));
+        } else {
+            Direction spoutSide = LibationUtils.spoutSide(level, pos);
+            if (spoutSide != null) {
+                rows.add(InfoRow.plain(spoutLine(level.getBlockState(pos.relative(spoutSide)))));
+            }
+        }
+        return rows;
+    }
+
+    /**
+     * @return the rows of the drying slab: its libation if it holds any, the drying or crystallising progress, or the reason it waits.
+     */
+    public static List<InfoRow> dryingRows(DryingSlabBlockEntity drying, long gameTime, float partialTick) {
+        List<InfoRow> rows = new ArrayList<>();
+        Libation libation = drying.getLibation();
+        if (!libation.isEmpty()) {
+            rows.add(libationRow(libation, libation.volume() / (float) drying.libationTank().limits().maxVolume()));
+        }
+        Optional<DryingRecipe> recipe = drying.getInput().isEmpty() ? Optional.empty() : LibationRecipes.drying(drying.getInput());
+        Optional<CrystallisationRecipe> crystallisation = recipe.isPresent()
+                ? Optional.empty()
+                : LibationRecipes.crystallisation(drying.getInput(), libation);
+        if (recipe.isPresent()) {
+            rows.add(progressRow("hud.principiamagica.drying", drying.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
+        } else if (crystallisation.isPresent()) {
+            rows.add(progressRow("hud.principiamagica.crystallising",
+                    drying.getDisplayProgress(gameTime, partialTick) / crystallisation.get().time()));
+        }
+        if (drying.blockedReason() != null) {
+            rows.add(InfoRow.plain(blockedLine(drying.blockedReason())));
+        }
+        return rows;
+    }
+
+    /**
+     * @return the rows of the Sema Table after its output: the two vases and the join they make, then the progress of the cycle or the
+     * reason it waits.
+     */
+    public static List<InfoRow> semaRows(SemaTableBlockEntity sema, Level level, long gameTime, float partialTick) {
+        List<InfoRow> rows = new ArrayList<>();
+        SemaTableBlockEntity.Plan plan = sema.plan(level);
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.sema.recipe",
+                vaseText(plan.vases().base(), plan.base()),
+                vaseText(plan.vases().addition(), plan.addition()),
+                resultText(plan))));
+
+        Outcome.Reason reason = plan.blocked() != null ? plan.blocked() : sema.blockedReason();
+        if (reason != null) {
+            rows.add(InfoRow.plain(blockedLine(reason)));
+        } else {
+            rows.add(progressRow("hud.principiamagica.sema.progress",
+                    sema.getCycleProgress(gameTime, partialTick) / SemaTableBlockEntity.CYCLE_TICKS));
+        }
+        return rows;
+    }
+
+    /**
+     * @return the vase as its chain and volume, or that it is missing or empty.
+     */
+    private static Component vaseText(@Nullable VesselBlockEntity vase, Libation libation) {
+        if (vase == null) {
+            return Component.translatable("hud.principiamagica.sema.vase_missing");
+        }
+        if (libation.isEmpty()) {
+            return Component.translatable("hud.principiamagica.sema.vase_empty");
+        }
+        return Component.translatable("hud.principiamagica.sema.vase", libation.chain().text(), libation.volume());
+    }
+
+    /**
+     * @return the chain the join makes, or a dash if it makes none.
+     */
+    private static Component resultText(SemaTableBlockEntity.Plan plan) {
+        return plan.result().isEmpty() ? Component.translatable("hud.principiamagica.sema.none") : plan.result().chain().text();
+    }
+
+    /**
+     * @return the chain, the volume and the Ka of the libation, or the empty line.
+     */
+    public static Component libationLine(Libation libation) {
+        if (libation.isEmpty()) {
+            return Component.translatable("hud.principiamagica.libation.empty");
+        }
+        return Component.translatable("hud.principiamagica.libation", libation.chain().text(), libation.volume(), libation.ka());
+    }
+
+    /**
+     * @return the rows of the imbuing trough: the potency the item would get, its progress, or the reason it waits.
+     */
+    private static List<InfoRow> imbuingRows(ImbuingTroughBlockEntity trough, Libation libation, long gameTime, float partialTick) {
+        List<InfoRow> rows = new ArrayList<>();
+        ItemStack input = trough.getInput();
+        if (input.isEmpty()) {
+            return rows;
+        }
+        if (trough.previewPotency() > 0) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.imbuing.potency", Imbuement.roman(trough.previewPotency()))));
+        }
+        Optional<ImbuingRecipe> recipe = LibationRecipes.imbuing(input, libation);
+        if (recipe.isPresent() && trough.blockedReason() == null) {
+            rows.add(progressRow("hud.principiamagica.imbuing.progress",
+                    trough.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
+        }
+        if (trough.blockedReason() != null) {
+            rows.add(InfoRow.plain(blockedLine(trough.blockedReason())));
+        }
+        return rows;
+    }
+
+    /**
+     * @return the row of the pass: processed, the reason it waits, or the progress with its bar. Null while the vessel is empty.
+     */
+    private static @Nullable InfoRow passRow(VesselBlockEntity vessel, long gameTime, float partialTick) {
+        if (vessel.properties().operation() == VesselProperties.Operation.NONE) {
+            return null;
+        }
+        if (vessel.isProcessed()) {
+            return InfoRow.plain(Component.translatable("hud.principiamagica.vessel.processed"));
+        }
+        if (vessel.blockedReason() != null) {
+            return InfoRow.plain(blockedLine(vessel.blockedReason()));
+        }
+        if (vessel.getLibation().isEmpty()) {
+            return null;
+        }
+        return progressRow("hud.principiamagica.vessel.processing", vessel.getPassProgress(gameTime, partialTick) / vessel.currentPassTime());
+    }
+
+    /**
+     * @return the line with the technique the machine runs.
+     */
+    private static Component techniqueLine(Technique technique) {
+        return Component.translatable("hud.principiamagica.technique",
+                Component.translatable("technique.principiamagica." + technique.key()));
+    }
+
+    /**
+     * @return the line with the filter principle of the Directed technique, or that none is set.
+     */
+    private static Component filterLine(VesselBlockEntity vessel) {
+        return vessel.filter()
+                .<Component>map(principle -> Component.translatable("hud.principiamagica.filter", principle.value().name()))
+                .orElseGet(() -> Component.translatable("hud.principiamagica.filter.none"));
+    }
+
+    /**
+     * @return the line with whether the spout is open or closed.
+     */
+    private static Component spoutLine(BlockState spout) {
+        String state = spout.getValue(BlockStateProperties.OPEN) ? "hud.principiamagica.spout.open" : "hud.principiamagica.spout.closed";
+        return Component.translatable("hud.principiamagica.spout", Component.translatable(state));
+    }
+
+    /**
+     * @return the line that says why a slab, trough or vessel waits.
+     */
+    public static Component blockedLine(Outcome.Reason reason) {
+        return Component.translatable("hud.principiamagica.blocked",
+                Component.translatable("hud.principiamagica.blocked." + reason.name().toLowerCase(Locale.ROOT)));
+    }
+
+    /**
+     * @return the row of a libation: its chain, volume and Ka, with the fill of the tank below it in the color of the chain.
+     */
+    public static InfoRow libationRow(Libation libation, float fraction) {
+        return InfoRow.withBar(libationLine(libation), fraction, libation.chain().color());
+    }
+
+    /**
+     * @return the row of a crafting progress, with its progress bar below the text.
+     */
+    public static InfoRow progressRow(String key, float progress) {
+        float clamped = Mth.clamp(progress, 0.0F, 1.0F);
+        return InfoRow.withBar(Component.translatable(key, (int) (clamped * 100)), clamped, PROGRESS_COLOR);
+    }
+
+    /**
+     * The gold of the crafting progress bars, the libation bar is in the color of its chain.
+     */
+    public static final int PROGRESS_COLOR = 0xFFFFD36B;
+}
