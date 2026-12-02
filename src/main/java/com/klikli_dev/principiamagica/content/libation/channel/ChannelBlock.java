@@ -5,11 +5,14 @@
 package com.klikli_dev.principiamagica.content.libation.channel;
 
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,30 +24,73 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The stone trough that carries a libation down a staircase, see {@link ChannelBlockEntity}. Its model flows north, and it is placed
- * flowing away from the player. The spout of the model is left out of the collision.
+ * The stone trough that carries a libation, see {@link ChannelBlockEntity}. It connects sideways to the channels next to it, so the
+ * libation flows along a line of channels, around corners and through junctions. Only a channel with a receiver below it, the exit, drains
+ * out of the network, straight down.
+ * <p>
+ * Each horizontal side is a {@link ChannelSide}: connected to a connectable neighbour, closed when there is none, or sealed by the player
+ * with sneak-use. A connection is open only from both sides. The exit is a block state too, so the models follow the block below.
+ * <p>
+ * The state is kept up to date by {@link #refresh}, which runs as a scheduled tick after any placement or neighbour change. The scheduled
+ * tick is used because a block must not change itself from {@link #onPlace}: that runs in the middle of its own placement.
  */
-public class ChannelBlock extends BaseEntityBlock {
+public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable {
     public static final MapCodec<ChannelBlock> CODEC = simpleCodec(ChannelBlock::new);
 
+    public static final EnumProperty<ChannelSide> NORTH = EnumProperty.create("north", ChannelSide.class);
+    public static final EnumProperty<ChannelSide> EAST = EnumProperty.create("east", ChannelSide.class);
+    public static final EnumProperty<ChannelSide> SOUTH = EnumProperty.create("south", ChannelSide.class);
+    public static final EnumProperty<ChannelSide> WEST = EnumProperty.create("west", ChannelSide.class);
+
     /**
-     * The trough of a channel that flows north or south: x 3 to 13 and z 0 to 16, five pixels high.
+     * True when a receiver is directly below: a container, a fluid capability from above, or another channel. Only exits drain.
      */
-    private static final VoxelShape SHAPE_NORTH_SOUTH = Block.box(3, 0, 0, 13, 5, 16);
+    public static final BooleanProperty EXIT = BooleanProperty.create("exit");
+
     /**
-     * The trough of a channel that flows east or west, the same trough rotated.
+     * The collision of the model, see the model of the core and the side parts. The model is authored for north, the other sides are
+     * rotated from it. Each box is x1, y1, z1, x2, y2, z2 in pixels.
      */
-    private static final VoxelShape SHAPE_EAST_WEST = Block.box(0, 0, 3, 16, 5, 13);
+    private static final double[][] CORE_BOXES = {
+            {3, 0, 3, 13, 2, 13},
+            {3, 2, 3, 5, 5, 5},
+            {11, 2, 3, 13, 5, 5},
+            {3, 2, 11, 5, 5, 13},
+            {11, 2, 11, 13, 5, 13}
+    };
+    /**
+     * An open side: the floor of the arm and its two walls, reaching the north edge of the cell.
+     */
+    private static final double[][] ARM_BOXES = {
+            {3, 0, 0, 13, 2, 3},
+            {3, 2, 0, 5, 5, 3},
+            {11, 2, 0, 13, 5, 3}
+    };
+    /**
+     * A closed side: the end cap that closes the trough between the corner posts.
+     */
+    private static final double[][] CAP_BOXES = {
+            {5, 2, 3, 11, 5, 5}
+    };
+
+    /**
+     * One shape per combination of open sides. Bit i is set when {@link Direction.Plane#HORIZONTAL} entry i is connected.
+     */
+    private static final VoxelShape[] SHAPES = buildShapes();
 
     public ChannelBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any());
     }
 
     @Override
@@ -54,48 +100,167 @@ public class ChannelBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BlockStateProperties.HORIZONTAL_FACING);
+        builder.add(NORTH, EAST, SOUTH, WEST, EXIT);
     }
 
     /**
-     * The channel flows away from the player who places it. A channel is refused where its spout would overlap another channel on the same
-     * level, see {@link #overlapsChannel}: the placement fails and the item is not used up.
+     * @return the property of the side of a channel that faces the direction.
+     */
+    public static EnumProperty<ChannelSide> sideProperty(Direction side) {
+        return switch (side) {
+            case NORTH -> NORTH;
+            case EAST -> EAST;
+            case SOUTH -> SOUTH;
+            case WEST -> WEST;
+            default -> throw new IllegalArgumentException("Not a horizontal side: " + side);
+        };
+    }
+
+    /**
+     * @return true if a channel at pos has a receiver below it, a container, a fluid capability from above or another channel.
+     */
+    public static boolean hasReceiver(Level level, BlockPos below) {
+        return level.getBlockEntity(below) instanceof LibationContainer
+                || level.getCapability(Capabilities.Fluid.BLOCK, below, Direction.UP) != null;
+    }
+
+    /**
+     * The state a channel at pos gets from its neighbours. Each side takes its neighbour into account: no connectable neighbour closes
+     * the side, a neighbour that is sealed towards pos seals it, and any other connectable neighbour opens it. A side that is already
+     * open or sealed keeps its state, so the player's seals survive neighbour updates.
+     *
+     * @param state the state of the channel, its open and sealed sides are kept.
+     */
+    public static BlockState connect(Level level, BlockPos pos, BlockState state) {
+        BlockState connected = state;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            ChannelSide current = state.getValue(sideProperty(side));
+            BlockState neighbour = level.getBlockState(pos.relative(side));
+            connected = connected.setValue(sideProperty(side), sideFor(neighbour, side, current));
+        }
+        return connected.setValue(EXIT, hasReceiver(level, pos.below()));
+    }
+
+    private static ChannelSide sideFor(BlockState neighbour, Direction side, ChannelSide current) {
+        if (!ChannelConnectable.connects(neighbour)) {
+            return ChannelSide.NONE;
+        }
+        if (current != ChannelSide.NONE) {
+            return current;
+        }
+        boolean sealedTowardsUs = neighbour.getBlock() instanceof ChannelBlock && neighbour.getValue(sideProperty(side.getOpposite())) == ChannelSide.SEALED;
+        return sealedTowardsUs ? ChannelSide.SEALED : ChannelSide.CONNECTED;
+    }
+
+    /**
+     * The channel takes the state its neighbours give it, see {@link #connect}, when it is placed on a level.
      */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction facing = context.getHorizontalDirection();
-        BlockPos pos = context.getClickedPos();
-        if (overlapsChannel(context.getLevel(), pos, facing)) {
-            return null;
-        }
-        return this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        return connect(context.getLevel(), context.getClickedPos(), this.defaultBlockState());
     }
 
     /**
-     * A channel at pos facing the direction would overlap another channel on the same level, in two cases. Its own spout reaches into the
-     * block in front of it, and that block is a channel. Or a channel beside it has its spout reaching into pos. The spout overhangs
-     * into the neighbouring cell, so the models would overlap, and a channel only ever flows one forward and one down, so the spout has no
-     * function there. Channels above or below, and side by side, are fine.
+     * Refreshes the state after the placement. A block that is placed with a plain state, as in a structure, gets its sides right here.
      */
-    private static boolean overlapsChannel(Level level, BlockPos pos, Direction facing) {
-        if (level.getBlockState(pos.relative(facing)).getBlock() instanceof ChannelBlock) {
-            return true;
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        if (!level.isClientSide()) {
+            level.scheduleTick(pos, this, 1);
+        }
+    }
+
+    /**
+     * A change of a neighbour may open or close a side, or change the receiver below. The refresh runs on the next tick.
+     */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        if (!level.isClientSide()) {
+            level.scheduleTick(pos, this, 1);
+        }
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        refresh(level, pos, state);
+    }
+
+    /**
+     * Brings the state of the channel at pos up to date with its neighbours, and the neighbouring channels that are not yet connected
+     * back to it.
+     */
+    private static void refresh(Level level, BlockPos pos, BlockState state) {
+        BlockState connected = connect(level, pos, state);
+        if (!connected.equals(state)) {
+            level.setBlock(pos, connected, Block.UPDATE_ALL);
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos neighbour = pos.relative(side);
-            BlockState state = level.getBlockState(neighbour);
-            if (state.getBlock() instanceof ChannelBlock && neighbour.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING)).equals(pos)) {
-                return true;
+            BlockPos neighbourPos = pos.relative(side);
+            BlockState neighbour = level.getBlockState(neighbourPos);
+            if (!(neighbour.getBlock() instanceof ChannelBlock)) {
+                continue;
+            }
+            ChannelSide ours = connected.getValue(sideProperty(side));
+            EnumProperty<ChannelSide> theirs = sideProperty(side.getOpposite());
+            if (ours != ChannelSide.NONE && neighbour.getValue(theirs) == ChannelSide.NONE) {
+                level.setBlock(neighbourPos, neighbour.setValue(theirs, ours), Block.UPDATE_ALL);
             }
         }
-        return false;
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return switch (state.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
-            case EAST, WEST -> SHAPE_EAST_WEST;
-            default -> SHAPE_NORTH_SOUTH;
+        return SHAPES[openSides(state)];
+    }
+
+    /**
+     * @return the bit mask of the connected sides, bit i for the i-th of {@link Direction.Plane#HORIZONTAL}.
+     */
+    private static int openSides(BlockState state) {
+        int mask = 0;
+        int bit = 1;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (state.getValue(sideProperty(side)) == ChannelSide.CONNECTED) {
+                mask |= bit;
+            }
+            bit <<= 1;
+        }
+        return mask;
+    }
+
+    private static VoxelShape[] buildShapes() {
+        VoxelShape[] shapes = new VoxelShape[16];
+        for (int mask = 0; mask < shapes.length; mask++) {
+            VoxelShape shape = Shapes.empty();
+            shape = addBoxes(shape, CORE_BOXES, Direction.NORTH);
+            int bit = 1;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                shape = addBoxes(shape, (mask & bit) != 0 ? ARM_BOXES : CAP_BOXES, side);
+                bit <<= 1;
+            }
+            shapes[mask] = shape;
+        }
+        return shapes;
+    }
+
+    private static VoxelShape addBoxes(VoxelShape shape, double[][] boxes, Direction side) {
+        for (double[] box : boxes) {
+            double[] r = rotate(box, side);
+            shape = Shapes.or(shape, Block.box(r[0], r[1], r[2], r[3], r[4], r[5]));
+        }
+        return shape;
+    }
+
+    /**
+     * Turns a box of the north model to the side, a quarter turn clockwise per step as seen from above, the same turn as the blockstate.
+     */
+    private static double[] rotate(double[] box, Direction side) {
+        double x1 = box[0], y1 = box[1], z1 = box[2], x2 = box[3], y2 = box[4], z2 = box[5];
+        return switch (side) {
+            case EAST -> new double[]{16 - z2, y1, x1, 16 - z1, y2, x2};
+            case SOUTH -> new double[]{16 - x2, y1, 16 - z2, 16 - x1, y2, 16 - z1};
+            case WEST -> new double[]{z1, y1, 16 - x2, z2, y2, 16 - x1};
+            default -> box.clone();
         };
     }
 

@@ -145,7 +145,7 @@ public final class LibationDrain {
     /**
      * Resets the cooldown. Syncs at once if the drain was running, so the clients stop with the drain.
      */
-    private void stop() {
+    public void stop() {
         this.cooldown = 0;
         this.playDripSound = false;
         if (this.draining) {

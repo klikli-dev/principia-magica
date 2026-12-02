@@ -88,15 +88,14 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     }
 
     /**
-     * Drips from the tip of a libation channel. The drip falls onto the surface of the block one forward and down.
+     * Drips from an exit of a libation channel. The drip falls straight down onto the surface of the receiver below.
      */
     @Override
     public void tickChannel(Level level, BlockPos pos, BlockState state, ChannelBlockEntity channel) {
         if (!(level instanceof ClientLevel clientLevel) || !channel.getDrips().tick()) {
             return;
         }
-        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        spawnDrip(clientLevel, pos, facing, LibationGeometry.CHANNEL_DRIP, channel.getDrainColor(), ChannelBlockEntity.targetOf(pos, facing));
+        spawnDrip(clientLevel, pos, Direction.NORTH, LibationGeometry.CHANNEL_DRIP, channel.getDrainColor(), pos.below());
     }
 
     @Override
@@ -158,7 +157,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
             return vessel.properties().liquid();
         }
         if (blockEntity instanceof ChannelBlockEntity) {
-            return ChannelBlockEntity.LIQUID;
+            return ChannelBlockEntity.LIQUID_CORE;
         }
         if (blockEntity instanceof ImbuingTroughBlockEntity) {
             return LibationGeometry.TROUGH;

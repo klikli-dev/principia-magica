@@ -4,11 +4,14 @@
 
 package com.klikli_dev.principiamagica.content.libation.client;
 
-import net.minecraft.core.Direction;
+import com.klikli_dev.principiamagica.content.libation.LiquidArea;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
+
+import java.util.List;
 
 /**
- * The liquid of a libation channel, turned to the facing it flows to.
+ * The liquid of a libation channel: the core and the arm of each connected side, see {@link ChannelBlockEntity#liquidSections}.
  */
 public class ChannelRenderState extends LiquidRenderState {
-    public Direction facing = Direction.NORTH;
+    public List<LiquidArea> sections = List.of();
 }

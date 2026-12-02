@@ -2,37 +2,123 @@
   "multipart": [
     {
       "apply": {
-        "model": "principiamagica:block/libation_channel"
+        "model": "principiamagica:block/libation_channel_core"
       },
       "when": {
-        "facing": "north"
+        "exit": "false"
       }
     },
     {
       "apply": {
-        "model": "principiamagica:block/libation_channel",
+        "model": "principiamagica:block/libation_channel_core_exit"
+      },
+      "when": {
+        "exit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_side"
+      },
+      "when": {
+        "north": "connected"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall"
+      },
+      "when": {
+        "north": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall"
+      },
+      "when": {
+        "north": "sealed"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_side",
         "y": 90
       },
       "when": {
-        "facing": "east"
+        "east": "connected"
       }
     },
     {
       "apply": {
-        "model": "principiamagica:block/libation_channel",
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 90
+      },
+      "when": {
+        "east": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 90
+      },
+      "when": {
+        "east": "sealed"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_side",
         "y": 180
       },
       "when": {
-        "facing": "south"
+        "south": "connected"
       }
     },
     {
       "apply": {
-        "model": "principiamagica:block/libation_channel",
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 180
+      },
+      "when": {
+        "south": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 180
+      },
+      "when": {
+        "south": "sealed"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_side",
         "y": 270
       },
       "when": {
-        "facing": "west"
+        "west": "connected"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 270
+      },
+      "when": {
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 270
+      },
+      "when": {
+        "west": "sealed"
       }
     }
   ]

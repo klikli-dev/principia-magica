@@ -619,11 +619,32 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_REFUSES_OTHER_CHAIN =
             TEST_FUNCTIONS.register("alchemy_dregs_jar_refuses_other_chain", () -> AlchemyGameTests::dregsJarRefusesOtherChain);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_DELIVERS_ONE_FORWARD_AND_DOWN =
-            TEST_FUNCTIONS.register("channel_delivers_one_forward_and_down", () -> ChannelGameTests::channelDeliversOneForwardAndDown);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_LINE_CARRIES_TO_FAR_EXIT =
+            TEST_FUNCTIONS.register("channel_line_carries_to_far_exit", () -> ChannelGameTests::channelLineCarriesToFarExit);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_CHAIN_DESCENDS =
-            TEST_FUNCTIONS.register("channel_chain_descends", () -> ChannelGameTests::channelChainDescends);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_CORNER_CARRIES_TO_EXIT =
+            TEST_FUNCTIONS.register("channel_corner_carries_to_exit", () -> ChannelGameTests::channelCornerCarriesToExit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_JUNCTION_SPLITS_TO_TWO_EXITS =
+            TEST_FUNCTIONS.register("channel_junction_splits_to_two_exits", () -> ChannelGameTests::channelJunctionSplitsToTwoExits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SEALED_SIDE_STOPS_FLOW =
+            TEST_FUNCTIONS.register("channel_sealed_side_stops_flow", () -> ChannelGameTests::channelSealedSideStopsFlow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_DIFFERENT_CHAINS_DO_NOT_MIX =
+            TEST_FUNCTIONS.register("channel_different_chains_do_not_mix", () -> ChannelGameTests::channelDifferentChainsDoNotMix);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_EXIT_FOLLOWS_BLOCK_BELOW =
+            TEST_FUNCTIONS.register("channel_exit_follows_block_below", () -> ChannelGameTests::channelExitFollowsBlockBelow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PLACED_BY_ITEM_CONNECTS_SIDEWAYS =
+            TEST_FUNCTIONS.register("channel_placed_by_item_connects_sideways", () -> ChannelGameTests::channelPlacedByItemConnectsSideways);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SNEAK_USE_TOGGLES_SIDE =
+            TEST_FUNCTIONS.register("channel_sneak_use_toggles_side", () -> ChannelGameTests::channelSneakUseTogglesSide);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_TAP_FEEDS_EXIT_STRAIGHT_DOWN =
+            TEST_FUNCTIONS.register("channel_tap_feeds_exit_straight_down", () -> ChannelGameTests::channelTapFeedsExitStraightDown);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES =
             TEST_FUNCTIONS.register("channel_holds_when_receiver_refuses", () -> ChannelGameTests::channelHoldsWhenReceiverRefuses);
@@ -648,21 +669,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_BREAK_KEEPS_CONTENTS =
             TEST_FUNCTIONS.register("channel_break_keeps_contents", () -> ChannelGameTests::channelBreakKeepsContents);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSED_BACK_TO_FRONT_DOWNSTREAM_LATER =
-            TEST_FUNCTIONS.register("channel_refused_back_to_front_downstream_later", () -> ChannelGameTests::channelRefusedBackToFrontWhenDownstreamPlacedLater);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSED_BACK_TO_FRONT_UPSTREAM_LATER =
-            TEST_FUNCTIONS.register("channel_refused_back_to_front_upstream_later", () -> ChannelGameTests::channelRefusedBackToFrontWhenUpstreamPlacedLater);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSED_HEAD_TO_HEAD =
-            TEST_FUNCTIONS.register("channel_refused_head_to_head", () -> ChannelGameTests::channelRefusedHeadToHead);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_STAIRCASE_ALLOWED =
-            TEST_FUNCTIONS.register("channel_staircase_allowed", () -> ChannelGameTests::channelStaircaseAllowed);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SIDE_BY_SIDE_ALLOWED =
-            TEST_FUNCTIONS.register("channel_side_by_side_allowed", () -> ChannelGameTests::channelSideBySideAllowed);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
             TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
@@ -1176,8 +1182,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_NATRON_BED_LOSES_BYPRODUCT_WITHOUT_DREGS_JAR, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_REFUSES_OTHER_CHAIN, environment, structure, 400, 0);
-        registerTest(event, CHANNEL_DELIVERS_ONE_FORWARD_AND_DOWN, environment, structure, 400, 0);
-        registerTest(event, CHANNEL_CHAIN_DESCENDS, environment, structure, 500, 0);
+        registerTest(event, CHANNEL_LINE_CARRIES_TO_FAR_EXIT, environment, structure, 700, 0);
+        registerTest(event, CHANNEL_CORNER_CARRIES_TO_EXIT, environment, structure, 900, 0);
+        registerTest(event, CHANNEL_JUNCTION_SPLITS_TO_TWO_EXITS, environment, structure, 700, 0);
+        registerTest(event, CHANNEL_SEALED_SIDE_STOPS_FLOW, environment, structure, 500, 0);
+        registerTest(event, CHANNEL_DIFFERENT_CHAINS_DO_NOT_MIX, environment, structure, 300, 0);
+        registerTest(event, CHANNEL_EXIT_FOLLOWS_BLOCK_BELOW, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_PLACED_BY_ITEM_CONNECTS_SIDEWAYS, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_SNEAK_USE_TOGGLES_SIDE, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_TAP_FEEDS_EXIT_STRAIGHT_DOWN, environment, structure, 300, 0);
         registerTest(event, CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES, environment, structure, 400, 0);
         registerTest(event, CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS, environment, structure, 300, 0);
         registerTest(event, CHANNEL_IGNORES_EMPTY_CLAY_PHIAL, environment, structure, 40, 0);
@@ -1186,11 +1199,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHANNEL_SAVE_ROUND_TRIP_KEEPS_CONTENTS, environment, structure, 40, 0);
         registerTest(event, CHANNEL_KEEPS_DRAIN_COLOUR_ACROSS_SAVE, environment, structure, 200, 0);
         registerTest(event, CHANNEL_BREAK_KEEPS_CONTENTS, environment, structure, 60, 0);
-        registerTest(event, CHANNEL_REFUSED_BACK_TO_FRONT_DOWNSTREAM_LATER, environment, structure, 40, 0);
-        registerTest(event, CHANNEL_REFUSED_BACK_TO_FRONT_UPSTREAM_LATER, environment, structure, 40, 0);
-        registerTest(event, CHANNEL_REFUSED_HEAD_TO_HEAD, environment, structure, 40, 0);
-        registerTest(event, CHANNEL_STAIRCASE_ALLOWED, environment, structure, 40, 0);
-        registerTest(event, CHANNEL_SIDE_BY_SIDE_ALLOWED, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);

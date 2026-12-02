@@ -8,7 +8,9 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -33,116 +35,259 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Gametests of the libation channel: it flows one block forward and one down into the block there, and holds what it cannot pass on.
+ * Gametests of the libation channel: channels connect sideways and carry their libation along the connected channels. Only an exit, a
+ * channel with a receiver below it, drains out of the network, straight down into the receiver.
  * <p>
- * The layout is a storage jar as the host, a vessel tap on its east side, and the channel below the tap, facing north. The tap is placed
- * last, as a neighbour update would close its unpowered valve.
+ * The layout is a row of channels along x at y 4 and z 8, fed by a vessel tap above the first channel. The tap is on the north side of a
+ * storage jar at y 5, facing north, and it is placed last, as a neighbour update would close its unpowered valve.
  */
 public class ChannelGameTests {
 
-    private static final BlockPos HOST = new BlockPos(3, 4, 3);
-    private static final BlockPos TAP = new BlockPos(4, 4, 3);
-    private static final BlockPos CHANNEL = new BlockPos(4, 3, 3);
+    private static final int ROW_Y = 4;
+    private static final int ROW_Z = 8;
+
     /**
-     * One block forward (north) and one down from the channel at {@link #CHANNEL}.
+     * The tap above the first channel of the row at x 0, and the storage jar it drains, on the north side of the tap's host.
      */
-    private static final BlockPos NEXT = new BlockPos(4, 2, 2);
+    private static final BlockPos TAP = new BlockPos(0, 5, 8);
+    private static final BlockPos HOST = new BlockPos(0, 5, 9);
+    private static final BlockPos FIRST = new BlockPos(0, 4, 8);
     /**
-     * One block forward and one down from {@link #NEXT}, for the chain of two channels.
+     * The far end of the row, an exit with a storage jar below it.
      */
-    private static final BlockPos FAR = new BlockPos(4, 1, 1);
+    private static final BlockPos FAR_END = new BlockPos(15, 4, 8);
+    private static final BlockPos FAR_JAR = new BlockPos(15, 3, 8);
     /**
-     * A spot for a channel placed from a broken channel's item.
+     * A single channel for the tests that do not need the row.
      */
-    private static final BlockPos PLACED = new BlockPos(6, 3, 3);
-    /**
-     * Placement layout of the placement tests: the upstream channel, the one in front of it, the staircase step below the front, and a
-     * parallel channel beside the upstream one.
-     */
-    private static final BlockPos UPSTREAM = new BlockPos(3, 3, 3);
-    private static final BlockPos DOWNSTREAM = new BlockPos(4, 3, 3);
-    private static final BlockPos STAIR_NEXT = new BlockPos(4, 2, 3);
-    private static final BlockPos SIDE = new BlockPos(3, 3, 4);
+    private static final BlockPos CHANNEL = new BlockPos(5, 4, 8);
+    private static final BlockPos NEIGHBOUR = new BlockPos(6, 4, 8);
+    private static final BlockPos PLACED = new BlockPos(7, 4, 8);
 
     private static final Chain SILT_ASH = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
+    private static final Chain SILT = Chain.of(new Link(PrincipleRegistry.SILT, 1));
 
     /**
-     * The host holds 100 mB of Silt A- Ash (Ka 200). The tap drains it into the channel, which flows it one forward and down into the
-     * storage jar at {@link #NEXT}. Every Ka arrives there and nothing is left behind.
+     * The host holds 1500 mB of Silt A- Ash. The tap feeds the row of 16 channels at 2.5 mB per tick, once primed, the far exit takes it
+     * all. Over the 200 ticks after priming, 500 mB arrive, Ka 1000. The test asks for 90% of that.
      */
-    public static void channelDeliversOneForwardAndDown(GameTestHelper helper) {
+    public static void channelLineCarriesToFarExit(GameTestHelper helper) {
         LibationContainer host = placeJar(helper, HOST);
-        host.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
-        placeJar(helper, NEXT);
-        placeChannel(helper, CHANNEL, Direction.NORTH);
+        host.libationTank().fill(Libation.ofVolume(SILT_ASH, 1500), false);
+        placeJar(helper, FAR_JAR);
+        placeRow(helper, 0, 15);
         placeTap(helper);
 
-        helper.runAfterDelay(300, () -> {
-            expectKa(helper, host.libationTank().libation(), null, 0, "the host should be drained");
-            expectKa(helper, container(helper, CHANNEL).libationTank().libation(), null, 0, "the channel should pass everything on");
-            expectKa(helper, container(helper, NEXT).libationTank().libation(), SILT_ASH, 200, "the storage jar one forward and down");
+        int[] atPriming = {0};
+        helper.runAfterDelay(400, () -> atPriming[0] = container(helper, FAR_JAR).libationTank().libation().ka());
+        helper.runAfterDelay(600, () -> {
+            int delivered = container(helper, FAR_JAR).libationTank().libation().ka() - atPriming[0];
+            helper.assertTrue(delivered >= 900, "The far exit should take 2.5 mB per tick over 200 ticks, Ka 1000, got Ka " + delivered);
             helper.succeed();
         });
     }
 
     /**
-     * Two channels form a descending staircase: the tap feeds the first, which feeds the second, which feeds the storage jar at
-     * {@link #FAR}. The contents arrive exactly and both channels end empty.
+     * The row turns a corner: a leg of channels goes north from the end of the first leg, and its exit is the last channel. All 300 mB
+     * of the host reach the exit, and nothing is left in the channels.
      */
-    public static void channelChainDescends(GameTestHelper helper) {
+    public static void channelCornerCarriesToExit(GameTestHelper helper) {
         LibationContainer host = placeJar(helper, HOST);
-        host.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
-        placeJar(helper, FAR);
-        placeChannel(helper, NEXT, Direction.NORTH);
-        placeChannel(helper, CHANNEL, Direction.NORTH);
+        host.libationTank().fill(Libation.ofVolume(SILT_ASH, 300), false);
+        BlockPos exit = new BlockPos(8, 4, 3);
+        LibationContainer jar = placeJar(helper, exit.below());
+        placeRow(helper, 0, 8);
+        for (int z = 7; z >= 3; z--) {
+            placeChannel(helper, new BlockPos(8, ROW_Y, z));
+        }
         placeTap(helper);
+
+        helper.runAfterDelay(900, () -> {
+            expectKa(helper, host.libationTank().libation(), null, 0, "the host should be drained");
+            expectKa(helper, jar.libationTank().libation(), SILT_ASH, 600, "the exit at the end of the corner should take all of it");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The row ends at a junction, and two exits hang off it: one at the end of the row, one on the north leg. Both take libation, and
+     * neither takes much less than half of what arrives.
+     */
+    public static void channelJunctionSplitsToTwoExits(GameTestHelper helper) {
+        LibationContainer host = placeJar(helper, HOST);
+        host.libationTank().fill(Libation.ofVolume(SILT_ASH, 1000), false);
+        LibationContainer east = placeJar(helper, new BlockPos(9, 3, 8));
+        LibationContainer north = placeJar(helper, new BlockPos(8, 3, 7));
+        placeRow(helper, 0, 9);
+        placeChannel(helper, new BlockPos(8, ROW_Y, 7));
+        placeTap(helper);
+
+        helper.runAfterDelay(700, () -> {
+            int eastKa = east.libationTank().libation().ka();
+            int northKa = north.libationTank().libation().ka();
+            int total = eastKa + northKa;
+            helper.assertTrue(total >= 800, "The two exits should take at least 400 mB, got Ka " + total);
+            helper.assertTrue(4 * Math.min(eastKa, northKa) >= total, "Neither exit should take less than a quarter, got Ka " + eastKa + " and " + northKa);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The player seals the east side of the third channel: the libation stops at the seal. The exit at the far end stays empty, and both
+     * sides of the seal read sealed.
+     */
+    public static void channelSealedSideStopsFlow(GameTestHelper helper) {
+        LibationContainer host = placeJar(helper, HOST);
+        host.libationTank().fill(Libation.ofVolume(SILT_ASH, 300), false);
+        LibationContainer far = placeJar(helper, new BlockPos(7, 3, 8));
+        placeRow(helper, 0, 7);
+        placeTap(helper);
+        Player player = helper.makeMockServerPlayerInLevel();
+        helper.runAfterDelay(2, () -> {
+            sneakUse(helper, player, new BlockPos(3, ROW_Y, ROW_Z), Direction.EAST);
+        });
 
         helper.runAfterDelay(400, () -> {
-            expectKa(helper, host.libationTank().libation(), null, 0, "the host should be drained");
-            expectKa(helper, container(helper, CHANNEL).libationTank().libation(), null, 0, "the first channel should pass everything on");
-            expectKa(helper, container(helper, NEXT).libationTank().libation(), null, 0, "the second channel should pass everything on");
-            expectKa(helper, container(helper, FAR).libationTank().libation(), SILT_ASH, 200, "the storage jar at the bottom of the staircase");
+            expectKa(helper, far.libationTank().libation(), null, 0, "the exit beyond the seal should stay empty");
+            helper.assertTrue(helper.getBlockState(new BlockPos(3, ROW_Y, ROW_Z)).getValue(ChannelBlock.EAST) == ChannelSide.SEALED,
+                    "The sealed side should read sealed");
+            helper.assertTrue(helper.getBlockState(new BlockPos(4, ROW_Y, ROW_Z)).getValue(ChannelBlock.WEST) == ChannelSide.SEALED,
+                    "The side of the neighbour should read sealed too");
             helper.succeed();
         });
     }
 
     /**
-     * The storage jar below refuses the chain it does not hold: it holds Silt, the channel carries Silt A- Ash. The channel keeps the
-     * whole 100 mB, and the storage jar keeps its Silt.
+     * Two channels next to each other, one holding Silt A- Ash, the other Silt. Neither is an exit, so nothing moves, and each keeps its
+     * own chain.
      */
-    public static void channelHoldsWhenReceiverRefuses(GameTestHelper helper) {
+    public static void channelDifferentChainsDoNotMix(GameTestHelper helper) {
+        ChannelBlockEntity first = placeChannelWith(helper, CHANNEL, SILT_ASH, 40);
+        ChannelBlockEntity second = placeChannelWith(helper, NEIGHBOUR, SILT, 40);
+
+        helper.runAfterDelay(200, () -> {
+            expectKa(helper, first.libationTank().libation(), SILT_ASH, 80, "the first channel should keep its Silt A- Ash");
+            expectKa(helper, second.libationTank().libation(), SILT, 40, "the second channel should keep its Silt");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A channel is an exit while a receiver is below it. Placing the storage jar under it makes it an exit, and removing the jar takes
+     * that away again, both within a few ticks.
+     */
+    public static void channelExitFollowsBlockBelow(GameTestHelper helper) {
+        placeChannel(helper, CHANNEL);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(!exit(helper, CHANNEL), "A channel with nothing below it should not be an exit");
+            placeJar(helper, CHANNEL.below());
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(exit(helper, CHANNEL), "A channel with a jar below it should be an exit");
+            helper.setBlock(CHANNEL.below(), Blocks.AIR);
+        });
+        helper.runAfterDelay(9, () -> {
+            helper.assertTrue(!exit(helper, CHANNEL), "A channel should stop being an exit when the block below is removed");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A channel placed from the item connects to a channel beside it, on both sides.
+     */
+    public static void channelPlacedByItemConnectsSideways(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayerInLevel();
+        InteractionResult first = placeChannelItem(helper, player, CHANNEL);
+        helper.assertTrue(first.consumesAction() && helper.getBlockState(CHANNEL).is(BlockRegistry.LIBATION_CHANNEL.get()),
+                "The first channel should place, got " + first);
+        InteractionResult second = placeChannelItem(helper, player, NEIGHBOUR);
+        helper.assertTrue(second.consumesAction() && helper.getBlockState(NEIGHBOUR).is(BlockRegistry.LIBATION_CHANNEL.get()),
+                "The second channel should place, got " + second);
+
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(helper.getBlockState(CHANNEL).getValue(ChannelBlock.EAST) == ChannelSide.CONNECTED,
+                    "The first channel should connect east to the second");
+            helper.assertTrue(helper.getBlockState(NEIGHBOUR).getValue(ChannelBlock.WEST) == ChannelSide.CONNECTED,
+                    "The second channel should connect west to the first");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Sneak-use with an empty hand on a connected side seals it, and on both channels at once. Sneaking again reconnects it. A side that is
+     * not connected to a channel does nothing.
+     */
+    public static void channelSneakUseTogglesSide(GameTestHelper helper) {
+        placeChannel(helper, CHANNEL);
+        placeChannel(helper, NEIGHBOUR);
+        Player player = helper.makeMockServerPlayerInLevel();
+
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(sneakUse(helper, player, CHANNEL, Direction.EAST) == InteractionResult.SUCCESS,
+                    "Sneak-use on a connected side should seal it");
+            helper.assertTrue(helper.getBlockState(CHANNEL).getValue(ChannelBlock.EAST) == ChannelSide.SEALED
+                    && helper.getBlockState(NEIGHBOUR).getValue(ChannelBlock.WEST) == ChannelSide.SEALED, "Both sides should be sealed");
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(helper.getBlockState(CHANNEL).getValue(ChannelBlock.EAST) == ChannelSide.SEALED, "The seal should hold over ticks");
+            helper.assertTrue(sneakUse(helper, player, CHANNEL, Direction.EAST) == InteractionResult.SUCCESS,
+                    "Sneak-use on a sealed side should reconnect it");
+            helper.assertTrue(helper.getBlockState(CHANNEL).getValue(ChannelBlock.EAST) == ChannelSide.CONNECTED
+                    && helper.getBlockState(NEIGHBOUR).getValue(ChannelBlock.WEST) == ChannelSide.CONNECTED, "Both sides should be connected");
+        });
+        helper.runAfterDelay(9, () -> {
+            helper.assertTrue(sneakUse(helper, player, CHANNEL, Direction.NORTH) == InteractionResult.PASS,
+                    "Sneak-use on a side with no channel should do nothing");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The tap above the first channel drains into it, and the channel is an exit: its storage jar below takes everything, straight down.
+     */
+    public static void channelTapFeedsExitStraightDown(GameTestHelper helper) {
         LibationContainer host = placeJar(helper, HOST);
         host.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
-        LibationContainer receiver = placeJar(helper, NEXT);
-        receiver.libationTank().fill(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1)), 100), false);
-        placeChannel(helper, CHANNEL, Direction.NORTH);
+        LibationContainer below = placeJar(helper, FIRST.below());
+        placeChannel(helper, FIRST);
         placeTap(helper);
 
-        helper.runAfterDelay(300, () -> {
-            expectKa(helper, host.libationTank().libation(), null, 0, "the host should be drained into the channel");
-            expectKa(helper, container(helper, CHANNEL).libationTank().libation(), SILT_ASH, 200, "the channel should hold what it cannot pass on");
-            expectKa(helper, receiver.libationTank().libation(), Chain.of(new Link(PrincipleRegistry.SILT, 1)), 100, "the receiver should keep its Silt");
+        helper.runAfterDelay(200, () -> {
+            expectKa(helper, host.libationTank().libation(), null, 0, "the host should be drained");
+            expectKa(helper, container(helper, FIRST).libationTank().libation(), null, 0, "the exit should pass everything down");
+            expectKa(helper, below.libationTank().libation(), SILT_ASH, 200, "the storage jar below the exit");
             helper.succeed();
         });
     }
 
     /**
-     * A channel that holds Silt refuses the Silt A- Ash of the tap: the host keeps it. The channel's Silt cannot pass on either, the
-     * receiver below holds Ash.
+     * The storage jar below the channel refuses the chain it does not hold: it holds Silt, the channel carries Silt A- Ash. The channel
+     * keeps the whole 100 mB, and the storage jar keeps its Silt.
+     */
+    public static void channelHoldsWhenReceiverRefuses(GameTestHelper helper) {
+        LibationContainer receiver = placeJar(helper, CHANNEL.below());
+        receiver.libationTank().fill(Libation.ofVolume(SILT, 100), false);
+        ChannelBlockEntity channel = filledChannel(helper);
+
+        helper.runAfterDelay(200, () -> {
+            expectKa(helper, channel.libationTank().libation(), SILT_ASH, 200, "the exit should hold what the receiver refuses");
+            expectKa(helper, receiver.libationTank().libation(), SILT, 100, "the receiver should keep its Silt");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A channel that holds Silt refuses the Silt A- Ash of the tap: the host keeps it, and the channel keeps its Silt.
      */
     public static void channelRefusesOtherChainAndHolds(GameTestHelper helper) {
         LibationContainer host = placeJar(helper, HOST);
         host.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
-        LibationContainer receiver = placeJar(helper, NEXT);
-        receiver.libationTank().fill(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.ASH, 1)), 100), false);
-        placeChannel(helper, CHANNEL, Direction.NORTH);
-        container(helper, CHANNEL).libationTank().fill(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1)), 100), false);
+        ChannelBlockEntity first = placeChannelWith(helper, FIRST, SILT, 100);
         placeTap(helper);
 
         helper.runAfterDelay(200, () -> {
             expectKa(helper, host.libationTank().libation(), SILT_ASH, 200, "the host should keep the Silt A- Ash the channel refuses");
-            expectKa(helper, container(helper, CHANNEL).libationTank().libation(), Chain.of(new Link(PrincipleRegistry.SILT, 1)), 100, "the channel should keep its Silt");
-            expectKa(helper, receiver.libationTank().libation(), Chain.of(new Link(PrincipleRegistry.ASH, 1)), 100, "the receiver should keep its Ash");
+            expectKa(helper, first.libationTank().libation(), SILT, 100, "the channel should keep its Silt");
             helper.succeed();
         });
     }
@@ -173,7 +318,7 @@ public class ChannelGameTests {
         ChannelBlockEntity channel = filledChannel(helper);
         Libation before = channel.getLibation();
         Player player = helper.makeMockServerPlayerInLevel();
-        Libation phialContents = Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1)), 50);
+        Libation phialContents = Libation.ofVolume(SILT, 50);
         ItemStack phial = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
         phial.set(DataComponentRegistry.STORED_LIBATION.get(), phialContents);
 
@@ -223,14 +368,14 @@ public class ChannelGameTests {
     }
 
     /**
-     * A channel that has flowed keeps its drain colour across a save, and is empty after it. The colour is what the drip shows.
+     * An exit that has flowed keeps its drain colour across a save, and is empty after it. The colour is what the drip shows.
      */
     public static void channelKeepsDrainColourAcrossSave(GameTestHelper helper) {
         ChannelBlockEntity channel = filledChannel(helper);
-        helper.setBlock(NEXT, BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        placeJar(helper, CHANNEL.below());
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(channel.getLibation().isEmpty(), "The channel should have flowed on, holds " + channel.getLibation());
+            helper.assertTrue(channel.getLibation().isEmpty(), "The exit should have flowed on, holds " + channel.getLibation());
             int colour = channel.getDrainColor();
             helper.assertTrue(colour == SILT_ASH.color(), "The channel should remember the colour it drained, was " + colour);
 
@@ -244,8 +389,7 @@ public class ChannelGameTests {
     }
 
     /**
-     * A broken channel keeps its contents in its item, and placing the item again restores them. The placed channel does not flow them on
-     * while there is nothing below it.
+     * A broken channel keeps its contents in its item, and placing the item again restores them.
      */
     public static void channelBreakKeepsContents(GameTestHelper helper) {
         ChannelBlockEntity channel = filledChannel(helper);
@@ -255,7 +399,7 @@ public class ChannelGameTests {
         item.applyComponents(components);
 
         helper.setBlock(CHANNEL, Blocks.AIR);
-        helper.setBlock(PLACED, BlockRegistry.LIBATION_CHANNEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        helper.setBlock(PLACED, BlockRegistry.LIBATION_CHANNEL.get().defaultBlockState());
         ChannelBlockEntity placed = (ChannelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(PLACED));
         placed.applyComponentsFromItemStack(item);
 
@@ -267,13 +411,16 @@ public class ChannelGameTests {
     }
 
     /**
-     * A channel at {@link #CHANNEL} facing north, holding 100 mB of Silt A- Ash, with nothing below it that takes libation.
+     * A channel at {@link #CHANNEL}, holding 100 mB of Silt A- Ash, with nothing below it that takes libation.
      */
     private static ChannelBlockEntity filledChannel(GameTestHelper helper) {
-        helper.setBlock(NEXT, Blocks.AIR);
-        placeChannel(helper, CHANNEL, Direction.NORTH);
-        ChannelBlockEntity channel = (ChannelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(CHANNEL));
-        channel.libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
+        return placeChannelWith(helper, CHANNEL, SILT_ASH, 100);
+    }
+
+    private static ChannelBlockEntity placeChannelWith(GameTestHelper helper, BlockPos pos, Chain chain, int volume) {
+        placeChannel(helper, pos);
+        ChannelBlockEntity channel = (ChannelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+        channel.libationTank().fill(Libation.ofVolume(chain, volume), false);
         return channel;
     }
 
@@ -288,96 +435,25 @@ public class ChannelGameTests {
     }
 
     /**
-     * Two channels in a row facing each other's back: the downstream channel placed later is refused, its spout would reach into the
-     * upstream channel's cell and the models would overlap.
+     * Sneak-uses the block at pos with an empty hand, on the half of its top face that lies towards the side. The block gets the use
+     * the way a click does.
      */
-    public static void channelRefusedBackToFrontWhenDownstreamPlacedLater(GameTestHelper helper) {
-        Player player = helper.makeMockServerPlayerInLevel();
-        InteractionResult upstream = placeChannelItem(helper, player, UPSTREAM, Direction.EAST);
-        helper.assertTrue(upstream.consumesAction() && helper.getBlockState(UPSTREAM).is(BlockRegistry.LIBATION_CHANNEL.get()),
-                "The upstream channel should place, got " + upstream);
-
-        ItemStack stack = new ItemStack(ItemRegistry.LIBATION_CHANNEL.get());
-        InteractionResult downstream = placeChannelItem(helper, player, DOWNSTREAM, Direction.EAST, stack);
-        helper.assertTrue(!downstream.consumesAction() && helper.getBlockState(DOWNSTREAM).isAir(),
-                "A channel whose back meets the upstream channel's spout should be refused, got " + downstream);
-        helper.assertTrue(stack.getCount() == 1, "A refused channel should not use up the item, count " + stack.getCount());
-        helper.succeed();
+    private static InteractionResult sneakUse(GameTestHelper helper, Player player, BlockPos pos, Direction side) {
+        BlockPos absolute = helper.absolutePos(pos);
+        Vec3 at = Vec3.atCenterOf(absolute).add(side.getStepX() * 0.4, 0.5, side.getStepZ() * 0.4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        BlockHitResult hit = new BlockHitResult(at, Direction.UP, absolute, false);
+        return helper.getLevel().getBlockState(absolute).useWithoutItem(helper.getLevel(), player, hit);
     }
 
     /**
-     * The same overlap the other way round: the downstream channel is there first, and the upstream channel placed in front of its back is
-     * refused.
+     * Places a channel item on the top of a stone block below pos, as a click does.
      */
-    public static void channelRefusedBackToFrontWhenUpstreamPlacedLater(GameTestHelper helper) {
-        Player player = helper.makeMockServerPlayerInLevel();
-        InteractionResult downstream = placeChannelItem(helper, player, DOWNSTREAM, Direction.EAST);
-        helper.assertTrue(downstream.consumesAction() && helper.getBlockState(DOWNSTREAM).is(BlockRegistry.LIBATION_CHANNEL.get()),
-                "The downstream channel should place, got " + downstream);
-
-        ItemStack stack = new ItemStack(ItemRegistry.LIBATION_CHANNEL.get());
-        InteractionResult upstream = placeChannelItem(helper, player, UPSTREAM, Direction.EAST, stack);
-        helper.assertTrue(!upstream.consumesAction() && helper.getBlockState(UPSTREAM).isAir(),
-                "A channel whose spout reaches the downstream channel should be refused, got " + upstream);
-        helper.assertTrue(stack.getCount() == 1, "A refused channel should not use up the item, count " + stack.getCount());
-        helper.succeed();
-    }
-
-    /**
-     * Two channels facing each other: both spouts would reach into the other channel, so the second one placed is refused.
-     */
-    public static void channelRefusedHeadToHead(GameTestHelper helper) {
-        Player player = helper.makeMockServerPlayerInLevel();
-        InteractionResult first = placeChannelItem(helper, player, UPSTREAM, Direction.EAST);
-        helper.assertTrue(first.consumesAction(), "The first channel should place, got " + first);
-
-        ItemStack stack = new ItemStack(ItemRegistry.LIBATION_CHANNEL.get());
-        InteractionResult facing = placeChannelItem(helper, player, DOWNSTREAM, Direction.WEST, stack);
-        helper.assertTrue(!facing.consumesAction() && helper.getBlockState(DOWNSTREAM).isAir(),
-                "A channel facing the first one head to head should be refused, got " + facing);
-        helper.assertTrue(stack.getCount() == 1, "A refused channel should not use up the item, count " + stack.getCount());
-        helper.succeed();
-    }
-
-    /**
-     * The staircase is allowed: the next channel sits one forward and one down, so its spout lands in the channel below, not beside it.
-     */
-    public static void channelStaircaseAllowed(GameTestHelper helper) {
-        Player player = helper.makeMockServerPlayerInLevel();
-        InteractionResult upstream = placeChannelItem(helper, player, UPSTREAM, Direction.EAST);
-        helper.assertTrue(upstream.consumesAction(), "The upstream channel should place, got " + upstream);
-        helper.assertTrue(helper.getBlockState(UPSTREAM).getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.EAST,
-                "A channel should flow away from the player, facing " + helper.getBlockState(UPSTREAM).getValue(BlockStateProperties.HORIZONTAL_FACING));
-        InteractionResult next = placeChannelItem(helper, player, STAIR_NEXT, Direction.EAST);
-        helper.assertTrue(next.consumesAction() && helper.getBlockState(STAIR_NEXT).is(BlockRegistry.LIBATION_CHANNEL.get()),
-                "The next channel one forward and down should place, got " + next);
-        helper.succeed();
-    }
-
-    /**
-     * Parallel channels side by side are allowed: neither spout reaches the other channel.
-     */
-    public static void channelSideBySideAllowed(GameTestHelper helper) {
-        Player player = helper.makeMockServerPlayerInLevel();
-        InteractionResult first = placeChannelItem(helper, player, UPSTREAM, Direction.EAST);
-        helper.assertTrue(first.consumesAction(), "The first channel should place, got " + first);
-        InteractionResult second = placeChannelItem(helper, player, SIDE, Direction.EAST);
-        helper.assertTrue(second.consumesAction() && helper.getBlockState(SIDE).is(BlockRegistry.LIBATION_CHANNEL.get()),
-                "A parallel channel beside the first should place, got " + second);
-        helper.succeed();
-    }
-
-    /**
-     * Places a channel item on the top of the block below pos, as a click does, with the player facing the flow direction.
-     */
-    private static InteractionResult placeChannelItem(GameTestHelper helper, Player player, BlockPos pos, Direction facing) {
-        return placeChannelItem(helper, player, pos, facing, new ItemStack(ItemRegistry.LIBATION_CHANNEL.get()));
-    }
-
-    private static InteractionResult placeChannelItem(GameTestHelper helper, Player player, BlockPos pos, Direction facing, ItemStack stack) {
+    private static InteractionResult placeChannelItem(GameTestHelper helper, Player player, BlockPos pos) {
         helper.setBlock(pos.below(), Blocks.STONE);
-        player.setYRot(facing.toYRot());
         BlockPos clicked = helper.absolutePos(pos.below());
+        ItemStack stack = new ItemStack(ItemRegistry.LIBATION_CHANNEL.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(clicked).add(0.0, 0.5, 0.0), Direction.UP, clicked, false)));
@@ -388,18 +464,34 @@ public class ChannelGameTests {
         return container(helper, pos);
     }
 
-    private static void placeChannel(GameTestHelper helper, BlockPos pos, Direction facing) {
-        helper.setBlock(pos, BlockRegistry.LIBATION_CHANNEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+    private static void placeChannel(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, BlockRegistry.LIBATION_CHANNEL.get().defaultBlockState());
     }
 
     /**
-     * The vessel tap on the east side of the host, open. Placed last, after the channel and the jars below it.
+     * Places the channels of the row from x {@code fromX} to {@code toX}, at the row's y and z.
+     */
+    private static void placeRow(GameTestHelper helper, int fromX, int toX) {
+        for (int x = fromX; x <= toX; x++) {
+            placeChannel(helper, new BlockPos(x, ROW_Y, ROW_Z));
+        }
+    }
+
+    /**
+     * The vessel tap above the first channel of the row, facing north onto its host, open. Placed last, after the row and the jars.
      */
     private static void placeTap(GameTestHelper helper) {
         BlockState tap = BlockRegistry.VESSEL_TAP.get().defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
                 .setValue(BlockStateProperties.OPEN, true);
         helper.setBlock(TAP, tap);
+    }
+
+    /**
+     * @return true if the channel at pos is an exit, read from its state.
+     */
+    private static boolean exit(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockState(pos).getValue(ChannelBlock.EXIT);
     }
 
     private static LibationContainer container(GameTestHelper helper, BlockPos pos) {

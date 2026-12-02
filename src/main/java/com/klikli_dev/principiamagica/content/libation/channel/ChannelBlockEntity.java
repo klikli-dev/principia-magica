@@ -22,20 +22,21 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * The libation channel carries its libation one block forward and one down, into the block at {@code pos.relative(facing).below()}.
- * It always flows, and it never connects to its neighbours: it has no fluid capability, so only the spouts and channels above it,
- * and the Natron Sponge, reach its contents.
+ * The libation channel carries its libation along the channels it is connected to, see {@link ChannelBlock}. Only an exit, a channel with
+ * a receiver directly below it, drains out of the network: it drains straight down into the receiver, one portion at a time.
  * <p>
- * The buffer is {@link #LIMITS}: four portions of {@link LibationFlow#DRAIN_AMOUNT}. A tap that feeds a channel fills it at the
- * same rate the channel drains, so a tap, or a chain of channels, runs at full rate without stalling. The target takes the libation
- * like any other tank, into an empty tank or the identical chain. A refused portion stays in the channel.
+ * The buffer is {@link #LIMITS}: four portions of {@link LibationFlow#DRAIN_AMOUNT}. A vessel tap or a spout that feeds a channel fills it at
+ * the rate the channel drains, so a tap, or a chain of channels, runs at full rate without stalling. The receiver takes the libation like
+ * any other tank, into an empty tank or the identical chain. A refused portion stays in the channel.
  * <p>
- * The target is always one block lower, so a chain of channels descends and cannot loop.
+ * The channel is fed by spouts and channels only: clay phials and natron sponges pass through it.
  */
 public class ChannelBlockEntity extends LibationBlockEntity implements LibationContainer {
 
@@ -45,10 +46,9 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
     public static final VesselLimits LIMITS = new VesselLimits(4, 3, 4 * LibationFlow.DRAIN_AMOUNT);
 
     /**
-     * The liquid of the trough, x 5 to 11 and z 0 to 14 in the model (the south end cap closes z 14 to 16). The floor is at y 2 and the
-     * full surface sits just under the wall tops at y 5.
+     * The liquid of the core, x 5 to 11 and z 5 to 11, at the floor y 2 up to the surface at y 4.5. The arms extend it to the cell edge.
      */
-    public static final LiquidArea LIQUID = new LiquidArea(5.0F, 11.0F, 0.0F, 14.0F, 2.0F, 4.5F, LIMITS.maxVolume());
+    public static final LiquidArea LIQUID_CORE = new LiquidArea(5.0F, 11.0F, 5.0F, 11.0F, 2.0F, 4.5F, LIMITS.maxVolume());
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final LibationTank tank = new LibationTank(LIMITS, this.sync);
@@ -60,6 +60,33 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
 
     public ChannelBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.LIBATION_CHANNEL.get(), pos, state);
+    }
+
+    /**
+     * @return the liquid areas to draw for a channel in the state: the core, and the arm of each connected side. The liquid of an arm
+     * stops at the cell edge, see {@link #armLiquid}.
+     */
+    public static List<LiquidArea> liquidSections(BlockState state) {
+        List<LiquidArea> sections = new ArrayList<>();
+        sections.add(LIQUID_CORE);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (state.getValue(ChannelBlock.sideProperty(side)) == ChannelSide.CONNECTED) {
+                sections.add(armLiquid(side));
+            }
+        }
+        return sections;
+    }
+
+    /**
+     * @return the liquid area of the arm that faces the side, the same cross-section as the core, from the core to the cell edge.
+     */
+    private static LiquidArea armLiquid(Direction side) {
+        return switch (side) {
+            case EAST -> new LiquidArea(11.0F, 16.0F, 5.0F, 11.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
+            case SOUTH -> new LiquidArea(5.0F, 11.0F, 11.0F, 16.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
+            case WEST -> new LiquidArea(0.0F, 5.0F, 5.0F, 11.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
+            default -> new LiquidArea(5.0F, 11.0F, 0.0F, 5.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
+        };
     }
 
     @Override
@@ -103,21 +130,18 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
     }
 
     /**
-     * Flows the contents one block forward and down, on the server. The client ticker only drips.
+     * Drains an exit straight down, on the server. The client ticker only drips.
      */
     public static void tick(Level level, BlockPos pos, BlockState state, ChannelBlockEntity channel) {
         if (level.isClientSide()) {
             return;
         }
-        channel.drain.tickTo(channel, pos, targetOf(pos, state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+        if (state.getValue(ChannelBlock.EXIT)) {
+            channel.drain.tickTo(channel, pos, pos.below());
+        } else {
+            channel.drain.stop();
+        }
         channel.sync.tick();
-    }
-
-    /**
-     * @return the block a channel at pos flowing to the facing flows into: one block forward and one down.
-     */
-    public static BlockPos targetOf(BlockPos pos, Direction facing) {
-        return pos.relative(facing).below();
     }
 
     /**

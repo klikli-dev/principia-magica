@@ -5,6 +5,8 @@
 package com.klikli_dev.principiamagica.datagen.model;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
@@ -33,6 +35,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import org.jetbrains.annotations.NotNull;
 
 public class PrincipiaMagicaModelProvider extends ModelProvider {
@@ -168,12 +171,18 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     /**
-     * The channel model flows north, the blockstate turns it to the facing it flows to.
+     * The core has its exit plate while a receiver is below it. Each side is an open arm when connected, and a closed wall otherwise. The
+     * side parts are modelled for north and turned to their side. A sealed side is closed like an empty one.
      */
     private static void channelBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            generator.with(facingCondition(facing), plainVariant("libation_channel").with(yRotation(facing)));
+        generator.with(new ConditionBuilder().term(ChannelBlock.EXIT, false), plainVariant("libation_channel_core"));
+        generator.with(new ConditionBuilder().term(ChannelBlock.EXIT, true), plainVariant("libation_channel_core_exit"));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            EnumProperty<ChannelSide> property = ChannelBlock.sideProperty(side);
+            generator.with(new ConditionBuilder().term(property, ChannelSide.CONNECTED), plainVariant("libation_channel_side").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(property, ChannelSide.NONE), plainVariant("libation_channel_wall").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(property, ChannelSide.SEALED), plainVariant("libation_channel_wall").with(yRotation(side)));
         }
         blockModels.blockStateOutput.accept(generator);
     }
