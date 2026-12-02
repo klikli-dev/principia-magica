@@ -36,14 +36,16 @@ public final class SemaTableEffects {
     private static final double PAPYRUS_TOP_Y = 1.0D;
     private static final double BASIN_Y = 10.75D / 16.0D;
     /**
-     * The stream passes over the rim of the table at this height, then dives into the basin.
+     * The stream leaves the vase straight up to this height, one block above the vase, then arcs over the table.
+     * Above every wall of the vases and the table, so the route never crosses one.
      */
-    private static final double ARC_Y = 1.2D;
+    private static final double ARC_Y = 2.0D;
     /**
-     * Horizontal offset of the start, the arc and the end of a stream from the centre of its block, towards the other block.
+     * Horizontal offset of the start and the basin end of a stream from the centre of its block, towards the other block.
      */
     private static final double VASE_OFFSET = 0.2D;
     private static final double BASIN_OFFSET = 0.2D;
+    private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
 
     private SemaTableEffects() {
     }
@@ -66,8 +68,11 @@ public final class SemaTableEffects {
     }
 
     /**
-     * Spawns the stream of one vase into the basin of the table. The stream leaves the vase on the side that faces the table, arcs over the
-     * rim, and dives into the basin on the same side.
+     * Spawns the stream of one vase into the basin of the table. The stream leaves the vase at its liquid or rim, rises straight up to one
+     * block above the vase, arcs over the table, and comes down into the basin from above. Every point of the route is above the walls
+     * or inside the basin, so the stream never crosses a vessel wall.
+     * <p>
+     * The launch is set to straight up: without a direction the library launches the stream sideways from its seed, which can carry it into a wall.
      *
      * @param table the position of the Sema Table.
      * @param vase  the vase beside the table.
@@ -79,13 +84,16 @@ public final class SemaTableEffects {
         Vec3 towardTable = Vec3.atLowerCornerOf(table.subtract(vasePos));
 
         Vec3 start = Vec3.atLowerCornerOf(vasePos).add(0.5D, 0.0D, 0.5D).add(towardTable.scale(VASE_OFFSET)).add(0.0D, y, 0.0D);
+        Vec3 lift = new Vec3(start.x, ARC_Y, start.z);
         Vec3 basin = Vec3.atLowerCornerOf(table).add(0.5D, 0.0D, 0.5D).subtract(towardTable.scale(BASIN_OFFSET));
-        Vec3 arc = new Vec3(basin.x, ARC_Y, basin.z);
+        Vec3 above = new Vec3(basin.x, ARC_Y, basin.z);
         Vec3 end = new Vec3(basin.x, BASIN_Y, basin.z);
 
         EssentiaStreamParticleOptions options = EssentiaStreamParticleOptions.builder(vase.getLibation().chain().color())
                 .from(start)
-                .via(arc)
+                .launchDirection(UP)
+                .via(lift)
+                .via(above)
                 .to(end)
                 .radius(RADIUS)
                 .build();
