@@ -38,7 +38,7 @@ public class ENUSProvider extends LanguageProvider {
 this.add("block.principiamagica.alembic", "Alembic");
         this.add("jei.principiamagica.info.wabet_basin", "Union (light): the first two neighbouring primals that unite become their light compound, then 20% dissipates. Needs light 9 or more, brighter is faster.");
         this.add("jei.principiamagica.info.steeping_jar", "Union (dark): the dark compounds, with the same 20% dissipation. Closes its lid while it works and takes twice as long.");
-        this.add("jei.principiamagica.info.alembic", "Distillation: the first link moves to the end and settles there, then 10% dissipates. Needs at least two links.");
+        this.add("jei.principiamagica.info.alembic", "Distillation: the first link moves to the end and settles there, then 5% dissipates. Takes half the time of a basin's pass. Needs at least two links.");
         this.add("jei.principiamagica.info.natron_bed", "Purification: one unit of the last principle splits off as a byproduct, which settles into a Dregs Jar set below. Without one it is lost. Then 10% dissipates.");
         this.add("jei.principiamagica.info.storage_jar", "Storage: holds a libation unchanged, runs no operation.");
         this.add("jei.principiamagica.info.dregs_jar", "Dregs: holds a libation unchanged, runs no operation. Catches the byproduct of a separating machine set directly above it, identical chains only, up to its capacity.");

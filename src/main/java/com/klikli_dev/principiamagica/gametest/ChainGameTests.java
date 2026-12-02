@@ -215,8 +215,8 @@ public class ChainGameTests {
 
     /**
      * Felling, oak log × 2: {@code Sap · Silt · Ash}, Ka 250 each, Ka 500 for two. The basin unites the first pair, Sap and Silt, into
-     * Loam, then 20% dissipates: {@code Loam · Ash} at Ka 400. The Alembic moves the Loam to the end: {@code Ash · Loam} at Ka 360 after
-     * 10%. Imbuing takes potency 1 and leaves Ka 110.
+     * Loam, then 20% dissipates: {@code Loam · Ash} at Ka 400. The Alembic moves the Loam to the end: {@code Ash · Loam} at Ka 380 after
+     * 5%. Imbuing takes potency 1 and leaves Ka 130.
      */
     public static void routeOakLogTwiceUnionAlembicImbuing(GameTestHelper helper) {
         Libation log = offering(Chain.of(l("sap"), l("silt"), l("ash")), ValueTier.BASIC);
@@ -227,12 +227,12 @@ public class ChainGameTests {
         expectLibation(helper, basin, lib(400, l("loam"), l("ash")), "oak log × 2 united");
 
         Libation alembic = expectOk(helper, Operations.distill(basin, VesselLimits.T1), "alembic");
-        expectLibation(helper, alembic, lib(360, l("ash"), l("loam")), "Loam · Ash distilled");
+        expectLibation(helper, alembic, lib(380, l("ash"), l("loam")), "Loam · Ash distilled");
 
         int potency = Imbuing.potency(alembic.ka(), 250, Imbuing.T1_MAX_POTENCY);
-        helper.assertTrue(potency == 1, "Ka 360 should reach potency 1, was " + potency);
+        helper.assertTrue(potency == 1, "Ka 380 should reach potency 1, was " + potency);
         Libation left = alembic.consumeKa(potency * 250);
-        expectLibation(helper, left, lib(110, l("ash"), l("loam")), "after imbuing potency 1");
+        expectLibation(helper, left, lib(130, l("ash"), l("loam")), "after imbuing potency 1");
         helper.succeed();
     }
 
@@ -321,11 +321,11 @@ public class ChainGameTests {
     }
 
     /**
-     * Distillation: Ash · Silt (Ka 2000) becomes Silt · Ash, dissipating 10%: Ka 1800, W 2, so 900 mB.
+     * Distillation: Ash · Silt (Ka 2000) becomes Silt · Ash, dissipating 5%: Ka 1900, W 2, so 950 mB.
      */
     public static void distillationExamples(GameTestHelper helper) {
         expectLibation(helper, expectOk(helper, Operations.distill(lib(2000, l("ash"), l("silt")), VesselLimits.T1), "distillation"),
-                lib(1800, l("silt"), l("ash")), "Ash · Silt distillation");
+                lib(1900, l("silt"), l("ash")), "Ash · Silt distillation");
         expectBlocked(helper, Operations.distill(mb(100, l("silt")), VesselLimits.T1), Outcome.Reason.TOO_FEW_LINKS,
                 "single link distillation");
         helper.succeed();

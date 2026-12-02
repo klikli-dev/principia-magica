@@ -110,13 +110,14 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * The duration of a pass in ticks: {@code (BASE + volume / 10) * factor}. Light driven passes scale this by their light rate.
+     * The duration of a pass in ticks: {@code (BASE + volume / 10) × percent / 100}, rounded up. Light driven passes scale this by their
+     * light rate.
      *
-     * @param volume the volume of the libation in mB.
-     * @param factor the time factor of the vessel.
+     * @param volume  the volume of the libation in mB.
+     * @param percent the time of the vessel as a percentage of the base pass time, see {@link VesselProperties#timeFactor()}.
      */
-    public static int passTime(int volume, int factor) {
-        return (BASE_PASS_TIME + volume / VOLUME_PER_PASS_TICK) * factor;
+    public static int passTime(int volume, int percent) {
+        return Math.ceilDiv((BASE_PASS_TIME + volume / VOLUME_PER_PASS_TICK) * percent, 100);
     }
 
     public VesselProperties properties() {

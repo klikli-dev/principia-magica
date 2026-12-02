@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
@@ -191,18 +192,23 @@ public class AlchemyGameTests {
     }
 
     /**
-     * The Alembic moves the first link to the end: Ash A- Silt becomes Silt A- Ash, and dissipates 10%.
+     * The Alembic moves the first link to the end: Ash A- Silt becomes Silt A- Ash, and dissipates 5%. Its pass takes half the time of a
+     * basin's, 75 ticks for 500 mB.
      */
     public static void alembicDistills(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
         VesselBlockEntity alembic = vessel(helper, ORIGIN);
         alembic.libationTank().fill(Libation.ofVolume(ASH_SILT, 500), false);
+        helper.assertTrue(VesselBlockEntity.passTime(500, VesselProperties.ALEMBIC.timeFactor()) == 75,
+                "The Alembic's pass for 500 mB should take 75 ticks, half of a basin's 150");
+        helper.assertTrue(VesselBlockEntity.passTime(500, VesselProperties.WABET_BASIN.timeFactor()) == 150,
+                "The Wabet Basin's pass for 500 mB should take 150 ticks");
 
         helper.runAfterDelay(160, () -> {
             helper.assertTrue(alembic.libationTank().libation().chain().equals(SILT_ASH),
                     "The alembic should distill Ash A- Silt into Silt A- Ash, got " + alembic.libationTank().libation().chain().text().getString());
-            helper.assertTrue(alembic.libationTank().libation().ka() == 900, "Distillation should dissipate 10% of Ka 1000 to Ka 900");
-            helper.assertTrue(alembic.libationTank().libation().volume() == 450, "Distillation should dissipate 10% to 450 mB");
+            helper.assertTrue(alembic.libationTank().libation().ka() == 950, "Distillation should dissipate 5% of Ka 1000 to Ka 950");
+            helper.assertTrue(alembic.libationTank().libation().volume() == 475, "Distillation should dissipate 5% to 475 mB");
             helper.assertTrue(alembic.isProcessed(), "The alembic should be processed after its pass");
             helper.succeed();
         });

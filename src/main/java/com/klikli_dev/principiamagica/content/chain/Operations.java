@@ -26,7 +26,7 @@ import java.util.Optional;
 public final class Operations {
 
     public static final int UNION_DISSIPATION = 20;
-    public static final int DISTILLATION_DISSIPATION = 10;
+    public static final int DISTILLATION_DISSIPATION = 5;
     public static final int PURIFICATION_DISSIPATION = 10;
 
     /**
