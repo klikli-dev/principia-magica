@@ -7,7 +7,6 @@ package com.klikli_dev.principiamagica.content.libation.client;
 import com.klikli_dev.magicparticleslib.premade.particle.essentiastream.EssentiaStreamParticleOptions;
 import com.klikli_dev.magicparticleslib.premade.particle.essentiastream.EssentiaStreams;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -93,13 +92,17 @@ public final class SemaTableEffects {
             return;
         }
 
-        SemaTableBlockEntity.Vases vases = SemaTableBlockEntity.vasesOf(level, pos);
-        if (vases.invalid() != null || vases.base() == null || vases.addition() == null) {
+        // The table's cycling state and the vases' contents reach the client at different times. The server stops the cycle a tick after
+        // a vase runs dry, and the vase may be synced before that. So the emit checks the plan against the vases' current contents:
+        // it needs both vases to hold a measure, and the join to be ready. An empty vase has the default colour, never a stream colour.
+        SemaTableBlockEntity.Plan plan = table.plan(level);
+        if (!plan.ready() || plan.base().isEmpty() || plan.addition().isEmpty()) {
             return;
         }
 
-        emit(clientLevel, pos, vases.base(), LOTUS_RIM_Y);
-        emit(clientLevel, pos, vases.addition(), PAPYRUS_TOP_Y);
+        SemaTableBlockEntity.Vases vases = plan.vases();
+        emit(clientLevel, pos, vases.base().getBlockPos(), plan.base().chain().color(), LOTUS_RIM_Y);
+        emit(clientLevel, pos, vases.addition().getBlockPos(), plan.addition().chain().color(), PAPYRUS_TOP_Y);
     }
 
     /**
@@ -110,11 +113,11 @@ public final class SemaTableEffects {
      * wall. The via points and the tight waypoint reach with leg stiffness keep the rise and the drop vertical.
      *
      * @param table the position of the Sema Table.
-     * @param vase  the vase beside the table.
+     * @param vasePos the position of the vase beside the table.
+     * @param color the colour of the chain in the vase, which is never the colour of an empty vase.
      * @param y     the height of the start of the stream on the vase, in blocks above the bottom of the vase.
      */
-    private static void emit(ClientLevel level, BlockPos table, VesselBlockEntity vase, double y) {
-        BlockPos vasePos = vase.getBlockPos();
+    private static void emit(ClientLevel level, BlockPos table, BlockPos vasePos, int color, double y) {
         double baseY = table.getY();
 
         Vec3 start = Vec3.atLowerCornerOf(vasePos).add(0.5D, y, 0.5D);
@@ -124,7 +127,7 @@ public final class SemaTableEffects {
         Vec3 twirlEnd = new Vec3(centre.x, baseY + TWIRL_END_Y, centre.z);
         Vec3 end = new Vec3(centre.x, baseY + LID_Y, centre.z);
 
-        EssentiaStreamParticleOptions options = EssentiaStreamParticleOptions.builder(vase.getLibation().chain().color())
+        EssentiaStreamParticleOptions options = EssentiaStreamParticleOptions.builder(color)
                 .from(start)
                 .launchDirection(UP)
                 .via(lift)
