@@ -17,13 +17,12 @@ import net.minecraft.world.phys.Vec3;
  * Client-only essentia streams of the Sema Table: while its cycle runs, the Lotus Vase and the Papyrus Vase beside it each send a stream
  * into the table, coloured with their own chain.
  * <p>
- * The streams match the Everfull Urn stream of Thaumaturge: the same radius and speed, and a spawn that merges into a live stream every
- * {@link #EMIT_INTERVAL} ticks. The route is fixed: from the centre of the vase straight up to a peak above the table, across over the
- * table, and straight down onto the lid at its centre.
+ * Each stream rises straight up from the centre of its vase to a peak about one block above the vase top, crosses over the table at
+ * that height, and spirals down over the table centre in a descending twirl. It ends on the lid, at the centre of the table top.
  * <p>
- * The streams are spawned every {@link #EMIT_INTERVAL} ticks. Spawning the same endpoints and colour again while a stream is alive extends
- * that stream instead of stacking a new one, so this interval keeps each stream running without growing it. Once the cycle stops, nothing
- * is spawned and the streams drain into the table.
+ * The streams are spawned every {@link #EMIT_INTERVAL} ticks. Spawning the same endpoints and colour again while a stream is alive merges
+ * into it, which adds to its body, but the body is capped at {@link #MAX_BODY_TICKS}, so the stream reads as a short flow that keeps
+ * moving. Once the cycle stops, nothing is spawned and the stream drains into the table in about the same time.
  */
 public final class SemaTableEffects {
 
@@ -40,10 +39,23 @@ public final class SemaTableEffects {
      */
     private static final float SPEED = 1.0F;
     /**
-     * Body length in ticks of travel, and the extension of a merge in ticks. The library adds at least five ticks per merge.
+     * Body length in ticks of travel when the stream is created. Merges then grow it up to {@link #MAX_BODY_TICKS}.
      */
     private static final int BODY_TICKS = 14;
+    /**
+     * Cap on the body in ticks, including merges. At one block per second, 30 ticks is about 1.5 blocks of body, and the stream drains
+     * in about that time once the cycle stops.
+     */
+    private static final int MAX_BODY_TICKS = 30;
     private static final int EXTEND_TICKS = 0;
+    /**
+     * Distance at which the head counts a steered waypoint as reached. Tight, so the turns are sharp rather than cut.
+     */
+    private static final float WAYPOINT_REACH = 0.1F;
+    /**
+     * Pull of the head back onto the line of its current leg, so the lift and the drop stay vertical.
+     */
+    private static final float LEG_STIFFNESS = 0.6F;
 
     /**
      * Heights in blocks, relative to the bottom of the table. The vases and the table share one bottom.
@@ -51,18 +63,23 @@ public final class SemaTableEffects {
     private static final double LOTUS_RIM_Y = 12.0D / 16.0D;
     private static final double PAPYRUS_TOP_Y = 1.0D;
     /**
-     * The top of the table, where the stream ends.
+     * The top of the table, where the stream ends, at the centre.
      */
     private static final double LID_Y = 12.0D / 16.0D;
     /**
-     * Height of the centre line at the top of the arc. The library's turn overshoots this slightly, and the body radius adds about
-     * {@link #RADIUS} above the centre line, so the visible top is about one block above the Papyrus top, at y 2.0.
+     * Height of the centre line at the top of the arc, where the stream crosses over the table and starts the twirl. The visible top is
+     * about one block above the Papyrus top, because the body radius adds about {@link #RADIUS} above the centre line.
      */
-    private static final double PEAK_Y = 1.6D;
+    private static final double PEAK_Y = 1.9D;
     /**
-     * Height of the centre line over the table centre, on the way down. The drop starts here, so the stream comes down onto the lid.
+     * Height the twirl ends at, above the lid. The stream comes down from here onto the lid.
      */
-    private static final double DROP_Y = 1.2D;
+    private static final double TWIRL_END_Y = 1.1D;
+    /**
+     * Radius of the twirl around the table centre, and its number of turns.
+     */
+    private static final float TWIRL_RADIUS = 0.25F;
+    private static final float TWIRL_TURNS = 1.25F;
     private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
 
     private SemaTableEffects() {
@@ -86,11 +103,11 @@ public final class SemaTableEffects {
     }
 
     /**
-     * Spawns the stream of one vase into the table. The stream leaves the centre of the vase at the given height, rises straight up to
-     * the peak, crosses over the table, and comes straight down onto the lid at the centre of the table.
+     * Spawns the stream of one vase into the table. The stream leaves the centre of the vase at the given height and rises straight up to
+     * the peak. It crosses over the table at the peak, spirals down over the table centre, and drops onto the lid.
      * <p>
-     * The launch is set to straight up: without a direction the library launches the stream sideways from its seed, which can carry it
-     * into a wall. The via points keep the lift and the drop vertical; the library's turns cut the corners slightly.
+     * The launch is straight up: without a direction the library launches the stream sideways from its seed, which can carry it into a
+     * wall. The via points and the tight waypoint reach with leg stiffness keep the rise and the drop vertical.
      *
      * @param table the position of the Sema Table.
      * @param vase  the vase beside the table.
@@ -103,21 +120,24 @@ public final class SemaTableEffects {
         Vec3 start = Vec3.atLowerCornerOf(vasePos).add(0.5D, y, 0.5D);
         Vec3 centre = Vec3.atLowerCornerOf(table).add(0.5D, 0.0D, 0.5D);
         Vec3 lift = new Vec3(start.x, baseY + PEAK_Y, start.z);
-        Vec3 above = new Vec3(centre.x, baseY + PEAK_Y, centre.z);
-        Vec3 drop = new Vec3(centre.x, baseY + DROP_Y, centre.z);
+        Vec3 twirlCentre = new Vec3(centre.x, baseY, centre.z);
+        Vec3 twirlEnd = new Vec3(centre.x, baseY + TWIRL_END_Y, centre.z);
         Vec3 end = new Vec3(centre.x, baseY + LID_Y, centre.z);
 
         EssentiaStreamParticleOptions options = EssentiaStreamParticleOptions.builder(vase.getLibation().chain().color())
                 .from(start)
                 .launchDirection(UP)
                 .via(lift)
-                .via(above)
-                .via(drop)
+                .twirl(twirlCentre, TWIRL_RADIUS, TWIRL_TURNS, (float) (baseY + PEAK_Y), (float) (baseY + TWIRL_END_Y))
+                .via(twirlEnd)
                 .to(end)
                 .radius(RADIUS)
                 .speed(SPEED)
                 .length(BODY_TICKS)
                 .extend(EXTEND_TICKS)
+                .waypointReach(WAYPOINT_REACH)
+                .legStiffness(LEG_STIFFNESS)
+                .maxBodyTicks(MAX_BODY_TICKS)
                 .build();
         EssentiaStreams.spawn(level, options);
     }
