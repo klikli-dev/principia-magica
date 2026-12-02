@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.libation.PrincipleDripOptions;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
@@ -81,6 +82,9 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     @Override
     public void tickVessel(Level level, BlockPos pos, BlockState state, VesselBlockEntity vessel) {
         VesselEffects.tick(level, pos, state, vessel);
+        if (vessel instanceof SemaTableBlockEntity table) {
+            SemaTableEffects.tick(level, pos, table);
+        }
     }
 
     /**
