@@ -208,7 +208,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
 
     /**
      * The core has its exit plate while a receiver is below it. Each side is an open arm when connected, and a closed wall otherwise. The
-     * side parts are modelled for north and turned to their side. A sealed side is closed like an empty one.
+     * side parts are modelled for north and turned to their side. An empty side is closed by a wall, a sealed side by a clay plug with a cap.
      */
     private static void channelBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
@@ -218,7 +218,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             EnumProperty<ChannelSide> property = ChannelBlock.sideProperty(side);
             generator.with(new ConditionBuilder().term(property, ChannelSide.CONNECTED), plainVariant("libation_channel_side").with(yRotation(side)));
             generator.with(new ConditionBuilder().term(property, ChannelSide.NONE), plainVariant("libation_channel_wall").with(yRotation(side)));
-            generator.with(new ConditionBuilder().term(property, ChannelSide.SEALED), plainVariant("libation_channel_wall").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(property, ChannelSide.SEALED), plainVariant("libation_channel_sealed").with(yRotation(side)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

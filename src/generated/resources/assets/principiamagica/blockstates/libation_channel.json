@@ -34,7 +34,7 @@
     },
     {
       "apply": {
-        "model": "principiamagica:block/libation_channel_wall"
+        "model": "principiamagica:block/libation_channel_sealed"
       },
       "when": {
         "north": "sealed"
@@ -60,7 +60,7 @@
     },
     {
       "apply": {
-        "model": "principiamagica:block/libation_channel_wall",
+        "model": "principiamagica:block/libation_channel_sealed",
         "y": 90
       },
       "when": {
@@ -87,7 +87,7 @@
     },
     {
       "apply": {
-        "model": "principiamagica:block/libation_channel_wall",
+        "model": "principiamagica:block/libation_channel_sealed",
         "y": 180
       },
       "when": {
@@ -114,7 +114,7 @@
     },
     {
       "apply": {
-        "model": "principiamagica:block/libation_channel_wall",
+        "model": "principiamagica:block/libation_channel_sealed",
         "y": 270
       },
       "when": {

@@ -88,7 +88,15 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
     };
 
     /**
-     * One shape per combination of open sides. Bit i is set when {@link Direction.Plane#HORIZONTAL} entry i is connected.
+     * The clay plug of a sealed side, and its cap: added to the arm of the side, from the model of the sealed side for north.
+     */
+    private static final double[][] SEAL_BOXES = {
+            {5, 2, 0, 11, 5, 2},
+            {4, 5, 0, 12, 6, 2}
+    };
+
+    /**
+     * One shape per combination of side states, see {@link #sideStates}: the core, and each side as an arm, a sealed arm, or a wall.
      */
     private static final VoxelShape[] SHAPES = buildShapes();
 
@@ -274,35 +282,40 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES[openSides(state)];
+        return SHAPES[sideStates(state)];
     }
 
     /**
-     * @return the bit mask of the connected sides, bit i for the i-th of {@link Direction.Plane#HORIZONTAL}.
+     * @return the index of the states of the four sides, the state of the i-th of {@link Direction.Plane#HORIZONTAL} is the digit i in base three.
      */
-    private static int openSides(BlockState state) {
-        int mask = 0;
-        int bit = 1;
+    private static int sideStates(BlockState state) {
+        int index = 0;
+        int weight = 1;
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (state.getValue(sideProperty(side)) == ChannelSide.CONNECTED) {
-                mask |= bit;
-            }
-            bit <<= 1;
+            index += state.getValue(sideProperty(side)).ordinal() * weight;
+            weight *= 3;
         }
-        return mask;
+        return index;
     }
 
     private static VoxelShape[] buildShapes() {
-        VoxelShape[] shapes = new VoxelShape[16];
-        for (int mask = 0; mask < shapes.length; mask++) {
-            VoxelShape shape = Shapes.empty();
-            shape = addBoxes(shape, CORE_BOXES, Direction.NORTH);
-            int bit = 1;
+        VoxelShape[] shapes = new VoxelShape[81];
+        for (int index = 0; index < shapes.length; index++) {
+            VoxelShape shape = addBoxes(Shapes.empty(), CORE_BOXES, Direction.NORTH);
+            int rest = index;
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                shape = addBoxes(shape, (mask & bit) != 0 ? ARM_BOXES : CAP_BOXES, side);
-                bit <<= 1;
+                ChannelSide sideState = ChannelSide.values()[rest % 3];
+                rest /= 3;
+                switch (sideState) {
+                    case NONE -> shape = addBoxes(shape, CAP_BOXES, side);
+                    case CONNECTED -> shape = addBoxes(shape, ARM_BOXES, side);
+                    case SEALED -> {
+                        shape = addBoxes(shape, ARM_BOXES, side);
+                        shape = addBoxes(shape, SEAL_BOXES, side);
+                    }
+                }
             }
-            shapes[mask] = shape;
+            shapes[index] = shape;
         }
         return shapes;
     }

@@ -661,6 +661,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PLACED_BY_ITEM_CONNECTS_SIDEWAYS =
             TEST_FUNCTIONS.register("channel_placed_by_item_connects_sideways", () -> ChannelGameTests::channelPlacedByItemConnectsSideways);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SEALED_SIDE_HAS_PLUG =
+            TEST_FUNCTIONS.register("channel_sealed_side_has_plug", () -> ChannelGameTests::channelSealedSideHasPlug);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SNEAK_USE_TOGGLES_SIDE =
             TEST_FUNCTIONS.register("channel_sneak_use_toggles_side", () -> ChannelGameTests::channelSneakUseTogglesSide);
 
@@ -1238,6 +1241,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHANNEL_EXIT_FOLLOWS_BLOCK_BELOW, environment, structure, 40, 0);
         registerTest(event, CHANNEL_PLACED_BY_ITEM_CONNECTS_SIDEWAYS, environment, structure, 40, 0);
         registerTest(event, CHANNEL_SNEAK_USE_TOGGLES_SIDE, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_SEALED_SIDE_HAS_PLUG, environment, structure, 40, 0);
         registerTest(event, CHANNEL_TAP_FEEDS_EXIT_STRAIGHT_DOWN, environment, structure, 300, 0);
         registerTest(event, CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES, environment, structure, 400, 0);
         registerTest(event, CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS, environment, structure, 300, 0);

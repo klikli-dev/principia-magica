@@ -13,7 +13,8 @@ import java.util.Locale;
  * <ul>
  *     <li>{@link #NONE}: nothing connectable is there, the side is closed.</li>
  *     <li>{@link #CONNECTED}: the neighbour is connectable and the side is open, libation flows through it.</li>
- *     <li>{@link #SEALED}: the neighbour is there, but the player sealed the side. It is closed like {@link #NONE}.</li>
+ *     <li>{@link #SEALED}: the neighbour is there, but the player sealed the side. The side is closed by a clay plug, and the
+ *     liquid stops at the plug.</li>
  * </ul>
  */
 public enum ChannelSide implements StringRepresentable {

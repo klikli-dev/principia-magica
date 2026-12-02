@@ -226,6 +226,33 @@ public class ChannelGameTests {
     }
 
     /**
+     * A sealed side is closed by its clay plug: the point in the plug, on the east side, is inside the collision shape only once the side is
+     * sealed. The open arm leaves that point free.
+     */
+    public static void channelSealedSideHasPlug(GameTestHelper helper) {
+        placeChannel(helper, CHANNEL);
+        placeChannel(helper, NEIGHBOUR);
+        Player player = helper.makeMockServerPlayerInLevel();
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(!plugSolid(helper, CHANNEL), "A connected side should leave the plug space free");
+            helper.assertTrue(sneakUse(helper, player, CHANNEL, Direction.EAST) == InteractionResult.SUCCESS, "Sneak-use should seal the side");
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(plugSolid(helper, CHANNEL), "A sealed side should be closed by its plug");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Whether the point of the east plug, in the cell of the channel, lies inside the collision shape of the channel.
+     */
+    private static boolean plugSolid(GameTestHelper helper, BlockPos pos) {
+        // The boxes of the shape are in the cell's own coordinates, from 0 to 1
+        BlockPos absolute = helper.absolutePos(pos);
+        return helper.getBlockState(pos).getShape(helper.getLevel(), absolute).toAabbs().stream().anyMatch(box -> box.contains(0.94, 0.3, 0.5));
+    }
+
+    /**
      * Sneak-use with an empty hand on a connected side seals it, and on both channels at once. Sneaking again reconnects it. A side that is
      * not connected to a channel does nothing.
      */
