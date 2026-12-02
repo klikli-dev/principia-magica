@@ -9,15 +9,25 @@ import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlock;
 import snownee.jade.api.IWailaClientRegistration;
+import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 
 /**
- * Jade integration: the libation hosts show their libation. Jade finds this class by its annotation,
- * so nothing loads it when Jade is absent.
+ * Jade integration: the libation hosts show their libation, and not Jade's generic fluid rows for it. Jade finds this class by its
+ * annotation, so nothing loads it when Jade is absent.
  */
 @WailaPlugin
 public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
+
+    @Override
+    public void register(IWailaCommonRegistration registration) {
+        HiddenFluidStorage hidden = HiddenFluidStorage.INSTANCE;
+        registration.registerFluidStorage(hidden, LibationSlabBlock.class);
+        registration.registerFluidStorage(hidden, ImbuingTroughBlock.class);
+        registration.registerFluidStorage(hidden, VesselBlock.class);
+        registration.registerFluidStorage(hidden, ChannelBlock.class);
+    }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
@@ -26,5 +36,6 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, ImbuingTroughBlock.class);
         registration.registerBlockComponent(provider, VesselBlock.class);
         registration.registerBlockComponent(provider, ChannelBlock.class);
+        registration.registerFluidStorageClient(HiddenFluidStorage.INSTANCE);
     }
 }

@@ -18,6 +18,11 @@ import java.util.List;
 public final class JadeUids {
     public static final Identifier LIBATION = PrincipiaMagica.loc("libation");
 
+    /**
+     * The fluid storage extension that hides Jade's generic fluid rows of the libation hosts. It has no config, so it is not in {@link #ALL}.
+     */
+    public static final Identifier HIDDEN_FLUID_STORAGE = PrincipiaMagica.loc("hidden_fluid_storage");
+
     public static final List<Identifier> ALL = List.of(LIBATION);
 
     private JadeUids() {
