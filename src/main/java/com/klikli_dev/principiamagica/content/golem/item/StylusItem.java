@@ -92,6 +92,12 @@ public class StylusItem extends Item {
         }
 
         ItemStack stack = context.getItemInHand();
+        // Sneaking on a configurable block changes its setting, unless the golem on the stylus owns that spot (a link or footprint)
+        if (player.isShiftKeyDown() && !claimedByGolem(serverLevel, player, stack, context.getClickedPos())
+                && StylusSettingInteraction.interact(serverLevel, player, context.getClickedPos())) {
+            return InteractionResult.SUCCESS;
+        }
+
         if (stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) == null) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_golem_selected"));
@@ -119,6 +125,10 @@ public class StylusItem extends Item {
 
         StylusBlockInteraction.interact(serverLevel, player, stack, golem, context.getClickedPos(), context.getClickedFace());
         return InteractionResult.SUCCESS;
+    }
+
+    private static boolean claimedByGolem(ServerLevel level, ServerPlayer player, ItemStack stack, BlockPos pos) {
+        return findSelectedGolem(player, stack).map(golem -> StylusBlockInteraction.claims(level, golem, pos)).orElse(false);
     }
 
     @Override

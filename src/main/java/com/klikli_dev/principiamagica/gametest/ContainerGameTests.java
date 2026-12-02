@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +32,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -165,6 +169,34 @@ public class ContainerGameTests {
     }
 
     /**
+     * Sneaking with the stylus on the tap of a processing vessel switches its mode, results only and all libation, back and forth. The tap
+     * of a storage jar has no mode, so the same click leaves its mode alone.
+     */
+    public static void stylusSwitchesTapMode(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        helper.setBlock(TAP, tap(TapMode.RESULTS));
+        // A storage jar with its tap, on the row north of the basin
+        BlockPos storage = ORIGIN.north();
+        helper.setBlock(storage, BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        helper.setBlock(storage.east(), tap(TapMode.RESULTS));
+
+        Player player = helper.makeMockServerPlayerInLevel();
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+        player.setShiftKeyDown(true);
+
+        sneakClick(helper, player, stylus, TAP);
+        helper.assertTrue(tapMode(helper, TAP) == TapMode.ALL, "A sneaking click should switch the tap to all libation, is " + tapMode(helper, TAP));
+        sneakClick(helper, player, stylus, TAP);
+        helper.assertTrue(tapMode(helper, TAP) == TapMode.RESULTS, "A second click should switch back to results only, is " + tapMode(helper, TAP));
+
+        sneakClick(helper, player, stylus, storage.east());
+        helper.assertTrue(tapMode(helper, storage.east()) == TapMode.RESULTS, "The tap of a storage jar has no mode and should not change");
+        helper.succeed();
+    }
+
+    /**
      * Saves from before the techniques and the filter were removed still load: a Wabet Basin saved with the removed Directed technique and
      * a filter keeps its processed state, the Alembic saved with the removed Reverse technique loads too, and the stored pass of a broken
      * vessel reads the processed state with the old fields ignored.
@@ -260,6 +292,18 @@ public class ContainerGameTests {
         helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof VesselBlockEntity,
                 "A vessel block entity should be at " + pos);
         return (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+    }
+
+    private static TapMode tapMode(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockState(pos).getValue(VesselTapBlock.MODE);
+    }
+
+    /**
+     * Clicks the block with the stylus held by the sneaking player, as a use on the block would.
+     */
+    private static void sneakClick(GameTestHelper helper, Player player, ItemStack stylus, BlockPos pos) {
+        BlockPos clicked = helper.absolutePos(pos);
+        stylus.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false)));
     }
 
     /**

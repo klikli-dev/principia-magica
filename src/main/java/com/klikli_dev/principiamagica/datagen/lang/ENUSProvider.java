@@ -346,6 +346,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.libation.empty", "Empty");
 this.add("hud.principiamagica.vessel.processing", "Processing: %s%%");
 this.add("hud.principiamagica.vessel.processed", "Processed, empties to run again");
+this.add("hud.principiamagica.stylus.mode.tap", "%s: tap %s (next: %s)");
+this.add("message.principiamagica.stylus.tap_mode", "Tap drains: %s");
 this.add("hud.principiamagica.vessel.holds.pass", "Tap holds: pass in progress");
 this.add("hud.principiamagica.vessel.holds.result", "Tap holds: waiting for result");
 this.add("hud.principiamagica.tap.mode", "Tap: %s");

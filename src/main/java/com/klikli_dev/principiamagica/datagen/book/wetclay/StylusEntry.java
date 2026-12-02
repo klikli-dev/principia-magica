@@ -44,7 +44,7 @@ public class StylusEntry extends PrincipiaEntryProvider {
                 As a configuration tool, it selects a golem, carves, lifts and moves its work boundaries, and links its containers.
                 \\
                 \\
-                A Natron Bed sends its byproduct into a dregs jar set below it. A slab takes leftovers back: pour libation into it, and it is topped up.
+                Crouch and touch the tap of a basin, jar or Alembic to choose what it drains: its results only, or all libation. A Natron Bed sends its byproduct into a dregs jar set below it. A slab takes leftovers back: pour libation into it, and it is topped up.
                 """
         );
     }

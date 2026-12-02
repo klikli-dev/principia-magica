@@ -798,6 +798,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STEEPING_MID_CURE =
             TEST_FUNCTIONS.register("container_steeping_jar_mid_cure_does_not_drain", () -> ContainerGameTests::steepingJarMidCureDoesNotDrain);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STYLUS_SWITCHES_TAP =
+            TEST_FUNCTIONS.register("container_stylus_switches_tap_mode", () -> ContainerGameTests::stylusSwitchesTapMode);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VESSEL_OLD_SAVES_LOAD =
             TEST_FUNCTIONS.register("vessel_old_saves_load", () -> ContainerGameTests::oldVesselSavesLoad);
 
@@ -1255,6 +1258,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CONTAINER_TAP_RESULTS_DRAINS, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, CONTAINER_STEEPING_MID_CURE, environment, structure, 150, 0);
         registerTest(event, VESSEL_OLD_SAVES_LOAD, environment, structure, 40, 0);
+        registerTest(event, CONTAINER_STYLUS_SWITCHES_TAP, environment, structure, 60, 0);
     }
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

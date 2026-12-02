@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.client.render.workplace;
 
 import com.klikli_dev.principiamagica.client.hud.InfoRow;
 import com.klikli_dev.principiamagica.content.KeyCombo;
+import com.klikli_dev.principiamagica.content.StylusConfigurable;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceTargeting.TargetedCorner;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceTargeting.TargetedContainer;
@@ -26,8 +27,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -73,6 +76,17 @@ public final class StylusHud {
 
         // Also while a corner is pending, so the sneak-click unlink hint of a linked container is shown
         TargetedContainer container = WorkplaceTargeting.containerAtCrosshair(minecraft);
+        // A configurable block shows its setting, unless the golem has a claim on what is targeted
+        boolean workplaceTargeted = container != null
+                || WorkplaceTargeting.pendingGlyph(stylus, level) != null
+                || WorkplaceTargeting.targetedCorner(minecraft) != null
+                || WorkplaceTargeting.targetedZone(minecraft) != null;
+        if (!workplaceTargeted) {
+            List<InfoRow> settings = settingRows(minecraft, level);
+            if (!settings.isEmpty()) {
+                return settings;
+            }
+        }
 
         List<InfoRow> rows = new ArrayList<>();
         if (container != null) {
@@ -82,6 +96,25 @@ public final class StylusHud {
             rows.add(InfoRow.plain(status));
         }
         rows.addAll(workplaceHints(minecraft, stylus, level, container));
+        return rows;
+    }
+
+    /**
+     * @return the rows of the setting of the block under the crosshair, if it has one: see {@link StylusConfigurable}.
+     */
+    private static List<InfoRow> settingRows(Minecraft minecraft, ClientLevel level) {
+        if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+            return List.of();
+        }
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof StylusConfigurable configurable)) {
+            return List.of();
+        }
+        List<InfoRow> rows = new ArrayList<>();
+        for (Component line : configurable.stylusSettingHints(level, pos, state)) {
+            rows.add(neutral(line));
+        }
         return rows;
     }
 
