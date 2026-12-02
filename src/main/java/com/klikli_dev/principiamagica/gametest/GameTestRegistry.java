@@ -670,6 +670,30 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_BREAK_KEEPS_CONTENTS =
             TEST_FUNCTIONS.register("channel_break_keeps_contents", () -> ChannelGameTests::channelBreakKeepsContents);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_DELIVERS_TO_DOWNSTREAM_EXIT =
+            TEST_FUNCTIONS.register("lift_delivers_to_downstream_exit", () -> LiftGameTests::liftDeliversToDownstreamExit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SPLITS_AT_DIFFERENT_HEIGHTS =
+            TEST_FUNCTIONS.register("lift_splits_at_different_heights", () -> LiftGameTests::liftSplitsToOutletsAtDifferentHeights);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SKIPS_OUTLETS_ABOVE_EIGHTH_RISER =
+            TEST_FUNCTIONS.register("lift_skips_outlets_above_eighth_riser", () -> LiftGameTests::liftSkipsOutletsAboveEighthRiser);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_TOP_OUTPUT_FILLS_VESSEL_ABOVE =
+            TEST_FUNCTIONS.register("lift_top_output_fills_vessel_above", () -> LiftGameTests::liftTopOutputFillsVesselAbove);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_WITHOUT_FUEL_DOES_NOT_MOVE =
+            TEST_FUNCTIONS.register("lift_without_fuel_does_not_move", () -> LiftGameTests::liftWithoutFuelDoesNotMove);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_FUEL_BURNS_ONLY_WHILE_MOVING =
+            TEST_FUNCTIONS.register("lift_fuel_burns_only_while_moving", () -> LiftGameTests::liftFuelBurnsOnlyWhileMoving);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_REDSTONE_PAUSES_IT =
+            TEST_FUNCTIONS.register("lift_redstone_pauses_it", () -> LiftGameTests::liftRedstonePausesIt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_REFUSES_OTHER_CHAIN =
+            TEST_FUNCTIONS.register("lift_refuses_other_chain", () -> LiftGameTests::liftRefusesOtherChain);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
             TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
 
@@ -1199,6 +1223,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHANNEL_SAVE_ROUND_TRIP_KEEPS_CONTENTS, environment, structure, 40, 0);
         registerTest(event, CHANNEL_KEEPS_DRAIN_COLOUR_ACROSS_SAVE, environment, structure, 200, 0);
         registerTest(event, CHANNEL_BREAK_KEEPS_CONTENTS, environment, structure, 60, 0);
+        registerTest(event, LIFT_DELIVERS_TO_DOWNSTREAM_EXIT, environment, structure, 500, 0);
+        registerTest(event, LIFT_SPLITS_AT_DIFFERENT_HEIGHTS, environment, structure, 500, 0);
+        registerTest(event, LIFT_SKIPS_OUTLETS_ABOVE_EIGHTH_RISER, environment, structure, 500, 0);
+        registerTest(event, LIFT_TOP_OUTPUT_FILLS_VESSEL_ABOVE, environment, structure, 500, 0);
+        registerTest(event, LIFT_WITHOUT_FUEL_DOES_NOT_MOVE, environment, structure, 300, 0);
+        registerTest(event, LIFT_FUEL_BURNS_ONLY_WHILE_MOVING, environment, structure, 500, 0);
+        registerTest(event, LIFT_REDSTONE_PAUSES_IT, environment, structure, 600, 0);
+        registerTest(event, LIFT_REFUSES_OTHER_CHAIN, environment, structure, 250, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);

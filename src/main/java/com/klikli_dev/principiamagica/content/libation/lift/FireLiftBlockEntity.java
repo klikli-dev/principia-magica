@@ -296,6 +296,13 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     }
 
     /**
+     * @return the number of fuel items in the firebox.
+     */
+    public int fuelCount() {
+        return this.fuel.getAmountAsInt(0);
+    }
+
+    /**
      * @return the drip queue of the client, filled by the drip events of the server.
      */
     public DripEmitter getDrips() {
