@@ -155,12 +155,48 @@ public final class LibationInfo {
 
         Outcome.Reason reason = plan.blocked() != null ? plan.blocked() : sema.blockedReason();
         if (reason != null) {
-            rows.add(InfoRow.plain(blockedLine(reason)));
+            rows.add(InfoRow.plain(semaBlockedText(plan, reason)));
         } else {
             rows.add(progressRow("hud.principiamagica.sema.progress",
                     sema.getCycleProgress(gameTime, partialTick) / SemaTableBlockEntity.CYCLE_TICKS));
         }
         return rows;
+    }
+
+    /**
+     * The reason the Sema Table waits, in words that say what is missing. The vases are named by their block, the measure is the amount
+     * each vase must hold.
+     *
+     * @return the line for the reason, or the generic blocked line for a reason the table does not name.
+     */
+    private static Component semaBlockedText(SemaTableBlockEntity.Plan plan, Outcome.Reason reason) {
+        return switch (reason) {
+            case NO_BASE_VASE -> Component.translatable("hud.principiamagica.sema.blocked.no_base_vase");
+            case TOO_MANY_BASE_VASES -> Component.translatable("hud.principiamagica.sema.blocked.too_many_base_vases");
+            case NO_ADDITION_VASE -> Component.translatable("hud.principiamagica.sema.blocked.no_addition_vase");
+            case TOO_MANY_ADDITION_VASES -> Component.translatable("hud.principiamagica.sema.blocked.too_many_addition_vases");
+            case NO_MEASURE -> measureText(plan);
+            case TOO_MANY_LINKS -> Component.translatable("hud.principiamagica.sema.blocked.too_many_links");
+            case TOO_HIGH_MULTIPLICITY -> Component.translatable("hud.principiamagica.sema.blocked.too_high_multiplicity");
+            case TOO_MUCH_VOLUME -> Component.translatable("hud.principiamagica.sema.blocked.too_much_volume");
+            case OUTPUT_FULL -> Component.translatable("hud.principiamagica.sema.blocked.output_full");
+            case OUTPUT_OTHER_CHAIN -> Component.translatable("hud.principiamagica.sema.blocked.output_other_chain");
+            case PAUSED_BY_REDSTONE -> Component.translatable("hud.principiamagica.sema.blocked.paused_by_redstone");
+            default -> blockedLine(reason);
+        };
+    }
+
+    /**
+     * @return the line for the vases that hold less than a measure: the one that is short, or both.
+     */
+    private static Component measureText(SemaTableBlockEntity.Plan plan) {
+        boolean baseShort = plan.base().volume() < Libation.MEASURE;
+        boolean additionShort = plan.addition().volume() < Libation.MEASURE;
+        if (baseShort && additionShort) {
+            return Component.translatable("hud.principiamagica.sema.blocked.measure_both", Libation.MEASURE);
+        }
+        Component vase = Component.translatable(baseShort ? "block.principiamagica.lotus_vase" : "block.principiamagica.papyrus_vase");
+        return Component.translatable("hud.principiamagica.sema.blocked.measure_one", vase, Libation.MEASURE);
     }
 
     /**
