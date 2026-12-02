@@ -332,6 +332,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.riser.no_lift", "Not served: no lift below");
         this.add("hud.principiamagica.channel.hint.seal", "%s on a side, empty hand: seal or reconnect");
         this.add("hud.principiamagica.stylus.mode.technique", "%s: next technique (now %s)");
+        this.add("hud.principiamagica.stylus.mode.technique_reset", "%s: next technique (now %s, resets progress)");
         this.add("hud.principiamagica.stylus.mode.filter", "%s with an item in off hand: set filter");
 
         this.add("hud.principiamagica.imprint_tablet.clipboard_empty", "Clipboard: empty");
@@ -468,6 +469,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("counts.principiamagica.unavailable_links.other", "%s unavailable container links");
         this.add("message.principiamagica.stylus.link_removed", "Container link removed");
         this.add("message.principiamagica.stylus.technique_set", "Technique: %s");
+        this.add("message.principiamagica.stylus.technique_set_reset", "Technique: %s, pass progress reset");
         this.add("message.principiamagica.stylus.filter_set", "Filter: %s");
         this.add("message.principiamagica.stylus.no_filter_item", "Hold an offering or a phial in the off hand to set the filter");
         this.add("message.principiamagica.stylus.picked_up", "Golem picked up, its workplace is kept");

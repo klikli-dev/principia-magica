@@ -149,6 +149,13 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
+     * @return true if the pass has progressed, so a change of the technique would reset it. Server side, used by the stylus message.
+     */
+    public boolean hasPassProgress() {
+        return this.pass.progress() > 0.0F;
+    }
+
+    /**
      * Cycles to the next technique of the vessel, see {@link Technique#next}.
      *
      * @return the technique after the change.

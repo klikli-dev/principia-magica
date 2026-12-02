@@ -54,15 +54,20 @@ final class StylusTechniqueInteraction {
             if (hand == InteractionHand.MAIN_HAND && !offhand.isEmpty() && vessel.properties().techniques().contains(Technique.DIRECTED)) {
                 return setFilter(level, player, pos, vessel, offhand);
             }
-            return cycle(level, player, pos, vessel.cycleTechnique());
+            boolean progressed = vessel.hasPassProgress();
+            Technique technique = vessel.cycleTechnique();
+            // The technique change resets the pass progress, the message says so when there was progress to lose
+            return cycle(level, player, pos, technique, progressed);
         }
         return false;
     }
 
-    private static boolean cycle(ServerLevel level, ServerPlayer player, BlockPos pos, Technique technique) {
+    private static boolean cycle(ServerLevel level, ServerPlayer player, BlockPos pos, Technique technique, boolean progressed) {
         level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.technique_set",
-                Component.translatable("technique.principiamagica." + technique.key())));
+        Component name = Component.translatable("technique.principiamagica." + technique.key());
+        player.sendOverlayMessage(Component.translatable(progressed
+                ? "message.principiamagica.stylus.technique_set_reset"
+                : "message.principiamagica.stylus.technique_set", name));
         return true;
     }
 

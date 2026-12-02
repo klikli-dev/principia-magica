@@ -115,7 +115,10 @@ public final class StylusHud {
 
         List<InfoRow> rows = new ArrayList<>();
         Component technique = Component.translatable("technique.principiamagica." + vessel.technique().key());
-        rows.add(neutral(Component.translatable("hud.principiamagica.stylus.mode.technique", KeyCombo.CROUCH_RIGHT_CLICK.component(), technique)));
+        // Changing the technique resets a pass in progress, the hint says so
+        boolean progressed = vessel.getPassProgress(level.getGameTime(), 0.0F) > 0.0F;
+        String key = progressed ? "hud.principiamagica.stylus.mode.technique_reset" : "hud.principiamagica.stylus.mode.technique";
+        rows.add(neutral(Component.translatable(key, KeyCombo.CROUCH_RIGHT_CLICK.component(), technique)));
         if (vessel.properties().techniques().contains(Technique.DIRECTED)) {
             rows.add(neutral(Component.translatable("hud.principiamagica.stylus.mode.filter", KeyCombo.CROUCH_RIGHT_CLICK.component())));
         }
