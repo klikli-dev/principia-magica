@@ -42,7 +42,7 @@ import java.util.function.Function;
  * <p>
  * An empty phial is the open body. A phial holding a libation is the closed body with the label painted on the belly, and
  * one pixel per principle of the chain on the label, in chain order, each coloured with its principle. Shift in the GUI
- * shows the first principle at full size.
+ * shows the principles' icons as a grid instead of the phial.
  * <p>
  * The body is a dummy item (flat model) drawn in the same pose. The principle icon is a raw texture, so it is drawn as a
  * custom quad with its outline. The label pixels are quads of a white texture, tinted by the vertex colour.
@@ -99,15 +99,15 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     private static final float PIXEL_Z = BODY_FRONT_Z + 0.002f;
 
     /**
-     * Principle icon shown at full size while shift is held. Nothing else is drawn there, so it sits at the origin.
+     * Share of its grid cell that a principle icon fills in the shift grid. The rest is the gap around it.
      */
-    private static final float FULL_ICON_SCALE = 1f;
+    private static final float GRID_ICON_FILL = 0.9f;
 
     /**
-     * Full-size view: the icon at the origin, and the outline 0.001 block behind it.
+     * The shift grid replaces the body, so its icons sit at the origin, with the outline 0.001 block behind them.
      */
-    private static final float FULL_ICON_Z = 0f;
-    private static final float FULL_OUTLINE_Z = FULL_ICON_Z - 0.001f;
+    private static final float GRID_ICON_Z = 0f;
+    private static final float GRID_OUTLINE_Z = GRID_ICON_Z - 0.001f;
 
     /**
      * Colour of the outline. It multiplies the principle texture, so it is a dark silhouette.
@@ -132,10 +132,10 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
         // sub-items are centred.
         poseStack.translate(0.5f, 0.5f, 0.5f);
 
-        // Shift in the GUI shows only the principle at full size.
+        // Shift in the GUI shows the principles as a grid of icons instead of the phial.
         List<PrincipleMark> principles = state.principles();
         if (state.shiftDown() && !principles.isEmpty()) {
-            this.submitPrinciple(principles.getFirst().texture(), FULL_ICON_SCALE, 0f, FULL_OUTLINE_Z, FULL_ICON_Z, poseStack, submitNodeCollector, light, overlay);
+            this.submitGrid(principles, poseStack, submitNodeCollector, light, overlay);
             return;
         }
 
@@ -195,39 +195,62 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     }
 
     /**
-     * Draws the principle icon as a square of the given size, centred on the given offset, with a one-texel dark outline
+     * Draws the principles as a grid that fills the icon space, in chain order. The grid has {@code ceil(sqrt(n))} columns
+     * and as many rows as needed, so one principle fills the space, two sit side by side and three or four form a 2×2 grid.
+     * Each icon fills {@link #GRID_ICON_FILL} of its cell and rows are centred, so a short last row is centred too.
+     */
+    private void submitGrid(List<PrincipleMark> principles, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
+        int count = principles.size();
+        int columns = (int) Math.ceil(Math.sqrt(count));
+        int rows = (count + columns - 1) / columns;
+        float cell = 1f / columns;
+        float size = cell * GRID_ICON_FILL;
+        float top = rows * cell / 2f;
+
+        for (int index = 0; index < count; index++) {
+            int row = index / columns;
+            int inRow = Math.min(columns, count - row * columns);
+            int column = index % columns;
+            float left = -inRow * cell / 2f;
+            float centreX = left + (column + 0.5f) * cell;
+            float centreY = top - (row + 0.5f) * cell;
+            this.submitIcon(principles.get(index).texture(), size, centreX, centreY, GRID_OUTLINE_Z, GRID_ICON_Z, poseStack, submitNodeCollector, light, overlay);
+        }
+    }
+
+    /**
+     * Draws the principle icon as a square of the given size, centred on the given point, with a one-texel dark outline
      * behind it. The outline is eight copies of the square, offset by one texel of the icon in each direction, so the
-     * outline is one texel of the principle texture wide, not one phial pixel. All copies go into one buffer.
+     * outline is one texel of the principle texture wide. All copies go into one buffer.
      * <p>
      * The icon uses the item cutout render type, like item quads, so it uses the item light and overlay.
      *
+     * @param centreX  the x of the centre, in block units from the item centre
+     * @param centreY  the y of the centre, in block units from the item centre
      * @param outlineZ the z of the outline quads, in block units from the item centre
      * @param iconZ    the z of the icon quad, in block units from the item centre
      */
-    private void submitPrinciple(Identifier texture, float size, float offsetY, float outlineZ, float iconZ, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
+    private void submitIcon(Identifier texture, float size, float centreX, float centreY, float outlineZ, float iconZ, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
         RenderType renderType = RenderTypes.itemCutout(texture);
         float half = size / 2f;
         float texel = size / 16f;
 
-        poseStack.pushPose();
-        poseStack.translate(0f, offsetY, 0f);
         submitNodeCollector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dy = -1; dy <= 1; dy++) {
                     if (dx == 0 && dy == 0) continue;
-                    addPrincipleQuad(pose, buffer, half, dx * texel, dy * texel, outlineZ, OUTLINE_COLOR, light, overlay);
+                    addPrincipleQuad(pose, buffer, centreX + dx * texel, centreY + dy * texel, half, outlineZ, OUTLINE_COLOR, light, overlay);
                 }
             }
-            addPrincipleQuad(pose, buffer, half, 0f, 0f, iconZ, ICON_COLOR, light, overlay);
+            addPrincipleQuad(pose, buffer, centreX, centreY, half, iconZ, ICON_COLOR, light, overlay);
         });
-        poseStack.popPose();
     }
 
     /**
-     * Adds one square facing the viewer (+Z), centred on (dx, dy) at depth z. The texture's top row is at the top.
+     * Adds one square facing the viewer (+Z), centred on (centreX, centreY) at depth z. The texture's top row is at the top.
      */
-    private static void addPrincipleQuad(PoseStack.Pose pose, VertexConsumer buffer, float half, float dx, float dy, float z, int color, int light, int overlay) {
-        addQuad(pose, buffer, -half + dx, -half + dy, half + dx, half + dy, z, color, light, overlay);
+    private static void addPrincipleQuad(PoseStack.Pose pose, VertexConsumer buffer, float centreX, float centreY, float half, float z, int color, int light, int overlay) {
+        addQuad(pose, buffer, centreX - half, centreY - half, centreX + half, centreY + half, z, color, light, overlay);
     }
 
     /**
