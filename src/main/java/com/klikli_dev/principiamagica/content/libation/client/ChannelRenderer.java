@@ -36,7 +36,8 @@ public class ChannelRenderer implements BlockEntityRenderer<ChannelBlockEntity, 
     @Override
     public void extractRenderState(ChannelBlockEntity blockEntity, ChannelRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
-        LiquidRenderer.extract(state, ChannelBlockEntity.LIQUID_CORE, blockEntity.getLibation().volume(), blockEntity.getLibation().chain().color());
+        long gameTime = blockEntity.getLevel() == null ? 0L : blockEntity.getLevel().getGameTime();
+        LiquidRenderer.extract(state, ChannelBlockEntity.LIQUID_CORE, blockEntity.getDisplayedVolume(gameTime, partialTicks), blockEntity.getLibation().chain().color());
         state.sections = ChannelBlockEntity.liquidSections(blockEntity.getBlockState());
     }
 

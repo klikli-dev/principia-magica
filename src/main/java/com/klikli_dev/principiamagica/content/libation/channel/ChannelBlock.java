@@ -214,10 +214,12 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
      */
     private static void setSide(Level level, BlockPos pos, Direction side, ChannelSide value) {
         level.setBlock(pos, level.getBlockState(pos).setValue(sideProperty(side), value), Block.UPDATE_ALL);
+        wake(level, pos);
         BlockPos neighbourPos = pos.relative(side);
         BlockState neighbour = level.getBlockState(neighbourPos);
         if (neighbour.getBlock() instanceof ChannelBlock) {
             level.setBlock(neighbourPos, neighbour.setValue(sideProperty(side.getOpposite()), value), Block.UPDATE_ALL);
+            wake(level, neighbourPos);
         }
     }
 
@@ -241,6 +243,7 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
         BlockState connected = connect(level, pos, state);
         if (!connected.equals(state)) {
             level.setBlock(pos, connected, Block.UPDATE_ALL);
+            wake(level, pos);
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos neighbourPos = pos.relative(side);
@@ -252,7 +255,17 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
             EnumProperty<ChannelSide> theirs = sideProperty(side.getOpposite());
             if (ours != ChannelSide.NONE && neighbour.getValue(theirs) == ChannelSide.NONE) {
                 level.setBlock(neighbourPos, neighbour.setValue(theirs, ours), Block.UPDATE_ALL);
+                wake(level, neighbourPos);
             }
+        }
+    }
+
+    /**
+     * Wakes the channel at pos, if there is one, so that its flow is checked after its sides or receiver changed.
+     */
+    private static void wake(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof ChannelBlockEntity channel) {
+            channel.wake();
         }
     }
 
