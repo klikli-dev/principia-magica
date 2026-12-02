@@ -23,6 +23,11 @@ public final class JadeUids {
      */
     public static final Identifier HIDDEN_FLUID_STORAGE = PrincipiaMagica.loc("hidden_fluid_storage");
 
+    /**
+     * The item storage extension that hides Jade's generic item rows of the imbuing trough. No config, so not in {@link #ALL}.
+     */
+    public static final Identifier HIDDEN_ITEM_STORAGE = PrincipiaMagica.loc("hidden_item_storage");
+
     public static final List<Identifier> ALL = List.of(LIBATION);
 
     private JadeUids() {

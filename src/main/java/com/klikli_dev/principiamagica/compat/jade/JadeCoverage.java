@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.compat.jade;
 
 import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
 
@@ -30,5 +31,13 @@ public final class JadeCoverage {
      */
     public static boolean coversFluid(Accessor<?> accessor) {
         return ownInfoShown() && accessor instanceof BlockAccessor block && block.getBlockEntity() instanceof LibationContainer;
+    }
+
+    /**
+     * @return true if Jade's generic item rows of the accessed block are redundant: our information shows its items, which is the imbuing
+     * trough only.
+     */
+    public static boolean coversItems(Accessor<?> accessor) {
+        return ownInfoShown() && accessor instanceof BlockAccessor block && block.getBlockEntity() instanceof ImbuingTroughBlockEntity;
     }
 }

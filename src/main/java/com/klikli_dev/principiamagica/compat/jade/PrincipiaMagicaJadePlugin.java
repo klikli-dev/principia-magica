@@ -30,6 +30,7 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerFluidStorage(hidden, VesselBlock.class);
         registration.registerFluidStorage(hidden, ChannelBlock.class);
         registration.registerFluidStorage(hidden, DryingSlabBlock.class);
+        registration.registerItemStorage(HiddenItemStorage.INSTANCE, ImbuingTroughBlock.class);
     }
 
     @Override
@@ -42,5 +43,6 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, DryingSlabBlock.class);
         registration.registerBlockComponent(provider, SpoutBlock.class);
         registration.registerFluidStorageClient(HiddenFluidStorage.INSTANCE);
+        registration.registerItemStorageClient(HiddenItemStorage.INSTANCE);
     }
 }

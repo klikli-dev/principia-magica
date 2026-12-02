@@ -346,6 +346,11 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("technique.principiamagica.balanced", "Balanced");
         this.add("hud.principiamagica.imbuing.potency", "Imbuing: Potency %s");
         this.add("hud.principiamagica.imbuing.progress", "Imbuing: %s%%");
+        this.add("hud.principiamagica.trough.input", "Input: %s");
+        this.add("hud.principiamagica.trough.result", "Ready: %s");
+        this.add("hud.principiamagica.trough.hint.take_result", "%s, empty hand: take result");
+        this.add("hud.principiamagica.trough.hint.take_input", "%s, empty hand: take input (cancels)");
+        this.add("hud.principiamagica.trough.hint.put_in", "%s with an item: put it in");
         this.add("hud.principiamagica.crystallising", "Crystallising: %s%%");
         this.add("tooltip.principiamagica.imbuement.potency", "Potency %s");
         this.add("tooltip.principiamagica.imbuement.modifiers", "Modifiers: %s");

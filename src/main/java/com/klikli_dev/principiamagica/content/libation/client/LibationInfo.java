@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.principiamagica.client.hud.InfoRow;
+import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
@@ -71,8 +72,17 @@ public final class LibationInfo {
             }
         } else if (blockEntity instanceof ImbuingTroughBlockEntity trough) {
             Libation libation = trough.getLibation();
+            ItemStack input = trough.getInput();
+            ItemStack output = trough.getOutput();
             rows.add(libationRow(libation, libation.volume() / (float) trough.libationTank().limits().maxVolume()));
+            if (!input.isEmpty()) {
+                rows.add(InfoRow.withItem(input, Component.translatable("hud.principiamagica.trough.input", input.getHoverName())));
+            }
             rows.addAll(imbuingRows(trough, libation, gameTime, partialTick));
+            if (!output.isEmpty()) {
+                rows.add(InfoRow.withItem(output, Component.translatable("hud.principiamagica.trough.result", output.getHoverName()), READY_COLOR));
+            }
+            rows.addAll(troughHintRows(input, output));
         } else if (blockEntity instanceof SemaTableBlockEntity sema) {
             Libation libation = sema.getLibation();
             rows.add(libationRow(libation, libation.volume() / (float) sema.libationTank().limits().maxVolume()));
@@ -207,6 +217,24 @@ public final class LibationInfo {
     }
 
     /**
+     * The hints of the imbuing trough, for a right-click with an empty hand or with an item. They follow the interaction of the trough: an
+     * empty hand takes the result first, and only when there is none it takes the input, which cancels the imbuing. An item goes into the
+     * input, only while the input is empty.
+     */
+    private static List<InfoRow> troughHintRows(ItemStack input, ItemStack output) {
+        List<InfoRow> hints = new ArrayList<>();
+        if (!output.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.trough.hint.take_result", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        } else if (!input.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.trough.hint.take_input", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        if (input.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.trough.hint.put_in", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        return hints;
+    }
+
+    /**
      * @return the row of the pass: processed, the reason it waits, or the progress with its bar. Null while the vessel is empty.
      */
     private static @Nullable InfoRow passRow(VesselBlockEntity vessel, long gameTime, float partialTick) {
@@ -277,4 +305,9 @@ public final class LibationInfo {
      * The gold of the crafting progress bars, the libation bar is in the color of its chain.
      */
     public static final int PROGRESS_COLOR = 0xFFFFD36B;
+
+    /**
+     * The green of a finished result that waits in an output.
+     */
+    private static final int READY_COLOR = 0xFF55DD55;
 }

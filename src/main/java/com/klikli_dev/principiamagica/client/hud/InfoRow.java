@@ -51,6 +51,13 @@ public record InfoRow(Component text, int color, ItemStack item, int marker, flo
     }
 
     /**
+     * @return a line of the given color with the item icon in front of the text.
+     */
+    public static InfoRow withItem(ItemStack item, Component text, int color) {
+        return new InfoRow(text, color, item, 0, NO_BAR, 0);
+    }
+
+    /**
      * @return a white line with a bar below it, filled to the fraction in the bar color.
      */
     public static InfoRow withBar(Component text, float fraction, int barColor) {
