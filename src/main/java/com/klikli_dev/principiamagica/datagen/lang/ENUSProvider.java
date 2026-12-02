@@ -369,11 +369,9 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("jei.principiamagica.libation.ka", "%s Ka, %s mB");
         this.add("jei.principiamagica.drying", "Drying");
         this.add("jei.principiamagica.imbuing", "Imbuing");
-        this.add("jei.principiamagica.imbuing.core", "Core: %s");
         this.add("jei.principiamagica.imbuing.cost_per_item", "%s Ka per item");
         this.add("jei.principiamagica.imbuing.cost_per_potency", "%s Ka per potency, up to %s");
         this.add("jei.principiamagica.crystallisation", "Crystallisation");
-        this.add("jei.principiamagica.crystallisation.chain", "Libation: %s");
         this.add("jei.principiamagica.crystallisation.ka", "%s Ka");
         this.add("jei.principiamagica.time_at_full_light", "%s s at full light");
         this.add("jei.principiamagica.time", "%s s");

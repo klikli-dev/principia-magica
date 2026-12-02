@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.compat.jei;
 
+import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleSlots;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Settling;
@@ -19,6 +20,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -33,14 +35,14 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public class LibationCategory extends AbstractRecipeCategory<Dissolution> {
 
     public static final int WIDTH = 140;
-    public static final int HEIGHT = 42;
+    public static final int HEIGHT = 52;
 
     private static final int WATER_X = JeiText.inputX(JeiText.INPUT_X, 1);
     /**
-     * The chain of the yielded libation, then its Ka and volume, one line each under the row of slots.
+     * The principle slots of the yielded libation, then its Ka and volume, one line each under the row of slots.
      */
     private static final int CHAIN_Y = JeiText.SLOT_Y + JeiText.SLOT_SIZE + 3;
-    private static final int KA_Y = CHAIN_Y + 11;
+    private static final int KA_Y = CHAIN_Y + JeiText.SLOT_SIZE + 2;
 
     private final IDrawableStatic plus;
     private final IDrawableStatic arrow;
@@ -65,6 +67,7 @@ public class LibationCategory extends AbstractRecipeCategory<Dissolution> {
             // The fluid is named just "Libation" by the game, so the tooltip names the chain, as the item tooltips do.
             output.addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.translatable("tooltip.principiamagica.libation",
                     yielded.chain().text(), yielded.volume(), yielded.ka())));
+            PrincipleSlots.addChain(builder, RecipeIngredientRole.OUTPUT, yielded.chain(), WIDTH, CHAIN_Y);
         }
     }
 
@@ -82,7 +85,6 @@ public class LibationCategory extends AbstractRecipeCategory<Dissolution> {
             JeiText.drawCentered(guiGraphics, font, Component.translatable("jei.principiamagica.libation.no_yield"), WIDTH, CHAIN_Y);
             return;
         }
-        JeiText.drawCentered(guiGraphics, font, yielded.chain().text(), WIDTH, CHAIN_Y);
         JeiText.drawCentered(guiGraphics, font, Component.translatable("jei.principiamagica.libation.ka", yielded.ka(), yielded.volume()),
                 WIDTH, KA_Y);
     }
