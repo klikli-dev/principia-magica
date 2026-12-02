@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
+import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.StorageJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
@@ -51,6 +52,13 @@ public class BlockRegistry {
                     .noOcclusion());
 
     public static final DeferredBlock<ChannelBlock> LIBATION_CHANNEL = BLOCKS.registerBlock("libation_channel", ChannelBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<FireRiserBlock> LIBATION_RISER = BLOCKS.registerBlock("libation_riser", FireRiserBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(HARDNESS, 6.0F)

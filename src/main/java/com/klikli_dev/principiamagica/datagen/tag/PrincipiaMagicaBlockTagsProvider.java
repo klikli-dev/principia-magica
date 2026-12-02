@@ -66,6 +66,7 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
             .add(BlockRegistry.PAPYRUS_VASE.get())
             .add(BlockRegistry.SEMA_TABLE.get())
             .add(BlockRegistry.LIBATION_CHANNEL.get())
+                .add(BlockRegistry.LIBATION_RISER.get())
                 .add(BlockRegistry.DRYING_SLAB.get());
     }
 }

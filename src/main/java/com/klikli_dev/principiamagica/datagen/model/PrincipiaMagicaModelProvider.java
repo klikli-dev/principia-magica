@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
+import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
@@ -97,6 +98,21 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");
         channelBlockState(blockModels, BlockRegistry.LIBATION_CHANNEL.get());
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_CHANNEL.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_channel")));
+        riserBlockState(blockModels, BlockRegistry.LIBATION_RISER.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_RISER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_riser")));
+    }
+
+    /**
+     * The pipe is always there. The cap closes an open top with nothing above it, and each outlet is modelled for north and turned to its side.
+     */
+    private static void riserBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(plainVariant("libation_riser"));
+        generator.with(new ConditionBuilder().term(FireRiserBlock.CAP, true), plainVariant("libation_riser_cap"));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            generator.with(new ConditionBuilder().term(FireRiserBlock.outletProperty(side), true), plainVariant("libation_riser_outlet").with(yRotation(side)));
+        }
+        blockModels.blockStateOutput.accept(generator);
     }
 
     /**

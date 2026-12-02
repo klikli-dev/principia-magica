@@ -120,8 +120,23 @@ public final class LibationDrain {
     }
 
     /**
-     * Moves one portion out of the tank into the block at the target, see {@link LibationFlow#DRAIN_AMOUNT}. Shared by the drains and the
-     * libation channel.
+     * @return true if the block at pos takes libation from the given face: a libation container, or a fluid capability on that face.
+     */
+    public static boolean canReceive(Level level, BlockPos pos, Direction face) {
+        return level.getBlockEntity(pos) instanceof LibationContainer || level.getCapability(Capabilities.Fluid.BLOCK, pos, face) != null;
+    }
+
+    /**
+     * Moves one portion out of the tank into the block at the target, from the bottom face of the target. See {@link #moveInto(Level,
+     * LibationTank, BlockPos, Direction)}.
+     */
+    public static int moveInto(Level level, LibationTank tank, BlockPos target) {
+        return moveInto(level, tank, target, Direction.UP);
+    }
+
+    /**
+     * Moves one portion out of the tank into the block at the target, see {@link LibationFlow#DRAIN_AMOUNT}. Shared by the drains, the
+     * libation channel and the fire lift.
      * <p>
      * A block of ours that holds libation receives the Ka directly ({@link LibationTank#move}), a full portion keeps the sub-mB
      * remainder. Any other block receives mB through its fluid capability, see {@link LibationTank} for that rule.
@@ -129,13 +144,14 @@ public final class LibationDrain {
      * @param level  the level of the target.
      * @param tank   the tank that gives the portion.
      * @param target the block the portion flows into.
+     * @param face   the face of the target the portion enters through, for the fluid capability.
      * @return the volume in mB that moved.
      */
-    public static int moveInto(Level level, LibationTank tank, BlockPos target) {
+    public static int moveInto(Level level, LibationTank tank, BlockPos target, Direction face) {
         if (level.getBlockEntity(target) instanceof LibationContainer container) {
             return LibationTank.move(tank, container.libationTank(), LibationFlow.DRAIN_AMOUNT).volume();
         }
-        ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, target, Direction.UP);
+        ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, target, face);
         if (handler == null) {
             return 0;
         }

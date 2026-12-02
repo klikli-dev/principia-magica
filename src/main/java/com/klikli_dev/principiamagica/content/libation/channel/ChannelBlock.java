@@ -146,7 +146,7 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
     }
 
     private static ChannelSide sideFor(BlockState neighbour, Direction side, ChannelSide current) {
-        if (!ChannelConnectable.connects(neighbour)) {
+        if (!ChannelConnectable.connects(neighbour, side.getOpposite())) {
             return ChannelSide.NONE;
         }
         if (current != ChannelSide.NONE) {

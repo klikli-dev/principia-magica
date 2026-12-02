@@ -1,0 +1,52 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_riser"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_riser_cap"
+      },
+      "when": {
+        "cap": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_riser_outlet"
+      },
+      "when": {
+        "outlet_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_riser_outlet",
+        "y": 90
+      },
+      "when": {
+        "outlet_east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_riser_outlet",
+        "y": 180
+      },
+      "when": {
+        "outlet_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_riser_outlet",
+        "y": 270
+      },
+      "when": {
+        "outlet_west": "true"
+      }
+    }
+  ]
+}
