@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.libation.PrincipleDripOptions;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
@@ -24,6 +25,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -46,6 +48,8 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     private static final float FIZZ_SIZE = 0.05F;
     private static final int FIZZ_AGE = 14;
     private static final float STEAM_CHANCE = 0.06F;
+    private static final float FIREBOX_CRACKLE_CHANCE = 0.05F;
+    private static final float FIREBOX_SMOKE_CHANCE = 0.3F;
 
     @Override
     public void tickSlab(Level level, BlockPos pos, BlockState state, LibationSlabBlockEntity slab) {
@@ -96,6 +100,35 @@ public final class LibationEffects implements LibationClientEffects.Handler {
             return;
         }
         spawnDrip(clientLevel, pos, Direction.NORTH, LibationGeometry.CHANNEL_DRIP, channel.getDrainColor(), pos.below());
+    }
+
+    /**
+     * The lit firebox crackles and smokes at its opening, like a furnace. The drips fall from the side outlets of the column, one after
+     * another, see {@link FireLiftBlockEntity#nextDripOutlet}.
+     */
+    @Override
+    public void tickFireLift(Level level, BlockPos pos, BlockState state, FireLiftBlockEntity lift) {
+        if (!(level instanceof ClientLevel clientLevel)) {
+            return;
+        }
+        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        if (state.getValue(BlockStateProperties.LIT)) {
+            RandomSource random = level.getRandom();
+            Vec3 opening = LibationGeometry.toWorld(pos, facing, LibationGeometry.LIFT_FIREBOX.x(), LibationGeometry.LIFT_FIREBOX.y(), LibationGeometry.LIFT_FIREBOX.z());
+            if (random.nextFloat() < FIREBOX_CRACKLE_CHANCE) {
+                clientLevel.playLocalSound(opening.x, opening.y, opening.z, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.6F, 1.0F, false);
+            }
+            if (random.nextFloat() < FIREBOX_SMOKE_CHANCE) {
+                clientLevel.addParticle(ParticleTypes.SMOKE, opening.x, opening.y, opening.z, 0.0, 0.03, 0.0);
+            }
+        }
+        if (!lift.getDrips().tick()) {
+            return;
+        }
+        FireLiftBlockEntity.Outlet outlet = lift.nextDripOutlet(level, pos);
+        if (outlet != null && outlet.side() != null) {
+            spawnDrip(clientLevel, outlet.source(), outlet.side(), LibationGeometry.LIFT_OUTLET_DRIP, lift.getDrainColor(), outlet.target());
+        }
     }
 
     @Override

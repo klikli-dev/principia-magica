@@ -16,10 +16,12 @@ import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.libation.slab.InsertOnlyResourceHandler;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -87,6 +89,10 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     private int cooldown;
     private int nextOutlet;
     private int burnRemaining;
+    /**
+     * Toggled on each drip, so the drip sound plays on every other portion.
+     */
+    private boolean playDripSound;
     private long lastMove = -LIT_TIMEOUT - 1L;
     private int drainColor = Chain.EMPTY.color();
     /**
@@ -188,6 +194,10 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
                 this.lastMove = level.getGameTime();
                 if (outlet.side() != null) {
                     level.blockEvent(pos, state.getBlock(), LibationFlow.EVENT_DRIP, moved);
+                    this.playDripSound = !this.playDripSound;
+                    if (this.playDripSound) {
+                        level.playSound(null, outlet.target(), SoundRegistry.SPOUT_DRIP.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                    }
                 }
                 return;
             }

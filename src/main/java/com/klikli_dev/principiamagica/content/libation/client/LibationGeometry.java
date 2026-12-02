@@ -68,6 +68,16 @@ public final class LibationGeometry {
     public static final Point CHANNEL_DRIP = new Point(8.0F, 0.5F, 8.0F);
 
     /**
+     * Drip point of a riser outlet, at the mouth of the pipe on its side. The drip falls onto the channel beside the outlet.
+     */
+    public static final Point LIFT_OUTLET_DRIP = new Point(8.0F, 2.0F, -0.5F);
+
+    /**
+     * The opening of the firebox of a Fire Lift, the smoke rises from here.
+     */
+    public static final Point LIFT_FIREBOX = new Point(8.0F, 3.0F, -1.0F);
+
+    /**
      * Drip point of a Wabet Basin or Steeping Jar. The vessel tap nozzle ends above the centre of the cell below it, so drips fall straight down.
      */
     public static final Point VESSEL_DRIP = new Point(8.0F, 1.5F, 8.0F);
