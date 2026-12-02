@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.compat.jade;
 
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
+import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlock;
@@ -27,6 +28,7 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerFluidStorage(hidden, ImbuingTroughBlock.class);
         registration.registerFluidStorage(hidden, VesselBlock.class);
         registration.registerFluidStorage(hidden, ChannelBlock.class);
+        registration.registerFluidStorage(hidden, DryingSlabBlock.class);
     }
 
     @Override
@@ -36,6 +38,7 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, ImbuingTroughBlock.class);
         registration.registerBlockComponent(provider, VesselBlock.class);
         registration.registerBlockComponent(provider, ChannelBlock.class);
+        registration.registerBlockComponent(provider, DryingSlabBlock.class);
         registration.registerFluidStorageClient(HiddenFluidStorage.INSTANCE);
     }
 }

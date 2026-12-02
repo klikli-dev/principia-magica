@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.compat.jade;
 
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
+import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
@@ -29,7 +30,12 @@ public class LibationJadeProvider implements IBlockComponentProvider {
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         BlockEntity blockEntity = accessor.getBlockEntity();
-        if (blockEntity instanceof SemaTableBlockEntity sema) {
+        if (blockEntity instanceof DryingSlabBlockEntity drying) {
+            Level level = accessor.getLevel();
+            for (LibationHud.Row row : LibationHud.dryingRows(drying, level.getGameTime(), 0.0F)) {
+                tooltip.add(row.text());
+            }
+        } else if (blockEntity instanceof SemaTableBlockEntity sema) {
             Level level = accessor.getLevel();
             tooltip.add(LibationHud.libationLine(sema.getLibation()));
             for (LibationHud.Row row : LibationHud.semaRows(sema, level, level.getGameTime(), 0.0F)) {

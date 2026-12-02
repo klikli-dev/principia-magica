@@ -92,24 +92,7 @@ public class LibationHud {
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof DryingSlabBlockEntity drying) {
-            Libation libation = drying.getLibation();
-            if (!libation.isEmpty()) {
-                rows.add(libationRow(libation, libation.volume() / (float) drying.libationTank().limits().maxVolume()));
-            }
-            Optional<DryingRecipe> recipe = drying.getInput().isEmpty() ? Optional.empty() : LibationRecipes.drying(drying.getInput());
-            Optional<CrystallisationRecipe> crystallisation = recipe.isPresent()
-                    ? Optional.empty()
-                    : LibationRecipes.crystallisation(drying.getInput(), libation);
-            if (recipe.isPresent()) {
-                rows.add(progressRow("hud.principiamagica.drying",
-                        drying.getDisplayProgress(level.getGameTime(), partialTick) / recipe.get().time()));
-            } else if (crystallisation.isPresent()) {
-                rows.add(progressRow("hud.principiamagica.crystallising",
-                        drying.getDisplayProgress(level.getGameTime(), partialTick) / crystallisation.get().time()));
-            }
-            if (drying.blockedReason() != null) {
-                rows.add(Row.plain(blockedLine(drying.blockedReason())));
-            }
+            rows.addAll(dryingRows(drying, level.getGameTime(), partialTick));
         } else if (blockEntity instanceof LibationSlabBlockEntity slab) {
             Libation stored = slab.getStored();
             rows.add(libationRow(stored, stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY));
@@ -212,6 +195,32 @@ public class LibationHud {
             return Component.translatable("hud.principiamagica.libation.empty");
         }
         return Component.translatable("hud.principiamagica.libation", libation.chain().text(), libation.volume(), libation.ka());
+    }
+
+    /**
+     * @return the rows of the drying slab: its libation if it holds any, the drying or crystallising progress, or the reason it waits.
+     * Shared with the Jade plugin.
+     */
+    public static List<Row> dryingRows(DryingSlabBlockEntity drying, long gameTime, float partialTick) {
+        List<Row> rows = new ArrayList<>();
+        Libation libation = drying.getLibation();
+        if (!libation.isEmpty()) {
+            rows.add(libationRow(libation, libation.volume() / (float) drying.libationTank().limits().maxVolume()));
+        }
+        Optional<DryingRecipe> recipe = drying.getInput().isEmpty() ? Optional.empty() : LibationRecipes.drying(drying.getInput());
+        Optional<CrystallisationRecipe> crystallisation = recipe.isPresent()
+                ? Optional.empty()
+                : LibationRecipes.crystallisation(drying.getInput(), libation);
+        if (recipe.isPresent()) {
+            rows.add(progressRow("hud.principiamagica.drying", drying.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
+        } else if (crystallisation.isPresent()) {
+            rows.add(progressRow("hud.principiamagica.crystallising",
+                    drying.getDisplayProgress(gameTime, partialTick) / crystallisation.get().time()));
+        }
+        if (drying.blockedReason() != null) {
+            rows.add(Row.plain(blockedLine(drying.blockedReason())));
+        }
+        return rows;
     }
 
     /**
