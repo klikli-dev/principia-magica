@@ -11,7 +11,13 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Technique;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
@@ -59,6 +65,11 @@ public final class LibationInfo {
         List<InfoRow> rows = new ArrayList<>();
         long gameTime = level.getGameTime();
 
+        // A riser has no block entity: its row points to the lift it belongs to
+        if (state.getBlock() instanceof FireRiserBlock) {
+            rows.add(riserRow(level, pos));
+        }
+
         if (blockEntity instanceof DryingSlabBlockEntity drying) {
             rows.addAll(dryingRows(drying, gameTime, partialTick));
         } else if (blockEntity instanceof LibationSlabBlockEntity slab) {
@@ -100,6 +111,17 @@ public final class LibationInfo {
             InfoRow pass = passRow(vessel, gameTime, partialTick);
             if (pass != null) {
                 rows.add(pass);
+            }
+        } else if (blockEntity instanceof FireLiftBlockEntity lift) {
+            Libation libation = lift.getLibation();
+            rows.add(libationRow(libation, libation.volume() / (float) lift.libationTank().limits().maxVolume()));
+            rows.addAll(liftRows(lift, level, pos));
+        } else if (blockEntity instanceof ChannelBlockEntity channel) {
+            Libation libation = channel.getLibation();
+            rows.add(libationRow(libation, libation.volume() / (float) channel.libationTank().limits().maxVolume()));
+            if (hasSealableSide(state)) {
+                rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.channel.hint.seal", KeyCombo.CROUCH_RIGHT_CLICK.component()),
+                        InfoRow.NEUTRAL_COLOR));
             }
         } else if (blockEntity instanceof LibationContainer container) {
             Libation libation = container.getLibation();
@@ -301,6 +323,103 @@ public final class LibationInfo {
     }
 
     /**
+     * The rows of the Fire Lift after its libation: the fuel, the burn in progress, the status, the column and the hints. The statuses
+     * follow the order the lift checks in its tick, see {@link FireLiftBlockEntity}.
+     */
+    private static List<InfoRow> liftRows(FireLiftBlockEntity lift, Level level, BlockPos pos) {
+        List<InfoRow> rows = new ArrayList<>();
+        ItemStack fuel = lift.getFuel();
+        if (!fuel.isEmpty()) {
+            rows.add(InfoRow.withItem(fuel, Component.translatable("hud.principiamagica.lift.fuel", fuel.getHoverName(), fuel.getCount())));
+        }
+        int burnRemaining = lift.getBurnRemaining();
+        if (burnRemaining > 0) {
+            float fraction = lift.getBurnDuration() > 0 ? burnRemaining / (float) lift.getBurnDuration() : 0.0F;
+            int seconds = (burnRemaining + 19) / 20;
+            rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.lift.burning", seconds), fraction, BURN_COLOR));
+        }
+
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lift.status",
+                liftStatusText(lift, level, pos))));
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lift.column",
+                columnHeight(level, pos), FireLiftBlockEntity.TIER.maxRisers(), FireLiftBlockEntity.scanColumn(level, pos).size())));
+
+        if (fuel.isEmpty() || fuel.getCount() < fuel.getMaxStackSize()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.lift.hint.add_fuel", KeyCombo.RIGHT_CLICK.component()),
+                    InfoRow.NEUTRAL_COLOR));
+        }
+        if (!fuel.isEmpty()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.lift.hint.take_fuel", KeyCombo.RIGHT_CLICK.component()),
+                    InfoRow.NEUTRAL_COLOR));
+        }
+        return rows;
+    }
+
+    /**
+     * The status of the lift in the order its tick checks: empty, paused by redstone, no fuel, no outlet taking libation, else lifting.
+     */
+    private static Component liftStatusText(FireLiftBlockEntity lift, Level level, BlockPos pos) {
+        if (lift.getLibation().isEmpty()) {
+            return Component.translatable("hud.principiamagica.lift.status.empty");
+        }
+        if (level.hasNeighborSignal(pos)) {
+            return Component.translatable("hud.principiamagica.lift.status.paused");
+        }
+        if (lift.getFuel().isEmpty() && lift.getBurnRemaining() <= 0) {
+            return Component.translatable("hud.principiamagica.lift.status.no_fuel");
+        }
+        for (FireLiftBlockEntity.Outlet outlet : FireLiftBlockEntity.scanColumn(level, pos)) {
+            if (LibationDrain.canReceive(level, outlet.target(), outlet.face())) {
+                return Component.translatable("hud.principiamagica.lift.status.lifting");
+            }
+        }
+        return Component.translatable("hud.principiamagica.lift.status.no_outlet");
+    }
+
+    /**
+     * @return the number of risers stacked on the lift at the position, not counting the lift. Stops at the first block that is not a riser.
+     */
+    private static int columnHeight(Level level, BlockPos pos) {
+        int height = 0;
+        while (level.getBlockState(pos.above(height + 1)).getBlock() instanceof FireRiserBlock) {
+            height++;
+        }
+        return height;
+    }
+
+    /**
+     * The row of a riser: the status of the lift it belongs to and its place in the column, or why it is not served.
+     */
+    private static InfoRow riserRow(Level level, BlockPos pos) {
+        int maxRisers = FireLiftBlockEntity.TIER.maxRisers();
+        int distance = 1;
+        BlockPos cursor = pos.below();
+        while (level.getBlockState(cursor).getBlock() instanceof FireRiserBlock) {
+            distance++;
+            cursor = cursor.below();
+        }
+        if (!(level.getBlockEntity(cursor) instanceof FireLiftBlockEntity lift)) {
+            return InfoRow.colored(Component.translatable("hud.principiamagica.riser.no_lift"), InfoRow.NEUTRAL_COLOR);
+        }
+        if (distance > maxRisers) {
+            return InfoRow.colored(Component.translatable("hud.principiamagica.riser.over_limit", maxRisers), InfoRow.NEUTRAL_COLOR);
+        }
+        return InfoRow.plain(Component.translatable("hud.principiamagica.riser.served", liftStatusText(lift, level, cursor), distance, maxRisers));
+    }
+
+    /**
+     * @return true if a side of the channel is connected or sealed, so the seal gesture does something.
+     */
+    private static boolean hasSealableSide(BlockState channel) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (channel.getValue(ChannelBlock.sideProperty(side)) != ChannelSide.NONE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * @return the line with the technique the machine runs.
      */
     private static Component techniqueLine(Technique technique) {
@@ -357,4 +476,9 @@ public final class LibationInfo {
      * The green of a finished result that waits in an output.
      */
     private static final int READY_COLOR = 0xFF55DD55;
+
+    /**
+     * The orange of the burn bar of the Fire Lift, distinct from the gold of the crafting bars and the chain color of the libation bar.
+     */
+    private static final int BURN_COLOR = 0xFFE8743B;
 }

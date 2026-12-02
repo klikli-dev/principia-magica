@@ -67,6 +67,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
 
     private static final String FUEL_KEY = "fuel";
     private static final String BURN_KEY = "burn";
+    private static final String BURN_DURATION_KEY = "burn_duration";
     private static final String COLOR_KEY = "drain_color";
 
     /**
@@ -89,6 +90,10 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     private int cooldown;
     private int nextOutlet;
     private int burnRemaining;
+    /**
+     * The ticks the burn in progress lasts in total, for the burn bar of the HUD.
+     */
+    private int burnDuration;
     /**
      * Toggled on each drip, so the drip sound plays on every other portion.
      */
@@ -211,6 +216,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         if (this.burnRemaining <= 0) {
             ItemResource resource = this.fuel.getResource(0);
             this.burnRemaining = level.fuelValues().burnDuration(resource.toStack());
+            this.burnDuration = this.burnRemaining;
             try (Transaction transaction = Transaction.open(null)) {
                 this.fuel.extract(0, resource, 1, transaction);
                 transaction.commit();
@@ -303,6 +309,28 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     }
 
     /**
+     * @return the fuel stack in the firebox, empty if there is none. Read by the info model.
+     */
+    public ItemStack getFuel() {
+        ItemResource resource = this.fuel.getResource(0);
+        return resource.isEmpty() ? ItemStack.EMPTY : resource.toStack(this.fuel.getAmountAsInt(0));
+    }
+
+    /**
+     * @return the ticks left of the burn in progress, zero if nothing burns. Read by the info model.
+     */
+    public int getBurnRemaining() {
+        return this.burnRemaining;
+    }
+
+    /**
+     * @return the ticks the burn in progress lasts in total. Read by the info model.
+     */
+    public int getBurnDuration() {
+        return this.burnDuration;
+    }
+
+    /**
      * @return the drip queue of the client, filled by the drip events of the server.
      */
     public DripEmitter getDrips() {
@@ -358,6 +386,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         this.tank.deserialize(input.childOrEmpty("libation"));
         this.fuel.deserialize(input.childOrEmpty(FUEL_KEY));
         this.burnRemaining = input.getIntOr(BURN_KEY, 0);
+        this.burnDuration = input.getIntOr(BURN_DURATION_KEY, 0);
         this.drainColor = input.getIntOr(COLOR_KEY, Chain.EMPTY.color());
     }
 
@@ -367,6 +396,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         this.tank.serialize(output.child("libation"));
         this.fuel.serialize(output.child(FUEL_KEY));
         output.putInt(BURN_KEY, this.burnRemaining);
+        output.putInt(BURN_DURATION_KEY, this.burnDuration);
         output.putInt(COLOR_KEY, this.drainColor);
     }
 

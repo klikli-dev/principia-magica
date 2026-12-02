@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.compat.jade;
 
 import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
@@ -34,10 +35,11 @@ public final class JadeCoverage {
     }
 
     /**
-     * @return true if Jade's generic item rows of the accessed block are redundant: our information shows its items, which is the imbuing
-     * trough only.
+     * @return true if Jade's generic item rows of the accessed block are redundant: our information shows its items, which are the imbuing
+     * trough and the fuel of the Fire Lift.
      */
     public static boolean coversItems(Accessor<?> accessor) {
-        return ownInfoShown() && accessor instanceof BlockAccessor block && block.getBlockEntity() instanceof ImbuingTroughBlockEntity;
+        return ownInfoShown() && accessor instanceof BlockAccessor block
+                && (block.getBlockEntity() instanceof ImbuingTroughBlockEntity || block.getBlockEntity() instanceof FireLiftBlockEntity);
     }
 }
