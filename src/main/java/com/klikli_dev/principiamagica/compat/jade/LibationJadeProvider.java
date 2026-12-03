@@ -30,6 +30,6 @@ public class LibationJadeProvider implements IBlockComponentProvider {
         }
         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         JadeRows.add(tooltip, LibationInfo.rows(accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(),
-                accessor.getBlockEntity(), partialTick));
+                accessor.getBlockEntity(), partialTick, accessor.getHitResult().getLocation()));
     }
 }

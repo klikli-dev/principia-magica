@@ -60,19 +60,12 @@ public final class LibationInfo {
      * @param state        the state of the block.
      * @param blockEntity  the block entity at the position, may be null.
      * @param partialTick  the partial tick for the interpolated progress, zero on the server side of a tooltip.
+     * @param hitLocation  the location the player's crosshair hits on the block. The channel hint picks the side from it, the same way the
+     *                     sneak-use does, so every caller must pass the hit: the crosshair HUD and Jade both do.
      * @return the rows of the block, empty if it shows nothing.
      */
-    public static List<InfoRow> rows(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, float partialTick) {
-        return rows(level, pos, state, blockEntity, partialTick, null);
-    }
-
-    /**
-     * @param hitLocation the location the crosshair hits on the block, to tell which side a click targets. Null when there is no crosshair,
-     *                    such as in a tooltip, and then the channel shows no side hint.
-     * @see #rows(Level, BlockPos, BlockState, BlockEntity, float)
-     */
     public static List<InfoRow> rows(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, float partialTick,
-                                     @Nullable Vec3 hitLocation) {
+                                     Vec3 hitLocation) {
         List<InfoRow> rows = new ArrayList<>();
         long gameTime = level.getGameTime();
 
@@ -428,10 +421,10 @@ public final class LibationInfo {
      * unseal a sealed one. The side is picked by {@link ChannelBlock#sideAt}, the same function the server uses. A side without a channel
      * does nothing, so it gets no hint.
      *
-     * @return the hint row, or null when the click would do nothing or the crosshair is unknown.
+     * @return the hint row, or null when the click would do nothing.
      */
-    private static @Nullable InfoRow channelSideHint(BlockState channel, BlockPos pos, @Nullable Vec3 hitLocation) {
-        if (hitLocation == null || !(channel.getBlock() instanceof ChannelBlock)) {
+    private static @Nullable InfoRow channelSideHint(BlockState channel, BlockPos pos, Vec3 hitLocation) {
+        if (!(channel.getBlock() instanceof ChannelBlock)) {
             return null;
         }
         ChannelSide side = channel.getValue(ChannelBlock.sideProperty(ChannelBlock.sideAt(pos, hitLocation)));
