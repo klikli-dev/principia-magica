@@ -147,7 +147,7 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
     /**
      * @return the liquid area of the arm that faces the side, the same cross-section as the core, from the core to the cell edge.
      */
-    private static LiquidArea armLiquid(Direction side) {
+    public static LiquidArea armLiquid(Direction side) {
         return switch (side) {
             case EAST -> new LiquidArea(11.0F, 16.0F, 5.0F, 11.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());
             case SOUTH -> new LiquidArea(5.0F, 11.0F, 11.0F, 16.0F, LIQUID_CORE.bottom(), LIQUID_CORE.top(), LIQUID_CORE.capacity(), LIQUID_CORE.minFilm());

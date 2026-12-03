@@ -66,6 +66,49 @@ public final class LiquidRenderer {
         });
     }
 
+    /**
+     * A vertical face of the liquid, between two surfaces at the same place: from {@code yBottom} up to {@code yTop}, along the segment from
+     * (ax, az) to (bx, bz). It is submitted twice, once for each winding, so it shows from both sides. The one facing the viewer is the one
+     * drawn, the other is culled.
+     *
+     * @param wall the segment and the heights, in blocks.
+     */
+    public static void submitWall(LiquidRenderState state, PoseStack poseStack, SubmitNodeCollector collector, SpriteGetter sprites, Wall wall) {
+        TextureAtlasSprite sprite = sprites.get(WATER_STILL);
+        int color = state.color;
+        int light = state.lightCoords;
+        float u0 = sprite.getU(0.0F);
+        float u1 = sprite.getU(1.0F);
+        float v0 = sprite.getV(0.0F);
+        float v1 = sprite.getV(1.0F);
+
+        collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), (pose, buffer) -> {
+            // front: from the first end to the second, up the wall
+            vertex(pose, buffer, wall.ax(), wall.yBottom(), wall.az(), u0, v1, color, light);
+            vertex(pose, buffer, wall.bx(), wall.yBottom(), wall.bz(), u1, v1, color, light);
+            vertex(pose, buffer, wall.bx(), wall.yTop(), wall.bz(), u1, v0, color, light);
+            vertex(pose, buffer, wall.ax(), wall.yTop(), wall.az(), u0, v0, color, light);
+            // back: the same quad in the opposite order
+            vertex(pose, buffer, wall.ax(), wall.yTop(), wall.az(), u0, v0, color, light);
+            vertex(pose, buffer, wall.bx(), wall.yTop(), wall.bz(), u1, v0, color, light);
+            vertex(pose, buffer, wall.bx(), wall.yBottom(), wall.bz(), u1, v1, color, light);
+            vertex(pose, buffer, wall.ax(), wall.yBottom(), wall.az(), u0, v1, color, light);
+        });
+    }
+
+    /**
+     * A vertical face of a liquid surface, see {@link #submitWall}.
+     *
+     * @param ax      the x of the first end, in blocks.
+     * @param az      the z of the first end, in blocks.
+     * @param bx      the x of the second end, in blocks.
+     * @param bz      the z of the second end, in blocks.
+     * @param yBottom the height of the bottom edge, in blocks.
+     * @param yTop    the height of the top edge, in blocks.
+     */
+    public record Wall(float ax, float az, float bx, float bz, float yBottom, float yTop) {
+    }
+
     private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, float u, float v, int color, int light) {
         buffer.addVertex(pose, x, y, z)
                 .setColor(color)
