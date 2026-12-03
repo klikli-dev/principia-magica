@@ -9,7 +9,6 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -110,8 +109,8 @@ public class NatronSpongeGameTests {
         ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get());
 
         helper.runAfterDelay(20, () -> {
-            helper.assertTrue(jar.drainHold(TapMode.RESULTS) == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS,
-                    "The steeping jar should be mid-cure, the drain gate says " + jar.drainHold(TapMode.RESULTS));
+            helper.assertTrue(jar.drainHold() == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS,
+                    "The steeping jar should be mid-cure, the drain gate says " + jar.drainHold());
             InteractionResult result = use(helper, player, sponge, ORIGIN);
             helper.assertTrue(result == InteractionResult.SUCCESS, "The sponge should pour out the jar, got " + result);
             helper.assertTrue(jar.libationTank().isEmpty(),
@@ -132,8 +131,8 @@ public class NatronSpongeGameTests {
         ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get());
 
         helper.runAfterDelay(20, () -> {
-            helper.assertTrue(basin.drainHold(TapMode.RESULTS) == VesselBlockEntity.DrainHold.AWAITING_RESULT,
-                    "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold(TapMode.RESULTS));
+            helper.assertTrue(basin.drainHold() == VesselBlockEntity.DrainHold.AWAITING_RESULT,
+                    "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold());
             InteractionResult result = use(helper, player, sponge, ORIGIN);
             helper.assertTrue(result == InteractionResult.SUCCESS, "The sponge should pour out the basin, got " + result);
             helper.assertTrue(basin.libationTank().isEmpty(),

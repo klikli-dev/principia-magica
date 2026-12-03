@@ -13,7 +13,6 @@ import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
-import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -215,7 +214,7 @@ public class ClayPhialItem extends Item {
     /**
      * Uses the phial on one of our containers, moving Ka directly. Normal click pours into the container, crouch-click tops up from
      * it. Pouring into an empty phial is a fill. A vessel holds back what a results tap holds back, see
-     * {@link VesselBlockEntity#drainHold(TapMode)}: a phial that is refused says why in the overlay, and does not fall through.
+     * {@link VesselBlockEntity#drainHold()}: a phial that is refused says why in the overlay, and does not fall through.
      */
     private InteractionResult useOnContainer(Level level, BlockPos pos, LibationContainer container, LibationTank tank, Player player, InteractionHand hand) {
         ItemAccess itemAccess = ItemAccess.forPlayerInteraction(player, hand).oneByOne();
@@ -251,7 +250,7 @@ public class ClayPhialItem extends Item {
      * phial takes what a results tap takes.
      */
     private static VesselBlockEntity.@Nullable DrainHold drainHold(LibationContainer container) {
-        return container instanceof VesselBlockEntity vessel ? vessel.drainHold(TapMode.RESULTS) : null;
+        return container instanceof VesselBlockEntity vessel ? vessel.drainHold() : null;
     }
 
     /**

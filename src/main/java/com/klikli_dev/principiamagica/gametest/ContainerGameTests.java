@@ -12,7 +12,6 @@ import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
-import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
@@ -95,14 +94,14 @@ public class ContainerGameTests {
     }
 
     /**
-     * A results tap holds raw input back: the unlit Basin cannot process a single Silt, and the tap keeps it in the basin.
+     * A tap holds raw input back: the unlit Basin cannot process a single Silt, and the tap keeps it in the basin.
      */
-    public static void resultsTapHoldsRawInput(GameTestHelper helper) {
+    public static void tapHoldsRawInput(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
-        helper.setBlock(TAP, tap(TapMode.RESULTS));
+        helper.setBlock(TAP, tap());
 
         helper.runAfterDelay(60, () -> {
             helper.assertTrue(basin.libationTank().libation().volume() == 100,
@@ -113,31 +112,14 @@ public class ContainerGameTests {
     }
 
     /**
-     * An all-libation tap passes unprocessable input through: the same single Silt drains into the storage jar.
-     */
-    public static void allTapPassesUnprocessableInput(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
-        VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
-        helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
-        helper.setBlock(TAP, tap(TapMode.ALL));
-
-        helper.runAfterDelay(100, () -> {
-            helper.assertTrue(basin.libationTank().libation().volume() < 100, "An all-libation tap should drain the raw Silt");
-            helper.assertTrue(!vessel(helper, TAP.below()).libationTank().isEmpty(), "The storage jar should receive the raw Silt");
-            helper.succeed();
-        });
-    }
-
-    /**
-     * A results tap drains the result of a pass once it is processed: the lit Basin unites Silt and Ash into Shard, 80 mB, and the tap
+     * A tap drains the result of a pass once it is processed: the lit Basin unites Silt and Ash into Shard, 80 mB, and the tap
      * empties the basin into the jar below.
      */
-    public static void resultsTapDrainsResult(GameTestHelper helper) {
+    public static void tapDrainsResult(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
         helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
-        helper.setBlock(TAP, tap(TapMode.RESULTS));
+        helper.setBlock(TAP, tap());
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
             basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
@@ -152,7 +134,7 @@ public class ContainerGameTests {
     }
 
     /**
-     * The Steeping Jar mid-cure does not drain, even through an all-libation tap: the dark union of Silt and Ash takes 220 ticks, and the
+     * The Steeping Jar mid-cure does not drain, even through a vessel tap: the dark union of Silt and Ash takes 220 ticks, and the
      * jar keeps its contents until the pass completes.
      */
     public static void steepingJarMidCureDoesNotDrain(GameTestHelper helper) {
@@ -160,7 +142,7 @@ public class ContainerGameTests {
         VesselBlockEntity jar = vessel(helper, ORIGIN);
         jar.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
-        helper.setBlock(TAP, tap(TapMode.ALL));
+        helper.setBlock(TAP, tap());
 
         helper.runAfterDelay(100, () -> {
             helper.assertTrue(!jar.isProcessed(), "The steeping jar should still be curing at tick 100");
@@ -169,34 +151,6 @@ public class ContainerGameTests {
             helper.assertTrue(vessel(helper, TAP.below()).libationTank().isEmpty(), "No libation should reach the storage jar mid-cure");
             helper.succeed();
         });
-    }
-
-    /**
-     * Sneaking with the stylus on the tap of a processing vessel switches its mode, results only and all libation, back and forth. The tap
-     * of a storage jar has no mode, so the same click leaves its mode alone.
-     */
-    public static void stylusSwitchesTapMode(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
-        helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
-        helper.setBlock(TAP, tap(TapMode.RESULTS));
-        // A storage jar with its tap, on the row north of the basin
-        BlockPos storage = ORIGIN.north();
-        helper.setBlock(storage, BlockRegistry.STORAGE_JAR.get().defaultBlockState());
-        helper.setBlock(storage.east(), tap(TapMode.RESULTS));
-
-        Player player = helper.makeMockServerPlayerInLevel();
-        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
-        player.setShiftKeyDown(true);
-
-        sneakClick(helper, player, stylus, TAP);
-        helper.assertTrue(tapMode(helper, TAP) == TapMode.ALL, "A sneaking click should switch the tap to all libation, is " + tapMode(helper, TAP));
-        sneakClick(helper, player, stylus, TAP);
-        helper.assertTrue(tapMode(helper, TAP) == TapMode.RESULTS, "A second click should switch back to results only, is " + tapMode(helper, TAP));
-
-        sneakClick(helper, player, stylus, storage.east());
-        helper.assertTrue(tapMode(helper, storage.east()) == TapMode.RESULTS, "The tap of a storage jar has no mode and should not change");
-        helper.succeed();
     }
 
     /**
@@ -240,8 +194,8 @@ public class ContainerGameTests {
         jar.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
 
         helper.runAfterDelay(20, () -> {
-            helper.assertTrue(jar.drainHold(TapMode.RESULTS) == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS,
-                    "The steeping jar should be mid-cure, the drain gate says " + jar.drainHold(TapMode.RESULTS));
+            helper.assertTrue(jar.drainHold() == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS,
+                    "The steeping jar should be mid-cure, the drain gate says " + jar.drainHold());
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
             InteractionResult result = useHeld(helper, player, ORIGIN);
@@ -263,8 +217,8 @@ public class ContainerGameTests {
         basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
 
         helper.runAfterDelay(20, () -> {
-            helper.assertTrue(basin.drainHold(TapMode.RESULTS) == VesselBlockEntity.DrainHold.AWAITING_RESULT,
-                    "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold(TapMode.RESULTS));
+            helper.assertTrue(basin.drainHold() == VesselBlockEntity.DrainHold.AWAITING_RESULT,
+                    "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold());
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
             InteractionResult result = useHeld(helper, player, ORIGIN);
@@ -377,25 +331,12 @@ public class ContainerGameTests {
         return (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
     }
 
-    private static TapMode tapMode(GameTestHelper helper, BlockPos pos) {
-        return helper.getBlockState(pos).getValue(VesselTapBlock.MODE);
-    }
-
     /**
-     * Clicks the block with the stylus held by the sneaking player, as a use on the block would.
+     * A vessel tap facing east at the tap position, open.
      */
-    private static void sneakClick(GameTestHelper helper, Player player, ItemStack stylus, BlockPos pos) {
-        BlockPos clicked = helper.absolutePos(pos);
-        stylus.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false)));
-    }
-
-    /**
-     * A vessel tap facing east at the tap position, open, in the given mode.
-     */
-    private static BlockState tap(TapMode mode) {
+    private static BlockState tap() {
         return BlockRegistry.VESSEL_TAP.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)
-                .setValue(BlockStateProperties.OPEN, true)
-                .setValue(VesselTapBlock.MODE, mode);
+                .setValue(BlockStateProperties.OPEN, true);
     }
 }

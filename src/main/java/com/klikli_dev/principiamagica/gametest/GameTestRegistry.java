@@ -799,19 +799,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("container_slab_takes_identical_chain", () -> ContainerGameTests::slabTakesIdenticalChainAndAddsKa);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_RESULTS_HOLDS_RAW =
-            TEST_FUNCTIONS.register("container_tap_results_holds_raw_input", () -> ContainerGameTests::resultsTapHoldsRawInput);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_ALL_PASSES =
-            TEST_FUNCTIONS.register("container_tap_all_passes_unprocessable_input", () -> ContainerGameTests::allTapPassesUnprocessableInput);
+            TEST_FUNCTIONS.register("container_tap_results_holds_raw_input", () -> ContainerGameTests::tapHoldsRawInput);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_RESULTS_DRAINS =
-            TEST_FUNCTIONS.register("container_tap_results_drains_result", () -> ContainerGameTests::resultsTapDrainsResult);
+            TEST_FUNCTIONS.register("container_tap_results_drains_result", () -> ContainerGameTests::tapDrainsResult);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STEEPING_MID_CURE =
             TEST_FUNCTIONS.register("container_steeping_jar_mid_cure_does_not_drain", () -> ContainerGameTests::steepingJarMidCureDoesNotDrain);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STYLUS_SWITCHES_TAP =
-            TEST_FUNCTIONS.register("container_stylus_switches_tap_mode", () -> ContainerGameTests::stylusSwitchesTapMode);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_REFUSED_MID_PASS =
             TEST_FUNCTIONS.register("container_phial_refused_mid_pass", () -> ContainerGameTests::phialRefusedMidPass);
@@ -1312,11 +1306,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CONTAINER_SLAB_REFUSES_DIFFERENT_LIBATION, environment, structure, 200, 0);
         registerTest(event, CONTAINER_SLAB_TAKES_IDENTICAL_CHAIN, environment, structure, 200, 0);
         registerTest(event, CONTAINER_TAP_RESULTS_HOLDS_RAW, environment, structure, 100, 0);
-        registerTest(event, CONTAINER_TAP_ALL_PASSES, environment, structure, 150, 0);
         registerTest(event, CONTAINER_TAP_RESULTS_DRAINS, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, CONTAINER_STEEPING_MID_CURE, environment, structure, 150, 0);
         registerTest(event, VESSEL_OLD_SAVES_LOAD, environment, structure, 40, 0);
-        registerTest(event, CONTAINER_STYLUS_SWITCHES_TAP, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_REFUSED_MID_PASS, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_REFUSED_ON_RAW, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_TAKES_RESULT, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);

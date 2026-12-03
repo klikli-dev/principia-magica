@@ -16,7 +16,6 @@ import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutHostKind;
-import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
@@ -203,21 +202,14 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
      * The model is rotated by facing and picked by OPEN, so each facing gets its own parts.
      */
     /**
-     * The vessel tap: open or closed, and for the mode that drains all libation, the pass variants of the models. The results mode keeps the
-     * plain models.
+     * The vessel tap: open or closed, turned to its facing.
      */
     private static void vesselTapBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             VariantMutator rotation = yRotation(facing);
-            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false).term(VesselTapBlock.MODE, TapMode.RESULTS),
-                    plainVariant("vessel_tap_closed").with(rotation));
-            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true).term(VesselTapBlock.MODE, TapMode.RESULTS),
-                    plainVariant("vessel_tap_open").with(rotation));
-            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false).term(VesselTapBlock.MODE, TapMode.ALL),
-                    plainVariant("vessel_tap_closed_pass").with(rotation));
-            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true).term(VesselTapBlock.MODE, TapMode.ALL),
-                    plainVariant("vessel_tap_open_pass").with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant("vessel_tap_closed").with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant("vessel_tap_open").with(rotation));
         }
         blockModels.blockStateOutput.accept(generator);
     }

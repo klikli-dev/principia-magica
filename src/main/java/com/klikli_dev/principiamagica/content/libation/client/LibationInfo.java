@@ -17,7 +17,6 @@ import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.LiftStatus;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
-import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
@@ -108,7 +107,7 @@ public final class LibationInfo {
             rows.add(libationRow(libation, libation.volume() / (float) vessel.libationTank().limits().maxVolume()));
             BlockPos spout = LibationUtils.openSpout(level, pos);
             if (spout != null && !libation.isEmpty()) {
-                VesselBlockEntity.DrainHold hold = vessel.drainHold(level.getBlockState(spout));
+                VesselBlockEntity.DrainHold hold = vessel.drainHold();
                 if (hold != null) {
                     rows.add(InfoRow.colored(drainHoldText(hold), InfoRow.NEUTRAL_COLOR));
                 }
@@ -135,9 +134,7 @@ public final class LibationInfo {
 
         if (state.getBlock() instanceof SpoutBlock) {
             rows.add(InfoRow.plain(spoutLine(state)));
-            if (state.getBlock() instanceof VesselTapBlock && VesselTapBlock.hasMode(level, pos, state)) {
-                rows.add(tapModeRow(state));
-            }
+
         } else {
             Direction spoutSide = LibationUtils.spoutSide(level, pos);
             if (spoutSide != null) {
@@ -450,13 +447,6 @@ public final class LibationInfo {
                 : "hud.principiamagica.vessel.holds.result");
     }
 
-    /**
-     * @return the line with the mode of a vessel tap: what it drains.
-     */
-    private static InfoRow tapModeRow(BlockState tap) {
-        Component mode = Component.translatable("hud.principiamagica.tap.mode." + tap.getValue(VesselTapBlock.MODE).key());
-        return InfoRow.plain(Component.translatable("hud.principiamagica.tap.mode", mode));
-    }
 
     /**
      * @return the line with whether the spout is open or closed.

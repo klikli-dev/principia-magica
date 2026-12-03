@@ -6,7 +6,6 @@ package com.klikli_dev.principiamagica.content.golem.client.render.workplace;
 
 import com.klikli_dev.principiamagica.client.hud.InfoRow;
 import com.klikli_dev.principiamagica.content.KeyCombo;
-import com.klikli_dev.principiamagica.content.StylusConfigurable;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceTargeting.TargetedCorner;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceTargeting.TargetedContainer;
@@ -82,10 +81,6 @@ public final class StylusHud {
                 || WorkplaceTargeting.targetedCorner(minecraft) != null
                 || WorkplaceTargeting.targetedZone(minecraft) != null;
         if (!workplaceTargeted) {
-            List<InfoRow> settings = settingRows(minecraft, level);
-            if (!settings.isEmpty()) {
-                return settings;
-            }
         }
 
         List<InfoRow> rows = new ArrayList<>();
@@ -96,25 +91,6 @@ public final class StylusHud {
             rows.add(InfoRow.plain(status));
         }
         rows.addAll(workplaceHints(minecraft, stylus, level, container));
-        return rows;
-    }
-
-    /**
-     * @return the rows of the setting of the block under the crosshair, if it has one: see {@link StylusConfigurable}.
-     */
-    private static List<InfoRow> settingRows(Minecraft minecraft, ClientLevel level) {
-        if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
-            return List.of();
-        }
-        BlockPos pos = hit.getBlockPos();
-        BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof StylusConfigurable configurable)) {
-            return List.of();
-        }
-        List<InfoRow> rows = new ArrayList<>();
-        for (Component line : configurable.stylusSettingHints(level, pos, state)) {
-            rows.add(neutral(line));
-        }
         return rows;
     }
 
