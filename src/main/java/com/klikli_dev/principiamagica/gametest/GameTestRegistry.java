@@ -813,6 +813,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STYLUS_SWITCHES_TAP =
             TEST_FUNCTIONS.register("container_stylus_switches_tap_mode", () -> ContainerGameTests::stylusSwitchesTapMode);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_REFUSED_MID_PASS =
+            TEST_FUNCTIONS.register("container_phial_refused_mid_pass", () -> ContainerGameTests::phialRefusedMidPass);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_REFUSED_ON_RAW =
+            TEST_FUNCTIONS.register("container_phial_refused_on_raw_input", () -> ContainerGameTests::phialRefusedOnRawInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_TAKES_RESULT =
+            TEST_FUNCTIONS.register("container_phial_takes_result", () -> ContainerGameTests::phialTakesResult);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VESSEL_OLD_SAVES_LOAD =
             TEST_FUNCTIONS.register("vessel_old_saves_load", () -> ContainerGameTests::oldVesselSavesLoad);
 
@@ -1275,6 +1284,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CONTAINER_STEEPING_MID_CURE, environment, structure, 150, 0);
         registerTest(event, VESSEL_OLD_SAVES_LOAD, environment, structure, 40, 0);
         registerTest(event, CONTAINER_STYLUS_SWITCHES_TAP, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_PHIAL_REFUSED_MID_PASS, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_PHIAL_REFUSED_ON_RAW, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_PHIAL_TAKES_RESULT, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
     }
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

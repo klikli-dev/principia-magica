@@ -13,6 +13,8 @@ import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
+import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
@@ -22,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -41,6 +44,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.ResourceStack;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -210,7 +214,8 @@ public class ClayPhialItem extends Item {
 
     /**
      * Uses the phial on one of our containers, moving Ka directly. Normal click pours into the container, crouch-click tops up from
-     * it. Pouring into an empty phial is a fill.
+     * it. Pouring into an empty phial is a fill. A vessel holds back what a results tap holds back, see
+     * {@link VesselBlockEntity#drainHold(TapMode)}: a phial that is refused says why in the overlay, and does not fall through.
      */
     private InteractionResult useOnContainer(Level level, BlockPos pos, LibationContainer container, LibationTank tank, Player player, InteractionHand hand) {
         ItemAccess itemAccess = ItemAccess.forPlayerInteraction(player, hand).oneByOne();
@@ -225,11 +230,37 @@ public class ClayPhialItem extends Item {
                 return InteractionResult.SUCCESS;
             }
         }
-        if (phial.volume() < CAPACITY && fill(itemAccess, phial, tank)) {
-            level.playSound(null, pos, SoundRegistry.PHIAL_FILL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-            return InteractionResult.SUCCESS;
+        if (phial.volume() < CAPACITY) {
+            VesselBlockEntity.DrainHold hold = drainHold(container);
+            if (hold != null && !tank.libation().isEmpty()) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.sendOverlayMessage(holdText(hold));
+                }
+                return InteractionResult.FAIL;
+            }
+            if (fill(itemAccess, phial, tank)) {
+                level.playSound(null, pos, SoundRegistry.PHIAL_FILL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                return InteractionResult.SUCCESS;
+            }
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * @return why a phial may not take the libation of the container now, or null if it may. Only a vessel holds libation back, and the
+     * phial takes what a results tap takes.
+     */
+    private static VesselBlockEntity.@Nullable DrainHold drainHold(LibationContainer container) {
+        return container instanceof VesselBlockEntity vessel ? vessel.drainHold(TapMode.RESULTS) : null;
+    }
+
+    /**
+     * @return the overlay line that says why the phial is refused.
+     */
+    private static Component holdText(VesselBlockEntity.DrainHold hold) {
+        return Component.translatable(hold == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS
+                ? "message.principiamagica.phial.pass_in_progress"
+                : "message.principiamagica.phial.awaiting_result");
     }
 
     /**

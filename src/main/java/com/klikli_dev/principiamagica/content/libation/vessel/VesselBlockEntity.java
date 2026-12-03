@@ -239,18 +239,28 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
      * drains only through a tap in {@link TapMode#ALL}. A finished result drains freely, and so does a vessel without a pass, like storage
      * or a pool. The client evaluates the same gate from the synced state, for the hint of the HUD.
      *
-     * @param spout the state of the spout that drains the vessel.
+     * @param spout the state of the spout that drains the vessel. A plain spout, and a tap that is not one of ours, drain like {@link TapMode#RESULTS}.
      * @return why the spout holds the libation back, or null if it drains.
      */
     public @Nullable DrainHold drainHold(BlockState spout) {
+        return drainHold(spout.getBlock() instanceof VesselTapBlock ? spout.getValue(VesselTapBlock.MODE) : TapMode.RESULTS);
+    }
+
+    /**
+     * The same gate as {@link #drainHold(BlockState)}, for a drain that has a mode and no spout: a clay phial takes out what a tap in
+     * {@link TapMode#RESULTS} would, so it never takes libation mid-pass or raw input.
+     *
+     * @param mode the mode of the drain.
+     * @return why the drain holds the libation back, or null if it drains.
+     */
+    public @Nullable DrainHold drainHold(TapMode mode) {
         if (this.vessel.operation() == VesselProperties.Operation.NONE || this.processed) {
             return null;
         }
         if (this.pass.progress() > 0.0F) {
             return DrainHold.PASS_IN_PROGRESS;
         }
-        boolean all = spout.getBlock() instanceof VesselTapBlock && spout.getValue(VesselTapBlock.MODE) == TapMode.ALL;
-        return all ? null : DrainHold.AWAITING_RESULT;
+        return mode == TapMode.ALL ? null : DrainHold.AWAITING_RESULT;
     }
 
     /**

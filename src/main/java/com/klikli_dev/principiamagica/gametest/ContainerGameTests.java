@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
+import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
@@ -27,8 +28,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.GameType;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -227,7 +230,87 @@ public class ContainerGameTests {
         helper.succeed();
     }
 
+    /**
+     * An empty clay phial is refused by the Steeping Jar mid-cure: the jar is curing the dark union of Silt and Ash, so the phial takes
+     * nothing, the jar keeps its libation, and the click fails instead of passing through.
+     */
+    public static void phialRefusedMidPass(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
+        VesselBlockEntity jar = vessel(helper, ORIGIN);
+        jar.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(jar.drainHold(TapMode.RESULTS) == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS,
+                    "The steeping jar should be mid-cure, the drain gate says " + jar.drainHold(TapMode.RESULTS));
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
+            InteractionResult result = useHeld(helper, player, ORIGIN);
+            helper.assertTrue(result == InteractionResult.FAIL, "A refused phial should fail, got " + result);
+            helper.assertTrue(ClayPhialItem.isEmpty(player.getMainHandItem()), "The refused phial should stay empty");
+            helper.assertTrue(jar.libationTank().libation().volume() == 100,
+                    "The mid-cure jar should keep its libation, holds " + jar.libationTank().libation());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * An empty clay phial is refused by the unlit Basin on its raw Silt: nothing can process it, so the libation waits in the basin, and the
+     * phial stays empty. The same gate as a results tap.
+     */
+    public static void phialRefusedOnRawInput(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(basin.drainHold(TapMode.RESULTS) == VesselBlockEntity.DrainHold.AWAITING_RESULT,
+                    "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold(TapMode.RESULTS));
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
+            InteractionResult result = useHeld(helper, player, ORIGIN);
+            helper.assertTrue(result == InteractionResult.FAIL, "A phial refused on raw input should fail, got " + result);
+            helper.assertTrue(ClayPhialItem.isEmpty(player.getMainHandItem()), "The phial should take no raw input");
+            helper.assertTrue(basin.libationTank().libation().volume() == 100,
+                    "The basin should keep its raw Silt, holds " + basin.libationTank().libation());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * An empty clay phial takes the result of a pass: the lit Basin unites Silt and Ash into 160 mB of Shard, and the phial takes all of it
+     * and the basin is emptied.
+     */
+    public static void phialTakesResult(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
+
+            helper.runAfterDelay(200, () -> {
+                helper.assertTrue(basin.isProcessed(), "The lit basin should have processed its Silt and Ash");
+                Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
+                InteractionResult result = useHeld(helper, player, ORIGIN);
+                helper.assertTrue(result == InteractionResult.SUCCESS, "A phial should take the result, got " + result);
+                expectLibation(helper, ClayPhialItem.getStored(player.getMainHandItem()), lib(160, l("shard")),
+                        "the result in the phial");
+                helper.assertTrue(basin.libationTank().isEmpty(), "The basin should be emptied, still holds " + basin.libationTank().libation());
+                helper.succeed();
+            });
+        });
+    }
+
     // --- helpers ---
+
+    /**
+     * Uses the item in the main hand of the player on the block at pos, the way a click does, on its north face.
+     */
+    private static InteractionResult useHeld(GameTestHelper helper, Player player, BlockPos pos) {
+        BlockPos absolute = helper.absolutePos(pos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.NORTH, absolute, false);
+        return player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+    }
 
     private static Holder<Principle> p(String name) {
         return PrincipiaMagicaRegistries.PRINCIPLE.get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.PRINCIPLE, PrincipiaMagica.loc(name)))

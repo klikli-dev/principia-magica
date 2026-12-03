@@ -331,6 +331,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.riser.served", "Lift: %s, riser %s/%s");
         this.add("hud.principiamagica.riser.over_limit", "Not served: above the lift's %s risers");
         this.add("hud.principiamagica.riser.no_lift", "Not served: no lift below");
+        this.add("message.principiamagica.phial.pass_in_progress", "Pass in progress: wait for the result");
+        this.add("message.principiamagica.phial.awaiting_result", "Not finished yet: a phial takes only the result");
         this.add("hud.principiamagica.channel.hint.seal", "%s on a side, empty hand: seal");
         this.add("hud.principiamagica.channel.hint.unseal", "%s on a side, empty hand: unseal");
 

@@ -410,6 +410,8 @@
   "message.principiamagica.libation_slab.not_washable": "Nothing can be washed from this",
   "message.principiamagica.libation_slab.water_full": "The slab already holds water",
   "message.principiamagica.libation_slab.water_only": "The slab only takes water",
+  "message.principiamagica.phial.awaiting_result": "Not finished yet: a phial takes only the result",
+  "message.principiamagica.phial.pass_in_progress": "Pass in progress: wait for the result",
   "message.principiamagica.stylus.cleared": "Cleared selection",
   "message.principiamagica.stylus.corner_cancelled": "Pending corner cancelled",
   "message.principiamagica.stylus.corner_lifted": "Corner lifted %s",
