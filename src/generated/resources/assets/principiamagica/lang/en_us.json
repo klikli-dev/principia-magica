@@ -247,6 +247,7 @@
   "hud.principiamagica.lift.burning": "Burning: %s s",
   "hud.principiamagica.lift.column": "Column: %s/%s, outlets: %s",
   "hud.principiamagica.lift.fuel": "Fuel: %s x%s",
+  "hud.principiamagica.lift.hint.add_and_take_fuel": "%s with fuel: add it, empty hand: take fuel",
   "hud.principiamagica.lift.hint.add_fuel": "%s with fuel: add it",
   "hud.principiamagica.lift.hint.take_fuel": "%s, empty hand: take fuel",
   "hud.principiamagica.lift.status": "Status: %s",

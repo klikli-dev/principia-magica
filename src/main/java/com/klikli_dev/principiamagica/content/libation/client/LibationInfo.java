@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.LiftStatus;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
@@ -342,15 +343,25 @@ public final class LibationInfo {
             rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.lift.burning", seconds), fraction, BURN_COLOR));
         }
 
-        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lift.status", liftStatusText(lift))));
-        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lift.column",
-                columnHeight(level, pos), FireLiftBlockEntity.TIER.maxRisers(), lift.outletCount())));
+        // The status only adds information when the lift is lifting or waits for a reason the other rows do not show. Empty is the tank row,
+        // and no fuel is the add-fuel hint below, so neither gets a status row.
+        LiftStatus status = lift.getStatus();
+        if (status == LiftStatus.LIFTING || status == LiftStatus.PAUSED || status == LiftStatus.NO_OUTLET) {
+            rows.add(InfoRow.plain(liftStatusText(lift)));
+        }
+        int height = columnHeight(level, pos);
+        if (height > 0) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lift.column", height, FireLiftBlockEntity.TIER.maxRisers(), lift.outletCount())));
+        }
 
-        if (fuel.isEmpty() || fuel.getCount() < fuel.getMaxStackSize()) {
+        // One hint for the firebox: add fuel while it has none, both while it has some but is not full, take fuel once it is full.
+        if (fuel.isEmpty()) {
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.lift.hint.add_fuel", KeyCombo.RIGHT_CLICK.component()),
                     InfoRow.NEUTRAL_COLOR));
-        }
-        if (!fuel.isEmpty()) {
+        } else if (fuel.getCount() < fuel.getMaxStackSize()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.lift.hint.add_and_take_fuel", KeyCombo.RIGHT_CLICK.component()),
+                    InfoRow.NEUTRAL_COLOR));
+        } else {
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.lift.hint.take_fuel", KeyCombo.RIGHT_CLICK.component()),
                     InfoRow.NEUTRAL_COLOR));
         }

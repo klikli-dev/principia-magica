@@ -326,6 +326,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.lift.status.lifting", "Lifting");
         this.add("hud.principiamagica.lift.column", "Column: %s/%s, outlets: %s");
         this.add("hud.principiamagica.lift.hint.add_fuel", "%s with fuel: add it");
+        this.add("hud.principiamagica.lift.hint.add_and_take_fuel", "%s with fuel: add it, empty hand: take fuel");
         this.add("hud.principiamagica.lift.hint.take_fuel", "%s, empty hand: take fuel");
         this.add("hud.principiamagica.riser.served", "Lift: %s, riser %s/%s");
         this.add("hud.principiamagica.riser.over_limit", "Not served: above the lift's %s risers");
