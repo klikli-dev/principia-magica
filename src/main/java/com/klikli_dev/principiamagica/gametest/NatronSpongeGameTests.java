@@ -29,9 +29,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Gametests of the natron sponge as it behaves now: it pours out the whole libation of a block with a fluid capability, and the sponge is
- * not used up by it. It has no drain gate, so the tests of a vessel mid-pass or with raw input document that it drains them. The channel
- * ignores the sponge, see {@link ChannelGameTests#channelIgnoresNatronSponge}.
+ * Gametests of the natron sponge: it pours out the whole libation of a block with a fluid capability, and the sponge is not used up by it.
+ * It refuses a vessel while a pass is in progress (the same as taps and phials), while still pouring out raw input, finished results,
+ * storage vessels, and troughs. The channel ignores the sponge, see {@link ChannelGameTests#channelIgnoresNatronSponge}.
  */
 public class NatronSpongeGameTests {
 
@@ -98,10 +98,9 @@ public class NatronSpongeGameTests {
     }
 
     /**
-     * Documents current behaviour, which is questionable: the sponge has no drain gate, so it empties a Steeping Jar mid-cure. A results
-     * tap and the Clay Phial both hold this libation back.
+     * The sponge is refused by a Steeping Jar mid-cure: the jar keeps its libation, the sponge stays whole, and the click fails.
      */
-    public static void spongeDrainsMidCureJarCurrently(GameTestHelper helper) {
+    public static void spongeRefusedMidPass(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
         VesselBlockEntity jar = vessel(helper, ORIGIN);
         jar.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
@@ -112,18 +111,18 @@ public class NatronSpongeGameTests {
             helper.assertTrue(jar.drainHold() == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS,
                     "The steeping jar should be mid-cure, the drain gate says " + jar.drainHold());
             InteractionResult result = use(helper, player, sponge, ORIGIN);
-            helper.assertTrue(result == InteractionResult.SUCCESS, "The sponge should pour out the jar, got " + result);
-            helper.assertTrue(jar.libationTank().isEmpty(),
-                    "Currently the sponge drains a mid-cure jar, which holds " + jar.libationTank().libation());
+            helper.assertTrue(result == InteractionResult.FAIL, "The sponge should be refused mid-pass, got " + result);
+            helper.assertTrue(jar.libationTank().libation().volume() == 100,
+                    "The mid-cure jar should keep its libation, holds " + jar.libationTank().libation());
+            helper.assertTrue(sponge.getCount() == 1, "The sponge should stay whole, it is " + sponge);
             helper.succeed();
         });
     }
 
     /**
-     * Documents current behaviour, which is questionable: the sponge pours out raw input that no pass can process. A results tap and the
-     * Clay Phial both hold it back.
+     * The sponge pours out raw input that no pass is running on, even though a results tap and Clay Phial hold it back.
      */
-    public static void spongeDrainsRawInputCurrently(GameTestHelper helper) {
+    public static void spongeDrainsRawInput(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState()); ImbuingGameTests.enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
         basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
@@ -136,7 +135,28 @@ public class NatronSpongeGameTests {
             InteractionResult result = use(helper, player, sponge, ORIGIN);
             helper.assertTrue(result == InteractionResult.SUCCESS, "The sponge should pour out the basin, got " + result);
             helper.assertTrue(basin.libationTank().isEmpty(),
-                    "Currently the sponge drains raw input, which the basin holds " + basin.libationTank().libation());
+                    "The sponge should drain raw input, which the basin holds " + basin.libationTank().libation());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The sponge empties the finished result of a Steeping Jar after its pass completes, and stays whole.
+     */
+    public static void spongeEmptiesFinishedResult(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
+        VesselBlockEntity jar = vessel(helper, ORIGIN);
+        jar.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get());
+
+        helper.runAfterDelay(240, () -> {
+            helper.assertTrue(jar.isProcessed(), "The steeping jar should have finished its pass");
+            InteractionResult result = use(helper, player, sponge, ORIGIN);
+            helper.assertTrue(result == InteractionResult.SUCCESS, "The sponge should pour out the finished result, got " + result);
+            helper.assertTrue(jar.libationTank().isEmpty(),
+                    "The sponge should empty the finished jar, holds " + jar.libationTank().libation());
+            helper.assertTrue(sponge.getCount() == 1, "The sponge should stay whole, it is " + sponge);
             helper.succeed();
         });
     }

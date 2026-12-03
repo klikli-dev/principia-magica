@@ -8,12 +8,14 @@ import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
@@ -33,6 +36,7 @@ import java.util.function.Consumer;
 
 /**
  * Reusable mineral-salt purification sponge. Right-clicking a vessel pours out its whole libation, the libation is discarded.
+ * Refuses a vessel while a pass is in progress, the same as taps and phials, while still removing raw input and all other libations.
  */
 public class NatronSpongeItem extends Item {
 
@@ -44,8 +48,9 @@ public class NatronSpongeItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         // A container that does not accept hand tools (the libation channel) passes the sponge by
-        if (level.getBlockEntity(pos) instanceof LibationContainer container && !container.acceptsHandTools()) {
+        if (blockEntity instanceof LibationContainer container && !container.acceptsHandTools()) {
             return InteractionResult.PASS;
         }
         ResourceHandler<FluidResource> blockHandler = level.getCapability(Capabilities.Fluid.BLOCK, pos, context.getClickedFace());
@@ -58,6 +63,14 @@ public class NatronSpongeItem extends Item {
         }
         if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
+        }
+        if (blockEntity instanceof VesselBlockEntity vessel
+                && !vessel.libationTank().isEmpty()
+                && vessel.drainHold() == VesselBlockEntity.DrainHold.PASS_IN_PROGRESS) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.natron_sponge.pass_in_progress"));
+            }
+            return InteractionResult.FAIL;
         }
 
         Libation poured = pourOut(blockHandler);

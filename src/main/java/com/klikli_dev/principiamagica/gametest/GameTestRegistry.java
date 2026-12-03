@@ -860,11 +860,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_IGNORES_EMPTY_CONTAINER =
             TEST_FUNCTIONS.register("natron_sponge_ignores_empty_container", () -> NatronSpongeGameTests::spongeIgnoresEmptyContainer);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_DRAINS_MID_CURE_CURRENTLY =
-            TEST_FUNCTIONS.register("natron_sponge_drains_mid_cure_jar_currently", () -> NatronSpongeGameTests::spongeDrainsMidCureJarCurrently);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_REFUSED_MID_PASS =
+            TEST_FUNCTIONS.register("natron_sponge_refused_mid_pass", () -> NatronSpongeGameTests::spongeRefusedMidPass);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_DRAINS_RAW_CURRENTLY =
-            TEST_FUNCTIONS.register("natron_sponge_drains_raw_input_currently", () -> NatronSpongeGameTests::spongeDrainsRawInputCurrently);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_DRAINS_RAW_INPUT =
+            TEST_FUNCTIONS.register("natron_sponge_drains_raw_input", () -> NatronSpongeGameTests::spongeDrainsRawInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_FINISHED_RESULT =
+            TEST_FUNCTIONS.register("natron_sponge_empties_finished_result", () -> NatronSpongeGameTests::spongeEmptiesFinishedResult);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_TROUGH =
             TEST_FUNCTIONS.register("natron_sponge_empties_trough_tank", () -> NatronSpongeGameTests::spongeEmptiesTroughTank);
@@ -1362,8 +1365,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SPONGE_EMPTIES_STORAGE_JAR, environment, structure, 60, 0);
         registerTest(event, SPONGE_IS_REUSABLE, environment, structure, 60, 0);
         registerTest(event, SPONGE_IGNORES_EMPTY_CONTAINER, environment, structure, 60, 0);
-        registerTest(event, SPONGE_DRAINS_MID_CURE_CURRENTLY, environment, structure, 60, 0);
-        registerTest(event, SPONGE_DRAINS_RAW_CURRENTLY, environment, structure, 60, 0);
+        registerTest(event, SPONGE_REFUSED_MID_PASS, environment, structure, 60, 0);
+        registerTest(event, SPONGE_DRAINS_RAW_INPUT, environment, structure, 60, 0);
+        registerTest(event, SPONGE_EMPTIES_FINISHED_RESULT, environment, structure, 280, 0);
         registerTest(event, SPONGE_EMPTIES_TROUGH, environment, structure, 60, 0);
         registerTest(event, SPOUT_DRAINS_TROUGH_LEFTOVER, environment, structure, 400, 0);
         registerTest(event, SPOUT_HOLDS_TROUGH_USABLE, environment, structure, 400, 0);

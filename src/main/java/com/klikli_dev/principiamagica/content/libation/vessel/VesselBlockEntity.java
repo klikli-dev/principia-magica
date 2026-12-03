@@ -245,7 +245,8 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
      * holds its contents. A finished result drains freely, and so does a vessel without a pass, like storage
      * or a pool. The client evaluates the same gate from the synced state, for the hint of the HUD.
      *
-     * @return why the spouts and taps, and a clay phial, hold the libation back, or null if it drains.
+     * @return why the spouts and taps, and a clay phial, hold the libation back, or null if it drains. The natron sponge is also held back by
+     * {@link DrainHold#PASS_IN_PROGRESS}, while still pouring out raw input.
      */
     public @Nullable DrainHold drainHold() {
         if (this.vessel.operation() == VesselProperties.Operation.NONE || this.processed) {
