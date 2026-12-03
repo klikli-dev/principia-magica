@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.LiftStatus;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
@@ -132,6 +133,16 @@ public final class LibationInfo {
             rows.add(libationRow(libation, libation.volume() / (float) container.libationTank().limits().maxVolume()));
         }
 
+        // A holder whose drain target refuses its libation says why: the block below a channel exit, or below the open spout of a host
+        if (blockEntity instanceof LibationContainer container && !container.getLibation().isEmpty()) {
+            boolean exit = state.getBlock() instanceof ChannelBlock && state.getValue(ChannelBlock.EXIT);
+            BlockPos spout = exit ? null : LibationUtils.openSpout(level, pos);
+            BlockPos target = exit ? pos.below() : spout == null ? null : spout.below();
+            if (target != null && level.getBlockEntity(target) instanceof LibationContainer receiver) {
+                receiver.refusal(container.getLibation()).ifPresent(reason -> rows.add(InfoRow.plain(Component.translatable(
+                        "hud.principiamagica.refused_below", level.getBlockState(target).getBlock().getName(), LibationContainer.refusalText(reason)))));
+            }
+        }
         if (state.getBlock() instanceof SpoutBlock) {
             rows.add(InfoRow.plain(spoutLine(state)));
 

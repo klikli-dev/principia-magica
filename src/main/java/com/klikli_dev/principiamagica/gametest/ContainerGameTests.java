@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
@@ -322,6 +323,72 @@ public class ContainerGameTests {
         helper.assertTrue(ClayPhialItem.getStored(player.getMainHandItem()).volume() == 100,
                 "The phial should keep its Silt, holds " + ClayPhialItem.getStored(player.getMainHandItem()));
         helper.succeed();
+    }
+
+    /**
+     * A tap above a Wabet Basin that refuses the Silt holds it: the storage jar keeps its Silt, and the basin takes none of it.
+     */
+    public static void tapHoldsAtRefusingVessel(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        VesselBlockEntity jar = vessel(helper, ORIGIN);
+        jar.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
+        helper.setBlock(TAP.below(), BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(TAP, tap());
+
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(jar.libationTank().volume() == 100, "A tap at a refusing basin should hold the jar's Silt, holds " + jar.libationTank().libation());
+            helper.assertTrue(vessel(helper, TAP.below()).libationTank().isEmpty(), "The refusing basin should take none of the Silt");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * An Alembic holding one link can never distil it: the contents are stuck for a reason no volume clears, so the vessel drains them through
+     * its tap into the storage jar below, rather than keeping them.
+     */
+    public static void stuckContentsDrain(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
+        VesselBlockEntity alembic = vessel(helper, ORIGIN);
+        alembic.libationTank().set(Libation.ofVolume(Chain.of(l("silt")), 100));
+        helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        helper.setBlock(TAP, tap());
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(alembic.blockedReason() == Outcome.Reason.TOO_FEW_LINKS,
+                    "The Alembic should say the one link has too few links, says " + alembic.blockedReason());
+            helper.runAfterDelay(200, () -> {
+                helper.assertTrue(vessel(helper, TAP.below()).libationTank().volume() > 0,
+                        "The stuck Silt should drain into the jar below the tap, the jar holds " + vessel(helper, TAP.below()).libationTank().libation());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * A network of channels with two exits: the one above a Wabet Basin refuses the Silt, the other drains into a storage jar. The Silt from the
+     * source channel reaches the jar through the network, and the refusing exit stays empty.
+     */
+    public static void channelNetworkReachesAcceptingExit(GameTestHelper helper) {
+        BlockPos dead = ORIGIN;
+        BlockPos middle = ORIGIN.east();
+        BlockPos link = middle.south();
+        BlockPos accepting = link.south();
+        BlockPos source = middle.east();
+        helper.setBlock(dead.below(), BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(accepting.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
+        for (BlockPos channel : new BlockPos[]{dead, middle, link, accepting, source}) {
+            helper.setBlock(channel, BlockRegistry.LIBATION_CHANNEL.get().defaultBlockState());
+        }
+        helper.getBlockEntity(source, ChannelBlockEntity.class).libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
+
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(vessel(helper, accepting.below()).libationTank().volume() > 0,
+                    "The Silt should reach the accepting exit, the jar holds " + vessel(helper, accepting.below()).libationTank().libation());
+            helper.assertTrue(helper.getBlockEntity(dead, ChannelBlockEntity.class).libationTank().isEmpty(),
+                    "The refusing exit should take none of the Silt");
+            helper.assertTrue(vessel(helper, dead.below()).libationTank().isEmpty(), "The refusing basin should take none of the Silt");
+            helper.succeed();
+        });
     }
 
     // --- helpers ---

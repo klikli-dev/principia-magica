@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.channel;
 
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.DripEmitter;
@@ -31,6 +32,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The libation channel carries its libation along the channels it is connected to, see {@link ChannelBlock}. Only an exit, a channel with
@@ -90,6 +92,39 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
 
     public ChannelBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.LIBATION_CHANNEL.get(), pos, state);
+        this.tank.setOfferGate(offered -> this.receiverRefusal(offered).isEmpty());
+    }
+
+    /**
+     * An exit refuses a libation its receiver can never take, see {@link LibationContainer#refusal}: it stays in the network, and the flow
+     * routes to the other exits. Only an exit has a receiver, so a channel that is not an exit takes all.
+     *
+     * @param libation the libation that is offered to the channel, or that the channel gives to the receiver.
+     * @return the reason the receiver below refuses the libation, or empty.
+     */
+    private Optional<Outcome.Reason> receiverRefusal(Libation libation) {
+        if (this.level == null || !this.getBlockState().getValue(ChannelBlock.EXIT)) {
+            return Optional.empty();
+        }
+        return this.level.getBlockEntity(this.worldPosition.below()) instanceof LibationContainer receiver
+                ? receiver.refusal(libation)
+                : Optional.empty();
+    }
+
+    /**
+     * A channel refuses what its exit's receiver refuses, so a phial or a lift sees the same refusal as the flow does.
+     */
+    @Override
+    public Optional<Outcome.Reason> refusal(Libation offered) {
+        return this.receiverRefusal(offered);
+    }
+
+    /**
+     * @return the distance this channel offers to a neighbour for the libation: an exit whose receiver refuses the libation offers none, so
+     * the flow does not route towards it, and its neighbours route to the other exits. Otherwise the distance of the channel.
+     */
+    private int offeredDistance(Libation libation) {
+        return this.receiverRefusal(libation).isPresent() ? UNREACHABLE : this.distance;
     }
 
     /**
@@ -314,7 +349,7 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
             return null;
         }
         return neighbourState.getValue(ChannelBlock.sideProperty(side.getOpposite())) == ChannelSide.CONNECTED
-                ? new Partner(neighbour, neighbour.tank, neighbour.distance) : null;
+                ? new Partner(neighbour, neighbour.tank, neighbour.offeredDistance(this.tank.libation())) : null;
     }
 
     /**

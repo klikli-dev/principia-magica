@@ -223,8 +223,9 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
      * The server tick of the vessel. Subclasses add their own behaviour before or after it.
      */
     protected void serverTick(Level level, BlockPos pos, BlockState state) {
-        this.drain.tick(this, spout -> this.drainHold() == null);
+        // The pass runs first, so the drain sees the reason the contents wait, see drainHold
         this.tickPass();
+        this.drain.tick(this, spout -> this.drainHold() == null);
         this.updateLid(level, pos, state);
         this.sync.tick();
     }
@@ -252,6 +253,10 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         }
         if (this.pass.progress() > 0.0F) {
             return DrainHold.PASS_IN_PROGRESS;
+        }
+        // Contents that can never be processed drain, so no state leaves the vessel stuck, e.g. from an old save
+        if (this.blocked != null && VesselProperties.isStuck(this.blocked)) {
+            return null;
         }
         return DrainHold.AWAITING_RESULT;
     }

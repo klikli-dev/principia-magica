@@ -10,6 +10,8 @@ import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.LiftStatus;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -294,6 +296,31 @@ public class LiftGameTests {
         helper.runAfterDelay(6, () -> {
             helper.assertTrue(!helper.getBlockState(riser).getValue(FireRiserBlock.outletProperty(Direction.EAST)),
                     "The riser should correct its stale outlet");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A lift whose only outlet, the top output, feeds a Wabet Basin that refuses its Silt: the outlet is not served, the status says that no
+     * outlet takes libation, nothing moves and no fuel burns.
+     */
+    public static void liftSkipsRefusingOutlet(GameTestHelper helper) {
+        placeLift(helper);
+        helper.setBlock(new BlockPos(2, 1, 2), BlockRegistry.LIBATION_RISER.get().defaultBlockState());
+        helper.setBlock(new BlockPos(2, 2, 2), BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        ServerLevel level = helper.getLevel();
+        FireLiftBlockEntity.invalidateColumn(level, helper.absolutePos(LIFT));
+        FireLiftBlockEntity lift = lift(helper);
+        lift.libationTank().fill(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1)), 100), false);
+        insertFuel(helper, 8);
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(lift.outletCount() == 0, "A refusing outlet should not be served, the lift serves " + lift.outletCount());
+            helper.assertTrue(lift.getStatus() == LiftStatus.NO_OUTLET, "The lift should say no outlet takes libation, says " + lift.getStatus());
+            helper.assertTrue(lift.getFuel().getCount() == 8 && lift.getBurnRemaining() == 0,
+                    "No fuel should burn for a refusing outlet, the firebox holds " + lift.getFuel());
+            helper.assertTrue(lift.libationTank().volume() == 100, "Nothing should move to a refusing outlet, the lift holds " + lift.libationTank().libation());
+            helper.assertTrue(helper.getBlockEntity(new BlockPos(2, 2, 2), VesselBlockEntity.class).libationTank().isEmpty(),
+                    "The refusing basin should take none of the Silt");
             helper.succeed();
         });
     }

@@ -141,6 +141,14 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
     }
 
     /**
+     * @return true if the reason of a blocked pass never clears by waiting: the chain can never be processed, or a purification would empty
+     * the main chain. A vessel drains such contents, so they never leave it stuck, see {@link VesselBlockEntity#drainHold()}.
+     */
+    public static boolean isStuck(Outcome.Reason reason) {
+        return CHAIN_ONLY.contains(reason) || reason == Outcome.Reason.MAIN_WOULD_EMPTY;
+    }
+
+    /**
      * @return the reason of a blocked outcome, if the reason is one that no volume changes.
      */
     private static Optional<Outcome.Reason> chainOnly(Outcome<?> outcome) {

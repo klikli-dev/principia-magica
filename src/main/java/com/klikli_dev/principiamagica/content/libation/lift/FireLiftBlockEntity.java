@@ -270,9 +270,10 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
             level.setBlock(pos, state.setValue(BlockStateProperties.LIT, lit), Block.UPDATE_ALL);
         }
         LiftStatus next = this.computeStatus(level, pos);
-        if (next != this.status || this.outlets.size() != this.outletCount) {
+        int served = this.servedOutlets(level);
+        if (next != this.status || served != this.outletCount) {
             this.status = next;
-            this.outletCount = this.outlets.size();
+            this.outletCount = served;
             this.sync.syncNow();
         }
     }
@@ -291,7 +292,22 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         if (this.fuel.getResource(0).isEmpty() && this.burnRemaining <= 0) {
             return LiftStatus.NO_FUEL;
         }
-        return this.outlets.isEmpty() ? LiftStatus.NO_OUTLET : LiftStatus.LIFTING;
+        return this.servedOutlets(level) == 0 ? LiftStatus.NO_OUTLET : LiftStatus.LIFTING;
+    }
+
+    /**
+     * @return the number of outlets that take the libation of the tank. An outlet whose container refuses the libation, whatever its volume,
+     * is not served: the lift skips it and burns no fuel for it. An outlet into a fluid capability is served, the capability decides.
+     */
+    private int servedOutlets(Level level) {
+        int served = 0;
+        Libation libation = this.tank.libation();
+        for (Outlet outlet : this.outlets) {
+            if (!(level.getBlockEntity(outlet.target()) instanceof LibationContainer container) || container.refusal(libation).isEmpty()) {
+                served++;
+            }
+        }
+        return served;
     }
 
     /**

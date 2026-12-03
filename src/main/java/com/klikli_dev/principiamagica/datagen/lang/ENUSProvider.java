@@ -337,6 +337,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.other_libation.spout_closed", "Holds other libation: open the spout, or empty with a phial or natron sponge");
         this.add("hud.principiamagica.other_libation.no_spout", "Holds other libation: a spout drains it, or empty with a phial or natron sponge");
         this.add("message.principiamagica.phial.refused", "Refused: %s");
+        this.add("hud.principiamagica.refused_below", "%s below: %s");
         this.add("hud.principiamagica.refusal.too_few_links", "needs at least 2 links");
         this.add("hud.principiamagica.refusal.no_unitable_pair", "no pair it can unite");
         this.add("hud.principiamagica.refusal.too_many_links", "more links than it takes");

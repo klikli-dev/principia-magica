@@ -724,6 +724,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RISER_PLACED_FROM_ITEM_IS_SETTLED_AT_ONCE =
             TEST_FUNCTIONS.register("riser_placed_from_item_is_settled_at_once", () -> LiftGameTests::riserPlacedFromItemIsSettledAtOnce);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SKIPS_REFUSING_OUTLET =
+            TEST_FUNCTIONS.register("lift_skips_refusing_outlet", () -> LiftGameTests::liftSkipsRefusingOutlet);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_IGNORES_STALE_OUTLET_BESIDE_AIR =
             TEST_FUNCTIONS.register("lift_ignores_stale_outlet_beside_air", () -> LiftGameTests::liftIgnoresStaleOutletBesideAir);
 
@@ -815,6 +818,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_TAKES_RESULT =
             TEST_FUNCTIONS.register("container_phial_takes_result", () -> ContainerGameTests::phialTakesResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_HOLDS_AT_REFUSING =
+            TEST_FUNCTIONS.register("container_tap_holds_at_refusing_vessel", () -> ContainerGameTests::tapHoldsAtRefusingVessel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STUCK_CONTENTS_DRAIN =
+            TEST_FUNCTIONS.register("container_stuck_contents_drain", () -> ContainerGameTests::stuckContentsDrain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_CHANNEL_NETWORK_ACCEPTING_EXIT =
+            TEST_FUNCTIONS.register("container_channel_network_reaches_accepting_exit", () -> ContainerGameTests::channelNetworkReachesAcceptingExit);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_ALEMBIC_REFUSES_SINGLE_LINK =
             TEST_FUNCTIONS.register("container_alembic_refuses_single_link", () -> ContainerGameTests::alembicRefusesSingleLink);
@@ -1311,6 +1323,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, RISER_PLACED_FROM_ITEM_IS_SETTLED_AT_ONCE, environment, structure, 40, 0);
         registerTest(event, CHANNEL_DEFAULT_STATE_IS_SETTLED, environment, structure, 40, 0);
         registerTest(event, LIFT_IGNORES_STALE_OUTLET_BESIDE_AIR, environment, structure, 40, 0);
+        registerTest(event, LIFT_SKIPS_REFUSING_OUTLET, environment, structure, 120, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
@@ -1323,6 +1336,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CONTAINER_PHIAL_REFUSED_MID_PASS, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_REFUSED_ON_RAW, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_TAKES_RESULT, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, CONTAINER_TAP_HOLDS_AT_REFUSING, environment, structure, 260, 0);
+        registerTest(event, CONTAINER_STUCK_CONTENTS_DRAIN, environment, structure, 260, 0);
+        registerTest(event, CONTAINER_CHANNEL_NETWORK_ACCEPTING_EXIT, environment, structure, 460, 0);
         registerTest(event, CONTAINER_ALEMBIC_REFUSES_SINGLE_LINK, environment, structure, 60, 0);
         registerTest(event, CONTAINER_WABET_REFUSES_NO_PAIR, environment, structure, 60, 0);
         registerTest(event, CONTAINER_NATRON_REFUSES_SINGLE_ONE, environment, structure, 60, 0);

@@ -266,6 +266,7 @@
   "hud.principiamagica.refusal.too_few_links": "needs at least 2 links",
   "hud.principiamagica.refusal.too_high_multiplicity": "a link repeated more than it takes",
   "hud.principiamagica.refusal.too_many_links": "more links than it takes",
+  "hud.principiamagica.refused_below": "%s below: %s",
   "hud.principiamagica.riser.no_lift": "Not served: no lift below",
   "hud.principiamagica.riser.over_limit": "Not served: above the lift's %s risers",
   "hud.principiamagica.riser.served": "Lift: %s, riser %s/%s",
