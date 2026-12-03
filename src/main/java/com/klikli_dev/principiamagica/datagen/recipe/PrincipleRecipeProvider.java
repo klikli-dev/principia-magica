@@ -86,6 +86,7 @@ public class PrincipleRecipeProvider implements DataProvider {
     private void dryings(BiConsumer<Identifier, Recipe<?>> consumer) {
         this.drying(consumer, "axiom_of_harvest", ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ItemRegistry.AXIOM_OF_HARVEST.get());
         this.drying(consumer, "axiom_of_felling", ItemRegistry.WET_AXIOM_OF_FELLING.get(), ItemRegistry.AXIOM_OF_FELLING.get());
+        this.drying(consumer, "clay_phial", ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ItemRegistry.CLAY_PHIAL.get());
     }
 
     private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item wet, Item result) {

@@ -172,6 +172,23 @@ public class ImbuingGameTests {
     }
 
     /**
+     * An unfired clay phial dries into a clay phial on the drying slab in the light, the same as the wet axioms do.
+     */
+    public static void clayPhialDriesOnSlab(GameTestHelper helper) {
+        DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            ContainerGameTests.insertItem(helper, ORIGIN, new ItemStack(ItemRegistry.UNFIRED_CLAY_PHIAL.get()));
+
+            helper.runAfterDelay(recipeTime(helper, "drying/clay_phial") + 10, () -> {
+                ItemStack output = slab.getOutput();
+                helper.assertTrue(output.is(ItemRegistry.CLAY_PHIAL.get()) && output.getCount() == 1,
+                        "The unfired phial should dry into a clay phial, output is " + output);
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
      * Raw iron and Silt Ash crystallise into two iron ingots. The 500 Ka are 250 mB of Silt Ash, which the tank loses in full.
      */
     public static void crystallisationIronWithSeed(GameTestHelper helper) {
