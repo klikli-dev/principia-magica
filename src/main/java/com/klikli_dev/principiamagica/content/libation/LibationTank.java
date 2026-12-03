@@ -19,6 +19,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 /**
  * The single libation held by a vessel. The contents are stored as Ka, the volume in mB is derived from the Ka ({@link Libation#volume()}).
@@ -48,6 +49,10 @@ public class LibationTank implements ResourceHandler<FluidResource>, ValueIOSeri
      * Whether the tank takes input at all right now. Vessels close their input while they hold a processed libation.
      */
     private BooleanSupplier inputOpen = () -> true;
+    /**
+     * Whether the tank takes the libation offered at all, whatever its volume: the owner refuses the chains it can never process.
+     */
+    private Predicate<Libation> offerGate = offered -> true;
     /**
      * Whether the tank was empty at the last sync, so that emptiness changes are synced at once.
      */
@@ -95,6 +100,15 @@ public class LibationTank implements ResourceHandler<FluidResource>, ValueIOSeri
     }
 
     /**
+     * Sets the gate of the offers: an offer the gate refuses is refused whatever its volume, see {@link VesselProperties#refusal}.
+     *
+     * @param offerGate the check, run on every offer.
+     */
+    public void setOfferGate(Predicate<Libation> offerGate) {
+        this.offerGate = offerGate;
+    }
+
+    /**
      * @return the libation held, as a snapshot. {@link Libation#EMPTY} if the tank is empty.
      */
     public Libation libation() {
@@ -135,7 +149,7 @@ public class LibationTank implements ResourceHandler<FluidResource>, ValueIOSeri
      * chain, the chain is outside the limits, or the tank holds another chain.
      */
     public Libation accepting(Libation offered) {
-        if (offered.isEmpty() || !this.inputOpen.getAsBoolean() || !this.limits.fits(Libation.ofVolume(offered.chain(), 1))) {
+        if (offered.isEmpty() || !this.inputOpen.getAsBoolean() || !this.offerGate.test(offered) || !this.limits.fits(Libation.ofVolume(offered.chain(), 1))) {
             return Libation.EMPTY;
         }
         return Libation.accepted(this.contents, offered, this.capacity());
@@ -254,7 +268,7 @@ public class LibationTank implements ResourceHandler<FluidResource>, ValueIOSeri
     public boolean isValid(int index, FluidResource resource) {
         Objects.checkIndex(index, 1);
         Chain chain = FluidRegistry.chainOf(resource);
-        if (chain == null || !this.inputOpen.getAsBoolean() || !this.limits.fits(Libation.ofVolume(chain, 1))) {
+        if (chain == null || !this.inputOpen.getAsBoolean() || !this.offerGate.test(Libation.ofVolume(chain, 1)) || !this.limits.fits(Libation.ofVolume(chain, 1))) {
             return false;
         }
         return this.contents.isEmpty() || this.contents.chain().equals(chain);

@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
@@ -21,6 +22,7 @@ import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.core.BlockPos;
+import java.util.Optional;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -97,9 +99,9 @@ public class ContainerGameTests {
      * A tap holds raw input back: the unlit Basin cannot process a single Silt, and the tap keeps it in the basin.
      */
     public static void tapHoldsRawInput(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState()); ImbuingGameTests.enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
         helper.setBlock(TAP, tap());
 
@@ -212,9 +214,9 @@ public class ContainerGameTests {
      * phial stays empty. The same gate as a results tap.
      */
     public static void phialRefusedOnRawInput(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState()); ImbuingGameTests.enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
 
         helper.runAfterDelay(20, () -> {
             helper.assertTrue(basin.drainHold() == VesselBlockEntity.DrainHold.AWAITING_RESULT,
@@ -255,6 +257,73 @@ public class ContainerGameTests {
         });
     }
 
+    /**
+     * The Alembic refuses a single link at its door: a distillation needs two links, so the libation can never be processed. A libation of
+     * two links is taken.
+     */
+    public static void alembicRefusesSingleLink(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.ALEMBIC.get().defaultBlockState());
+        VesselBlockEntity alembic = vessel(helper, ORIGIN);
+        Libation single = Libation.ofVolume(Chain.of(l("silt")), 100);
+        helper.assertTrue(alembic.refusal(single).equals(Optional.of(Outcome.Reason.TOO_FEW_LINKS)),
+                "The Alembic should refuse a single link as too few links, says " + alembic.refusal(single));
+        helper.assertTrue(alembic.libationTank().accepting(single).isEmpty(), "The Alembic should take none of a single link");
+
+        Libation pair = Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100);
+        helper.assertTrue(alembic.refusal(pair).isEmpty(), "The Alembic should not refuse two links, says " + alembic.refusal(pair));
+        helper.assertTrue(!alembic.libationTank().accepting(pair).isEmpty(), "The Alembic should take two links");
+        helper.succeed();
+    }
+
+    /**
+     * The Wabet Basin refuses a chain with no unitable pair of light: a single Silt can never unite, so the basin takes none of it, while
+     * Silt and Ash unite and are taken.
+     */
+    public static void wabetRefusesChainWithoutPair(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        Libation single = Libation.ofVolume(Chain.of(l("silt")), 100);
+        helper.assertTrue(basin.refusal(single).equals(Optional.of(Outcome.Reason.NO_UNITABLE_PAIR)),
+                "The basin should refuse a single Silt as no unitable pair, says " + basin.refusal(single));
+        helper.assertTrue(basin.libationTank().accepting(single).isEmpty(), "The basin should take none of a single Silt");
+        helper.assertTrue(basin.refusal(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100)).isEmpty(), "Silt and Ash should unite in light");
+        helper.succeed();
+    }
+
+    /**
+     * The Natron Bed refuses a single link of one: the purification would empty the main chain. A single link of two is taken.
+     */
+    public static void natronBedRefusesSingleLinkOfOne(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.NATRON_BED.get().defaultBlockState());
+        VesselBlockEntity bed = vessel(helper, ORIGIN);
+        Libation one = Libation.ofVolume(Chain.of(l("silt")), 100);
+        helper.assertTrue(bed.refusal(one).equals(Optional.of(Outcome.Reason.MAIN_WOULD_EMPTY)),
+                "The bed should refuse a single link of one, says " + bed.refusal(one));
+        helper.assertTrue(bed.libationTank().accepting(one).isEmpty(), "The bed should take none of a single link of one");
+        Libation two = Libation.ofVolume(Chain.of(lm("silt", 2)), 100);
+        helper.assertTrue(bed.refusal(two).isEmpty(), "The bed should not refuse a single link of two, says " + bed.refusal(two));
+        helper.assertTrue(!bed.libationTank().accepting(two).isEmpty(), "The bed should take a single link of two");
+        helper.succeed();
+    }
+
+    /**
+     * A clay phial that holds Silt is refused by the Wabet Basin, which cannot unite it: the basin keeps nothing, the phial keeps its Silt,
+     * and the click fails.
+     */
+    public static void phialPourRefusedByVessel(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        VesselBlockEntity basin = vessel(helper, ORIGIN);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ClayPhialItem.createFilled(Chain.of(l("silt")), 100));
+
+        InteractionResult result = useHeld(helper, player, ORIGIN);
+        helper.assertTrue(result == InteractionResult.FAIL, "A refused pour should fail, got " + result);
+        helper.assertTrue(basin.libationTank().isEmpty(), "The basin should take none of the Silt, holds " + basin.libationTank().libation());
+        helper.assertTrue(ClayPhialItem.getStored(player.getMainHandItem()).volume() == 100,
+                "The phial should keep its Silt, holds " + ClayPhialItem.getStored(player.getMainHandItem()));
+        helper.succeed();
+    }
+
     // --- helpers ---
 
     /**
@@ -269,6 +338,10 @@ public class ContainerGameTests {
     private static Holder<Principle> p(String name) {
         return PrincipiaMagicaRegistries.PRINCIPLE.get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.PRINCIPLE, PrincipiaMagica.loc(name)))
                 .orElseThrow(() -> new IllegalStateException("Missing principle " + name));
+    }
+
+    private static Link lm(String name, int multiplicity) {
+        return new Link(p(name), multiplicity);
     }
 
     private static Link l(String name) {

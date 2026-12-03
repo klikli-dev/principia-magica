@@ -124,9 +124,9 @@ public class NatronSpongeGameTests {
      * Clay Phial both hold it back.
      */
     public static void spongeDrainsRawInputCurrently(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState()); ImbuingGameTests.enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt")), 100), false);
+        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get());
 

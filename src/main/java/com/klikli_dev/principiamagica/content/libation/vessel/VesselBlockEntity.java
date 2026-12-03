@@ -86,6 +86,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.vessel = vessel;
         this.tank = this.createTank();
         this.tank.setInputOpen(this::acceptsInput);
+        this.tank.setOfferGate(offered -> this.vessel.refusal(offered).isEmpty());
         this.drain = new LibationDrain(this.tank, this.sync);
     }
 
@@ -126,6 +127,11 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     @Override
     public Libation getLibation() {
         return this.tank.libation();
+    }
+
+    @Override
+    public Optional<Outcome.Reason> refusal(Libation offered) {
+        return this.vessel.refusal(offered);
     }
 
     @Override

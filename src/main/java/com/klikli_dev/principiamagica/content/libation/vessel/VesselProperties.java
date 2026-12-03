@@ -4,8 +4,17 @@
 
 package com.klikli_dev.principiamagica.content.libation.vessel;
 
+import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.chain.Operations;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
+import com.klikli_dev.principiamagica.content.principle.Principle;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Configuration of a vessel: the area of the liquid it shows, the operation it runs once per pass and the limits of the libation it
@@ -92,5 +101,53 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
             // Pixels: the basin is open 4..12 from its floor (y 10) up to the rim (y 12)
             new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 10.0F, 11.5F, VesselLimits.SEMA_OUTPUT.maxVolume()),
             Operation.NONE, 100, false, VesselLimits.SEMA_OUTPUT);
+
+    /**
+     * The reasons an operation gives that no volume can change: the chain itself can never be processed.
+     */
+    private static final EnumSet<Outcome.Reason> CHAIN_ONLY = EnumSet.of(Outcome.Reason.NO_UNITABLE_PAIR, Outcome.Reason.TOO_FEW_LINKS,
+            Outcome.Reason.TOO_MANY_LINKS, Outcome.Reason.TOO_HIGH_MULTIPLICITY);
+
+    /**
+     * The reason the vessel can never process the libation, whatever its volume: the union has no unitable pair, the distillation has fewer
+     * than two links, the purification has a single link of one, or the result would break the limits of its links. The vessel refuses such
+     * libation at its door, so it never holds it. Empty if the libation can be processed, or if the vessel runs no pass.
+     *
+     * @param offered the libation offered to the vessel.
+     * @return the reason it is refused, or empty.
+     */
+    public Optional<Outcome.Reason> refusal(Libation offered) {
+        if (offered.isEmpty()) {
+            return Optional.empty();
+        }
+        return switch (this.operation) {
+            case NONE -> Optional.empty();
+            case UNION_LIGHT -> chainOnly(Operations.union(offered, Principle.Polarity.LIGHT, this.limits));
+            case UNION_DARK -> chainOnly(Operations.union(offered, Principle.Polarity.DARK, this.limits));
+            case DISTILLATION -> chainOnly(Operations.distill(offered, this.limits));
+            case PURIFICATION -> purificationRefusal(offered);
+        };
+    }
+
+    /**
+     * A single link of one cannot be purified: the main chain would be empty. Other purifications are chain-only refused only by the limits.
+     */
+    private Optional<Outcome.Reason> purificationRefusal(Libation offered) {
+        List<Link> links = offered.chain().links();
+        if (links.size() == 1 && links.getFirst().multiplicity() == 1) {
+            return Optional.of(Outcome.Reason.MAIN_WOULD_EMPTY);
+        }
+        return chainOnly(Operations.purify(offered, this.limits));
+    }
+
+    /**
+     * @return the reason of a blocked outcome, if the reason is one that no volume changes.
+     */
+    private static Optional<Outcome.Reason> chainOnly(Outcome<?> outcome) {
+        if (outcome instanceof Outcome.Blocked<?> blocked && CHAIN_ONLY.contains(blocked.reason())) {
+            return Optional.of(blocked.reason());
+        }
+        return Optional.empty();
+    }
 
 }

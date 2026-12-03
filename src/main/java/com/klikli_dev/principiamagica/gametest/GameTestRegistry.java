@@ -816,6 +816,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_TAKES_RESULT =
             TEST_FUNCTIONS.register("container_phial_takes_result", () -> ContainerGameTests::phialTakesResult);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_ALEMBIC_REFUSES_SINGLE_LINK =
+            TEST_FUNCTIONS.register("container_alembic_refuses_single_link", () -> ContainerGameTests::alembicRefusesSingleLink);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_WABET_REFUSES_NO_PAIR =
+            TEST_FUNCTIONS.register("container_wabet_refuses_chain_without_pair", () -> ContainerGameTests::wabetRefusesChainWithoutPair);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_NATRON_REFUSES_SINGLE_ONE =
+            TEST_FUNCTIONS.register("container_natron_bed_refuses_single_link_of_one", () -> ContainerGameTests::natronBedRefusesSingleLinkOfOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_POUR_REFUSED =
+            TEST_FUNCTIONS.register("container_phial_pour_refused_by_vessel", () -> ContainerGameTests::phialPourRefusedByVessel);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_STORAGE_JAR =
             TEST_FUNCTIONS.register("natron_sponge_empties_storage_jar", () -> NatronSpongeGameTests::spongeEmptiesStorageJar);
 
@@ -1312,6 +1323,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CONTAINER_PHIAL_REFUSED_MID_PASS, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_REFUSED_ON_RAW, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_TAKES_RESULT, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, CONTAINER_ALEMBIC_REFUSES_SINGLE_LINK, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_WABET_REFUSES_NO_PAIR, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_NATRON_REFUSES_SINGLE_ONE, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_PHIAL_POUR_REFUSED, environment, structure, 60, 0);
         registerTest(event, SPONGE_EMPTIES_STORAGE_JAR, environment, structure, 60, 0);
         registerTest(event, SPONGE_IS_REUSABLE, environment, structure, 60, 0);
         registerTest(event, SPONGE_IGNORES_EMPTY_CONTAINER, environment, structure, 60, 0);

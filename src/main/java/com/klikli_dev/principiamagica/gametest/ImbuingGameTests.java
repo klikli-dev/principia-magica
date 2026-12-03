@@ -300,7 +300,7 @@ public class ImbuingGameTests {
     /**
      * Encloses the cell above the block, and the block's own sides and floor, in stone, so that no light reaches the cell.
      */
-    private static void enclose(GameTestHelper helper, BlockPos vessel) {
+    static void enclose(GameTestHelper helper, BlockPos vessel) {
         BlockPos cell = vessel.above();
         helper.setBlock(vessel.below(), Blocks.STONE);
         helper.setBlock(vessel.west(), Blocks.STONE);

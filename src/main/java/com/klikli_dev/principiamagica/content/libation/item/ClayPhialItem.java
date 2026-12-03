@@ -222,6 +222,13 @@ public class ClayPhialItem extends Item {
             return InteractionResult.PASS;
         }
         Libation phial = stored(itemAccess.getResource());
+        Optional<Outcome.Reason> refused = phial.isEmpty() ? Optional.empty() : container.refusal(phial);
+        if (refused.isPresent()) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.phial.refused", LibationContainer.refusalText(refused.get())));
+            }
+            return InteractionResult.FAIL;
+        }
 
         if (!phial.isEmpty() && (!player.isShiftKeyDown() || phial.volume() >= CAPACITY)) {
             if (pour(itemAccess, phial, container)) {

@@ -5,6 +5,11 @@
 package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Outcome;
+import net.minecraft.network.chat.Component;
+
+import java.util.Locale;
+import java.util.Optional;
 
 /**
  * A block entity that holds a single {@link Libation} in a {@link LibationTank}. Phials and sponges act on containers.
@@ -29,6 +34,24 @@ public interface LibationContainer {
      */
     default boolean acceptsHandTools() {
         return true;
+    }
+
+    /**
+     * The reason the container can never take the libation, whatever its volume. Only a processing vessel refuses, see
+     * {@link com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties#refusal}.
+     *
+     * @param offered the libation offered.
+     * @return the reason, or empty if the container may take it.
+     */
+    default Optional<Outcome.Reason> refusal(Libation offered) {
+        return Optional.empty();
+    }
+
+    /**
+     * @return the text of a reason a container refuses a libation, e.g. "needs at least 2 links".
+     */
+    static Component refusalText(Outcome.Reason reason) {
+        return Component.translatable("hud.principiamagica.refusal." + reason.name().toLowerCase(Locale.ROOT));
     }
 
 }
