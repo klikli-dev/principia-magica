@@ -24,6 +24,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -267,6 +269,31 @@ public class LiftGameTests {
                 "A riser with no channel beside it should have no outlet right after placement");
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(helper.getBlockState(at).getValue(FireRiserBlock.CAP), "The riser should stay capped");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A riser that claims an outlet to the east, where there is no channel, does not break the column scan of the lift, which reads it on its
+     * first tick. The stale outlet is not served, and the riser corrects its state on its own tick.
+     */
+    public static void liftIgnoresStaleOutletBesideAir(GameTestHelper helper) {
+        placeLift(helper);
+        // The stale state is set without scheduling the riser's refresh, and the lift is marked to scan its column before its first tick
+        BlockPos riser = new BlockPos(2, 1, 2);
+        ServerLevel level = helper.getLevel();
+        level.setBlock(helper.absolutePos(riser), BlockRegistry.LIBATION_RISER.get().defaultBlockState()
+                .setValue(FireRiserBlock.outletProperty(Direction.EAST), true), Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ON_PLACE);
+        FireLiftBlockEntity.invalidateColumn(level, helper.absolutePos(LIFT));
+        lift(helper).libationTank().fill(Libation.ofVolume(SILT_ASH, 100), false);
+        insertFuel(helper, 8);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(lift(helper).outletCount() == 0, "A stale outlet with no channel beside it should not be served");
+            level.scheduleTick(helper.absolutePos(riser), BlockRegistry.LIBATION_RISER.get(), 1);
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(!helper.getBlockState(riser).getValue(FireRiserBlock.outletProperty(Direction.EAST)),
+                    "The riser should correct its stale outlet");
             helper.succeed();
         });
     }

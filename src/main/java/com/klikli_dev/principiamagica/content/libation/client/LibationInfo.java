@@ -10,7 +10,6 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
-import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
@@ -343,10 +342,9 @@ public final class LibationInfo {
             rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.lift.burning", seconds), fraction, BURN_COLOR));
         }
 
-        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lift.status",
-                liftStatusText(lift, level, pos))));
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lift.status", liftStatusText(lift))));
         rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lift.column",
-                columnHeight(level, pos), FireLiftBlockEntity.TIER.maxRisers(), FireLiftBlockEntity.scanColumn(level, pos).size())));
+                columnHeight(level, pos), FireLiftBlockEntity.TIER.maxRisers(), lift.outletCount())));
 
         if (fuel.isEmpty() || fuel.getCount() < fuel.getMaxStackSize()) {
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.lift.hint.add_fuel", KeyCombo.RIGHT_CLICK.component()),
@@ -360,24 +358,16 @@ public final class LibationInfo {
     }
 
     /**
-     * The status of the lift in the order its tick checks: empty, paused by redstone, no fuel, no outlet taking libation, else lifting.
+     * The status of the lift as the server computed it and synced it. The HUD does not look at the column or the neighbours.
      */
-    private static Component liftStatusText(FireLiftBlockEntity lift, Level level, BlockPos pos) {
-        if (lift.getLibation().isEmpty()) {
-            return Component.translatable("hud.principiamagica.lift.status.empty");
-        }
-        if (level.hasNeighborSignal(pos)) {
-            return Component.translatable("hud.principiamagica.lift.status.paused");
-        }
-        if (lift.getFuel().isEmpty() && lift.getBurnRemaining() <= 0) {
-            return Component.translatable("hud.principiamagica.lift.status.no_fuel");
-        }
-        for (FireLiftBlockEntity.Outlet outlet : FireLiftBlockEntity.scanColumn(level, pos)) {
-            if (LibationDrain.canReceive(level, outlet.target(), outlet.face())) {
-                return Component.translatable("hud.principiamagica.lift.status.lifting");
-            }
-        }
-        return Component.translatable("hud.principiamagica.lift.status.no_outlet");
+    private static Component liftStatusText(FireLiftBlockEntity lift) {
+        return switch (lift.getStatus()) {
+            case EMPTY -> Component.translatable("hud.principiamagica.lift.status.empty");
+            case PAUSED -> Component.translatable("hud.principiamagica.lift.status.paused");
+            case NO_FUEL -> Component.translatable("hud.principiamagica.lift.status.no_fuel");
+            case NO_OUTLET -> Component.translatable("hud.principiamagica.lift.status.no_outlet");
+            case LIFTING -> Component.translatable("hud.principiamagica.lift.status.lifting");
+        };
     }
 
     /**
@@ -408,7 +398,7 @@ public final class LibationInfo {
         if (distance > maxRisers) {
             return InfoRow.colored(Component.translatable("hud.principiamagica.riser.over_limit", maxRisers), InfoRow.NEUTRAL_COLOR);
         }
-        return InfoRow.plain(Component.translatable("hud.principiamagica.riser.served", liftStatusText(lift, level, cursor), distance, maxRisers));
+        return InfoRow.plain(Component.translatable("hud.principiamagica.riser.served", liftStatusText(lift), distance, maxRisers));
     }
 
     /**
@@ -416,7 +406,7 @@ public final class LibationInfo {
      */
     private static boolean hasSealableSide(BlockState channel) {
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (channel.getValue(ChannelBlock.sideProperty(side)) != ChannelSide.NONE) {
+            if (channel.getBlock() instanceof ChannelBlock && channel.getValue(ChannelBlock.sideProperty(side)) != ChannelSide.NONE) {
                 return true;
             }
         }

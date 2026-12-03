@@ -309,7 +309,8 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
                     && level.getBlockEntity(neighbourPos) instanceof FireLiftBlockEntity lift
                     ? new Partner(null, lift.libationTank(), 0) : null;
         }
-        if (!(level.getBlockEntity(neighbourPos) instanceof ChannelBlockEntity neighbour)) {
+        // The block entity and the block state can disagree for a moment, so the state must be a channel too
+        if (!(neighbourState.getBlock() instanceof ChannelBlock) || !(level.getBlockEntity(neighbourPos) instanceof ChannelBlockEntity neighbour)) {
             return null;
         }
         return neighbourState.getValue(ChannelBlock.sideProperty(side.getOpposite())) == ChannelSide.CONNECTED

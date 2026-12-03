@@ -81,6 +81,8 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     private static final String BURN_KEY = "burn";
     private static final String BURN_DURATION_KEY = "burn_duration";
     private static final String COLOR_KEY = "drain_color";
+    private static final String STATUS_KEY = "status";
+    private static final String OUTLET_COUNT_KEY = "outlet_count";
 
     /**
      * An outlet of the column: the block the portion comes from, the block it goes into, the face of the target it enters through, and the
@@ -107,6 +109,11 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     private int nextOutlet;
     private int burnRemaining;
     private int portionsMoved;
+    /**
+     * The status and the served outlet count, computed by the server every tick and synced when they change, see {@link #computeStatus}.
+     */
+    private LiftStatus status = LiftStatus.EMPTY;
+    private int outletCount;
     /**
      * The ticks the burn in progress lasts in total, for the burn bar of the HUD.
      */
@@ -149,6 +156,13 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
      * @return the outlets of the column of the lift at pos, in order: the side outlets from the bottom riser up, then the top output.
      */
     public static List<Outlet> scanColumn(Level level, BlockPos pos) {
+        return scan(level, pos, true);
+    }
+
+    /**
+     * @param checkLoops whether an outlet that leads back into the lift is left out. The clients do not check: they only draw.
+     */
+    private static List<Outlet> scan(Level level, BlockPos pos, boolean checkLoops) {
         List<Outlet> found = new ArrayList<>();
         BlockPos top = null;
         for (int i = 1; i <= TIER.maxRisers(); i++) {
@@ -158,7 +172,9 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
                 break;
             }
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                if (state.getValue(FireRiserBlock.outletProperty(side)) && !leadsBackTo(level, pos, riser.relative(side))) {
+                BlockPos target = riser.relative(side);
+                if (state.getValue(FireRiserBlock.outletProperty(side)) && isChannelOutlet(level, target, side.getOpposite())
+                        && !(checkLoops && leadsBackTo(level, pos, target))) {
                     found.add(new Outlet(riser, riser.relative(side), Direction.UP, side));
                 }
             }
@@ -171,6 +187,15 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
             }
         }
         return found;
+    }
+
+    /**
+     * Whether the block at the target is a channel that is connected through the side towards the riser. A stale outlet, with air or a
+     * block that is not a channel there, is not an outlet.
+     */
+    private static boolean isChannelOutlet(Level level, BlockPos target, Direction towardsRiser) {
+        BlockState channel = level.getBlockState(target);
+        return channel.getBlock() instanceof ChannelBlock && channel.getOptionalValue(ChannelBlock.sideProperty(towardsRiser)).orElse(ChannelSide.NONE) == ChannelSide.CONNECTED;
     }
 
     /**
@@ -189,6 +214,9 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
             }
             BlockPos channel = queue.poll();
             BlockState channelState = level.getBlockState(channel);
+            if (!(channelState.getBlock() instanceof ChannelBlock)) {
+                continue;
+            }
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 if (channelState.getValue(ChannelBlock.sideProperty(side)) != ChannelSide.CONNECTED) {
                     continue;
@@ -241,6 +269,44 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         if (state.getValue(BlockStateProperties.LIT) != lit) {
             level.setBlock(pos, state.setValue(BlockStateProperties.LIT, lit), Block.UPDATE_ALL);
         }
+        LiftStatus next = this.computeStatus(level, pos);
+        if (next != this.status || this.outlets.size() != this.outletCount) {
+            this.status = next;
+            this.outletCount = this.outlets.size();
+            this.sync.syncNow();
+        }
+    }
+
+    /**
+     * The status in the order the tick checks: empty, paused, no fuel, no outlet, else lifting. Reads no world but the lift's own state and the
+     * signal at its position, so it is cheap to compute every tick.
+     */
+    private LiftStatus computeStatus(Level level, BlockPos pos) {
+        if (this.tank.isEmpty()) {
+            return LiftStatus.EMPTY;
+        }
+        if (level.hasNeighborSignal(pos)) {
+            return LiftStatus.PAUSED;
+        }
+        if (this.fuel.getResource(0).isEmpty() && this.burnRemaining <= 0) {
+            return LiftStatus.NO_FUEL;
+        }
+        return this.outlets.isEmpty() ? LiftStatus.NO_OUTLET : LiftStatus.LIFTING;
+    }
+
+    /**
+     * @return the status of the lift, as the server last computed it. Synced to the clients with the block entity.
+     */
+    public LiftStatus getStatus() {
+        return this.status;
+    }
+
+    /**
+     * @return the number of outlets the lift serves: the side outlets that lead to a channel, and the top output if it is served. Synced to
+     * the clients with the block entity.
+     */
+    public int outletCount() {
+        return this.outletCount;
     }
 
     /**
@@ -413,7 +479,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
      */
     public @Nullable Outlet nextDripOutlet(Level level, BlockPos pos) {
         List<Outlet> sides = new ArrayList<>();
-        for (Outlet outlet : scanColumn(level, pos)) {
+        for (Outlet outlet : scan(level, pos, false)) {
             if (outlet.side() != null) {
                 sides.add(outlet);
             }
@@ -459,6 +525,8 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         this.burnRemaining = input.getIntOr(BURN_KEY, 0);
         this.burnDuration = input.getIntOr(BURN_DURATION_KEY, 0);
         this.drainColor = input.getIntOr(COLOR_KEY, Chain.EMPTY.color());
+        this.status = LiftStatus.ofOrdinal(input.getIntOr(STATUS_KEY, LiftStatus.EMPTY.ordinal()));
+        this.outletCount = input.getIntOr(OUTLET_COUNT_KEY, 0);
     }
 
     @Override
@@ -469,6 +537,8 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         output.putInt(BURN_KEY, this.burnRemaining);
         output.putInt(BURN_DURATION_KEY, this.burnDuration);
         output.putInt(COLOR_KEY, this.drainColor);
+        output.putInt(STATUS_KEY, this.status.ordinal());
+        output.putInt(OUTLET_COUNT_KEY, this.outletCount);
     }
 
     /**

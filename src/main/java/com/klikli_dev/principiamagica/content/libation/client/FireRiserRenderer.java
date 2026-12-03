@@ -45,6 +45,9 @@ public class FireRiserRenderer implements BlockEntityRenderer<FireRiserBlockEnti
             return;
         }
         BlockState riser = blockEntity.getBlockState();
+        if (!(riser.getBlock() instanceof FireRiserBlock)) {
+            return;
+        }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             if (riser.getValue(FireRiserBlock.outletProperty(side))) {
                 TroughRendering.addChannel(state, level, blockEntity.getBlockPos().relative(side), LibationGeometry.riserOutletSections(side), partialTicks);

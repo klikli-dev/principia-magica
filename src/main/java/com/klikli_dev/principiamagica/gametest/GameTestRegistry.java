@@ -724,6 +724,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RISER_PLACED_FROM_ITEM_IS_SETTLED_AT_ONCE =
             TEST_FUNCTIONS.register("riser_placed_from_item_is_settled_at_once", () -> LiftGameTests::riserPlacedFromItemIsSettledAtOnce);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_IGNORES_STALE_OUTLET_BESIDE_AIR =
+            TEST_FUNCTIONS.register("lift_ignores_stale_outlet_beside_air", () -> LiftGameTests::liftIgnoresStaleOutletBesideAir);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_DEFAULT_STATE_IS_SETTLED =
             TEST_FUNCTIONS.register("channel_default_state_is_settled", () -> ChannelGameTests::channelDefaultStateIsSettled);
 
@@ -1260,6 +1263,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIFT_PLACED_FROM_ITEM_IS_UNLIT_AT_ONCE, environment, structure, 40, 0);
         registerTest(event, RISER_PLACED_FROM_ITEM_IS_SETTLED_AT_ONCE, environment, structure, 40, 0);
         registerTest(event, CHANNEL_DEFAULT_STATE_IS_SETTLED, environment, structure, 40, 0);
+        registerTest(event, LIFT_IGNORES_STALE_OUTLET_BESIDE_AIR, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);

@@ -45,6 +45,9 @@ public class FireLiftRenderer implements BlockEntityRenderer<FireLiftBlockEntity
             return;
         }
         BlockState lift = blockEntity.getBlockState();
+        if (!(lift.getBlock() instanceof FireLiftBlock)) {
+            return;
+        }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             if (lift.getValue(FireLiftBlock.inletProperty(side))) {
                 TroughRendering.addChannel(state, level, blockEntity.getBlockPos().relative(side), LibationGeometry.liftInletSections(side), partialTicks);
