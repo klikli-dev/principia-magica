@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutHostKind;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -103,6 +104,28 @@ public class SpoutHostGameTests {
     }
 
     /**
+     * The trough's wall has a notch on each side where a spout stands: a spout on the east and one on the north notch those two sides only,
+     * and breaking the east spout closes its notch again while the north one stays.
+     */
+    public static void troughNotchFollowsSpouts(GameTestHelper helper) {
+        placeTrough(helper);
+        placeSpoutByItem(helper, ORIGIN, Direction.EAST);
+        helper.assertBlockProperty(ORIGIN, ImbuingTroughBlock.SPOUT_EAST, true);
+        helper.assertBlockProperty(ORIGIN, ImbuingTroughBlock.SPOUT_NORTH, false);
+        helper.assertBlockProperty(ORIGIN, ImbuingTroughBlock.SPOUT_SOUTH, false);
+        helper.assertBlockProperty(ORIGIN, ImbuingTroughBlock.SPOUT_WEST, false);
+
+        placeSpoutByItem(helper, ORIGIN, Direction.NORTH);
+        helper.assertBlockProperty(ORIGIN, ImbuingTroughBlock.SPOUT_NORTH, true);
+        helper.assertBlockProperty(ORIGIN, ImbuingTroughBlock.SPOUT_EAST, true);
+
+        helper.setBlock(SPOUT, Blocks.AIR.defaultBlockState());
+        helper.assertBlockProperty(ORIGIN, ImbuingTroughBlock.SPOUT_EAST, false);
+        helper.assertBlockProperty(ORIGIN, ImbuingTroughBlock.SPOUT_NORTH, true);
+        helper.succeed();
+    }
+
+    /**
      * A spout stays on its host when the host is replaced by a slab: its neighbour changes, so it takes the kind of the new host.
      */
     public static void spoutFollowsReplacedHost(GameTestHelper helper) {
@@ -138,7 +161,14 @@ public class SpoutHostGameTests {
      * Places the spout item on the east face of the host at pos, the way a player does, so the spout takes its placement state.
      */
     private static void placeSpoutByItem(GameTestHelper helper, BlockPos host) {
-        LibationGameTests.useItemOnHost(helper, host, Direction.EAST, new ItemStack(ItemRegistry.LIBATION_SPOUT.get()));
+        placeSpoutByItem(helper, host, Direction.EAST);
+    }
+
+    /**
+     * Places the spout item on the face of the host at pos, the way a player does.
+     */
+    private static void placeSpoutByItem(GameTestHelper helper, BlockPos host, Direction face) {
+        LibationGameTests.useItemOnHost(helper, host, face, new ItemStack(ItemRegistry.LIBATION_SPOUT.get()));
     }
 
     private static VesselBlockEntity jar(GameTestHelper helper) {

@@ -849,6 +849,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_PLACEMENT_FOLLOWS_HOST =
             TEST_FUNCTIONS.register("spout_placement_follows_host", () -> SpoutHostGameTests::spoutPlacementFollowsHost);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROUGH_NOTCH_FOLLOWS_SPOUTS =
+            TEST_FUNCTIONS.register("trough_notch_follows_spouts", () -> SpoutHostGameTests::troughNotchFollowsSpouts);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_FOLLOWS_REPLACED_HOST =
             TEST_FUNCTIONS.register("spout_follows_replaced_host", () -> SpoutHostGameTests::spoutFollowsReplacedHost);
 
@@ -1327,6 +1330,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SPOUT_HOLDS_TROUGH_USABLE, environment, structure, 400, 0);
         registerTest(event, SPOUT_PLACEMENT_FOLLOWS_HOST, environment, structure, 60, 0);
         registerTest(event, SPOUT_FOLLOWS_REPLACED_HOST, environment, structure, 60, 0);
+        registerTest(event, TROUGH_NOTCH_FOLLOWS_SPOUTS, environment, structure, 60, 0);
     }
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

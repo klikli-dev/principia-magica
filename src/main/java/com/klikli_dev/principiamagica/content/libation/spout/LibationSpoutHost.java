@@ -28,4 +28,12 @@ public interface LibationSpoutHost {
      * @return the colour of the chain drained last, for the drip visuals.
      */
     int getDrainColor();
+
+    /**
+     * @return true if the host takes a spout on each of its sides. A host that takes one spout takes only that. The libation drains through
+     * the first open spout of the host.
+     */
+    default boolean takesSeveralSpouts() {
+        return false;
+    }
 }

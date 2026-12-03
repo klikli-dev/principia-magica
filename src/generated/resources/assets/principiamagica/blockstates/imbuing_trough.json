@@ -1,7 +1,79 @@
 {
-  "variants": {
-    "": {
-      "model": "principiamagica:block/imbuing_trough"
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_core"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_wall"
+      },
+      "when": {
+        "spout_north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_wall_notched"
+      },
+      "when": {
+        "spout_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_wall",
+        "y": 90
+      },
+      "when": {
+        "spout_east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_wall_notched",
+        "y": 90
+      },
+      "when": {
+        "spout_east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_wall",
+        "y": 180
+      },
+      "when": {
+        "spout_south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_wall_notched",
+        "y": 180
+      },
+      "when": {
+        "spout_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_wall",
+        "y": 270
+      },
+      "when": {
+        "spout_west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/imbuing_trough_wall_notched",
+        "y": 270
+      },
+      "when": {
+        "spout_west": "true"
+      }
     }
-  }
+  ]
 }

@@ -259,6 +259,14 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     /**
+     * The trough takes a spout on each side, one notch per side.
+     */
+    @Override
+    public boolean takesSeveralSpouts() {
+        return true;
+    }
+
+    /**
      * Runs the imbuing of the input item, or waits with a reason.
      */
     private void tickImbuing(Level level, BlockPos pos) {

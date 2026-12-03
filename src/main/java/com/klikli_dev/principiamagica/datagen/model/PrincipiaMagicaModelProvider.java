@@ -13,6 +13,8 @@ import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutHostKind;
 import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
@@ -84,7 +86,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         registerIconItem(itemModels, ItemRegistry.CLAY_PHIAL_LABELED_ICON.get(), "clay_phial_closed_labeled");
 
         slabBlockState(blockModels, BlockRegistry.LIBATION_SLAB.get());
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.IMBUING_TROUGH.get(), plainVariant("imbuing_trough")));
+        imbuingTroughBlockState(blockModels, BlockRegistry.IMBUING_TROUGH.get());
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.DRYING_SLAB.get(), plainVariant("drying_slab")));
 
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.WABET_BASIN.get(), plainVariant("wabet_basin")));
@@ -216,6 +218,21 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
                     plainVariant("vessel_tap_closed_pass").with(rotation));
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true).term(VesselTapBlock.MODE, TapMode.ALL),
                     plainVariant("vessel_tap_open_pass").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The trough is its core, and a wall on each side. A side with a spout on it has the notched wall, the others the plain one. The walls
+     * are modelled for north and turned to their side.
+     */
+    private static void imbuingTroughBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(plainVariant("imbuing_trough_core"));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BooleanProperty spout = ImbuingTroughBlock.spoutProperty(side);
+            generator.with(new ConditionBuilder().term(spout, false), plainVariant("imbuing_trough_wall").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(spout, true), plainVariant("imbuing_trough_wall_notched").with(yRotation(side)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

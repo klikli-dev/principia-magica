@@ -108,6 +108,13 @@ public abstract class SpoutBlock extends BaseEntityBlock {
     protected abstract boolean acceptsHost(@Nullable BlockEntity host);
 
     /**
+     * @return true if the host takes a spout on each of its sides, see {@link LibationSpoutHost#takesSeveralSpouts}.
+     */
+    private static boolean takesSeveralSpouts(@Nullable BlockEntity host) {
+        return host instanceof LibationSpoutHost spoutHost && spoutHost.takesSeveralSpouts();
+    }
+
+    /**
      * Plays the sound of the spout opening or closing.
      */
     protected abstract void playToggleSound(Level level, BlockPos pos, boolean open);
@@ -128,7 +135,9 @@ public abstract class SpoutBlock extends BaseEntityBlock {
             return null;
         }
         BlockPos host = context.getClickedPos().relative(facing.getOpposite());
-        if (!this.acceptsHost(context.getLevel().getBlockEntity(host)) || LibationUtils.spoutSide(context.getLevel(), host) != null) {
+        BlockEntity hostEntity = context.getLevel().getBlockEntity(host);
+        boolean hostFull = !takesSeveralSpouts(hostEntity) && LibationUtils.spoutSide(context.getLevel(), host) != null;
+        if (!this.acceptsHost(hostEntity) || hostFull) {
             return null;
         }
         boolean powered = context.getLevel().hasNeighborSignal(context.getClickedPos());
