@@ -571,6 +571,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT =
             TEST_FUNCTIONS.register("libation_displayed_amount_eases_towards_synced_amount", () -> LibationGameTests::displayedAmountEasesTowardsSyncedAmount);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROUGH_IS_PROCESSING_ONLY_WHILE_IT_WORKS =
+            TEST_FUNCTIONS.register("trough_is_processing_only_while_it_works", () -> ImbuingGameTests::troughIsProcessingOnlyWhileItWorks);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRYING_SLAB_HOLDS_NO_LIBATION =
             TEST_FUNCTIONS.register("drying_slab_holds_no_libation", () -> ImbuingGameTests::dryingSlabHoldsNoLibation);
 
@@ -1275,6 +1278,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, DRYING_CLAY_PHIAL_DRIES, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, DRYING_SLAB_HOLDS_NO_LIBATION, environment, structure, 40, 0);
+        registerTest(event, TROUGH_IS_PROCESSING_ONLY_WHILE_IT_WORKS, environment, structure, 40, 0);
         registerTest(event, OLD_DRYING_SLAB_SAVE_LOADS, environment, structure, 40, 0);
         registerTest(event, LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL, environment, structure, 1000 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);

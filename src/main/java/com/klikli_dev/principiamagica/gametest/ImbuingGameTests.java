@@ -298,6 +298,23 @@ public class ImbuingGameTests {
     }
 
     /**
+     * The trough is processing only while it holds an item and libation and nothing blocks it: an empty trough is not, and a tablet with the
+     * Shard Sap it imbues is. The clients show the motes of the libation while the trough processes.
+     */
+    public static void troughIsProcessingOnlyWhileItWorks(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        trough.libationTank().set(Libation.ofVolume(SHARD_SAP, 300));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(!trough.isProcessing(), "An empty trough should not process, holds no item");
+            insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
+            helper.runAfterDelay(2, () -> {
+                helper.assertTrue(trough.isProcessing(), "The trough should process the tablet with its Shard Sap, blocked " + trough.blockedReason());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
      * The drying slab holds no libation: it exposes no fluid capability, so no spout, tap, phial or pipe puts libation into it or takes any out.
      */
     public static void dryingSlabHoldsNoLibation(GameTestHelper helper) {

@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
@@ -55,6 +56,9 @@ public final class LibationClientEffects {
         }
 
         default void tickDrying(Level level, BlockPos pos, BlockState state, DryingSlabBlockEntity drying) {
+        }
+
+        default void tickTrough(Level level, BlockPos pos, BlockState state, ImbuingTroughBlockEntity trough) {
         }
 
         default void tickVessel(Level level, BlockPos pos, BlockState state, VesselBlockEntity vessel) {

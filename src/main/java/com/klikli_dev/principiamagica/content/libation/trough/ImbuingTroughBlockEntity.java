@@ -132,6 +132,14 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     /**
+     * @return true if the trough holds an item and libation, and nothing blocks the process, so the process runs or is about to run. The
+     * clients show the motes of the libation while this holds.
+     */
+    public boolean isProcessing() {
+        return this.blocked == null && !this.getInput().isEmpty() && !this.tank.isEmpty();
+    }
+
+    /**
      * The leftover libation of the trough: its tank holds a libation that the item in the input cannot use, because the item's recipe needs
      * another core. The trough holds no other libation, and its spout drains only this leftover, see the spout of the trough.
      *

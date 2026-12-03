@@ -29,9 +29,6 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
      * Height in pixels above the floor of the trough that the item never goes below, so it does not clip into the floor.
      */
     private static final float ITEM_FLOOR_CLEARANCE = 0.5F;
-    private static final float BOB_AMPLITUDE = 0.6F;
-    private static final float BOB_SPEED = 0.08F;
-    private static final float SPIN_SPEED = 2.0F;
     private static final float ITEM_SCALE = 0.3125F;
 
     private final ItemModelResolver itemModelResolver;
@@ -53,7 +50,6 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
         LiquidRenderer.extract(state, LibationGeometry.TROUGH, blockEntity.getDisplayedVolume(gameTime, partialTicks), blockEntity.getLibation().chain().color());
         this.itemModelResolver.updateForTopItem(state.item, blockEntity.getItem(), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong());
-        state.time = gameTime + partialTicks;
     }
 
     @Override
@@ -61,13 +57,13 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
         LiquidRenderer.submit(state, poseStack, submitNodeCollector, this.sprites);
 
         if (!state.item.isEmpty()) {
-            float bob = Mth.sin(state.time * BOB_SPEED) * BOB_AMPLITUDE;
-            float itemLevel = itemLevel(state.liquid, state.surfaceLevel, bob);
+            // The item rests still in the trough, lying flat at the surface: no bobbing and no spinning
+            float itemLevel = itemLevel(state.liquid, state.surfaceLevel);
             FlatItems.submit(poseStack, submitNodeCollector, state.item,
                     8.0F * LibationGeometry.PIXEL,
                     itemLevel * LibationGeometry.PIXEL,
                     8.0F * LibationGeometry.PIXEL,
-                    state.time * SPIN_SPEED, ITEM_SCALE, state.lightCoords);
+                    0.0F, ITEM_SCALE, state.lightCoords);
         }
     }
 
@@ -77,9 +73,8 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
      *
      * @param liquid       the liquid area of the trough.
      * @param surfaceLevel the surface height in pixels, see {@link LiquidArea#surfaceLevel}.
-     * @param bob          the vertical bobbing of the item in pixels, applied before clamping.
      */
-    static float itemLevel(LiquidArea liquid, float surfaceLevel, float bob) {
-        return Mth.clamp(surfaceLevel - ITEM_SUBMERGE + bob, liquid.bottom() + ITEM_FLOOR_CLEARANCE, liquid.top());
+    static float itemLevel(LiquidArea liquid, float surfaceLevel) {
+        return Mth.clamp(surfaceLevel - ITEM_SUBMERGE, liquid.bottom() + ITEM_FLOOR_CLEARANCE, liquid.top());
     }
 }

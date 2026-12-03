@@ -48,6 +48,16 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     private static final float DISSOLVING_SOUND_CHANCE = 0.08F;
     private static final float FIZZ_SIZE = 0.05F;
     private static final int FIZZ_AGE = 14;
+    private static final float MOTE_CHANCE = 0.2F;
+    private static final float MOTE_SIZE = 0.04F;
+    private static final int MOTE_AGE = 24;
+    /**
+     * The motes spawn within this many pixels of the edge of the trough, over the spread.
+     */
+    private static final float MOTE_EDGE = 3.0F;
+    private static final float MOTE_SPREAD = 10.0F;
+    private static final double MOTE_DRIFT = 0.004;
+    private static final double MOTE_RISE = 0.02;
     private static final float STEAM_CHANCE = 0.06F;
     private static final float FIREBOX_CRACKLE_CHANCE = 0.05F;
     private static final float FIREBOX_SMOKE_CHANCE = 0.3F;
@@ -197,6 +207,32 @@ public final class LibationEffects implements LibationClientEffects.Handler {
             return LibationGeometry.TROUGH;
         }
         return null;
+    }
+
+    /**
+     * While the trough works on its item, motes of its libation rise from the surface near the item and drift towards its centre, where
+     * the item lies. A mote comes every few ticks, so the trough reads as busy without being noisy.
+     */
+    @Override
+    public void tickTrough(Level level, BlockPos pos, BlockState state, ImbuingTroughBlockEntity trough) {
+        if (!(level instanceof ClientLevel clientLevel) || !trough.isProcessing()) {
+            return;
+        }
+        if (level.getRandom().nextFloat() < MOTE_CHANCE) {
+            spawnMote(clientLevel, pos, trough.getLibation().chain().color(), trough.getLibation().volume());
+        }
+    }
+
+    private static void spawnMote(ClientLevel level, BlockPos pos, int color, int volume) {
+        RandomSource random = level.getRandom();
+        float x = MOTE_EDGE + random.nextFloat() * (MOTE_SPREAD);
+        float z = MOTE_EDGE + random.nextFloat() * (MOTE_SPREAD);
+        float y = LibationGeometry.TROUGH.surfaceLevel(volume);
+        Vec3 at = LibationGeometry.toWorld(pos, Direction.NORTH, x, y, z);
+        // The drift points at the centre of the trough, pixels to blocks per tick
+        double dx = (LibationGeometry.SLAB_ITEM_CENTER - x) * MOTE_DRIFT;
+        double dz = (LibationGeometry.SLAB_ITEM_CENTER - z) * MOTE_DRIFT;
+        level.addParticle(GlowParticleOptions.of(0xFF000000 | color).size(MOTE_SIZE).age(MOTE_AGE), at.x, at.y, at.z, dx, MOTE_RISE, dz);
     }
 
     private static void spawnFizz(ClientLevel level, BlockPos pos, int color) {

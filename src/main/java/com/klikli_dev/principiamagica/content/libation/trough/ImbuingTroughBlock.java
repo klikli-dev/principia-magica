@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.trough;
 
+import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
@@ -143,7 +144,8 @@ public class ImbuingTroughBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return LibationUtils.ticker(level, type, BlockEntityTypeRegistry.IMBUING_TROUGH.get(), ImbuingTroughBlockEntity::tick, null);
+        return LibationUtils.ticker(level, type, BlockEntityTypeRegistry.IMBUING_TROUGH.get(), ImbuingTroughBlockEntity::tick,
+                LibationClientEffects.get()::tickTrough);
     }
 
     @Override
