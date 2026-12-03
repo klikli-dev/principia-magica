@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -75,7 +76,13 @@ public class FireRiserBlock extends BaseEntityBlock implements ChannelConnectabl
 
     public FireRiserBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any());
+        // Boolean properties take true from any() unless set, so every boolean is set here: no outlets and no cap
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(OUTLET_NORTH, false)
+                .setValue(OUTLET_EAST, false)
+                .setValue(OUTLET_SOUTH, false)
+                .setValue(OUTLET_WEST, false)
+                .setValue(CAP, false));
     }
 
     @Override
@@ -86,6 +93,14 @@ public class FireRiserBlock extends BaseEntityBlock implements ChannelConnectabl
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new FireRiserBlockEntity(pos, state);
+    }
+
+    /**
+     * The riser takes its outlets and its cap from the neighbours at once, see {@link #connect}.
+     */
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        return connect(context.getLevel(), context.getClickedPos(), this.defaultBlockState());
     }
 
     @Override
@@ -185,19 +200,27 @@ public class FireRiserBlock extends BaseEntityBlock implements ChannelConnectabl
     }
 
     /**
-     * Brings the outlets and the cap up to date, then tells the lift below that its column changed.
+     * The state the riser at pos takes from its neighbours: an outlet on each side with a connected channel, and the cap when nothing
+     * is above and no insert target is. The placement and the refresh both use it, so the riser is right from the first frame.
      */
-    private static void refresh(Level level, BlockPos pos, BlockState state) {
-        BlockState updated = state;
+    public static BlockState connect(Level level, BlockPos pos, BlockState state) {
+        BlockState connected = state;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockState neighbour = level.getBlockState(pos.relative(side));
             boolean outlet = neighbour.getBlock() instanceof ChannelBlock
                     && neighbour.getValue(ChannelBlock.sideProperty(side.getOpposite())) == ChannelSide.CONNECTED;
-            updated = updated.setValue(outletProperty(side), outlet);
+            connected = connected.setValue(outletProperty(side), outlet);
         }
         BlockPos above = pos.above();
         boolean cap = !(level.getBlockState(above).getBlock() instanceof FireRiserBlock) && !LibationDrain.canReceive(level, above, Direction.DOWN);
-        updated = updated.setValue(CAP, cap);
+        return connected.setValue(CAP, cap);
+    }
+
+    /**
+     * Brings the outlets and the cap up to date, then tells the lift below that its column changed.
+     */
+    private static void refresh(Level level, BlockPos pos, BlockState state) {
+        BlockState updated = connect(level, pos, state);
         if (!updated.equals(state)) {
             level.setBlock(pos, updated, Block.UPDATE_ALL);
         }

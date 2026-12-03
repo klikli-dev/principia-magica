@@ -58,7 +58,14 @@ public class FireLiftBlock extends BaseEntityBlock implements ChannelConnectable
 
     public FireLiftBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        // Boolean properties take true from any() unless set, so every boolean is set here: an unlit lift with no inlets
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+                .setValue(BlockStateProperties.LIT, false)
+                .setValue(INLET_NORTH, false)
+                .setValue(INLET_EAST, false)
+                .setValue(INLET_SOUTH, false)
+                .setValue(INLET_WEST, false));
     }
 
     @Override
@@ -89,7 +96,25 @@ public class FireLiftBlock extends BaseEntityBlock implements ChannelConnectable
      */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite());
+        BlockState facing = this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite());
+        return connect(context.getLevel(), context.getClickedPos(), facing);
+    }
+
+    /**
+     * The state the lift at pos takes from its neighbours: an inlet on each side that is not the firebox, where a channel connects into the lift.
+     * The placement and the refresh both use it, so the lift is right from the first frame.
+     */
+    public static BlockState connect(Level level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        BlockState connected = state;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockState neighbour = level.getBlockState(pos.relative(side));
+            boolean inlet = side != facing
+                    && neighbour.getBlock() instanceof ChannelBlock
+                    && neighbour.getValue(ChannelBlock.sideProperty(side.getOpposite())) == ChannelSide.CONNECTED;
+            connected = connected.setValue(inletProperty(side), inlet);
+        }
+        return connected;
     }
 
     /**
@@ -133,16 +158,9 @@ public class FireLiftBlock extends BaseEntityBlock implements ChannelConnectable
      * Opens the inlets of the sides with a connected channel, and wakes those channels so the network drains into the lift.
      */
     private static void refresh(Level level, BlockPos pos, BlockState state) {
-        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        BlockState updated = state;
+        BlockState updated = connect(level, pos, state);
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos neighbourPos = pos.relative(side);
-            BlockState neighbour = level.getBlockState(neighbourPos);
-            boolean inlet = side != facing
-                    && neighbour.getBlock() instanceof ChannelBlock
-                    && neighbour.getValue(ChannelBlock.sideProperty(side.getOpposite())) == ChannelSide.CONNECTED;
-            updated = updated.setValue(inletProperty(side), inlet);
-            if (inlet && level.getBlockEntity(neighbourPos) instanceof ChannelBlockEntity channel) {
+            if (updated.getValue(inletProperty(side)) && level.getBlockEntity(pos.relative(side)) instanceof ChannelBlockEntity channel) {
                 channel.wake();
             }
         }

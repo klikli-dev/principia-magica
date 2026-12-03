@@ -10,8 +10,15 @@ import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -229,6 +236,60 @@ public class LiftGameTests {
                     "With the loop cut, the first outlet should be served again, got Ka " + container(helper, loopStart).libationTank().libation().ka());
             helper.succeed();
         });
+    }
+
+    /**
+     * A lift placed from its item is unlit and faces the player at once, with no fuel and no libation: the state right after the placement is
+     * the settled one, so nothing shows lit for a frame.
+     */
+    public static void liftPlacedFromItemIsUnlitAtOnce(GameTestHelper helper) {
+        BlockPos at = new BlockPos(7, 1, 7);
+        placeFromItem(helper, liftStack(), at, Direction.SOUTH);
+        helper.assertTrue(helper.getBlockState(at).is(BlockRegistry.LIBATION_LIFT.get()), "The lift should be placed");
+        helper.assertTrue(!helper.getBlockState(at).getValue(BlockStateProperties.LIT), "A lift with no fuel should be unlit right after placement");
+        helper.assertTrue(helper.getBlockState(at).getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.NORTH,
+                "The firebox should face the player, who looks south");
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(!helper.getBlockState(at).getValue(BlockStateProperties.LIT), "The lift should stay unlit");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A riser placed from its item has its cap and no outlets right after the placement, since nothing is above it and no channel is beside it.
+     */
+    public static void riserPlacedFromItemIsSettledAtOnce(GameTestHelper helper) {
+        BlockPos at = new BlockPos(7, 2, 7);
+        placeFromItem(helper, riserStack(), at, Direction.SOUTH);
+        helper.assertTrue(helper.getBlockState(at).is(BlockRegistry.LIBATION_RISER.get()), "The riser should be placed");
+        helper.assertTrue(helper.getBlockState(at).getValue(FireRiserBlock.CAP), "A riser with nothing above it should be capped right after placement");
+        helper.assertTrue(!helper.getBlockState(at).getValue(FireRiserBlock.outletProperty(Direction.EAST)),
+                "A riser with no channel beside it should have no outlet right after placement");
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(helper.getBlockState(at).getValue(FireRiserBlock.CAP), "The riser should stay capped");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Places the item on the top of a stone block below the position, with the player looking in the given direction, as a click does.
+     */
+    private static void placeFromItem(GameTestHelper helper, ItemStack stack, BlockPos at, Direction looking) {
+        helper.setBlock(at.below(), Blocks.STONE);
+        Player player = helper.makeMockServerPlayerInLevel();
+        player.setYRot(looking.toYRot());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos clicked = helper.absolutePos(at.below());
+        stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(clicked).add(0.0, 0.5, 0.0), Direction.UP, clicked, false)));
+    }
+
+    private static ItemStack liftStack() {
+        return new ItemStack(ItemRegistry.LIBATION_LIFT.get());
+    }
+
+    private static ItemStack riserStack() {
+        return new ItemStack(ItemRegistry.LIBATION_RISER.get());
     }
 
     private static void placeLift(GameTestHelper helper) {

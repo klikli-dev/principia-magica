@@ -102,7 +102,8 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
 
     public ChannelBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any());
+        // Boolean properties take true from any() unless set: an unconnected channel with no receiver below
+        this.registerDefaultState(this.stateDefinition.any().setValue(EXIT, false));
     }
 
     @Override

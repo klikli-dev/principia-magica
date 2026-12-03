@@ -718,6 +718,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_REFUSES_OTHER_CHAIN =
             TEST_FUNCTIONS.register("lift_refuses_other_chain", () -> LiftGameTests::liftRefusesOtherChain);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_PLACED_FROM_ITEM_IS_UNLIT_AT_ONCE =
+            TEST_FUNCTIONS.register("lift_placed_from_item_is_unlit_at_once", () -> LiftGameTests::liftPlacedFromItemIsUnlitAtOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RISER_PLACED_FROM_ITEM_IS_SETTLED_AT_ONCE =
+            TEST_FUNCTIONS.register("riser_placed_from_item_is_settled_at_once", () -> LiftGameTests::riserPlacedFromItemIsSettledAtOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_DEFAULT_STATE_IS_SETTLED =
+            TEST_FUNCTIONS.register("channel_default_state_is_settled", () -> ChannelGameTests::channelDefaultStateIsSettled);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SKIPS_LOOPING_OUTLET_AND_RECOVERS =
             TEST_FUNCTIONS.register("lift_skips_looping_outlet_and_recovers", () -> LiftGameTests::liftSkipsLoopingOutletAndRecovers);
 
@@ -1248,6 +1257,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIFT_REDSTONE_PAUSES_IT, environment, structure, 600, 0);
         registerTest(event, LIFT_REFUSES_OTHER_CHAIN, environment, structure, 250, 0);
         registerTest(event, LIFT_SKIPS_LOOPING_OUTLET_AND_RECOVERS, environment, structure, 600, 0);
+        registerTest(event, LIFT_PLACED_FROM_ITEM_IS_UNLIT_AT_ONCE, environment, structure, 40, 0);
+        registerTest(event, RISER_PLACED_FROM_ITEM_IS_SETTLED_AT_ONCE, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_DEFAULT_STATE_IS_SETTLED, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);

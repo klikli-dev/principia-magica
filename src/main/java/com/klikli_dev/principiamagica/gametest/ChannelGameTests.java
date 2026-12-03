@@ -253,6 +253,15 @@ public class ChannelGameTests {
     }
 
     /**
+     * A channel set to its default state, with nothing below it, has no exit right away, so it is not drawn with a drain for a frame.
+     */
+    public static void channelDefaultStateIsSettled(GameTestHelper helper) {
+        helper.setBlock(CHANNEL, BlockRegistry.LIBATION_CHANNEL.get().defaultBlockState());
+        helper.assertTrue(!helper.getBlockState(CHANNEL).getValue(ChannelBlock.EXIT), "A channel with nothing below should not be an exit at once");
+        helper.succeed();
+    }
+
+    /**
      * Sneak-use with an empty hand on a connected side seals it, and on both channels at once. Sneaking again reconnects it. A side that is
      * not connected to a channel does nothing.
      */
