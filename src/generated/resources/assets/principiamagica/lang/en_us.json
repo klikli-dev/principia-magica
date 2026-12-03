@@ -257,7 +257,6 @@
   "hud.principiamagica.lift.status.no_fuel": "Idle: no fuel",
   "hud.principiamagica.lift.status.no_outlet": "Idle: no outlet accepts",
   "hud.principiamagica.lift.status.paused": "Idle: paused by redstone",
-  "hud.principiamagica.other_libation.drying": "Holds other libation: empty with a phial or natron sponge",
   "hud.principiamagica.other_libation.no_spout": "Holds other libation: a spout drains it, or empty with a phial or natron sponge",
   "hud.principiamagica.other_libation.spout_closed": "Holds other libation: open the spout, or empty with a phial or natron sponge",
   "hud.principiamagica.other_libation.spout_open": "Holds other libation: the open spout drains it",

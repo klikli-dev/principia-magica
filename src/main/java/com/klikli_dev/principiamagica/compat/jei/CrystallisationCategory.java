@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
- * The crystallisation on the Drying Slab: the seed in the input slot (if the recipe takes one), the exact libation chain, the Ka it
+ * The crystallisation on the Imbuing Trough: the seed in the input slot (if the recipe takes one), the exact libation chain, the Ka it
  * takes, and the result.
  */
 public class CrystallisationCategory extends AbstractRecipeCategory<RecipeHolder<CrystallisationRecipe>> {
@@ -40,7 +40,7 @@ public class CrystallisationCategory extends AbstractRecipeCategory<RecipeHolder
 
     public CrystallisationCategory(IGuiHelper guiHelper) {
         super(JeiRecipeTypes.CRYSTALLISATION, Component.translatable("jei.principiamagica.crystallisation"),
-                guiHelper.createDrawableItemLike(ItemRegistry.DRYING_SLAB.get()), WIDTH, HEIGHT);
+                guiHelper.createDrawableItemLike(ItemRegistry.IMBUING_TROUGH.get()), WIDTH, HEIGHT);
         this.arrow = guiHelper.getRecipeArrow();
     }
 

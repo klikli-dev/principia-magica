@@ -156,27 +156,15 @@ public final class LibationInfo {
     }
 
     /**
-     * @return the rows of the drying slab: its libation if it holds any, the drying or crystallising progress, or the reason it waits.
+     * @return the rows of the drying slab: the drying progress of its input, or the reason it waits. The slab holds no libation.
      */
     public static List<InfoRow> dryingRows(DryingSlabBlockEntity drying, long gameTime, float partialTick) {
         List<InfoRow> rows = new ArrayList<>();
-        Libation libation = drying.getLibation();
-        if (!libation.isEmpty()) {
-            rows.add(libationRow(libation, libation.volume() / (float) drying.libationTank().limits().maxVolume()));
-        }
         Optional<DryingRecipe> recipe = drying.getInput().isEmpty() ? Optional.empty() : LibationRecipes.drying(drying.getInput());
-        Optional<CrystallisationRecipe> crystallisation = recipe.isPresent()
-                ? Optional.empty()
-                : LibationRecipes.crystallisation(drying.getInput(), libation);
         if (recipe.isPresent()) {
             rows.add(progressRow("hud.principiamagica.drying", drying.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
-        } else if (crystallisation.isPresent()) {
-            rows.add(progressRow("hud.principiamagica.crystallising",
-                    drying.getDisplayProgress(gameTime, partialTick) / crystallisation.get().time()));
         }
-        if (drying.holdsOtherLibation()) {
-            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.other_libation.drying")));
-        } else if (drying.blockedReason() != null) {
+        if (drying.blockedReason() != null) {
             rows.add(InfoRow.plain(blockedLine(drying.blockedReason())));
         }
         return rows;
@@ -275,9 +263,13 @@ public final class LibationInfo {
             rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.imbuing.potency", Imbuement.roman(trough.previewPotency()))));
         }
         Optional<ImbuingRecipe> recipe = LibationRecipes.imbuing(input, libation);
+        Optional<CrystallisationRecipe> crystallisation = recipe.isPresent() ? Optional.empty() : LibationRecipes.crystallisation(input, libation);
         if (recipe.isPresent() && trough.blockedReason() == null) {
             rows.add(progressRow("hud.principiamagica.imbuing.progress",
                     trough.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
+        } else if (crystallisation.isPresent() && trough.blockedReason() == null) {
+            rows.add(progressRow("hud.principiamagica.crystallising",
+                    trough.getDisplayProgress(gameTime, partialTick) / crystallisation.get().time()));
         }
         if (trough.holdsOtherLibation()) {
             rows.add(InfoRow.plain(otherLibationLine(level, pos)));

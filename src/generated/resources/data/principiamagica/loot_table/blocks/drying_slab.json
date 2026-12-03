@@ -3,19 +3,14 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:copy_components",
-              "include": [
-                "principiamagica:stored_libation",
-                "principiamagica:stored_pass"
-              ],
-              "source": "block_entity"
-            }
-          ],
           "name": "principiamagica:drying_slab"
         }
       ],

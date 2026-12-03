@@ -31,7 +31,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.LIBATION_SLAB.get(), this.createSlabTable());
         this.dropSelf(BlockRegistry.LIBATION_SPOUT.get());
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
-        this.add(BlockRegistry.DRYING_SLAB.get(), this.createLibationContainerTable(BlockRegistry.DRYING_SLAB.get()));
+        this.dropSelf(BlockRegistry.DRYING_SLAB.get());
         this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.IMBUING_TROUGH.get()));
         this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
         this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));

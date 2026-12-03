@@ -129,7 +129,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         registration.addCraftingStation(JeiRecipeTypes.DISSOLUTION, ItemRegistry.LIBATION_SLAB.get());
         registration.addCraftingStation(JeiRecipeTypes.DRYING, ItemRegistry.DRYING_SLAB.get());
         registration.addCraftingStation(JeiRecipeTypes.IMBUING, ItemRegistry.IMBUING_TROUGH.get());
-        registration.addCraftingStation(JeiRecipeTypes.CRYSTALLISATION, ItemRegistry.DRYING_SLAB.get());
+        registration.addCraftingStation(JeiRecipeTypes.CRYSTALLISATION, ItemRegistry.IMBUING_TROUGH.get());
     }
 
     /**

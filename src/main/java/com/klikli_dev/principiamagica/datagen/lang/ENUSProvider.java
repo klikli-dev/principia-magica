@@ -332,7 +332,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.riser.served", "Lift: %s, riser %s/%s");
         this.add("hud.principiamagica.riser.over_limit", "Not served: above the lift's %s risers");
         this.add("hud.principiamagica.riser.no_lift", "Not served: no lift below");
-        this.add("hud.principiamagica.other_libation.drying", "Holds other libation: empty with a phial or natron sponge");
         this.add("hud.principiamagica.other_libation.spout_open", "Holds other libation: the open spout drains it");
         this.add("hud.principiamagica.other_libation.spout_closed", "Holds other libation: open the spout, or empty with a phial or natron sponge");
         this.add("hud.principiamagica.other_libation.no_spout", "Holds other libation: a spout drains it, or empty with a phial or natron sponge");

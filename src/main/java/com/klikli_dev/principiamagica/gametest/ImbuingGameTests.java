@@ -12,6 +12,11 @@ import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -192,7 +197,7 @@ public class ImbuingGameTests {
      * Raw iron and Silt Ash crystallise into two iron ingots. The 500 Ka are 250 mB of Silt Ash, which the tank loses in full.
      */
     public static void crystallisationIronWithSeed(GameTestHelper helper) {
-        DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
+        ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
             slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
@@ -211,7 +216,7 @@ public class ImbuingGameTests {
      * The libation must be the exact chain of the recipe: Silt Ash does not crystallise copper, which needs Silt Sap Ash.
      */
     public static void crystallisationRefusesWrongChain(GameTestHelper helper) {
-        DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
+        ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
             slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
@@ -231,7 +236,7 @@ public class ImbuingGameTests {
      * Crystallisation needs light above the slab: in the dark the seed waits, and the libation keeps its Ka.
      */
     public static void crystallisationNeedsLight(GameTestHelper helper) {
-        DryingSlabBlockEntity slab = slab(helper, ORIGIN, false);
+        ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, false);
         LightSettle.then(helper, ORIGIN.above(), 0, () -> {
             slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
@@ -292,11 +297,51 @@ public class ImbuingGameTests {
         return ((DryingRecipe) recipe).time();
     }
 
+    /**
+     * The drying slab holds no libation: it exposes no fluid capability, so no spout, tap, phial or pipe puts libation into it or takes any out.
+     */
+    public static void dryingSlabHoldsNoLibation(GameTestHelper helper) {
+        slab(helper, ORIGIN, true);
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(ORIGIN), Direction.UP) == null,
+                "The drying slab should expose no fluid capability");
+        helper.succeed();
+    }
+
+    /**
+     * A drying slab saved with the libation of its former tank still loads: the libation is dropped, and the waiting reason is kept.
+     */
+    public static void oldDryingSlabSaveLoads(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, BlockRegistry.DRYING_SLAB.get().defaultBlockState());
+        DryingSlabBlockEntity slab = (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(ORIGIN));
+        CompoundTag saved = new CompoundTag();
+        CompoundTag libation = new CompoundTag();
+        libation.putInt("volume", 250);
+        saved.put("libation", libation);
+        saved.putString("blocked", Outcome.Reason.NO_LIGHT.name());
+        slab.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        helper.assertTrue(slab.blockedReason() == Outcome.Reason.NO_LIGHT, "The slab should keep its waiting reason, got " + slab.blockedReason());
+        helper.assertTrue(slab.getInput().isEmpty() && slab.getOutput().isEmpty(), "A slab with no items should load with none");
+        helper.succeed();
+    }
+
     private static ImbuingTroughBlockEntity trough(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
         BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
         helper.assertTrue(blockEntity instanceof ImbuingTroughBlockEntity, "An imbuing trough should be at " + pos);
         return (ImbuingTroughBlockEntity) blockEntity;
+    }
+
+    /**
+     * An imbuing trough, with glowstone above it for full light, or enclosed in stone for darkness. Crystallisation needs the light.
+     */
+    private static ImbuingTroughBlockEntity troughLit(GameTestHelper helper, BlockPos pos, boolean lit) {
+        ImbuingTroughBlockEntity trough = trough(helper, pos);
+        if (lit) {
+            helper.setBlock(pos.above(), Blocks.GLOWSTONE);
+        } else {
+            enclose(helper, pos);
+        }
+        return trough;
     }
 
     /**

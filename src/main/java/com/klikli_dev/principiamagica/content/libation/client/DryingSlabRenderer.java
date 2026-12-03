@@ -21,8 +21,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * Renders the libation film on the drying slab, and a single item lying centred on the reed mat: the input while there is one,
- * otherwise the output. The items lie at the height of the film, so they sit in it, see {@link LibationGeometry#DRYING_FILM}.
+ * Renders a single item lying centred on the reed mat: the input while there is one, otherwise the output. The slab holds no libation.
  */
 public class DryingSlabRenderer implements BlockEntityRenderer<DryingSlabBlockEntity, DryingSlabRenderState> {
 
@@ -46,16 +45,10 @@ public class DryingSlabRenderer implements BlockEntityRenderer<DryingSlabBlockEn
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         ItemStack shown = blockEntity.getInput().isEmpty() ? blockEntity.getOutput() : blockEntity.getInput();
         state.items = FlatItems.extract(this.itemModelResolver, blockEntity.getLevel(), List.of(shown), blockEntity.getBlockPos());
-        long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
-        LiquidRenderer.extract(state.film, LibationGeometry.DRYING_FILM, blockEntity.getDisplayedVolume(gameTime, partialTicks),
-                blockEntity.getLibation().chain().color());
     }
 
     @Override
     public void submit(DryingSlabRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        state.film.lightCoords = state.lightCoords;
-        LiquidRenderer.submit(state.film, poseStack, submitNodeCollector, this.sprites);
-
         ItemStackRenderState item = state.items.get(0);
         if (item.isEmpty()) {
             return;

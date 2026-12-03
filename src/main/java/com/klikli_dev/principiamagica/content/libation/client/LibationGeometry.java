@@ -44,10 +44,6 @@ public final class LibationGeometry {
     public static final float DRYING_SURFACE_Y = 3.5F;
     public static final float[] SLOT_X = {5.0F, 11.0F, 5.0F, 11.0F};
     public static final float[] SLOT_Z = {5.0F, 5.0F, 11.0F, 11.0F};
-    /**
-     * Film of the libation on the drying slab, from the mat up. The items lie on the mat at the same height, so they sit in the film.
-     */
-    public static final LiquidArea DRYING_FILM = new LiquidArea(2.0F, 14.0F, 2.0F, 14.0F, DRYING_SURFACE_Y, DRYING_SURFACE_Y + 0.5F, VesselLimits.T1.maxVolume());
     public static final float DRYING_ITEM_CENTER = 8.0F;
     public static final float SLAB_ITEM_CENTER = 8.0F;
 

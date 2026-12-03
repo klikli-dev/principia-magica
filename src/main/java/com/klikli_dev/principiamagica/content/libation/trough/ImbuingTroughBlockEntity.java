@@ -15,8 +15,11 @@ import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutHost;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.RecipeCache;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationInput;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
@@ -69,11 +72,15 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     /**
      * The imbuing of the input item. Its rate is one per tick, it is not driven by the light.
      */
-    private final ProgressTracker imbuing = new ProgressTracker(this.sync);
+    private final ProgressTracker process = new ProgressTracker(this.sync);
     /**
      * The imbuing recipe of the input item in the libation, see {@link LibationUtils#imbuing}.
      */
     private final RecipeCache<ImbuingRecipe> imbuingRecipe = new RecipeCache<>();
+    /**
+     * The crystallisation recipe of the seed and the libation, for the seeds that the imbuing does not take.
+     */
+    private final RecipeCache<CrystallisationRecipe> crystallisationRecipe = new RecipeCache<>();
     /**
      * Client-only: the volume shown, eased towards the synced volume, see {@link #getDisplayedVolume}.
      */
@@ -131,7 +138,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
      * @return true if the input waits on a libation that does not match its recipe.
      */
     public boolean holdsOtherLibation() {
-        return this.blocked == Reason.NO_MATCHING_CORE && !this.tank.isEmpty() && !this.getInput().isEmpty();
+        return (this.blocked == Reason.NO_MATCHING_CORE || this.blocked == Reason.WRONG_CHAIN) && !this.tank.isEmpty() && !this.getInput().isEmpty();
     }
 
     /**
@@ -145,7 +152,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
      * @return the progress of the imbuing in ticks, interpolated for the clients, see {@link ProgressTracker#display}.
      */
     public float getDisplayProgress(long gameTime, float partialTick) {
-        return this.imbuing.display(gameTime, partialTick);
+        return this.process.display(gameTime, partialTick);
     }
 
     /**
@@ -272,29 +279,29 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     private void tickImbuing(Level level, BlockPos pos) {
         ItemStack input = this.getInput();
         if (input.isEmpty()) {
-            this.imbuing.stop();
+            this.process.stop();
             this.setStatus(null, 0);
             return;
         }
 
         Libation libation = this.tank.libation();
         if (libation.isEmpty()) {
-            this.imbuing.stop();
+            this.process.stop();
             this.setStatus(Reason.EMPTY, 0);
             return;
         }
 
         RecipeHolder<ImbuingRecipe> holder = this.imbuingRecipe(level, input, libation);
         if (holder == null) {
-            this.imbuing.stop();
-            this.setStatus(LibationUtils.imbuingAccepts(level, input) ? Reason.NO_MATCHING_CORE : Reason.NO_RECIPE, 0);
+            // Seeds that the imbuing does not take crystallise instead, see tickCrystallisation
+            this.tickCrystallisation(level, pos, input, libation);
             return;
         }
 
         ImbuingRecipe recipe = holder.value();
         Outcome<ImbuingRecipe.Plan> outcome = recipe.plan(libation);
         if (!(outcome instanceof Outcome.Ok<ImbuingRecipe.Plan> ok)) {
-            this.imbuing.stop();
+            this.process.stop();
             this.setStatus(reasonOf(outcome), 0);
             return;
         }
@@ -303,13 +310,13 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         int previewPotency = plan.imbuement() != null ? plan.imbuement().potency() : 0;
         ItemStack result = recipe.assemble(new ImbuingInput(input, libation));
         if (!this.canMergeOutput(result)) {
-            this.imbuing.pause();
+            this.process.pause();
             this.setStatus(Reason.OUTPUT_FULL, previewPotency);
             return;
         }
 
         this.setStatus(null, previewPotency);
-        this.imbuing.advance(1.0F, recipe.time(), () -> this.completeImbuing(level, pos, recipe));
+        this.process.advance(1.0F, recipe.time(), () -> this.completeImbuing(level, pos, recipe));
     }
 
     /**
@@ -338,6 +345,77 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         }
         this.tank.set(libation.consumeKa(ok.value().consumedKa()));
         level.playSound(null, pos, SoundRegistry.IMBUING_TROUGH_IMBUE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    /**
+     * Crystallises the seed in the input into its result, with the Ka of the recipe taken from the libation. The light above the trough sets
+     * the speed, so crystallisation waits in the dark. Without a recipe the seed waits with the reason it is not taken.
+     */
+    private void tickCrystallisation(Level level, BlockPos pos, ItemStack seed, Libation libation) {
+        RecipeHolder<CrystallisationRecipe> holder = this.crystallisationRecipe.get(level, () -> LibationUtils.crystallisation(level, seed, libation));
+        if (holder == null) {
+            this.process.stop();
+            this.setStatus(unmatchedReason(level, seed), 0);
+            return;
+        }
+
+        CrystallisationRecipe recipe = holder.value();
+        Outcome<Integer> outcome = recipe.plan(libation);
+        if (!(outcome instanceof Outcome.Ok<Integer>)) {
+            this.process.stop();
+            this.setStatus(reasonOf(outcome), 0);
+            return;
+        }
+
+        ItemStack result = recipe.assemble(new CrystallisationInput(seed, libation));
+        int light = level.getMaxLocalRawBrightness(pos.above());
+        if (light <= 0) {
+            this.process.pause();
+            this.setStatus(Reason.NO_LIGHT, 0);
+            return;
+        }
+        if (!this.canMergeOutput(result)) {
+            this.process.pause();
+            this.setStatus(Reason.OUTPUT_FULL, 0);
+            return;
+        }
+
+        this.setStatus(null, 0);
+        this.process.advance(light / (float) LibationFlow.FULL_LIGHT, recipe.time(), () -> this.completeCrystallisation(level, pos, recipe));
+    }
+
+    /**
+     * Uses up the seed and takes the Ka from the libation, and puts the result into the output. Nothing is consumed unless the whole result is
+     * delivered, the same guard as the imbuing. Runs when the crystallisation completes.
+     */
+    private void completeCrystallisation(Level level, BlockPos pos, CrystallisationRecipe recipe) {
+        Libation libation = this.tank.libation();
+        if (!(recipe.plan(libation) instanceof Outcome.Ok<Integer> ok)) {
+            return;
+        }
+        ItemStack seed = this.getInput();
+        ItemStack result = recipe.assemble(new CrystallisationInput(seed, libation));
+        boolean usesSeed = recipe.seed().isPresent();
+        try (Transaction transaction = Transaction.open(null)) {
+            int extracted = usesSeed ? this.items.extract(INPUT, ItemResource.of(seed), 1, transaction) : 1;
+            int inserted = this.items.insert(OUTPUT, ItemResource.of(result), result.getCount(), transaction);
+            if (extracted != 1 || inserted != result.getCount()) {
+                return;
+            }
+            transaction.commit();
+        }
+        this.tank.set(libation.consumeKa(ok.value()));
+        level.playSound(null, pos, SoundRegistry.IMBUING_TROUGH_IMBUE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    /**
+     * @return why a seed waits in the trough: the imbuing needs another core, the seed needs another chain, or no recipe takes the item.
+     */
+    private static Reason unmatchedReason(Level level, ItemStack input) {
+        if (LibationUtils.imbuingAccepts(level, input)) {
+            return Reason.NO_MATCHING_CORE;
+        }
+        return LibationUtils.crystallisationAccepts(level, input) ? Reason.WRONG_CHAIN : Reason.NO_RECIPE;
     }
 
     /**
@@ -406,7 +484,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         this.items.deserialize(input.childOrEmpty("items"));
         this.tank.deserialize(input.childOrEmpty("libation"));
         this.drain.load(input);
-        this.imbuing.load(input);
+        this.process.load(input);
         this.imbuingRecipe.invalidate();
         this.blocked = Reason.byName(input.getStringOr(BLOCKED_KEY, ""));
         this.potency = input.getIntOr(POTENCY_KEY, 0);
@@ -418,7 +496,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         this.items.serialize(output.child("items"));
         this.tank.serialize(output.child("libation"));
         this.drain.save(output);
-        this.imbuing.save(output, this.level != null ? this.level.getGameTime() : 0L);
+        this.process.save(output, this.level != null ? this.level.getGameTime() : 0L);
         if (this.blocked != null) {
             output.putString(BLOCKED_KEY, this.blocked.name());
         }
@@ -437,7 +515,8 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         @Override
         public boolean isValid(int index, ItemResource resource) {
             return index == OUTPUT || (ImbuingTroughBlockEntity.this.level != null
-                    && LibationUtils.imbuingAccepts(ImbuingTroughBlockEntity.this.level, resource.toStack()));
+                    && (LibationUtils.imbuingAccepts(ImbuingTroughBlockEntity.this.level, resource.toStack())
+                    || LibationUtils.crystallisationAccepts(ImbuingTroughBlockEntity.this.level, resource.toStack())));
         }
 
         /**
@@ -449,7 +528,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
             if (index == INPUT) {
                 ImbuingTroughBlockEntity.this.imbuingRecipe.invalidate();
                 if (!ItemStack.isSameItemSameComponents(previousContents, ImbuingTroughBlockEntity.this.getInput())) {
-                    ImbuingTroughBlockEntity.this.imbuing.restart();
+                    ImbuingTroughBlockEntity.this.process.restart();
                 }
             }
             ImbuingTroughBlockEntity.this.sync.syncNow();

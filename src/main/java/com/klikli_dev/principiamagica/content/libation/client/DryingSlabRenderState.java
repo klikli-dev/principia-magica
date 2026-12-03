@@ -5,9 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.client;
 
 /**
- * The render state of the drying slab: the items on the reed mat, and the film of the libation in its tank under them.
+ * The render state of the drying slab: the item on the reed mat.
  */
 public class DryingSlabRenderState extends FlatItemsRenderState {
-
-    public final LiquidRenderState film = new LiquidRenderState();
 }
