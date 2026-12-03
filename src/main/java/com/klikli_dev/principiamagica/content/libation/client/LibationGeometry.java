@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,6 +17,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Model geometry of the libation blocks. Values are given in pixels (1/16 block) for the model facing north, the front at -Z.
@@ -76,6 +82,85 @@ public final class LibationGeometry {
      * The opening of the firebox of a Fire Lift, the smoke rises from here.
      */
     public static final Point LIFT_FIREBOX = new Point(8.0F, 3.0F, -1.0F);
+
+    /**
+     * The liquid of a riser outlet for north: the trough, and the nozzle inside the spout mouth. The surface is the surface of the channel
+     * beside it, so the two line up at the cell edge.
+     */
+    private static final Map<Direction, List<LiquidArea>> RISER_OUTLET_SECTIONS = rotatedSections(
+            northSection(5, 11, 0, 3), northSection(6, 10, 3, 4));
+
+    /**
+     * The liquid of a fire lift inlet for north, the part of the trough at the cell edge.
+     */
+    private static final Map<Direction, List<LiquidArea>> LIFT_INLET_SECTIONS = rotatedSections(northSection(5, 11, 0, 1.5F));
+
+    /**
+     * @return the liquid sections of a riser outlet on the side, the side is the horizontal direction from the riser to the channel.
+     */
+    public static List<LiquidArea> riserOutletSections(Direction side) {
+        return RISER_OUTLET_SECTIONS.get(side);
+    }
+
+    /**
+     * @return the liquid sections of a fire lift inlet on the side, the side is the horizontal direction from the lift to the channel.
+     */
+    public static List<LiquidArea> liftInletSections(Direction side) {
+        return LIFT_INLET_SECTIONS.get(side);
+    }
+
+    /**
+     * A section of the trough of a channel, modelled for north, with the surface of the channel's core.
+     */
+    private static LiquidArea northSection(float minX, float maxX, float minZ, float maxZ) {
+        LiquidArea core = ChannelBlockEntity.LIQUID_CORE;
+        return new LiquidArea(minX, maxX, minZ, maxZ, core.bottom(), core.top(), core.capacity(), core.minFilm());
+    }
+
+    private static Map<Direction, List<LiquidArea>> rotatedSections(LiquidArea... northSections) {
+        Map<Direction, List<LiquidArea>> sections = new EnumMap<>(Direction.class);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            List<LiquidArea> rotated = new ArrayList<>();
+            for (LiquidArea area : northSections) {
+                rotated.add(rotateArea(area, side));
+            }
+            sections.put(side, List.copyOf(rotated));
+        }
+        return sections;
+    }
+
+    /**
+     * Turns a section modelled for north to the side, the same quarter turn as the blockstates and the channel's arm sections.
+     *
+     * @return the section on the side, with the same surface as the section it was turned from.
+     */
+    public static LiquidArea rotateArea(LiquidArea north, Direction side) {
+        float minX = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE;
+        float minZ = Float.MAX_VALUE;
+        float maxZ = -Float.MAX_VALUE;
+        for (float x : new float[]{north.minX(), north.maxX()}) {
+            for (float z : new float[]{north.minZ(), north.maxZ()}) {
+                float rx = switch (side) {
+                    case EAST -> 16.0F - z;
+                    case SOUTH -> 16.0F - x;
+                    case WEST -> z;
+                    default -> x;
+                };
+                float rz = switch (side) {
+                    case EAST -> x;
+                    case SOUTH -> 16.0F - z;
+                    case WEST -> 16.0F - x;
+                    default -> z;
+                };
+                minX = Math.min(minX, rx);
+                maxX = Math.max(maxX, rx);
+                minZ = Math.min(minZ, rz);
+                maxZ = Math.max(maxZ, rz);
+            }
+        }
+        return new LiquidArea(minX, maxX, minZ, maxZ, north.bottom(), north.top(), north.capacity(), north.minFilm());
+    }
 
     /**
      * Drip point of a Wabet Basin or Steeping Jar. The vessel tap nozzle ends above the centre of the cell below it, so drips fall straight down.

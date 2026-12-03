@@ -16,6 +16,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -36,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * The outlets and the cap are block states, kept up to date by {@link #refresh} on a scheduled tick, as the channel does.
  */
-public class FireRiserBlock extends Block implements ChannelConnectable {
+public class FireRiserBlock extends BaseEntityBlock implements ChannelConnectable {
     public static final MapCodec<FireRiserBlock> CODEC = simpleCodec(FireRiserBlock::new);
 
     public static final BooleanProperty OUTLET_NORTH = BooleanProperty.create("outlet_north");
@@ -77,8 +79,13 @@ public class FireRiserBlock extends Block implements ChannelConnectable {
     }
 
     @Override
-    protected MapCodec<? extends Block> codec() {
+    protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new FireRiserBlockEntity(pos, state);
     }
 
     @Override
