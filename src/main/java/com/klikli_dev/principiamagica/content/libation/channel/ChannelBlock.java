@@ -234,9 +234,11 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
     }
 
     /**
+     * The side a click on the block targets, shared by the sneak-use and the crosshair hint so they always agree.
+     *
      * @return the horizontal side of the block at pos that the location is nearest to, measured from the centre of the block.
      */
-    private static Direction sideAt(BlockPos pos, Vec3 location) {
+    public static Direction sideAt(BlockPos pos, Vec3 location) {
         double dx = location.x - (pos.getX() + 0.5);
         double dz = location.z - (pos.getZ() + 0.5);
         if (Math.abs(dx) >= Math.abs(dz)) {

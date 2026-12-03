@@ -38,6 +38,6 @@ public final class LibationHud {
         BlockPos pos = hit.getBlockPos();
         BlockEntity blockEntity = level.getBlockEntity(pos);
         BlockState state = level.getBlockState(pos);
-        return LibationInfo.rows(level, pos, state, blockEntity, deltaTracker.getGameTimeDeltaPartialTick(false));
+        return LibationInfo.rows(level, pos, state, blockEntity, deltaTracker.getGameTimeDeltaPartialTick(false), hit.getLocation());
     }
 }

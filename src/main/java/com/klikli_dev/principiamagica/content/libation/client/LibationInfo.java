@@ -30,6 +30,7 @@ import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -62,6 +63,16 @@ public final class LibationInfo {
      * @return the rows of the block, empty if it shows nothing.
      */
     public static List<InfoRow> rows(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, float partialTick) {
+        return rows(level, pos, state, blockEntity, partialTick, null);
+    }
+
+    /**
+     * @param hitLocation the location the crosshair hits on the block, to tell which side a click targets. Null when there is no crosshair,
+     *                    such as in a tooltip, and then the channel shows no side hint.
+     * @see #rows(Level, BlockPos, BlockState, BlockEntity, float)
+     */
+    public static List<InfoRow> rows(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, float partialTick,
+                                     @Nullable Vec3 hitLocation) {
         List<InfoRow> rows = new ArrayList<>();
         long gameTime = level.getGameTime();
 
@@ -120,9 +131,9 @@ public final class LibationInfo {
         } else if (blockEntity instanceof ChannelBlockEntity channel) {
             Libation libation = channel.getLibation();
             rows.add(libationRow(libation, libation.volume() / (float) channel.libationTank().limits().maxVolume()));
-            if (hasSealableSide(state)) {
-                rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.channel.hint.seal", KeyCombo.CROUCH_RIGHT_CLICK.component()),
-                        InfoRow.NEUTRAL_COLOR));
+            InfoRow sideHint = channelSideHint(state, pos, hitLocation);
+            if (sideHint != null) {
+                rows.add(sideHint);
             }
         } else if (blockEntity instanceof LibationContainer container) {
             Libation libation = container.getLibation();
@@ -413,15 +424,24 @@ public final class LibationInfo {
     }
 
     /**
-     * @return true if a side of the channel is connected or sealed, so the seal gesture does something.
+     * The hint of the sneak-use on a channel. It names the one action the click performs on the targeted side: seal a connected side, or
+     * unseal a sealed one. The side is picked by {@link ChannelBlock#sideAt}, the same function the server uses. A side without a channel
+     * does nothing, so it gets no hint.
+     *
+     * @return the hint row, or null when the click would do nothing or the crosshair is unknown.
      */
-    private static boolean hasSealableSide(BlockState channel) {
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (channel.getBlock() instanceof ChannelBlock && channel.getValue(ChannelBlock.sideProperty(side)) != ChannelSide.NONE) {
-                return true;
-            }
+    private static @Nullable InfoRow channelSideHint(BlockState channel, BlockPos pos, @Nullable Vec3 hitLocation) {
+        if (hitLocation == null || !(channel.getBlock() instanceof ChannelBlock)) {
+            return null;
         }
-        return false;
+        ChannelSide side = channel.getValue(ChannelBlock.sideProperty(ChannelBlock.sideAt(pos, hitLocation)));
+        return switch (side) {
+            case CONNECTED -> InfoRow.colored(Component.translatable("hud.principiamagica.channel.hint.seal", KeyCombo.CROUCH_RIGHT_CLICK.component()),
+                    InfoRow.NEUTRAL_COLOR);
+            case SEALED -> InfoRow.colored(Component.translatable("hud.principiamagica.channel.hint.unseal", KeyCombo.CROUCH_RIGHT_CLICK.component()),
+                    InfoRow.NEUTRAL_COLOR);
+            case NONE -> null;
+        };
     }
 
     /**
