@@ -822,6 +822,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_TAKES_RESULT =
             TEST_FUNCTIONS.register("container_phial_takes_result", () -> ContainerGameTests::phialTakesResult);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_STORAGE_JAR =
+            TEST_FUNCTIONS.register("natron_sponge_empties_storage_jar", () -> NatronSpongeGameTests::spongeEmptiesStorageJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_IS_REUSABLE =
+            TEST_FUNCTIONS.register("natron_sponge_is_reusable", () -> NatronSpongeGameTests::spongeIsReusable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_IGNORES_EMPTY_CONTAINER =
+            TEST_FUNCTIONS.register("natron_sponge_ignores_empty_container", () -> NatronSpongeGameTests::spongeIgnoresEmptyContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_DRAINS_MID_CURE_CURRENTLY =
+            TEST_FUNCTIONS.register("natron_sponge_drains_mid_cure_jar_currently", () -> NatronSpongeGameTests::spongeDrainsMidCureJarCurrently);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_DRAINS_RAW_CURRENTLY =
+            TEST_FUNCTIONS.register("natron_sponge_drains_raw_input_currently", () -> NatronSpongeGameTests::spongeDrainsRawInputCurrently);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_TROUGH =
+            TEST_FUNCTIONS.register("natron_sponge_empties_trough_tank", () -> NatronSpongeGameTests::spongeEmptiesTroughTank);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VESSEL_OLD_SAVES_LOAD =
             TEST_FUNCTIONS.register("vessel_old_saves_load", () -> ContainerGameTests::oldVesselSavesLoad);
 
@@ -1287,6 +1305,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CONTAINER_PHIAL_REFUSED_MID_PASS, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_REFUSED_ON_RAW, environment, structure, 60, 0);
         registerTest(event, CONTAINER_PHIAL_TAKES_RESULT, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, SPONGE_EMPTIES_STORAGE_JAR, environment, structure, 60, 0);
+        registerTest(event, SPONGE_IS_REUSABLE, environment, structure, 60, 0);
+        registerTest(event, SPONGE_IGNORES_EMPTY_CONTAINER, environment, structure, 60, 0);
+        registerTest(event, SPONGE_DRAINS_MID_CURE_CURRENTLY, environment, structure, 60, 0);
+        registerTest(event, SPONGE_DRAINS_RAW_CURRENTLY, environment, structure, 60, 0);
+        registerTest(event, SPONGE_EMPTIES_TROUGH, environment, structure, 60, 0);
     }
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
