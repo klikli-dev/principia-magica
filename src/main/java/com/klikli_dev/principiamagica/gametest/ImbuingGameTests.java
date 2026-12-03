@@ -145,6 +145,7 @@ public class ImbuingGameTests {
             helper.assertTrue(trough.getInput().is(ItemRegistry.AXIOM_TABLET.get()), "The tablet should stay in the input, input is " + trough.getInput());
             helper.assertTrue(trough.getLibation().equals(Libation.ofVolume(SHARD_SAP_TWICE, 300)), "A refused imbuing should keep the libation, holds " + trough.getLibation());
             helper.assertTrue(trough.blockedReason() == Outcome.Reason.NO_MATCHING_CORE, "The trough should say the core does not match, reason " + trough.blockedReason());
+            helper.assertTrue(trough.holdsOtherLibation(), "The trough should hold leftover libation for its tablet");
             helper.succeed();
         });
     }
@@ -203,6 +204,7 @@ public class ImbuingGameTests {
                 helper.assertTrue(slab.getInput().is(Items.RAW_COPPER), "The seed should stay in the input, input is " + slab.getInput());
                 helper.assertTrue(slab.getLibation().volume() == 250, "A refused crystallisation should keep the libation, holds " + slab.getLibation());
                 helper.assertTrue(slab.blockedReason() == Outcome.Reason.WRONG_CHAIN, "The slab should say the chain is wrong, reason " + slab.blockedReason());
+                helper.assertTrue(slab.holdsOtherLibation(), "The slab should hold leftover libation for its copper seed");
                 helper.succeed();
             });
         });
@@ -221,6 +223,7 @@ public class ImbuingGameTests {
                 helper.assertTrue(slab.getOutput().isEmpty(), "Nothing should crystallise in the dark, output is " + slab.getOutput());
                 helper.assertTrue(slab.getLibation().volume() == 250, "The libation should keep its Ka in the dark, holds " + slab.getLibation());
                 helper.assertTrue(slab.blockedReason() == Outcome.Reason.NO_LIGHT, "The slab should say it needs light, reason " + slab.blockedReason());
+                helper.assertTrue(!slab.holdsOtherLibation(), "Libation that matches the seed is not leftover, the slab should not show the hint");
                 helper.succeed();
             });
         });

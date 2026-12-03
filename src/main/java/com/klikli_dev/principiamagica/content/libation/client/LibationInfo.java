@@ -166,7 +166,9 @@ public final class LibationInfo {
             rows.add(progressRow("hud.principiamagica.crystallising",
                     drying.getDisplayProgress(gameTime, partialTick) / crystallisation.get().time()));
         }
-        if (drying.blockedReason() != null) {
+        if (drying.holdsOtherLibation()) {
+            rows.add(InfoRow.plain(otherLibationLine()));
+        } else if (drying.blockedReason() != null) {
             rows.add(InfoRow.plain(blockedLine(drying.blockedReason())));
         }
         return rows;
@@ -269,7 +271,9 @@ public final class LibationInfo {
             rows.add(progressRow("hud.principiamagica.imbuing.progress",
                     trough.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
         }
-        if (trough.blockedReason() != null) {
+        if (trough.holdsOtherLibation()) {
+            rows.add(InfoRow.plain(otherLibationLine()));
+        } else if (trough.blockedReason() != null) {
             rows.add(InfoRow.plain(blockedLine(trough.blockedReason())));
         }
         return rows;
@@ -460,6 +464,14 @@ public final class LibationInfo {
     private static Component spoutLine(BlockState spout) {
         String state = spout.getValue(BlockStateProperties.OPEN) ? "hud.principiamagica.spout.open" : "hud.principiamagica.spout.closed";
         return Component.translatable("hud.principiamagica.spout", Component.translatable(state));
+    }
+
+    /**
+     * @return the line of a trough or drying slab that holds libation its item cannot use, with the way to empty it. Shown in place of the
+     * waiting reason, see {@link ImbuingTroughBlockEntity#holdsOtherLibation}.
+     */
+    private static Component otherLibationLine() {
+        return Component.translatable("hud.principiamagica.other_libation.hint");
     }
 
     /**

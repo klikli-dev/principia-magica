@@ -154,6 +154,17 @@ public class DryingSlabBlockEntity extends LibationBlockEntity implements Libati
     }
 
     /**
+     * The leftover libation of the slab: its tank holds a libation that no crystallisation of the input item takes, because the seed needs
+     * another chain. Drying needs no libation, so only the crystallisation can be blocked this way. The spout of the slab drains only this
+     * leftover, see the spout of the slab.
+     *
+     * @return true if the input waits on a libation that does not match its seed.
+     */
+    public boolean holdsOtherLibation() {
+        return this.blocked == Reason.WRONG_CHAIN && !this.tank.isEmpty();
+    }
+
+    /**
      * Client-only. Eases the volume shown towards the synced volume, so that throttled syncs look smooth.
      *
      * @return the volume in mB to draw, see {@link AmountSmoother}.

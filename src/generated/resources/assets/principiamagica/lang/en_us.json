@@ -257,6 +257,7 @@
   "hud.principiamagica.lift.status.no_fuel": "Idle: no fuel",
   "hud.principiamagica.lift.status.no_outlet": "Idle: no outlet accepts",
   "hud.principiamagica.lift.status.paused": "Idle: paused by redstone",
+  "hud.principiamagica.other_libation.hint": "Holds other libation: empty with a phial or natron sponge",
   "hud.principiamagica.riser.no_lift": "Not served: no lift below",
   "hud.principiamagica.riser.over_limit": "Not served: above the lift's %s risers",
   "hud.principiamagica.riser.served": "Lift: %s, riser %s/%s",

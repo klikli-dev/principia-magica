@@ -122,6 +122,16 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     /**
+     * The leftover libation of the trough: its tank holds a libation that the item in the input cannot use, because the item's recipe needs
+     * another core. The trough holds no other libation, and its spout drains only this leftover, see the spout of the trough.
+     *
+     * @return true if the input waits on a libation that does not match its recipe.
+     */
+    public boolean holdsOtherLibation() {
+        return this.blocked == Reason.NO_MATCHING_CORE && !this.tank.isEmpty() && !this.getInput().isEmpty();
+    }
+
+    /**
      * @return the potency the input item would get from the libation, zero if none.
      */
     public int previewPotency() {
