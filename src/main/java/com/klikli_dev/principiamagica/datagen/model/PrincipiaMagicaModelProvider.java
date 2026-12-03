@@ -12,6 +12,8 @@ import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
+import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.spout.SpoutHostKind;
 import com.klikli_dev.principiamagica.content.libation.spout.TapMode;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
@@ -97,7 +99,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.PAPYRUS_VASE.get(), plainVariant("papyrus_vase")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEMA_TABLE.get(), plainVariant("sema_table")));
 
-        openableBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get(), "libation_spout_off", "libation_spout_on");
+        spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
         channelBlockState(blockModels, BlockRegistry.LIBATION_CHANNEL.get());
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_CHANNEL.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_channel")));
@@ -218,12 +220,28 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(generator);
     }
 
-    private static void openableBlockState(BlockModelGenerators blockModels, Block block, String closedName, String openName) {
+    /**
+     * The spout is modelled for each kind of host: the slab, and the trough with the trough's colours. Open and closed turn with the facing,
+     * as an openable block does.
+     */
+    private static void spoutBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            VariantMutator rotation = yRotation(facing);
-            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(closedName).with(rotation));
-            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(openName).with(rotation));
+        for (SpoutHostKind host : SpoutHostKind.values()) {
+            String closedName = switch (host) {
+                case SLAB -> "libation_spout_off";
+                case TROUGH -> "libation_spout_off_mid_trough";
+            };
+            String openName = switch (host) {
+                case SLAB -> "libation_spout_on";
+                case TROUGH -> "libation_spout_on_mid_trough";
+            };
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                VariantMutator rotation = yRotation(facing);
+                generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false).term(LibationSpoutBlock.HOST, host),
+                        plainVariant(closedName).with(rotation));
+                generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true).term(LibationSpoutBlock.HOST, host),
+                        plainVariant(openName).with(rotation));
+            }
         }
         blockModels.blockStateOutput.accept(generator);
     }

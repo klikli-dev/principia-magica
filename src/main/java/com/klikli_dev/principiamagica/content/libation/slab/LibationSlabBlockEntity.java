@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutHost;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
@@ -75,7 +76,7 @@ import java.util.function.Predicate;
  * Pipes and hoppers insert through the block capabilities. Only libation can be extracted by them, from the tank through the fluid
  * capability: the water and the queued items are insert-only. Players take the last stack of the queue back.
  */
-public class LibationSlabBlockEntity extends LibationBlockEntity implements LibationContainer {
+public class LibationSlabBlockEntity extends LibationBlockEntity implements LibationContainer, LibationSpoutHost {
     public static final int WATER_CAPACITY = LibationFlow.CAPACITY;
     public static final int DISSOLVE_TIME = 40;
     public static final int QUEUE_SIZE = 8;
@@ -197,8 +198,25 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     /**
      * @return the colour of the chain drained last, for the drip visuals.
      */
+    @Override
     public int getDrainColor() {
         return this.drain.color();
+    }
+
+    /**
+     * The slab drains freely through its open spout, whatever the spout is.
+     */
+    @Override
+    public void tickDrain() {
+        this.drain.tick(this, this::mayDrain);
+    }
+
+    /**
+     * The slab holds no libation back: its whole tank drains through an open spout.
+     */
+    @Override
+    public boolean mayDrain(BlockState spout) {
+        return true;
     }
 
     @Override
@@ -215,7 +233,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         if (level.isClientSide()) {
             return;
         }
-        blockEntity.drain.tick(blockEntity);
+        blockEntity.tickDrain();
         blockEntity.tickDissolve();
         blockEntity.sync.tick();
     }

@@ -840,6 +840,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_TROUGH =
             TEST_FUNCTIONS.register("natron_sponge_empties_trough_tank", () -> NatronSpongeGameTests::spongeEmptiesTroughTank);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_DRAINS_TROUGH_LEFTOVER =
+            TEST_FUNCTIONS.register("spout_drains_trough_leftover", () -> SpoutHostGameTests::spoutDrainsLeftoverFromTrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_HOLDS_TROUGH_USABLE =
+            TEST_FUNCTIONS.register("spout_holds_trough_usable_libation", () -> SpoutHostGameTests::spoutHoldsUsableTroughLibation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_PLACEMENT_FOLLOWS_HOST =
+            TEST_FUNCTIONS.register("spout_placement_follows_host", () -> SpoutHostGameTests::spoutPlacementFollowsHost);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_FOLLOWS_REPLACED_HOST =
+            TEST_FUNCTIONS.register("spout_follows_replaced_host", () -> SpoutHostGameTests::spoutFollowsReplacedHost);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VESSEL_OLD_SAVES_LOAD =
             TEST_FUNCTIONS.register("vessel_old_saves_load", () -> ContainerGameTests::oldVesselSavesLoad);
 
@@ -1311,6 +1323,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SPONGE_DRAINS_MID_CURE_CURRENTLY, environment, structure, 60, 0);
         registerTest(event, SPONGE_DRAINS_RAW_CURRENTLY, environment, structure, 60, 0);
         registerTest(event, SPONGE_EMPTIES_TROUGH, environment, structure, 60, 0);
+        registerTest(event, SPOUT_DRAINS_TROUGH_LEFTOVER, environment, structure, 400, 0);
+        registerTest(event, SPOUT_HOLDS_TROUGH_USABLE, environment, structure, 400, 0);
+        registerTest(event, SPOUT_PLACEMENT_FOLLOWS_HOST, environment, structure, 60, 0);
+        registerTest(event, SPOUT_FOLLOWS_REPLACED_HOST, environment, structure, 60, 0);
     }
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

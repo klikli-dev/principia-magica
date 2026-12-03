@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutHost;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
@@ -176,8 +177,8 @@ public final class LibationEffects implements LibationClientEffects.Handler {
      */
     static int hostColor(@Nullable Level level, BlockPos spout, Direction facing) {
         BlockEntity host = level == null ? null : level.getBlockEntity(spout.relative(facing.getOpposite()));
-        if (host instanceof LibationSlabBlockEntity slab) {
-            return slab.getDrainColor();
+        if (host instanceof LibationSpoutHost spoutHost) {
+            return spoutHost.getDrainColor();
         }
         if (host instanceof VesselBlockEntity vessel) {
             return vessel.getDrainColor();

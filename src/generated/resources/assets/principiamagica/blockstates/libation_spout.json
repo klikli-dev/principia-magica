@@ -6,6 +6,7 @@
       },
       "when": {
         "facing": "north",
+        "host": "slab",
         "open": "false"
       }
     },
@@ -15,6 +16,7 @@
       },
       "when": {
         "facing": "north",
+        "host": "slab",
         "open": "true"
       }
     },
@@ -25,6 +27,7 @@
       },
       "when": {
         "facing": "east",
+        "host": "slab",
         "open": "false"
       }
     },
@@ -35,6 +38,7 @@
       },
       "when": {
         "facing": "east",
+        "host": "slab",
         "open": "true"
       }
     },
@@ -45,6 +49,7 @@
       },
       "when": {
         "facing": "south",
+        "host": "slab",
         "open": "false"
       }
     },
@@ -55,6 +60,7 @@
       },
       "when": {
         "facing": "south",
+        "host": "slab",
         "open": "true"
       }
     },
@@ -65,6 +71,7 @@
       },
       "when": {
         "facing": "west",
+        "host": "slab",
         "open": "false"
       }
     },
@@ -75,6 +82,93 @@
       },
       "when": {
         "facing": "west",
+        "host": "slab",
+        "open": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_spout_off_mid_trough"
+      },
+      "when": {
+        "facing": "north",
+        "host": "trough",
+        "open": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_spout_on_mid_trough"
+      },
+      "when": {
+        "facing": "north",
+        "host": "trough",
+        "open": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_spout_off_mid_trough",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "host": "trough",
+        "open": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_spout_on_mid_trough",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "host": "trough",
+        "open": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_spout_off_mid_trough",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "host": "trough",
+        "open": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_spout_on_mid_trough",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "host": "trough",
+        "open": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_spout_off_mid_trough",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "host": "trough",
+        "open": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_spout_on_mid_trough",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "host": "trough",
         "open": "true"
       }
     }

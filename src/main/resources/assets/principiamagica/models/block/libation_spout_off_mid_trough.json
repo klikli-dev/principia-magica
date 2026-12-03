@@ -1,0 +1,9 @@
+{
+  "parent": "principiamagica:block/libation_spout_off_mid",
+  "textures": {
+    "particle": "principiamagica:block/imbuing_trough_inner",
+    "side": "principiamagica:block/imbuing_trough_side",
+    "stone": "principiamagica:block/imbuing_trough_inner",
+    "top": "principiamagica:block/imbuing_trough_top"
+  }
+}

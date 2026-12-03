@@ -11,6 +11,8 @@ import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
+import com.klikli_dev.principiamagica.content.libation.LibationDrain;
+import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutHost;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
@@ -54,13 +56,14 @@ import static com.klikli_dev.principiamagica.content.libation.trough.ImbuingTrou
  * An input without a matching recipe, or a libation that does not start with the core of the recipe, waits with a reason, which the
  * HUD shows together with the potency the item would get. The status is synced to the clients.
  */
-public class ImbuingTroughBlockEntity extends LibationBlockEntity implements LibationContainer {
+public class ImbuingTroughBlockEntity extends LibationBlockEntity implements LibationContainer, LibationSpoutHost {
 
     private static final String BLOCKED_KEY = "blocked";
     private static final String POTENCY_KEY = "potency";
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync, this::onTankChanged);
+    private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
     private final ItemStacksResourceHandler items = new ItemHandler();
     private final ResourceHandler<ItemResource> itemCapability = new ImbuingTroughItemHandler(this.items);
     /**
@@ -230,7 +233,29 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
             return;
         }
         blockEntity.tickImbuing(level, pos);
+        blockEntity.tickDrain();
         blockEntity.sync.tick();
+    }
+
+    /**
+     * Drains the leftover libation through an open spout, see {@link #mayDrain}. Runs after the imbuing, so the reason it waits is current.
+     */
+    @Override
+    public void tickDrain() {
+        this.drain.tick(this, this::mayDrain);
+    }
+
+    /**
+     * The trough holds its libation for its item, and gives up only the leftover that the item cannot use.
+     */
+    @Override
+    public boolean mayDrain(BlockState spout) {
+        return this.holdsOtherLibation();
+    }
+
+    @Override
+    public int getDrainColor() {
+        return this.drain.color();
     }
 
     /**
@@ -372,6 +397,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         super.loadAdditional(input);
         this.items.deserialize(input.childOrEmpty("items"));
         this.tank.deserialize(input.childOrEmpty("libation"));
+        this.drain.load(input);
         this.imbuing.load(input);
         this.imbuingRecipe.invalidate();
         this.blocked = Reason.byName(input.getStringOr(BLOCKED_KEY, ""));
@@ -383,6 +409,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         super.saveAdditional(output);
         this.items.serialize(output.child("items"));
         this.tank.serialize(output.child("libation"));
+        this.drain.save(output);
         this.imbuing.save(output, this.level != null ? this.level.getGameTime() : 0L);
         if (this.blocked != null) {
             output.putString(BLOCKED_KEY, this.blocked.name());

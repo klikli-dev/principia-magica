@@ -94,7 +94,7 @@ public final class LibationInfo {
             if (!input.isEmpty()) {
                 rows.add(InfoRow.withItem(input, Component.translatable("hud.principiamagica.trough.input", input.getHoverName())));
             }
-            rows.addAll(imbuingRows(trough, libation, gameTime, partialTick));
+            rows.addAll(imbuingRows(trough, libation, level, pos, gameTime, partialTick));
             if (!output.isEmpty()) {
                 rows.add(InfoRow.withItem(output, Component.translatable("hud.principiamagica.trough.result", output.getHoverName()), READY_COLOR));
             }
@@ -167,7 +167,7 @@ public final class LibationInfo {
                     drying.getDisplayProgress(gameTime, partialTick) / crystallisation.get().time()));
         }
         if (drying.holdsOtherLibation()) {
-            rows.add(InfoRow.plain(otherLibationLine()));
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.other_libation.drying")));
         } else if (drying.blockedReason() != null) {
             rows.add(InfoRow.plain(blockedLine(drying.blockedReason())));
         }
@@ -257,7 +257,7 @@ public final class LibationInfo {
     /**
      * @return the rows of the imbuing trough: the potency the item would get, its progress, or the reason it waits.
      */
-    private static List<InfoRow> imbuingRows(ImbuingTroughBlockEntity trough, Libation libation, long gameTime, float partialTick) {
+    private static List<InfoRow> imbuingRows(ImbuingTroughBlockEntity trough, Libation libation, Level level, BlockPos pos, long gameTime, float partialTick) {
         List<InfoRow> rows = new ArrayList<>();
         ItemStack input = trough.getInput();
         if (input.isEmpty()) {
@@ -272,7 +272,7 @@ public final class LibationInfo {
                     trough.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
         }
         if (trough.holdsOtherLibation()) {
-            rows.add(InfoRow.plain(otherLibationLine()));
+            rows.add(InfoRow.plain(otherLibationLine(level, pos)));
         } else if (trough.blockedReason() != null) {
             rows.add(InfoRow.plain(blockedLine(trough.blockedReason())));
         }
@@ -470,8 +470,14 @@ public final class LibationInfo {
      * @return the line of a trough or drying slab that holds libation its item cannot use, with the way to empty it. Shown in place of the
      * waiting reason, see {@link ImbuingTroughBlockEntity#holdsOtherLibation}.
      */
-    private static Component otherLibationLine() {
-        return Component.translatable("hud.principiamagica.other_libation.hint");
+    private static Component otherLibationLine(Level level, BlockPos pos) {
+        if (LibationUtils.openSpout(level, pos) != null) {
+            return Component.translatable("hud.principiamagica.other_libation.spout_open");
+        }
+        if (LibationUtils.spoutSide(level, pos) != null) {
+            return Component.translatable("hud.principiamagica.other_libation.spout_closed");
+        }
+        return Component.translatable("hud.principiamagica.other_libation.no_spout");
     }
 
     /**
