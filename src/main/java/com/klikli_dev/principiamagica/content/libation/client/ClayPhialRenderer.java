@@ -76,11 +76,18 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     private static final float CANVAS_CENTRE = 8f;
 
     /**
-     * The label window, in block units from the item centre. The ticker is cropped to it.
+     * Extra canvas rows the ticker may use below the label. The ticker's icons are cropped to a window one row taller at the bottom
+     * than the label, so the bottom of the icon is not cut off. Only the ticker uses this, the label and the grid do not.
      */
-    private static final Clip LABEL_WINDOW = new Clip(
+    private static final int TICKER_EXTRA_BOTTOM_ROWS = 1;
+
+    /**
+     * The ticker window, in block units from the item centre. The label window, extended by {@link #TICKER_EXTRA_BOTTOM_ROWS} at the bottom.
+     * The ticker's icons and their outlines are cropped to it.
+     */
+    private static final Clip TICKER_WINDOW = new Clip(
             (LABEL_LEFT - CANVAS_CENTRE) * PIXEL,
-            (CANVAS_CENTRE - LABEL_TOP - LABEL_ROWS) * PIXEL,
+            (CANVAS_CENTRE - LABEL_TOP - LABEL_ROWS - TICKER_EXTRA_BOTTOM_ROWS) * PIXEL,
             (LABEL_LEFT + LABEL_COLUMNS - CANVAS_CENTRE) * PIXEL,
             (CANVAS_CENTRE - LABEL_TOP) * PIXEL);
 
@@ -182,9 +189,9 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
         float currentX = canvasToBlockX(centre - shift);
         float nextX = canvasToBlockX(centre + LABEL_COLUMNS - shift);
 
-        this.submitIcon(principles.get(link).texture(), ICON_SCALE, currentX, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, LABEL_WINDOW,
+        this.submitIcon(principles.get(link).texture(), ICON_SCALE, currentX, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, TICKER_WINDOW,
                 poseStack, submitNodeCollector, light, overlay);
-        this.submitIcon(principles.get((link + 1) % principles.size()).texture(), ICON_SCALE, nextX, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, LABEL_WINDOW,
+        this.submitIcon(principles.get((link + 1) % principles.size()).texture(), ICON_SCALE, nextX, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, TICKER_WINDOW,
                 poseStack, submitNodeCollector, light, overlay);
     }
 
