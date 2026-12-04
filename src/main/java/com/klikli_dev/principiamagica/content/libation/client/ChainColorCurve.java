@@ -134,6 +134,23 @@ public final class ChainColorCurve {
     }
 
     /**
+     * Quantises the slide of a ticker into whole steps. The ticker holds while the colour holds, then moves one step at a time while the colour blends.
+     * The steps are equally wide, and the last one ends exactly at {@code steps}, so a slide that finishes ends on the next icon,
+     * and the wrap to the next link starts there without a jump.
+     *
+     * @param progress the progress through the dwell of the current link, see {@link Position#progress()}.
+     * @param steps    the number of whole steps of the slide, the offset in steps once the slide is complete.
+     * @return 0 while holding, otherwise the step of the slide: 0 at its start, {@code steps} at its end.
+     */
+    public static int slideStep(double progress, int steps) {
+        if (progress < HOLD_FRACTION) {
+            return 0;
+        }
+        double blend = (progress - HOLD_FRACTION) / (1.0 - HOLD_FRACTION);
+        return Math.min(steps, (int) Math.floor(blend * (steps + 1)));
+    }
+
+    /**
      * @return the link that is current at the given time, and the progress through its dwell.
      */
     public Position positionAt(double time) {
