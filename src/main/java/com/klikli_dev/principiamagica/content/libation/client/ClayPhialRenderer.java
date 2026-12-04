@@ -7,7 +7,6 @@ package com.klikli_dev.principiamagica.content.libation.client;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderState.PrincipleMark;
-import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -41,12 +40,12 @@ import java.util.function.Function;
  * Draws a fired clay phial, modelled on the alchemical derivative renderer of Theurgy.
  * <p>
  * An empty phial is the open body. A phial holding a libation is the closed body with the label painted on the belly. A chain
- * of one link shows the icon of its principle on the label, and a longer chain shows one pixel per principle on the label,
- * in chain order, each coloured with its principle. Shift in the GUI shows the principles' icons as a grid instead of the
- * phial.
+ * of one link shows the icon of its principle on the label. A longer chain shows a ticker on the label: the icons of its
+ * principles in chain order, one at a time, sliding through the label in time with the animated colour of the chain.
+ * Shift in the GUI shows the principles' icons as a grid instead of the phial.
  * <p>
  * The body is a dummy item (flat model) drawn in the same pose. The principle icon is a raw texture, so it is drawn as a
- * custom quad with its outline. The label pixels are quads of a white texture, tinted by the vertex colour.
+ * custom quad with its outline, cropped to the label window where needed.
  */
 public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderState> {
 
@@ -72,19 +71,23 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     private static final int LABEL_ROWS = 4;
 
     /**
-     * Each principle is one pixel of the label, so a label fits this many principles. Longer chains are clipped.
-     */
-    private static final int LABEL_CAPACITY = LABEL_COLUMNS * LABEL_ROWS;
-
-    /**
      * The canvas centre, in canvas pixels. Canvas pixels are converted to block units from it.
      */
     private static final float CANVAS_CENTRE = 8f;
 
     /**
-     * A plain white texture. The label pixels are quads of this texture, tinted by the principle colour in the vertices.
+     * The label window, in block units from the item centre. The ticker is cropped to it.
      */
-    private static final Identifier WHITE_TEXTURE = PrincipiaMagica.loc("textures/misc/white.png");
+    private static final Clip LABEL_WINDOW = new Clip(
+            (LABEL_LEFT - CANVAS_CENTRE) * PIXEL,
+            (CANVAS_CENTRE - LABEL_TOP - LABEL_ROWS) * PIXEL,
+            (LABEL_LEFT + LABEL_COLUMNS - CANVAS_CENTRE) * PIXEL,
+            (CANVAS_CENTRE - LABEL_TOP) * PIXEL);
+
+    /**
+     * Nothing is cropped. Quads are only ever cropped to a clip, so this one leaves every quad whole.
+     */
+    private static final Clip NO_CLIP = new Clip(-Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE);
 
     /**
      * Front face of the body, in block units from the item centre. An item/generated body is extruded over z 7.5 to 8.5
@@ -93,11 +96,6 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
      * {@code translate(-0.5)} that cancels our {@code translate(0.5)} in {@link #submit}.
      */
     private static final float BODY_FRONT_Z = 0.5f * PIXEL;
-
-    /**
-     * Label pixels sit 0.002 block in front of the body face, so they do not z-fight with it.
-     */
-    private static final float PIXEL_Z = BODY_FRONT_Z + 0.002f;
 
     /**
      * The icon of a single-link chain sits on the label, centred 3.25 px below the item centre, which is canvas y 11.25.
@@ -164,36 +162,30 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
 
         if (principles.size() == 1) {
             // A single link is one principle, so its icon fills the label as it did before the label pixels.
-            this.submitIcon(principles.getFirst().texture(), ICON_SCALE, 0f, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, poseStack, submitNodeCollector, light, overlay);
+            this.submitIcon(principles.getFirst().texture(), ICON_SCALE, 0f, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, NO_CLIP, poseStack, submitNodeCollector, light, overlay);
             return;
         }
 
-        this.submitLabel(principles, poseStack, submitNodeCollector, light, overlay);
+        this.submitTicker(state, poseStack, submitNodeCollector, light, overlay);
     }
 
     /**
-     * Draws one pixel per principle on the label, in chain order. The label fills row by row, from the top, and each row is
-     * centred. Principles beyond {@link #LABEL_CAPACITY} are not drawn.
+     * Draws the ticker of a chain of several links. The current icon sits where the icon of a single link sits, and the icon of
+     * the next link slides in from the right while the current one slides out to the left, in whole canvas pixels. The label
+     * window crops both, so they only show on the label. The state holds the current link and the slide, see {@link ClayPhialRenderState}.
      */
-    private void submitLabel(List<PrincipleMark> principles, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
-        int count = Math.min(principles.size(), LABEL_CAPACITY);
-        int rows = (count + LABEL_COLUMNS - 1) / LABEL_COLUMNS;
-        // Rows are centred vertically on the label, the first row is the upper one.
-        int firstRow = LABEL_TOP + (LABEL_ROWS - rows) / 2;
+    private void submitTicker(ClayPhialRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
+        List<PrincipleMark> principles = state.principles();
+        int link = state.tickerLink();
+        int shift = state.tickerShift();
+        int centre = (int) CANVAS_CENTRE;
+        float currentX = canvasToBlockX(centre - shift);
+        float nextX = canvasToBlockX(centre + LABEL_COLUMNS - shift);
 
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.itemCutout(WHITE_TEXTURE), (pose, buffer) -> {
-            for (int index = 0; index < count; index++) {
-                int row = index / LABEL_COLUMNS;
-                int inRow = Math.min(LABEL_COLUMNS, count - row * LABEL_COLUMNS);
-                int column = (LABEL_COLUMNS - inRow) / 2 + index % LABEL_COLUMNS;
-
-                float left = canvasToBlockX(LABEL_LEFT + column);
-                float top = canvasToBlockY(firstRow + row);
-                // The pixel is one canvas pixel wide and high.
-                addQuad(pose, buffer, left, top - PIXEL, left + PIXEL, top, PIXEL_Z,
-                        0xFF000000 | principles.get(index).color(), light, overlay);
-            }
-        });
+        this.submitIcon(principles.get(link).texture(), ICON_SCALE, currentX, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, LABEL_WINDOW,
+                poseStack, submitNodeCollector, light, overlay);
+        this.submitIcon(principles.get((link + 1) % principles.size()).texture(), ICON_SCALE, nextX, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, LABEL_WINDOW,
+                poseStack, submitNodeCollector, light, overlay);
     }
 
     /**
@@ -237,7 +229,7 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
             float left = -inRow * cell / 2f;
             float centreX = left + (column + 0.5f) * cell;
             float centreY = top - (row + 0.5f) * cell;
-            this.submitIcon(principles.get(index).texture(), size, centreX, centreY, GRID_OUTLINE_Z, GRID_ICON_Z, poseStack, submitNodeCollector, light, overlay);
+            this.submitIcon(principles.get(index).texture(), size, centreX, centreY, GRID_OUTLINE_Z, GRID_ICON_Z, NO_CLIP, poseStack, submitNodeCollector, light, overlay);
         }
     }
 
@@ -252,39 +244,72 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
      * @param centreY  the y of the centre, in block units from the item centre
      * @param outlineZ the z of the outline quads, in block units from the item centre
      * @param iconZ    the z of the icon quad, in block units from the item centre
+     * @param clip     the window the icon is cropped to, in block units from the item centre. {@link #NO_CLIP} for none.
      */
-    private void submitIcon(Identifier texture, float size, float centreX, float centreY, float outlineZ, float iconZ, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
+    private void submitIcon(Identifier texture, float size, float centreX, float centreY, float outlineZ, float iconZ, Clip clip,
+                            PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
         RenderType renderType = RenderTypes.itemCutout(texture);
         float half = size / 2f;
         float texel = size / 16f;
+
+        // The outline reaches one texel beyond the icon, an icon entirely outside the clip draws nothing.
+        float reach = half + texel;
+        if (!clip.overlaps(centreX - reach, centreY - reach, centreX + reach, centreY + reach)) return;
 
         submitNodeCollector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dy = -1; dy <= 1; dy++) {
                     if (dx == 0 && dy == 0) continue;
-                    addPrincipleQuad(pose, buffer, centreX + dx * texel, centreY + dy * texel, half, outlineZ, OUTLINE_COLOR, light, overlay);
+                    addPrincipleQuad(pose, buffer, centreX + dx * texel, centreY + dy * texel, half, outlineZ, OUTLINE_COLOR, clip, light, overlay);
                 }
             }
-            addPrincipleQuad(pose, buffer, centreX, centreY, half, iconZ, ICON_COLOR, light, overlay);
+            addPrincipleQuad(pose, buffer, centreX, centreY, half, iconZ, ICON_COLOR, clip, light, overlay);
         });
     }
 
     /**
-     * Adds one square facing the viewer (+Z), centred on (centreX, centreY) at depth z. The texture's top row is at the top.
+     * Adds one square facing the viewer (+Z), centred on (centreX, centreY) at depth z, cropped to the clip. The texture's top row is at the top.
      */
-    private static void addPrincipleQuad(PoseStack.Pose pose, VertexConsumer buffer, float centreX, float centreY, float half, float z, int color, int light, int overlay) {
-        addQuad(pose, buffer, centreX - half, centreY - half, centreX + half, centreY + half, z, color, light, overlay);
+    private static void addPrincipleQuad(PoseStack.Pose pose, VertexConsumer buffer, float centreX, float centreY, float half, float z, int color, Clip clip, int light, int overlay) {
+        addQuad(pose, buffer, centreX - half, centreY - half, centreX + half, centreY + half, z, clip, color, light, overlay);
     }
 
     /**
-     * Adds one quad facing the viewer (+Z) spanning the given block coordinates at depth z, with the whole texture on it. The
-     * texture's top row is at the top.
+     * Adds one quad facing the viewer (+Z) spanning the given block coordinates at depth z, cropped to the clip. The whole texture
+     * spans the uncropped quad, so a cropped quad takes the matching part of the texture: the texture's top row is at the top.
+     * Nothing is added if the clip leaves no area.
      */
-    private static void addQuad(PoseStack.Pose pose, VertexConsumer buffer, float left, float bottom, float right, float top, float z, int color, int light, int overlay) {
-        addPrincipleVertex(pose, buffer, left, top, z, 0f, 0f, color, light, overlay);
-        addPrincipleVertex(pose, buffer, left, bottom, z, 0f, 1f, color, light, overlay);
-        addPrincipleVertex(pose, buffer, right, bottom, z, 1f, 1f, color, light, overlay);
-        addPrincipleVertex(pose, buffer, right, top, z, 1f, 0f, color, light, overlay);
+    private static void addQuad(PoseStack.Pose pose, VertexConsumer buffer, float left, float bottom, float right, float top, float z, Clip clip, int color, int light, int overlay) {
+        float x0 = Math.max(left, clip.left());
+        float x1 = Math.min(right, clip.right());
+        float y0 = Math.max(bottom, clip.bottom());
+        float y1 = Math.min(top, clip.top());
+        if (x0 >= x1 || y0 >= y1) return;
+
+        float u0 = (x0 - left) / (right - left);
+        float u1 = (x1 - left) / (right - left);
+        // V grows downwards from the top edge of the quad.
+        float v0 = (top - y1) / (top - bottom);
+        float v1 = (top - y0) / (top - bottom);
+
+        addPrincipleVertex(pose, buffer, x0, y1, z, u0, v0, color, light, overlay);
+        addPrincipleVertex(pose, buffer, x0, y0, z, u0, v1, color, light, overlay);
+        addPrincipleVertex(pose, buffer, x1, y0, z, u1, v1, color, light, overlay);
+        addPrincipleVertex(pose, buffer, x1, y1, z, u1, v0, color, light, overlay);
+    }
+
+    /**
+     * A rectangle in block units from the item centre, that quads are cropped to.
+     *
+     * @param left   the left edge, in block units
+     * @param bottom the bottom edge, in block units
+     * @param right  the right edge, in block units
+     * @param top    the top edge, in block units
+     */
+    private record Clip(float left, float bottom, float right, float top) {
+        boolean overlaps(float otherLeft, float otherBottom, float otherRight, float otherTop) {
+            return otherLeft < this.right && otherRight > this.left && otherBottom < this.top && otherTop > this.bottom;
+        }
     }
 
     /**
@@ -306,7 +331,15 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
 
         Libation stored = ClayPhialItem.getStored(stack);
         boolean shiftDown = this.shiftView && Minecraft.getInstance().hasShiftDown();
-        return new ClayPhialRenderState(marksOf(stored), shiftDown);
+        List<PrincipleMark> marks = marksOf(stored);
+
+        // Only a ticker moves, so only a ticker reads the time. Its position follows the cycle of the animated colour of the chain.
+        if (marks.size() > 1 && !shiftDown) {
+            ChainColorCurve.Position position = ChainColors.positionAt(stored.chain(), ChainColors.currentTime());
+            int shift = ChainColorCurve.slideStep(position.progress(), LABEL_COLUMNS);
+            return new ClayPhialRenderState(marks, false, position.link(), shift);
+        }
+        return new ClayPhialRenderState(marks, shiftDown, 0, 0);
     }
 
     /**
