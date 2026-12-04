@@ -42,7 +42,7 @@ public final class VesselEffects {
 
         RandomSource random = level.getRandom();
         if (random.nextFloat() < GLINT_CHANCE) {
-            spawnGlint(clientLevel, random, pos, vessel.properties().liquid(), libation.volume(), libation.chain().representativeColor());
+            spawnGlint(clientLevel, random, pos, vessel.properties().liquid(), libation.volume(), ChainColors.colorAt(libation.chain(), ChainColors.currentTime()));
         }
     }
 

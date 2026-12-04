@@ -219,7 +219,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
             return;
         }
         if (level.getRandom().nextFloat() < MOTE_CHANCE) {
-            spawnMote(clientLevel, pos, trough.getLibation().chain().representativeColor(), trough.getLibation().volume());
+            spawnMote(clientLevel, pos, ChainColors.colorAt(trough.getLibation().chain(), ChainColors.currentTime()), trough.getLibation().volume());
         }
     }
 

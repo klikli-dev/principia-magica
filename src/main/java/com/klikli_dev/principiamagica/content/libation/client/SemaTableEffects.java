@@ -100,8 +100,9 @@ public final class SemaTableEffects {
         }
 
         SemaTableBlockEntity.Vases vases = plan.vases();
-        emit(clientLevel, pos, vases.base().getBlockPos(), plan.base().chain().representativeColor(), LOTUS_RIM_Y, LOTUS_SIDE);
-        emit(clientLevel, pos, vases.addition().getBlockPos(), plan.addition().chain().representativeColor(), PAPYRUS_TOP_Y, PAPYRUS_SIDE);
+        double now = ChainColors.currentTime();
+        emit(clientLevel, pos, vases.base().getBlockPos(), ChainColors.colorAt(plan.base().chain(), now), LOTUS_RIM_Y, LOTUS_SIDE);
+        emit(clientLevel, pos, vases.addition().getBlockPos(), ChainColors.colorAt(plan.addition().chain(), now), PAPYRUS_TOP_Y, PAPYRUS_SIDE);
     }
 
     /**
