@@ -36,7 +36,7 @@ public class VesselRenderer implements BlockEntityRenderer<VesselBlockEntity, Li
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
         LiquidRenderer.extract(state, blockEntity.properties().liquid(),
-                blockEntity.getDisplayedVolume(gameTime, partialTicks), blockEntity.getLibation().chain().representativeColor());
+                blockEntity.getDisplayedVolume(gameTime, partialTicks), ChainColors.colorAt(blockEntity.getLibation().chain(), gameTime, partialTicks));
     }
 
     @Override

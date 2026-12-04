@@ -6,6 +6,9 @@ package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 
 import java.util.LinkedHashMap;
@@ -38,10 +41,17 @@ public final class ChainColors {
     }
 
     /**
-     * @return the animated colour of the chain at the current game time of the level, see {@link #time(Level, float)}.
+     * @return the animated colour of the chain at the current game time of the level, see {@link #time(long, float)}.
      */
     public static int colorAt(Chain chain, Level level, float partialTick) {
-        return colorAt(chain, time(level, partialTick));
+        return colorAt(chain, level.getGameTime(), partialTick);
+    }
+
+    /**
+     * @return the animated colour of the chain at the given game time, see {@link #time(long, float)}.
+     */
+    public static int colorAt(Chain chain, long gameTime, float partialTick) {
+        return colorAt(chain, time(gameTime, partialTick));
     }
 
     /**
@@ -64,10 +74,25 @@ public final class ChainColors {
     }
 
     /**
-     * @return the time in ticks of the level, including the partial tick, as used for all animated chain colours.
+     * @return the time in ticks, game time plus partial tick, as used for all animated chain colours. Computed in double precision.
      */
-    public static double time(Level level, float partialTick) {
-        return level.getGameTime() + partialTick;
+    public static double time(long gameTime, float partialTick) {
+        return gameTime + (double) partialTick;
+    }
+
+    /**
+     * For code without a block entity or render state, such as the HUD or GUI item rendering: the client's game time plus its partial tick.
+     * Falls back to wall-clock time in ticks when there is no level, so the colour still moves in menus.
+     *
+     * @return the current time in ticks.
+     */
+    public static double currentTime() {
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        if (level == null) {
+            return Util.getMillis() / 50.0;
+        }
+        return time(level.getGameTime(), minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
     private static ChainColorCurve createCurve(Chain chain) {

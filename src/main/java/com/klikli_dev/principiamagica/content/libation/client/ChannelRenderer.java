@@ -49,7 +49,7 @@ public class ChannelRenderer implements BlockEntityRenderer<ChannelBlockEntity, 
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         long gameTime = blockEntity.getLevel() == null ? 0L : blockEntity.getLevel().getGameTime();
         float amount = blockEntity.getDisplayedVolume(gameTime, partialTicks);
-        LiquidRenderer.extract(state, ChannelBlockEntity.LIQUID_CORE, amount, blockEntity.getLibation().chain().representativeColor());
+        LiquidRenderer.extract(state, ChannelBlockEntity.LIQUID_CORE, amount, ChainColors.colorAt(blockEntity.getLibation().chain(), gameTime, partialTicks));
         state.sections = ChannelBlockEntity.liquidSections(blockEntity.getBlockState());
         extractWalls(blockEntity, state, gameTime, partialTicks, amount);
     }
