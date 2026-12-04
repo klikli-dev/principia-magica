@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.channel;
 
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
@@ -219,10 +220,10 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
     }
 
     /**
-     * @return the colour of the chain that flowed last, see {@link LibationDrain#color()}.
+     * @return the chain that flowed last, see {@link LibationDrain#chain()}.
      */
-    public int getDrainColor() {
-        return this.drain.color();
+    public Chain getDrainChain() {
+        return this.drain.chain();
     }
 
     /**

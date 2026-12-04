@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.vessel;
 
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Operations;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
@@ -184,10 +185,10 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
-     * @return the colour of the chain drained last, see {@link LibationDrain#color()}.
+     * @return the chain drained last, see {@link LibationDrain#chain()}.
      */
-    public int getDrainColor() {
-        return this.drain.color();
+    public Chain getDrainChain() {
+        return this.drain.chain();
     }
 
     @Override

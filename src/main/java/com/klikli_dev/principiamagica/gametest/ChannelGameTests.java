@@ -416,7 +416,7 @@ public class ChannelGameTests {
     }
 
     /**
-     * An exit that has flowed keeps its drain colour across a save, and is empty after it. The colour is what the drip shows.
+     * An exit that has flowed keeps the chain it drained across a save, and is empty after it. The chain is what the drip is coloured from.
      */
     public static void channelKeepsDrainColourAcrossSave(GameTestHelper helper) {
         ChannelBlockEntity channel = filledChannel(helper);
@@ -424,13 +424,14 @@ public class ChannelGameTests {
 
         helper.runAfterDelay(120, () -> {
             helper.assertTrue(channel.getLibation().isEmpty(), "The exit should have flowed on, holds " + channel.getLibation());
-            int colour = channel.getDrainColor();
-            helper.assertTrue(colour == SILT_ASH.representativeColor(), "The channel should remember the colour it drained, was " + colour);
+            // Compare by the text of the chain: holders loaded from a save are not the same objects as the ones that flowed.
+            String drained = channel.getDrainChain().text().getString();
+            helper.assertTrue(drained.equals(SILT_ASH.text().getString()), "The channel should remember the chain it drained, was " + drained);
 
             HolderLookup.Provider registries = helper.getLevel().registryAccess();
             ChannelBlockEntity loaded = new ChannelBlockEntity(channel.getBlockPos(), channel.getBlockState());
             loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, channel.getUpdateTag(registries)));
-            helper.assertTrue(loaded.getDrainColor() == colour, "The drain colour should survive a save, got " + loaded.getDrainColor());
+            helper.assertTrue(loaded.getDrainChain().text().getString().equals(drained), "The drained chain should survive a save, got " + loaded.getDrainChain().text().getString());
             helper.assertTrue(loaded.getLibation().isEmpty(), "An empty channel should load empty, got " + loaded.getLibation());
             helper.succeed();
         });

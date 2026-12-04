@@ -91,7 +91,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
 
         Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         LibationGeometry.Point drip = state.getBlock() instanceof LibationSpoutBlock ? LibationGeometry.SPOUT_DRIP : LibationGeometry.VESSEL_DRIP;
-        spawnDrip(clientLevel, pos, facing, drip, hostColor(level, pos, facing), pos.below());
+        spawnDrip(clientLevel, pos, facing, drip, hostChain(level, pos, facing), pos.below());
     }
 
     @Override
@@ -110,7 +110,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         if (!(level instanceof ClientLevel clientLevel) || !channel.getDrips().tick()) {
             return;
         }
-        spawnDrip(clientLevel, pos, Direction.NORTH, LibationGeometry.CHANNEL_DRIP, channel.getDrainColor(), pos.below());
+        spawnDrip(clientLevel, pos, Direction.NORTH, LibationGeometry.CHANNEL_DRIP, channel.getDrainChain(), pos.below());
     }
 
     /**
@@ -138,7 +138,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         }
         FireLiftBlockEntity.Outlet outlet = lift.nextDripOutlet(level, pos);
         if (outlet != null && outlet.side() != null) {
-            spawnDrip(clientLevel, outlet.source(), outlet.side(), LibationGeometry.LIFT_OUTLET_DRIP, lift.getDrainColor(), outlet.target());
+            spawnDrip(clientLevel, outlet.source(), outlet.side(), LibationGeometry.LIFT_OUTLET_DRIP, lift.getDrainChain(), outlet.target());
         }
     }
 
@@ -159,12 +159,15 @@ public final class LibationEffects implements LibationClientEffects.Handler {
 
     /**
      * Drops a principle drip from a spout, tap or channel tip. The drip hangs, then falls straight down onto the surface of the target it flows into.
+     * The drip takes the animated colour of the chain at the time it drops, so a steady flow cycles through the colours of the chain.
      *
+     * @param chain  the chain that flows, its animated colour is sampled now.
      * @param target the block the drip flows into, below the spout for taps and one forward and down for a channel.
      */
-    static void spawnDrip(ClientLevel level, BlockPos pos, Direction facing, LibationGeometry.Point drip, int color, BlockPos target) {
+    static void spawnDrip(ClientLevel level, BlockPos pos, Direction facing, LibationGeometry.Point drip, Chain chain, BlockPos target) {
         Vec3 origin = LibationGeometry.toWorld(pos, facing, drip.x(), drip.y(), drip.z());
         float landY = pos.getY() + recipientSurfaceY(level, pos, target);
+        int color = ChainColors.colorAt(chain, ChainColors.currentTime());
         level.addParticle(new PrincipleDripOptions(color, landY), origin.x, origin.y, origin.z, 0.0, 0.0, 0.0);
     }
 
@@ -183,17 +186,17 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     }
 
     /**
-     * @return the drain colour of the host of a spout: the run-off of a slab, or the drain of a vessel.
+     * @return the chain drained last by the host of a spout: the run-off of a slab, or the drain of a vessel. {@link Chain#EMPTY} if there is none.
      */
-    static int hostColor(@Nullable Level level, BlockPos spout, Direction facing) {
+    static Chain hostChain(@Nullable Level level, BlockPos spout, Direction facing) {
         BlockEntity host = level == null ? null : level.getBlockEntity(spout.relative(facing.getOpposite()));
         if (host instanceof LibationSpoutHost spoutHost) {
-            return spoutHost.getDrainColor();
+            return spoutHost.getDrainChain();
         }
         if (host instanceof VesselBlockEntity vessel) {
-            return vessel.getDrainColor();
+            return vessel.getDrainChain();
         }
-        return Chain.EMPTY.representativeColor();
+        return Chain.EMPTY;
     }
 
     private static LiquidArea liquidOf(BlockEntity blockEntity) {

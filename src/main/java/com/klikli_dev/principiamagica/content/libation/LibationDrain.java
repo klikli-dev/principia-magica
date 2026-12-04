@@ -33,7 +33,7 @@ import java.util.function.Predicate;
  */
 public final class LibationDrain {
 
-    private static final String COLOR_KEY = "drain_color";
+    private static final String CHAIN_KEY = "drain_chain";
 
     private final LibationTank tank;
     private final SyncThrottle sync;
@@ -43,7 +43,7 @@ public final class LibationDrain {
      */
     private boolean draining;
     private boolean playDripSound;
-    private int color = Chain.EMPTY.representativeColor();
+    private Chain chain = Chain.EMPTY;
 
     /**
      * @param tank the tank that is drained.
@@ -55,13 +55,13 @@ public final class LibationDrain {
     }
 
     /**
-     * The vessel may already be empty while the last drained portion is still falling, so drain visuals use the colour of
-     * what was drained rather than the current contents.
+     * The vessel may already be empty while the last drained portion is still falling, so drain visuals use the chain that was
+     * drained rather than the current contents. Clients colour their drips with the animated colour of this chain, see {@code ChainColors}.
      *
-     * @return the colour of the chain drained last.
+     * @return the chain drained last. {@link Chain#EMPTY} before the first portion.
      */
-    public int color() {
-        return this.color;
+    public Chain chain() {
+        return this.chain;
     }
 
     /**
@@ -117,7 +117,7 @@ public final class LibationDrain {
             this.stop();
             return;
         }
-        this.color = before.chain().representativeColor();
+        this.chain = before.chain();
         boolean starting = !this.draining;
         this.draining = !this.tank.isEmpty();
         if (starting || !this.draining) {
@@ -184,10 +184,10 @@ public final class LibationDrain {
     }
 
     public void load(ValueInput input) {
-        this.color = input.getIntOr(COLOR_KEY, Chain.EMPTY.representativeColor());
+        this.chain = input.read(CHAIN_KEY, Chain.CODEC).orElse(Chain.EMPTY);
     }
 
     public void save(ValueOutput output) {
-        output.putInt(COLOR_KEY, this.color);
+        output.store(CHAIN_KEY, Chain.CODEC, this.chain);
     }
 }

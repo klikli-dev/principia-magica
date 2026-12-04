@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -37,7 +38,9 @@ public class LibationSpoutRenderer implements BlockEntityRenderer<LibationSpoutB
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facing = blockEntity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         state.flowing = blockEntity.getDrips().isActive();
-        state.flowColor = LibationEffects.hostColor(blockEntity.getLevel(), blockEntity.getBlockPos(), state.facing);
+        Level level = blockEntity.getLevel();
+        long gameTime = level == null ? 0L : level.getGameTime();
+        state.flowColor = ChainColors.colorAt(LibationEffects.hostChain(level, blockEntity.getBlockPos(), state.facing), gameTime, partialTicks);
     }
 
     @Override

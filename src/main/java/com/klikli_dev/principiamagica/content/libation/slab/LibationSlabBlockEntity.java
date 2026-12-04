@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.slab;
 
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
@@ -199,8 +200,8 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
      * @return the colour of the chain drained last, for the drip visuals.
      */
     @Override
-    public int getDrainColor() {
-        return this.drain.color();
+    public Chain getDrainChain() {
+        return this.drain.chain();
     }
 
     /**

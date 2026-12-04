@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.trough;
 
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
@@ -269,8 +270,8 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     @Override
-    public int getDrainColor() {
-        return this.drain.color();
+    public Chain getDrainChain() {
+        return this.drain.chain();
     }
 
     /**

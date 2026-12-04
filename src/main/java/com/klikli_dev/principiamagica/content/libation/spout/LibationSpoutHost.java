@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.spout;
 
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -25,9 +26,9 @@ public interface LibationSpoutHost {
     boolean mayDrain(BlockState spout);
 
     /**
-     * @return the colour of the chain drained last, for the drip visuals.
+     * @return the chain drained last, for the drip visuals. Clients colour with the animated colour of the chain, see {@code ChainColors}.
      */
-    int getDrainColor();
+    Chain getDrainChain();
 
     /**
      * @return true if the host takes a spout on each of its sides. A host that takes one spout takes only that. The libation drains through

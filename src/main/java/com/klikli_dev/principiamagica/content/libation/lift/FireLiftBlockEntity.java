@@ -80,7 +80,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     private static final String FUEL_KEY = "fuel";
     private static final String BURN_KEY = "burn";
     private static final String BURN_DURATION_KEY = "burn_duration";
-    private static final String COLOR_KEY = "drain_color";
+    private static final String CHAIN_KEY = "drain_chain";
     private static final String STATUS_KEY = "status";
     private static final String OUTLET_COUNT_KEY = "outlet_count";
 
@@ -123,7 +123,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
      */
     private boolean playDripSound;
     private long lastMove = -LIT_TIMEOUT - 1L;
-    private int drainColor = Chain.EMPTY.representativeColor();
+    private Chain drainChain = Chain.EMPTY;
     /**
      * Client-only: the outlet the next drip falls from, cycling through the side outlets.
      */
@@ -332,7 +332,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         if (this.tank.isEmpty() || this.outlets.isEmpty() || (this.burnRemaining <= 0 && this.fuel.getResource(0).isEmpty())) {
             return;
         }
-        int colour = this.tank.libation().chain().representativeColor();
+        Chain chain = this.tank.libation().chain();
         for (int k = 0; k < this.outlets.size(); k++) {
             int index = (this.nextOutlet + k) % this.outlets.size();
             Outlet outlet = this.outlets.get(index);
@@ -341,7 +341,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
                 this.nextOutlet = (index + 1) % this.outlets.size();
                 this.portionsMoved++;
                 this.burn(level);
-                this.drainColor = colour;
+                this.drainChain = chain;
                 this.lastMove = level.getGameTime();
                 if (outlet.side() != null) {
                     level.blockEvent(pos, state.getBlock(), LibationFlow.EVENT_DRIP, moved);
@@ -441,10 +441,10 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
     }
 
     /**
-     * @return the colour of the chain moved last, for the drips.
+     * @return the chain moved last, for the drips.
      */
-    public int getDrainColor() {
-        return this.drainColor;
+    public Chain getDrainChain() {
+        return this.drainChain;
     }
 
     /**
@@ -540,7 +540,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         this.fuel.deserialize(input.childOrEmpty(FUEL_KEY));
         this.burnRemaining = input.getIntOr(BURN_KEY, 0);
         this.burnDuration = input.getIntOr(BURN_DURATION_KEY, 0);
-        this.drainColor = input.getIntOr(COLOR_KEY, Chain.EMPTY.representativeColor());
+        this.drainChain = input.read(CHAIN_KEY, Chain.CODEC).orElse(Chain.EMPTY);
         this.status = LiftStatus.ofOrdinal(input.getIntOr(STATUS_KEY, LiftStatus.EMPTY.ordinal()));
         this.outletCount = input.getIntOr(OUTLET_COUNT_KEY, 0);
     }
@@ -552,7 +552,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         this.fuel.serialize(output.child(FUEL_KEY));
         output.putInt(BURN_KEY, this.burnRemaining);
         output.putInt(BURN_DURATION_KEY, this.burnDuration);
-        output.putInt(COLOR_KEY, this.drainColor);
+        output.store(CHAIN_KEY, Chain.CODEC, this.drainChain);
         output.putInt(STATUS_KEY, this.status.ordinal());
         output.putInt(OUTLET_COUNT_KEY, this.outletCount);
     }
