@@ -48,7 +48,7 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
     public void extractRenderState(ImbuingTroughBlockEntity blockEntity, LiquidRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
-        LiquidRenderer.extract(state, LibationGeometry.TROUGH, blockEntity.getDisplayedVolume(gameTime, partialTicks), blockEntity.getLibation().chain().color());
+        LiquidRenderer.extract(state, LibationGeometry.TROUGH, blockEntity.getDisplayedVolume(gameTime, partialTicks), blockEntity.getLibation().chain().representativeColor());
         this.itemModelResolver.updateForTopItem(state.item, blockEntity.getItem(), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong());
     }
 

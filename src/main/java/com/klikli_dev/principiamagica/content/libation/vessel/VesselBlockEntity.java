@@ -342,7 +342,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
             return;
         }
         serverLevel.playSound(null, this.worldPosition, SoundRegistry.NATRON_SPONGE_BLOT.get(), SoundSource.BLOCKS, 0.4F, 1.0F);
-        serverLevel.sendParticles(new PrincipleSplashOptions(byproduct.chain().color()),
+        serverLevel.sendParticles(new PrincipleSplashOptions(byproduct.chain().representativeColor()),
                 this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.85, this.worldPosition.getZ() + 0.5,
                 4, 0.2, 0.1, 0.2, 0.05);
     }

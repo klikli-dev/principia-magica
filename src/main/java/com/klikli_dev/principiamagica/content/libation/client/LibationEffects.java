@@ -193,7 +193,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         if (host instanceof VesselBlockEntity vessel) {
             return vessel.getDrainColor();
         }
-        return Chain.EMPTY.color();
+        return Chain.EMPTY.representativeColor();
     }
 
     private static LiquidArea liquidOf(BlockEntity blockEntity) {
@@ -219,7 +219,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
             return;
         }
         if (level.getRandom().nextFloat() < MOTE_CHANCE) {
-            spawnMote(clientLevel, pos, trough.getLibation().chain().color(), trough.getLibation().volume());
+            spawnMote(clientLevel, pos, trough.getLibation().chain().representativeColor(), trough.getLibation().volume());
         }
     }
 

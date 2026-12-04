@@ -425,7 +425,7 @@ public class ChannelGameTests {
         helper.runAfterDelay(120, () -> {
             helper.assertTrue(channel.getLibation().isEmpty(), "The exit should have flowed on, holds " + channel.getLibation());
             int colour = channel.getDrainColor();
-            helper.assertTrue(colour == SILT_ASH.color(), "The channel should remember the colour it drained, was " + colour);
+            helper.assertTrue(colour == SILT_ASH.representativeColor(), "The channel should remember the colour it drained, was " + colour);
 
             HolderLookup.Provider registries = helper.getLevel().registryAccess();
             ChannelBlockEntity loaded = new ChannelBlockEntity(channel.getBlockPos(), channel.getBlockState());

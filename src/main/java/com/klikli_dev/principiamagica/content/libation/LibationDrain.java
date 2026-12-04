@@ -43,7 +43,7 @@ public final class LibationDrain {
      */
     private boolean draining;
     private boolean playDripSound;
-    private int color = Chain.EMPTY.color();
+    private int color = Chain.EMPTY.representativeColor();
 
     /**
      * @param tank the tank that is drained.
@@ -117,7 +117,7 @@ public final class LibationDrain {
             this.stop();
             return;
         }
-        this.color = before.chain().color();
+        this.color = before.chain().representativeColor();
         boolean starting = !this.draining;
         this.draining = !this.tank.isEmpty();
         if (starting || !this.draining) {
@@ -184,7 +184,7 @@ public final class LibationDrain {
     }
 
     public void load(ValueInput input) {
-        this.color = input.getIntOr(COLOR_KEY, Chain.EMPTY.color());
+        this.color = input.getIntOr(COLOR_KEY, Chain.EMPTY.representativeColor());
     }
 
     public void save(ValueOutput output) {

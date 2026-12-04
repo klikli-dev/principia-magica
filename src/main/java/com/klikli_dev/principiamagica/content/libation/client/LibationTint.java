@@ -25,12 +25,12 @@ public final class LibationTint implements FluidTintSource {
 
     @Override
     public int color(FluidState fluidState) {
-        return ARGB.opaque(Chain.EMPTY.color());
+        return ARGB.opaque(Chain.EMPTY.representativeColor());
     }
 
     @Override
     public int colorAsStack(FluidStack stack) {
         var chain = FluidRegistry.chainOf(FluidResource.of(stack));
-        return ARGB.opaque(chain == null ? Chain.EMPTY.color() : chain.color());
+        return ARGB.opaque(chain == null ? Chain.EMPTY.representativeColor() : chain.representativeColor());
     }
 }

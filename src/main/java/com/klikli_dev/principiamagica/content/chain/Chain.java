@@ -28,7 +28,7 @@ import java.util.List;
 public record Chain(List<Link> links) {
 
     public static final String SEPARATOR = " · ";
-    private static final int DEFAULT_COLOR = 0xFFFFFF;
+    public static final int DEFAULT_COLOR = 0xFFFFFF;
     private static final String SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
     public static final Chain EMPTY = new Chain(List.of());
@@ -93,9 +93,12 @@ public record Chain(List<Link> links) {
     }
 
     /**
-     * @return the colour of the first link, the colour of the chain. White for empty chains.
+     * The static colour of the chain, taken from its first link. Use this for stored or server-side colours.
+     * For rendering, use the animated colour in the client-side {@code ChainColors} helper, which cycles through all links.
+     *
+     * @return the colour of the first link. {@link #DEFAULT_COLOR} for empty chains.
      */
-    public int color() {
+    public int representativeColor() {
         return this.links.isEmpty() ? DEFAULT_COLOR : this.links.getFirst().principle().value().color();
     }
 

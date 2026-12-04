@@ -95,7 +95,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     private final ResourceHandler<ItemResource> itemInput = new InsertOnlyResourceHandler<>(this.queue);
     private int dissolveSlot = NO_SLOT;
     private final ProgressTracker dissolve = new ProgressTracker(this.sync);
-    private int dissolveColor = Libation.EMPTY.chain().color();
+    private int dissolveColor = Libation.EMPTY.chain().representativeColor();
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync);
     private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.tank);
     private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
@@ -423,7 +423,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         this.setBlocked(null);
         this.dissolveSlot = 0;
         this.dissolve.restart();
-        this.dissolveColor = dissolved.chain().color();
+        this.dissolveColor = dissolved.chain().representativeColor();
         this.sync.syncNow();
     }
 
@@ -475,7 +475,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             this.queue.shiftForward();
         }
         this.tank.set(ok.value());
-        this.dissolveColor = dissolved.chain().color();
+        this.dissolveColor = dissolved.chain().representativeColor();
         this.dissolveSlot = NO_SLOT;
         this.sync.syncNow();
 
@@ -551,7 +551,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         this.water.deserialize(input.childOrEmpty("water"));
         this.dissolveSlot = input.getIntOr("dissolve_slot", NO_SLOT);
         this.dissolve.load(input);
-        this.dissolveColor = input.getIntOr("dissolve_color", Libation.EMPTY.chain().color());
+        this.dissolveColor = input.getIntOr("dissolve_color", Libation.EMPTY.chain().representativeColor());
         this.tank.deserialize(input.childOrEmpty("libation"));
         this.drain.load(input);
         this.blocked = reasonOf(input.getStringOr(BLOCKED_KEY, ""));

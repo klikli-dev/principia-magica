@@ -79,7 +79,7 @@ public class NatronSpongeItem extends Item {
         }
 
         serverLevel.playSound(null, pos, SoundRegistry.NATRON_SPONGE_BLOT.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        serverLevel.sendParticles(new PrincipleSplashOptions(poured.chain().color()),
+        serverLevel.sendParticles(new PrincipleSplashOptions(poured.chain().representativeColor()),
                 pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5,
                 8, 0.2, 0.1, 0.2, 0.05);
         return InteractionResult.SUCCESS;

@@ -37,7 +37,7 @@ public final class TroughRendering {
             return;
         }
         float amount = channel.getDisplayedVolume(level.getGameTime(), partialTicks);
-        int tint = channel.getLibation().chain().color();
+        int tint = channel.getLibation().chain().representativeColor();
         for (LiquidArea section : sections) {
             LiquidRenderState trough = new LiquidRenderState();
             LiquidRenderer.extract(trough, section, amount, tint);

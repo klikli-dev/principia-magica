@@ -485,7 +485,7 @@ public final class LibationInfo {
      * @return the row of a libation: its chain, volume and Ka, with the fill of the tank below it in the color of the chain.
      */
     public static InfoRow libationRow(Libation libation, float fraction) {
-        return InfoRow.withBar(libationLine(libation), fraction, libation.chain().color());
+        return InfoRow.withBar(libationLine(libation), fraction, libation.chain().representativeColor());
     }
 
     /**

@@ -123,7 +123,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
      */
     private boolean playDripSound;
     private long lastMove = -LIT_TIMEOUT - 1L;
-    private int drainColor = Chain.EMPTY.color();
+    private int drainColor = Chain.EMPTY.representativeColor();
     /**
      * Client-only: the outlet the next drip falls from, cycling through the side outlets.
      */
@@ -332,7 +332,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         if (this.tank.isEmpty() || this.outlets.isEmpty() || (this.burnRemaining <= 0 && this.fuel.getResource(0).isEmpty())) {
             return;
         }
-        int colour = this.tank.libation().chain().color();
+        int colour = this.tank.libation().chain().representativeColor();
         for (int k = 0; k < this.outlets.size(); k++) {
             int index = (this.nextOutlet + k) % this.outlets.size();
             Outlet outlet = this.outlets.get(index);
@@ -540,7 +540,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
         this.fuel.deserialize(input.childOrEmpty(FUEL_KEY));
         this.burnRemaining = input.getIntOr(BURN_KEY, 0);
         this.burnDuration = input.getIntOr(BURN_DURATION_KEY, 0);
-        this.drainColor = input.getIntOr(COLOR_KEY, Chain.EMPTY.color());
+        this.drainColor = input.getIntOr(COLOR_KEY, Chain.EMPTY.representativeColor());
         this.status = LiftStatus.ofOrdinal(input.getIntOr(STATUS_KEY, LiftStatus.EMPTY.ordinal()));
         this.outletCount = input.getIntOr(OUTLET_COUNT_KEY, 0);
     }
