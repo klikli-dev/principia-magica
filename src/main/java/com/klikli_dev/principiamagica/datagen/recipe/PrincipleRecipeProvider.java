@@ -104,6 +104,11 @@ public class PrincipleRecipeProvider implements DataProvider {
                 new ImbuingRecipe.Cost.PerItem(50),
                 ItemRegistry.QUICKENED_CLAY.get());
 
+        this.imbuing(consumer, "pitch", Items.CHARCOAL,
+                Chain.of(link(PrincipleRegistry.BITUMEN, 1)),
+                new ImbuingRecipe.Cost.PerItem(50),
+                ItemRegistry.PITCH.get());
+
         this.imbuing(consumer, "wet_axiom_of_felling", ItemRegistry.AXIOM_TABLET.get(),
                 Chain.of(link(PrincipleRegistry.SHARD, 1), link(PrincipleRegistry.SAP, 1)),
                 new ImbuingRecipe.Cost.PerPotency(AXIOM_POTENCY_KA, AXIOM_MAX_POTENCY),

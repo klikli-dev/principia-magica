@@ -1,0 +1,17 @@
+{
+  "type": "principiamagica:imbuing",
+  "core": [
+    {
+      "principle": "principiamagica:bitumen"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 50
+  },
+  "input": "minecraft:charcoal",
+  "result": {
+    "id": "principiamagica:pitch"
+  },
+  "time": 200
+}
