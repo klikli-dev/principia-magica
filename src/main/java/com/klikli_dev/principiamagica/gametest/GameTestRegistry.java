@@ -601,6 +601,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT =
             TEST_FUNCTIONS.register("libation_clay_phial_recipe_produces_eight", () -> LibationGameTests::clayPhialRecipeProducesEight);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_ALEMBIC_RECIPE_TAKES_ONLY_EMPTY_PHIAL =
+            TEST_FUNCTIONS.register("libation_alembic_recipe_takes_only_empty_phial", () -> LibationGameTests::alembicRecipeTakesOnlyEmptyPhial);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL =
             TEST_FUNCTIONS.register("libation_clay_phial_fires_into_phial", () -> LibationGameTests::clayPhialFiresIntoPhial);
 
@@ -1325,6 +1328,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_FULL_TRANSFER_KEEPS_REMAINDER, environment, structure, 40, 0);
         registerTest(event, LIBATION_EXTERNAL_CAPABILITY_WORKS_IN_MB, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
+        registerTest(event, LIBATION_ALEMBIC_RECIPE_TAKES_ONLY_EMPTY_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
     }

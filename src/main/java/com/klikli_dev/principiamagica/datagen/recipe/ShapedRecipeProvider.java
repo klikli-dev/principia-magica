@@ -31,6 +31,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -105,9 +106,12 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("BWB", "BCB", "BBB"),
                 Map.of('B', Items.BRICK, 'W', Items.STRING, 'C', Items.COPPER_INGOT));
 
-        this.shaped(consumer, ItemRegistry.ALEMBIC.get(),
+        // Only an empty clay phial: a filled one would be consumed with its principles.
+        this.recipe(consumer, PrincipiaMagica.loc("alembic"), ItemRegistry.ALEMBIC.get(), 1, DataComponentPatch.EMPTY,
                 List.of("CPC", "T T"),
-                Map.of('C', Items.COPPER_INGOT, 'P', ItemRegistry.CLAY_PHIAL.get(), 'T', Items.TERRACOTTA));
+                Map.of('C', Ingredient.of(Items.COPPER_INGOT),
+                        'P', DataComponentIngredient.of(false, DataComponentPatch.builder().remove(DataComponentRegistry.STORED_LIBATION.get()).build(), ItemRegistry.CLAY_PHIAL.get()),
+                        'T', Ingredient.of(Items.TERRACOTTA)));
 
         this.shaped(consumer, ItemRegistry.NATRON_BED.get(),
                 List.of("NNN", "SSS"),

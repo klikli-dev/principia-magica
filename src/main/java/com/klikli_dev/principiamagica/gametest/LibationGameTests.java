@@ -984,6 +984,28 @@ public class LibationGameTests {
     }
 
     /**
+     * The Alembic recipe takes an empty clay phial. A filled phial does not match, so its principles are not consumed by the crafting.
+     */
+    public static void alembicRecipeTakesOnlyEmptyPhial(GameTestHelper helper) {
+        RecipeManager manager = helper.getLevel().getServer().getRecipeManager();
+        helper.assertTrue(alembicCraftsWith(helper, manager, new ItemStack(ItemRegistry.CLAY_PHIAL.get())),
+                "The alembic recipe should take an empty clay phial");
+        helper.assertTrue(!alembicCraftsWith(helper, manager, ClayPhialItem.createFilled(PrincipleRegistry.SILT)),
+                "The alembic recipe should refuse a filled clay phial");
+        helper.succeed();
+    }
+
+    private static boolean alembicCraftsWith(GameTestHelper helper, RecipeManager manager, ItemStack phial) {
+        CraftingInput input = CraftingInput.of(3, 2, List.of(
+                new ItemStack(Items.COPPER_INGOT), phial, new ItemStack(Items.COPPER_INGOT),
+                new ItemStack(Items.TERRACOTTA), ItemStack.EMPTY, new ItemStack(Items.TERRACOTTA)
+        ));
+        return manager.getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+                .map(recipe -> recipe.value().assemble(input).is(ItemRegistry.ALEMBIC.get()))
+                .orElse(false);
+    }
+
+    /**
      * Unfired clay phials fire into clay phials, both in a furnace and on a campfire.
      */
     public static void clayPhialFiresIntoPhial(GameTestHelper helper) {

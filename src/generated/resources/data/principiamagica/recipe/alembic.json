@@ -3,7 +3,13 @@
   "category": "misc",
   "key": {
     "C": "minecraft:copper_ingot",
-    "P": "principiamagica:clay_phial",
+    "P": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "!principiamagica:stored_libation": {}
+      },
+      "items": "principiamagica:clay_phial"
+    },
     "T": "minecraft:terracotta"
   },
   "pattern": [
