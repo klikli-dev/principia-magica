@@ -86,32 +86,32 @@ public class ShapedRecipeProvider implements DataProvider {
                 Map.of('T', Items.SMOOTH_SANDSTONE_SLAB, 'B', Items.SANDSTONE));
 
         this.shaped(consumer, ItemRegistry.LIBATION_SPOUT.get(),
-                List.of("TT", "B "),
-                Map.of('T', Items.SMOOTH_SANDSTONE_SLAB, 'B', Items.SANDSTONE));
+                List.of("TT", "BN"),
+                Map.of('T', Items.SMOOTH_SANDSTONE_SLAB, 'B', Items.SANDSTONE, 'N', Items.COPPER_NUGGET));
 
         this.shaped(consumer, ItemRegistry.VESSEL_TAP.get(),
-                List.of("CC", " I"),
-                Map.of('C', Items.COPPER_INGOT, 'I', Items.IRON_NUGGET));
+                List.of("CC", " C"),
+                Map.of('C', ItemRegistry.BRASS_INGOT.get()));
 
         this.shaped(consumer, ItemRegistry.IMBUING_TROUGH.get(),
                 List.of("B B", "BBB"),
                 Map.of('B', Items.BRICK));
 
         this.shaped(consumer, ItemRegistry.WABET_BASIN.get(),
-                List.of("S S", "SCS"),
-                Map.of('S', Items.SANDSTONE, 'C', Items.COPPER_INGOT));
+                List.of("SNS", "SCS"),
+                Map.of('S', Items.SANDSTONE, 'N', ItemRegistry.NATRON.get(), 'C', Items.COPPER_INGOT));
 
         this.shaped(consumer, ItemRegistry.STEEPING_JAR.get(),
                 List.of("BWB", "BCB", "BBB"),
                 Map.of('B', Items.BRICK, 'W', Items.STRING, 'C', Items.COPPER_INGOT));
 
         this.shaped(consumer, ItemRegistry.ALEMBIC.get(),
-                List.of("CTC", "T T"),
-                Map.of('C', Items.COPPER_INGOT, 'T', Items.TERRACOTTA));
+                List.of("CPC", "T T"),
+                Map.of('C', Items.COPPER_INGOT, 'P', ItemRegistry.CLAY_PHIAL.get(), 'T', Items.TERRACOTTA));
 
         this.shaped(consumer, ItemRegistry.NATRON_BED.get(),
-                List.of("SSS", "CCC"),
-                Map.of('S', Items.SAND, 'C', Items.STONE));
+                List.of("NNN", "SSS"),
+                Map.of('N', ItemRegistry.NATRON.get(), 'S', Items.SMOOTH_STONE_SLAB));
 
         this.shaped(consumer, ItemRegistry.STORAGE_JAR.get(),
                 List.of("TTT", "T T", "TTT"),
@@ -122,10 +122,11 @@ public class ShapedRecipeProvider implements DataProvider {
                 Map.of('T', Items.TERRACOTTA, 'C', Items.COAL));
 
         this.recipe(consumer, PrincipiaMagica.loc("nemset_jar"), ItemRegistry.NEMSET_JAR.get(), 1, DataComponentPatch.EMPTY,
-                List.of("LTL", "TST", "LTL"),
+                List.of("LTL", "TST", "LPL"),
                 Map.of('T', Ingredient.of(Items.TERRACOTTA),
                         'L', Ingredient.of(this.items.getOrThrow(NemsetJarBlock.CORNERS)),
-                        'S', Ingredient.of(ItemRegistry.LIBATION_SLAB.get())));
+                        'S', Ingredient.of(ItemRegistry.LIBATION_SLAB.get()),
+                        'P', Ingredient.of(ItemRegistry.PITCH.get())));
 
         this.recipe(consumer, PrincipiaMagica.loc("lotus_vase"), ItemRegistry.LOTUS_VASE.get(), 1, DataComponentPatch.EMPTY,
                 List.of("B B", "TTT", " T "),
@@ -133,32 +134,32 @@ public class ShapedRecipeProvider implements DataProvider {
                         'T', Ingredient.of(Items.TERRACOTTA)));
 
         this.shaped(consumer, ItemRegistry.PAPYRUS_VASE.get(),
-                List.of(" C ", " T ", "TTT"),
-                Map.of('C', Items.COPPER_INGOT, 'T', Items.TERRACOTTA));
+                List.of(" S ", " T ", "TTT"),
+                Map.of('S', Items.SUGAR_CANE, 'T', Items.TERRACOTTA));
 
         this.shaped(consumer, ItemRegistry.SEMA_TABLE.get(),
                 List.of("C C", "CLC", "SSS"),
                 Map.of('C', Items.COPPER_INGOT, 'L', ItemRegistry.LIBATION_SLAB.get(), 'S', Items.SANDSTONE));
 
         this.recipe(consumer, PrincipiaMagica.loc("libation_channel"), ItemRegistry.LIBATION_CHANNEL.get(), 4, DataComponentPatch.EMPTY,
-                List.of("TTT", "T T"),
-                Map.of('T', Ingredient.of(Items.TERRACOTTA)));
+                List.of("BBB", "B B"),
+                Map.of('B', Ingredient.of(Items.BRICK)));
 
         this.shaped(consumer, ItemRegistry.LIBATION_LIFT.get(),
-                List.of("C C", "CFC", "TTT"),
-                Map.of('C', Items.COPPER_INGOT, 'F', Items.FURNACE, 'T', Items.TERRACOTTA));
+                List.of("C C", "CFC", "BPB"),
+                Map.of('C', ItemRegistry.BRASS_INGOT.get(), 'F', Items.FURNACE, 'B', Items.BRICK, 'P', ItemRegistry.PITCH.get()));
 
         this.shaped(consumer, ItemRegistry.LIBATION_RISER.get(),
-                List.of(" C ", " T ", " C "),
-                Map.of('C', Items.COPPER_INGOT, 'T', Items.TERRACOTTA));
+                List.of(" C ", " P ", " B "),
+                Map.of('C', ItemRegistry.BRASS_INGOT.get(), 'P', ItemRegistry.PITCH.get(), 'B', Items.BRICK));
 
         this.shaped(consumer, ItemRegistry.DRYING_SLAB.get(),
                 List.of("CCC", "SSS"),
                 Map.of('C', Items.SUGAR_CANE, 'S', Items.SANDSTONE_SLAB));
 
         this.recipe(consumer, PrincipiaMagica.loc("unfired_clay_phial"), ItemRegistry.UNFIRED_CLAY_PHIAL.get(), 8, DataComponentPatch.EMPTY,
-                List.of("CQC", " C "),
-                Map.of('C', Ingredient.of(Items.CLAY_BALL), 'Q', Ingredient.of(ItemRegistry.QUICKENED_CLAY.get())));
+                List.of("CCC", " C "),
+                Map.of('C', Ingredient.of(Items.CLAY_BALL)));
     }
 
     private void woodGolemRecipe(BiConsumer<Identifier, JsonObject> consumer) {

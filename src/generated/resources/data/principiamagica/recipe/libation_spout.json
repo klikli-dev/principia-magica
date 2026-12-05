@@ -3,11 +3,12 @@
   "category": "misc",
   "key": {
     "B": "minecraft:sandstone",
+    "N": "minecraft:copper_nugget",
     "T": "minecraft:smooth_sandstone_slab"
   },
   "pattern": [
     "TT",
-    "B "
+    "BN"
   ],
   "result": {
     "id": "principiamagica:libation_spout"

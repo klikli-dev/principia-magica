@@ -3,10 +3,11 @@
   "category": "misc",
   "key": {
     "C": "minecraft:copper_ingot",
+    "P": "principiamagica:clay_phial",
     "T": "minecraft:terracotta"
   },
   "pattern": [
-    "CTC",
+    "CPC",
     "T T"
   ],
   "result": {

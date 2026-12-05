@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "minecraft:stone",
-    "S": "minecraft:sand"
+    "N": "principiamagica:natron",
+    "S": "minecraft:smooth_stone_slab"
   },
   "pattern": [
-    "SSS",
-    "CCC"
+    "NNN",
+    "SSS"
   ],
   "result": {
     "id": "principiamagica:natron_bed"

@@ -3,10 +3,11 @@
   "category": "misc",
   "key": {
     "C": "minecraft:copper_ingot",
+    "N": "principiamagica:natron",
     "S": "minecraft:sandstone"
   },
   "pattern": [
-    "S S",
+    "SNS",
     "SCS"
   ],
   "result": {

@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "T": "minecraft:terracotta"
+    "B": "minecraft:brick"
   },
   "pattern": [
-    "TTT",
-    "T T"
+    "BBB",
+    "B B"
   ],
   "result": {
     "count": 4,

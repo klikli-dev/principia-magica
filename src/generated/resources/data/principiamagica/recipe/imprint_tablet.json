@@ -3,7 +3,8 @@
   "category": "misc",
   "ingredients": [
     "principiamagica:copper_stylus",
-    "minecraft:clay_ball"
+    "principiamagica:quickened_clay",
+    "principiamagica:quickened_clay"
   ],
   "result": {
     "id": "principiamagica:imprint_tablet"
