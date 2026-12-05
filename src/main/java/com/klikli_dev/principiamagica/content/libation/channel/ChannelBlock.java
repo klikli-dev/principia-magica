@@ -43,7 +43,8 @@ import org.jspecify.annotations.Nullable;
  * out of the network, straight down.
  * <p>
  * Each horizontal side is a {@link ChannelSide}: connected to a connectable neighbour, closed when there is none, or sealed by the player
- * with sneak-use. A connection is open only from both sides. The exit is a block state too, so the models follow the block below.
+ * with sneak-use. A connection is open only from both sides. A sealed side that is part of a parallel run of channels is drawn as a
+ * parting wall, see {@link ChannelSide#PARTED}. The exit is a block state too, so the models follow the block below.
  * <p>
  * The state is kept up to date by {@link #refresh}, which runs as a scheduled tick after any placement or neighbour change. The scheduled
  * tick is used because a block must not change itself from {@link #onPlace}: that runs in the middle of its own placement.
@@ -96,6 +97,17 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
     };
 
     /**
+     * The fewest pairs of channels in a parallel run whose sealed seams are drawn as parting walls, see {@link #inParallelRun}.
+     */
+    private static final int PARTING_RUN = 3;
+
+    /**
+     * How many pairs a run is counted outwards from a pair, in each direction. Only whether a run reaches {@link #PARTING_RUN} matters, so
+     * the count stops here.
+     */
+    private static final int MAX_EXTRA_PAIRS = 2;
+
+    /**
      * One shape per combination of side states, see {@link #sideStates}: the core, and each side as an arm, a sealed arm, or a wall.
      */
     private static final VoxelShape[] SHAPES = buildShapes();
@@ -141,6 +153,9 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
      * The state a channel at pos gets from its neighbours. Each side takes its neighbour into account: no connectable neighbour closes
      * the side, a neighbour that is sealed towards pos seals it, and any other connectable neighbour opens it. A side that is already
      * open or sealed keeps its state, so the player's seals survive neighbour updates.
+     * <p>
+     * A sealed side is {@link ChannelSide#PARTED} when it is part of a parallel run of at least {@link #PARTING_RUN} pairs, see
+     * {@link #inParallelRun}, and {@link ChannelSide#SEALED} otherwise.
      *
      * @param state the state of the channel, its open and sealed sides are kept.
      */
@@ -150,6 +165,12 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
             ChannelSide current = state.getValue(sideProperty(side));
             BlockState neighbour = level.getBlockState(pos.relative(side));
             connected = connected.setValue(sideProperty(side), sideFor(neighbour, side, current));
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (connected.getValue(sideProperty(side)).isSealed()) {
+                ChannelSide sealed = inParallelRun(level, pos, connected, side) ? ChannelSide.PARTED : ChannelSide.SEALED;
+                connected = connected.setValue(sideProperty(side), sealed);
+            }
         }
         return connected.setValue(EXIT, hasReceiver(level, pos.below()));
     }
@@ -161,8 +182,66 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
         if (current != ChannelSide.NONE) {
             return current;
         }
-        boolean sealedTowardsUs = neighbour.getBlock() instanceof ChannelBlock && neighbour.getValue(sideProperty(side.getOpposite())) == ChannelSide.SEALED;
+        boolean sealedTowardsUs = neighbour.getBlock() instanceof ChannelBlock && neighbour.getValue(sideProperty(side.getOpposite())).isSealed();
         return sealedTowardsUs ? ChannelSide.SEALED : ChannelSide.CONNECTED;
+    }
+
+    /**
+     * A sealed seam between two rows of channels is a pair: the channel at pos and the one on its side. The seam is part of a parallel run
+     * when the rows continue along the seam, pair after pair, with the seam sealed and the channels of each row connected to the next one.
+     * The run is counted from this pair outwards, in both directions, and stops at {@link #MAX_EXTRA_PAIRS} pairs in each direction. That
+     * is enough to tell a run of {@link #PARTING_RUN} pairs or more, and every pair of a run counts the same run.
+     * <p>
+     * The pair counts the states it is given for itself, {@code self}, and the stored states of the other channels. Each channel is
+     * refreshed whenever a neighbour changes, so a change of the run reaches every pair of it.
+     *
+     * @param self the state of the channel at pos, as it is being connected.
+     * @param side the side of the channel at pos that is sealed.
+     */
+    private static boolean inParallelRun(Level level, BlockPos pos, BlockState self, Direction side) {
+        BlockPos otherPos = pos.relative(side);
+        BlockState other = level.getBlockState(otherPos);
+        if (!(other.getBlock() instanceof ChannelBlock) || !other.getValue(sideProperty(side.getOpposite())).isSealed()) {
+            return false;
+        }
+        int pairs = 1 + extraPairs(level, self, pos, other, otherPos, side, side.getClockWise())
+                + extraPairs(level, self, pos, other, otherPos, side, side.getCounterClockWise());
+        return pairs >= PARTING_RUN;
+    }
+
+    /**
+     * @return the number of pairs that continue the run from the pair at pos and otherPos along the axis, at most {@link #MAX_EXTRA_PAIRS}.
+     * A pair continues when its seam is sealed, and both rows are connected to the pair before it along the axis.
+     */
+    private static int extraPairs(Level level, BlockState self, BlockPos pos, BlockState other, BlockPos otherPos, Direction side, Direction axis) {
+        EnumProperty<ChannelSide> seam = sideProperty(side);
+        EnumProperty<ChannelSide> seamBack = sideProperty(side.getOpposite());
+        EnumProperty<ChannelSide> along = sideProperty(axis);
+        EnumProperty<ChannelSide> alongBack = sideProperty(axis.getOpposite());
+        BlockState aState = self;
+        BlockState bState = other;
+        BlockPos aPos = pos;
+        BlockPos bPos = otherPos;
+        int pairs = 0;
+        while (pairs < MAX_EXTRA_PAIRS) {
+            BlockPos nextAPos = aPos.relative(axis);
+            BlockPos nextBPos = bPos.relative(axis);
+            BlockState nextA = level.getBlockState(nextAPos);
+            BlockState nextB = level.getBlockState(nextBPos);
+            boolean continues = nextA.getBlock() instanceof ChannelBlock && nextB.getBlock() instanceof ChannelBlock
+                    && nextA.getValue(seam).isSealed() && nextB.getValue(seamBack).isSealed()
+                    && aState.getValue(along) == ChannelSide.CONNECTED && nextA.getValue(alongBack) == ChannelSide.CONNECTED
+                    && bState.getValue(along) == ChannelSide.CONNECTED && nextB.getValue(alongBack) == ChannelSide.CONNECTED;
+            if (!continues) {
+                break;
+            }
+            pairs++;
+            aPos = nextAPos;
+            aState = nextA;
+            bPos = nextBPos;
+            bState = nextB;
+        }
+        return pairs;
     }
 
     /**
@@ -213,22 +292,26 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
+            // A parted side is sealed too, so it reconnects like a sealed one
             setSide(level, pos, side, current == ChannelSide.CONNECTED ? ChannelSide.SEALED : ChannelSide.CONNECTED);
         }
         return InteractionResult.SUCCESS;
     }
 
     /**
-     * Sets the side of the channel at pos, and the side of the channel on that side that faces back to it.
+     * Sets the side of the channel at pos, and the side of the channel on that side that faces back to it. Both channels are refreshed
+     * on their next tick, so that a seam that becomes a parallel run, or stops being one, updates its parting walls.
      */
-    private static void setSide(Level level, BlockPos pos, Direction side, ChannelSide value) {
+    private void setSide(Level level, BlockPos pos, Direction side, ChannelSide value) {
         level.setBlock(pos, level.getBlockState(pos).setValue(sideProperty(side), value), Block.UPDATE_ALL);
+        level.scheduleTick(pos, this, 1);
         ChannelTopology.changed();
         wake(level, pos);
         BlockPos neighbourPos = pos.relative(side);
         BlockState neighbour = level.getBlockState(neighbourPos);
         if (neighbour.getBlock() instanceof ChannelBlock) {
             level.setBlock(neighbourPos, neighbour.setValue(sideProperty(side.getOpposite()), value), Block.UPDATE_ALL);
+            level.scheduleTick(neighbourPos, this, 1);
             wake(level, neighbourPos);
         }
     }
@@ -289,28 +372,28 @@ public class ChannelBlock extends BaseEntityBlock implements ChannelConnectable 
     }
 
     /**
-     * @return the index of the states of the four sides, the state of the i-th of {@link Direction.Plane#HORIZONTAL} is the digit i in base three.
+     * @return the index of the states of the four sides, the state of the i-th of {@link Direction.Plane#HORIZONTAL} is the digit i in base four.
      */
     private static int sideStates(BlockState state) {
         int index = 0;
         int weight = 1;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             index += state.getValue(sideProperty(side)).ordinal() * weight;
-            weight *= 3;
+            weight *= 4;
         }
         return index;
     }
 
     private static VoxelShape[] buildShapes() {
-        VoxelShape[] shapes = new VoxelShape[81];
+        VoxelShape[] shapes = new VoxelShape[256];
         for (int index = 0; index < shapes.length; index++) {
             VoxelShape shape = addBoxes(Shapes.empty(), CORE_BOXES, Direction.NORTH);
             int rest = index;
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                ChannelSide sideState = ChannelSide.values()[rest % 3];
-                rest /= 3;
+                ChannelSide sideState = ChannelSide.values()[rest % 4];
+                rest /= 4;
                 switch (sideState) {
-                    case NONE -> shape = addBoxes(shape, CAP_BOXES, side);
+                    case NONE, PARTED -> shape = addBoxes(shape, CAP_BOXES, side);
                     case CONNECTED -> shape = addBoxes(shape, ARM_BOXES, side);
                     case SEALED -> {
                         shape = addBoxes(shape, ARM_BOXES, side);
