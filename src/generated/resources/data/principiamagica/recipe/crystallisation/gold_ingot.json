@@ -2,10 +2,7 @@
   "type": "principiamagica:crystallisation",
   "chain": [
     {
-      "principle": "principiamagica:gleam"
-    },
-    {
-      "principle": "principiamagica:ash"
+      "principle": "principiamagica:glaze"
     },
     {
       "principle": "principiamagica:gleam"

@@ -2,10 +2,7 @@
   "type": "principiamagica:crystallisation",
   "chain": [
     {
-      "principle": "principiamagica:sap"
-    },
-    {
-      "principle": "principiamagica:silt"
+      "principle": "principiamagica:loam"
     },
     {
       "principle": "principiamagica:ash"

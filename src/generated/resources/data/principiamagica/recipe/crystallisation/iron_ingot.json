@@ -2,10 +2,7 @@
   "type": "principiamagica:crystallisation",
   "chain": [
     {
-      "principle": "principiamagica:silt"
-    },
-    {
-      "principle": "principiamagica:ash"
+      "principle": "principiamagica:shard"
     }
   ],
   "ka": 500,

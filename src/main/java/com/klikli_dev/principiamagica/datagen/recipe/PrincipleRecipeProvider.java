@@ -17,12 +17,15 @@ import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -51,6 +54,7 @@ public class PrincipleRecipeProvider implements DataProvider {
     private final CompletableFuture<HolderLookup.Provider> lookupProvider;
 
     private RegistryOps<JsonElement> registryOps;
+    private HolderGetter<Item> items;
 
     public PrincipleRecipeProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         this.pathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "recipe");
@@ -66,6 +70,7 @@ public class PrincipleRecipeProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput output) {
         return this.lookupProvider.thenCompose(provider -> {
             this.registryOps = provider.createSerializationContext(JsonOps.INSTANCE);
+            this.items = provider.lookupOrThrow(Registries.ITEM);
 
             Map<Identifier, Recipe<?>> recipes = new LinkedHashMap<>();
             this.buildRecipes(RecipeDataWriter.collector(recipes));
@@ -116,23 +121,33 @@ public class PrincipleRecipeProvider implements DataProvider {
     }
 
     private void crystallisations(BiConsumer<Identifier, Recipe<?>> consumer) {
-        this.crystallisation(consumer, "iron_ingot", Items.RAW_IRON,
-                Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.ASH, 1)), 500,
+        // Shard is the light union of Silt and Ash, so the ores need the Wabet Basin's union before they refine.
+        this.crystallisation(consumer, "iron_ingot", Ingredient.of(Items.RAW_IRON),
+                Chain.of(link(PrincipleRegistry.SHARD, 1)), 500,
                 Items.IRON_INGOT, 2);
 
-        // Sap and Ash are opposed and would annul next to each other, so Silt sits between them.
-        this.crystallisation(consumer, "copper_ingot", Items.RAW_COPPER,
-                Chain.of(link(PrincipleRegistry.SAP, 1), link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.ASH, 1)), 500,
+        this.crystallisation(consumer, "copper_ingot", Ingredient.of(Items.RAW_COPPER),
+                Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.ASH, 1)), 500,
                 Items.COPPER_INGOT, 2);
 
-        this.crystallisation(consumer, "gold_ingot", Items.RAW_GOLD,
-                Chain.of(link(PrincipleRegistry.GLEAM, 1), link(PrincipleRegistry.ASH, 1), link(PrincipleRegistry.GLEAM, 1)), 1000,
+        this.crystallisation(consumer, "gold_ingot", Ingredient.of(Items.RAW_GOLD),
+                Chain.of(link(PrincipleRegistry.GLAZE, 1), link(PrincipleRegistry.GLEAM, 1)), 1000,
                 Items.GOLD_INGOT, 2);
+
+        // Natron is the sand refined by the Imbuing Trough: the same chain as sand dissolves to, with the light union of Gleam.
+        this.crystallisation(consumer, "natron", Ingredient.of(this.items.getOrThrow(ItemTags.SAND)),
+                Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.ASH, 1), link(PrincipleRegistry.GLEAM, 1)), 100,
+                ItemRegistry.NATRON.get(), 1);
+
+        // Brass is the yellowing of copper: Gleam, Loam and Ash.
+        this.crystallisation(consumer, "brass_ingot", Ingredient.of(Items.COPPER_INGOT),
+                Chain.of(link(PrincipleRegistry.GLEAM, 1), link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.ASH, 1)), 250,
+                ItemRegistry.BRASS_INGOT.get(), 1);
     }
 
-    private void crystallisation(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item seed, Chain chain, int ka, Item result, int count) {
+    private void crystallisation(BiConsumer<Identifier, Recipe<?>> consumer, String name, Ingredient seed, Chain chain, int ka, Item result, int count) {
         consumer.accept(PrincipiaMagica.loc("crystallisation/" + name),
-                new CrystallisationRecipe(chain, Optional.of(Ingredient.of(seed)), ka, new ItemStackTemplate(result, count), CRYSTALLISATION_TIME));
+                new CrystallisationRecipe(chain, Optional.of(seed), ka, new ItemStackTemplate(result, count), CRYSTALLISATION_TIME));
     }
 
     private static Link link(Holder<Principle> principle, int multiplicity) {

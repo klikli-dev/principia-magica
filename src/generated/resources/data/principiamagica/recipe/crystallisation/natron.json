@@ -1,0 +1,20 @@
+{
+  "type": "principiamagica:crystallisation",
+  "chain": [
+    {
+      "principle": "principiamagica:silt"
+    },
+    {
+      "principle": "principiamagica:ash"
+    },
+    {
+      "principle": "principiamagica:gleam"
+    }
+  ],
+  "ka": 100,
+  "result": {
+    "id": "principiamagica:natron"
+  },
+  "seed": "#minecraft:sand",
+  "time": 400
+}
