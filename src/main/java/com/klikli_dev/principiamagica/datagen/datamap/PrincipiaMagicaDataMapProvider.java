@@ -56,7 +56,7 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
         offerings.add(Items.CLAY_BALL.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1), link(silt, 1)), false);
         offerings.add(ItemTags.SAND, offering(ValueTier.COMMON, link(silt, 1), link(ash, 1), link(gleam, 1)), false);
 
-        offerings.add(Items.GLOWSTONE_DUST.builtInRegistryHolder(), offering(ValueTier.COMMON, link(gleam, 1)), false);
+        offerings.add(Items.GLOWSTONE_DUST.builtInRegistryHolder(), offering(ValueTier.REFINED, link(gleam, 1)), false);
         offerings.add(Items.GLASS.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(ash, 1), link(gleam, 1)), false);
         offerings.add(Items.FEATHER.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1), link(ash, 1)), false);
         offerings.add(Items.GOLD_NUGGET.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
