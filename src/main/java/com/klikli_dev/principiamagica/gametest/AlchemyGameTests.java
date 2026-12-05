@@ -7,9 +7,11 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
+import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
@@ -55,15 +57,12 @@ public class AlchemyGameTests {
     private static final Chain SILT = Chain.of(new Link(PrincipleRegistry.SILT, 1));
     private static final Chain ASH = Chain.of(new Link(PrincipleRegistry.ASH, 1));
     private static final Chain SILT_ASH_TWICE = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 2));
+    private static final Chain SILT_ASH_SILT = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1),
+            new Link(PrincipleRegistry.SILT, 1));
 
     /**
-     * Gravel dissolves into Silt (common, 100 Ka), coal into Ash (basic, 250 Ka). Both have weight 1, so the joined Ka of 350 is
-     * 175 mB of Silt A- Ash.
-     */
-    private static final int SILT_ASH_VOLUME = 175;
-
-    /**
-     * Gravel then coal: the gravel dissolves first, then the coal waits, because the slab holds Silt and takes only the identical chain.
+     * Gravel then coal: the gravel dissolves first into Silt Ash Silt, then the coal waits, because the slab holds that chain and takes
+     * only the identical chain. Coal is Ash Silt, so it is a different libation.
      */
     public static void slabDissolvesFrontFirst(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
@@ -71,8 +70,8 @@ public class AlchemyGameTests {
         insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(slab.getStored().chain().equals(SILT),
-                    "Gravel should dissolve into Silt, got " + slab.getStored().chain().text().getString());
+            helper.assertTrue(slab.getStored().chain().equals(SILT_ASH_SILT),
+                    "Gravel should dissolve into Silt Ash Silt, got " + slab.getStored().chain().text().getString());
             helper.assertTrue(slab.getQueuedItems() == 1, "The coal should wait in the queue, queued " + slab.getQueuedItems());
             helper.assertTrue(slab.blockedReason() == Outcome.Reason.DIFFERENT_LIBATION,
                     "The coal should wait for a different libation, reason is " + slab.blockedReason());
@@ -81,7 +80,8 @@ public class AlchemyGameTests {
     }
 
     /**
-     * Coal then gravel: the coal dissolves first, and the gravel waits, because the slab holds Ash and takes only the identical chain.
+     * Coal then gravel: the coal dissolves first into Ash Silt, and the gravel waits, because the slab holds that chain and takes only
+     * the identical chain.
      */
     public static void slabDissolvesCoalFirst(GameTestHelper helper) {
         LibationSlabBlockEntity slab = slabWithWater(helper, ORIGIN);
@@ -89,8 +89,8 @@ public class AlchemyGameTests {
         insertItem(helper, ORIGIN, new ItemStack(Items.GRAVEL));
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(slab.getStored().chain().equals(ASH),
-                    "Coal should dissolve into Ash, got " + slab.getStored().chain().text().getString());
+            helper.assertTrue(slab.getStored().chain().equals(ASH_SILT),
+                    "Coal should dissolve into Ash Silt, got " + slab.getStored().chain().text().getString());
             helper.assertTrue(slab.getQueuedItems() == 1, "The gravel should wait in the queue, queued " + slab.getQueuedItems());
             helper.succeed();
         });
@@ -187,6 +187,28 @@ public class AlchemyGameTests {
             helper.assertTrue(jar.libationTank().libation().chain().equals(Chain.of(new Link(PrincipleRegistry.BITUMEN, 1))),
                     "The jar should union Silt and Ash into Bitumen, got " + jar.libationTank().libation().chain().text().getString());
             helper.assertTrue(jar.libationTank().libation().volume() == 400, "Dark union should dissipate 20% to 400 mB");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Leaves dissolve into Gleam Sap Silt. The Steeping Jar's dark union takes the first pair from the front, Gleam and Sap, into Unguent,
+     * and the Silt stays behind it: Unguent Silt.
+     */
+    public static void leavesUnionIntoUnguentInSteepingJar(GameTestHelper helper) {
+        Chain leavesChain = Offerings.get(Items.OAK_LEAVES).map(Offering::dissolve).orElseThrow().chain();
+        helper.assertTrue(leavesChain.equals(Chain.of(new Link(PrincipleRegistry.GLEAM, 1), new Link(PrincipleRegistry.SAP, 1),
+                new Link(PrincipleRegistry.SILT, 1))), "Leaves should dissolve into Gleam Sap Silt, got " + leavesChain.text().getString());
+
+        helper.setBlock(ORIGIN, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
+        enclose(helper, ORIGIN);
+        VesselBlockEntity jar = vessel(helper, ORIGIN);
+        jar.libationTank().fill(Libation.fromKa(leavesChain, 600), false);
+
+        helper.runAfterDelay(600, () -> {
+            helper.assertTrue(jar.libationTank().libation().chain().equals(Chain.of(new Link(PrincipleRegistry.UNGUENT, 1),
+                            new Link(PrincipleRegistry.SILT, 1))),
+                    "The jar should union Gleam and Sap into Unguent, got " + jar.libationTank().libation().chain().text().getString());
             helper.succeed();
         });
     }

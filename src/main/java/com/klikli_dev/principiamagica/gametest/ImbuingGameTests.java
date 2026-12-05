@@ -62,6 +62,14 @@ public class ImbuingGameTests {
             new Link(PrincipleRegistry.GLEAM, 1));
     private static final Chain SILT_ASH = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
     private static final Chain SILT_ASH_TWICE = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 2));
+    private static final Chain SHARD = Chain.of(new Link(PrincipleRegistry.SHARD, 1));
+    private static final Chain SILT_ASH_GLEAM = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1),
+            new Link(PrincipleRegistry.GLEAM, 1));
+    private static final Chain GLEAM_LOAM_ASH = Chain.of(new Link(PrincipleRegistry.GLEAM, 1), new Link(PrincipleRegistry.LOAM, 1),
+            new Link(PrincipleRegistry.ASH, 1));
+    private static final Chain LOAM_ASH = Chain.of(new Link(PrincipleRegistry.LOAM, 1), new Link(PrincipleRegistry.ASH, 1));
+    private static final Chain GLAZE_GLEAM = Chain.of(new Link(PrincipleRegistry.GLAZE, 1), new Link(PrincipleRegistry.GLEAM, 1));
+    private static final Chain BITUMEN = Chain.of(new Link(PrincipleRegistry.BITUMEN, 1));
 
     /**
      * Quickened clay: 50 Ka of unguent per clay ball. Unguent weighs 2, so 100 mB (200 Ka) gives 150 Ka after one clay.
@@ -77,6 +85,23 @@ public class ImbuingGameTests {
             helper.assertTrue(trough.getInput().isEmpty(), "The clay ball should leave the input, input is " + trough.getInput());
             helper.assertTrue(trough.getLibation().ka() == 150, "The imbuing should take exactly 50 Ka, the libation holds " + trough.getLibation().ka() + " Ka");
             helper.assertTrue(output.get(DataComponentRegistry.IMBUEMENT.get()) == null, "A per-item result should have no imbuement");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Pitch: charcoal imbued with Bitumen costs 50 Ka per item. Bitumen weighs 2, so 100 mB (200 Ka) gives 150 Ka after one charcoal.
+     */
+    public static void imbuingPitchFromCharcoal(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        trough.libationTank().set(Libation.ofVolume(BITUMEN, 100));
+        insert(helper, ORIGIN, new ItemStack(Items.CHARCOAL));
+
+        helper.runAfterDelay(recipeTime(helper, "imbuing/pitch") + 10, () -> {
+            ItemStack output = trough.getOutput();
+            helper.assertTrue(output.is(ItemRegistry.PITCH.get()) && output.getCount() == 1, "The charcoal should imbue into one pitch, output is " + output);
+            helper.assertTrue(trough.getInput().isEmpty(), "The charcoal should leave the input, input is " + trough.getInput());
+            helper.assertTrue(trough.getLibation().ka() == 150, "The imbuing should take exactly 50 Ka, the libation holds " + trough.getLibation().ka() + " Ka");
             helper.succeed();
         });
     }
@@ -194,19 +219,93 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Raw iron and Silt Ash crystallise into two iron ingots. The 500 Ka are 250 mB of Silt Ash, which the tank loses in full.
+     * Raw iron and Shard crystallise into two iron ingots. Shard weighs 2, so the 500 Ka are 250 mB of Shard, which the tank loses in full.
      */
     public static void crystallisationIronWithSeed(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
+            slab.libationTank().set(Libation.ofVolume(SHARD, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
             helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 10, () -> {
                 ItemStack output = slab.getOutput();
                 helper.assertTrue(output.is(Items.IRON_INGOT) && output.getCount() == 2, "The seed should crystallise into two iron ingots, output is " + output);
                 helper.assertTrue(slab.getInput().isEmpty(), "The seed should be used up, input is " + slab.getInput());
-                helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all 250 mB of Silt Ash, holds " + slab.getLibation());
+                helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all 250 mB of Shard, holds " + slab.getLibation());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Sand crystallises into one natron in the light: Silt Ash Gleam, with the 100 Ka the recipe takes exactly.
+     */
+    public static void crystallisationNatronFromSand(GameTestHelper helper) {
+        ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            slab.libationTank().set(Libation.fromKa(SILT_ASH_GLEAM, 100));
+            insert(helper, ORIGIN, new ItemStack(Items.SAND));
+
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/natron") + 10, () -> {
+                ItemStack output = slab.getOutput();
+                helper.assertTrue(output.is(ItemRegistry.NATRON.get()) && output.getCount() == 1, "Sand should crystallise into one natron, output is " + output);
+                helper.assertTrue(slab.getInput().isEmpty(), "The sand should be used up, input is " + slab.getInput());
+                helper.assertTrue(slab.getLibation().isEmpty(), "100 Ka should use all of the Silt Ash Gleam, holds " + slab.getLibation());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Copper crystallises into one brass ingot in the light: Gleam Loam Ash with 250 Ka, which the tank loses in full.
+     */
+    public static void crystallisationBrassFromCopper(GameTestHelper helper) {
+        ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            slab.libationTank().set(Libation.fromKa(GLEAM_LOAM_ASH, 250));
+            insert(helper, ORIGIN, new ItemStack(Items.COPPER_INGOT));
+
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/brass_ingot") + 10, () -> {
+                ItemStack output = slab.getOutput();
+                helper.assertTrue(output.is(ItemRegistry.BRASS_INGOT.get()) && output.getCount() == 1, "Copper should crystallise into one brass ingot, output is " + output);
+                helper.assertTrue(slab.getInput().isEmpty(), "The copper should be used up, input is " + slab.getInput());
+                helper.assertTrue(slab.getLibation().isEmpty(), "250 Ka should use all of the Gleam Loam Ash, holds " + slab.getLibation());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Raw copper crystallises into two copper ingots from Loam Ash: the refining chain of copper, with its 500 Ka.
+     */
+    public static void crystallisationCopperWithLoamAndAsh(GameTestHelper helper) {
+        ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            slab.libationTank().set(Libation.fromKa(LOAM_ASH, 500));
+            insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
+
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/copper_ingot") + 10, () -> {
+                ItemStack output = slab.getOutput();
+                helper.assertTrue(output.is(Items.COPPER_INGOT) && output.getCount() == 2, "Raw copper should crystallise into two copper ingots, output is " + output);
+                helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all of the Loam Ash, holds " + slab.getLibation());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Raw gold crystallises into two gold ingots from Glaze Gleam: the refining chain of gold, with its 1000 Ka.
+     */
+    public static void crystallisationGoldWithGlazeAndGleam(GameTestHelper helper) {
+        ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
+        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            slab.libationTank().set(Libation.fromKa(GLAZE_GLEAM, 1000));
+            insert(helper, ORIGIN, new ItemStack(Items.RAW_GOLD));
+
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/gold_ingot") + 10, () -> {
+                ItemStack output = slab.getOutput();
+                helper.assertTrue(output.is(Items.GOLD_INGOT) && output.getCount() == 2, "Raw gold should crystallise into two gold ingots, output is " + output);
+                helper.assertTrue(slab.getLibation().isEmpty(), "1000 Ka should use all of the Glaze Gleam, holds " + slab.getLibation());
                 helper.succeed();
             });
         });
@@ -238,7 +337,7 @@ public class ImbuingGameTests {
     public static void crystallisationNeedsLight(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, false);
         LightSettle.then(helper, ORIGIN.above(), 0, () -> {
-            slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
+            slab.libationTank().set(Libation.ofVolume(SHARD, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
             helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 60, () -> {

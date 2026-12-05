@@ -457,6 +457,14 @@ public class ChainGameTests {
                 "Silt + Ash light is Shard");
         helper.assertTrue(Principles.union(p("silt"), p("gleam"), Principle.Polarity.LIGHT).isEmpty(), "opposed primals do not union");
         helper.assertTrue(Principles.union(p("silt"), p("silt"), Principle.Polarity.LIGHT).isEmpty(), "a principle does not union with itself");
+
+        // Gleam and Sap union in either order: the leaves offering Gleam Sap Silt unions its first pair into Unguent in the dark.
+        helper.assertTrue(Principles.union(p("gleam"), p("sap"), Principle.Polarity.DARK).map(h -> Principles.isSame(h, p("unguent"))).orElse(false),
+                "Gleam + Sap dark is Unguent");
+        helper.assertTrue(Principles.union(p("sap"), p("gleam"), Principle.Polarity.DARK).map(h -> Principles.isSame(h, p("unguent"))).orElse(false),
+                "Sap + Gleam dark is Unguent too: the union is order independent");
+        helper.assertTrue(Principles.union(p("sap"), p("gleam"), Principle.Polarity.LIGHT).map(h -> Principles.isSame(h, p("myrrh"))).orElse(false),
+                "Sap + Gleam light is Myrrh");
         helper.succeed();
     }
 

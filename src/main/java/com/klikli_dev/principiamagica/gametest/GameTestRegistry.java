@@ -640,6 +640,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STEEPING_JAR_UNIONS_IN_DARKNESS =
             TEST_FUNCTIONS.register("alchemy_steeping_jar_unions_in_darkness", () -> AlchemyGameTests::steepingJarUnionsInDarkness);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STEEPING_JAR_UNIONS_LEAVES_INTO_UNGUENT =
+            TEST_FUNCTIONS.register("alchemy_steeping_jar_unions_leaves_into_unguent", () -> AlchemyGameTests::leavesUnionIntoUnguentInSteepingJar);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_ALEMBIC_DISTILLS =
             TEST_FUNCTIONS.register("alchemy_alembic_distills", () -> AlchemyGameTests::alembicDistills);
 
@@ -766,6 +769,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
             TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_PITCH_FROM_CHARCOAL =
+            TEST_FUNCTIONS.register("imbuing_pitch_from_charcoal", () -> ImbuingGameTests::imbuingPitchFromCharcoal);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_REACHES_MAXIMUM_POTENCY =
             TEST_FUNCTIONS.register("imbuing_axiom_reaches_maximum_potency", () -> ImbuingGameTests::imbuingAxiomReachesMaximumPotency);
 
@@ -808,6 +814,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_NEEDS_LIGHT =
             TEST_FUNCTIONS.register("imbuing_crystallisation_needs_light", () -> ImbuingGameTests::crystallisationNeedsLight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_NATRON_FROM_SAND =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_natron_from_sand", () -> ImbuingGameTests::crystallisationNatronFromSand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_BRASS_FROM_COPPER =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_brass_from_copper", () -> ImbuingGameTests::crystallisationBrassFromCopper);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_COPPER_WITH_LOAM_AND_ASH =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_copper_with_loam_and_ash", () -> ImbuingGameTests::crystallisationCopperWithLoamAndAsh);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_gold_with_glaze_and_gleam", () -> ImbuingGameTests::crystallisationGoldWithGlazeAndGleam);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED =
             TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed", () -> ImbuingGameTests::vesselBreakKeepsProcessed);
@@ -1322,6 +1340,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_BASIN_UNIONS_IN_LIGHT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_BASIN_IDLES_IN_DARKNESS, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, ALCHEMY_STEEPING_JAR_UNIONS_IN_DARKNESS, environment, structure, 400, 0);
+        registerTest(event, ALCHEMY_STEEPING_JAR_UNIONS_LEAVES_INTO_UNGUENT, environment, structure, 600, 0);
         registerTest(event, ALCHEMY_ALEMBIC_DISTILLS, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
         registerTest(event, ALCHEMY_NATRON_BED_LOSES_BYPRODUCT_WITHOUT_DREGS_JAR, environment, structure, 400, 0);
@@ -1398,6 +1417,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA, environment, structure, 300, 0);
+        registerTest(event, IMBUING_PITCH_FROM_CHARCOAL, environment, structure, 300, 0);
         registerTest(event, IMBUING_AXIOM_REACHES_MAXIMUM_POTENCY, environment, structure, 300, 0);
         registerTest(event, IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY, environment, structure, 300, 0);
         registerTest(event, IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE, environment, structure, 300, 0);
@@ -1406,6 +1426,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_NEEDS_LIGHT, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_NATRON_FROM_SAND, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_BRASS_FROM_COPPER, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_COPPER_WITH_LOAM_AND_ASH, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
     }
 

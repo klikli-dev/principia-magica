@@ -258,7 +258,7 @@ public class LibationGameTests {
         LibationSlabBlockEntity be = stockSlab(helper, slab);
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(be.getStored().volume() == 250, "The slab should store the 50 mB of ash without a spout, stored " + be.getStored().volume());
+            helper.assertTrue(be.getStored().volume() == 125, "The slab should store the 125 mB of coal's Ash Silt without a spout, stored " + be.getStored().volume());
             helper.succeed();
         });
     }
@@ -339,7 +339,7 @@ public class LibationGameTests {
         ImbuingTroughBlockEntity troughBe = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
 
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(be.getStored().volume() == 250, "A closed spout should keep the principles in storage, stored " + be.getStored().volume());
+            helper.assertTrue(be.getStored().volume() == 125, "A closed spout should keep the principles in storage, stored " + be.getStored().volume());
             helper.assertTrue(troughBe.getLibation().volume() == 0, "A closed spout should not drain, trough holds " + troughBe.getLibation().volume());
 
             helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState()
@@ -347,7 +347,7 @@ public class LibationGameTests {
                     .setValue(BlockStateProperties.OPEN, true));
             helper.runAfterDelay(120, () -> {
                 helper.assertTrue(be.getStored().volume() == 0, "An open spout should drain the storage, stored " + be.getStored().volume());
-                helper.assertTrue(troughBe.getLibation().volume() == 250, "The trough should receive the 50 mB, holds " + troughBe.getLibation().volume());
+                helper.assertTrue(troughBe.getLibation().volume() == 125, "The trough should receive the 125 mB, holds " + troughBe.getLibation().volume());
                 helper.succeed();
             });
         });
@@ -511,17 +511,17 @@ public class LibationGameTests {
 
         // The spout is opened by hand once the storage is full, as in slabDrainsOnlyThroughOpenSpout.
         helper.runAfterDelay(60, () -> {
-            helper.assertTrue(be.getStored().volume() == 250, "The slab should store the 50 mB of ash while the spout is closed, stored " + be.getStored().volume());
+            helper.assertTrue(be.getStored().volume() == 125, "The slab should store the 125 mB of coal while the spout is closed, stored " + be.getStored().volume());
             helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState()
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
                     .setValue(BlockStateProperties.OPEN, true));
             helper.runAfterDelay(120, () -> {
                 helper.assertBlockProperty(spout, BlockStateProperties.OPEN, true);
                 helper.assertTrue(be.getStored().isEmpty(), "The drain should empty the storage, stored " + be.getStored().volume());
-                helper.assertTrue(troughBe.getLibation().volume() == 250, "The trough should receive all 50 mB, holds " + troughBe.getLibation().volume());
+                helper.assertTrue(troughBe.getLibation().volume() == 125, "The trough should receive all 125 mB, holds " + troughBe.getLibation().volume());
                 helper.runAfterDelay(60, () -> {
                     helper.assertTrue(be.getStored().isEmpty(), "A stopped drain should not refill the storage, stored " + be.getStored().volume());
-                    helper.assertTrue(troughBe.getLibation().volume() == 250, "A stopped drain should not move principles, trough holds " + troughBe.getLibation().volume());
+                    helper.assertTrue(troughBe.getLibation().volume() == 125, "A stopped drain should not move principles, trough holds " + troughBe.getLibation().volume());
                     helper.succeed();
                 });
             });
@@ -948,7 +948,7 @@ public class LibationGameTests {
     }
 
     /**
-     * Fills the slab with water from a bucket and puts a coal in it, which dissolves into 250 mB of ash (Ka 250).
+     * Fills the slab with water from a bucket and puts a coal in it, which dissolves into 125 mB of Ash Silt (Ka 250, weight 2).
      */
     private static LibationSlabBlockEntity stockSlab(GameTestHelper helper, BlockPos pos) {
         LibationSlabBlockEntity slab = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
@@ -963,12 +963,12 @@ public class LibationGameTests {
     }
 
     /**
-     * Crafting three clay balls around quickened clay yields eight unfired clay phials.
+     * Crafting four clay balls in the shape of the phial recipe yields eight unfired clay phials. Quickened clay is not used.
      */
     public static void clayPhialRecipeProducesEight(GameTestHelper helper) {
         CraftingInput input = CraftingInput.of(3, 2, List.of(
                 new ItemStack(Items.CLAY_BALL),
-                new ItemStack(ItemRegistry.QUICKENED_CLAY.get()),
+                new ItemStack(Items.CLAY_BALL),
                 new ItemStack(Items.CLAY_BALL),
                 ItemStack.EMPTY,
                 new ItemStack(Items.CLAY_BALL),
@@ -976,7 +976,7 @@ public class LibationGameTests {
         ));
         var recipe = helper.getLevel().getServer().getRecipeManager()
                 .getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
-        helper.assertTrue(recipe.isPresent(), "Clay phial crafting recipe should match 3 clay balls + 1 quickened clay");
+        helper.assertTrue(recipe.isPresent(), "Clay phial crafting recipe should match 4 clay balls");
         ItemStack output = recipe.get().value().assemble(input);
         helper.assertTrue(output.is(ItemRegistry.UNFIRED_CLAY_PHIAL.get()) && output.getCount() == 8,
                 "Expected 8 unfired clay phials, got " + output);
@@ -1004,18 +1004,18 @@ public class LibationGameTests {
     }
 
     /**
-     * Crafting one quickened clay with three sand yields eight natron sponges.
+     * Crafting one quickened clay with three natron yields eight natron sponges.
      */
     public static void natronSpongeRecipeProducesEight(GameTestHelper helper) {
         CraftingInput input = CraftingInput.of(2, 2, List.of(
                 new ItemStack(ItemRegistry.QUICKENED_CLAY.get()),
-                new ItemStack(Items.SAND),
-                new ItemStack(Items.SAND),
-                new ItemStack(Items.SAND)
+                new ItemStack(ItemRegistry.NATRON.get()),
+                new ItemStack(ItemRegistry.NATRON.get()),
+                new ItemStack(ItemRegistry.NATRON.get())
         ));
         var recipe = helper.getLevel().getServer().getRecipeManager()
                 .getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
-        helper.assertTrue(recipe.isPresent(), "Natron sponge crafting recipe should match 1 quickened clay + 3 sand");
+        helper.assertTrue(recipe.isPresent(), "Natron sponge crafting recipe should match 1 quickened clay + 3 natron");
         ItemStack output = recipe.get().value().assemble(input);
         helper.assertTrue(output.is(ItemRegistry.NATRON_SPONGE.get()) && output.getCount() == 8,
                 "Expected 8 natron sponges, got " + output);

@@ -181,8 +181,8 @@ public class NemsetJarGameTests {
     }
 
     /**
-     * Three clay balls dissolved in a slab are 150 mB of Silt (50 mB each). An open spout drains the slab into the Nemset Jar below the
-     * spout, which pools the Silt like any other chain.
+     * Three clay balls dissolved in a slab are Sap Silt: 150 Ka, which is 75 mB of the two-principle chain. An open spout drains the slab
+     * into the Nemset Jar below the spout, which pools the Sap Silt like any other chain.
      */
     public static void slabClayPoolsSiltInJar(GameTestHelper helper) {
         BlockPos slab = new BlockPos(3, 3, 3);
@@ -194,14 +194,14 @@ public class NemsetJarGameTests {
         ContainerGameTests.insertItem(helper, slab, new ItemStack(Items.CLAY_BALL, 3));
 
         helper.runAfterDelay(200, () -> {
-            helper.assertTrue(slabBe.getStored().volume() == 150, "The slab should dissolve three clay into 150 mB, stored " + slabBe.getStored());
+            helper.assertTrue(slabBe.getStored().volume() == 75, "The slab should dissolve three clay into 75 mB of Sap Silt, stored " + slabBe.getStored());
             helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState()
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
                     .setValue(BlockStateProperties.OPEN, true));
             helper.runAfterDelay(200, () -> {
                 VesselBlockEntity jar = vessel(helper, jarBelow);
-                expectLibation(helper, jar.libationTank().libation(), Libation.ofVolume(Chain.of(silt(1)), 150),
-                        "the Silt of three clay pooled in the jar below the spout");
+                expectLibation(helper, jar.libationTank().libation(), Libation.ofVolume(Chain.of(sap(1), silt(1)), 75),
+                        "the Sap Silt of three clay pooled in the jar below the spout");
                 helper.succeed();
             });
         });
