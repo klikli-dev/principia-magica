@@ -94,6 +94,21 @@ public class ItemRegistry {
     public static final DeferredItem<QuickenedClayItem> QUICKENED_CLAY = ITEMS.registerItem("quickened_clay", p -> new QuickenedClayItem(p.stacksTo(MATERIAL_STACK_SIZE)));
 
     /**
+     * Natron, crystallised from sand. Natron is the base of the Natron Sponge and the Natron Bed's dregs.
+     */
+    public static final DeferredItem<Item> NATRON = registerStackable("natron", MATERIAL_STACK_SIZE);
+
+    /**
+     * Pitch, imbued from charcoal with bitumen.
+     */
+    public static final DeferredItem<Item> PITCH = registerStackable("pitch", MATERIAL_STACK_SIZE);
+
+    /**
+     * Brass, the yellowing of copper crystallised with gleam, loam and ash.
+     */
+    public static final DeferredItem<Item> BRASS_INGOT = registerStackable("brass_ingot", MATERIAL_STACK_SIZE);
+
+    /**
      * Axioms imbued in the trough, before they are dried into axioms.
      */
     public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);
