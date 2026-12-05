@@ -50,14 +50,16 @@ public class BlockRegistry {
                     .mapColor(MapColor.STONE)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.STONE)
-                    .noOcclusion());
+                    .noOcclusion()
+                    .forceSolidOn());
 
     public static final DeferredBlock<ChannelBlock> LIBATION_CHANNEL = BLOCKS.registerBlock("libation_channel", ChannelBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.STONE)
-                    .noOcclusion());
+                    .noOcclusion()
+                    .forceSolidOn());
 
     public static final DeferredBlock<FireLiftBlock> LIBATION_LIFT = BLOCKS.registerBlock("libation_lift", FireLiftBlock::new,
             () -> BlockBehaviour.Properties.of()
@@ -78,7 +80,8 @@ public class BlockRegistry {
                     .mapColor(MapColor.COLOR_ORANGE)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.METAL)
-                    .noOcclusion());
+                    .noOcclusion()
+                    .forceSolidOn());
 
     public static final DeferredBlock<ImbuingTroughBlock> IMBUING_TROUGH = BLOCKS.registerBlock("imbuing_trough", ImbuingTroughBlock::new,
             () -> BlockBehaviour.Properties.of()
@@ -162,5 +165,6 @@ public class BlockRegistry {
                     .mapColor(MapColor.SAND)
                     .strength(HARDNESS, 0.8F)
                     .sound(SoundType.STONE)
-                    .noOcclusion());
+                    .noOcclusion()
+                    .forceSolidOn());
 }
