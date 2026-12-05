@@ -34,6 +34,14 @@
     },
     {
       "apply": {
+        "model": "principiamagica:block/libation_channel_wall"
+      },
+      "when": {
+        "north": "parted"
+      }
+    },
+    {
+      "apply": {
         "model": "principiamagica:block/libation_channel_sealed"
       },
       "when": {
@@ -56,6 +64,15 @@
       },
       "when": {
         "east": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 90
+      },
+      "when": {
+        "east": "parted"
       }
     },
     {
@@ -87,6 +104,15 @@
     },
     {
       "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 180
+      },
+      "when": {
+        "south": "parted"
+      }
+    },
+    {
+      "apply": {
         "model": "principiamagica:block/libation_channel_sealed",
         "y": 180
       },
@@ -110,6 +136,15 @@
       },
       "when": {
         "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 270
+      },
+      "when": {
+        "west": "parted"
       }
     },
     {
