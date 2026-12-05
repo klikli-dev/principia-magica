@@ -50,26 +50,26 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
 
         var offerings = this.builder(DataMapTypeRegistry.OFFERINGS);
 
-        offerings.add(Items.GRAVEL.builtInRegistryHolder(), offering(ValueTier.COMMON, link(silt, 1)), false);
-        offerings.add(Items.COBBLESTONE.builtInRegistryHolder(), offering(ValueTier.COMMON, link(silt, 2)), false);
+        offerings.add(Items.GRAVEL.builtInRegistryHolder(), offering(ValueTier.COMMON, link(silt, 1), link(ash, 1), link(silt, 1)), false);
+        offerings.add(Items.COBBLESTONE.builtInRegistryHolder(), offering(ValueTier.COMMON, link(silt, 2), link(ash, 1)), false);
         offerings.add(Items.DIRT.builtInRegistryHolder(), offering(ValueTier.COMMON, link(silt, 1), link(sap, 1)), false);
-        offerings.add(Items.CLAY_BALL.builtInRegistryHolder(), offering(ValueTier.TRACE, link(silt, 1)), false);
+        offerings.add(Items.CLAY_BALL.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1), link(silt, 1)), false);
         offerings.add(ItemTags.SAND, offering(ValueTier.COMMON, link(silt, 1), link(ash, 1), link(gleam, 1)), false);
 
         offerings.add(Items.GLOWSTONE_DUST.builtInRegistryHolder(), offering(ValueTier.COMMON, link(gleam, 1)), false);
-        offerings.add(Items.GLASS.builtInRegistryHolder(), offering(ValueTier.BASIC, link(gleam, 1)), false);
-        offerings.add(Items.FEATHER.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1)), false);
+        offerings.add(Items.GLASS.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(ash, 1), link(gleam, 1)), false);
+        offerings.add(Items.FEATHER.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1), link(ash, 1)), false);
         offerings.add(Items.GOLD_NUGGET.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
 
-        offerings.add(ItemTags.SAPLINGS, offering(ValueTier.COMMON, link(sap, 1)), false);
-        offerings.add(ItemTags.LEAVES, offering(ValueTier.TRACE, link(sap, 1)), false);
-        offerings.add(Items.STICK.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1)), false);
-        offerings.add(Items.WHEAT_SEEDS.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1)), false);
+        offerings.add(ItemTags.SAPLINGS, offering(ValueTier.COMMON, link(sap, 1), link(silt, 1)), false);
+        offerings.add(ItemTags.LEAVES, offering(ValueTier.TRACE, link(gleam, 1), link(sap, 1), link(silt, 1)), false);
+        offerings.add(Items.STICK.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1), link(silt, 1), link(ash, 1)), false);
+        offerings.add(Items.WHEAT_SEEDS.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1), link(silt, 1)), false);
         offerings.add(Items.WHEAT.builtInRegistryHolder(), offering(ValueTier.BASIC, link(sap, 1), link(silt, 1), link(sap, 1)), false);
         offerings.add(Items.CARROT.builtInRegistryHolder(), offering(ValueTier.BASIC, link(sap, 1), link(silt, 1), link(sap, 1), link(gleam, 1)), false);
         offerings.add(ItemTags.LOGS, offering(ValueTier.BASIC, link(sap, 1), link(silt, 1), link(ash, 1)), false);
 
-        offerings.add(Items.COAL.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 1)), false);
+        offerings.add(Items.COAL.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 1), link(silt, 1)), false);
         offerings.add(Items.CHARCOAL.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 1), link(silt, 1), link(sap, 1)), false);
         offerings.add(Items.FLINT.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(ash, 1)), false);
         offerings.add(Items.BONE.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 2), link(silt, 1)), false);
