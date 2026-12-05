@@ -169,6 +169,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.natron", "Natron");
         this.add("item.principiamagica.pitch", "Pitch");
         this.add("item.principiamagica.brass_ingot", "Brass Ingot");
+        this.add("item.principiamagica.brass_nugget", "Brass Nugget");
+        this.add("block.principiamagica.brass_block", "Block of Brass");
         this.add("item.principiamagica.wet_axiom_of_harvest", "Wet Axiom of Harvest");
         this.add("item.principiamagica.wet_axiom_of_felling", "Wet Axiom of Felling");
         this.add("item.principiamagica.axiom_of_harvest", "Axiom of Harvest");

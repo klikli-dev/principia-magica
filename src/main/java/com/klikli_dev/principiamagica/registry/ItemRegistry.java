@@ -109,6 +109,13 @@ public class ItemRegistry {
     public static final DeferredItem<Item> BRASS_INGOT = registerStackable("brass_ingot", MATERIAL_STACK_SIZE);
 
     /**
+     * A ninth of a brass ingot, for the small parts.
+     */
+    public static final DeferredItem<Item> BRASS_NUGGET = registerStackable("brass_nugget", MATERIAL_STACK_SIZE);
+
+    public static final DeferredItem<BlockItem> BRASS_BLOCK = ITEMS.registerSimpleBlockItem("brass_block", BlockRegistry.BRASS_BLOCK);
+
+    /**
      * Axioms imbued in the trough, before they are dried into axioms.
      */
     public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);

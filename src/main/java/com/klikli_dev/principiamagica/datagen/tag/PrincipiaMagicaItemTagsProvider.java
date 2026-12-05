@@ -26,6 +26,8 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
      * The common brass ingot tag, which is also part of c:ingots.
      */
     private static final TagKey<Item> INGOTS_BRASS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/brass"));
+    private static final TagKey<Item> NUGGETS_BRASS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/brass"));
+    private static final TagKey<Item> STORAGE_BLOCKS_BRASS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "storage_blocks/brass"));
 
     public PrincipiaMagicaItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         super(output, lookupProvider, PrincipiaMagica.MODID);
@@ -50,5 +52,17 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
 
         this.tag(Tags.Items.INGOTS)
                 .addTag(INGOTS_BRASS);
+
+        this.tag(NUGGETS_BRASS)
+                .add(ItemRegistry.BRASS_NUGGET.get());
+
+        this.tag(Tags.Items.NUGGETS)
+                .addTag(NUGGETS_BRASS);
+
+        this.tag(STORAGE_BLOCKS_BRASS)
+                .add(ItemRegistry.BRASS_BLOCK.get());
+
+        this.tag(Tags.Items.STORAGE_BLOCKS)
+                .addTag(STORAGE_BLOCKS_BRASS);
     }
 }

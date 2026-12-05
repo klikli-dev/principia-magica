@@ -1,6 +1,7 @@
 {
   "attribute.principiamagica.golem_work_speed": "Golem Work Speed",
   "block.principiamagica.alembic": "Alembic",
+  "block.principiamagica.brass_block": "Block of Brass",
   "block.principiamagica.dregs_jar": "Dregs Jar",
   "block.principiamagica.drying_slab": "Drying Slab",
   "block.principiamagica.imbuing_trough": "Imbuing Trough",
@@ -330,6 +331,7 @@
   "item.principiamagica.axiom_of_harvest": "Axiom of Harvest",
   "item.principiamagica.axiom_tablet": "Axiom Tablet",
   "item.principiamagica.brass_ingot": "Brass Ingot",
+  "item.principiamagica.brass_nugget": "Brass Nugget",
   "item.principiamagica.clay_phial": "Clay Phial",
   "item.principiamagica.clay_phial.filled": "Clay Phial of %s",
   "item.principiamagica.clay_phial_labeled_icon": "Dummy item for rendering.",

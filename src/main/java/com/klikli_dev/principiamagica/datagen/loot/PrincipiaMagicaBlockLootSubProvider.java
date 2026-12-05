@@ -46,6 +46,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.LIBATION_CHANNEL.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_CHANNEL.get()));
         this.dropSelf(BlockRegistry.LIBATION_RISER.get());
         this.add(BlockRegistry.LIBATION_LIFT.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_LIFT.get()));
+        this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
     }
 
     /**
@@ -97,7 +98,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.PAPYRUS_VASE.get(),
                 BlockRegistry.SEMA_TABLE.get(),
                 BlockRegistry.LIBATION_CHANNEL.get(),
-                BlockRegistry.DRYING_SLAB.get()
+                BlockRegistry.DRYING_SLAB.get(),
+                BlockRegistry.BRASS_BLOCK.get()
         );
     }
 }

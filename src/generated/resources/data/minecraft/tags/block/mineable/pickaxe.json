@@ -17,6 +17,7 @@
     "principiamagica:libation_channel",
     "principiamagica:libation_riser",
     "principiamagica:libation_lift",
-    "principiamagica:drying_slab"
+    "principiamagica:drying_slab",
+    "principiamagica:brass_block"
   ]
 }

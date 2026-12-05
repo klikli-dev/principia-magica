@@ -23,6 +23,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.StorageJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.WabetBasinBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -167,4 +168,14 @@ public class BlockRegistry {
                     .sound(SoundType.STONE)
                     .noOcclusion()
                     .forceSolidOn());
+
+    /**
+     * Storage block of brass ingots, with the strength and sound of an iron block. It needs a pickaxe to drop.
+     */
+    public static final DeferredBlock<Block> BRASS_BLOCK = BLOCKS.registerBlock("brass_block", Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(5.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops());
 }

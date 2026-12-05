@@ -75,6 +75,16 @@ public class ShapelessRecipeProvider implements DataProvider {
         this.shapelessIngredients(consumer, ItemRegistry.NATRON_SPONGE.get(), 8, List.of(
                 Ingredient.of(ItemRegistry.QUICKENED_CLAY.get()),
                 natron, natron, natron));
+
+        this.shapeless(consumer, ItemRegistry.BRASS_NUGGET.get(), 9, List.of(ItemRegistry.BRASS_INGOT.get()));
+        this.shapelessIngredients(consumer, PrincipiaMagica.loc("brass_ingot_from_nuggets"), ItemRegistry.BRASS_INGOT.get(), 1,
+                List.of(Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),
+                        Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),
+                        Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),
+                        Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),
+                        Ingredient.of(ItemRegistry.BRASS_NUGGET.get())));
+        this.shapelessIngredients(consumer, PrincipiaMagica.loc("brass_ingot_from_brass_block"), ItemRegistry.BRASS_INGOT.get(), 9,
+                List.of(Ingredient.of(ItemRegistry.BRASS_BLOCK.get())));
     }
 
     private void shapeless(BiConsumer<Identifier, JsonObject> consumer, ItemLike result, int count, List<ItemLike> ingredients) {
@@ -82,6 +92,10 @@ public class ShapelessRecipeProvider implements DataProvider {
     }
 
     private void shapelessIngredients(BiConsumer<Identifier, JsonObject> consumer, ItemLike result, int count, List<Ingredient> ingredients) {
+        this.shapelessIngredients(consumer, PrincipiaMagica.loc(this.itemPath(result)), result, count, ingredients);
+    }
+
+    private void shapelessIngredients(BiConsumer<Identifier, JsonObject> consumer, Identifier id, ItemLike result, int count, List<Ingredient> ingredients) {
         JsonObject json = new JsonObject();
         json.addProperty("type", RECIPE_TYPE);
         json.addProperty("category", "misc");
@@ -92,7 +106,7 @@ public class ShapelessRecipeProvider implements DataProvider {
 
         json.add("result", ItemStackTemplate.CODEC.encodeStart(this.registryOps, new ItemStackTemplate(result.asItem().builtInRegistryHolder(), count, DataComponentPatch.EMPTY)).getOrThrow());
 
-        consumer.accept(PrincipiaMagica.loc(this.itemPath(result)), json);
+        consumer.accept(id, json);
     }
 
     private String itemPath(ItemLike item) {
