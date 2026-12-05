@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The bronze tap that drains a vessel. Its valve is open when the tap is open. The tap drains what a spout drains, see
+ * The brass tap that drains a vessel. Its valve is open when the tap is open. The tap drains what a spout drains, see
  * {@link VesselBlockEntity#drainHold}.
  */
 public class VesselTapBlock extends SpoutBlock {
