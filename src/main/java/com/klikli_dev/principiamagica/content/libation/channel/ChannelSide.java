@@ -15,12 +15,23 @@ import java.util.Locale;
  *     <li>{@link #CONNECTED}: the neighbour is connectable and the side is open, libation flows through it.</li>
  *     <li>{@link #SEALED}: the neighbour is there, but the player sealed the side. The side is closed by a clay plug, and the
  *     liquid stops at the plug.</li>
+ *     <li>{@link #PARTED}: a sealed side that is part of a parallel run of three or more pairs of channels, see
+ *     {@link ChannelBlock#connect}. It is sealed in every way, but is drawn as a plain parting wall, so the two rows look like two
+ *     straight channels.</li>
  * </ul>
  */
 public enum ChannelSide implements StringRepresentable {
     NONE,
     CONNECTED,
-    SEALED;
+    SEALED,
+    PARTED;
+
+    /**
+     * @return true if the side is sealed by the player, whether it is drawn with a plug or as a parting wall.
+     */
+    public boolean isSealed() {
+        return this == SEALED || this == PARTED;
+    }
 
     @Override
     public String getSerializedName() {

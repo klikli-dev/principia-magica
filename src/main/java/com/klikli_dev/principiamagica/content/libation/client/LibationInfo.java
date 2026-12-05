@@ -435,7 +435,7 @@ public final class LibationInfo {
         return switch (side) {
             case CONNECTED -> InfoRow.colored(Component.translatable("hud.principiamagica.channel.hint.seal", KeyCombo.CROUCH_RIGHT_CLICK.component()),
                     InfoRow.NEUTRAL_COLOR);
-            case SEALED -> InfoRow.colored(Component.translatable("hud.principiamagica.channel.hint.unseal", KeyCombo.CROUCH_RIGHT_CLICK.component()),
+            case SEALED, PARTED -> InfoRow.colored(Component.translatable("hud.principiamagica.channel.hint.unseal", KeyCombo.CROUCH_RIGHT_CLICK.component()),
                     InfoRow.NEUTRAL_COLOR);
             case NONE -> null;
         };
