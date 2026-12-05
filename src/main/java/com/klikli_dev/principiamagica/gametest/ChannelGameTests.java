@@ -253,6 +253,157 @@ public class ChannelGameTests {
     }
 
     /**
+     * Two pairs of channels side by side, the row at z 8 and the row at z 9, with the seam between the rows sealed on both pairs. A run of
+     * two pairs keeps the visible seal.
+     */
+    public static void channelTwoPairSealedRunKeepsSeal(GameTestHelper helper) {
+        placeParallelRows(helper, 2, 3);
+        Player player = helper.makeMockServerPlayerInLevel();
+        helper.runAfterDelay(3, () -> {
+            sealSeam(helper, player, 2);
+            sealSeam(helper, player, 3);
+        });
+        helper.runAfterDelay(20, () -> {
+            expectSeam(helper, 2, ChannelSide.SEALED, "A run of two pairs should keep the seal");
+            expectSeam(helper, 3, ChannelSide.SEALED, "A run of two pairs should keep the seal");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Three pairs of channels with the seam sealed on each. The run of three pairs is drawn as parting walls on all three pairs.
+     */
+    public static void channelThreePairSealedRunBecomesParted(GameTestHelper helper) {
+        placeParallelRows(helper, 2, 4);
+        Player player = helper.makeMockServerPlayerInLevel();
+        helper.runAfterDelay(3, () -> sealRun(helper, player, 2, 4));
+        helper.runAfterDelay(20, () -> {
+            expectSeam(helper, 2, ChannelSide.PARTED, "A run of three pairs should part at the first pair");
+            expectSeam(helper, 3, ChannelSide.PARTED, "A run of three pairs should part at the middle pair");
+            expectSeam(helper, 4, ChannelSide.PARTED, "A run of three pairs should part at the last pair");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Five pairs sealed, all parted. The player opens the middle pair: the two runs left are two pairs each, and they keep the seal. Sealing
+     * the middle pair again parts the whole run.
+     */
+    public static void channelPartedRunRevertsWhenMiddlePairOpens(GameTestHelper helper) {
+        placeParallelRows(helper, 2, 6);
+        Player player = helper.makeMockServerPlayerInLevel();
+        helper.runAfterDelay(3, () -> sealRun(helper, player, 2, 6));
+        helper.runAfterDelay(20, () -> {
+            expectSeam(helper, 2, ChannelSide.PARTED, "A run of five pairs should be parted at the first pair");
+            expectSeam(helper, 4, ChannelSide.PARTED, "A run of five pairs should be parted at the middle pair");
+            helper.assertTrue(sneakUse(helper, player, rowA(4), Direction.SOUTH) == InteractionResult.SUCCESS,
+                    "Sneak-use on a parted side should open it");
+        });
+        helper.runAfterDelay(40, () -> {
+            expectSeam(helper, 4, ChannelSide.CONNECTED, "The opened middle pair should be connected");
+            expectSeam(helper, 2, ChannelSide.SEALED, "The pairs left of the opened pair should keep the seal");
+            expectSeam(helper, 3, ChannelSide.SEALED, "The pairs left of the opened pair should keep the seal");
+            expectSeam(helper, 5, ChannelSide.SEALED, "The pairs right of the opened pair should keep the seal");
+            expectSeam(helper, 6, ChannelSide.SEALED, "The pairs right of the opened pair should keep the seal");
+            helper.assertTrue(sneakUse(helper, player, rowA(4), Direction.SOUTH) == InteractionResult.SUCCESS,
+                    "Sneak-use on a connected side should seal it again");
+        });
+        helper.runAfterDelay(60, () -> {
+            expectSeam(helper, 2, ChannelSide.PARTED, "Sealing the middle pair again should part the run at the first pair");
+            expectSeam(helper, 6, ChannelSide.PARTED, "Sealing the middle pair again should part the run at the last pair");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Three pairs parted. The player opens the last pair: the two pairs left are a run of two, and they keep the visible seal.
+     */
+    public static void channelPartedRunRevertsWhenEndPairOpens(GameTestHelper helper) {
+        placeParallelRows(helper, 2, 4);
+        Player player = helper.makeMockServerPlayerInLevel();
+        helper.runAfterDelay(3, () -> sealRun(helper, player, 2, 4));
+        helper.runAfterDelay(20, () -> {
+            expectSeam(helper, 2, ChannelSide.PARTED, "A run of three pairs should be parted");
+            helper.assertTrue(sneakUse(helper, player, rowA(4), Direction.SOUTH) == InteractionResult.SUCCESS,
+                    "Sneak-use on a parted side should open it");
+        });
+        helper.runAfterDelay(40, () -> {
+            expectSeam(helper, 4, ChannelSide.CONNECTED, "The opened pair should be connected");
+            expectSeam(helper, 2, ChannelSide.SEALED, "The two pairs left should keep the visible seal");
+            expectSeam(helper, 3, ChannelSide.SEALED, "The two pairs left should keep the visible seal");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Three pairs parted, with libation poured into the row at z 8 on the middle pair. The parted seams hold the libation on its own row:
+     * the row at z 9 stays empty.
+     */
+    public static void channelPartedSideStopsFlow(GameTestHelper helper) {
+        placeParallelRows(helper, 2, 4);
+        Player player = helper.makeMockServerPlayerInLevel();
+        helper.runAfterDelay(3, () -> sealRun(helper, player, 2, 4));
+        helper.runAfterDelay(20, () -> {
+            expectSeam(helper, 3, ChannelSide.PARTED, "A run of three pairs should be parted before the flow");
+            channelAt(helper, rowA(3)).libationTank().fill(Libation.ofVolume(SILT_ASH, 300), false);
+        });
+        helper.runAfterDelay(220, () -> {
+            helper.assertTrue(!channelAt(helper, rowA(3)).libationTank().libation().isEmpty(), "The libation should stay on the row it was poured into");
+            expectKa(helper, channelAt(helper, rowB(2)).libationTank().libation(), null, 0, "The parted side should not pass libation at pair 2");
+            expectKa(helper, channelAt(helper, rowB(3)).libationTank().libation(), null, 0, "The parted side should not pass libation at pair 3");
+            expectKa(helper, channelAt(helper, rowB(4)).libationTank().libation(), null, 0, "The parted side should not pass libation at pair 4");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Places the two rows of channel pairs from x {@code fromX} to {@code toX}: the row at z 8 and the row at z 9, one pair per x. Each row
+     * is connected along x, so a seam between them is part of a run of pairs.
+     */
+    private static void placeParallelRows(GameTestHelper helper, int fromX, int toX) {
+        for (int x = fromX; x <= toX; x++) {
+            placeChannel(helper, rowA(x));
+            placeChannel(helper, rowB(x));
+        }
+    }
+
+    /**
+     * Seals the seam of every pair from x {@code fromX} to {@code toX}, one sneak-use on the row at z 8 for each.
+     */
+    private static void sealRun(GameTestHelper helper, Player player, int fromX, int toX) {
+        for (int x = fromX; x <= toX; x++) {
+            sealSeam(helper, player, x);
+        }
+    }
+
+    private static void sealSeam(GameTestHelper helper, Player player, int x) {
+        helper.assertTrue(sneakUse(helper, player, rowA(x), Direction.SOUTH) == InteractionResult.SUCCESS,
+                "Sneak-use should seal the seam of pair " + x);
+    }
+
+    /**
+     * Checks the sides of the seam of the pair at x: the south side of the row at z 8 and the north side of the row at z 9, both.
+     */
+    private static void expectSeam(GameTestHelper helper, int x, ChannelSide expected, String what) {
+        ChannelSide rowASide = helper.getBlockState(rowA(x)).getValue(ChannelBlock.SOUTH);
+        ChannelSide rowBSide = helper.getBlockState(rowB(x)).getValue(ChannelBlock.NORTH);
+        helper.assertTrue(rowASide == expected && rowBSide == expected,
+                what + ", but the seam at x " + x + " reads " + rowASide + " and " + rowBSide + ", expected " + expected);
+    }
+
+    private static BlockPos rowA(int x) {
+        return new BlockPos(x, ROW_Y, ROW_Z);
+    }
+
+    private static BlockPos rowB(int x) {
+        return new BlockPos(x, ROW_Y, ROW_Z + 1);
+    }
+
+    private static ChannelBlockEntity channelAt(GameTestHelper helper, BlockPos pos) {
+        return (ChannelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+    }
+
+    /**
      * A channel set to its default state, with nothing below it, has no exit right away, so it is not drawn with a drain for a frame.
      */
     public static void channelDefaultStateIsSettled(GameTestHelper helper) {

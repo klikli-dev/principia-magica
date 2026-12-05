@@ -676,6 +676,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SEALED_SIDE_HAS_PLUG =
             TEST_FUNCTIONS.register("channel_sealed_side_has_plug", () -> ChannelGameTests::channelSealedSideHasPlug);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_TWO_PAIR_SEALED_RUN_KEEPS_SEAL =
+            TEST_FUNCTIONS.register("channel_two_pair_sealed_run_keeps_seal", () -> ChannelGameTests::channelTwoPairSealedRunKeepsSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_THREE_PAIR_SEALED_RUN_BECOMES_PARTED =
+            TEST_FUNCTIONS.register("channel_three_pair_sealed_run_becomes_parted", () -> ChannelGameTests::channelThreePairSealedRunBecomesParted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PARTED_RUN_REVERTS_WHEN_MIDDLE_PAIR_OPENS =
+            TEST_FUNCTIONS.register("channel_parted_run_reverts_when_middle_pair_opens", () -> ChannelGameTests::channelPartedRunRevertsWhenMiddlePairOpens);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PARTED_RUN_REVERTS_WHEN_END_PAIR_OPENS =
+            TEST_FUNCTIONS.register("channel_parted_run_reverts_when_end_pair_opens", () -> ChannelGameTests::channelPartedRunRevertsWhenEndPairOpens);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PARTED_SIDE_STOPS_FLOW =
+            TEST_FUNCTIONS.register("channel_parted_side_stops_flow", () -> ChannelGameTests::channelPartedSideStopsFlow);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SNEAK_USE_TOGGLES_SIDE =
             TEST_FUNCTIONS.register("channel_sneak_use_toggles_side", () -> ChannelGameTests::channelSneakUseTogglesSide);
 
@@ -1320,6 +1335,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHANNEL_PLACED_BY_ITEM_CONNECTS_SIDEWAYS, environment, structure, 40, 0);
         registerTest(event, CHANNEL_SNEAK_USE_TOGGLES_SIDE, environment, structure, 40, 0);
         registerTest(event, CHANNEL_SEALED_SIDE_HAS_PLUG, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_TWO_PAIR_SEALED_RUN_KEEPS_SEAL, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_THREE_PAIR_SEALED_RUN_BECOMES_PARTED, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_PARTED_RUN_REVERTS_WHEN_MIDDLE_PAIR_OPENS, environment, structure, 100, 0);
+        registerTest(event, CHANNEL_PARTED_RUN_REVERTS_WHEN_END_PAIR_OPENS, environment, structure, 60, 0);
+        registerTest(event, CHANNEL_PARTED_SIDE_STOPS_FLOW, environment, structure, 300, 0);
         registerTest(event, CHANNEL_TAP_FEEDS_EXIT_STRAIGHT_DOWN, environment, structure, 300, 0);
         registerTest(event, CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES, environment, structure, 400, 0);
         registerTest(event, CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS, environment, structure, 300, 0);
