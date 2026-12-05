@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "principiamagica:libation_slab",
+    "S": "minecraft:sandstone"
+  },
+  "pattern": [
+    "C C",
+    "CLC",
+    "SSS"
+  ],
+  "result": {
+    "id": "principiamagica:sema_table"
+  }
+}

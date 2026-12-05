@@ -1,0 +1,20 @@
+{
+  "type": "principiamagica:crystallisation",
+  "chain": [
+    {
+      "principle": "principiamagica:gleam"
+    },
+    {
+      "principle": "principiamagica:loam"
+    },
+    {
+      "principle": "principiamagica:ash"
+    }
+  ],
+  "ka": 250,
+  "result": {
+    "id": "principiamagica:brass_ingot"
+  },
+  "seed": "minecraft:copper_ingot",
+  "time": 400
+}

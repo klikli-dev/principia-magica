@@ -92,6 +92,7 @@ public class StylusItem extends Item {
         }
 
         ItemStack stack = context.getItemInHand();
+
         if (stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) == null) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_golem_selected"));

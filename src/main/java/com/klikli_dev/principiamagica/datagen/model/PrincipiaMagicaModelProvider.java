@@ -5,9 +5,19 @@
 package com.klikli_dev.principiamagica.datagen.model;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
+import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
+import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import com.klikli_dev.principiamagica.content.libation.spout.SpoutHostKind;
+import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -32,6 +42,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import org.jetbrains.annotations.NotNull;
 
 public class PrincipiaMagicaModelProvider extends ModelProvider {
@@ -55,10 +66,13 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
                 TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/axiom_unfired"))), itemModels.modelOutput);
         itemModels.itemModelOutput.accept(ItemRegistry.AXIOM_TABLET.get(), ItemModelUtils.plainModel(axiomTabletModel));
         itemModels.generateFlatItem(ItemRegistry.QUICKENED_CLAY.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_FELLING_UNFIRED.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_HARVEST_UNFIRED_STEEPED.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_FELLING_UNFIRED_STEEPED.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.NATRON.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.PITCH.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.BRASS_INGOT.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.BRASS_NUGGET.get(), ModelTemplates.FLAT_ITEM);
+        blockModels.createTrivialCube(BlockRegistry.BRASS_BLOCK.get());
+        itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_HARVEST.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON_SPONGE.get(), ModelTemplates.FLAT_ITEM);
@@ -76,14 +90,59 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         registerIconItem(itemModels, ItemRegistry.CLAY_PHIAL_LABELED_ICON.get(), "clay_phial_closed_labeled");
 
         slabBlockState(blockModels, BlockRegistry.LIBATION_SLAB.get());
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.CATCH_TROUGH.get(), plainVariant("catch_trough")));
+        imbuingTroughBlockState(blockModels, BlockRegistry.IMBUING_TROUGH.get());
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.DRYING_SLAB.get(), plainVariant("drying_slab")));
 
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.WABET_BASIN.get(), plainVariant("wabet_basin")));
         jarBlockState(blockModels, BlockRegistry.STEEPING_JAR.get());
+        alembicBlockState(blockModels, BlockRegistry.ALEMBIC.get());
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NATRON_BED.get(), plainVariant("natron_bed")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.STORAGE_JAR.get(), plainVariant("storage_jar")));
+        dregsJarBlockState(blockModels, BlockRegistry.DREGS_JAR.get());
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.NEMSET_JAR.get(), plainVariant("nemset_jar")));
+        // Placeholders: the vases use the jar geometry with the textures of the other vessels, until they have their own models
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LOTUS_VASE.get(), plainVariant("lotus_vase")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.PAPYRUS_VASE.get(), plainVariant("papyrus_vase")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEMA_TABLE.get(), plainVariant("sema_table")));
 
-        openableBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get(), "libation_spout_off", "libation_spout_on");
-        openableBlockState(blockModels, BlockRegistry.VESSEL_TAP.get(), "vessel_tap_closed", "vessel_tap_open");
+        spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
+        vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
+        channelBlockState(blockModels, BlockRegistry.LIBATION_CHANNEL.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_CHANNEL.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_channel")));
+        liftBlockState(blockModels, BlockRegistry.LIBATION_LIFT.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_LIFT.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_lift")));
+        riserBlockState(blockModels, BlockRegistry.LIBATION_RISER.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_RISER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_riser")));
+    }
+
+    /**
+     * The model is modelled for north with the firebox at the front, so it turns to the facing. The lit model swaps in while it moves
+     * libation. Each inlet is modelled for north on its side, and turns to that side.
+     */
+    private static void liftBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            generator.with(facingCondition(facing).term(BlockStateProperties.LIT, false), plainVariant("libation_lift").with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.LIT, true), plainVariant("libation_lift_lit").with(rotation));
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            generator.with(new ConditionBuilder().term(FireLiftBlock.inletProperty(side), true), plainVariant("libation_lift_inlet").with(yRotation(side)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The pipe is always there. The cap closes an open top with nothing above it, and each outlet is modelled for north and turned to its side.
+     */
+    private static void riserBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(plainVariant("libation_riser"));
+        generator.with(new ConditionBuilder().term(FireRiserBlock.CAP, true), plainVariant("libation_riser_cap"));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            generator.with(new ConditionBuilder().term(FireRiserBlock.outletProperty(side), true), plainVariant("libation_riser_outlet").with(yRotation(side)));
+        }
+        blockModels.blockStateOutput.accept(generator);
     }
 
     /**
@@ -110,6 +169,13 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     /**
      * The jar gets its lid while it cures.
      */
+    private static void dregsJarBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(plainVariant("dregs_jar"));
+        generator.with(new ConditionBuilder().term(DregsJarBlock.UP, true), plainVariant("dregs_jar_support"));
+        blockModels.blockStateOutput.accept(generator);
+    }
+
     private static void jarBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         generator.with(plainVariant("steeping_jar"));
@@ -118,14 +184,97 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     /**
+     * The alembic model has its beak to the east. It is rotated so the beak points to the facing.
+     */
+    private static void alembicBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("alembic").with(alembicRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    private static VariantMutator alembicRotation(Direction facing) {
+        return switch (facing) {
+            case SOUTH -> BlockModelGenerators.Y_ROT_90;
+            case WEST -> BlockModelGenerators.Y_ROT_180;
+            case NORTH -> BlockModelGenerators.Y_ROT_270;
+            default -> BlockModelGenerators.NOP;
+        };
+    }
+
+    /**
      * The model is rotated by facing and picked by OPEN, so each facing gets its own parts.
      */
-    private static void openableBlockState(BlockModelGenerators blockModels, Block block, String closedName, String openName) {
+    /**
+     * The vessel tap: open or closed, turned to its facing.
+     */
+    private static void vesselTapBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             VariantMutator rotation = yRotation(facing);
-            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(closedName).with(rotation));
-            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(openName).with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant("vessel_tap_closed").with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant("vessel_tap_open").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The trough is its core, and a wall on each side. A side with a spout on it has the notched wall, the others the plain one. The walls
+     * are modelled for north and turned to their side.
+     */
+    private static void imbuingTroughBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(plainVariant("imbuing_trough_core"));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BooleanProperty spout = ImbuingTroughBlock.spoutProperty(side);
+            generator.with(new ConditionBuilder().term(spout, false), plainVariant("imbuing_trough_wall").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(spout, true), plainVariant("imbuing_trough_wall_notched").with(yRotation(side)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The spout is modelled for each kind of host: the slab, and the trough with the trough's colours. Open and closed turn with the facing,
+     * as an openable block does.
+     */
+    private static void spoutBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (SpoutHostKind host : SpoutHostKind.values()) {
+            String closedName = switch (host) {
+                case SLAB -> "libation_spout_off";
+                case TROUGH -> "libation_spout_off_mid_trough";
+            };
+            String openName = switch (host) {
+                case SLAB -> "libation_spout_on";
+                case TROUGH -> "libation_spout_on_mid_trough";
+            };
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                VariantMutator rotation = yRotation(facing);
+                generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false).term(LibationSpoutBlock.HOST, host),
+                        plainVariant(closedName).with(rotation));
+                generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true).term(LibationSpoutBlock.HOST, host),
+                        plainVariant(openName).with(rotation));
+            }
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The core has its exit plate while a receiver is below it. Each side is an open arm when connected, and a closed wall otherwise. The
+     * side parts are modelled for north and turned to their side. An empty side is closed by a wall, a sealed side by a clay plug with a cap.
+     * A parted side, a sealed side of a parallel run, is closed by the same wall as an empty side.
+     */
+    private static void channelBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(new ConditionBuilder().term(ChannelBlock.EXIT, false), plainVariant("libation_channel_core"));
+        generator.with(new ConditionBuilder().term(ChannelBlock.EXIT, true), plainVariant("libation_channel_core_exit"));
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            EnumProperty<ChannelSide> property = ChannelBlock.sideProperty(side);
+            generator.with(new ConditionBuilder().term(property, ChannelSide.CONNECTED), plainVariant("libation_channel_side").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(property, ChannelSide.NONE), plainVariant("libation_channel_wall").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(property, ChannelSide.PARTED), plainVariant("libation_channel_wall").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(property, ChannelSide.SEALED), plainVariant("libation_channel_sealed").with(yRotation(side)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

@@ -433,14 +433,134 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_POPS_OFF_WHEN_HOST_IS_REMOVED =
             TEST_FUNCTIONS.register("libation_spout_pops_off_when_host_is_removed", () -> LibationGameTests::spoutPopsOffWhenHostIsRemoved);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_OPENS_FROM_REDSTONE =
-            TEST_FUNCTIONS.register("libation_spout_opens_from_redstone", () -> LibationGameTests::spoutOpensFromRedstone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_IS_PLACED_OPEN =
+            TEST_FUNCTIONS.register("libation_spout_is_placed_open", () -> LibationGameTests::spoutIsPlacedOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_CLOSES_FROM_REDSTONE =
+            TEST_FUNCTIONS.register("libation_spout_closes_from_redstone", () -> LibationGameTests::spoutClosesFromRedstone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SPOUT_REOPENS_WHEN_UNPOWERED =
+            TEST_FUNCTIONS.register("libation_spout_reopens_when_unpowered", () -> LibationGameTests::spoutReopensWhenUnpowered);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_HAND_OPENED_SPOUT_SURVIVES_NEIGHBOUR_UPDATE =
+            TEST_FUNCTIONS.register("libation_hand_opened_spout_survives_neighbour_update", () -> LibationGameTests::handOpenedSpoutSurvivesNeighbourUpdate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLAB_SPOUT_PLACES_FROM_HAND =
+            TEST_FUNCTIONS.register("libation_slab_spout_places_from_hand", () -> LibationGameTests::spoutPlacesOnSlabFromHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROUGH_DOES_NOT_TAKE_TAP =
+            TEST_FUNCTIONS.register("libation_trough_does_not_take_tap", () -> LibationGameTests::tapIsNotTakenByTrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_TAKES_IDENTICAL_CHAIN_ONLY =
+            TEST_FUNCTIONS.register("nemset_takes_identical_chain_only", () -> NemsetJarGameTests::takesIdenticalChainOnly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_CAPACITY_IS_2000 =
+            TEST_FUNCTIONS.register("nemset_capacity_is_2000", () -> NemsetJarGameTests::capacityIs2000);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_DRAINS_THROUGH_OPEN_TAP =
+            TEST_FUNCTIONS.register("nemset_drains_through_open_tap", () -> NemsetJarGameTests::drainsThroughOpenTap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_COMPARATOR_SHOWS_FILL_LEVEL =
+            TEST_FUNCTIONS.register("nemset_comparator_shows_fill_level", () -> NemsetJarGameTests::comparatorShowsFillLevel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_CAPABILITY_DRAINS_POOL =
+            TEST_FUNCTIONS.register("nemset_capability_drains_pool", () -> NemsetJarGameTests::capabilityDrainsPool);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_EMPTY_PHIAL_TAKES_FROM_JAR =
+            TEST_FUNCTIONS.register("nemset_empty_phial_takes_from_jar", () -> NemsetJarGameTests::emptyPhialTakesFromJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_BROKEN_KEEPS_CONTENTS =
+            TEST_FUNCTIONS.register("nemset_broken_keeps_contents", () -> NemsetJarGameTests::brokenJarKeepsContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEMSET_SLAB_CLAY_POOLS_SILT =
+            TEST_FUNCTIONS.register("nemset_slab_clay_pools_silt", () -> NemsetJarGameTests::slabClayPoolsSiltInJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VASE_LOTUS_CAPACITY_IS_1000 =
+            TEST_FUNCTIONS.register("vase_lotus_capacity_is_1000", () -> VaseGameTests::lotusVaseCapacityIs1000);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VASE_PAPYRUS_KEEPS_CONTENTS_WHEN_BROKEN =
+            TEST_FUNCTIONS.register("vase_papyrus_keeps_contents_when_broken", () -> VaseGameTests::papyrusVaseKeepsContentsWhenBroken);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VASE_LOTUS_DRAINS_THROUGH_OPEN_TAP =
+            TEST_FUNCTIONS.register("vase_lotus_drains_through_open_tap", () -> VaseGameTests::lotusVaseDrainsThroughOpenTap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_SILT_ASH_JOINS =
+            TEST_FUNCTIONS.register("sema_silt_ash_joins", () -> SemaTableGameTests::siltAshJoinsIntoOutput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_SILT_TWICE_STACKS =
+            TEST_FUNCTIONS.register("sema_silt_twice_stacks", () -> SemaTableGameTests::siltTwiceStacks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_ASH_STACKS_AT_CONTACT =
+            TEST_FUNCTIONS.register("sema_ash_stacks_at_contact", () -> SemaTableGameTests::ashStacksAtContact);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_DIFFERENT_CHAIN_APPENDS =
+            TEST_FUNCTIONS.register("sema_different_chain_appends", () -> SemaTableGameTests::differentChainAppends);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OPPOSED_PRINCIPLE_ANNULS =
+            TEST_FUNCTIONS.register("sema_opposed_principle_annuls", () -> SemaTableGameTests::opposedPrincipleAnnuls);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_ANNIHILATION_MAKES_NOTHING =
+            TEST_FUNCTIONS.register("sema_annihilation_makes_nothing", () -> SemaTableGameTests::annihilationMakesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_LIMIT_BLOCKS_JOIN =
+            TEST_FUNCTIONS.register("sema_limit_blocks_join", () -> SemaTableGameTests::limitBlocksJoin);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OTHER_CHAIN_IN_OUTPUT_BLOCKS =
+            TEST_FUNCTIONS.register("sema_other_chain_in_output_blocks", () -> SemaTableGameTests::otherChainInOutputBlocks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_FULL_OUTPUT_BLOCKS_JOIN =
+            TEST_FUNCTIONS.register("sema_full_output_blocks_join", () -> SemaTableGameTests::fullOutputBlocksJoin);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_REDSTONE_PAUSES_CYCLE =
+            TEST_FUNCTIONS.register("sema_redstone_pauses_cycle", () -> SemaTableGameTests::redstonePausesCycle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_TWO_BASE_VASES_INVALID =
+            TEST_FUNCTIONS.register("sema_two_base_vases_invalid", () -> SemaTableGameTests::twoBaseVasesAreInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_SHORT_VASE_WAITS =
+            TEST_FUNCTIONS.register("sema_short_vase_waits", () -> SemaTableGameTests::vaseWithoutMeasureWaits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_SHARED_BASE_FEEDS_TWO_TABLES =
+            TEST_FUNCTIONS.register("sema_shared_base_feeds_two_tables", () -> SemaTableGameTests::sharedBaseVaseFeedsTwoTables);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OUTPUT_DRAINS_THROUGH_TAP =
+            TEST_FUNCTIONS.register("sema_output_drains_through_tap", () -> SemaTableGameTests::outputDrainsThroughTap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_COMPARATOR_SHOWS_CYCLES =
+            TEST_FUNCTIONS.register("sema_comparator_shows_cycles", () -> SemaTableGameTests::comparatorShowsCycles);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_TAKES_NO_INPUT =
+            TEST_FUNCTIONS.register("sema_takes_no_input", () -> SemaTableGameTests::takesNoInput);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_dissolves_without_spout", () -> LibationGameTests::slabDissolvesWithoutSpout);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_BREAK_KEEPS_CONTENTS =
+            TEST_FUNCTIONS.register("libation_slab_break_keeps_contents", () -> LibationGameTests::slabBreakKeepsContentsAcrossReplace);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT =
             TEST_FUNCTIONS.register("libation_slab_drains_only_through_open_spout", () -> LibationGameTests::slabDrainsOnlyThroughOpenSpout);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_WATER_BUCKET_TOPS_OFF =
+            TEST_FUNCTIONS.register("libation_slab_water_bucket_tops_off", () -> LibationGameTests::waterBucketTopsOffPartlyFilledSlab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_PIPE_WATER_INSERT_IS_EXACT =
+            TEST_FUNCTIONS.register("libation_slab_pipe_water_insert_is_exact", () -> LibationGameTests::pipeWaterInsertIsExact);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_EMPTY_BUCKET_TAKES_FULL_WATER =
+            TEST_FUNCTIONS.register("libation_slab_empty_bucket_takes_full_water", () -> LibationGameTests::emptyBucketTakesWaterFromFullSlab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_EMPTY_BUCKET_POURS_OUT_PARTIAL_WATER =
+            TEST_FUNCTIONS.register("libation_slab_empty_bucket_pours_out_partial_water", () -> LibationGameTests::emptyBucketPoursOutPartialWater);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_CREATIVE_KEEPS_BUCKETS =
+            TEST_FUNCTIONS.register("libation_slab_creative_keeps_buckets", () -> LibationGameTests::creativeKeepsBucketsOnSlab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_EMPTYING_KEEPS_LIBATION_AND_QUEUE =
+            TEST_FUNCTIONS.register("libation_slab_emptying_keeps_libation_and_queue", () -> LibationGameTests::emptyingKeepsLibationAndQueue);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_EMPTYING_DURING_DISSOLUTION_KEEPS_ITEM =
+            TEST_FUNCTIONS.register("libation_slab_emptying_during_dissolution_keeps_item", () -> LibationGameTests::emptyingDuringDissolutionKeepsItemUntilWaterIsBack);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRAIN_STOPS_WHEN_STORAGE_IS_EMPTY =
             TEST_FUNCTIONS.register("libation_drain_stops_when_storage_is_empty", () -> LibationGameTests::drainStopsWhenStorageIsEmpty);
@@ -451,26 +571,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT =
             TEST_FUNCTIONS.register("libation_displayed_amount_eases_towards_synced_amount", () -> LibationGameTests::displayedAmountEasesTowardsSyncedAmount);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_DOES_NOT_COMPLETE_INSTANTLY =
-            TEST_FUNCTIONS.register("libation_steeping_does_not_complete_instantly", () -> LibationGameTests::steepingDoesNotCompleteInstantly);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROUGH_IS_PROCESSING_ONLY_WHILE_IT_WORKS =
+            TEST_FUNCTIONS.register("trough_is_processing_only_while_it_works", () -> ImbuingGameTests::troughIsProcessingOnlyWhileItWorks);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_MAKES_QUICKENED_CLAY =
-            TEST_FUNCTIONS.register("libation_steeping_makes_quickened_clay", () -> LibationGameTests::steepingClayMakesQuickenedClay);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRYING_SLAB_HOLDS_NO_LIBATION =
+            TEST_FUNCTIONS.register("drying_slab_holds_no_libation", () -> ImbuingGameTests::dryingSlabHoldsNoLibation);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_COMPLETES_AFTER_RECIPE_TIME =
-            TEST_FUNCTIONS.register("libation_steeping_completes_after_recipe_time", () -> LibationGameTests::steepingCompletesAfterRecipeTime);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OLD_DRYING_SLAB_SAVE_LOADS =
+            TEST_FUNCTIONS.register("old_drying_slab_save_loads", () -> ImbuingGameTests::oldDryingSlabSaveLoads);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_WAITS_FOR_PRINCIPLES =
-            TEST_FUNCTIONS.register("libation_steeping_waits_for_principles", () -> LibationGameTests::steepingWaitsForPrinciples);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CURING_SURVIVES_RELOAD =
-            TEST_FUNCTIONS.register("libation_curing_survives_reload", () -> LibationGameTests::curingSurvivesReload);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_SURVIVES_RELOAD =
-            TEST_FUNCTIONS.register("libation_steeping_survives_reload", () -> LibationGameTests::steepingSurvivesReload);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_RESETS_WHEN_ITEM_IS_REMOVED =
-            TEST_FUNCTIONS.register("libation_steeping_resets_when_item_is_removed", () -> LibationGameTests::steepingResetsWhenItemIsRemoved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRYING_CLAY_PHIAL_DRIES =
+            TEST_FUNCTIONS.register("drying_clay_phial_dries", () -> ImbuingGameTests::clayPhialDriesOnSlab);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT =
             TEST_FUNCTIONS.register("libation_drying_slab_dries_into_output", () -> LibationGameTests::dryingSlabDriesIntoOutput);
@@ -481,53 +592,410 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS =
             TEST_FUNCTIONS.register("libation_drying_slab_hopper_inserts_and_extracts", () -> LibationGameTests::dryingSlabHopperInsertsInputAndExtractsOutput);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TROUGH_HOPPER_STEEPS_AND_RELEASES_ITEM =
-            TEST_FUNCTIONS.register("libation_trough_hopper_steeps_and_releases_item", () -> LibationGameTests::catchTroughHopperSteepsAndReleasesItemWithoutPlayer);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TROUGH_REFUSES_UNSTEEPABLE_FOR_PLAYER_AND_HOPPER =
-            TEST_FUNCTIONS.register("libation_trough_refuses_unsteepable_for_player_and_hopper", () -> LibationGameTests::catchTroughRefusesUnsteepableAndHoldsOneForPlayerAndHopper);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_HOPPER_INSERTS_WASHABLE_ONLY =
             TEST_FUNCTIONS.register("libation_slab_hopper_inserts_washable_only", () -> LibationGameTests::libationSlabHopperInsertsWashableItemOnly);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_SLAB_LETS_PHIALS_DRAW_STORED_PRINCIPLES =
-            TEST_FUNCTIONS.register("libation_slab_lets_phials_draw_stored_principles", () -> LibationGameTests::libationSlabLetsPhialsDrawStoredPrinciples);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_RECIPE_CACHE_LOOKS_UP_AGAIN_AFTER_RELOAD =
-            TEST_FUNCTIONS.register("libation_recipe_cache_looks_up_again_after_reload", () -> LibationGameTests::recipeCacheLooksUpAgainAfterRecipeReload);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_TOP_UP_KEEPS_PROGRESS =
             TEST_FUNCTIONS.register("libation_drying_slab_top_up_keeps_progress", () -> LibationGameTests::dryingSlabTopUpKeepsProgress);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_PRINCIPLE_STORAGE_SHARES_CAPACITY =
-            TEST_FUNCTIONS.register("libation_principle_storage_shares_capacity", () -> LibationGameTests::principleStorageSharesCapacityBetweenPrinciples);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_STEEPING_MULTI_ITEM_WAITS_FOR_EXTRACTION =
-            TEST_FUNCTIONS.register("libation_steeping_multi_item_waits_for_extraction", () -> LibationGameTests::steepingMultiItemResultWaitsForExtraction);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_PRINCIPLE_STORAGE_LOADS_BY_IDENTITY =
-            TEST_FUNCTIONS.register("libation_principle_storage_loads_by_identity", () -> LibationGameTests::principleStorageLoadsSavedPrinciplesByIdentity);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_PRINCIPLE_BLOCK_CAPABILITIES =
-            TEST_FUNCTIONS.register("libation_principle_block_capabilities", () -> LibationGameTests::principleBlockCapabilitiesInsertAndExtract);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_FILLS_POURS_AND_STACKS =
-            TEST_FUNCTIONS.register("libation_clay_phial_fills_pours_and_stacks", () -> LibationGameTests::clayPhialFillsPoursAndStacks);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_SEPARATES_MIXED_PRINCIPLES =
-            TEST_FUNCTIONS.register("libation_clay_phial_separates_mixed_principles", () -> LibationGameTests::clayPhialSeparatesMixedPrinciples);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_BLOTS_AND_PURGES =
-            TEST_FUNCTIONS.register("libation_natron_sponge_blots_and_purges", () -> LibationGameTests::natronSpongeBlotsSelectedAndPurgesAll);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT =
             TEST_FUNCTIONS.register("libation_clay_phial_recipe_produces_eight", () -> LibationGameTests::clayPhialRecipeProducesEight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_ALEMBIC_RECIPE_TAKES_ONLY_EMPTY_PHIAL =
+            TEST_FUNCTIONS.register("libation_alembic_recipe_takes_only_empty_phial", () -> LibationGameTests::alembicRecipeTakesOnlyEmptyPhial);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL =
             TEST_FUNCTIONS.register("libation_clay_phial_fires_into_phial", () -> LibationGameTests::clayPhialFiresIntoPhial);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT =
             TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_eight", () -> LibationGameTests::natronSpongeRecipeProducesEight);
+
+    // --- Alchemy ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_DISSOLVES_FRONT_FIRST =
+            TEST_FUNCTIONS.register("alchemy_slab_dissolves_front_first", () -> AlchemyGameTests::slabDissolvesFrontFirst);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_DISSOLVES_COAL_FIRST =
+            TEST_FUNCTIONS.register("alchemy_slab_dissolves_coal_first", () -> AlchemyGameTests::slabDissolvesCoalFirst);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_QUEUE_MERGES_ONLY_INTO_LAST_STACK =
+            TEST_FUNCTIONS.register("alchemy_slab_queue_merges_only_into_last_stack", () -> AlchemyGameTests::slabQueueMergesOnlyIntoLastStack);
+
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_WAITS_FOR_WATER =
+            TEST_FUNCTIONS.register("alchemy_slab_waits_for_water", () -> AlchemyGameTests::slabWaitsForWater);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_LOADS_OLDER_SAVE_WITH_FULL_QUEUE =
+            TEST_FUNCTIONS.register("alchemy_slab_loads_older_save_with_full_queue", () -> AlchemyGameTests::slabLoadsOlderSaveWithFullQueue);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_CREATIVE_BREAK_DROPS_FILLED_SLAB =
+            TEST_FUNCTIONS.register("alchemy_creative_break_drops_filled_slab", () -> AlchemyGameTests::creativeBreakDropsFilledSlab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_CREATIVE_BREAK_DROPS_NOTHING_FROM_EMPTY_SLAB =
+            TEST_FUNCTIONS.register("alchemy_creative_break_drops_nothing_from_empty_slab", () -> AlchemyGameTests::creativeBreakDropsNothingFromEmptySlab);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_BASIN_UNIONS_IN_LIGHT =
+            TEST_FUNCTIONS.register("alchemy_basin_unions_in_light", () -> AlchemyGameTests::basinUnionsInLight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_BASIN_IDLES_IN_DARKNESS =
+            TEST_FUNCTIONS.register("alchemy_basin_idles_in_darkness", () -> AlchemyGameTests::basinIdlesInDarkness);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STEEPING_JAR_UNIONS_IN_DARKNESS =
+            TEST_FUNCTIONS.register("alchemy_steeping_jar_unions_in_darkness", () -> AlchemyGameTests::steepingJarUnionsInDarkness);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STEEPING_JAR_UNIONS_LEAVES_INTO_UNGUENT =
+            TEST_FUNCTIONS.register("alchemy_steeping_jar_unions_leaves_into_unguent", () -> AlchemyGameTests::leavesUnionIntoUnguentInSteepingJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_ALEMBIC_DISTILLS =
+            TEST_FUNCTIONS.register("alchemy_alembic_distills", () -> AlchemyGameTests::alembicDistills);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT =
+            TEST_FUNCTIONS.register("alchemy_natron_bed_purifies_into_byproduct", () -> AlchemyGameTests::natronBedPurifiesIntoByproduct);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_NATRON_BED_LOSES_BYPRODUCT_WITHOUT_DREGS_JAR =
+            TEST_FUNCTIONS.register("alchemy_natron_bed_loses_byproduct_without_dregs_jar", () -> AlchemyGameTests::natronBedLosesByproductWithoutDregsJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_REFUSES_OTHER_CHAIN =
+            TEST_FUNCTIONS.register("alchemy_dregs_jar_refuses_other_chain", () -> AlchemyGameTests::dregsJarRefusesOtherChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_LINE_CARRIES_TO_FAR_EXIT =
+            TEST_FUNCTIONS.register("channel_line_carries_to_far_exit", () -> ChannelGameTests::channelLineCarriesToFarExit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_CORNER_CARRIES_TO_EXIT =
+            TEST_FUNCTIONS.register("channel_corner_carries_to_exit", () -> ChannelGameTests::channelCornerCarriesToExit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_JUNCTION_SPLITS_TO_TWO_EXITS =
+            TEST_FUNCTIONS.register("channel_junction_splits_to_two_exits", () -> ChannelGameTests::channelJunctionSplitsToTwoExits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SEALED_SIDE_STOPS_FLOW =
+            TEST_FUNCTIONS.register("channel_sealed_side_stops_flow", () -> ChannelGameTests::channelSealedSideStopsFlow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_DIFFERENT_CHAINS_DO_NOT_MIX =
+            TEST_FUNCTIONS.register("channel_different_chains_do_not_mix", () -> ChannelGameTests::channelDifferentChainsDoNotMix);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_EXIT_FOLLOWS_BLOCK_BELOW =
+            TEST_FUNCTIONS.register("channel_exit_follows_block_below", () -> ChannelGameTests::channelExitFollowsBlockBelow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PLACED_BY_ITEM_CONNECTS_SIDEWAYS =
+            TEST_FUNCTIONS.register("channel_placed_by_item_connects_sideways", () -> ChannelGameTests::channelPlacedByItemConnectsSideways);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SEALED_SIDE_HAS_PLUG =
+            TEST_FUNCTIONS.register("channel_sealed_side_has_plug", () -> ChannelGameTests::channelSealedSideHasPlug);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_TWO_PAIR_SEALED_RUN_KEEPS_SEAL =
+            TEST_FUNCTIONS.register("channel_two_pair_sealed_run_keeps_seal", () -> ChannelGameTests::channelTwoPairSealedRunKeepsSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_THREE_PAIR_SEALED_RUN_BECOMES_PARTED =
+            TEST_FUNCTIONS.register("channel_three_pair_sealed_run_becomes_parted", () -> ChannelGameTests::channelThreePairSealedRunBecomesParted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PARTED_RUN_REVERTS_WHEN_MIDDLE_PAIR_OPENS =
+            TEST_FUNCTIONS.register("channel_parted_run_reverts_when_middle_pair_opens", () -> ChannelGameTests::channelPartedRunRevertsWhenMiddlePairOpens);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PARTED_RUN_REVERTS_WHEN_END_PAIR_OPENS =
+            TEST_FUNCTIONS.register("channel_parted_run_reverts_when_end_pair_opens", () -> ChannelGameTests::channelPartedRunRevertsWhenEndPairOpens);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_PARTED_SIDE_STOPS_FLOW =
+            TEST_FUNCTIONS.register("channel_parted_side_stops_flow", () -> ChannelGameTests::channelPartedSideStopsFlow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SNEAK_USE_TOGGLES_SIDE =
+            TEST_FUNCTIONS.register("channel_sneak_use_toggles_side", () -> ChannelGameTests::channelSneakUseTogglesSide);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_TAP_FEEDS_EXIT_STRAIGHT_DOWN =
+            TEST_FUNCTIONS.register("channel_tap_feeds_exit_straight_down", () -> ChannelGameTests::channelTapFeedsExitStraightDown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES =
+            TEST_FUNCTIONS.register("channel_holds_when_receiver_refuses", () -> ChannelGameTests::channelHoldsWhenReceiverRefuses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS =
+            TEST_FUNCTIONS.register("channel_refuses_other_chain_and_holds", () -> ChannelGameTests::channelRefusesOtherChainAndHolds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_IGNORES_EMPTY_CLAY_PHIAL =
+            TEST_FUNCTIONS.register("channel_ignores_empty_clay_phial", () -> ChannelGameTests::channelIgnoresEmptyClayPhial);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_IGNORES_FILLED_CLAY_PHIAL =
+            TEST_FUNCTIONS.register("channel_ignores_filled_clay_phial", () -> ChannelGameTests::channelIgnoresFilledClayPhial);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_IGNORES_NATRON_SPONGE =
+            TEST_FUNCTIONS.register("channel_ignores_natron_sponge", () -> ChannelGameTests::channelIgnoresNatronSponge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_SAVE_ROUND_TRIP_KEEPS_CONTENTS =
+            TEST_FUNCTIONS.register("channel_save_round_trip_keeps_contents", () -> ChannelGameTests::channelSaveRoundTripKeepsContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_KEEPS_DRAIN_COLOUR_ACROSS_SAVE =
+            TEST_FUNCTIONS.register("channel_keeps_drain_colour_across_save", () -> ChannelGameTests::channelKeepsDrainColourAcrossSave);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_BREAK_KEEPS_CONTENTS =
+            TEST_FUNCTIONS.register("channel_break_keeps_contents", () -> ChannelGameTests::channelBreakKeepsContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_DELIVERS_TO_DOWNSTREAM_EXIT =
+            TEST_FUNCTIONS.register("lift_delivers_to_downstream_exit", () -> LiftGameTests::liftDeliversToDownstreamExit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SPLITS_AT_DIFFERENT_HEIGHTS =
+            TEST_FUNCTIONS.register("lift_splits_at_different_heights", () -> LiftGameTests::liftSplitsToOutletsAtDifferentHeights);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SKIPS_OUTLETS_ABOVE_EIGHTH_RISER =
+            TEST_FUNCTIONS.register("lift_skips_outlets_above_eighth_riser", () -> LiftGameTests::liftSkipsOutletsAboveEighthRiser);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_TOP_OUTPUT_FILLS_VESSEL_ABOVE =
+            TEST_FUNCTIONS.register("lift_top_output_fills_vessel_above", () -> LiftGameTests::liftTopOutputFillsVesselAbove);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_WITHOUT_FUEL_DOES_NOT_MOVE =
+            TEST_FUNCTIONS.register("lift_without_fuel_does_not_move", () -> LiftGameTests::liftWithoutFuelDoesNotMove);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_FUEL_BURNS_ONLY_WHILE_MOVING =
+            TEST_FUNCTIONS.register("lift_fuel_burns_only_while_moving", () -> LiftGameTests::liftFuelBurnsOnlyWhileMoving);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_REDSTONE_PAUSES_IT =
+            TEST_FUNCTIONS.register("lift_redstone_pauses_it", () -> LiftGameTests::liftRedstonePausesIt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_REFUSES_OTHER_CHAIN =
+            TEST_FUNCTIONS.register("lift_refuses_other_chain", () -> LiftGameTests::liftRefusesOtherChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_PLACED_FROM_ITEM_IS_UNLIT_AT_ONCE =
+            TEST_FUNCTIONS.register("lift_placed_from_item_is_unlit_at_once", () -> LiftGameTests::liftPlacedFromItemIsUnlitAtOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RISER_PLACED_FROM_ITEM_IS_SETTLED_AT_ONCE =
+            TEST_FUNCTIONS.register("riser_placed_from_item_is_settled_at_once", () -> LiftGameTests::riserPlacedFromItemIsSettledAtOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SKIPS_REFUSING_OUTLET =
+            TEST_FUNCTIONS.register("lift_skips_refusing_outlet", () -> LiftGameTests::liftSkipsRefusingOutlet);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_IGNORES_STALE_OUTLET_BESIDE_AIR =
+            TEST_FUNCTIONS.register("lift_ignores_stale_outlet_beside_air", () -> LiftGameTests::liftIgnoresStaleOutletBesideAir);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHANNEL_DEFAULT_STATE_IS_SETTLED =
+            TEST_FUNCTIONS.register("channel_default_state_is_settled", () -> ChannelGameTests::channelDefaultStateIsSettled);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIFT_SKIPS_LOOPING_OUTLET_AND_RECOVERS =
+            TEST_FUNCTIONS.register("lift_skips_looping_outlet_and_recovers", () -> LiftGameTests::liftSkipsLoopingOutletAndRecovers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
+            TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_PITCH_FROM_CHARCOAL =
+            TEST_FUNCTIONS.register("imbuing_pitch_from_charcoal", () -> ImbuingGameTests::imbuingPitchFromCharcoal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_REACHES_MAXIMUM_POTENCY =
+            TEST_FUNCTIONS.register("imbuing_axiom_reaches_maximum_potency", () -> ImbuingGameTests::imbuingAxiomReachesMaximumPotency);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY =
+            TEST_FUNCTIONS.register("imbuing_axiom_takes_only_the_levels_it_can_pay", () -> ImbuingGameTests::imbuingAxiomTakesOnlyTheLevelsItCanPay);
+
+    // --- Axiom effects ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_IMBUED_APPLIES_ATTRIBUTES_AND_REMOVAL_RESTORES_THEM =
+            TEST_FUNCTIONS.register("axiom_imbued_applies_attributes_and_removal_restores_them", () -> AxiomGameTests::imbuedAxiomAppliesAttributesAndRemovalRestoresThem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_REMOVING_SILT_CLAMPS_HEALTH =
+            TEST_FUNCTIONS.register("axiom_removing_silt_clamps_health", () -> AxiomGameTests::removingSiltClampsHealth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_DEATH_DROP_KEEPS_IMBUEMENT =
+            TEST_FUNCTIONS.register("axiom_death_drop_keeps_imbuement", () -> AxiomGameTests::deathDropKeepsImbuement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_GOLEM_ITEM_ROUND_TRIP_KEEPS_IMBUEMENT =
+            TEST_FUNCTIONS.register("axiom_golem_item_round_trip_keeps_imbuement", () -> AxiomGameTests::golemItemRoundTripKeepsImbuement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_SAP_YIELDS_ONE_UNIT_OF_MAIN_DROP =
+            TEST_FUNCTIONS.register("axiom_sap_yields_one_unit_of_main_drop", () -> AxiomGameTests::sapYieldAddsOneUnitOfTheMainDrop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_NO_SAP_NO_EXTRA_DROP =
+            TEST_FUNCTIONS.register("axiom_no_sap_no_extra_drop", () -> AxiomGameTests::noSapNoExtraDrop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_ASH_EXTENDS_INTERACTION_REACH =
+            TEST_FUNCTIONS.register("axiom_ash_extends_interaction_reach", () -> AxiomGameTests::ashExtendsInteractionReach);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_COMPOUND_COUNTS_FOR_BOTH_PRIMALS =
+            TEST_FUNCTIONS.register("axiom_compound_counts_for_both_primals", () -> AxiomGameTests::compoundCountsForBothPrimals);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE =
+            TEST_FUNCTIONS.register("imbuing_keeps_modifiers_after_the_core", () -> ImbuingGameTests::imbuingKeepsModifiersAfterTheCore);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_REFUSES_WRONG_CORE =
+            TEST_FUNCTIONS.register("imbuing_refuses_wrong_core", () -> ImbuingGameTests::imbuingRefusesWrongCore);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_DRYING_COPIES_IMBUEMENT =
+            TEST_FUNCTIONS.register("imbuing_drying_copies_imbuement", () -> ImbuingGameTests::dryingCopiesImbuement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_IRON_WITH_SEED =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_iron_with_seed", () -> ImbuingGameTests::crystallisationIronWithSeed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_refuses_wrong_chain", () -> ImbuingGameTests::crystallisationRefusesWrongChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_NEEDS_LIGHT =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_needs_light", () -> ImbuingGameTests::crystallisationNeedsLight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_NATRON_FROM_SAND =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_natron_from_sand", () -> ImbuingGameTests::crystallisationNatronFromSand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_BRASS_FROM_COPPER =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_brass_from_copper", () -> ImbuingGameTests::crystallisationBrassFromCopper);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_COPPER_WITH_LOAM_AND_ASH =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_copper_with_loam_and_ash", () -> ImbuingGameTests::crystallisationCopperWithLoamAndAsh);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM =
+            TEST_FUNCTIONS.register("imbuing_crystallisation_gold_with_glaze_and_gleam", () -> ImbuingGameTests::crystallisationGoldWithGlazeAndGleam);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED =
+            TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed", () -> ImbuingGameTests::vesselBreakKeepsProcessed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE =
+            TEST_FUNCTIONS.register("alchemy_dregs_jar_supports_vessel_above", () -> AlchemyGameTests::dregsJarSupportsVesselAbove);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =
+            TEST_FUNCTIONS.register("alchemy_processed_vessel_rejects_input", () -> AlchemyGameTests::processedVesselRejectsInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION =
+            TEST_FUNCTIONS.register("alchemy_storage_jar_holds_without_operation", () -> AlchemyGameTests::storageJarHoldsWithoutOperation);
+
+    // --- Containers: the slab and the vessel tap ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_SLAB_REFUSES_DIFFERENT_LIBATION =
+            TEST_FUNCTIONS.register("container_slab_refuses_different_libation", () -> ContainerGameTests::slabRefusesDifferentLibation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_SLAB_TAKES_IDENTICAL_CHAIN =
+            TEST_FUNCTIONS.register("container_slab_takes_identical_chain", () -> ContainerGameTests::slabTakesIdenticalChainAndAddsKa);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_RESULTS_HOLDS_RAW =
+            TEST_FUNCTIONS.register("container_tap_results_holds_raw_input", () -> ContainerGameTests::tapHoldsRawInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_RESULTS_DRAINS =
+            TEST_FUNCTIONS.register("container_tap_results_drains_result", () -> ContainerGameTests::tapDrainsResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STEEPING_MID_CURE =
+            TEST_FUNCTIONS.register("container_steeping_jar_mid_cure_does_not_drain", () -> ContainerGameTests::steepingJarMidCureDoesNotDrain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_REFUSED_MID_PASS =
+            TEST_FUNCTIONS.register("container_phial_refused_mid_pass", () -> ContainerGameTests::phialRefusedMidPass);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_REFUSED_ON_RAW =
+            TEST_FUNCTIONS.register("container_phial_refused_on_raw_input", () -> ContainerGameTests::phialRefusedOnRawInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_TAKES_RESULT =
+            TEST_FUNCTIONS.register("container_phial_takes_result", () -> ContainerGameTests::phialTakesResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_TAP_HOLDS_AT_REFUSING =
+            TEST_FUNCTIONS.register("container_tap_holds_at_refusing_vessel", () -> ContainerGameTests::tapHoldsAtRefusingVessel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_STUCK_CONTENTS_DRAIN =
+            TEST_FUNCTIONS.register("container_stuck_contents_drain", () -> ContainerGameTests::stuckContentsDrain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_CHANNEL_NETWORK_ACCEPTING_EXIT =
+            TEST_FUNCTIONS.register("container_channel_network_reaches_accepting_exit", () -> ContainerGameTests::channelNetworkReachesAcceptingExit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_ALEMBIC_REFUSES_SINGLE_LINK =
+            TEST_FUNCTIONS.register("container_alembic_refuses_single_link", () -> ContainerGameTests::alembicRefusesSingleLink);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_WABET_REFUSES_NO_PAIR =
+            TEST_FUNCTIONS.register("container_wabet_refuses_chain_without_pair", () -> ContainerGameTests::wabetRefusesChainWithoutPair);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_NATRON_REFUSES_SINGLE_ONE =
+            TEST_FUNCTIONS.register("container_natron_bed_refuses_single_link_of_one", () -> ContainerGameTests::natronBedRefusesSingleLinkOfOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_PHIAL_POUR_REFUSED =
+            TEST_FUNCTIONS.register("container_phial_pour_refused_by_vessel", () -> ContainerGameTests::phialPourRefusedByVessel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_STORAGE_JAR =
+            TEST_FUNCTIONS.register("natron_sponge_empties_storage_jar", () -> NatronSpongeGameTests::spongeEmptiesStorageJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_IS_REUSABLE =
+            TEST_FUNCTIONS.register("natron_sponge_is_reusable", () -> NatronSpongeGameTests::spongeIsReusable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_IGNORES_EMPTY_CONTAINER =
+            TEST_FUNCTIONS.register("natron_sponge_ignores_empty_container", () -> NatronSpongeGameTests::spongeIgnoresEmptyContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_REFUSED_MID_PASS =
+            TEST_FUNCTIONS.register("natron_sponge_refused_mid_pass", () -> NatronSpongeGameTests::spongeRefusedMidPass);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_DRAINS_RAW_INPUT =
+            TEST_FUNCTIONS.register("natron_sponge_drains_raw_input", () -> NatronSpongeGameTests::spongeDrainsRawInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_FINISHED_RESULT =
+            TEST_FUNCTIONS.register("natron_sponge_empties_finished_result", () -> NatronSpongeGameTests::spongeEmptiesFinishedResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPONGE_EMPTIES_TROUGH =
+            TEST_FUNCTIONS.register("natron_sponge_empties_trough_tank", () -> NatronSpongeGameTests::spongeEmptiesTroughTank);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_DRAINS_TROUGH_LEFTOVER =
+            TEST_FUNCTIONS.register("spout_drains_trough_leftover", () -> SpoutHostGameTests::spoutDrainsLeftoverFromTrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_HOLDS_TROUGH_USABLE =
+            TEST_FUNCTIONS.register("spout_holds_trough_usable_libation", () -> SpoutHostGameTests::spoutHoldsUsableTroughLibation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_PLACEMENT_FOLLOWS_HOST =
+            TEST_FUNCTIONS.register("spout_placement_follows_host", () -> SpoutHostGameTests::spoutPlacementFollowsHost);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROUGH_NOTCH_FOLLOWS_SPOUTS =
+            TEST_FUNCTIONS.register("trough_notch_follows_spouts", () -> SpoutHostGameTests::troughNotchFollowsSpouts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_FOLLOWS_REPLACED_HOST =
+            TEST_FUNCTIONS.register("spout_follows_replaced_host", () -> SpoutHostGameTests::spoutFollowsReplacedHost);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VESSEL_OLD_SAVES_LOAD =
+            TEST_FUNCTIONS.register("vessel_old_saves_load", () -> ContainerGameTests::oldVesselSavesLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS =
+            TEST_FUNCTIONS.register("libation_tank_only_accepts_identical_chains_within_limits", () -> LibationGameTests::libationTankOnlyAcceptsIdenticalChainsWithinLimits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_SURVIVES_RELOAD =
+            TEST_FUNCTIONS.register("libation_tank_survives_reload", () -> LibationGameTests::libationTankSurvivesReload);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_FULL_TRANSFER_KEEPS_REMAINDER =
+            TEST_FUNCTIONS.register("libation_full_transfer_keeps_remainder", () -> LibationGameTests::fullTransferKeepsRemainder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_EXTERNAL_CAPABILITY_WORKS_IN_MB =
+            TEST_FUNCTIONS.register("libation_external_capability_works_in_mb", () -> LibationGameTests::externalCapabilityWorksInMb);
+
+    // --- Chain math (pure) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_VAULT_EXAMPLES =
+            TEST_FUNCTIONS.register("chain_settling_vault_examples", () -> ChainGameTests::settlingVaultExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_COAL_ANNULS_SAP =
+            TEST_FUNCTIONS.register("chain_settling_coal_annuls_sap", () -> ChainGameTests::settlingCoalAnnulsSapAtTheEnd);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_FLINT_THEN_SAPLING_ANNULS_ASH =
+            TEST_FUNCTIONS.register("chain_settling_flint_then_sapling_annuls_ash", () -> ChainGameTests::settlingFlintThenSaplingAnnulsAsh);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_DIRT_TWICE_THEN_COAL_ANNULS_SAP =
+            TEST_FUNCTIONS.register("chain_settling_dirt_twice_then_coal_annuls_sap", () -> ChainGameTests::settlingDirtTwiceThenCoalAnnulsSap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_ROUTE_CHARCOAL_TWICE =
+            TEST_FUNCTIONS.register("chain_route_charcoal_twice_basin_imbuing", () -> ChainGameTests::routeCharcoalTwiceBasinImbuing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_ROUTE_OAK_LOG_TWICE =
+            TEST_FUNCTIONS.register("chain_route_oak_log_twice_union_alembic_imbuing", () -> ChainGameTests::routeOakLogTwiceUnionAlembicImbuing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_ROUTE_FLINT_FOUR_TIMES =
+            TEST_FUNCTIONS.register("chain_route_flint_four_times_basin_sapling_imbuing", () -> ChainGameTests::routeFlintFourTimesBasinSaplingImbuing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_ADJACENT_LINKS_STACK =
+            TEST_FUNCTIONS.register("chain_settling_adjacent_links_stack", () -> ChainGameTests::settlingAdjacentLinksStack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_LIMITS_BLOCK_OFFERS =
+            TEST_FUNCTIONS.register("chain_settling_limits_block_offers", () -> ChainGameTests::settlingLimitsBlockOffers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_UNION_EXAMPLES =
+            TEST_FUNCTIONS.register("chain_union_examples", () -> ChainGameTests::unionExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_DISTILLATION_EXAMPLES =
+            TEST_FUNCTIONS.register("chain_distillation_examples", () -> ChainGameTests::distillationExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_PURIFICATION_EXAMPLES =
+            TEST_FUNCTIONS.register("chain_purification_examples", () -> ChainGameTests::purificationExamples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_IMBUING_CORE_AND_CONSUMPTION =
+            TEST_FUNCTIONS.register("chain_imbuing_core_and_consumption", () -> ChainGameTests::imbuingCoreAndConsumption);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_DISSIPATION_ROUNDS_KA_DOWN =
+            TEST_FUNCTIONS.register("chain_dissipation_rounds_ka_down", () -> ChainGameTests::dissipationRoundsKaDown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_PARTIAL_AND_FULL_PORTIONS_RULE =
+            TEST_FUNCTIONS.register("chain_partial_and_full_portions_rule", () -> ChainGameTests::partialAndFullPortionsRule);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP =
+            TEST_FUNCTIONS.register("chain_codec_shorthand_and_round_trip", () -> ChainGameTests::chainCodecShorthandAndRoundTrip);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_PRINCIPLE_RULES_AND_UNION_TABLE =
+            TEST_FUNCTIONS.register("chain_principle_rules_and_union_table", () -> ChainGameTests::principleRulesAndUnionTable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_FILLED_PHIAL_PER_PRINCIPLE =
+            TEST_FUNCTIONS.register("chain_filled_phial_per_principle", () -> ChainGameTests::filledPhialPerPrinciple);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_FILLED_PHIAL_JOINS_PRINCIPLES =
+            TEST_FUNCTIONS.register("chain_filled_phial_joins_principles", () -> ChainGameTests::filledPhialJoinsPrinciples);
 
     // --- Persistence ---
 
@@ -575,13 +1043,37 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_MILESTONES_ARE_HIDDEN_ROOTS =
             TEST_FUNCTIONS.register("golem_milestones_are_hidden_roots", () -> ProgressionGameTests::golemMilestonesAreHiddenRoots);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VISIBLE_ADVANCEMENTS_ARE_REMOVED =
-            TEST_FUNCTIONS.register("visible_advancements_are_removed", () -> ProgressionGameTests::visibleAdvancementsAreRemoved);
 
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerProgressionTests(event);
+        registerChainTests(event);
+    }
+
+    private static void registerChainTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("chain"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, CHAIN_SETTLING_VAULT_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_COAL_ANNULS_SAP, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_FLINT_THEN_SAPLING_ANNULS_ASH, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_DIRT_TWICE_THEN_COAL_ANNULS_SAP, environment, structure, 40, 0);
+        registerTest(event, CHAIN_ROUTE_CHARCOAL_TWICE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_ROUTE_OAK_LOG_TWICE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_ROUTE_FLINT_FOUR_TIMES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_ADJACENT_LINKS_STACK, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_LIMITS_BLOCK_OFFERS, environment, structure, 40, 0);
+        registerTest(event, CHAIN_UNION_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_DISTILLATION_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_PURIFICATION_EXAMPLES, environment, structure, 40, 0);
+        registerTest(event, CHAIN_IMBUING_CORE_AND_CONSUMPTION, environment, structure, 40, 0);
+        registerTest(event, CHAIN_DISSIPATION_ROUNDS_KA_DOWN, environment, structure, 40, 0);
+        registerTest(event, CHAIN_PARTIAL_AND_FULL_PORTIONS_RULE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, CHAIN_PRINCIPLE_RULES_AND_UNION_TABLE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_FILLED_PHIAL_PER_PRINCIPLE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_FILLED_PHIAL_JOINS_PRINCIPLES, environment, structure, 40, 0);
     }
 
     private static void registerProgressionTests(RegisterGameTestsEvent event) {
@@ -601,7 +1093,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, AXIOM_GIVEN_GRANTS_RESEARCH_FACT, environment, structure, 40, 0);
         registerTest(event, KUDURRU_ENTRY_EXISTS, environment, structure, 40, 0);
         registerTest(event, GOLEM_MILESTONES_ARE_HIDDEN_ROOTS, environment, structure, 40, 0);
-        registerTest(event, VISIBLE_ADVANCEMENTS_ARE_REMOVED, environment, structure, 40, 0);
     }
 
     private static void registerGolemTests(RegisterGameTestsEvent event) {
@@ -616,6 +1107,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerFarmingTests(event, environment, structure);
         registerLumberjackTests(event, environment, structure);
         registerLibationTests(event, environment, structure);
+        registerAlchemyTests(event, environment, structure);
+        registerImbuingTests(event, environment, structure);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -699,6 +1192,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IN_WORLD_TOOL_EQUIP_SWAPS_TOOLS, environment, structure, 40, 0);
         registerTest(event, CARRY_IS_ONLY_NON_TOOL_ITEMS, environment, structure, 40, 0);
         registerTest(event, AXIOM_GIVEN_LUMBERJACK_WITHOUT_AXE_REPORTS_MISSING_TOOL, environment, structure, 80, 0);
+        registerTest(event, AXIOM_IMBUED_APPLIES_ATTRIBUTES_AND_REMOVAL_RESTORES_THEM, environment, structure, 40, 0);
+        registerTest(event, AXIOM_REMOVING_SILT_CLAMPS_HEALTH, environment, structure, 40, 0);
+        registerTest(event, AXIOM_DEATH_DROP_KEEPS_IMBUEMENT, environment, structure, 40, 0);
+        registerTest(event, AXIOM_GOLEM_ITEM_ROUND_TRIP_KEEPS_IMBUEMENT, environment, structure, 40, 0);
+        registerTest(event, AXIOM_SAP_YIELDS_ONE_UNIT_OF_MAIN_DROP, environment, structure, 40, 0);
+        registerTest(event, AXIOM_NO_SAP_NO_EXTRA_DROP, environment, structure, 40, 0);
+        registerTest(event, AXIOM_ASH_EXTENDS_INTERACTION_REACH, environment, structure, 40, 0);
+        registerTest(event, AXIOM_COMPOUND_COUNTS_FOR_BOTH_PRIMALS, environment, structure, 40, 0);
     }
 
     private static void registerRemovalTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -774,38 +1275,166 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     private static void registerLibationTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, LIBATION_SPOUT_OPENS_HOLE_IN_SLAB, environment, structure, 40, 0);
         registerTest(event, LIBATION_SPOUT_POPS_OFF_WHEN_HOST_IS_REMOVED, environment, structure, 40, 0);
-        registerTest(event, LIBATION_SPOUT_OPENS_FROM_REDSTONE, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SPOUT_IS_PLACED_OPEN, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SPOUT_CLOSES_FROM_REDSTONE, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SPOUT_REOPENS_WHEN_UNPOWERED, environment, structure, 40, 0);
+        registerTest(event, LIBATION_HAND_OPENED_SPOUT_SURVIVES_NEIGHBOUR_UPDATE, environment, structure, 40, 0);
+        registerTest(event, SLAB_SPOUT_PLACES_FROM_HAND, environment, structure, 40, 0);
+        registerTest(event, TROUGH_DOES_NOT_TAKE_TAP, environment, structure, 40, 0);
+        registerTest(event, NEMSET_TAKES_IDENTICAL_CHAIN_ONLY, environment, structure, 40, 0);
+        registerTest(event, NEMSET_CAPACITY_IS_2000, environment, structure, 40, 0);
+        registerTest(event, NEMSET_DRAINS_THROUGH_OPEN_TAP, environment, structure, 160, 0);
+        registerTest(event, NEMSET_COMPARATOR_SHOWS_FILL_LEVEL, environment, structure, 40, 0);
+        registerTest(event, NEMSET_CAPABILITY_DRAINS_POOL, environment, structure, 40, 0);
+        registerTest(event, NEMSET_EMPTY_PHIAL_TAKES_FROM_JAR, environment, structure, 40, 0);
+        registerTest(event, NEMSET_BROKEN_KEEPS_CONTENTS, environment, structure, 100, 0);
+        registerTest(event, NEMSET_SLAB_CLAY_POOLS_SILT, environment, structure, 500, 0);
+        registerTest(event, VASE_LOTUS_CAPACITY_IS_1000, environment, structure, 40, 0);
+        registerTest(event, VASE_PAPYRUS_KEEPS_CONTENTS_WHEN_BROKEN, environment, structure, 100, 0);
+        registerTest(event, VASE_LOTUS_DRAINS_THROUGH_OPEN_TAP, environment, structure, 160, 0);
+        registerTest(event, SEMA_SILT_ASH_JOINS, environment, structure, 80, 0);
+        registerTest(event, SEMA_SILT_TWICE_STACKS, environment, structure, 80, 0);
+        registerTest(event, SEMA_ASH_STACKS_AT_CONTACT, environment, structure, 80, 0);
+        registerTest(event, SEMA_DIFFERENT_CHAIN_APPENDS, environment, structure, 80, 0);
+        registerTest(event, SEMA_OPPOSED_PRINCIPLE_ANNULS, environment, structure, 80, 0);
+        registerTest(event, SEMA_ANNIHILATION_MAKES_NOTHING, environment, structure, 80, 0);
+        registerTest(event, SEMA_LIMIT_BLOCKS_JOIN, environment, structure, 80, 0);
+        registerTest(event, SEMA_OTHER_CHAIN_IN_OUTPUT_BLOCKS, environment, structure, 80, 0);
+        registerTest(event, SEMA_FULL_OUTPUT_BLOCKS_JOIN, environment, structure, 80, 0);
+        registerTest(event, SEMA_REDSTONE_PAUSES_CYCLE, environment, structure, 160, 0);
+        registerTest(event, SEMA_TWO_BASE_VASES_INVALID, environment, structure, 80, 0);
+        registerTest(event, SEMA_SHORT_VASE_WAITS, environment, structure, 80, 0);
+        registerTest(event, SEMA_SHARED_BASE_FEEDS_TWO_TABLES, environment, structure, 80, 0);
+        registerTest(event, SEMA_OUTPUT_DRAINS_THROUGH_TAP, environment, structure, 260, 0);
+        registerTest(event, SEMA_COMPARATOR_SHOWS_CYCLES, environment, structure, 40, 0);
+        registerTest(event, SEMA_TAKES_NO_INPUT, environment, structure, 40, 0);
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
+        registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);
         registerTest(event, LIBATION_DRAIN_STOPS_WHEN_STORAGE_IS_EMPTY, environment, structure, 600, 0);
         registerTest(event, LIBATION_SYNC_THROTTLE_FLUSHES_AT_THE_INTERVAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT, environment, structure, 40, 0);
-        registerTest(event, LIBATION_STEEPING_DOES_NOT_COMPLETE_INSTANTLY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_STEEPING_MAKES_QUICKENED_CLAY, environment, structure, 300, 0);
-        registerTest(event, LIBATION_STEEPING_COMPLETES_AFTER_RECIPE_TIME, environment, structure, 300, 0);
-        registerTest(event, LIBATION_STEEPING_WAITS_FOR_PRINCIPLES, environment, structure, 400, 0);
-        registerTest(event, LIBATION_CURING_SURVIVES_RELOAD, environment, structure, 300, 0);
-        registerTest(event, LIBATION_STEEPING_SURVIVES_RELOAD, environment, structure, 300, 0);
-        registerTest(event, LIBATION_STEEPING_RESETS_WHEN_ITEM_IS_REMOVED, environment, structure, 300, 0);
-        registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600, 0);
-        registerTest(event, LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL, environment, structure, 1000, 0);
-        registerTest(event, LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS, environment, structure, 600, 0);
-        registerTest(event, LIBATION_TROUGH_HOPPER_STEEPS_AND_RELEASES_ITEM, environment, structure, 300, 0);
-        registerTest(event, LIBATION_TROUGH_REFUSES_UNSTEEPABLE_FOR_PLAYER_AND_HOPPER, environment, structure, 40, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, DRYING_CLAY_PHIAL_DRIES, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, DRYING_SLAB_HOLDS_NO_LIBATION, environment, structure, 40, 0);
+        registerTest(event, TROUGH_IS_PROCESSING_ONLY_WHILE_IT_WORKS, environment, structure, 40, 0);
+        registerTest(event, OLD_DRYING_SLAB_SAVE_LOADS, environment, structure, 40, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL, environment, structure, 1000 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_SLAB_HOPPER_INSERTS_WASHABLE_ONLY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_SLAB_LETS_PHIALS_DRAW_STORED_PRINCIPLES, environment, structure, 300, 0);
-        registerTest(event, LIBATION_RECIPE_CACHE_LOOKS_UP_AGAIN_AFTER_RELOAD, environment, structure, 40, 0);
-        registerTest(event, LIBATION_DRYING_SLAB_TOP_UP_KEEPS_PROGRESS, environment, structure, 600, 0);
-        registerTest(event, LIBATION_PRINCIPLE_STORAGE_SHARES_CAPACITY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_STEEPING_MULTI_ITEM_WAITS_FOR_EXTRACTION, environment, structure, 300, 0);
-        registerTest(event, LIBATION_PRINCIPLE_STORAGE_LOADS_BY_IDENTITY, environment, structure, 40, 0);
-        registerTest(event, LIBATION_PRINCIPLE_BLOCK_CAPABILITIES, environment, structure, 300, 0);
-        registerTest(event, LIBATION_CLAY_PHIAL_FILLS_POURS_AND_STACKS, environment, structure, 40, 0);
-        registerTest(event, LIBATION_CLAY_PHIAL_SEPARATES_MIXED_PRINCIPLES, environment, structure, 40, 0);
-        registerTest(event, LIBATION_NATRON_SPONGE_BLOTS_AND_PURGES, environment, structure, 40, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_TOP_UP_KEEPS_PROGRESS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS, environment, structure, 40, 0);
+        registerTest(event, LIBATION_TANK_SURVIVES_RELOAD, environment, structure, 40, 0);
+        registerTest(event, LIBATION_FULL_TRANSFER_KEEPS_REMAINDER, environment, structure, 40, 0);
+        registerTest(event, LIBATION_EXTERNAL_CAPABILITY_WORKS_IN_MB, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
+        registerTest(event, LIBATION_ALEMBIC_RECIPE_TAKES_ONLY_EMPTY_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
+    }
+
+    private static void registerAlchemyTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, ALCHEMY_SLAB_DISSOLVES_FRONT_FIRST, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_SLAB_DISSOLVES_COAL_FIRST, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_SLAB_QUEUE_MERGES_ONLY_INTO_LAST_STACK, environment, structure, 40, 0);
+        registerTest(event, ALCHEMY_SLAB_LOADS_OLDER_SAVE_WITH_FULL_QUEUE, environment, structure, 40, 0);
+        registerTest(event, ALCHEMY_CREATIVE_BREAK_DROPS_FILLED_SLAB, environment, structure, 40, 0);
+        registerTest(event, ALCHEMY_CREATIVE_BREAK_DROPS_NOTHING_FROM_EMPTY_SLAB, environment, structure, 40, 0);
+        registerTest(event, ALCHEMY_SLAB_WAITS_FOR_WATER, environment, structure, 200, 0);
+        registerTest(event, ALCHEMY_BASIN_UNIONS_IN_LIGHT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, ALCHEMY_BASIN_IDLES_IN_DARKNESS, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, ALCHEMY_STEEPING_JAR_UNIONS_IN_DARKNESS, environment, structure, 400, 0);
+        registerTest(event, ALCHEMY_STEEPING_JAR_UNIONS_LEAVES_INTO_UNGUENT, environment, structure, 600, 0);
+        registerTest(event, ALCHEMY_ALEMBIC_DISTILLS, environment, structure, 300, 0);
+        registerTest(event, ALCHEMY_NATRON_BED_PURIFIES_INTO_BYPRODUCT, environment, structure, 400, 0);
+        registerTest(event, ALCHEMY_NATRON_BED_LOSES_BYPRODUCT_WITHOUT_DREGS_JAR, environment, structure, 400, 0);
+        registerTest(event, ALCHEMY_DREGS_JAR_REFUSES_OTHER_CHAIN, environment, structure, 400, 0);
+        registerTest(event, CHANNEL_LINE_CARRIES_TO_FAR_EXIT, environment, structure, 800, 0);
+        registerTest(event, CHANNEL_CORNER_CARRIES_TO_EXIT, environment, structure, 1000, 0);
+        registerTest(event, CHANNEL_JUNCTION_SPLITS_TO_TWO_EXITS, environment, structure, 800, 0);
+        registerTest(event, CHANNEL_SEALED_SIDE_STOPS_FLOW, environment, structure, 500, 0);
+        registerTest(event, CHANNEL_DIFFERENT_CHAINS_DO_NOT_MIX, environment, structure, 300, 0);
+        registerTest(event, CHANNEL_EXIT_FOLLOWS_BLOCK_BELOW, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_PLACED_BY_ITEM_CONNECTS_SIDEWAYS, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_SNEAK_USE_TOGGLES_SIDE, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_SEALED_SIDE_HAS_PLUG, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_TWO_PAIR_SEALED_RUN_KEEPS_SEAL, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_THREE_PAIR_SEALED_RUN_BECOMES_PARTED, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_PARTED_RUN_REVERTS_WHEN_MIDDLE_PAIR_OPENS, environment, structure, 100, 0);
+        registerTest(event, CHANNEL_PARTED_RUN_REVERTS_WHEN_END_PAIR_OPENS, environment, structure, 60, 0);
+        registerTest(event, CHANNEL_PARTED_SIDE_STOPS_FLOW, environment, structure, 300, 0);
+        registerTest(event, CHANNEL_TAP_FEEDS_EXIT_STRAIGHT_DOWN, environment, structure, 300, 0);
+        registerTest(event, CHANNEL_HOLDS_WHEN_RECEIVER_REFUSES, environment, structure, 400, 0);
+        registerTest(event, CHANNEL_REFUSES_OTHER_CHAIN_AND_HOLDS, environment, structure, 300, 0);
+        registerTest(event, CHANNEL_IGNORES_EMPTY_CLAY_PHIAL, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_IGNORES_FILLED_CLAY_PHIAL, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_IGNORES_NATRON_SPONGE, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_SAVE_ROUND_TRIP_KEEPS_CONTENTS, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_KEEPS_DRAIN_COLOUR_ACROSS_SAVE, environment, structure, 200, 0);
+        registerTest(event, CHANNEL_BREAK_KEEPS_CONTENTS, environment, structure, 60, 0);
+        registerTest(event, LIFT_DELIVERS_TO_DOWNSTREAM_EXIT, environment, structure, 500, 0);
+        registerTest(event, LIFT_SPLITS_AT_DIFFERENT_HEIGHTS, environment, structure, 500, 0);
+        registerTest(event, LIFT_SKIPS_OUTLETS_ABOVE_EIGHTH_RISER, environment, structure, 500, 0);
+        registerTest(event, LIFT_TOP_OUTPUT_FILLS_VESSEL_ABOVE, environment, structure, 500, 0);
+        registerTest(event, LIFT_WITHOUT_FUEL_DOES_NOT_MOVE, environment, structure, 300, 0);
+        registerTest(event, LIFT_FUEL_BURNS_ONLY_WHILE_MOVING, environment, structure, 500, 0);
+        registerTest(event, LIFT_REDSTONE_PAUSES_IT, environment, structure, 600, 0);
+        registerTest(event, LIFT_REFUSES_OTHER_CHAIN, environment, structure, 250, 0);
+        registerTest(event, LIFT_SKIPS_LOOPING_OUTLET_AND_RECOVERS, environment, structure, 600, 0);
+        registerTest(event, LIFT_PLACED_FROM_ITEM_IS_UNLIT_AT_ONCE, environment, structure, 40, 0);
+        registerTest(event, RISER_PLACED_FROM_ITEM_IS_SETTLED_AT_ONCE, environment, structure, 40, 0);
+        registerTest(event, CHANNEL_DEFAULT_STATE_IS_SETTLED, environment, structure, 40, 0);
+        registerTest(event, LIFT_IGNORES_STALE_OUTLET_BESIDE_AIR, environment, structure, 40, 0);
+        registerTest(event, LIFT_SKIPS_REFUSING_OUTLET, environment, structure, 120, 0);
+        registerTest(event, ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE, environment, structure, 40, 0);
+        registerTest(event, ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
+        registerTest(event, CONTAINER_SLAB_REFUSES_DIFFERENT_LIBATION, environment, structure, 200, 0);
+        registerTest(event, CONTAINER_SLAB_TAKES_IDENTICAL_CHAIN, environment, structure, 200, 0);
+        registerTest(event, CONTAINER_TAP_RESULTS_HOLDS_RAW, environment, structure, 100, 0);
+        registerTest(event, CONTAINER_TAP_RESULTS_DRAINS, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, CONTAINER_STEEPING_MID_CURE, environment, structure, 150, 0);
+        registerTest(event, VESSEL_OLD_SAVES_LOAD, environment, structure, 40, 0);
+        registerTest(event, CONTAINER_PHIAL_REFUSED_MID_PASS, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_PHIAL_REFUSED_ON_RAW, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_PHIAL_TAKES_RESULT, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, CONTAINER_TAP_HOLDS_AT_REFUSING, environment, structure, 260, 0);
+        registerTest(event, CONTAINER_STUCK_CONTENTS_DRAIN, environment, structure, 260, 0);
+        registerTest(event, CONTAINER_CHANNEL_NETWORK_ACCEPTING_EXIT, environment, structure, 460, 0);
+        registerTest(event, CONTAINER_ALEMBIC_REFUSES_SINGLE_LINK, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_WABET_REFUSES_NO_PAIR, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_NATRON_REFUSES_SINGLE_ONE, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_PHIAL_POUR_REFUSED, environment, structure, 60, 0);
+        registerTest(event, SPONGE_EMPTIES_STORAGE_JAR, environment, structure, 60, 0);
+        registerTest(event, SPONGE_IS_REUSABLE, environment, structure, 60, 0);
+        registerTest(event, SPONGE_IGNORES_EMPTY_CONTAINER, environment, structure, 60, 0);
+        registerTest(event, SPONGE_REFUSED_MID_PASS, environment, structure, 60, 0);
+        registerTest(event, SPONGE_DRAINS_RAW_INPUT, environment, structure, 60, 0);
+        registerTest(event, SPONGE_EMPTIES_FINISHED_RESULT, environment, structure, 280, 0);
+        registerTest(event, SPONGE_EMPTIES_TROUGH, environment, structure, 60, 0);
+        registerTest(event, SPOUT_DRAINS_TROUGH_LEFTOVER, environment, structure, 400, 0);
+        registerTest(event, SPOUT_HOLDS_TROUGH_USABLE, environment, structure, 400, 0);
+        registerTest(event, SPOUT_PLACEMENT_FOLLOWS_HOST, environment, structure, 60, 0);
+        registerTest(event, SPOUT_FOLLOWS_REPLACED_HOST, environment, structure, 60, 0);
+        registerTest(event, TROUGH_NOTCH_FOLLOWS_SPOUTS, environment, structure, 60, 0);
+    }
+
+    private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA, environment, structure, 300, 0);
+        registerTest(event, IMBUING_PITCH_FROM_CHARCOAL, environment, structure, 300, 0);
+        registerTest(event, IMBUING_AXIOM_REACHES_MAXIMUM_POTENCY, environment, structure, 300, 0);
+        registerTest(event, IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY, environment, structure, 300, 0);
+        registerTest(event, IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE, environment, structure, 300, 0);
+        registerTest(event, IMBUING_REFUSES_WRONG_CORE, environment, structure, 400, 0);
+        registerTest(event, IMBUING_DRYING_COPIES_IMBUEMENT, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_NEEDS_LIGHT, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_NATRON_FROM_SAND, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_BRASS_FROM_COPPER, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_COPPER_WITH_LOAM_AND_ASH, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
     }
 
     private static void registerTest(

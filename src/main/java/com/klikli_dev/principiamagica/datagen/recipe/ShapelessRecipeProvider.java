@@ -10,17 +10,14 @@ import com.google.gson.JsonObject;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -44,7 +41,6 @@ public class ShapelessRecipeProvider implements DataProvider {
     private final CompletableFuture<HolderLookup.Provider> lookupProvider;
 
     private RegistryOps<JsonElement> registryOps;
-    private HolderGetter<Item> items;
 
     public ShapelessRecipeProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         this.pathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "recipe");
@@ -60,7 +56,6 @@ public class ShapelessRecipeProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput output) {
         return this.lookupProvider.thenCompose(provider -> {
             this.registryOps = provider.createSerializationContext(JsonOps.INSTANCE);
-            this.items = provider.lookupOrThrow(Registries.ITEM);
 
             Map<Identifier, JsonObject> recipes = new LinkedHashMap<>();
             this.buildRecipes(RecipeDataWriter.collector(recipes));
@@ -69,28 +64,27 @@ public class ShapelessRecipeProvider implements DataProvider {
     }
 
     private void buildRecipes(BiConsumer<Identifier, JsonObject> consumer) {
-        this.shapeless(consumer, ItemRegistry.PRINCIPIA.get(), 1, List.of(Items.BOOK, Items.CLAY_BALL));
+        this.shapeless(consumer, ItemRegistry.PRINCIPIA.get(), 1, List.of(Items.CLAY_BALL, Items.CLAY_BALL, Items.CLAY_BALL, Items.SUGAR_CANE));
 
-        this.shapeless(consumer, ItemRegistry.IMPRINT_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), Items.CLAY_BALL));
+        // Two quickened clay, not one: the axiom tablet is the stylus and one quickened clay, so the imprint tablet must differ.
+        this.shapeless(consumer, ItemRegistry.IMPRINT_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), ItemRegistry.QUICKENED_CLAY.get(), ItemRegistry.QUICKENED_CLAY.get()));
 
-        this.shapeless(consumer, ItemRegistry.AXIOM_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), ItemRegistry.QUICKENED_CLAY.get(), ItemRegistry.QUICKENED_CLAY.get()));
+        this.shapeless(consumer, ItemRegistry.AXIOM_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), ItemRegistry.QUICKENED_CLAY.get()));
 
-        this.shapelessIngredients(consumer, ItemRegistry.AXIOM_OF_HARVEST_UNFIRED.get(), 1, List.of(
-                Ingredient.of(ItemRegistry.COPPER_STYLUS.get()),
-                Ingredient.of(ItemRegistry.AXIOM_TABLET.get()),
-                Ingredient.of(Items.WHEAT),
-                Ingredient.of(Items.WHEAT_SEEDS)));
-
-        this.shapelessIngredients(consumer, ItemRegistry.AXIOM_OF_FELLING_UNFIRED.get(), 1, List.of(
-                Ingredient.of(ItemRegistry.COPPER_STYLUS.get()),
-                Ingredient.of(ItemRegistry.AXIOM_TABLET.get()),
-                Ingredient.of(this.items.getOrThrow(ItemTags.SAPLINGS)),
-                Ingredient.of(this.items.getOrThrow(ItemTags.LOGS))));
-
-        Ingredient sand = Ingredient.of(this.items.getOrThrow(ItemTags.SAND));
+        Ingredient natron = Ingredient.of(ItemRegistry.NATRON.get());
         this.shapelessIngredients(consumer, ItemRegistry.NATRON_SPONGE.get(), 8, List.of(
                 Ingredient.of(ItemRegistry.QUICKENED_CLAY.get()),
-                sand, sand, sand));
+                natron, natron, natron));
+
+        this.shapeless(consumer, ItemRegistry.BRASS_NUGGET.get(), 9, List.of(ItemRegistry.BRASS_INGOT.get()));
+        this.shapelessIngredients(consumer, PrincipiaMagica.loc("brass_ingot_from_nuggets"), ItemRegistry.BRASS_INGOT.get(), 1,
+                List.of(Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),
+                        Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),
+                        Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),
+                        Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),
+                        Ingredient.of(ItemRegistry.BRASS_NUGGET.get())));
+        this.shapelessIngredients(consumer, PrincipiaMagica.loc("brass_ingot_from_brass_block"), ItemRegistry.BRASS_INGOT.get(), 9,
+                List.of(Ingredient.of(ItemRegistry.BRASS_BLOCK.get())));
     }
 
     private void shapeless(BiConsumer<Identifier, JsonObject> consumer, ItemLike result, int count, List<ItemLike> ingredients) {
@@ -98,6 +92,10 @@ public class ShapelessRecipeProvider implements DataProvider {
     }
 
     private void shapelessIngredients(BiConsumer<Identifier, JsonObject> consumer, ItemLike result, int count, List<Ingredient> ingredients) {
+        this.shapelessIngredients(consumer, PrincipiaMagica.loc(this.itemPath(result)), result, count, ingredients);
+    }
+
+    private void shapelessIngredients(BiConsumer<Identifier, JsonObject> consumer, Identifier id, ItemLike result, int count, List<Ingredient> ingredients) {
         JsonObject json = new JsonObject();
         json.addProperty("type", RECIPE_TYPE);
         json.addProperty("category", "misc");
@@ -108,7 +106,7 @@ public class ShapelessRecipeProvider implements DataProvider {
 
         json.add("result", ItemStackTemplate.CODEC.encodeStart(this.registryOps, new ItemStackTemplate(result.asItem().builtInRegistryHolder(), count, DataComponentPatch.EMPTY)).getOrThrow());
 
-        consumer.accept(PrincipiaMagica.loc(this.itemPath(result)), json);
+        consumer.accept(id, json);
     }
 
     private String itemPath(ItemLike item) {

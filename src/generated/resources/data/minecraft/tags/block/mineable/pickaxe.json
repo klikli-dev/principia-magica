@@ -3,9 +3,21 @@
     "principiamagica:libation_slab",
     "principiamagica:libation_spout",
     "principiamagica:vessel_tap",
-    "principiamagica:catch_trough",
+    "principiamagica:imbuing_trough",
     "principiamagica:wabet_basin",
     "principiamagica:steeping_jar",
-    "principiamagica:drying_slab"
+    "principiamagica:alembic",
+    "principiamagica:natron_bed",
+    "principiamagica:storage_jar",
+    "principiamagica:dregs_jar",
+    "principiamagica:nemset_jar",
+    "principiamagica:lotus_vase",
+    "principiamagica:papyrus_vase",
+    "principiamagica:sema_table",
+    "principiamagica:libation_channel",
+    "principiamagica:libation_riser",
+    "principiamagica:libation_lift",
+    "principiamagica:drying_slab",
+    "principiamagica:brass_block"
   ]
 }

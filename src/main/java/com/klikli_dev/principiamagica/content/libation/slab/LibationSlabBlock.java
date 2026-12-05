@@ -11,8 +11,10 @@ import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -78,6 +80,25 @@ public class LibationSlabBlock extends BaseEntityBlock {
         }
     }
 
+    /**
+     * A creative player does not get the loot table drop, so a slab that holds contents drops its item here, the way a shulker box does.
+     * Its item keeps the water, the libation and the queue, see {@link LibationSlabBlockEntity#collectImplicitComponents}. An empty slab drops nothing.
+     */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && player.preventsBlockDrops() && level.getBlockEntity(pos) instanceof LibationSlabBlockEntity slab) {
+            DataComponentMap components = slab.collectComponents();
+            if (!components.isEmpty()) {
+                ItemStack stack = new ItemStack(this);
+                stack.applyComponents(components);
+                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
@@ -105,10 +126,8 @@ public class LibationSlabBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.is(ItemRegistry.LIBATION_SPOUT.get())
-                || stack.is(ItemRegistry.CLAY_PHIAL.get())
-                || stack.is(ItemRegistry.NATRON_SPONGE.get())) {
-            // Let the spout be placed and phial/sponge handle their own principle interactions instead of treating them as washable items.
+        if (stack.is(ItemRegistry.CLAY_PHIAL.get()) || stack.is(ItemRegistry.NATRON_SPONGE.get())) {
+            // Phial and sponge handle their own principle interactions instead of treating them as washable items.
             return InteractionResult.PASS;
         }
         return LibationUtils.useItemOn(level, pos, stack, player, hand);

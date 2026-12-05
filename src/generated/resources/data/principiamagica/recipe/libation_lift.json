@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "C": "principiamagica:brass_ingot",
+    "F": "minecraft:furnace",
+    "P": "principiamagica:pitch"
+  },
+  "pattern": [
+    "C C",
+    "CFC",
+    "BPB"
+  ],
+  "result": {
+    "id": "principiamagica:libation_lift"
+  }
+}

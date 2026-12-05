@@ -21,9 +21,12 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * Renders the water of the slab and the front stack of its queue, which lies in the centre of the water while it dissolves.
+ */
 public class LibationSlabRenderer implements BlockEntityRenderer<LibationSlabBlockEntity, LibationSlabRenderState> {
 
-    private static final float ITEM_SCALE = 0.5F;
+    private static final float ITEM_SCALE = 0.55F;
     private static final float MIN_DISSOLVE_SCALE = 0.05F;
 
     private final ItemModelResolver itemModelResolver;
@@ -43,7 +46,7 @@ public class LibationSlabRenderer implements BlockEntityRenderer<LibationSlabBlo
     public void extractRenderState(LibationSlabBlockEntity blockEntity, LibationSlabRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.spoutSide = blockEntity.getBlockState().getValue(LibationSlabBlock.SPOUT).direction();
-        state.items = FlatItems.extract(this.itemModelResolver, blockEntity.getLevel(), single(blockEntity.getStack()), blockEntity.getBlockPos());
+        state.items = FlatItems.extract(this.itemModelResolver, blockEntity.getLevel(), front(blockEntity.getQueue()), blockEntity.getBlockPos());
         state.dissolvingSlot = blockEntity.getDissolveSlot();
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
         state.dissolveScale = blockEntity.isDissolving()
@@ -64,10 +67,10 @@ public class LibationSlabRenderer implements BlockEntityRenderer<LibationSlabBlo
             poseStack.popPose();
         }
 
+        float surfaceY = state.water.visible
+                ? state.water.surfaceY + LibationGeometry.ITEM_LIFT
+                : LibationGeometry.SLAB_SURFACE_Y * LibationGeometry.PIXEL;
         if (!state.items.isEmpty()) {
-            float surfaceY = state.water.visible
-                    ? state.water.surfaceY + LibationGeometry.ITEM_LIFT
-                    : LibationGeometry.SLAB_SURFACE_Y * LibationGeometry.PIXEL;
             float center = LibationGeometry.SLAB_ITEM_CENTER * LibationGeometry.PIXEL;
             FlatItems.submit(poseStack, submitNodeCollector, state.items.get(0), center, surfaceY, center, 0.0F,
                     ITEM_SCALE * state.dissolveScale, state.lightCoords);
@@ -75,9 +78,10 @@ public class LibationSlabRenderer implements BlockEntityRenderer<LibationSlabBlo
     }
 
     /**
-     * A single copy of the stack, or an empty list for an empty stack. The slab shows one item regardless of the count.
+     * A single copy of the front stack, or an empty list if the queue is empty. The slab shows one item regardless of the count.
+     * The waiting stacks are not drawn: beside the front item there is no room on the water for them.
      */
-    private static List<ItemStack> single(ItemStack stack) {
-        return stack.isEmpty() ? List.of() : List.of(stack.copyWithCount(1));
+    private static List<ItemStack> front(List<ItemStack> stacks) {
+        return stacks.isEmpty() ? List.of() : List.of(stacks.get(0).copyWithCount(1));
     }
 }

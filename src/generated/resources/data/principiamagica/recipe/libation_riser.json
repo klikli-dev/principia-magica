@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "C": "principiamagica:brass_ingot",
+    "P": "principiamagica:pitch"
+  },
+  "pattern": [
+    " C ",
+    " P ",
+    " B "
+  ],
+  "result": {
+    "id": "principiamagica:libation_riser"
+  }
+}

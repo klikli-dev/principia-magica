@@ -1,0 +1,249 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/imbuing_trough_side",
+    "side": "principiamagica:block/imbuing_trough_side",
+    "inner": "principiamagica:block/imbuing_trough_inner",
+    "top": "principiamagica:block/imbuing_trough_top"
+  },
+  "elements": [
+    {
+      "name": "floor",
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        1,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#inner"
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#top",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "post_nw",
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        2,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            9,
+            15,
+            15
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            15
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "post_ne",
+      "from": [
+        14,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            2,
+            15
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            14,
+            9,
+            15,
+            15
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            14,
+            1,
+            15,
+            2
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "post_se",
+      "from": [
+        14,
+        1,
+        14
+      ],
+      "to": [
+        15,
+        7,
+        15
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14,
+            9,
+            15,
+            15
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            15
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            14,
+            14,
+            15,
+            15
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "post_sw",
+      "from": [
+        1,
+        1,
+        14
+      ],
+      "to": [
+        2,
+        7,
+        15
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            9,
+            2,
+            15
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            14,
+            9,
+            15,
+            15
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            1,
+            14,
+            2,
+            15
+          ],
+          "texture": "#top"
+        }
+      }
+    }
+  ]
+}

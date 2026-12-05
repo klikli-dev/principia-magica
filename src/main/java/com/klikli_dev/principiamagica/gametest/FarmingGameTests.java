@@ -447,7 +447,7 @@ public class FarmingGameTests {
 
     public static void farmingAxiomRoundTrips(GameTestHelper helper) {
         Holder<GolemJob> job = PrincipiaMagicaRegistries.GOLEM_JOB.get(FarmingJob.KEY).orElseThrow();
-        ItemStack axiom = AxiomItem.createStack(job);
+        ItemStack axiom = AxiomItem.createStack(job, null);
         helper.assertTrue(axiom.is(ItemRegistry.AXIOM_OF_HARVEST.get()), "Farming job should map to the axiom of harvest, got " + axiom);
 
         GolemEntity golem = spawnFarmer(helper, GOLEM_POS, List.of(), JobOptionValues.EMPTY);

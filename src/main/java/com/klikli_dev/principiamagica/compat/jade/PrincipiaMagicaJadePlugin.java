@@ -1,0 +1,53 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.compat.jade;
+
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
+import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
+import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
+import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlock;
+import snownee.jade.api.IWailaClientRegistration;
+import snownee.jade.api.IWailaCommonRegistration;
+import snownee.jade.api.IWailaPlugin;
+import snownee.jade.api.WailaPlugin;
+
+/**
+ * Jade integration: the libation hosts show their libation, and not Jade's generic fluid rows for it. Jade finds this class by its
+ * annotation, so nothing loads it when Jade is absent.
+ */
+@WailaPlugin
+public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
+
+    @Override
+    public void register(IWailaCommonRegistration registration) {
+        HiddenFluidStorage hidden = HiddenFluidStorage.INSTANCE;
+        registration.registerFluidStorage(hidden, LibationSlabBlock.class);
+        registration.registerFluidStorage(hidden, ImbuingTroughBlock.class);
+        registration.registerFluidStorage(hidden, VesselBlock.class);
+        registration.registerFluidStorage(hidden, ChannelBlock.class);
+        registration.registerFluidStorage(hidden, FireLiftBlock.class);
+        registration.registerItemStorage(HiddenItemStorage.INSTANCE, ImbuingTroughBlock.class);
+        registration.registerItemStorage(HiddenItemStorage.INSTANCE, FireLiftBlock.class);
+    }
+
+    @Override
+    public void registerClient(IWailaClientRegistration registration) {
+        LibationJadeProvider provider = new LibationJadeProvider();
+        registration.registerBlockComponent(provider, LibationSlabBlock.class);
+        registration.registerBlockComponent(provider, ImbuingTroughBlock.class);
+        registration.registerBlockComponent(provider, VesselBlock.class);
+        registration.registerBlockComponent(provider, ChannelBlock.class);
+        registration.registerBlockComponent(provider, DryingSlabBlock.class);
+        registration.registerBlockComponent(provider, SpoutBlock.class);
+        registration.registerBlockComponent(provider, FireLiftBlock.class);
+        registration.registerBlockComponent(provider, FireRiserBlock.class);
+        registration.registerFluidStorageClient(HiddenFluidStorage.INSTANCE);
+        registration.registerItemStorageClient(HiddenItemStorage.INSTANCE);
+    }
+}

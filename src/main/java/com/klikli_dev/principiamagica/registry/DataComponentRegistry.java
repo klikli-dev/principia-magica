@@ -9,13 +9,20 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
+import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.List;
 import java.util.UUID;
 
 public class DataComponentRegistry {
@@ -62,10 +69,50 @@ public class DataComponentRegistry {
     );
 
     /**
-     * Principles held by a principle container (catch trough, Wabet Basin, Steeping Jar) when it was broken, restored when the item is placed.
+     * The principle structure of a libation. Identifies the libation fluid resources: only libations of the identical chain merge.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PrincipleContents>> STORED_PRINCIPLES = DATA_COMPONENTS.registerComponentType("stored_principles", builder -> builder
-            .persistent(PrincipleContents.CODEC)
-            .networkSynchronized(PrincipleContents.STREAM_CODEC)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Chain>> CHAIN = DATA_COMPONENTS.registerComponentType("chain", builder -> builder
+            .persistent(Chain.CODEC)
+            .networkSynchronized(Chain.STREAM_CODEC)
+    );
+
+    /**
+     * The imbuement of an item made at the Imbuing Trough: its potency and modifiers. Copied through drying, read by golems.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Imbuement>> IMBUEMENT = DATA_COMPONENTS.registerComponentType("imbuement", builder -> builder
+            .persistent(Imbuement.CODEC)
+            .networkSynchronized(Imbuement.STREAM_CODEC)
+    );
+
+    /**
+     * The pass state of a vessel when it was broken: whether the pass ran on its contents. Restored with the libation when placed.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<VesselPass>> STORED_PASS = DATA_COMPONENTS.registerComponentType("stored_pass", builder -> builder
+            .persistent(VesselPass.CODEC)
+            .networkSynchronized(VesselPass.STREAM_CODEC)
+    );
+
+    /**
+     * The libation held by a vessel (vessel, slab, trough, Wabet Basin, Steeping Jar) when it was broken, restored when the item is placed.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Libation>> STORED_LIBATION = DATA_COMPONENTS.registerComponentType("stored_libation", builder -> builder
+            .persistent(Libation.CODEC)
+            .networkSynchronized(Libation.STREAM_CODEC)
+    );
+
+    /**
+     * The water in mB of a libation slab when it was broken, restored when the item is placed.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_WATER = DATA_COMPONENTS.registerComponentType("stored_water", builder -> builder
+            .persistent(Codec.INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+    );
+
+    /**
+     * The queued stacks of a libation slab when it was broken, front first. Restored when the item is placed.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ItemStack>>> STORED_QUEUE = DATA_COMPONENTS.registerComponentType("stored_queue", builder -> builder
+            .persistent(ItemStack.CODEC.listOf())
+            .networkSynchronized(ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()))
     );
 }

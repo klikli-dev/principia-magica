@@ -8,6 +8,7 @@ import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.golem.ai.GolemAi;
 import com.klikli_dev.principiamagica.content.golem.ai.GolemPathNavigation;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
@@ -602,7 +603,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             this.setItemSlot(slot, ItemStack.EMPTY);
         }
 
-        this.getSpec().job().ifPresent(job -> drops.add(AxiomItem.createStack(job)));
+        this.getSpec().job().ifPresent(job -> drops.add(AxiomItem.createStack(job, this.getSpec().imbuement().orElse(null))));
 
         for (ItemStack stack : drops) {
             if (!stack.isEmpty()) {
@@ -617,12 +618,14 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * Gives the golem a job. A purposeless golem gets the default work area around its position (unless it already has zones)
-     * and switches to Work. The previous job, if any, is replaced without returning its axiom: callers handle that.
+     * Gives the golem a job, with the imbuement of its axiom. A purposeless golem gets the default work area around its position (unless it
+     * already has zones) and switches to Work. The previous job, if any, is replaced without returning its axiom: callers handle that.
+     *
+     * @param imbuement the imbuement of the axiom, or null if it has none
      */
-    public void installJob(Holder<GolemJob> job, @Nullable ServerPlayer player) {
+    public void installJob(Holder<GolemJob> job, @Nullable Imbuement imbuement, @Nullable ServerPlayer player) {
         boolean wasPurposeless = this.getSpec().job().isEmpty();
-        this.setSpec(this.getSpec().withJob(job));
+        this.setSpec(this.getSpec().withJob(job, imbuement));
 
         if (wasPurposeless && this.level() instanceof ServerLevel level) {
             WorkplaceDefaults.applyIfEmpty(this, level);
@@ -644,7 +647,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             return ItemStack.EMPTY;
         }
 
-        ItemStack axiom = AxiomItem.createStack(job.get());
+        ItemStack axiom = AxiomItem.createStack(job.get(), this.getSpec().imbuement().orElse(null));
         this.setSpec(this.getSpec().withoutJob());
         if (this.getMode() != GolemMode.FOLLOW) {
             this.setMode(GolemMode.STAY);
@@ -743,8 +746,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
+        // The spec goes first: its max health modifiers must be in place before vanilla restores the saved health, which is clamped to max health.
         input.read("Spec", GolemSpec.CODEC).ifPresent(this::setSpec);
+        super.readAdditionalSaveData(input);
         input.read("Owner", UUIDUtil.CODEC).ifPresent(this::setOwnerUUID);
         input.read("Anchor", GlobalPos.CODEC).ifPresent(this::setAnchor);
         this.entityData.set(DATA_MODE, GolemMode.valueOf(input.getStringOr("Mode", GolemMode.WORK.name())).ordinal());

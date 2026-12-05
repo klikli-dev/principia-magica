@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.ai.sensor.WorkTargetSensor;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
+import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkReservations;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
@@ -46,7 +47,7 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     private static final int VANILLA_DURATION_TICKS = 60;
     private static final int MAX_TRAVEL_TICKS = 400;
     private static final int PATH_GRACE_TICKS = 20;
-    private static final double HORIZONTAL_REACH_SQR = 2.25;
+    private static final double HORIZONTAL_REACH = 1.5;
     private static final double VERTICAL_REACH = 2.5;
     private static final int BASE_WORK_TICKS = 20;
     private static final int HIT_SOUND_INTERVAL_TICKS = 5;
@@ -194,13 +195,16 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
 
     /**
      * Player-like reach: close horizontally and within reach above or below the golem's feet, so a golem on the ground
-     * can harvest the top of a 3-tall plant.
+     * can harvest the top of a 3-tall plant. The axiom's Ash strength extends both reaches, see {@link AxiomEffects#ashReach}.
      */
     public static boolean isInReach(GolemEntity golem, BlockPos pos) {
+        double reach = AxiomEffects.ashReach(golem.getSpec());
+        double horizontal = HORIZONTAL_REACH + reach;
+        double vertical = VERTICAL_REACH + reach;
         double dx = pos.getX() + 0.5 - golem.getX();
         double dy = pos.getY() + 0.5 - golem.getY();
         double dz = pos.getZ() + 0.5 - golem.getZ();
-        return dx * dx + dz * dz <= HORIZONTAL_REACH_SQR && Math.abs(dy) <= VERTICAL_REACH;
+        return dx * dx + dz * dz <= horizontal * horizontal && Math.abs(dy) <= vertical;
     }
 
     @Override

@@ -12,6 +12,10 @@ public class LiquidRenderState extends BlockEntityRenderState {
     public LiquidArea liquid = LibationGeometry.TROUGH;
     public boolean visible;
     public float surfaceY;
+    /**
+     * The surface height in pixels, without the lift of {@link #surfaceY}. Items floating on the liquid follow this height.
+     */
+    public float surfaceLevel;
     public int color;
     public ItemStackRenderState item = new ItemStackRenderState();
     public float time;

@@ -3,9 +3,9 @@
   "category": "misc",
   "ingredients": [
     "principiamagica:quickened_clay",
-    "#minecraft:sand",
-    "#minecraft:sand",
-    "#minecraft:sand"
+    "principiamagica:natron",
+    "principiamagica:natron",
+    "principiamagica:natron"
   ],
   "result": {
     "count": 8,

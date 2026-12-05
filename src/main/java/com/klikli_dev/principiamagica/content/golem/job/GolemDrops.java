@@ -5,12 +5,15 @@
 package com.klikli_dev.principiamagica.content.golem.job;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class GolemDrops {
@@ -26,6 +29,30 @@ public final class GolemDrops {
         List<ItemStack> drops = Block.getDrops(state, level, pos, null, golem, golem.getMainHandItem());
         level.destroyBlock(pos, false, golem, 512);
         return drops;
+    }
+
+    /**
+     * Sap yield of the golem's axiom: the harvested block may give one extra unit of its main drop, the first drop that is neither a seed
+     * nor a sapling. The chance is {@link AxiomEffects#sapChance}, rolled once per harvested block.
+     *
+     * @return the drops, with the extra unit added if the roll succeeds. A new list, the given one is not changed.
+     */
+    public static List<ItemStack> withSapYield(GolemEntity golem, List<ItemStack> drops) {
+        List<ItemStack> result = new ArrayList<>(drops);
+        double chance = AxiomEffects.sapChance(golem.getSpec());
+        if (chance <= 0.0) {
+            return result;
+        }
+
+        ItemStack main = drops.stream()
+                .filter(stack -> !stack.isEmpty() && !stack.is(ItemTags.VILLAGER_PLANTABLE_SEEDS) && !stack.is(ItemTags.SAPLINGS))
+                .findFirst()
+                .orElse(null);
+        if (main != null && golem.getRandom().nextDouble() < chance) {
+            result.add(main.copyWithCount(1));
+        }
+
+        return result;
     }
 
     /**

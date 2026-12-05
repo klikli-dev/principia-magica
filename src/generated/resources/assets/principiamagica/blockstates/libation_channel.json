@@ -1,0 +1,160 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_core"
+      },
+      "when": {
+        "exit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_core_exit"
+      },
+      "when": {
+        "exit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_side"
+      },
+      "when": {
+        "north": "connected"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall"
+      },
+      "when": {
+        "north": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall"
+      },
+      "when": {
+        "north": "parted"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_sealed"
+      },
+      "when": {
+        "north": "sealed"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_side",
+        "y": 90
+      },
+      "when": {
+        "east": "connected"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 90
+      },
+      "when": {
+        "east": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 90
+      },
+      "when": {
+        "east": "parted"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_sealed",
+        "y": 90
+      },
+      "when": {
+        "east": "sealed"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_side",
+        "y": 180
+      },
+      "when": {
+        "south": "connected"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 180
+      },
+      "when": {
+        "south": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 180
+      },
+      "when": {
+        "south": "parted"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_sealed",
+        "y": 180
+      },
+      "when": {
+        "south": "sealed"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_side",
+        "y": 270
+      },
+      "when": {
+        "west": "connected"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 270
+      },
+      "when": {
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_wall",
+        "y": 270
+      },
+      "when": {
+        "west": "parted"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_channel_sealed",
+        "y": 270
+      },
+      "when": {
+        "west": "sealed"
+      }
+    }
+  ]
+}

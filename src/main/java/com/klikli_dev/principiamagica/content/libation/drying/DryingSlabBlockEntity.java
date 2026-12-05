@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.drying;
 
+import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
@@ -41,28 +42,32 @@ import static com.klikli_dev.principiamagica.content.libation.drying.DryingSlabI
 import static com.klikli_dev.principiamagica.content.libation.drying.DryingSlabItemHandler.OUTPUT;
 
 /**
- * Holds one stack of items to dry and one stack of the dried results. Only the first input item dries at a time, the
- * result is merged into the output stack. Drying pauses while the output cannot accept the result.
+ * The Drying Slab holds one stack of items to process and one stack of the results. It dries the input item in the light: the item
+ * becomes its drying result, see {@link DryingRecipe}. Drying keeps the imbuement of the item. It holds no libation: the crystallisation of
+ * the libation is done by the Imbuing Trough.
  * <p>
- * The stacks live in an item handler. Hoppers and pipes insert into it through {@link DryingSlabItemHandler}, which only
- * accepts drying inputs into an empty input and only extracts the finished items.
- * <p>
- * The progress advances by a rate that depends on the light, so it is only synced when the rate changes. Clients
- * interpolate the progress between syncs, see {@link #getDisplayProgress}.
+ * The progress advances by a rate that depends on the light, so it is only synced when the rate changes. Clients interpolate the progress
+ * between syncs, see {@link #getDisplayProgress}.
  */
 public class DryingSlabBlockEntity extends LibationBlockEntity {
+
+    private static final String BLOCKED_KEY = "blocked";
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final ItemStacksResourceHandler items = new ItemHandler();
     private final ResourceHandler<ItemResource> itemCapability = new DryingSlabItemHandler(this.items);
     /**
-     * The drying of the first input item. Its rate is the light divided by {@link LibationFlow#FULL_LIGHT}.
+     * The progress of the input item. Its rate is the light divided by {@link LibationFlow#FULL_LIGHT}.
      */
     private final ProgressTracker drying = new ProgressTracker(this.sync);
     /**
      * The drying recipe of the input item.
      */
     private final RecipeCache<DryingRecipe> dryingRecipe = new RecipeCache<>();
+    /**
+     * Why the process waits, or null if it runs or there is nothing to process.
+     */
+    private @Nullable Reason blocked;
 
     public DryingSlabBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.DRYING_SLAB.get(), pos, state);
@@ -73,14 +78,14 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the stack of items that is drying, may be empty.
+     * @return the item in the input slot, may be empty.
      */
     public ItemStack getInput() {
         return this.stackOf(INPUT);
     }
 
     /**
-     * @return the stack of dried items, may be empty.
+     * @return the stack of processed items, may be empty.
      */
     public ItemStack getOutput() {
         return this.stackOf(OUTPUT);
@@ -92,19 +97,25 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the progress of the first input item in ticks at full light, see {@link DryingRecipe#time()}, interpolated
-     * from the synced progress and rate so that it is smooth on the client.
+     * @return the progress of the process in ticks at full light, interpolated from the synced progress and rate so that it is smooth on the client.
      */
     public float getDisplayProgress(long gameTime, float partialTick) {
         return this.drying.display(gameTime, partialTick);
     }
 
     /**
-     * @return the progress of the first input item in ticks at full light. It belongs to the item being dried, so topping up the
-     * input with the same item does not change it.
+     * @return the progress of the process in ticks at full light. It belongs to the item being processed, so topping up the input
+     * with the same item does not change it.
      */
     public float getProgress() {
         return this.drying.progress();
+    }
+
+    /**
+     * @return the reason the process waits, or null.
+     */
+    public @Nullable Reason blockedReason() {
+        return this.blocked;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, DryingSlabBlockEntity blockEntity) {
@@ -124,7 +135,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
             return InteractionResult.SUCCESS;
         }
 
-        // The same handler that pipes and hoppers insert into decides whether the item dries. Its restart of the drying
+        // The same handler that pipes and hoppers insert into decides whether the item is taken. Its restart of the process
         // happens when the input changes, see ItemHandler.
         int moved;
         try (Transaction transaction = Transaction.open(null)) {
@@ -140,7 +151,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * Takes the dried items first, then the input. Taking the input restarts its drying, see ItemHandler.
+     * Takes the processed items first, then the input. Taking the input restarts its process, see ItemHandler.
      */
     @Override
     public InteractionResult useWithoutItem(Player player) {
@@ -168,22 +179,33 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
         return InteractionResult.SUCCESS;
     }
 
+    /**
+     * Dries the input item if a drying recipe takes it, in the light. Otherwise the input waits, with the reason.
+     */
     private void tickDrying(Level level, BlockPos pos) {
-        RecipeHolder<DryingRecipe> recipe = this.dryingRecipe(level);
-        if (recipe == null) {
+        RecipeHolder<DryingRecipe> holder = this.dryingRecipe(level);
+        if (holder == null) {
             this.drying.stop();
+            this.setBlocked(this.getInput().isEmpty() ? null : Reason.NO_RECIPE);
             return;
         }
 
+        DryingRecipe dry = holder.value();
         ItemStack input = this.getInput();
-        DryingRecipe dry = recipe.value();
         ItemStack result = dry.assemble(new SingleRecipeInput(input.copyWithCount(1)));
         int light = level.getMaxLocalRawBrightness(pos.above());
-        if (light <= 0 || !this.canMergeOutput(result)) {
+        if (light <= 0) {
             this.drying.pause();
+            this.setBlocked(Reason.NO_LIGHT);
+            return;
+        }
+        if (!this.canMergeOutput(result)) {
+            this.drying.pause();
+            this.setBlocked(Reason.OUTPUT_FULL);
             return;
         }
 
+        this.setBlocked(null);
         float rate = light / (float) LibationFlow.FULL_LIGHT;
         this.drying.advance(rate, dry.time(), () -> {
             try (Transaction transaction = Transaction.open(null)) {
@@ -207,7 +229,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return true if the result of drying the input item fits into the output stack. Drying stalls while it does not.
+     * @return true if the result fits into the output stack. The process stalls while it does not.
      */
     public boolean canMergeOutput(ItemStack result) {
         ItemStack output = this.getOutput();
@@ -216,6 +238,13 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
         }
         return ItemStack.isSameItemSameComponents(output, result)
                 && output.getCount() + result.getCount() <= output.getMaxStackSize();
+    }
+
+    private void setBlocked(@Nullable Reason reason) {
+        if (this.blocked != reason) {
+            this.blocked = reason;
+            this.sync.syncNow();
+        }
     }
 
     @Override
@@ -229,6 +258,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
         this.items.deserialize(input.childOrEmpty("items"));
         this.dryingRecipe.invalidate();
         this.drying.load(input);
+        this.blocked = Reason.byName(input.getStringOr(BLOCKED_KEY, ""));
     }
 
     @Override
@@ -236,11 +266,13 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
         super.saveAdditional(output);
         this.items.serialize(output.child("items"));
         this.drying.save(output, this.level != null ? this.level.getGameTime() : 0L);
+        if (this.blocked != null) {
+            output.putString(BLOCKED_KEY, this.blocked.name());
+        }
     }
 
     /**
-     * Holds the input and the output. Changes sync to the clients at once, as the items are visible. Only drying inputs are
-     * valid in the input slot.
+     * Holds the input and the output. Changes sync to the clients at once, as the items are visible. Only drying inputs are valid in the input slot.
      */
     private final class ItemHandler extends ItemStacksResourceHandler {
         private ItemHandler() {
@@ -249,12 +281,14 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return index == OUTPUT || (DryingSlabBlockEntity.this.level != null
-                    && LibationUtils.drying(DryingSlabBlockEntity.this.level, resource.toStack()).isPresent());
+            if (index == OUTPUT) {
+                return true;
+            }
+            return DryingSlabBlockEntity.this.level != null && LibationUtils.drying(DryingSlabBlockEntity.this.level, resource.toStack()).isPresent();
         }
 
         /**
-         * Changing the input item restarts its drying, whether a pipe, a hand or the drying itself changed it. Merging more of
+         * Changing the input item restarts its process, whether a pipe, a hand or the process itself changed it. Merging more of
          * the same item into the input does not restart it.
          */
         @Override

@@ -1,0 +1,155 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/imbuing_trough_side",
+    "side": "principiamagica:block/imbuing_trough_side",
+    "inner": "principiamagica:block/imbuing_trough_inner",
+    "top": "principiamagica:block/imbuing_trough_top"
+  },
+  "elements": [
+    {
+      "name": "wall_w",
+      "from": [
+        2,
+        1,
+        1
+      ],
+      "to": [
+        6,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            9,
+            14,
+            15
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            2,
+            9,
+            6,
+            15
+          ],
+          "texture": "#inner"
+        },
+        "up": {
+          "uv": [
+            2,
+            1,
+            6,
+            2
+          ],
+          "texture": "#top"
+        },
+        "east": {
+          "uv": [
+            14,
+            9,
+            15,
+            15
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "sill",
+      "from": [
+        6,
+        1,
+        1
+      ],
+      "to": [
+        10,
+        5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            11,
+            10,
+            15
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            6,
+            11,
+            10,
+            15
+          ],
+          "texture": "#inner"
+        },
+        "up": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "wall_e",
+      "from": [
+        10,
+        1,
+        1
+      ],
+      "to": [
+        14,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            9,
+            6,
+            15
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            10,
+            9,
+            14,
+            15
+          ],
+          "texture": "#inner"
+        },
+        "up": {
+          "uv": [
+            10,
+            1,
+            14,
+            2
+          ],
+          "texture": "#top"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2,
+            15
+          ],
+          "texture": "#side"
+        }
+      }
+    }
+  ]
+}

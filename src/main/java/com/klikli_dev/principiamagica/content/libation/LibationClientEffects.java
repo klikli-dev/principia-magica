@@ -4,10 +4,13 @@
 
 package com.klikli_dev.principiamagica.content.libation;
 
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,15 +58,16 @@ public final class LibationClientEffects {
         default void tickDrying(Level level, BlockPos pos, BlockState state, DryingSlabBlockEntity drying) {
         }
 
-        default void tickVessel(Level level, BlockPos pos, BlockState state, CuringVesselBlockEntity vessel) {
+        default void tickTrough(Level level, BlockPos pos, BlockState state, ImbuingTroughBlockEntity trough) {
         }
 
-        /**
-         * Burst of effects when the catch trough steeps an item.
-         *
-         * @param color the blended colour of the principles used for the steeping.
-         */
-        default void onTroughSteep(Level level, BlockPos pos, int color) {
+        default void tickVessel(Level level, BlockPos pos, BlockState state, VesselBlockEntity vessel) {
+        }
+
+        default void tickChannel(Level level, BlockPos pos, BlockState state, ChannelBlockEntity channel) {
+        }
+
+        default void tickFireLift(Level level, BlockPos pos, BlockState state, FireLiftBlockEntity lift) {
         }
     }
 }

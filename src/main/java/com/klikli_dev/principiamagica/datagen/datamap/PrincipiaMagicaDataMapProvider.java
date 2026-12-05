@@ -4,9 +4,17 @@
 
 package com.klikli_dev.principiamagica.datagen.datamap;
 
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.chain.Offering;
+import com.klikli_dev.principiamagica.content.chain.ValueTier;
+import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.DataMapTypeRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.data.DataMapProvider;
@@ -32,5 +40,53 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
                 .add(Blocks.AZALEA_LEAVES.builtInRegistryHolder(), Items.AZALEA, false)
                 .add(Blocks.FLOWERING_AZALEA_LEAVES.builtInRegistryHolder(), Items.FLOWERING_AZALEA, false)
                 .add(Blocks.MANGROVE_LEAVES.builtInRegistryHolder(), Items.MANGROVE_PROPAGULE, false);
+
+        // What items dissolve into. Items override tags, so the explicit charcoal entry wins over #minecraft:logs.
+        Holder<Principle> silt = PrincipleRegistry.SILT;
+        Holder<Principle> gleam = PrincipleRegistry.GLEAM;
+        Holder<Principle> sap = PrincipleRegistry.SAP;
+        Holder<Principle> ash = PrincipleRegistry.ASH;
+        Holder<Principle> glaze = PrincipleRegistry.GLAZE;
+
+        var offerings = this.builder(DataMapTypeRegistry.OFFERINGS);
+
+        offerings.add(Items.GRAVEL.builtInRegistryHolder(), offering(ValueTier.COMMON, link(silt, 1), link(ash, 1), link(silt, 1)), false);
+        offerings.add(Items.COBBLESTONE.builtInRegistryHolder(), offering(ValueTier.COMMON, link(silt, 2), link(ash, 1)), false);
+        offerings.add(Items.DIRT.builtInRegistryHolder(), offering(ValueTier.COMMON, link(silt, 1), link(sap, 1)), false);
+        offerings.add(Items.CLAY_BALL.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1), link(silt, 1)), false);
+        offerings.add(ItemTags.SAND, offering(ValueTier.COMMON, link(silt, 1), link(ash, 1), link(gleam, 1)), false);
+
+        offerings.add(Items.GLOWSTONE_DUST.builtInRegistryHolder(), offering(ValueTier.REFINED, link(gleam, 1)), false);
+        offerings.add(Items.GLASS.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(ash, 1), link(gleam, 1)), false);
+        offerings.add(Items.FEATHER.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1), link(ash, 1)), false);
+        offerings.add(Items.GOLD_NUGGET.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
+
+        offerings.add(ItemTags.SAPLINGS, offering(ValueTier.COMMON, link(sap, 1), link(silt, 1)), false);
+        offerings.add(ItemTags.LEAVES, offering(ValueTier.TRACE, link(gleam, 1), link(sap, 1), link(silt, 1)), false);
+        offerings.add(Items.STICK.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1), link(silt, 1), link(ash, 1)), false);
+        offerings.add(Items.WHEAT_SEEDS.builtInRegistryHolder(), offering(ValueTier.TRACE, link(sap, 1), link(silt, 1)), false);
+        offerings.add(Items.WHEAT.builtInRegistryHolder(), offering(ValueTier.BASIC, link(sap, 1), link(silt, 1), link(sap, 1)), false);
+        offerings.add(Items.CARROT.builtInRegistryHolder(), offering(ValueTier.BASIC, link(sap, 1), link(silt, 1), link(sap, 1), link(gleam, 1)), false);
+        offerings.add(ItemTags.LOGS, offering(ValueTier.BASIC, link(sap, 1), link(silt, 1), link(ash, 1)), false);
+
+        offerings.add(Items.COAL.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 1), link(silt, 1)), false);
+        offerings.add(Items.CHARCOAL.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 1), link(silt, 1), link(sap, 1)), false);
+        offerings.add(Items.FLINT.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(ash, 1)), false);
+        offerings.add(Items.BONE.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 2), link(silt, 1)), false);
+        // rotten flesh is unsettled: sap and ash annul each other when it dissolves
+        offerings.add(Items.ROTTEN_FLESH.builtInRegistryHolder(), offering(ValueTier.COMMON, link(sap, 1), link(ash, 1)), false);
+
+        offerings.add(Items.IRON_INGOT.builtInRegistryHolder(), offering(ValueTier.REFINED, link(silt, 1), link(ash, 1)), false);
+        offerings.add(Items.COPPER_INGOT.builtInRegistryHolder(), offering(ValueTier.REFINED, link(sap, 1), link(silt, 1), link(ash, 1)), false);
+        offerings.add(Items.GOLD_INGOT.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
+        offerings.add(Items.BLAZE_ROD.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(glaze, 1), link(ash, 1)), false);
+    }
+
+    private static Link link(Holder<Principle> principle, int multiplicity) {
+        return new Link(principle, multiplicity);
+    }
+
+    private static Offering offering(ValueTier tier, Link... links) {
+        return new Offering(Chain.of(links), tier);
     }
 }

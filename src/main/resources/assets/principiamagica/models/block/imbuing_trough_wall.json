@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/imbuing_trough_side",
+    "side": "principiamagica:block/imbuing_trough_side",
+    "inner": "principiamagica:block/imbuing_trough_inner",
+    "top": "principiamagica:block/imbuing_trough_top"
+  },
+  "elements": [
+    {
+      "name": "wall",
+      "from": [
+        2,
+        1,
+        1
+      ],
+      "to": [
+        14,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            9,
+            14,
+            15
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            2,
+            9,
+            14,
+            15
+          ],
+          "texture": "#inner"
+        },
+        "up": {
+          "uv": [
+            2,
+            1,
+            14,
+            2
+          ],
+          "texture": "#top"
+        }
+      }
+    }
+  ]
+}

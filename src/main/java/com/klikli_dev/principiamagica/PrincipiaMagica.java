@@ -9,9 +9,11 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationAudit;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.gametest.GameTestRegistry;
 import com.klikli_dev.principiamagica.registry.ActivityRegistry;
@@ -90,12 +92,15 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(PrincipiaMagica::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(RecipeTypeRegistry::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onServerStarted);
         modEventBus.addListener(GameTestRegistry::onRegisterGameTests);
         modEventBus.addListener(LibationSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(DryingSlabBlockEntity::onRegisterCapabilities);
-        modEventBus.addListener(CuringVesselBlockEntity::onRegisterCapabilities);
-        modEventBus.addListener(CatchTroughBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(VesselBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(ImbuingTroughBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ClayPhialItem::onRegisterCapabilities);
+        modEventBus.addListener(FireLiftBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(PrincipiaMagicaDataGenerators::onGatherData);
     }
 

@@ -10,14 +10,24 @@ import com.klikli_dev.principiamagica.content.golem.job.farming.crop.GourdHandle
 import com.klikli_dev.principiamagica.content.golem.job.farming.crop.StackedPlantHandler;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
 import java.util.concurrent.CompletableFuture;
 
 public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
+    /**
+     * The common brass storage block tag, which is also part of c:storage_blocks.
+     */
+    private static final TagKey<Block> BRASS_STORAGE_BLOCKS = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "storage_blocks/brass"));
+
     public PrincipiaMagicaBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         super(output, lookupProvider, PrincipiaMagica.MODID);
     }
@@ -54,9 +64,34 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.LIBATION_SLAB.get())
                 .add(BlockRegistry.LIBATION_SPOUT.get())
                 .add(BlockRegistry.VESSEL_TAP.get())
-                .add(BlockRegistry.CATCH_TROUGH.get())
+                .add(BlockRegistry.IMBUING_TROUGH.get())
                 .add(BlockRegistry.WABET_BASIN.get())
                 .add(BlockRegistry.STEEPING_JAR.get())
-                .add(BlockRegistry.DRYING_SLAB.get());
+            .add(BlockRegistry.ALEMBIC.get())
+            .add(BlockRegistry.NATRON_BED.get())
+            .add(BlockRegistry.STORAGE_JAR.get())
+            .add(BlockRegistry.DREGS_JAR.get())
+            .add(BlockRegistry.NEMSET_JAR.get())
+            .add(BlockRegistry.LOTUS_VASE.get())
+            .add(BlockRegistry.PAPYRUS_VASE.get())
+            .add(BlockRegistry.SEMA_TABLE.get())
+            .add(BlockRegistry.LIBATION_CHANNEL.get())
+                .add(BlockRegistry.LIBATION_RISER.get())
+                .add(BlockRegistry.LIBATION_LIFT.get())
+                .add(BlockRegistry.DRYING_SLAB.get())
+                .add(BlockRegistry.BRASS_BLOCK.get());
+
+        this.tag(BlockTags.NEEDS_STONE_TOOL)
+                .add(BlockRegistry.BRASS_BLOCK.get());
+
+        // Metal storage blocks are beacon bases, like the iron and gold blocks.
+        this.tag(BlockTags.BEACON_BASE_BLOCKS)
+                .add(BlockRegistry.BRASS_BLOCK.get());
+
+        this.tag(BRASS_STORAGE_BLOCKS)
+                .add(BlockRegistry.BRASS_BLOCK.get());
+
+        this.tag(Tags.Blocks.STORAGE_BLOCKS)
+                .addTag(BRASS_STORAGE_BLOCKS);
     }
 }

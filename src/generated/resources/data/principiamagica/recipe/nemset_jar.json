@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#principiamagica:nemset_jar_corners",
+    "P": "principiamagica:pitch",
+    "S": "principiamagica:libation_slab",
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    "LTL",
+    "TST",
+    "LPL"
+  ],
+  "result": {
+    "id": "principiamagica:nemset_jar"
+  }
+}

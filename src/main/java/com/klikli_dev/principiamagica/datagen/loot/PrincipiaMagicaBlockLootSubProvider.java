@@ -28,25 +28,54 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        this.dropSelf(BlockRegistry.LIBATION_SLAB.get());
+        this.add(BlockRegistry.LIBATION_SLAB.get(), this.createSlabTable());
         this.dropSelf(BlockRegistry.LIBATION_SPOUT.get());
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
         this.dropSelf(BlockRegistry.DRYING_SLAB.get());
-        this.add(BlockRegistry.CATCH_TROUGH.get(), this.createPrincipleContainerTable(BlockRegistry.CATCH_TROUGH.get()));
-        this.add(BlockRegistry.WABET_BASIN.get(), this.createPrincipleContainerTable(BlockRegistry.WABET_BASIN.get()));
-        this.add(BlockRegistry.STEEPING_JAR.get(), this.createPrincipleContainerTable(BlockRegistry.STEEPING_JAR.get()));
+        this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.IMBUING_TROUGH.get()));
+        this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
+        this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
+        this.add(BlockRegistry.ALEMBIC.get(), this.createLibationContainerTable(BlockRegistry.ALEMBIC.get()));
+        this.add(BlockRegistry.NATRON_BED.get(), this.createLibationContainerTable(BlockRegistry.NATRON_BED.get()));
+        this.add(BlockRegistry.STORAGE_JAR.get(), this.createLibationContainerTable(BlockRegistry.STORAGE_JAR.get()));
+        this.add(BlockRegistry.DREGS_JAR.get(), this.createLibationContainerTable(BlockRegistry.DREGS_JAR.get()));
+        this.add(BlockRegistry.NEMSET_JAR.get(), this.createLibationContainerTable(BlockRegistry.NEMSET_JAR.get()));
+        this.add(BlockRegistry.LOTUS_VASE.get(), this.createLibationContainerTable(BlockRegistry.LOTUS_VASE.get()));
+        this.add(BlockRegistry.PAPYRUS_VASE.get(), this.createLibationContainerTable(BlockRegistry.PAPYRUS_VASE.get()));
+        this.add(BlockRegistry.SEMA_TABLE.get(), this.createLibationContainerTable(BlockRegistry.SEMA_TABLE.get()));
+        this.add(BlockRegistry.LIBATION_CHANNEL.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_CHANNEL.get()));
+        this.dropSelf(BlockRegistry.LIBATION_RISER.get());
+        this.add(BlockRegistry.LIBATION_LIFT.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_LIFT.get()));
+        this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
     }
 
     /**
-     * Drops the block with the principles it holds, stored in {@link DataComponentRegistry#STORED_PRINCIPLES}.
+     * Drops the block with the libation it holds, stored in {@link DataComponentRegistry#STORED_LIBATION}, and the pass state of a
+     * vessel, stored in {@link DataComponentRegistry#STORED_PASS}. Both are restored when the item is placed again.
      */
-    private LootTable.Builder createPrincipleContainerTable(Block block) {
+    private LootTable.Builder createLibationContainerTable(Block block) {
         return LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-                                        .include(DataComponentRegistry.STORED_PRINCIPLES.get()))));
+                                        .include(DataComponentRegistry.STORED_LIBATION.get())
+                                        .include(DataComponentRegistry.STORED_PASS.get()))));
+    }
+
+    /**
+     * Drops the slab with the water, the libation and the queue it holds, stored in {@link DataComponentRegistry#STORED_WATER},
+     * {@link DataComponentRegistry#STORED_LIBATION} and {@link DataComponentRegistry#STORED_QUEUE}. They are restored when the item is placed again.
+     */
+    private LootTable.Builder createSlabTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.LIBATION_SLAB.get())
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.STORED_LIBATION.get())
+                                        .include(DataComponentRegistry.STORED_WATER.get())
+                                        .include(DataComponentRegistry.STORED_QUEUE.get()))));
     }
 
     @Override
@@ -54,11 +83,23 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         return List.of(
                 BlockRegistry.LIBATION_SLAB.get(),
                 BlockRegistry.LIBATION_SPOUT.get(),
+                BlockRegistry.LIBATION_RISER.get(),
+                BlockRegistry.LIBATION_LIFT.get(),
                 BlockRegistry.VESSEL_TAP.get(),
-                BlockRegistry.CATCH_TROUGH.get(),
+                BlockRegistry.IMBUING_TROUGH.get(),
                 BlockRegistry.WABET_BASIN.get(),
                 BlockRegistry.STEEPING_JAR.get(),
-                BlockRegistry.DRYING_SLAB.get()
+                BlockRegistry.ALEMBIC.get(),
+                BlockRegistry.NATRON_BED.get(),
+                BlockRegistry.STORAGE_JAR.get(),
+                BlockRegistry.DREGS_JAR.get(),
+                BlockRegistry.NEMSET_JAR.get(),
+                BlockRegistry.LOTUS_VASE.get(),
+                BlockRegistry.PAPYRUS_VASE.get(),
+                BlockRegistry.SEMA_TABLE.get(),
+                BlockRegistry.LIBATION_CHANNEL.get(),
+                BlockRegistry.DRYING_SLAB.get(),
+                BlockRegistry.BRASS_BLOCK.get()
         );
     }
 }

@@ -9,9 +9,21 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlock;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.LotusVaseBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.PapyrusVaseBlock;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
+import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.StorageJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.WabetBasinBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -39,6 +51,29 @@ public class BlockRegistry {
                     .mapColor(MapColor.STONE)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.STONE)
+                    .noOcclusion()
+                    .forceSolidOn());
+
+    public static final DeferredBlock<ChannelBlock> LIBATION_CHANNEL = BLOCKS.registerBlock("libation_channel", ChannelBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
+                    .forceSolidOn());
+
+    public static final DeferredBlock<FireLiftBlock> LIBATION_LIFT = BLOCKS.registerBlock("libation_lift", FireLiftBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<FireRiserBlock> LIBATION_RISER = BLOCKS.registerBlock("libation_riser", FireRiserBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
                     .noOcclusion());
 
     public static final DeferredBlock<VesselTapBlock> VESSEL_TAP = BLOCKS.registerBlock("vessel_tap", VesselTapBlock::new,
@@ -46,9 +81,10 @@ public class BlockRegistry {
                     .mapColor(MapColor.COLOR_ORANGE)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.METAL)
-                    .noOcclusion());
+                    .noOcclusion()
+                    .forceSolidOn());
 
-    public static final DeferredBlock<CatchTroughBlock> CATCH_TROUGH = BLOCKS.registerBlock("catch_trough", CatchTroughBlock::new,
+    public static final DeferredBlock<ImbuingTroughBlock> IMBUING_TROUGH = BLOCKS.registerBlock("imbuing_trough", ImbuingTroughBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_ORANGE)
                     .strength(HARDNESS, 4.2F)
@@ -69,10 +105,77 @@ public class BlockRegistry {
                     .sound(SoundType.DECORATED_POT)
                     .noOcclusion());
 
+    public static final DeferredBlock<AlembicBlock> ALEMBIC = BLOCKS.registerBlock("alembic", AlembicBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<NatronBedBlock> NATRON_BED = BLOCKS.registerBlock("natron_bed", NatronBedBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_WHITE)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<StorageJarBlock> STORAGE_JAR = BLOCKS.registerBlock("storage_jar", StorageJarBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<NemsetJarBlock> NEMSET_JAR = BLOCKS.registerBlock("nemset_jar", NemsetJarBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<LotusVaseBlock> LOTUS_VASE = BLOCKS.registerBlock("lotus_vase", LotusVaseBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_CYAN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<PapyrusVaseBlock> PAPYRUS_VASE = BLOCKS.registerBlock("papyrus_vase", PapyrusVaseBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_GREEN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SemaTableBlock> SEMA_TABLE = BLOCKS.registerBlock("sema_table", SemaTableBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<DregsJarBlock> DREGS_JAR = BLOCKS.registerBlock("dregs_jar", DregsJarBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_BLACK)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
     public static final DeferredBlock<DryingSlabBlock> DRYING_SLAB = BLOCKS.registerBlock("drying_slab", DryingSlabBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.SAND)
                     .strength(HARDNESS, 0.8F)
                     .sound(SoundType.STONE)
-                    .noOcclusion());
+                    .noOcclusion()
+                    .forceSolidOn());
+
+    /**
+     * Storage block of brass ingots, with the strength and sound of an iron block. It needs a pickaxe to drop.
+     */
+    public static final DeferredBlock<Block> BRASS_BLOCK = BLOCKS.registerBlock("brass_block", Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(5.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops());
 }

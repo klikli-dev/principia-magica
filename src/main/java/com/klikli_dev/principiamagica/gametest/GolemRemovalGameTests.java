@@ -59,7 +59,7 @@ public class GolemRemovalGameTests {
         golem.setHandItem(new ItemStack(Items.WHEAT, 3));
         golem.setBackItem(new ItemStack(Items.IRON_AXE));
         AABB area = new AABB(helper.absolutePos(pos)).inflate(4);
-        ItemStack expectedAxiom = AxiomItem.createStack(job);
+        ItemStack expectedAxiom = AxiomItem.createStack(job, null);
 
         golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000.0F);
 

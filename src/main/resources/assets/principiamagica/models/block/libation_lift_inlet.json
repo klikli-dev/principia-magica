@@ -1,0 +1,259 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/libation_lift_side",
+    "side": "principiamagica:block/libation_channel",
+    "channel": "principiamagica:block/libation_channel_inner",
+    "pipe": "principiamagica:block/libation_riser",
+    "inner": "principiamagica:block/libation_riser_inner"
+  },
+  "elements": [
+    {
+      "name": "trough_floor",
+      "from": [
+        3,
+        0,
+        0
+      ],
+      "to": [
+        13,
+        2,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            14,
+            14,
+            16,
+            16
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            0,
+            14,
+            2,
+            16
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            3,
+            0,
+            13,
+            2
+          ],
+          "texture": "#channel"
+        },
+        "down": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "trough_wall_w",
+      "from": [
+        3,
+        2,
+        0
+      ],
+      "to": [
+        5,
+        5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            11,
+            13,
+            14
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            14,
+            11,
+            16,
+            14
+          ],
+          "texture": "#channel"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            2,
+            14
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "trough_wall_e",
+      "from": [
+        11,
+        2,
+        0
+      ],
+      "to": [
+        13,
+        5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            11,
+            5,
+            14
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            14,
+            11,
+            16,
+            14
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            2,
+            14
+          ],
+          "texture": "#channel"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "port_back",
+      "from": [
+        5,
+        2,
+        1.5
+      ],
+      "to": [
+        11,
+        5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            11,
+            11,
+            14
+          ],
+          "texture": "#inner"
+        }
+      }
+    },
+    {
+      "name": "port_hood",
+      "from": [
+        3,
+        5,
+        0.5
+      ],
+      "to": [
+        13,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            6,
+            14,
+            8
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            4,
+            6,
+            5.5,
+            8
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            6,
+            12,
+            8
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            3,
+            0.5,
+            13,
+            2
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            3,
+            14,
+            13,
+            15.5
+          ],
+          "texture": "#inner"
+        }
+      }
+    }
+  ]
+}

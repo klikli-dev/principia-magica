@@ -4,9 +4,8 @@
 
 package com.klikli_dev.principiamagica.content.libation.item;
 
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
-import com.klikli_dev.principiamagica.content.principle.PrincipleFluid;
-import com.klikli_dev.principiamagica.content.principle.PrincipleStack;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -17,9 +16,9 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@link net.neoforged.neoforge.transfer.ResourceHandler} for a {@link ClayPhialItem} backed by {@link ItemAccess}.
- * Holds a single {@link PrincipleFluid} up to {@link ClayPhialItem#CAPACITY} mB.
- * Clearing the {@code STORED_PRINCIPLES} component when empty ensures empty phials stack identically.
+ * {@code ResourceHandler} for a {@link ClayPhialItem} backed by {@link ItemAccess}.
+ * Holds a single libation up to {@link ClayPhialItem#CAPACITY} mB.
+ * Clearing the {@code STORED_LIBATION} component when empty ensures empty phials stack identically.
  */
 public class ClayPhialResourceHandler extends ItemAccessResourceHandler<FluidResource> {
 
@@ -29,41 +28,35 @@ public class ClayPhialResourceHandler extends ItemAccessResourceHandler<FluidRes
 
     @Override
     protected FluidResource getResourceFrom(ItemResource accessResource, int index) {
-        if (!accessResource.is(ItemRegistry.CLAY_PHIAL.get())) {
-            return FluidResource.EMPTY;
-        }
-        PrincipleContents contents = accessResource.get(DataComponentRegistry.STORED_PRINCIPLES.get());
-        if (contents == null || contents.isEmpty()) {
-            return FluidResource.EMPTY;
-        }
-        return FluidRegistry.resourceFor(contents.stacks().getFirst().principle());
+        Libation libation = ClayPhialItem.stored(accessResource);
+        return libation.isEmpty() ? FluidResource.EMPTY : FluidRegistry.resourceFor(libation.chain());
     }
 
     @Override
     protected int getAmountFrom(ItemResource accessResource, int index) {
-        if (!accessResource.is(ItemRegistry.CLAY_PHIAL.get())) {
-            return 0;
-        }
-        PrincipleContents contents = accessResource.get(DataComponentRegistry.STORED_PRINCIPLES.get());
-        if (contents == null || contents.isEmpty()) {
-            return 0;
-        }
-        return contents.stacks().getFirst().amount();
+        return ClayPhialItem.stored(accessResource).volume();
     }
 
+    /**
+     * A change of the volume by the capability keeps the sub-mB remainder of the Ka: only the volume changes, by its exact Ka. Emptying
+     * the phial drops the Ka, as the whole contents left.
+     */
     @Override
     protected @Nullable ItemResource update(ItemResource accessResource, int index, FluidResource newResource, int newAmount) {
-        if (newAmount <= 0 || !FluidRegistry.isPrincipleFluid(newResource)) {
-            return accessResource.without(DataComponentRegistry.STORED_PRINCIPLES.get());
+        Chain chain = FluidRegistry.chainOf(newResource);
+        if (newAmount <= 0 || chain == null) {
+            return accessResource.without(DataComponentRegistry.STORED_LIBATION.get());
         }
-        PrincipleFluid fluid = (PrincipleFluid) newResource.getFluid();
-        return accessResource.with(DataComponentRegistry.STORED_PRINCIPLES.get(),
-                PrincipleContents.of(new PrincipleStack(fluid.principle(), newAmount)));
+        Libation stored = ClayPhialItem.stored(accessResource);
+        Libation next = !stored.isEmpty() && stored.chain().equals(chain)
+                ? Libation.fromKa(chain, stored.ka() + (newAmount - stored.volume()) * chain.weight())
+                : Libation.ofVolume(chain, newAmount);
+        return accessResource.with(DataComponentRegistry.STORED_LIBATION.get(), next);
     }
 
     @Override
     public boolean isValid(int index, FluidResource resource) {
-        return this.itemAccess.getResource().is(ItemRegistry.CLAY_PHIAL.get()) && FluidRegistry.isPrincipleFluid(resource);
+        return this.itemAccess.getResource().is(ItemRegistry.CLAY_PHIAL.get()) && FluidRegistry.isLibation(resource);
     }
 
     @Override

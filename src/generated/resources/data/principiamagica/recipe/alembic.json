@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "P": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "!principiamagica:stored_libation": {}
+      },
+      "items": "principiamagica:clay_phial"
+    },
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    "CPC",
+    "T T"
+  ],
+  "result": {
+    "id": "principiamagica:alembic"
+  }
+}

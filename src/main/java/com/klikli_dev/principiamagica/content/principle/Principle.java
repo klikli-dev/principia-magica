@@ -13,28 +13,74 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A magical essence. Principles are not items: they are released by washing items and accumulate in receivers.
+ * A magical essence. Principles are not items: they are released by washing items and accumulate in libations.
  * <p>
- * Primal principles have no components but an opposite. Compound principles are cured from exactly two components.
+ * Primal principles have no components. Compound principles are formed from exactly two components by a union, see
+ * {@link Principles}. Exalted principles are the rarest, they are not produced by unions.
+ * <p>
+ * The {@link #weight()} of a principle is how much it contributes to the weight of a chain of principles.
  *
  * @param color      RGB color (0xRRGGBB) used for tooltips and liquid tinting.
- * @param components empty for primal principles, two entries for compound principles.
- * @param opposite   the opposed primal principle, only present for primal principles.
+ * @param grade      the grade of the principle, see {@link Grade}.
+ * @param weight     the weight of one unit of this principle in a chain (primal 1, compound 2, exalted 2 or 3).
+ * @param components empty for primal principles, two entries for compound and exalted principles.
+ * @param opposite   the opposed principle, if any. Opposed principles annul each other when they meet in a chain.
+ * @param polarity   the polarity of a compound principle, which decides which union it is formed by. Absent for primal and exalted.
  */
-public record Principle(int color, List<Holder<Principle>> components, Optional<Holder<Principle>> opposite) {
+public record Principle(int color, Grade grade, int weight, List<Holder<Principle>> components, Optional<Holder<Principle>> opposite,
+                        Optional<Polarity> polarity) {
 
     public static final String PREFIXED_NAME_KEY = "principle.principiamagica.prefixed";
 
-    public static Principle primal(int color, Holder<Principle> opposite) {
-        return new Principle(color, List.of(), Optional.of(opposite));
+    /**
+     * The grade of a principle.
+     */
+    public enum Grade {
+        /**
+         * Basic principles, weight 1. Unions of two primals form compounds.
+         */
+        PRIMAL,
+        /**
+         * Compound principles, weight 2. Each has a {@link Polarity}.
+         */
+        COMPOUND,
+        /**
+         * Exalted principles, weight 2 or 3. Not produced by unions yet.
+         */
+        EXALTED
     }
 
-    public static Principle compound(int color, Holder<Principle> first, Holder<Principle> second) {
-        return new Principle(color, List.of(first, second), Optional.empty());
+    /**
+     * The polarity of a compound principle. A union of two primals is made of the compound of matching polarity.
+     */
+    public enum Polarity {
+        LIGHT,
+        DARK
+    }
+
+    /**
+     * @return a primal principle, weight 1, opposed to the given principle.
+     */
+    public static Principle primal(int color, Holder<Principle> opposite) {
+        return new Principle(color, Grade.PRIMAL, 1, List.of(), Optional.of(opposite), Optional.empty());
+    }
+
+    /**
+     * @return a compound principle, weight 2, formed from the two components and opposed to the given principle.
+     */
+    public static Principle compound(int color, Holder<Principle> first, Holder<Principle> second, Holder<Principle> opposite, Polarity polarity) {
+        return new Principle(color, Grade.COMPOUND, 2, List.of(first, second), Optional.of(opposite), Optional.of(polarity));
+    }
+
+    /**
+     * @return an exalted principle with the given weight, formed from the two components. Exalted principles have no opposite and no polarity.
+     */
+    public static Principle exalted(int color, int weight, Holder<Principle> first, Holder<Principle> second) {
+        return new Principle(color, Grade.EXALTED, weight, List.of(first, second), Optional.empty(), Optional.empty());
     }
 
     public boolean isPrimal() {
-        return this.components.isEmpty();
+        return this.grade == Grade.PRIMAL;
     }
 
     public String getDescriptionId() {

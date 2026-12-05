@@ -14,6 +14,8 @@ import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
+import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
@@ -28,7 +30,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ItemRegistry {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(PrincipiaMagica.MODID);
 
-    private static final int UNFIRED_AXIOM_STACK_SIZE = 16;
+    private static final int WET_AXIOM_STACK_SIZE = 16;
     private static final int MATERIAL_STACK_SIZE = 64;
 
     public static final DeferredItem<PrincipiaItem> PRINCIPIA = ITEMS.registerItem("principia", p -> new PrincipiaItem(p.stacksTo(1)));
@@ -41,19 +43,36 @@ public class ItemRegistry {
     public static final DeferredItem<ImprintTabletItem> IMPRINT_TABLET = ITEMS.registerItem("imprint_tablet",
             p -> new ImprintTabletItem(p.stacksTo(1)));
 
-    public static final DeferredItem<BlockItem> LIBATION_SLAB = ITEMS.registerSimpleBlockItem("libation_slab", BlockRegistry.LIBATION_SLAB);
+    public static final DeferredItem<LibationSlabBlockItem> LIBATION_SLAB = ITEMS.registerItem("libation_slab", p -> new LibationSlabBlockItem(BlockRegistry.LIBATION_SLAB.get(), p));
 
     public static final DeferredItem<BlockItem> LIBATION_SPOUT = ITEMS.registerSimpleBlockItem("libation_spout", BlockRegistry.LIBATION_SPOUT);
 
     public static final DeferredItem<BlockItem> VESSEL_TAP = ITEMS.registerSimpleBlockItem("vessel_tap", BlockRegistry.VESSEL_TAP);
 
-    public static final DeferredItem<BlockItem> CATCH_TROUGH = ITEMS.registerSimpleBlockItem("catch_trough", BlockRegistry.CATCH_TROUGH);
+    public static final DeferredItem<BlockItem> IMBUING_TROUGH = ITEMS.registerSimpleBlockItem("imbuing_trough", BlockRegistry.IMBUING_TROUGH);
 
-    public static final DeferredItem<BlockItem> WABET_BASIN = ITEMS.registerSimpleBlockItem("wabet_basin", BlockRegistry.WABET_BASIN);
+    public static final DeferredItem<VesselBlockItem> WABET_BASIN = ITEMS.registerItem("wabet_basin", p -> new VesselBlockItem(BlockRegistry.WABET_BASIN.get(), p));
 
-    public static final DeferredItem<BlockItem> STEEPING_JAR = ITEMS.registerSimpleBlockItem("steeping_jar", BlockRegistry.STEEPING_JAR);
+    public static final DeferredItem<VesselBlockItem> STEEPING_JAR = ITEMS.registerItem("steeping_jar", p -> new VesselBlockItem(BlockRegistry.STEEPING_JAR.get(), p));
 
     public static final DeferredItem<BlockItem> DRYING_SLAB = ITEMS.registerSimpleBlockItem("drying_slab", BlockRegistry.DRYING_SLAB);
+    public static final DeferredItem<VesselBlockItem> ALEMBIC = ITEMS.registerItem("alembic", p -> new VesselBlockItem(BlockRegistry.ALEMBIC.get(), p));
+    public static final DeferredItem<VesselBlockItem> NATRON_BED = ITEMS.registerItem("natron_bed", p -> new VesselBlockItem(BlockRegistry.NATRON_BED.get(), p));
+    public static final DeferredItem<VesselBlockItem> STORAGE_JAR = ITEMS.registerItem("storage_jar", p -> new VesselBlockItem(BlockRegistry.STORAGE_JAR.get(), p));
+    public static final DeferredItem<VesselBlockItem> LIBATION_CHANNEL = ITEMS.registerItem("libation_channel", p -> new VesselBlockItem(BlockRegistry.LIBATION_CHANNEL.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> LIBATION_LIFT = ITEMS.registerItem("libation_lift", p -> new VesselBlockItem(BlockRegistry.LIBATION_LIFT.get(), p));
+
+    public static final DeferredItem<BlockItem> LIBATION_RISER = ITEMS.registerSimpleBlockItem("libation_riser", BlockRegistry.LIBATION_RISER);
+    public static final DeferredItem<VesselBlockItem> DREGS_JAR = ITEMS.registerItem("dregs_jar", p -> new VesselBlockItem(BlockRegistry.DREGS_JAR.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> NEMSET_JAR = ITEMS.registerItem("nemset_jar", p -> new VesselBlockItem(BlockRegistry.NEMSET_JAR.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> LOTUS_VASE = ITEMS.registerItem("lotus_vase", p -> new VesselBlockItem(BlockRegistry.LOTUS_VASE.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> PAPYRUS_VASE = ITEMS.registerItem("papyrus_vase", p -> new VesselBlockItem(BlockRegistry.PAPYRUS_VASE.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> SEMA_TABLE = ITEMS.registerItem("sema_table", p -> new VesselBlockItem(BlockRegistry.SEMA_TABLE.get(), p));
 
     public static final DeferredItem<ClayPhialItem> CLAY_PHIAL = ITEMS.registerItem("clay_phial",
             p -> new ClayPhialItem(p.stacksTo(ClayPhialItem.STACK_SIZE)));
@@ -74,13 +93,34 @@ public class ItemRegistry {
 
     public static final DeferredItem<QuickenedClayItem> QUICKENED_CLAY = ITEMS.registerItem("quickened_clay", p -> new QuickenedClayItem(p.stacksTo(MATERIAL_STACK_SIZE)));
 
-    public static final DeferredItem<Item> AXIOM_OF_HARVEST_UNFIRED = registerStackable("axiom_of_harvest_unfired", UNFIRED_AXIOM_STACK_SIZE);
+    /**
+     * Natron, crystallised from sand. Natron is the base of the Natron Sponge and the Natron Bed's dregs.
+     */
+    public static final DeferredItem<Item> NATRON = registerStackable("natron", MATERIAL_STACK_SIZE);
 
-    public static final DeferredItem<Item> AXIOM_OF_FELLING_UNFIRED = registerStackable("axiom_of_felling_unfired", UNFIRED_AXIOM_STACK_SIZE);
+    /**
+     * Pitch, imbued from charcoal with bitumen.
+     */
+    public static final DeferredItem<Item> PITCH = registerStackable("pitch", MATERIAL_STACK_SIZE);
 
-    public static final DeferredItem<Item> AXIOM_OF_HARVEST_UNFIRED_STEEPED = registerStackable("axiom_of_harvest_unfired_steeped", UNFIRED_AXIOM_STACK_SIZE);
+    /**
+     * Brass, the yellowing of copper crystallised with gleam, loam and ash.
+     */
+    public static final DeferredItem<Item> BRASS_INGOT = registerStackable("brass_ingot", MATERIAL_STACK_SIZE);
 
-    public static final DeferredItem<Item> AXIOM_OF_FELLING_UNFIRED_STEEPED = registerStackable("axiom_of_felling_unfired_steeped", UNFIRED_AXIOM_STACK_SIZE);
+    /**
+     * A ninth of a brass ingot, for the small parts.
+     */
+    public static final DeferredItem<Item> BRASS_NUGGET = registerStackable("brass_nugget", MATERIAL_STACK_SIZE);
+
+    public static final DeferredItem<BlockItem> BRASS_BLOCK = ITEMS.registerSimpleBlockItem("brass_block", BlockRegistry.BRASS_BLOCK);
+
+    /**
+     * Axioms imbued in the trough, before they are dried into axioms.
+     */
+    public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);
+
+    public static final DeferredItem<Item> WET_AXIOM_OF_FELLING = registerStackable("wet_axiom_of_felling", WET_AXIOM_STACK_SIZE);
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_HARVEST = ITEMS.registerItem("axiom_of_harvest", p -> new AxiomItem(p.stacksTo(1), FarmingJob.KEY));
 

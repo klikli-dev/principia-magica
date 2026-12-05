@@ -21,12 +21,14 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> LIBATION_SPOUT_OPEN = register("libation_spout.open");
     public static final DeferredHolder<SoundEvent, SoundEvent> LIBATION_SPOUT_CLOSE = register("libation_spout.close");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPOUT_DRIP = register("spout.drip");
-    public static final DeferredHolder<SoundEvent, SoundEvent> CATCH_TROUGH_STEEP = register("catch_trough.steep");
-    public static final DeferredHolder<SoundEvent, SoundEvent> CATCH_TROUGH_PLACE_ITEM = register("catch_trough.place_item");
-    public static final DeferredHolder<SoundEvent, SoundEvent> CATCH_TROUGH_TAKE_ITEM = register("catch_trough.take_item");
+    public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_IMBUE = register("imbuing_trough.imbue");
+    public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_PLACE_ITEM = register("imbuing_trough.place_item");
+    public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_TAKE_ITEM = register("imbuing_trough.take_item");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_TAP_OPEN = register("vessel.tap_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_TAP_CLOSE = register("vessel.tap_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_CURE = register("vessel.cure");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEMA_TABLE_POUR = register("sema_table.pour");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEMA_TABLE_JOIN = register("sema_table.join");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEEPING_JAR_LID_CLOSE = register("steeping_jar.lid_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEEPING_JAR_LID_OPEN = register("steeping_jar.lid_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_DRIED = register("drying_slab.dried");

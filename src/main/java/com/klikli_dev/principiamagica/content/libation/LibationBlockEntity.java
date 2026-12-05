@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>
  * This is a shallow base on purpose: it holds no state, only the overrides that every such block entity needs (Java does not
  * inherit them from interfaces), and no-op defaults for the interaction and comparator hooks. The state and behaviour live in
- * composed components, such as {@link PrincipleStorage}, {@link PrincipleDrain} and {@link ProgressTracker}.
+ * composed components, such as {@link LibationTank}, {@link LibationDrain} and {@link ProgressTracker}.
  */
 public abstract class LibationBlockEntity extends BlockEntity {
 
@@ -34,12 +34,13 @@ public abstract class LibationBlockEntity extends BlockEntity {
     }
 
     /**
-     * Called when the player uses the block with an item in hand.
+     * Called when the player uses the block with an item in hand. By default an empty hand falls through to {@link #useWithoutItem}, and a
+     * held item passes on to the item, so that it is placed or used by its own item use. Hosts that take items override this.
      *
-     * @return the result of the interaction, {@link InteractionResult#PASS} by default.
+     * @return the result of the interaction.
      */
     public InteractionResult useItemOn(ItemStack held, Player player, InteractionHand hand) {
-        return InteractionResult.PASS;
+        return held.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
     }
 
     /**

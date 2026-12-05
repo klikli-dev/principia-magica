@@ -1,0 +1,17 @@
+{
+  "type": "principiamagica:imbuing",
+  "core": [
+    {
+      "principle": "principiamagica:unguent"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 50
+  },
+  "input": "minecraft:clay_ball",
+  "result": {
+    "id": "principiamagica:quickened_clay"
+  },
+  "time": 200
+}

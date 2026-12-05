@@ -5,12 +5,16 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -26,23 +30,63 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LibationSpoutBlockEntity>> LIBATION_SPOUT = BLOCK_ENTITY_TYPES.register("libation_spout",
             () -> new BlockEntityType<>(LibationSpoutBlockEntity::new, BlockRegistry.LIBATION_SPOUT.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChannelBlockEntity>> LIBATION_CHANNEL = BLOCK_ENTITY_TYPES.register("libation_channel",
+            () -> new BlockEntityType<>(ChannelBlockEntity::new, BlockRegistry.LIBATION_CHANNEL.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FireLiftBlockEntity>> FIRE_LIFT = BLOCK_ENTITY_TYPES.register("fire_lift",
+            () -> new BlockEntityType<>(FireLiftBlockEntity::new, BlockRegistry.LIBATION_LIFT.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FireRiserBlockEntity>> FIRE_RISER = BLOCK_ENTITY_TYPES.register("fire_riser",
+            () -> new BlockEntityType<>(FireRiserBlockEntity::new, BlockRegistry.LIBATION_RISER.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselTapBlockEntity>> VESSEL_TAP = BLOCK_ENTITY_TYPES.register("vessel_tap",
             () -> new BlockEntityType<>(VesselTapBlockEntity::new, BlockRegistry.VESSEL_TAP.get()));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CatchTroughBlockEntity>> CATCH_TROUGH = BLOCK_ENTITY_TYPES.register("catch_trough",
-            () -> new BlockEntityType<>(CatchTroughBlockEntity::new, BlockRegistry.CATCH_TROUGH.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ImbuingTroughBlockEntity>> IMBUING_TROUGH = BLOCK_ENTITY_TYPES.register("imbuing_trough",
+            () -> new BlockEntityType<>(ImbuingTroughBlockEntity::new, BlockRegistry.IMBUING_TROUGH.get()));
 
     /**
      * The vessels of both types are the same block entity, configured by their properties. The factories refer to the holders
      * by their qualified names, which is fine because they only run once the registry is filled.
      */
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CuringVesselBlockEntity>> WABET_BASIN = BLOCK_ENTITY_TYPES.register("wabet_basin",
-            () -> new BlockEntityType<>((pos, state) -> new CuringVesselBlockEntity(BlockEntityTypeRegistry.WABET_BASIN.get(), pos, state, VesselProperties.WABET_BASIN),
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> WABET_BASIN = BLOCK_ENTITY_TYPES.register("wabet_basin",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.WABET_BASIN.get(), pos, state, VesselProperties.WABET_BASIN),
                     BlockRegistry.WABET_BASIN.get()));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CuringVesselBlockEntity>> STEEPING_JAR = BLOCK_ENTITY_TYPES.register("steeping_jar",
-            () -> new BlockEntityType<>((pos, state) -> new CuringVesselBlockEntity(BlockEntityTypeRegistry.STEEPING_JAR.get(), pos, state, VesselProperties.STEEPING_JAR),
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> STEEPING_JAR = BLOCK_ENTITY_TYPES.register("steeping_jar",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.STEEPING_JAR.get(), pos, state, VesselProperties.STEEPING_JAR),
                     BlockRegistry.STEEPING_JAR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALEMBIC = BLOCK_ENTITY_TYPES.register("alembic",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALEMBIC.get(), pos, state, VesselProperties.ALEMBIC),
+                    BlockRegistry.ALEMBIC.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> NATRON_BED = BLOCK_ENTITY_TYPES.register("natron_bed",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.NATRON_BED.get(), pos, state, VesselProperties.NATRON_BED),
+                    BlockRegistry.NATRON_BED.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> STORAGE_JAR = BLOCK_ENTITY_TYPES.register("storage_jar",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.STORAGE_JAR.get(), pos, state, VesselProperties.STORAGE_JAR),
+                    BlockRegistry.STORAGE_JAR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> DREGS_JAR = BLOCK_ENTITY_TYPES.register("dregs_jar",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.DREGS_JAR.get(), pos, state, VesselProperties.DREGS_JAR),
+                    BlockRegistry.DREGS_JAR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> NEMSET_JAR = BLOCK_ENTITY_TYPES.register("nemset_jar",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.NEMSET_JAR.get(), pos, state,
+                    VesselProperties.NEMSET_JAR), BlockRegistry.NEMSET_JAR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> LOTUS_VASE = BLOCK_ENTITY_TYPES.register("lotus_vase",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.LOTUS_VASE.get(), pos, state,
+                    VesselProperties.LOTUS_VASE), BlockRegistry.LOTUS_VASE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> PAPYRUS_VASE = BLOCK_ENTITY_TYPES.register("papyrus_vase",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.PAPYRUS_VASE.get(), pos, state,
+                    VesselProperties.PAPYRUS_VASE), BlockRegistry.PAPYRUS_VASE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> SEMA_TABLE = BLOCK_ENTITY_TYPES.register("sema_table",
+            () -> new BlockEntityType<VesselBlockEntity>((pos, state) -> new SemaTableBlockEntity(pos, state), BlockRegistry.SEMA_TABLE.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingSlabBlockEntity>> DRYING_SLAB = BLOCK_ENTITY_TYPES.register("drying_slab",
             () -> new BlockEntityType<>(DryingSlabBlockEntity::new, BlockRegistry.DRYING_SLAB.get()));

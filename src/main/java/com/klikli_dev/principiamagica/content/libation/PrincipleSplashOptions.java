@@ -15,7 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 
 /**
- * A water splash tinted with a principle colour. It is spawned where a drip lands and where a catch trough steeps an item.
+ * A water splash tinted with a principle colour. It is spawned where a drip lands and where a imbuing trough steeps an item.
  *
  * @param color the RGB colour of the splash.
  */

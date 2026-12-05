@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:dyes/blue",
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    "B B",
+    "TTT",
+    " T "
+  ],
+  "result": {
+    "id": "principiamagica:lotus_vase"
+  }
+}

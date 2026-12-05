@@ -108,6 +108,7 @@ dependencies {
 }
 
 repositories {
+    // Temporary: the magic particles lib 1.10.0 snapshot is built into Maven Local until 1.10.0 is released. Remove this block then.
     mavenLocal {
         content {
             includeGroup 'com.klikli_dev'

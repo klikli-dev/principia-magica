@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.spout;
 
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import com.mojang.serialization.MapCodec;
@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The bronze tap that drains a Wabet Basin or Steeping Jar. Its valve is open when the tap is open.
+ * The brass tap that drains a vessel. Its valve is open when the tap is open. The tap drains what a spout drains, see
+ * {@link VesselBlockEntity#drainHold}.
  */
 public class VesselTapBlock extends SpoutBlock {
     public static final MapCodec<VesselTapBlock> CODEC = simpleCodec(VesselTapBlock::new);
@@ -53,7 +54,7 @@ public class VesselTapBlock extends SpoutBlock {
 
     @Override
     protected boolean acceptsHost(@Nullable BlockEntity host) {
-        return host instanceof CuringVesselBlockEntity;
+        return host instanceof VesselBlockEntity;
     }
 
     @Override

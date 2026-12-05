@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift"
+      },
+      "when": {
+        "facing": "north",
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift_lit"
+      },
+      "when": {
+        "facing": "north",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift_lit",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift_lit",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift_lit",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift_inlet"
+      },
+      "when": {
+        "inlet_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift_inlet",
+        "y": 90
+      },
+      "when": {
+        "inlet_east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift_inlet",
+        "y": 180
+      },
+      "when": {
+        "inlet_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/libation_lift_inlet",
+        "y": 270
+      },
+      "when": {
+        "inlet_west": "true"
+      }
+    }
+  ]
+}

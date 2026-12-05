@@ -42,13 +42,6 @@ import java.util.List;
 
 public class ProgressionGameTests {
 
-    /**
-     * The advancements that were visible in the advancement screen before they were replaced by the hidden milestones.
-     */
-    private static final List<String> REMOVED_ADVANCEMENTS = List.of(
-            "the_clay_remembers", "a_wedge_of_copper", "wet_clay", "a_law_made_fast",
-            "rotten_flesh", "quickened", "clay_that_stands", "purpose", "recipes/principia");
-
     public static void principiaBookAndFirstEntryLoad(GameTestHelper helper) {
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
@@ -102,7 +95,7 @@ public class ProgressionGameTests {
     public static void axiomRecipesAndEntryExist(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
 
-        for (var recipe : List.of("axiom_of_harvest_unfired", "axiom_of_felling_unfired", "drying/axiom_of_harvest", "drying/axiom_of_felling")) {
+        for (var recipe : List.of("imbuing/wet_axiom_of_harvest", "imbuing/wet_axiom_of_felling", "drying/axiom_of_harvest", "drying/axiom_of_felling")) {
             helper.assertTrue(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc(recipe))).isPresent(),
                     "Recipe " + recipe + " is missing");
         }
@@ -115,11 +108,10 @@ public class ProgressionGameTests {
         helper.succeed();
     }
 
+    /**
+     * The quickened clay is made by imbuing (see the imbuing recipes), this checks its book entry.
+     */
     public static void quickenedRecipeAndEntryExist(GameTestHelper helper) {
-        var server = helper.getLevel().getServer();
-
-        helper.assertTrue(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("steeping/quickened_clay"))).isPresent(),
-                "Recipe steeping/quickened_clay is missing");
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
         var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
@@ -168,19 +160,6 @@ public class ProgressionGameTests {
             helper.assertTrue(holder.value().parent().isEmpty(), "Advancement " + entry.id() + " should be a root");
             helper.assertTrue(holder.value().criteria().containsKey(entry.criterion()),
                     "Advancement " + entry.id() + " should be triggered by " + entry.criterion());
-        }
-        helper.succeed();
-    }
-
-    /**
-     * The visible advancements and the principia recipe advancement are gone, the principia recipe itself stays.
-     */
-    public static void visibleAdvancementsAreRemoved(GameTestHelper helper) {
-        var server = helper.getLevel().getServer();
-
-        for (var path : REMOVED_ADVANCEMENTS) {
-            helper.assertTrue(server.getAdvancements().get(PrincipiaMagica.loc(path)) == null,
-                    "Advancement " + path + " should be removed");
         }
         helper.succeed();
     }

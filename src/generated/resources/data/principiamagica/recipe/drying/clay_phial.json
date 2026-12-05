@@ -1,0 +1,8 @@
+{
+  "type": "principiamagica:drying",
+  "ingredient": "principiamagica:unfired_clay_phial",
+  "result": {
+    "id": "principiamagica:clay_phial"
+  },
+  "time": 400
+}

@@ -74,7 +74,7 @@ public class HarvestCrop extends JobTargetBehaviour {
 
         Optional<Item> seed = handler.get().seedFor(level, pos, state);
         HarvestResult result = handler.get().harvest(level, pos, state, golem);
-        GolemDrops.collect(level, golem, pos, result.drops());
+        GolemDrops.collect(level, golem, pos, GolemDrops.withSapYield(golem, result.drops()));
         if (result.removed() && seed.isPresent()) {
             FarmingTargets.remember(golem, pos, seed.get());
         }

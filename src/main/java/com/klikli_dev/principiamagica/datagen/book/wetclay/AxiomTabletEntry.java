@@ -24,7 +24,7 @@ public class AxiomTabletEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.notebookPage("notebook",
-                "A blank tablet, pressed from quickened clay and held together with a stylus. The scribe treats wet clay as something that *listens*.");
+                "A blank tablet, pressed from quickened clay with a stylus. The scribe treats wet clay as something that *listens*.");
 
         this.recipeTab("recipe", "Axiom Tablet", BookCraftingRecipePageModel.create()
                 .withRecipeId1(PrincipiaMagica.loc("axiom_tablet")));

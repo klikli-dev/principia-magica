@@ -4,26 +4,25 @@
 
 package com.klikli_dev.principiamagica.content.libation;
 
+import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
-import com.klikli_dev.principiamagica.content.principle.recipe.CuringRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.CuringRecipe.CuringEnvironment;
-import com.klikli_dev.principiamagica.content.principle.recipe.CuringRecipe.CuringRecipeInput;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationInput;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.LibationRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.SteepingRecipe;
-import com.klikli_dev.principiamagica.content.principle.recipe.SteepingRecipe.SteepingRecipeInput;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingInput;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
+import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -40,6 +39,12 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 public final class LibationUtils {
+
+    /**
+     * The items that place a spout on a host: the libation spout and the vessel tap. A host of a spout lets them through its item use,
+     * see {@link #useItemOn}.
+     */
+    public static final TagKey<Item> SPOUTS = TagKey.create(Registries.ITEM, PrincipiaMagica.loc("spouts"));
 
     private LibationUtils() {
     }
@@ -58,54 +63,18 @@ public final class LibationUtils {
     }
 
     /**
-     * @return the position of the spout of the host if it has one and the spout is open, or null.
+     * @return the position of an open spout of the host, or null if it has none.
      */
     public static @Nullable BlockPos openSpout(BlockGetter level, BlockPos host) {
-        Direction side = spoutSide(level, host);
-        if (side == null) {
-            return null;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos spout = host.relative(side);
+            BlockState state = level.getBlockState(spout);
+            if (state.getBlock() instanceof SpoutBlock && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == side
+                    && state.getValue(BlockStateProperties.OPEN)) {
+                return spout;
+            }
         }
-        BlockPos spout = host.relative(side);
-        return level.getBlockState(spout).getValue(BlockStateProperties.OPEN) ? spout : null;
-    }
-
-    /**
-     * @return the fluid handler below the spout, which receives its drain, or null.
-     */
-    public static @Nullable ResourceHandler<FluidResource> drainTarget(Level level, BlockPos spout) {
-        return level.getCapability(Capabilities.Fluid.BLOCK, spout.below(), Direction.UP);
-    }
-
-    public static Optional<RecipeHolder<LibationRecipe>> libation(Level level, ItemStack stack) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return Optional.empty();
-        }
-        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.LIBATION.get(), new SingleRecipeInput(stack), serverLevel);
-    }
-
-    public static Optional<RecipeHolder<SteepingRecipe>> steeping(Level level, ItemStack stack, PrincipleContents principles) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return Optional.empty();
-        }
-        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.STEEPING.get(), new SteepingRecipeInput(stack, principles), serverLevel);
-    }
-
-    /**
-     * @return true if the stack is the ingredient of any steeping recipe.
-     */
-    public static boolean isSteepable(Level level, ItemStack stack) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-        return serverLevel.getServer().getRecipeManager().getRecipes().stream()
-                .anyMatch(holder -> holder.value() instanceof SteepingRecipe recipe && recipe.ingredient().test(stack));
-    }
-
-    public static Optional<RecipeHolder<CuringRecipe>> curing(Level level, PrincipleContents principles, CuringEnvironment environment) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return Optional.empty();
-        }
-        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.CURING.get(), new CuringRecipeInput(principles, environment), serverLevel);
+        return null;
     }
 
     public static Optional<RecipeHolder<DryingRecipe>> drying(Level level, ItemStack stack) {
@@ -113,6 +82,56 @@ public final class LibationUtils {
             return Optional.empty();
         }
         return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.DRYING.get(), new SingleRecipeInput(stack), serverLevel);
+    }
+
+    /**
+     * @return the imbuing recipe that takes the item and whose core the libation starts with, empty on the client.
+     */
+    public static Optional<RecipeHolder<ImbuingRecipe>> imbuing(Level level, ItemStack stack, Libation libation) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return Optional.empty();
+        }
+        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.IMBUING.get(), new ImbuingInput(stack, libation), serverLevel);
+    }
+
+    /**
+     * @return true if any imbuing recipe takes the item, whatever the libation. False on the client.
+     */
+    public static boolean imbuingAccepts(Level level, ItemStack stack) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        for (RecipeHolder<?> holder : serverLevel.getServer().getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof ImbuingRecipe recipe && recipe.acceptsItem(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return the crystallisation recipe for the libation and the seed in the input slot, empty on the client.
+     */
+    public static Optional<RecipeHolder<CrystallisationRecipe>> crystallisation(Level level, ItemStack seed, Libation libation) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return Optional.empty();
+        }
+        return serverLevel.getServer().getRecipeManager().getRecipeFor(RecipeTypeRegistry.CRYSTALLISATION.get(), new CrystallisationInput(seed, libation), serverLevel);
+    }
+
+    /**
+     * @return true if any crystallisation recipe takes the item as its seed. False on the client.
+     */
+    public static boolean crystallisationAccepts(Level level, ItemStack stack) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        for (RecipeHolder<?> holder : serverLevel.getServer().getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof CrystallisationRecipe recipe && recipe.seedMatches(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void message(Player player, String translationKey) {
@@ -150,9 +169,14 @@ public final class LibationUtils {
     }
 
     /**
-     * Forwards a use with an item in hand to the libation block entity at the position.
+     * Forwards a use with an item in hand to the libation block entity at the position. A spout or a tap in hand passes the use on, so the
+     * item is placed. The host must not take it, or the click is consumed before the placement runs. Every client and server take this
+     * same branch, as the tag is data.
      */
     public static InteractionResult useItemOn(Level level, BlockPos pos, ItemStack held, Player player, InteractionHand hand) {
+        if (held.is(SPOUTS)) {
+            return InteractionResult.PASS;
+        }
         return level.getBlockEntity(pos) instanceof LibationBlockEntity blockEntity ? blockEntity.useItemOn(held, player, hand) : InteractionResult.PASS;
     }
 

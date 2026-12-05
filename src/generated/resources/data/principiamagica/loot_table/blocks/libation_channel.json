@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "principiamagica:stored_libation",
+                "principiamagica:stored_pass"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "principiamagica:libation_channel"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "principiamagica:blocks/libation_channel"
+}

@@ -9,19 +9,24 @@ import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.PrincipleDripOptions;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
+import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutHost;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.trough.CatchTroughBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.CuringVesselBlockEntity;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContainer;
-import com.klikli_dev.principiamagica.content.principle.PrincipleContents;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -35,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 
 
 /**
- * Client-only particles of the libation slab, drying slab, catch trough and spouts. Driven by the synced block entity state.
+ * Client-only particles of the libation slab, drying slab, imbuing trough and spouts. Driven by the synced block entity state.
  */
 public final class LibationEffects implements LibationClientEffects.Handler {
 
@@ -43,11 +48,19 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     private static final float DISSOLVING_SOUND_CHANCE = 0.08F;
     private static final float FIZZ_SIZE = 0.05F;
     private static final int FIZZ_AGE = 14;
+    private static final float MOTE_CHANCE = 0.2F;
+    private static final float MOTE_SIZE = 0.04F;
+    private static final int MOTE_AGE = 24;
+    /**
+     * The motes spawn within this many pixels of the edge of the trough, over the spread.
+     */
+    private static final float MOTE_EDGE = 3.0F;
+    private static final float MOTE_SPREAD = 10.0F;
+    private static final double MOTE_DRIFT = 0.004;
+    private static final double MOTE_RISE = 0.02;
     private static final float STEAM_CHANCE = 0.06F;
-    private static final int BURST_COUNT = 18;
-    private static final float BURST_SIZE = 0.08F;
-    private static final int BURST_AGE = 24;
-    private static final int BURST_SPLASH_COUNT = 8;
+    private static final float FIREBOX_CRACKLE_CHANCE = 0.05F;
+    private static final float FIREBOX_SMOKE_CHANCE = 0.3F;
 
     @Override
     public void tickSlab(Level level, BlockPos pos, BlockState state, LibationSlabBlockEntity slab) {
@@ -78,12 +91,55 @@ public final class LibationEffects implements LibationClientEffects.Handler {
 
         Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         LibationGeometry.Point drip = state.getBlock() instanceof LibationSpoutBlock ? LibationGeometry.SPOUT_DRIP : LibationGeometry.VESSEL_DRIP;
-        spawnDrip(clientLevel, pos, facing, drip, hostColor(level, pos, facing));
+        spawnDrip(clientLevel, pos, facing, drip, hostChain(level, pos, facing), pos.below());
     }
 
     @Override
-    public void tickVessel(Level level, BlockPos pos, BlockState state, CuringVesselBlockEntity vessel) {
+    public void tickVessel(Level level, BlockPos pos, BlockState state, VesselBlockEntity vessel) {
         VesselEffects.tick(level, pos, state, vessel);
+        if (vessel instanceof SemaTableBlockEntity table) {
+            SemaTableEffects.tick(level, pos, table);
+        }
+    }
+
+    /**
+     * Drips from an exit of a libation channel. The drip falls straight down onto the surface of the receiver below.
+     */
+    @Override
+    public void tickChannel(Level level, BlockPos pos, BlockState state, ChannelBlockEntity channel) {
+        if (!(level instanceof ClientLevel clientLevel) || !channel.getDrips().tick()) {
+            return;
+        }
+        spawnDrip(clientLevel, pos, Direction.NORTH, LibationGeometry.CHANNEL_DRIP, channel.getDrainChain(), pos.below());
+    }
+
+    /**
+     * The lit firebox crackles and smokes at its opening, like a furnace. The drips fall from the side outlets of the column, one after
+     * another, see {@link FireLiftBlockEntity#nextDripOutlet}.
+     */
+    @Override
+    public void tickFireLift(Level level, BlockPos pos, BlockState state, FireLiftBlockEntity lift) {
+        if (!(level instanceof ClientLevel clientLevel)) {
+            return;
+        }
+        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        if (state.getValue(BlockStateProperties.LIT)) {
+            RandomSource random = level.getRandom();
+            Vec3 opening = LibationGeometry.toWorld(pos, facing, LibationGeometry.LIFT_FIREBOX.x(), LibationGeometry.LIFT_FIREBOX.y(), LibationGeometry.LIFT_FIREBOX.z());
+            if (random.nextFloat() < FIREBOX_CRACKLE_CHANCE) {
+                clientLevel.playLocalSound(opening.x, opening.y, opening.z, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.6F, 1.0F, false);
+            }
+            if (random.nextFloat() < FIREBOX_SMOKE_CHANCE) {
+                clientLevel.addParticle(ParticleTypes.SMOKE, opening.x, opening.y, opening.z, 0.0, 0.03, 0.0);
+            }
+        }
+        if (!lift.getDrips().tick()) {
+            return;
+        }
+        FireLiftBlockEntity.Outlet outlet = lift.nextDripOutlet(level, pos);
+        if (outlet != null && outlet.side() != null) {
+            spawnDrip(clientLevel, outlet.source(), outlet.side(), LibationGeometry.LIFT_OUTLET_DRIP, lift.getDrainChain(), outlet.target());
+        }
     }
 
     @Override
@@ -102,82 +158,84 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     }
 
     /**
-     * Burst of glow particles and splashes when the catch trough steeps an item.
+     * Drops a principle drip from a spout, tap or channel tip. The drip hangs, then falls straight down onto the surface of the target it flows into.
+     * The drip takes the animated colour of the chain at the time it drops, so a steady flow cycles through the colours of the chain.
      *
-     * @param color the blended colour of the principles used for the steeping.
+     * @param chain  the chain that flows, its animated colour is sampled now.
+     * @param target the block the drip flows into, below the spout for taps and one forward and down for a channel.
      */
-    @Override
-    public void onTroughSteep(Level level, BlockPos pos, int color) {
-        if (!(level instanceof ClientLevel clientLevel)) {
-            return;
-        }
-
-        RandomSource random = level.getRandom();
-        Vec3 centre = new Vec3(pos.getX() + 0.5, pos.getY() + 0.35, pos.getZ() + 0.5);
-        for (int i = 0; i < BURST_COUNT; i++) {
-            double angle = random.nextDouble() * Math.PI * 2.0;
-            double speed = 0.03 + random.nextDouble() * 0.04;
-            clientLevel.addParticle(GlowParticleOptions.of(0xFF000000 | color).size(BURST_SIZE).age(BURST_AGE),
-                    centre.x, centre.y, centre.z,
-                    Math.cos(angle) * speed, 0.05 + random.nextDouble() * 0.05, Math.sin(angle) * speed);
-        }
-        for (int i = 0; i < BURST_SPLASH_COUNT; i++) {
-            spawnSplash(clientLevel, random, centre, color);
-        }
-    }
-
-    /**
-     * Drops a principle drip from a spout or tap tip. The drip hangs, then falls straight down onto the surface of the recipient below the spout.
-     */
-    static void spawnDrip(ClientLevel level, BlockPos pos, Direction facing, LibationGeometry.Point drip, int color) {
+    static void spawnDrip(ClientLevel level, BlockPos pos, Direction facing, LibationGeometry.Point drip, Chain chain, BlockPos target) {
         Vec3 origin = LibationGeometry.toWorld(pos, facing, drip.x(), drip.y(), drip.z());
-        float landY = pos.getY() + recipientSurfaceY(level, pos);
+        float landY = pos.getY() + recipientSurfaceY(level, pos, target);
+        int color = ChainColors.colorAt(chain, ChainColors.currentTime());
         level.addParticle(new PrincipleDripOptions(color, landY), origin.x, origin.y, origin.z, 0.0, 0.0, 0.0);
     }
 
     /**
-     * Height of the surface that receives the drain of the spout at pos, relative to that spout. Uses the liquid level of a
+     * Height of the surface of the target that receives the drain at spout, relative to that spout. Uses the liquid level of a
      * trough, basin or jar, or the top of the target block.
      */
-    static float recipientSurfaceY(Level level, BlockPos spout) {
-        BlockPos target = spout.below();
+    static float recipientSurfaceY(Level level, BlockPos spout, BlockPos target) {
         float base = target.getY() - spout.getY();
         BlockEntity blockEntity = level.getBlockEntity(target);
         LiquidArea liquid = liquidOf(blockEntity);
-        if (liquid != null && blockEntity instanceof PrincipleContainer container) {
-            return base + liquid.surfaceY(container.getPrinciples().total());
+        if (liquid != null && blockEntity instanceof LibationContainer container) {
+            return base + liquid.surfaceY(container.getLibation().volume());
         }
         return base + 1.0F;
     }
 
     /**
-     * @return the drain colour of the host of a spout, the run-off of a slab or the drain of a vessel.
+     * @return the chain drained last by the host of a spout: the run-off of a slab, or the drain of a vessel. {@link Chain#EMPTY} if there is none.
      */
-    static int hostColor(@Nullable Level level, BlockPos spout, Direction facing) {
+    static Chain hostChain(@Nullable Level level, BlockPos spout, Direction facing) {
         BlockEntity host = level == null ? null : level.getBlockEntity(spout.relative(facing.getOpposite()));
-        if (host instanceof LibationSlabBlockEntity slab) {
-            return slab.getDrainColor();
+        if (host instanceof LibationSpoutHost spoutHost) {
+            return spoutHost.getDrainChain();
         }
-        if (host instanceof CuringVesselBlockEntity vessel) {
-            return vessel.getDrainColor();
+        if (host instanceof VesselBlockEntity vessel) {
+            return vessel.getDrainChain();
         }
-        return PrincipleContents.DEFAULT_COLOR;
+        return Chain.EMPTY;
     }
 
     private static LiquidArea liquidOf(BlockEntity blockEntity) {
-        if (blockEntity instanceof CuringVesselBlockEntity vessel) {
+        if (blockEntity instanceof VesselBlockEntity vessel) {
             return vessel.properties().liquid();
         }
-        if (blockEntity instanceof CatchTroughBlockEntity) {
+        if (blockEntity instanceof ChannelBlockEntity) {
+            return ChannelBlockEntity.LIQUID_CORE;
+        }
+        if (blockEntity instanceof ImbuingTroughBlockEntity) {
             return LibationGeometry.TROUGH;
         }
         return null;
     }
 
-    static void spawnSplash(ClientLevel level, RandomSource random, Vec3 at, int color) {
-        double x = at.x + (random.nextDouble() - 0.5) * 0.4;
-        double z = at.z + (random.nextDouble() - 0.5) * 0.4;
-        level.addParticle(new PrincipleSplashOptions(color), x, at.y, z, 0.0, 0.1, 0.0);
+    /**
+     * While the trough works on its item, motes of its libation rise from the surface near the item and drift towards its centre, where
+     * the item lies. A mote comes every few ticks, so the trough reads as busy without being noisy.
+     */
+    @Override
+    public void tickTrough(Level level, BlockPos pos, BlockState state, ImbuingTroughBlockEntity trough) {
+        if (!(level instanceof ClientLevel clientLevel) || !trough.isProcessing()) {
+            return;
+        }
+        if (level.getRandom().nextFloat() < MOTE_CHANCE) {
+            spawnMote(clientLevel, pos, ChainColors.colorAt(trough.getLibation().chain(), ChainColors.currentTime()), trough.getLibation().volume());
+        }
+    }
+
+    private static void spawnMote(ClientLevel level, BlockPos pos, int color, int volume) {
+        RandomSource random = level.getRandom();
+        float x = MOTE_EDGE + random.nextFloat() * (MOTE_SPREAD);
+        float z = MOTE_EDGE + random.nextFloat() * (MOTE_SPREAD);
+        float y = LibationGeometry.TROUGH.surfaceLevel(volume);
+        Vec3 at = LibationGeometry.toWorld(pos, Direction.NORTH, x, y, z);
+        // The drift points at the centre of the trough, pixels to blocks per tick
+        double dx = (LibationGeometry.SLAB_ITEM_CENTER - x) * MOTE_DRIFT;
+        double dz = (LibationGeometry.SLAB_ITEM_CENTER - z) * MOTE_DRIFT;
+        level.addParticle(GlowParticleOptions.of(0xFF000000 | color).size(MOTE_SIZE).age(MOTE_AGE), at.x, at.y, at.z, dx, MOTE_RISE, dz);
     }
 
     private static void spawnFizz(ClientLevel level, BlockPos pos, int color) {

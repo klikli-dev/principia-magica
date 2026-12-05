@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/dregs_jar"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/dregs_jar_support"
+      },
+      "when": {
+        "up": "true"
+      }
+    }
+  ]
+}
