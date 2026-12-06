@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "light",
+  "show_title_separator": true,
+  "sort_number": 1,
+  "text": "book.principiamagica.principia.libation.crystallisation.light.text",
+  "title": "book.principiamagica.principia.libation.crystallisation.light.title"
+}

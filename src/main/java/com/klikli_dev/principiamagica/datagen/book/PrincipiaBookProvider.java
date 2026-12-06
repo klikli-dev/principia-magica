@@ -6,8 +6,11 @@ package com.klikli_dev.principiamagica.datagen.book;
 
 import com.klikli_dev.modonomicon.api.datagen.SingleBookSubProvider;
 import com.klikli_dev.modonomicon.api.datagen.book.BookModel;
+import com.klikli_dev.modonomicon.client.gui.book.theme.NodeConnectionRendererType;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.WetClayCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.firstprinciples.FirstPrinciplesCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.golems.GolemsCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.libation.LibationCategoryProvider;
 import com.klikli_dev.principiamagica.registry.CreativeModeTabRegistry;
 
 public class PrincipiaBookProvider extends SingleBookSubProvider {
@@ -25,7 +28,9 @@ public class PrincipiaBookProvider extends SingleBookSubProvider {
 
     @Override
     protected void generateCategories() {
-        this.add(new WetClayCategoryProvider(this).generate());
+        this.add(new FirstPrinciplesCategoryProvider(this).generate());
+        this.add(new LibationCategoryProvider(this).generate());
+        this.add(new GolemsCategoryProvider(this).generate());
     }
 
     @Override
@@ -45,8 +50,9 @@ public class PrincipiaBookProvider extends SingleBookSubProvider {
                 .withCustomBookItem(this.modLoc(BOOK_ID))
                 .withCreativeTab(CreativeModeTabRegistry.PRINCIPIA_MAGICA.getId())
                 .withGenerateEntryHierarchyResearch(true)
-                // Use a clay themed skin for the book. The theme keeps the default layout, palette and node
-                // settings and only serves custom textures from the "clay" theme folder.
+                // Use a clay themed skin for the book. The theme keeps the default layout and palette and only serves
+                // custom textures from the "clay" theme folder. Node connections use the dynamic direct line renderer,
+                // drawn at 4.0 instead of its default width of 2.25, about 1.8 times as thick.
                 .withTheme(theme -> theme
                         .withId(this.modLoc(THEME_ID))
                         // 16px item icons are drawn at 12px, leaving a 1px gap inside the 3px clay button border.
@@ -58,6 +64,9 @@ public class PrincipiaBookProvider extends SingleBookSubProvider {
                                 // The clay button's notch bevel reaches x=14 of the sprite, and the 12 px scaled icon
                                 // would start at x=10. Shift it 6 px right to leave a 1 px gap.
                                 .withCategoryButtonIconXOffset(6)
-                                .withSideButtonFrameOverlap(19)));
+                                .withSideButtonFrameOverlap(19))
+                        .withNode(node -> node
+                                .withConnectionRenderer(NodeConnectionRendererType.DIRECT)
+                                .withDirectConnections(direct -> direct.withWidth(4.0F))));
     }
 }

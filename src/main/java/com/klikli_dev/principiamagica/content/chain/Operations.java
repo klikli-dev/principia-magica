@@ -16,9 +16,9 @@ import java.util.Optional;
  * The alchemical operations that act on a libation inside a vessel: union, distillation and purification.
  * <p>
  * Everything is computed in Ka. Each operation runs once per pass, then dissipates a percentage of the Ka, the volumes follow from
- * the Ka. Where an operation splits a libation into two outputs, the byproduct takes its Ka share, {@code floor(Ka × w / W)}, and the
+ * the Ka. Where an operation splits a libation into two outputs, the byproduct takes its Ka share, {@code floor(Ka Ãƒâ€” w / W)}, and the
  * main output keeps the rest, so the two outputs add up to the input Ka before dissipation. Chains settle internally where the
- * operation created neighbours that stack or annul. Every operation checks the {@link VesselLimits}: if the result would exceed
+ * operation created neighbours that stack. Opposed neighbours sit side by side and keep their Ka. Every operation checks the {@link VesselLimits}: if the result would exceed
  * them, the operation is blocked and the input is untouched.
  * <p>
  * Pure logic, no world dependencies.
@@ -48,12 +48,6 @@ public final class Operations {
     private record PairAt(int index, Holder<Principle> compound) {
     }
 
-    /**
-     * A chain with its exact Ka after internal settling.
-     */
-    private record SettledChain(Chain chain, int ka) {
-    }
-
     private Operations() {
     }
 
@@ -61,7 +55,7 @@ public final class Operations {
      * Union (Wabet Basin for light, Steeping Jar for dark): the first unitable pair of neighbouring primals from the front is
      * replaced by the compound of the polarity. The union conserves Ka, then {@value #UNION_DISSIPATION}% dissipates.
      * <p>
-     * {@code Silt² · Ash} with light becomes {@code Silt · Shard}.
+     * {@code SiltÃ‚Â² Ã‚Â· Ash} with light becomes {@code Silt Ã‚Â· Shard}.
      *
      * @param input    the libation to act on.
      * @param polarity the polarity of the union, light or dark.
@@ -73,10 +67,10 @@ public final class Operations {
 
     /**
      * Distillation (Alembic): the first link moves to the end of the chain and settles there, like an offering arriving at the end.
-     * The moved link takes its Ka share, {@code floor(Ka × its weight / W)}, the rest keeps the others. {@value #DISTILLATION_DISSIPATION}%
+     * The moved link takes its Ka share, {@code floor(Ka Ãƒâ€” its weight / W)}, the rest keeps the others. {@value #DISTILLATION_DISSIPATION}%
      * dissipates.
      * <p>
-     * {@code Ash · Silt} becomes {@code Silt · Ash}. Needs at least two links.
+     * {@code Ash Ã‚Â· Silt} becomes {@code Silt Ã‚Â· Ash}. Needs at least two links.
      *
      * @param input  the libation to act on.
      * @param limits the vessel limits the result must respect.
@@ -92,16 +86,16 @@ public final class Operations {
         int movedKa = Libation.share(input.ka(), links.getFirst().weight(), input.chain().weight());
         Libation rest = Libation.fromKa(new Chain(links.subList(1, links.size())), input.ka() - movedKa);
         Libation moved = Libation.fromKa(Chain.of(links.getFirst()), movedKa);
-        Settling.Joined joined = Settling.join(rest, moved);
+        Libation joined = Settling.join(rest, moved, true);
         return checked(Libation.fromKa(joined.chain(), dissipateKa(joined.ka(), DISTILLATION_DISSIPATION)), limits);
     }
 
     /**
      * Purification (Natron Bed): one unit is taken from the last link and becomes the byproduct, a libation of that principle. The
-     * byproduct takes its Ka share, {@code floor(Ka × w / W)} of the unit's weight, the main chain keeps the rest. Both dissipate
+     * byproduct takes its Ka share, {@code floor(Ka Ãƒâ€” w / W)} of the unit's weight, the main chain keeps the rest. Both dissipate
      * {@value #PURIFICATION_DISSIPATION}%.
      * <p>
-     * {@code Silt · Ash²} becomes {@code Silt · Ash} and {@code Ash}. The main chain may not become empty.
+     * {@code Silt Ã‚Â· AshÃ‚Â²} becomes {@code Silt Ã‚Â· Ash} and {@code Ash}. The main chain may not become empty.
      *
      * @param input  the libation to act on.
      * @param limits the vessel limits the main chain must respect.
@@ -136,7 +130,7 @@ public final class Operations {
     }
 
     /**
-     * @return the Ka after dissipating the given percentage: {@code floor(ka × (100 − percent) / 100)}.
+     * @return the Ka after dissipating the given percentage: {@code floor(ka Ãƒâ€” (100 Ã¢Ë†â€™ percent) / 100)}.
      */
     public static int dissipateKa(int ka, int percent) {
         return (int) ((long) ka * (100 - percent) / 100);
@@ -196,52 +190,11 @@ public final class Operations {
     }
 
     /**
-     * Settles the chain internally at the Ka it has, then dissipates the percentage and derives the volume.
+     * Merges the adjacent links of the chain, then dissipates the percentage and derives the volume. Opposed principles do not annul, so the only change an operation makes to the chain is the stacking of equal neighbours.
      */
     private static Libation settleAndDissipate(List<Link> links, int ka, int percent) {
-        SettledChain settled = settleInternally(links, ka);
-        return Libation.fromKa(settled.chain(), dissipateKa(settled.ka(), percent));
-    }
-
-    /**
-     * Settles neighbours of a chain: equal neighbours stack, opposed neighbours annul k = min of both multiplicities on both sides.
-     * The annulment destroys the Ka share {@code ka × k × (wa + wb) / W}, rounded down, where W is the weight of the chain as it is
-     * before the annulment. Repeats until nothing changes.
-     */
-    private static SettledChain settleInternally(List<Link> chain, int ka) {
-        List<Link> links = new ArrayList<>(chain);
-        int remainingKa = ka;
-        boolean changed = true;
-        while (changed) {
-            changed = false;
-            for (int index = 0; index + 1 < links.size(); index++) {
-                Link a = links.get(index);
-                Link b = links.get(index + 1);
-                if (Principles.isSame(a.principle(), b.principle())) {
-                    links.set(index, new Link(a.principle(), a.multiplicity() + b.multiplicity()));
-                    links.remove(index + 1);
-                    changed = true;
-                    break;
-                }
-                if (Principles.isOpposed(a.principle(), b.principle())) {
-                    int k = Math.min(a.multiplicity(), b.multiplicity());
-                    int destroyed = Libation.share(remainingKa, k * (a.principle().value().weight() + b.principle().value().weight()), Chain.weightOf(links));
-                    remainingKa -= destroyed;
-                    List<Link> replacement = new ArrayList<>();
-                    if (a.multiplicity() - k > 0) {
-                        replacement.add(new Link(a.principle(), a.multiplicity() - k));
-                    }
-                    if (b.multiplicity() - k > 0) {
-                        replacement.add(new Link(b.principle(), b.multiplicity() - k));
-                    }
-                    links.subList(index, index + 2).clear();
-                    links.addAll(index, replacement);
-                    changed = true;
-                    break;
-                }
-            }
-        }
-        return new SettledChain(new Chain(links), remainingKa);
+        Chain chain = new Chain(Settling.mergeAdjacent(links));
+        return Libation.fromKa(chain, dissipateKa(ka, percent));
     }
 
     private static Outcome<Libation> checked(Libation result, VesselLimits limits) {

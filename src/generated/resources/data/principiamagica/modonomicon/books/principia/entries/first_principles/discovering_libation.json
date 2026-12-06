@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:first_principles",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_libation",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.first_principles.discovering_libation.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.first_principles.discovering_libation.description",
+  "icon": {
+    "id": "principiamagica:libation_slab"
+  },
+  "id": "principiamagica:first_principles/discovering_libation",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.first_principles.discovering_libation.name",
+  "parents": [
+    {
+      "entry": "principiamagica:first_principles/ka"
+    }
+  ],
+  "sort_number": 3,
+  "x": 2,
+  "y": 2
+}

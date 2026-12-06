@@ -24,7 +24,7 @@ import java.util.Optional;
  * @param grade      the grade of the principle, see {@link Grade}.
  * @param weight     the weight of one unit of this principle in a chain (primal 1, compound 2, exalted 2 or 3).
  * @param components empty for primal principles, two entries for compound and exalted principles.
- * @param opposite   the opposed principle, if any. Opposed principles annul each other when they meet in a chain.
+ * @param opposite   the opposed principle, if any. Opposed principles do not combine when they meet in a chain: they sit side by side (see Settling).
  * @param polarity   the polarity of a compound principle, which decides which union it is formed by. Absent for primal and exalted.
  */
 public record Principle(int color, Grade grade, int weight, List<Holder<Principle>> components, Optional<Holder<Principle>> opposite,

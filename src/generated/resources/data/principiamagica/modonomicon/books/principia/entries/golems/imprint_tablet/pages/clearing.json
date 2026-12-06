@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "clearing",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.golems.imprint_tablet.clearing.text",
+  "title": "book.principiamagica.principia.golems.imprint_tablet.clearing.title"
+}

@@ -119,44 +119,17 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOVE_LINK_KEEPS_FOOTPRINT =
             TEST_FUNCTIONS.register("remove_link_keeps_footprint", () -> StylusGameTests::removeLinkKeepsFootprint);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CARVING_TWO_GLYPHS_CREATES_FOOTPRINT =
-            TEST_FUNCTIONS.register("carving_two_glyphs_creates_footprint", () -> StylusGameTests::carvingTwoGlyphsCreatesFootprint);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OVERSIZED_FOOTPRINT_IS_REJECTED =
             TEST_FUNCTIONS.register("oversized_footprint_is_rejected", () -> StylusGameTests::oversizedFootprintIsRejected);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHIFT_CARVE_ERASES_FOOTPRINT =
-            TEST_FUNCTIONS.register("shift_carve_erases_footprint", () -> StylusGameTests::shiftCarveErasesFootprint);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLYPH_TARGET_HITS_EVERY_FACE_FROM_AFAR =
-            TEST_FUNCTIONS.register("glyph_target_hits_every_face_from_afar", () -> StylusGameTests::glyphTargetHitsEveryFaceFromAfar);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLYPH_TARGET_PREFERS_NEAREST_GLYPH =
-            TEST_FUNCTIONS.register("glyph_target_prefers_nearest_glyph", () -> StylusGameTests::glyphTargetPrefersNearestGlyph);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLYPH_TARGET_MISSES_BESIDE_AND_YIELDS_TO_BLOCKS =
-            TEST_FUNCTIONS.register("glyph_target_misses_beside_and_yields_to_blocks", () -> StylusGameTests::glyphTargetMissesBesideAndYieldsToBlocks);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOVE_FOOTPRINT_WITH_GLYPH_MATCHES_BLOCK_AND_FACE =
-            TEST_FUNCTIONS.register("remove_footprint_with_glyph_matches_block_and_face", () -> StylusGameTests::removeFootprintWithGlyphMatchesBlockAndFace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ERASE_REMOVES_ONLY_THE_CHOSEN_BOUNDARY =
+            TEST_FUNCTIONS.register("erase_removes_only_the_chosen_boundary", () -> StylusGameTests::eraseRemovesOnlyTheChosenBoundary);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_AND_PASTE_KEEPS_RELATIVE_LAYOUT =
             TEST_FUNCTIONS.register("copy_and_paste_keeps_relative_layout", () -> StylusGameTests::copyAndPasteKeepsRelativeLayout);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
-CORNER_LIFT_KEEPS_PLUMB_LINE_AND_CLAMPS =
-            TEST_FUNCTIONS.register("corner_lift_keeps_plumb_line_and_clamps", () -> StylusGameTests::cornerLiftKeepsPlumbLineAndClamps);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
-WHOLE_MOVE_CLAMPS_CORNERS =
-            TEST_FUNCTIONS.register("whole_move_clamps_corners", () -> StylusGameTests::wholeMoveClampsCorners);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
 LEGACY_FOOTPRINT_LOADS_FLAT =
             TEST_FUNCTIONS.register("legacy_footprint_loads_flat", () -> StylusGameTests::legacyFootprintLoadsFlat);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
-CORNER_COLLISION_BLOCKED_ON_PLACEMENT =
-            TEST_FUNCTIONS.register("corner_collision_blocked_on_placement", () -> StylusGameTests::cornerCollisionBlockedOnPlacement);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
-CORNER_COLLISION_BLOCKED_ON_LIFT_AND_SHIFT =
-            TEST_FUNCTIONS.register("corner_collision_blocked_on_lift_and_shift", () -> StylusGameTests::cornerCollisionBlockedOnLiftAndShift);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
 ZONE_BOX_TARGETING_PICKS_NEAREST_AND_FLOATING_BOXES =
             TEST_FUNCTIONS.register("zone_box_targeting_picks_nearest_and_floating_boxes", () -> StylusGameTests::zoneBoxTargetingPicksNearestAndFloatingBoxes);
@@ -184,9 +157,24 @@ RIGHT_CLICK_BLOCK_SUPPRESSES_BLOCK_USE_WHEN_GOLEM_SELECTED =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANCEL_MOVE_KEPT_UNTIL_GOLEM_IS_REACHABLE =
             TEST_FUNCTIONS.register("cancel_move_kept_until_golem_is_reachable", () -> StylusGameTests::cancelMoveKeptUntilGolemIsReachable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PLACEMENT_REJECTS_SHARED_CORNER_BLOCK =
+            TEST_FUNCTIONS.register("production_placement_rejects_shared_corner_block", () -> StylusGameTests::productionPlacementRejectsSharedCornerBlock);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SNEAK_RIGHT_CLICK_INSIDE_FOOTPRINT_ERASES_FOOTPRINT =
-            TEST_FUNCTIONS.register("sneak_right_click_inside_footprint_erases_footprint", () -> StylusGameTests::sneakRightClickInsideFootprintErasesFootprint);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESIZE_REJECTS_SHARED_CORNER_BLOCK =
+            TEST_FUNCTIONS.register("production_resize_rejects_shared_corner_block", () -> StylusGameTests::productionResizeRejectsSharedCornerBlock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PICK_UP_REFUSED_WHILE_CORNER_PENDING =
+            TEST_FUNCTIONS.register("stylus_pick_up_refused_while_corner_pending", () -> StylusGameTests::pickUpRefusedWhileCornerPending);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PICK_UP_CLEARS_STALE_SELECTION =
+            TEST_FUNCTIONS.register("stylus_pick_up_clears_stale_selection", () -> StylusGameTests::pickUpClearsStaleSelection);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_EMPTIED_WORKPLACE_STAYS_EMPTY =
+            TEST_FUNCTIONS.register("stylus_emptied_workplace_stays_empty", () -> StylusGameTests::emptiedWorkplaceStaysEmptyOnNewAxiom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PASTE_KEEPS_OTHER_DIMENSIONS =
+            TEST_FUNCTIONS.register("stylus_paste_keeps_other_dimensions", () -> StylusGameTests::pasteKeepsFootprintsOfOtherDimensions);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SNEAK_RIGHT_CLICK_INSIDE_FOOTPRINT_KEEPS_FOOTPRINT =
+            TEST_FUNCTIONS.register("sneak_right_click_inside_footprint_keeps_footprint", () -> StylusGameTests::sneakRightClickInsideFootprintKeepsFootprint);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMPRINT_TABLET_COPIES_PASTES_AND_CLEARS =
             TEST_FUNCTIONS.register("imprint_tablet_copies_pastes_and_clears", () -> StylusGameTests::imprintTabletCopiesPastesAndClears);
@@ -227,7 +215,7 @@ RIGHT_CLICK_BLOCK_SUPPRESSES_BLOCK_USE_WHEN_GOLEM_SELECTED =
             TEST_FUNCTIONS.register("job_options_only_accept_declared_keys", () -> GolemMenuGameTests::jobOptionsOnlyAcceptDeclaredKeys);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ZONE_AND_LINK_INDICES_ARE_VALIDATED =
-            TEST_FUNCTIONS.register("zone_and_link_indices_are_validated", () -> GolemMenuGameTests::zoneAndLinkIndicesAreValidated);
+            TEST_FUNCTIONS.register("zone_and_link_indices_are_validated", () -> GolemMenuGameTests::linkIndicesAreValidated);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CLEAR_LINKS_KEEPS_FOOTPRINTS_AND_REFUSES_EMPTY =
             TEST_FUNCTIONS.register("clear_links_keeps_footprints_and_refuses_empty", () -> GolemMenuGameTests::clearLinksKeepsFootprintsAndRefusesEmpty);
@@ -496,11 +484,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_DIFFERENT_CHAIN_APPENDS =
             TEST_FUNCTIONS.register("sema_different_chain_appends", () -> SemaTableGameTests::differentChainAppends);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OPPOSED_PRINCIPLE_ANNULS =
-            TEST_FUNCTIONS.register("sema_opposed_principle_annuls", () -> SemaTableGameTests::opposedPrincipleAnnuls);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OPPOSED_PRINCIPLES_SIT_SIDE_BY_SIDE =
+            TEST_FUNCTIONS.register("sema_opposed_principles_sit_side_by_side", () -> SemaTableGameTests::opposedPrinciplesSitSideBySide);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_ANNIHILATION_MAKES_NOTHING =
-            TEST_FUNCTIONS.register("sema_annihilation_makes_nothing", () -> SemaTableGameTests::annihilationMakesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_OPPOSITES_JOIN_INTO_OUTPUT =
+            TEST_FUNCTIONS.register("sema_opposites_join_into_output", () -> SemaTableGameTests::oppositesJoinIntoOutput);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_LIMIT_BLOCKS_JOIN =
             TEST_FUNCTIONS.register("sema_limit_blocks_join", () -> SemaTableGameTests::limitBlocksJoin);
@@ -943,17 +931,22 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_VAULT_EXAMPLES =
             TEST_FUNCTIONS.register("chain_settling_vault_examples", () -> ChainGameTests::settlingVaultExamples);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_COAL_ANNULS_SAP =
-            TEST_FUNCTIONS.register("chain_settling_coal_annuls_sap", () -> ChainGameTests::settlingCoalAnnulsSapAtTheEnd);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_COAL_APPENDS_AFTER_SAP =
+            TEST_FUNCTIONS.register("chain_settling_coal_appends_after_sap", () -> ChainGameTests::settlingCoalAppendsAfterSap);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_FLINT_THEN_SAPLING_ANNULS_ASH =
-            TEST_FUNCTIONS.register("chain_settling_flint_then_sapling_annuls_ash", () -> ChainGameTests::settlingFlintThenSaplingAnnulsAsh);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_FLINT_THEN_SAPLING_SIT_SIDE_BY_SIDE =
+            TEST_FUNCTIONS.register("chain_settling_flint_then_sapling_sit_side_by_side", () -> ChainGameTests::settlingFlintThenSaplingSitSideBySide);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_DIRT_TWICE_THEN_COAL_ANNULS_SAP =
-            TEST_FUNCTIONS.register("chain_settling_dirt_twice_then_coal_annuls_sap", () -> ChainGameTests::settlingDirtTwiceThenCoalAnnulsSap);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_SETTLING_DIRT_TWICE_THEN_COAL_APPENDS =
+            TEST_FUNCTIONS.register("chain_settling_dirt_twice_then_coal_appends", () -> ChainGameTests::settlingDirtTwiceThenCoalAppends);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_ROUTE_CHARCOAL_TWICE =
             TEST_FUNCTIONS.register("chain_route_charcoal_twice_basin_imbuing", () -> ChainGameTests::routeCharcoalTwiceBasinImbuing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_DISTILL_OAK_LOG_KEEPS_EVERY_PRINCIPLE =
+            TEST_FUNCTIONS.register("chain_distill_oak_log_keeps_every_principle", () -> ChainGameTests::distillOakLogKeepsEveryPrinciple);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_UNION_KEEPS_OPPOSITE_COMPOUNDS =
+            TEST_FUNCTIONS.register("chain_union_keeps_opposite_compounds", () -> ChainGameTests::unionKeepsOppositeCompounds);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_ROUTE_OAK_LOG_TWICE =
             TEST_FUNCTIONS.register("chain_route_oak_log_twice_union_alembic_imbuing", () -> ChainGameTests::routeOakLogTwiceUnionAlembicImbuing);
@@ -1056,10 +1049,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var structure = PrincipiaMagica.loc("golem_test");
 
         registerTest(event, CHAIN_SETTLING_VAULT_EXAMPLES, environment, structure, 40, 0);
-        registerTest(event, CHAIN_SETTLING_COAL_ANNULS_SAP, environment, structure, 40, 0);
-        registerTest(event, CHAIN_SETTLING_FLINT_THEN_SAPLING_ANNULS_ASH, environment, structure, 40, 0);
-        registerTest(event, CHAIN_SETTLING_DIRT_TWICE_THEN_COAL_ANNULS_SAP, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_COAL_APPENDS_AFTER_SAP, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_FLINT_THEN_SAPLING_SIT_SIDE_BY_SIDE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_SETTLING_DIRT_TWICE_THEN_COAL_APPENDS, environment, structure, 40, 0);
         registerTest(event, CHAIN_ROUTE_CHARCOAL_TWICE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_DISTILL_OAK_LOG_KEEPS_EVERY_PRINCIPLE, environment, structure, 40, 0);
+        registerTest(event, CHAIN_UNION_KEEPS_OPPOSITE_COMPOUNDS, environment, structure, 40, 0);
         registerTest(event, CHAIN_ROUTE_OAK_LOG_TWICE, environment, structure, 40, 0);
         registerTest(event, CHAIN_ROUTE_FLINT_FOUR_TIMES, environment, structure, 40, 0);
         registerTest(event, CHAIN_SETTLING_ADJACENT_LINKS_STACK, environment, structure, 40, 0);
@@ -1129,19 +1124,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     private static void registerStylusTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, CONTAINER_LINK_CYCLES, environment, structure, 40, 0);
         registerTest(event, REMOVE_LINK_KEEPS_FOOTPRINT, environment, structure, 40, 0);
-        registerTest(event, CARVING_TWO_GLYPHS_CREATES_FOOTPRINT, environment, structure, 40, 0);
         registerTest(event, OVERSIZED_FOOTPRINT_IS_REJECTED, environment, structure, 40, 0);
-        registerTest(event, SHIFT_CARVE_ERASES_FOOTPRINT, environment, structure, 40, 0);
-        registerTest(event, GLYPH_TARGET_HITS_EVERY_FACE_FROM_AFAR, environment, structure, 40, 0);
-        registerTest(event, GLYPH_TARGET_PREFERS_NEAREST_GLYPH, environment, structure, 40, 0);
-        registerTest(event, GLYPH_TARGET_MISSES_BESIDE_AND_YIELDS_TO_BLOCKS, environment, structure, 40, 0);
-        registerTest(event, REMOVE_FOOTPRINT_WITH_GLYPH_MATCHES_BLOCK_AND_FACE, environment, structure, 40, 0);
+        registerTest(event, ERASE_REMOVES_ONLY_THE_CHOSEN_BOUNDARY, environment, structure, 40, 0);
         registerTest(event, COPY_AND_PASTE_KEEPS_RELATIVE_LAYOUT, environment, structure, 40, 0);
-        registerTest(event, CORNER_LIFT_KEEPS_PLUMB_LINE_AND_CLAMPS, environment, structure, 40, 0);
-        registerTest(event, WHOLE_MOVE_CLAMPS_CORNERS, environment, structure, 40, 0);
         registerTest(event, LEGACY_FOOTPRINT_LOADS_FLAT, environment, structure, 40, 0);
-        registerTest(event, CORNER_COLLISION_BLOCKED_ON_PLACEMENT, environment, structure, 40, 0);
-        registerTest(event, CORNER_COLLISION_BLOCKED_ON_LIFT_AND_SHIFT, environment, structure, 40, 0);
         registerTest(event, ZONE_BOX_TARGETING_PICKS_NEAREST_AND_FLOATING_BOXES, environment, structure, 40, 0);
         registerTest(event, RIGHT_CLICK_BLOCK_SUPPRESSES_BLOCK_USE_WHEN_GOLEM_SELECTED, environment, structure, 40, 0);
         registerTest(event, COPPER_STYLUS_RETURNED_BY_CRAFTING_RECIPES, environment, structure, 40, 0);
@@ -1149,9 +1135,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CORNER_RESIZE_MOVES_COPLANAR_CORNERS_AND_PUSHES_FLAT_BOX, environment, structure, 40, 0);
         registerTest(event, PICK_UP_MOVE_AND_CANCEL_CORNER, environment, structure, 40, 0);
         registerTest(event, CANCEL_MOVE_KEPT_UNTIL_GOLEM_IS_REACHABLE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_PLACEMENT_REJECTS_SHARED_CORNER_BLOCK, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RESIZE_REJECTS_SHARED_CORNER_BLOCK, environment, structure, 40, 0);
+        registerTest(event, STYLUS_PICK_UP_REFUSED_WHILE_CORNER_PENDING, environment, structure, 40, 0);
+        registerTest(event, STYLUS_PICK_UP_CLEARS_STALE_SELECTION, environment, structure, 40, 0);
+        registerTest(event, STYLUS_EMPTIED_WORKPLACE_STAYS_EMPTY, environment, structure, 40, 0);
+        registerTest(event, STYLUS_PASTE_KEEPS_OTHER_DIMENSIONS, environment, structure, 40, 0);
         registerTest(event, CORNER_MOVE_PRESERVES_PLANTING_MEMORY, environment, structure, 40, 0);
         registerTest(event, CROUCH_RIGHT_CLICK_DISCARDS_STUCK_CORNER_MOVE, environment, structure, 40, 0);
-        registerTest(event, SNEAK_RIGHT_CLICK_INSIDE_FOOTPRINT_ERASES_FOOTPRINT, environment, structure, 40, 0);
+        registerTest(event, SNEAK_RIGHT_CLICK_INSIDE_FOOTPRINT_KEEPS_FOOTPRINT, environment, structure, 40, 0);
         registerTest(event, IMPRINT_TABLET_COPIES_PASTES_AND_CLEARS, environment, structure, 40, 0);
         registerTest(event, CREATIVE_STYLUS_SELECTS_GOLEM, environment, structure, 40, 0);
         registerTest(event, STYLUS_UNLINKS_BROKEN_CONTAINER, environment, structure, 40, 0);
@@ -1296,8 +1288,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEMA_SILT_TWICE_STACKS, environment, structure, 80, 0);
         registerTest(event, SEMA_ASH_STACKS_AT_CONTACT, environment, structure, 80, 0);
         registerTest(event, SEMA_DIFFERENT_CHAIN_APPENDS, environment, structure, 80, 0);
-        registerTest(event, SEMA_OPPOSED_PRINCIPLE_ANNULS, environment, structure, 80, 0);
-        registerTest(event, SEMA_ANNIHILATION_MAKES_NOTHING, environment, structure, 80, 0);
+        registerTest(event, SEMA_OPPOSED_PRINCIPLES_SIT_SIDE_BY_SIDE, environment, structure, 80, 0);
+        registerTest(event, SEMA_OPPOSITES_JOIN_INTO_OUTPUT, environment, structure, 80, 0);
         registerTest(event, SEMA_LIMIT_BLOCKS_JOIN, environment, structure, 80, 0);
         registerTest(event, SEMA_OTHER_CHAIN_IN_OUTPUT_BLOCKS, environment, structure, 80, 0);
         registerTest(event, SEMA_FULL_OUTPUT_BLOCKS_JOIN, environment, structure, 80, 0);

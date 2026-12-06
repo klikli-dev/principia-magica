@@ -12,15 +12,16 @@ import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.datagen.advancement.PrincipiaMagicaAdvancementSubProvider;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.AxiomEntry;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.FleshAndClayEntry;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.PrincipiaEntry;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.KudurruEntry;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.StylusEntry;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.PurposeEntry;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.TheBodyEntry;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.WetClayCategoryProvider;
-import com.klikli_dev.principiamagica.datagen.book.wetclay.AxiomTabletEntry;
+import com.klikli_dev.principiamagica.datagen.book.golems.AxiomEntry;
+import com.klikli_dev.principiamagica.datagen.book.golems.QuickenedClayEntry;
+import com.klikli_dev.principiamagica.datagen.book.firstprinciples.FirstPrinciplesCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.firstprinciples.PrincipiaEntry;
+import com.klikli_dev.principiamagica.datagen.book.golems.KudurruEntry;
+import com.klikli_dev.principiamagica.datagen.book.firstprinciples.StylusEntry;
+import com.klikli_dev.principiamagica.datagen.book.golems.PurposeEntry;
+import com.klikli_dev.principiamagica.datagen.book.golems.TheBodyEntry;
+import com.klikli_dev.principiamagica.datagen.book.golems.GolemsCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.golems.AxiomTabletEntry;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
@@ -45,10 +46,10 @@ public class ProgressionGameTests {
     public static void principiaBookAndFirstEntryLoad(GameTestHelper helper) {
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
-        var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
-        helper.assertTrue(category != null, "Category the_wet_clay is missing");
-        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID + "/" + PrincipiaEntry.ENTRY_ID)) != null,
-                "Entry principia is missing from category the_wet_clay");
+        var category = book.getCategory(PrincipiaMagica.loc(FirstPrinciplesCategoryProvider.CATEGORY_ID));
+        helper.assertTrue(category != null, "Category first_principles is missing");
+        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(FirstPrinciplesCategoryProvider.CATEGORY_ID + "/" + PrincipiaEntry.ENTRY_ID)) != null,
+                "Entry principia is missing from Category first_principles");
         helper.succeed();
     }
 
@@ -71,10 +72,10 @@ public class ProgressionGameTests {
     public static void stylusEntryLoads(GameTestHelper helper) {
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
-        var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
-        helper.assertTrue(category != null, "Category the_wet_clay is missing");
-        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID + "/" + StylusEntry.ENTRY_ID)) != null,
-                "Entry the_stylus is missing from category the_wet_clay");
+        var category = book.getCategory(PrincipiaMagica.loc(FirstPrinciplesCategoryProvider.CATEGORY_ID));
+        helper.assertTrue(category != null, "Category first_principles is missing");
+        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(FirstPrinciplesCategoryProvider.CATEGORY_ID + "/" + StylusEntry.ENTRY_ID)) != null,
+                "Entry the_stylus is missing from Category first_principles");
         helper.succeed();
     }
 
@@ -85,10 +86,10 @@ public class ProgressionGameTests {
                 "Recipe axiom_tablet is missing");
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
-        var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
-        helper.assertTrue(category != null, "Category the_wet_clay is missing");
-        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID + "/" + AxiomTabletEntry.ENTRY_ID)) != null,
-                "Entry wet_clay is missing from category the_wet_clay");
+        var category = book.getCategory(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID));
+        helper.assertTrue(category != null, "Category golems is missing");
+        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID + "/" + AxiomTabletEntry.ENTRY_ID)) != null,
+                "Entry axiom_tablet is missing from Category golems");
         helper.succeed();
     }
 
@@ -101,10 +102,10 @@ public class ProgressionGameTests {
         }
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
-        var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
-        helper.assertTrue(category != null, "Category the_wet_clay is missing");
-        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID + "/" + AxiomEntry.ENTRY_ID)) != null,
-                "Entry axioms is missing from category the_wet_clay");
+        var category = book.getCategory(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID));
+        helper.assertTrue(category != null, "Category golems is missing");
+        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID + "/" + AxiomEntry.ENTRY_ID)) != null,
+                "Entry axioms is missing from Category golems");
         helper.succeed();
     }
 
@@ -114,10 +115,10 @@ public class ProgressionGameTests {
     public static void quickenedRecipeAndEntryExist(GameTestHelper helper) {
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
-        var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
-        helper.assertTrue(category != null, "Category the_wet_clay is missing");
-        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID + "/" + FleshAndClayEntry.ENTRY_ID)) != null,
-                "Entry flesh_and_clay is missing from category the_wet_clay");
+        var category = book.getCategory(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID));
+        helper.assertTrue(category != null, "Category golems is missing");
+        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID + "/" + QuickenedClayEntry.ENTRY_ID)) != null,
+                "Entry quickened_clay is missing from Category golems");
         helper.succeed();
     }
 
@@ -128,20 +129,20 @@ public class ProgressionGameTests {
                 "Recipe golem/wood is missing");
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
-        var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
-        helper.assertTrue(category != null, "Category the_wet_clay is missing");
-        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID + "/" + TheBodyEntry.ENTRY_ID)) != null,
-                "Entry the_body is missing from category the_wet_clay");
+        var category = book.getCategory(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID));
+        helper.assertTrue(category != null, "Category golems is missing");
+        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID + "/" + TheBodyEntry.ENTRY_ID)) != null,
+                "Entry the_body is missing from Category golems");
         helper.succeed();
     }
 
     public static void purposeEntryExists(GameTestHelper helper) {
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
-        var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
-        helper.assertTrue(category != null, "Category the_wet_clay is missing");
-        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID + "/" + PurposeEntry.ENTRY_ID)) != null,
-                "Entry purpose is missing from category the_wet_clay");
+        var category = book.getCategory(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID));
+        helper.assertTrue(category != null, "Category golems is missing");
+        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID + "/" + PurposeEntry.ENTRY_ID)) != null,
+                "Entry purpose is missing from Category golems");
         helper.succeed();
     }
 
@@ -195,10 +196,10 @@ public class ProgressionGameTests {
     public static void kudurruEntryExists(GameTestHelper helper) {
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
-        var category = book.getCategory(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID));
-        helper.assertTrue(category != null, "Category the_wet_clay is missing");
-        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(WetClayCategoryProvider.CATEGORY_ID + "/" + KudurruEntry.ENTRY_ID)) != null,
-                "Entry kudurru is missing from category the_wet_clay");
+        var category = book.getCategory(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID));
+        helper.assertTrue(category != null, "Category golems is missing");
+        helper.assertTrue(category.getEntry(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID + "/" + KudurruEntry.ENTRY_ID)) != null,
+                "Entry kudurru is missing from Category golems");
         helper.succeed();
     }
 

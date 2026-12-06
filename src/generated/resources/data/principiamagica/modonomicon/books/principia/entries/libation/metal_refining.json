@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:libation",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_metal_refining",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.libation.metal_refining.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.libation.metal_refining.description",
+  "icon": "principiamagica:textures/gui/book/icon/metal_refining.png",
+  "id": "principiamagica:libation/metal_refining",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.libation.metal_refining.name",
+  "parents": [
+    {
+      "entry": "principiamagica:libation/crystallisation"
+    }
+  ],
+  "sort_number": 8,
+  "x": -2,
+  "y": 6
+}

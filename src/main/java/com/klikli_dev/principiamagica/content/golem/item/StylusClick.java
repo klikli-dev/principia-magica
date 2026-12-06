@@ -20,8 +20,8 @@ public final class StylusClick {
         CYCLE_LINK,
         /** Removes the container link of the block. */
         REMOVE_LINK,
-        /** Erases the footprint at the block. */
-        ERASE_FOOTPRINT
+        /** Does nothing: a sneak click on a plain block. Erasing is done on the corner glyph or the boundary box, see MessageEraseZone. */
+        NONE
     }
 
     private StylusClick() {
@@ -46,7 +46,7 @@ public final class StylusClick {
         }
 
         if (sneaking) {
-            return Outcome.ERASE_FOOTPRINT;
+            return Outcome.NONE;
         }
 
         return Outcome.PLACE_CORNER;

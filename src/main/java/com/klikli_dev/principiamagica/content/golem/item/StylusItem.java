@@ -309,7 +309,18 @@ public class StylusItem extends Item {
      * Picks the golem up: it becomes a golem item with its workplace and its inventory and equipment, which are kept
      * on the item instead of being dropped. Placing the item again restores them.
      */
-    private static void pickUp(ServerPlayer player, GolemEntity golem) {
+    /**
+     * Picks the golem up, unless a corner move is pending on a held stylus: the move must be placed or cancelled first, or it would be
+     * orphaned. Once the golem is picked up, no held stylus keeps its selection, since the golem it pointed at is gone.
+     *
+     * @return whether the golem was picked up
+     */
+    public static boolean pickUp(ServerPlayer player, GolemEntity golem) {
+        if (heldPendingStylus(player).isPresent()) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.pick_up_blocked"));
+            return false;
+        }
+
         ServerLevel level = (ServerLevel) golem.level();
         Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
 
@@ -318,8 +329,14 @@ public class StylusItem extends Item {
 
         level.playSound(null, golem.blockPosition(), golem.getSpec().material().value().sounds().pickUp().value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         golem.discard();
+        for (ItemStack held : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+            if (held.getItem() instanceof StylusItem && golem.getUUID().equals(held.get(DataComponentRegistry.STYLUS_SELECTION.get()))) {
+                held.remove(DataComponentRegistry.STYLUS_SELECTION.get());
+            }
+        }
         player.getInventory().placeItemBackInInventory(stack);
         player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.picked_up"));
+        return true;
     }
 
     /**

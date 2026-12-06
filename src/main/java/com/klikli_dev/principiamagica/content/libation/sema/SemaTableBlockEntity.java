@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * A cycle runs for {@link #CYCLE_TICKS} ticks while the table is not powered, both vases hold at least one measure
  * ({@link Libation#MEASURE}), and the join fits the limits and the output. At the end the cycle checks again, takes one measure from each
- * vase and puts the join into the output. A full annihilation takes both measures and makes nothing. A redstone signal pauses the cycle.
+ * vase and puts the join into the output. A redstone signal pauses the cycle.
  * <p>
  * The comparator shows the number of cycles that are ready: the measures of the weaker vase, capped at 15, or 0 when invalid.
  */

@@ -17,6 +17,8 @@ import java.util.Optional;
  * Rules about how principles relate to each other: opposition and the union table of primal principles.
  * <p>
  * Works on the holders of registered principles. Pairs are compared by registry key, so the order of the arguments never matters.
+ * Opposed principles are refused by union and do not annul in joins, see Settling. Later tiers are expected to reconcile opposed
+ * principles into exalted principles; that is not implemented.
  */
 public final class Principles {
 

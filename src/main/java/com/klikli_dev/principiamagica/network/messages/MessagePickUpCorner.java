@@ -71,6 +71,7 @@ public record MessagePickUpCorner(int entityId, int footprintIndex, int cornerIn
 
         WorkFootprint footprint = workplace.footprints().get(this.footprintIndex);
         if (!GlyphTargeting.isCornerEditable(player.getEyePosition(), footprint)) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.corner_out_of_reach"));
             return;
         }
 

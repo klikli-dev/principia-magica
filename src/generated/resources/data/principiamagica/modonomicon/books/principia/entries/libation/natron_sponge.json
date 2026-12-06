@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:libation",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron_sponge",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.libation.natron_sponge.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.libation.natron_sponge.description",
+  "icon": {
+    "id": "principiamagica:natron_sponge"
+  },
+  "id": "principiamagica:libation/natron_sponge",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.libation.natron_sponge.name",
+  "parents": [
+    {
+      "entry": "principiamagica:libation/natron"
+    }
+  ],
+  "sort_number": 7,
+  "x": 2,
+  "y": 4
+}

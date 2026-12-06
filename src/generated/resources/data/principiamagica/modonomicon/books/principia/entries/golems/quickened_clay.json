@@ -1,0 +1,27 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:golems",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "description": "book.principiamagica.principia.golems.quickened_clay.description",
+  "icon": {
+    "id": "principiamagica:quickened_clay"
+  },
+  "id": "principiamagica:golems/quickened_clay",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.golems.quickened_clay.name",
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay"
+  },
+  "sort_number": 0,
+  "x": 0,
+  "y": 0
+}

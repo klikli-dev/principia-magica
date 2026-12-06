@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:libation",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_imbuing_trough",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.libation.imbuing_trough.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.libation.imbuing_trough.description",
+  "icon": {
+    "id": "principiamagica:imbuing_trough"
+  },
+  "id": "principiamagica:libation/imbuing_trough",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.libation.imbuing_trough.name",
+  "parents": [
+    {
+      "entry": "principiamagica:libation/spout_and_jar"
+    }
+  ],
+  "sort_number": 3,
+  "x": 0,
+  "y": -2
+}

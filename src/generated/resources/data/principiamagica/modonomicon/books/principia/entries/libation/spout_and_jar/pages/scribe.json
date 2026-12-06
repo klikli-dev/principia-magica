@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "scribe",
+  "show_title_separator": true,
+  "sort_number": 4,
+  "text": "book.principiamagica.principia.libation.spout_and_jar.scribe.text",
+  "title": "book.principiamagica.principia.libation.spout_and_jar.scribe.title"
+}

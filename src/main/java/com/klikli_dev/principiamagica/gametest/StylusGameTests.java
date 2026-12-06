@@ -18,11 +18,11 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting.CornerHit;
-import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting.GlyphHit;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting.ZoneHit;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceDefaults;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -156,170 +156,33 @@ public class StylusGameTests {
         helper.succeed();
     }
 
-    /**
-     * Two glyphs carved on different faces make a footprint spanning both columns. The ground is the lower glyph block.
-     */
-    public static void carvingTwoGlyphsCreatesFootprint(GameTestHelper helper) {
-        BlockPos first = helper.absolutePos(new BlockPos(2, 1, 2));
-        BlockPos second = helper.absolutePos(new BlockPos(6, 3, 5));
-
-        Optional<Workplace> carved = StylusActions.carve(Workplace.EMPTY,
-                new CarvedGlyph(first, Direction.UP), new CarvedGlyph(second, Direction.NORTH));
-        helper.assertTrue(carved.isPresent(), "Two glyphs should carve a footprint");
-
-        Workplace workplace = carved.get();
-        helper.assertTrue(workplace.footprints().size() == 1, "Carving should add exactly one footprint, got " + workplace.footprints().size());
-        WorkFootprint footprint = workplace.footprints().getFirst();
-        helper.assertTrue(footprint.minX() == first.getX() && footprint.maxX() == second.getX(), "Footprint should span the glyph columns on X");
-        helper.assertTrue(footprint.minZ() == first.getZ() && footprint.maxZ() == second.getZ(), "Footprint should span the glyph columns on Z");
-        helper.assertTrue(footprint.minY() == first.getY() && footprint.maxY() == second.getY(),
-                "The box should span both corner heights, got " + footprint.minY() + " to " + footprint.maxY());
-        helper.assertTrue(!footprint.isFlat(), "Corners at different heights should make a volume");
-        helper.assertTrue(footprint.glyphs().equals(List.of(new CarvedGlyph(first, Direction.UP), new CarvedGlyph(second, Direction.NORTH))),
-                "The footprint should keep both carved glyphs unlifted");
-        helper.assertTrue(workplace.initialized(), "Carving should mark the workplace initialized");
-
-        helper.succeed();
-    }
-
     public static void oversizedFootprintIsRejected(GameTestHelper helper) {
-        Optional<Workplace> tooLarge = StylusActions.carve(Workplace.EMPTY,
-                new CarvedGlyph(new BlockPos(0, 0, 0), Direction.UP),
-                new CarvedGlyph(new BlockPos(WorkFootprint.MAX_SIZE, 0, 0), Direction.UP));
-        helper.assertTrue(tooLarge.isEmpty(), "A footprint wider than the maximum should be rejected");
+        EditResult tooLarge = StylusActions.placeFootprint(Workplace.EMPTY, new BlockPos(0, 0, 0), new BlockPos(WorkFootprint.MAX_SIZE, 0, 0));
+        helper.assertTrue(!tooLarge.isSuccess(), "A footprint wider than the maximum should be rejected");
 
-        Optional<Workplace> maximum = StylusActions.carve(Workplace.EMPTY,
-                new CarvedGlyph(new BlockPos(0, 0, 0), Direction.UP),
-                new CarvedGlyph(new BlockPos(WorkFootprint.MAX_SIZE - 1, 0, WorkFootprint.MAX_SIZE - 1), Direction.UP));
-        helper.assertTrue(maximum.isPresent(), "A footprint of exactly the maximum size should be accepted");
+        EditResult maximum = StylusActions.placeFootprint(Workplace.EMPTY, new BlockPos(0, 0, 0), new BlockPos(WorkFootprint.MAX_SIZE - 1, 0, WorkFootprint.MAX_SIZE - 1));
+        helper.assertTrue(maximum.isSuccess(), "A footprint of exactly the maximum size should be accepted");
 
         helper.succeed();
     }
 
     /**
-     * Erasing the glyph erases its footprint. Without a glyph at the position, the smallest footprint containing it goes.
+     * Erasing removes exactly the chosen boundary, by its index, which is how the corner glyph and the boundary box erase. A sneak click on
+     * a plain block does nothing, so an erase never follows from a block click.
      */
-    public static void shiftCarveErasesFootprint(GameTestHelper helper) {
-        BlockPos first = helper.absolutePos(new BlockPos(0, 1, 0));
-        BlockPos second = helper.absolutePos(new BlockPos(4, 1, 4));
-        Workplace workplace = StylusActions.carve(Workplace.EMPTY,
-                new CarvedGlyph(first, Direction.UP), new CarvedGlyph(second, Direction.UP)).orElseThrow();
-
-        Optional<Workplace> erased = StylusActions.removeFootprintAt(workplace, first, 0, 3);
-        helper.assertTrue(erased.isPresent() && erased.get().footprints().isEmpty(), "Erasing a glyph should erase its footprint");
-
+    public static void eraseRemovesOnlyTheChosenBoundary(GameTestHelper helper) {
         int ground = helper.absolutePos(new BlockPos(0, 1, 0)).getY();
         Workplace nested = Workplace.EMPTY.withFootprints(List.of(
                 WorkFootprint.centered(helper.absolutePos(new BlockPos(2, 1, 2)), 4, ground),
                 WorkFootprint.centered(helper.absolutePos(new BlockPos(2, 1, 2)), 1, ground)
         ));
-        Workplace afterNested = StylusActions.removeFootprintAt(nested, helper.absolutePos(new BlockPos(2, 1, 2)), 0, 3).orElseThrow();
-        helper.assertTrue(afterNested.footprints().size() == 1, "Erasing inside nested footprints should remove exactly one");
-        helper.assertTrue(afterNested.footprints().get(0).width() == 9, "The smallest containing footprint should be the one removed");
 
-        helper.assertTrue(StylusActions.removeFootprintAt(nested, helper.absolutePos(new BlockPos(50, 1, 50)), 0, 3).isEmpty(),
-                "Erasing outside every footprint should change nothing");
-
-        helper.succeed();
-    }
-
-    /**
-     * A glyph is targeted straight on from up to 40 blocks away on every face. The hit is the entry into its hit box,
-     * which sits in front of the block surface.
-     */
-    public static void glyphTargetHitsEveryFaceFromAfar(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(5, 2, 5);
-        Vec3 center = Vec3.atCenterOf(pos);
-        for (Direction face : Direction.values()) {
-            CarvedGlyph glyph = new CarvedGlyph(pos, face);
-            List<WorkFootprint> footprints = List.of(new WorkFootprint(0, 0, 0, 0, 0, 0, List.of(glyph)));
-            Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-
-            Vec3 from = center.add(normal.scale(40.0));
-            Vec3 to = from.subtract(normal.scale(GlyphTargeting.MAX_RANGE));
-            Optional<GlyphHit> hit = GlyphTargeting.pick(from, to, footprints);
-            helper.assertTrue(hit.isPresent(), "A glyph on the " + face + " face should be targeted from 40 blocks away");
-            helper.assertTrue(hit.get().glyph().equals(glyph), "The targeted glyph should be the one on the " + face + " face");
-            helper.assertTrue(Math.abs(hit.get().distance() - 39.375) < 1.0E-6,
-                    "The hit should be the entry into the hit box in front of the surface, got " + hit.get().distance());
-            helper.assertTrue(GlyphTargeting.isInReach(from, pos), "A glyph 40 blocks away should be in reach");
-        }
-
-        helper.succeed();
-    }
-
-    public static void glyphTargetPrefersNearestGlyph(GameTestHelper helper) {
-        CarvedGlyph near = new CarvedGlyph(new BlockPos(2, 2, 2), Direction.WEST);
-        CarvedGlyph far = new CarvedGlyph(new BlockPos(6, 2, 2), Direction.WEST);
-        WorkFootprint farFootprint = new WorkFootprint(0, 0, 0, 0, 0, 0, List.of(far));
-        WorkFootprint nearFootprint = new WorkFootprint(0, 0, 0, 0, 0, 0, List.of(near));
-
-        Vec3 from = new Vec3(-10.0, 2.5, 2.5);
-        Vec3 to = new Vec3(20.0, 2.5, 2.5);
-        Optional<GlyphHit> hit = GlyphTargeting.pick(from, to, List.of(farFootprint, nearFootprint));
-        helper.assertTrue(hit.isPresent() && hit.get().glyph().equals(near), "The nearer of two glyphs on one ray should win");
-        helper.assertTrue(hit.get().footprint().equals(nearFootprint), "The hit should report the footprint of the nearer glyph");
-
-        Optional<GlyphHit> reversed = GlyphTargeting.pick(to, from, List.of(farFootprint, nearFootprint));
-        helper.assertTrue(reversed.isPresent() && reversed.get().glyph().equals(far), "From the other side the far glyph is the nearest");
-
-        helper.succeed();
-    }
-
-    /**
-     * A ray passing beside the glyph misses it. A glyph that is nearer than the block in front of it wins, a farther one does not.
-     */
-    public static void glyphTargetMissesBesideAndYieldsToBlocks(GameTestHelper helper) {
-        CarvedGlyph glyph = new CarvedGlyph(new BlockPos(5, 2, 5), Direction.UP);
-        List<WorkFootprint> footprints = List.of(new WorkFootprint(0, 0, 0, 0, 0, 0, List.of(glyph)));
-
-        Optional<GlyphHit> beside = GlyphTargeting.pick(new Vec3(8.5, 10.0, 5.5), new Vec3(8.5, -10.0, 5.5), footprints);
-        helper.assertTrue(beside.isEmpty(), "A ray passing beside the glyph should miss it");
-
-        Optional<GlyphHit> onTop = GlyphTargeting.pick(new Vec3(5.5, 10.0, 5.5), new Vec3(5.5, -10.0, 5.5), footprints);
-        helper.assertTrue(onTop.isPresent(), "A ray straight down onto the glyph should hit it");
-        double distance = onTop.get().distance();
-        helper.assertTrue(GlyphTargeting.winsOverBlock(onTop.get(), 10.0), "A glyph nearer than the block should win");
-        helper.assertTrue(GlyphTargeting.winsOverBlock(onTop.get(), distance), "A glyph on the face of the block should win over it");
-        helper.assertTrue(!GlyphTargeting.winsOverBlock(onTop.get(), distance - 0.5), "A block nearer than the glyph should win");
-
-        helper.succeed();
-    }
-
-    /**
-     * Erasing by corner matches the 3D corner position, including when one corner was lifted away from its base block
-     * and another footprint carved a new corner on that vacated base block.
-     */
-    public static void removeFootprintWithGlyphMatchesBlockAndFace(GameTestHelper helper) {
-        CarvedGlyph first = new CarvedGlyph(new BlockPos(0, 1, 0), Direction.UP);
-        CarvedGlyph second = new CarvedGlyph(new BlockPos(4, 1, 4), Direction.UP);
-        CarvedGlyph otherFirst = new CarvedGlyph(new BlockPos(10, 1, 10), Direction.UP);
-        CarvedGlyph otherSecond = new CarvedGlyph(new BlockPos(12, 1, 12), Direction.UP);
-        WorkFootprint firstFootprint = WorkFootprint.of(first, second);
-        WorkFootprint secondFootprint = WorkFootprint.of(otherFirst, otherSecond);
-        Workplace workplace = Workplace.EMPTY.withFootprints(List.of(firstFootprint, secondFootprint));
-
-        helper.assertTrue(StylusActions.removeFootprintByCorner(workplace, new BlockPos(2, 1, 2)).isEmpty(),
-                "A position without a corner should not erase anything");
-
-        Workplace afterSecond = StylusActions.removeFootprintByCorner(workplace, otherSecond.corner()).orElseThrow();
-        helper.assertTrue(afterSecond.footprints().equals(List.of(firstFootprint)),
-                "Erasing a corner should remove only its footprint, got " + afterSecond.footprints());
-
-        Workplace lifted = StylusActions.liftCorner(workplace, first.corner(), 2).toOptional().orElseThrow();
-        Workplace withVacatedBase = StylusActions.carve(lifted,
-                new CarvedGlyph(first.pos(), Direction.NORTH),
-                new CarvedGlyph(new BlockPos(1, 1, 1), Direction.UP)).orElseThrow();
-        Workplace afterLiftedRemoved = StylusActions.removeFootprintByCorner(withVacatedBase, first.pos().above(2)).orElseThrow();
-        helper.assertTrue(afterLiftedRemoved.footprints().size() == 2
-                        && afterLiftedRemoved.hasCornerAt(first.pos())
-                        && !afterLiftedRemoved.hasCornerAt(first.pos().above(2)),
-                "Erasing by 3D corner should remove only the footprint owning that 3D corner");
-
-        helper.assertTrue(GlyphTargeting.isInReach(new Vec3(0.5, 60.0, 0.5), new BlockPos(0, 60, 40)),
-                "A glyph 40 blocks away should be in reach");
-        helper.assertTrue(!GlyphTargeting.isInReach(new Vec3(0.5, 60.0, 0.5), new BlockPos(0, 60, 60)),
-                "A glyph 60 blocks away should be out of reach");
+        Workplace afterErase = StylusActions.removeFootprint(nested, 1).orElseThrow();
+        helper.assertTrue(afterErase.footprints().size() == 1 && afterErase.footprints().get(0).width() == 9,
+                "Erasing index 1 should remove only the smaller boundary");
+        helper.assertTrue(StylusActions.removeFootprint(nested, 5).isEmpty(), "Erasing a boundary that is not there should change nothing");
+        helper.assertTrue(StylusClick.blockOutcome(false, true, false) == StylusClick.Outcome.NONE,
+                "A sneak click on a plain block should do nothing");
 
         helper.succeed();
     }
@@ -336,132 +199,12 @@ public class StylusGameTests {
         helper.assertTrue(clipboard.footprints().get(0).minY() == 0, "Clipboard height should be relative to the anchor");
 
         BlockPos targetAnchor = new BlockPos(20, 70, 30);
-        Workplace target = StylusActions.paste(Workplace.EMPTY, clipboard, targetAnchor);
+        Workplace target = StylusActions.paste(Workplace.EMPTY, clipboard, targetAnchor, Level.OVERWORLD);
         WorkFootprint pasted = target.footprints().get(0);
         helper.assertTrue(pasted.minX() == 21 && pasted.minZ() == 31, "Pasted footprint should be placed at the target anchor");
         helper.assertTrue(pasted.minY() == 70, "Pasted footprint height should follow the target anchor height, got " + pasted.minY());
         helper.assertTrue(target.links().get(0).pos().equals(new BlockPos(22, 70, 29)), "Pasted link should be placed at the target anchor");
         helper.assertTrue(target.links().get(0).role() == ContainerRole.BOTH, "Pasted link should keep its role");
-
-        helper.succeed();
-    }
-
-    /**
-     * A lifted corner moves only its Y: it stays on the plumb line of its carved block.
-     * Corners can be lifted beyond 16 blocks up to MAX_SIZE, and cannot exceed MAX_SIZE or world height limits.
-     */
-    public static void cornerLiftKeepsPlumbLineAndClamps(GameTestHelper helper) {
-        BlockPos first = new BlockPos(2, 0, 2);
-        BlockPos second = new BlockPos(6, 0, 5);
-        Workplace workplace = StylusActions.carve(Workplace.EMPTY,
-                new CarvedGlyph(first, Direction.UP), new CarvedGlyph(second, Direction.NORTH)).orElseThrow();
-
-        Workplace lifted = StylusActions.liftCorner(workplace, second, 20).toOptional().orElseThrow();
-        WorkFootprint footprint = lifted.footprints().getFirst();
-        CarvedGlyph corner = footprint.findGlyphByCorner(second.above(20)).orElseThrow();
-        helper.assertTrue(corner.lift() == 20 && corner.corner().equals(second.above(20)),
-                "Lifting should raise the corner by 20, got " + corner);
-        helper.assertTrue(corner.corner().getX() == second.getX() && corner.corner().getZ() == second.getZ(),
-                "A lifted corner should stay on its carved block's column");
-        helper.assertTrue(footprint.minY() == 0 && footprint.maxY() == 20,
-                "The box should span both corners, got " + footprint.minY() + " to " + footprint.maxY());
-        helper.assertTrue(!footprint.isFlat(), "A lifted corner should make a volume");
-
-        EditResult tooTall = StylusActions.liftCorner(workplace, second, WorkFootprint.MAX_SIZE);
-        helper.assertTrue(!tooTall.isSuccess() && tooTall.failure() == EditFailure.TOO_LARGE,
-                "Lifting past MAX_SIZE height should fail with TOO_LARGE");
-
-        EditResult outOfBounds = StylusActions.liftCorner(workplace, second, WorkFootprint.MIN_Y - 1);
-        helper.assertTrue(!outOfBounds.isSuccess() && outOfBounds.failure() == EditFailure.OUT_OF_BOUNDS,
-                "Lowering past MIN_Y should fail with OUT_OF_BOUNDS");
-
-        EditResult missing = StylusActions.liftCorner(workplace, new BlockPos(9, 1, 9), 1);
-        helper.assertTrue(!missing.isSuccess() && missing.failure() == EditFailure.NOT_FOUND,
-                "A position without a corner should fail with NOT_FOUND");
-
-        helper.succeed();
-    }
-
-    /**
-     * Moving a flat or volume footprint moves all its corners and clamps to world build limits [MIN_Y, MAX_Y].
-     */
-    public static void wholeMoveClampsCorners(GameTestHelper helper) {
-        BlockPos first = new BlockPos(2, 10, 2);
-        BlockPos second = new BlockPos(6, 10, 5);
-        WorkFootprint flat = WorkFootprint.of(new CarvedGlyph(first, Direction.UP), new CarvedGlyph(second, Direction.NORTH));
-
-        WorkFootprint moved = flat.moved(25);
-        helper.assertTrue(moved.isFlat() && moved.minY() == 35, "Moving a flat footprint should keep it flat, got " + moved.minY());
-        helper.assertTrue(moved.glyphs().stream().allMatch(glyph -> glyph.lift() == 25), "Moving should lift every corner by 25");
-
-        helper.assertTrue(flat.moved(1000).minY() == WorkFootprint.MAX_Y, "Moving up should clamp to MAX_Y");
-        helper.assertTrue(flat.moved(-1000).minY() == WorkFootprint.MIN_Y, "Moving down should clamp to MIN_Y");
-
-        WorkFootprint volume = flat.liftGlyph(new CarvedGlyph(second, Direction.NORTH), 10);
-        WorkFootprint topClamped = volume.moved(1000);
-        helper.assertTrue(topClamped.maxY() == WorkFootprint.MAX_Y && topClamped.minY() == WorkFootprint.MAX_Y - 10,
-                "A volume moved to MAX_Y should preserve its height, got " + topClamped.minY() + " to " + topClamped.maxY());
-
-        helper.succeed();
-    }
-
-    public static void cornerCollisionBlockedOnPlacement(GameTestHelper helper) {
-        BlockPos a = new BlockPos(0, 1, 0);
-        BlockPos b = new BlockPos(4, 1, 4);
-        BlockPos c = new BlockPos(1, 1, 1);
-        BlockPos d = new BlockPos(5, 1, 5);
-
-        EditResult sameCorner = StylusActions.carveResult(Workplace.EMPTY,
-                new CarvedGlyph(a, Direction.UP), new CarvedGlyph(a, Direction.NORTH));
-        helper.assertTrue(!sameCorner.isSuccess() && sameCorner.failure() == EditFailure.CORNER_OCCUPIED,
-                "Carving both corners on the same block should be rejected");
-
-        Workplace first = StylusActions.carve(Workplace.EMPTY,
-                new CarvedGlyph(a, Direction.UP), new CarvedGlyph(b, Direction.UP)).orElseThrow();
-
-        Workplace overlapping = StylusActions.carve(first,
-                new CarvedGlyph(c, Direction.UP), new CarvedGlyph(d, Direction.UP)).orElseThrow();
-        helper.assertTrue(overlapping.footprints().size() == 2,
-                "Overlapping footprints with distinct corners should be allowed");
-
-        EditResult collidingFirst = StylusActions.carveResult(first,
-                new CarvedGlyph(a, Direction.NORTH), new CarvedGlyph(c, Direction.UP));
-        helper.assertTrue(!collidingFirst.isSuccess() && collidingFirst.failure() == EditFailure.CORNER_OCCUPIED,
-                "Carving a corner onto an occupied 3D block should be rejected");
-
-        EditResult collidingSecond = StylusActions.carveResult(first,
-                new CarvedGlyph(c, Direction.UP), new CarvedGlyph(b, Direction.SOUTH));
-        helper.assertTrue(!collidingSecond.isSuccess() && collidingSecond.failure() == EditFailure.CORNER_OCCUPIED,
-                "Carving the second corner onto an occupied 3D block should be rejected");
-
-        helper.succeed();
-    }
-
-    public static void cornerCollisionBlockedOnLiftAndShift(GameTestHelper helper) {
-        BlockPos base = new BlockPos(0, 10, 0);
-        Workplace pillar = StylusActions.carve(Workplace.EMPTY,
-                new CarvedGlyph(base, Direction.UP, 0), new CarvedGlyph(base, Direction.UP, 1)).orElseThrow();
-
-        EditResult selfCollision = StylusActions.liftCorner(pillar, base, 1);
-        helper.assertTrue(!selfCollision.isSuccess() && selfCollision.failure() == EditFailure.CORNER_OCCUPIED,
-                "Lifting a corner into the other corner of the same footprint should be rejected");
-
-        BlockPos a1 = new BlockPos(2, 10, 2);
-        BlockPos a2 = new BlockPos(4, 10, 4);
-        BlockPos b1 = new BlockPos(2, 12, 2);
-        BlockPos b2 = new BlockPos(5, 12, 5);
-        Workplace twoZones = StylusActions.carve(Workplace.EMPTY,
-                new CarvedGlyph(a1, Direction.UP), new CarvedGlyph(a2, Direction.UP)).orElseThrow();
-        twoZones = StylusActions.carve(twoZones,
-                new CarvedGlyph(b1, Direction.UP), new CarvedGlyph(b2, Direction.UP)).orElseThrow();
-
-        EditResult liftCollision = StylusActions.liftCorner(twoZones, a1, 2);
-        helper.assertTrue(!liftCollision.isSuccess() && liftCollision.failure() == EditFailure.CORNER_OCCUPIED,
-                "Lifting a corner into another footprint's corner should be rejected");
-
-        EditResult shiftCollision = StylusActions.shiftFootprint(twoZones, 0, 2);
-        helper.assertTrue(!shiftCollision.isSuccess() && shiftCollision.failure() == EditFailure.CORNER_OCCUPIED,
-                "Shifting a footprint so a corner collides with another footprint's corner should be rejected");
 
         helper.succeed();
     }
@@ -603,16 +346,12 @@ public class StylusGameTests {
         WorkFootprint crossedDownFp = crossedDown.footprints().getFirst();
         helper.assertTrue(crossedDownFp.minY() == 62 && crossedDownFp.maxY() == 64,
                 "Moving top corner below bottom should result in [62..64], got " + crossedDownFp.minY() + ".." + crossedDownFp.maxY());
-        helper.assertTrue(raised.resizedCornerIndex(2, -5) == 0,
-                "Top corner 2 crossing below minY should become bottom corner 0");
 
         // Moving that bottom corner back up past maxY (62 -> 69, delta +7) swaps back so 64 becomes minY and corner flips to top
         Workplace crossedUp = StylusActions.resizeCornerY(crossedDown, 0, 0, 7).workplace();
         WorkFootprint crossedUpFp = crossedUp.footprints().getFirst();
         helper.assertTrue(crossedUpFp.minY() == 64 && crossedUpFp.maxY() == 69,
                 "Moving bottom corner above top should result in [64..69], got " + crossedUpFp.minY() + ".." + crossedUpFp.maxY());
-        helper.assertTrue(crossedDownFp.resizedCornerIndex(0, 7) == 2,
-                "Bottom corner 0 crossing above maxY should become top corner 2");
 
         // On a flat box, scrolling a top corner down moves it down cleanly to [63..64]
         Workplace flatDown = StylusActions.resizeCornerY(workplace, 0, 2, -1).workplace();
@@ -649,7 +388,7 @@ public class StylusGameTests {
         helper.assertTrue(decoded.equals(pending), "PendingGlyph with original should round-trip via codec");
 
         // Cancelling restores the exact original footprint
-        Workplace restored = StylusActions.restoreFootprint(picked.workplace(), decoded.original().orElseThrow());
+        Workplace restored = StylusActions.restoreFootprint(picked.workplace(), decoded.original().orElseThrow(), Map.of());
         helper.assertTrue(restored.footprints().equals(List.of(original)), "Cancelling corner move should restore original footprint");
 
         // Placing at a new position creates the resized footprint (even 1x1x1 on the anchor itself)
@@ -770,7 +509,7 @@ public class StylusGameTests {
         helper.succeed();
     }
 
-    public static void sneakRightClickInsideFootprintErasesFootprint(GameTestHelper helper) {
+    public static void sneakRightClickInsideFootprintKeepsFootprint(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
         Player player = helper.makeMockServerPlayerInLevel();
         golem.setOwnerUUID(player.getUUID());
@@ -794,8 +533,8 @@ public class StylusGameTests {
         stylus.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
 
         List<WorkFootprint> remaining = golem.getWorkplace(helper.getLevel()).orElseThrow().footprints();
-        helper.assertTrue(remaining.equals(List.of(netherFootprint)),
-                "Sneak-right-clicking inside the zone should erase the current dimension's footprint and keep other dimensions intact, got " + remaining);
+        helper.assertTrue(remaining.equals(List.of(netherFootprint, overworldFootprint)),
+                "Sneak-right-clicking a plain block inside a boundary should not erase it, got " + remaining);
 
         helper.succeed();
     }
@@ -869,7 +608,7 @@ public class StylusGameTests {
         assertOutcome(helper, StylusClick.blockOutcome(true, true, true), StylusClick.Outcome.REMOVE_LINK, "A sneak click on a container removes its link, even with a pending corner");
         assertOutcome(helper, StylusClick.blockOutcome(false, false, true), StylusClick.Outcome.CYCLE_LINK, "A plain click on a container cycles its link");
         assertOutcome(helper, StylusClick.blockOutcome(false, true, true), StylusClick.Outcome.REMOVE_LINK, "A sneak click on a container removes its link");
-        assertOutcome(helper, StylusClick.blockOutcome(false, true, false), StylusClick.Outcome.ERASE_FOOTPRINT, "A sneak click elsewhere erases the footprint");
+        assertOutcome(helper, StylusClick.blockOutcome(false, true, false), StylusClick.Outcome.NONE, "A sneak click elsewhere does nothing");
         assertOutcome(helper, StylusClick.blockOutcome(false, false, false), StylusClick.Outcome.PLACE_CORNER, "A plain click elsewhere places a corner");
 
         // The role a plain click sets next must be the one StylusActions.cycleLink stores, through the whole cycle back to removed
@@ -1112,6 +851,115 @@ public class StylusGameTests {
         helper.assertTrue(releasedInNether.footprints().isEmpty() && releasedInNether.links().isEmpty() && !releasedInNether.initialized(),
                 "Releasing in a different dimension must drop old dimension footprints and links");
 
+        helper.succeed();
+    }
+
+    /**
+     * A golem is not picked up while a held stylus has a corner move pending: the move would be orphaned.
+     */
+    public static void pickUpRefusedWhileCornerPending(GameTestHelper helper) {
+        GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        golem.setOwnerUUID(player.getUUID());
+
+        WorkFootprint original = WorkFootprint.ofBox(new BlockPos(1, 1, 1), new BlockPos(5, 1, 5), helper.getLevel().dimension());
+        Workplace workplace = Workplace.EMPTY.withFootprints(List.of(original)).markInitialized();
+        PickUpResult picked = StylusActions.pickUpCorner(workplace, helper.getLevel().dimension(), 0, 7).orElseThrow();
+        golem.updateWorkplace(current -> picked.workplace());
+
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        stylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), golem.getUUID());
+        stylus.set(DataComponentRegistry.STYLUS_PENDING_GLYPH.get(), picked.pending());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+
+        helper.assertTrue(!StylusItem.pickUp(player, golem), "A golem must not be picked up while a corner move is pending");
+        helper.assertTrue(golem.isAlive(), "The golem should still be in the world");
+        helper.assertTrue(stylus.has(DataComponentRegistry.STYLUS_PENDING_GLYPH.get()), "The pending move should stay on the stylus");
+        helper.succeed();
+    }
+
+    /**
+     * Picking the golem up clears the selection of the held stylus, since the golem it pointed at is no longer in the world.
+     */
+    public static void pickUpClearsStaleSelection(GameTestHelper helper) {
+        GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        golem.setOwnerUUID(player.getUUID());
+
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        stylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), golem.getUUID());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+
+        helper.assertTrue(StylusItem.pickUp(player, golem), "An idle golem should be picked up");
+        helper.assertTrue(!stylus.has(DataComponentRegistry.STYLUS_SELECTION.get()), "The stylus should no longer select the picked up golem");
+        helper.succeed();
+    }
+
+    /**
+     * A workplace the player emptied stays empty when a new axiom is given: the default area is only for a workplace that was never
+     * configured.
+     */
+    public static void emptiedWorkplaceStaysEmptyOnNewAxiom(GameTestHelper helper) {
+        GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
+        golem.updateWorkplace(current -> Workplace.EMPTY.markInitialized());
+
+        WorkplaceDefaults.applyIfEmpty(golem, helper.getLevel());
+
+        helper.assertTrue(golem.getWorkplace(helper.getLevel()).orElseThrow().footprints().isEmpty(),
+                "An emptied workplace should not get the default area back");
+        helper.succeed();
+    }
+
+    /**
+     * Pasting a copy replaces only the footprints of its own dimension. A boundary in another dimension is kept.
+     */
+    public static void pasteKeepsFootprintsOfOtherDimensions(GameTestHelper helper) {
+        var here = helper.getLevel().dimension();
+        WorkFootprint elsewhere = WorkFootprint.ofBox(new BlockPos(0, 1, 0), new BlockPos(3, 1, 3), Level.NETHER);
+        Workplace target = Workplace.EMPTY.withFootprints(List.of(elsewhere)).markInitialized();
+        Workplace clipboard = Workplace.EMPTY.withFootprints(List.of(WorkFootprint.ofBox(new BlockPos(0, 1, 0), new BlockPos(2, 1, 2)))).markInitialized();
+
+        Workplace pasted = StylusActions.paste(target, clipboard, new BlockPos(10, 1, 10), here);
+
+        helper.assertTrue(pasted.footprintsIn(Level.NETHER).size() == 1, "The boundary in the other dimension should be kept");
+        helper.assertTrue(pasted.footprintsIn(here).size() == 1 && pasted.footprintsIn(here).get(0).minX() == 10,
+                "The pasted boundary should be placed at the anchor");
+        helper.succeed();
+    }
+
+    /**
+     * Two footprints may not share a corner block, so placing a box whose corner lands on another footprint's corner is rejected.
+     */
+    public static void productionPlacementRejectsSharedCornerBlock(GameTestHelper helper) {
+        Workplace first = StylusActions.placeFootprint(Workplace.EMPTY,
+                helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(4, 1, 4))).workplace();
+
+        EditResult shared = StylusActions.placeFootprint(first,
+                helper.absolutePos(new BlockPos(4, 1, 4)), helper.absolutePos(new BlockPos(8, 1, 8)));
+        helper.assertTrue(!shared.isSuccess() && shared.failure() == EditFailure.CORNER_OCCUPIED,
+                "A footprint whose corner lands on another footprint's corner block should be rejected");
+
+        EditResult distinct = StylusActions.placeFootprint(first,
+                helper.absolutePos(new BlockPos(1, 1, 1)), helper.absolutePos(new BlockPos(5, 1, 5)));
+        helper.assertTrue(distinct.isSuccess(), "Overlapping footprints with distinct corner blocks should be allowed");
+        helper.succeed();
+    }
+
+    /**
+     * Resizing a corner onto the corner block of another footprint is rejected, while a resize that stays clear is applied.
+     */
+    public static void productionResizeRejectsSharedCornerBlock(GameTestHelper helper) {
+        Workplace workplace = Workplace.EMPTY.withFootprints(List.of(
+                WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(4, 1, 4))),
+                WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 3, 0)), helper.absolutePos(new BlockPos(4, 5, 4)))
+        )).markInitialized();
+
+        EditResult onto = StylusActions.resizeCornerY(workplace, 1, 0, -2);
+        helper.assertTrue(!onto.isSuccess() && onto.failure() == EditFailure.CORNER_OCCUPIED,
+                "Resizing a corner onto another footprint's corner block should be rejected");
+
+        EditResult clear = StylusActions.resizeCornerY(workplace, 1, 0, -1);
+        helper.assertTrue(clear.isSuccess(), "Resizing a corner to a block no other corner uses should be applied");
         helper.succeed();
     }
 }

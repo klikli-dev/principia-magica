@@ -9,24 +9,23 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
- * A work area carved into the world as a box: a rectangle on the XZ plane spanning {@code minY} to {@code maxY}.
+ * A work area: a box on the XZ plane spanning {@code minY} to {@code maxY}.
  * <p>
- * The corners of the rectangle are the carved glyphs. Each glyph is carved on a block and can be lifted on a plumb line,
- * so the X and Z of a corner stay on its block's column and only its Y moves. The Y extent of a footprint with glyphs is
- * therefore derived from its corners: the lowest and highest corner. A glyphless footprint (the default area) keeps its
- * Y extent as stored.
+ * The 8 corners of the box are the handles the stylus picks up, lifts and erases by. Each corner block belongs to one footprint only.
+ * Footprints saved by older versions may still carry carved glyphs. Those are kept so the saves load, and their Y extent is derived
+ * from the glyph corners. Footprints made by the stylus are plain boxes with their stored Y extent.
  * <p>
  * A <b>flat</b> footprint ({@code minY == maxY}) has no height of its own. A <b>volume</b> footprint ({@code minY < maxY}) spans
  * its corners. Both get the job's reach around their box, see {@link #zone}.
@@ -37,7 +36,7 @@ import java.util.Optional;
  * @param maxZ  largest Z of the rectangle, inclusive
  * @param minY  lowest Y of the box, inclusive. Derived from the corners if there are glyphs.
  * @param maxY  highest Y of the box, inclusive. Derived from the corners if there are glyphs.
- * @param glyphs the carved corner glyphs that define the rectangle; empty for default footprints
+ * @param glyphs legacy carved corner glyphs from older saves; empty for every footprint the stylus makes
  */
 public record WorkFootprint(
         int minX,
@@ -234,38 +233,6 @@ public record WorkFootprint(
     }
 
     /**
-     * @return whether a glyph has its 3D corner at cornerPos
-     */
-    public boolean hasCornerAt(BlockPos cornerPos) {
-        return this.glyphs.stream().anyMatch(glyph -> glyph.corner().equals(cornerPos));
-    }
-
-    /**
-     * @return the glyph whose 3D corner is at cornerPos
-     */
-    public Optional<CarvedGlyph> findGlyphByCorner(BlockPos cornerPos) {
-        return this.glyphs.stream()
-                .filter(glyph -> glyph.corner().equals(cornerPos))
-                .findFirst();
-    }
-
-    /**
-     * @return whether a glyph is carved into pos or has a corner at pos
-     */
-    public boolean hasGlyphAt(BlockPos pos) {
-        return this.findGlyph(pos, null).isPresent();
-    }
-
-    /**
-     * @return the glyph carved into pos on the given face, or the glyph on any face if face is null, or the glyph whose corner is at pos
-     */
-    public Optional<CarvedGlyph> findGlyph(BlockPos pos, Direction face) {
-        return this.glyphs.stream()
-                .filter(glyph -> (glyph.pos().equals(pos) || glyph.corner().equals(pos)) && (face == null || glyph.face() == face))
-                .findFirst();
-    }
-
-    /**
      * The effective box of the footprint for a job that reaches {@code below} blocks below and {@code above} blocks above
      * the footprint. This is the only place where the footprint is converted to a box. The box spans from
      * {@code minY - below} to {@code maxY + above}, so a flat footprint (height 1) is the special case where both corners
@@ -276,25 +243,6 @@ public record WorkFootprint(
                 new BlockPos(this.minX, this.minY - below, this.minZ),
                 new BlockPos(this.maxX, this.maxY + above, this.maxZ)
         );
-    }
-
-    /**
-     * Lifts or lowers the corner carried by the glyph, clamped to {@link #MIN_Y}..{@link #MAX_Y}. The corner stays on its carved block's column.
-     *
-     * @return the footprint with the corner moved, or this footprint unchanged if it carries no such glyph
-     */
-    public WorkFootprint liftGlyph(CarvedGlyph glyph, int delta) {
-        return new WorkFootprint(this.minX, this.minZ, this.maxX, this.maxZ, this.minY, this.maxY,
-                this.glyphs.stream()
-                        .map(candidate -> {
-                            if (!candidate.corner().equals(glyph.corner())) {
-                                return candidate;
-                            }
-                            int newY = Math.clamp(candidate.corner().getY() + delta, MIN_Y, MAX_Y);
-                            return candidate.withLift(newY - candidate.pos().getY());
-                        })
-                        .toList(),
-                this.dimension);
     }
 
     /**
@@ -339,14 +287,15 @@ public record WorkFootprint(
     }
 
     /**
-     * @return the 3D vertex position of one of the 8 box corners, matching {@code WorkplaceGeometry.boxCorner}
+     * @return the blocks of the 8 box corners. A flat footprint has fewer distinct blocks, since its corners share a level. Two corners of different
+     * footprints must never share a block, see {@link Workplace#cornerBlockCollides}.
      */
-    public Vec3 cornerVertex(int cornerIndex) {
-        return new Vec3(
-                (cornerIndex & 1) == 0 ? this.minX : this.maxX + 1.0,
-                (cornerIndex & 2) == 0 ? this.minY : this.maxY + 1.0,
-                (cornerIndex & 4) == 0 ? this.minZ : this.maxZ + 1.0
-        );
+    public Set<BlockPos> cornerBlocks() {
+        Set<BlockPos> corners = new HashSet<>();
+        for (int i = 0; i < 8; i++) {
+            corners.add(this.cornerBlock(i));
+        }
+        return corners;
     }
 
     /**
@@ -366,26 +315,6 @@ public record WorkFootprint(
         int newMaxY = Math.max(newMovingY, fixedY);
 
         return new WorkFootprint(this.minX, this.minZ, this.maxX, this.maxZ, newMinY, newMaxY, List.of(), this.dimension);
-    }
-
-    /**
-     * @return the corner index of the moved face after {@link #resizeCornerY(int, int)}, flipping bit 1 if it crossed the fixed face
-     */
-    public int resizedCornerIndex(int cornerIndex, int delta) {
-        if (delta == 0 || !isValidCorner(cornerIndex)) {
-            return cornerIndex;
-        }
-
-        int movingY = isTopCorner(cornerIndex) ? this.maxY : this.minY;
-        int fixedY = isTopCorner(cornerIndex) ? this.minY : this.maxY;
-        int newMovingY = movingY + delta;
-        if (newMovingY > fixedY) {
-            return cornerIndex | 2;
-        }
-        if (newMovingY < fixedY) {
-            return cornerIndex & ~2;
-        }
-        return cornerIndex;
     }
 
     public WorkFootprint offset(int dx, int dy, int dz) {

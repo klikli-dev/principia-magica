@@ -73,7 +73,7 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
         offerings.add(Items.CHARCOAL.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 1), link(silt, 1), link(sap, 1)), false);
         offerings.add(Items.FLINT.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(ash, 1)), false);
         offerings.add(Items.BONE.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 2), link(silt, 1)), false);
-        // rotten flesh is unsettled: sap and ash annul each other when it dissolves
+        // rotten flesh is unsettled: its sap and ash sit side by side when it dissolves
         offerings.add(Items.ROTTEN_FLESH.builtInRegistryHolder(), offering(ValueTier.COMMON, link(sap, 1), link(ash, 1)), false);
 
         offerings.add(Items.IRON_INGOT.builtInRegistryHolder(), offering(ValueTier.REFINED, link(silt, 1), link(ash, 1)), false);

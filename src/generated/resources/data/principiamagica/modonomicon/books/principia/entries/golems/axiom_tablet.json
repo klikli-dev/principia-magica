@@ -1,0 +1,41 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:golems",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_tablet",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.golems.axiom_tablet.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.golems.axiom_tablet.description",
+  "icon": {
+    "id": "principiamagica:axiom_tablet"
+  },
+  "id": "principiamagica:golems/axiom_tablet",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.golems.axiom_tablet.name",
+  "parents": [
+    {
+      "entry": "principiamagica:golems/quickened_clay"
+    }
+  ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/golems_axiom_tablet"
+  },
+  "sort_number": 1,
+  "x": 2,
+  "y": 0
+}

@@ -313,12 +313,12 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("key_combo.principiamagica.crouch_scroll", "Crouch + Scroll");
 
         this.add("hud.principiamagica.stylus.hint.lift_next", "%s: adjust corner height");
-        this.add("hud.principiamagica.stylus.hint.carve_opposite", "%s a block: carve the opposite corner");
+        this.add("hud.principiamagica.stylus.hint.carve_opposite", "%s a block: set the opposite corner");
         this.add("hud.principiamagica.stylus.hint.place_moved_corner", "%s a block: place corner");
         this.add("hud.principiamagica.stylus.hint.cancel", "%s air: cancel");
         this.add("hud.principiamagica.stylus.hint.move_closer", "Move closer to the golem to cancel the move");
         this.add("hud.principiamagica.stylus.hint.discard_move", "%s air: discard the moved work area");
-        this.add("hud.principiamagica.stylus.hint.lift_corner", "%s: move corner up / down");
+        this.add("hud.principiamagica.stylus.hint.lift_corner", "%s: raise or lower corner");
         this.add("hud.principiamagica.stylus.hint.move_corner", "%s: pick up and move corner");
         this.add("hud.principiamagica.stylus.hint.erase", "%s: erase work area");
         this.add("hud.principiamagica.stylus.hint.corner_options", "Aim at a corner glyph for more options");
@@ -423,7 +423,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("jei.principiamagica.principle.union", "Union: %s");
         this.add("jei.principiamagica.principle.multiplicity", "Repeated %s times");
         this.add("jei.principiamagica.libation", "Libation");
-        this.add("jei.principiamagica.libation.no_yield", "No yield: the offering annuls itself");
+        this.add("jei.principiamagica.libation.no_yield", "No yield: the libation is beyond the vessel limits");
         this.add("jei.principiamagica.libation.ka", "%s Ka, %s mB");
         this.add("jei.principiamagica.drying", "Drying");
         this.add("jei.principiamagica.imbuing", "Imbuing");
@@ -459,7 +459,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.stylus.selected", "Golem selected");
         this.add("message.principiamagica.stylus.deselected", "Golem deselected");
         this.add("message.principiamagica.stylus.cleared", "Cleared selection");
-        this.add("message.principiamagica.stylus.corner_set", "First glyph carved, carve the opposite corner");
+        this.add("message.principiamagica.stylus.corner_set", "First corner set, right-click a block for the opposite corner");
         this.add("message.principiamagica.stylus.corner_cancelled", "Pending corner cancelled");
         this.add("message.principiamagica.stylus.corner_picked_up", "Corner picked up, right-click a block to place it");
         this.add("message.principiamagica.stylus.corner_moved", "Work area corner moved");
@@ -467,11 +467,12 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.stylus.corner_move_golem_not_found", "Move closer to the golem to cancel the corner move, or crouch to discard it");
         this.add("message.principiamagica.stylus.corner_move_discarded", "Moved work area discarded, it is lost");
         this.add("message.principiamagica.stylus.corner_occupied", "Another corner is already at that block");
+        this.add("message.principiamagica.stylus.corner_out_of_reach", "Move closer to that corner");
+        this.add("message.principiamagica.stylus.pick_up_blocked", "Finish or cancel the corner you are moving first");
         this.add("message.principiamagica.stylus.out_of_bounds", "Reached the world height limit");
         this.add("message.principiamagica.stylus.footprint_carved", "Footprint carved");
         this.add("message.principiamagica.stylus.footprint_erased", "Work area erased");
         this.add("message.principiamagica.stylus.footprint_too_large", "Footprint too large, maximum is %s x %s");
-        this.add("message.principiamagica.stylus.footprint_moved", "Work area moved %s");
         this.add("message.principiamagica.stylus.corner_lifted", "Corner lifted %s");
         this.add("message.principiamagica.stylus.nothing_to_remove", "Nothing to remove here");
         this.add("message.principiamagica.stylus.link_set", "Container link: %s");

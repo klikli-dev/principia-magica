@@ -26,7 +26,7 @@ import net.minecraft.sounds.SoundSource;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Erases a footprint by index, sent when the player sneak-right-clicks one of a footprint's 8 corners with the stylus.
+ * Erases a footprint by index, sent when the player sneak-right-clicks one of a footprint's 8 corners, or its box, with the stylus.
  */
 public record MessageEraseZone(int entityId, int index) implements Message {
 

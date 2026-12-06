@@ -39,8 +39,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
 /**
- * Recipes of the libation blocks: drying (wet axioms into axioms), imbuing (in the Imbuing Trough) and crystallisation (on the Drying
- * Slab). Dissolution reads the offerings data map, and the libation rules are not recipes.
+ * Recipes of the libation blocks: drying (wet axioms into axioms), imbuing (in the Imbuing Trough) and crystallisation (in the Imbuing
+ * Trough). Dissolution reads the offerings data map, and the libation rules are not recipes.
  */
 public class PrincipleRecipeProvider implements DataProvider {
     private static final int DRYING_TIME = 400;

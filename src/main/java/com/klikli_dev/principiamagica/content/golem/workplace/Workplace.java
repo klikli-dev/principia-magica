@@ -21,15 +21,15 @@ import net.minecraft.world.level.Level;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * Where and how a golem works. The anchor is not stored here; it lives in the brain's ANCHOR memory.
  *
- * @param footprints          the carved work areas
+ * @param footprints          the work areas, as boxes
  * @param itemMemory          generic per-position memory for jobs (e.g. which item was last grown at a field spot)
- * @param initialized         whether the zero-config defaults were already applied, so removing all footprints is respected
+ * @param initialized         whether the defaults were already applied. Once set, the default area is never added back, so an emptied workplace stays empty
  */
 public record Workplace(
         List<WorkFootprint> footprints,
@@ -131,50 +131,27 @@ public record Workplace(
     }
 
     /**
-     * @return whether any footprint in this workplace has a 3D corner at cornerPos
+     * @return whether a corner block of {@code footprint} is also a corner block of another footprint in the same dimension, other than the
+     * one at {@code excludeIndex}. Corners must never share a block.
      */
-    public boolean hasCornerAt(BlockPos cornerPos) {
-        return this.footprints.stream().anyMatch(footprint -> footprint.hasCornerAt(cornerPos));
-    }
-
-    /**
-     * @return whether any footprint other than {@code excludeFootprintIndex} has a 3D corner at cornerPos
-     */
-    public boolean hasCornerAt(BlockPos cornerPos, int excludeFootprintIndex) {
+    public boolean cornerBlockCollides(WorkFootprint footprint, int excludeIndex) {
+        Set<BlockPos> corners = footprint.cornerBlocks();
         for (int i = 0; i < this.footprints.size(); i++) {
-            if (i != excludeFootprintIndex && this.footprints.get(i).hasCornerAt(cornerPos)) {
-                return true;
+            WorkFootprint other = this.footprints.get(i);
+            if (i == excludeIndex || !sameDimension(footprint, other)) {
+                continue;
+            }
+            for (BlockPos corner : other.cornerBlocks()) {
+                if (corners.contains(corner)) {
+                    return true;
+                }
             }
         }
         return false;
     }
 
-    /**
-     * @return the glyph whose 3D corner is at cornerPos, if any
-     */
-    public Optional<CarvedGlyph> findGlyphAtCorner(BlockPos cornerPos) {
-        return this.footprints.stream()
-                .map(footprint -> footprint.findGlyphByCorner(cornerPos))
-                .flatMap(Optional::stream)
-                .findFirst();
-    }
-
-    /**
-     * @return the index of the smallest footprint whose rectangle contains the column of pos, or -1 if none does
-     */
-    public int footprintIndexAt(BlockPos pos) {
-        int best = -1;
-        int bestArea = Integer.MAX_VALUE;
-        for (int i = 0; i < this.footprints.size(); i++) {
-            WorkFootprint footprint = this.footprints.get(i);
-            int area = footprint.width() * footprint.depth();
-            if (footprint.containsColumn(pos) && area < bestArea) {
-                best = i;
-                bestArea = area;
-            }
-        }
-
-        return best;
+    private static boolean sameDimension(WorkFootprint a, WorkFootprint b) {
+        return a.dimension().isEmpty() || b.dimension().isEmpty() || a.dimension().equals(b.dimension());
     }
 
     private List<MemoryEntry> memoryEntries() {

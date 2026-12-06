@@ -58,7 +58,7 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
          */
         TOO_DARK,
         /**
-         * The Drying Slab needs light to dry or crystallise.
+         * The Drying Slab needs light to dry, and the Imbuing Trough needs light to crystallise.
          */
         NO_LIGHT,
         /**

@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_lotus",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_lotus",
+    "recipe_id_1": "principiamagica:lotus_vase"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.libation.sema_table.tab.recipe_lotus.title"
+  }
+}

@@ -431,13 +431,13 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     /**
      * Joins a dissolved libation into the internal tank. The slab does no settling between libations: the offering may only dissolve into
      * an empty tank or one that holds the identical chain, and then its Ka adds up. Only the volume is limited. The offering's own unsettled
-     * parts (e.g. rotten flesh) are settled on their own first, and what they annul is lost.
+     * parts (e.g. rotten flesh) are settled on their own first, and keep their chain.
      *
      * @return the libation the tank holds after the join, or the reason the join is refused.
      */
     private Outcome<Libation> joinDissolved(Libation dissolved) {
         Libation held = this.tank.libation();
-        Libation offering = Settling.selfSettle(dissolved).libation();
+        Libation offering = Settling.selfSettle(dissolved);
         if (offering.isEmpty()) {
             return new Outcome.Ok<>(held);
         }

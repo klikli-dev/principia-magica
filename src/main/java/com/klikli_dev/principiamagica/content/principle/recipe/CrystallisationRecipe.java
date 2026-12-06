@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * Crystallises a result on the Drying Slab from an exact libation chain and an optional seed in the input slot. The libation loses
+ * Crystallises a result in the Imbuing Trough from an exact libation chain and an optional seed in the input slot. The libation loses
  * {@code ka} Ka, the seed is used up. Like drying, it needs light, and the time is in ticks at full light (15).
  * <p>
  * Without a seed the recipe only needs the chain, and the input slot is ignored.

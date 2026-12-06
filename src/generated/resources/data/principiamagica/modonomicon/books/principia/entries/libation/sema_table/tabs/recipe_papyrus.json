@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_papyrus",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_papyrus",
+    "recipe_id_1": "principiamagica:papyrus_vase"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.libation.sema_table.tab.recipe_papyrus.title"
+  }
+}

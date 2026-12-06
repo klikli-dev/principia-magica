@@ -103,15 +103,14 @@ public class ClayPhialItem extends Item {
 
     /**
      * Joins one measure of the principle onto the end of the libation of a phial, the way the Sema Table joins a measure, see
-     * {@link Settling#combine}: the principle stacks on the same principle, annuls an opposed one, or is appended. The measure is
+     * {@link Settling#combine}: the principle stacks on the same principle, or is appended. The measure is
      * {@link #CAPACITY} mB of the principle, so an appended phial stays at its capacity. The phial is not changed.
      * <p>
      * Used by the JEI cheat give, to join a principle onto the phial on the cursor.
      *
      * @param phial     the phial to join onto. A phial that holds nothing takes the principle as a fresh phial.
      * @param principle the principle to join.
-     * @return the phial holding the joined libation. Empty if the join exceeds the limits of {@link VesselLimits#T1}. A join that
-     * annuls the whole libation gives an empty phial.
+     * @return the phial holding the joined libation. Empty if the join exceeds the limits of {@link VesselLimits#T1}.
      */
     public static Optional<ItemStack> withAppended(ItemStack phial, Holder<Principle> principle) {
         Libation base = getStored(phial).portion(CAPACITY);

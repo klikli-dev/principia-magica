@@ -183,8 +183,7 @@ public record Libation(Chain chain, int ka) {
     }
 
     /**
-     * The Ka share of a part of a chain: {@code ka × part / whole}, rounded down. Used for annulment (the Ka destroyed on a side is
-     * the share of the annulled weight), for splitting byproducts and for the per-link shares of an unsettled offering.
+     * The Ka share of a part of a chain: {@code ka × part / whole}, rounded down. Used for splitting byproducts and for the per-link shares of an unsettled offering.
      *
      * @param ka    the Ka the share is taken from.
      * @param part  the weight of the part.

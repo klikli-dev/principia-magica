@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:first_principles",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_sight",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.first_principles.sight.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.first_principles.sight.description",
+  "icon": "principiamagica:textures/gui/book/icon/sight.png",
+  "id": "principiamagica:first_principles/sight",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.first_principles.sight.name",
+  "parents": [
+    {
+      "entry": "principiamagica:first_principles/principles"
+    }
+  ],
+  "sort_number": 5,
+  "x": 6,
+  "y": -2
+}

@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
 
 /**
- * The input of a {@link CrystallisationRecipe}: the item in the input slot of the Drying Slab (the seed, may be empty) and the
+ * The input of a {@link CrystallisationRecipe}: the item in the input slot of the Imbuing Trough (the seed, may be empty) and the
  * libation in its tank.
  *
  * @param seed     the item in the input slot, empty if there is none.

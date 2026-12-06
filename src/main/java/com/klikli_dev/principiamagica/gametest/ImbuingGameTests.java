@@ -45,8 +45,8 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.List;
 
 /**
- * Gametests of imbuing in the Imbuing Trough, the axiom potency and modifiers, drying of imbued items and crystallisation on the
- * Drying Slab.
+ * Gametests of imbuing in the Imbuing Trough, the axiom potency and modifiers, drying of imbued items on the Drying Slab and
+ * crystallisation in the Imbuing Trough.
  * <p>
  * Ka is the stored quantity and the volume follows from it. Consumption takes exactly the Ka it costs, see {@link Libation#consumeKa}.
  */

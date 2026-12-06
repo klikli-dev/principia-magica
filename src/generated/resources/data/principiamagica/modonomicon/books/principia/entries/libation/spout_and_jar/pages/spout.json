@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "spout",
+  "show_title_separator": true,
+  "sort_number": 1,
+  "text": "book.principiamagica.principia.libation.spout_and_jar.spout.text",
+  "title": "book.principiamagica.principia.libation.spout_and_jar.spout.title"
+}

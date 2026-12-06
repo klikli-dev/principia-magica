@@ -34,7 +34,7 @@ import java.util.Optional;
  * <ul>
  *     <li>container or linked position, plain: cycles the container link (supply, deposit, both, removed)</li>
  *     <li>container or linked position, sneaking: removes the container link. A linked position whose block is gone counts, so stale links can be removed</li>
- *     <li>other block, sneaking: erases the footprint at the block</li>
+ *     <li>other block, sneaking: nothing, the boundary is erased on its corner glyph or box instead</li>
  *     <li>other block, plain: sets or finishes the pending work-area corner</li>
  * </ul>
  */
@@ -56,32 +56,17 @@ final class StylusBlockInteraction {
             case PLACE_CORNER -> placeCorner(level, player, stack, golem, workplace, pos, face);
             case REMOVE_LINK -> removeLink(level, player, golem, workplace, pos);
             case CYCLE_LINK -> cycleLink(level, player, golem, workplace, pos, face);
-            case ERASE_FOOTPRINT -> eraseFootprint(level, player, golem, workplace, pos);
+            case NONE -> {
+            }
         }
 
         StylusItem.syncWorkplace(player, golem);
     }
 
     /**
-     * A sneaking click is the golem's, not a machine gesture, if the golem links the position or has a footprint there: those are erased
-     * or unlinked by the sneaking click as before.
-     *
-     * @return whether the golem claims the position
-     */
-    static boolean claims(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
-        if (workplace.links().stream().anyMatch(link -> link.pos().equals(pos))) {
-            return true;
-        }
-        int below = golem.getJob().map(GolemJob::below).orElse(WorkFootprint.DEFAULT_BELOW);
-        int above = golem.getJob().map(GolemJob::above).orElse(WorkFootprint.DEFAULT_ABOVE);
-        return StylusActions.removeFootprintAt(workplace, level.dimension(), pos, below, above).isPresent();
-    }
-
-    /**
      * Acts on a container the player targeted, e.g. a container in the air or a block the client resolved. Exactly the click on that
      * position: plain cycles the container link, sneaking removes it. Positions that are neither a container nor linked are refused, as
-     * the click would place a corner or erase a footprint instead. The caller has validated the golem, the stylus and the reach.
+     * the click would place a corner or do nothing instead. The caller has validated the golem, the stylus and the reach.
      *
      * @return whether the click acted on a container
      */
@@ -100,20 +85,6 @@ final class StylusBlockInteraction {
 
         StylusItem.syncWorkplace(player, golem);
         return true;
-    }
-
-    private static void eraseFootprint(ServerLevel level, ServerPlayer player, GolemEntity golem, Workplace workplace, BlockPos pos) {
-        int below = golem.getJob().map(GolemJob::below).orElse(WorkFootprint.DEFAULT_BELOW);
-        int above = golem.getJob().map(GolemJob::above).orElse(WorkFootprint.DEFAULT_ABOVE);
-        Optional<Workplace> updated = StylusActions.removeFootprintAt(workplace, level.dimension(), pos, below, above);
-        if (updated.isPresent()) {
-            StylusItem.applyWorkplaceEdit(player, golem, updated.get());
-            level.playSound(null, pos, SoundRegistry.STYLUS_ERASE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-            player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.footprint_erased"));
-        } else {
-            level.playSound(null, pos, SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-            player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.nothing_to_remove"));
-        }
     }
 
     private static void removeLink(ServerLevel level, ServerPlayer player, GolemEntity golem, Workplace workplace, BlockPos pos) {

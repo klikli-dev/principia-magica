@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_block",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_block",
+    "recipe_id_1": "principiamagica:brass_block"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.libation.brass.tab.recipe_block.title"
+  }
+}

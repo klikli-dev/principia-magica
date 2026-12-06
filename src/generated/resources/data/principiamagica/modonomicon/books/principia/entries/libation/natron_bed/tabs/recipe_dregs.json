@@ -1,0 +1,19 @@
+{
+  "anchor": "example",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_dregs",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_dregs",
+    "recipe_id_1": "principiamagica:dregs_jar"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.libation.natron_bed.tab.recipe_dregs.title"
+  }
+}

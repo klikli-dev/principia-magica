@@ -43,13 +43,6 @@ public record CarvedGlyph(BlockPos pos, Direction face, int lift) {
     }
 
     /**
-     * @return the glyph's identity, ignoring its lift. Used to find a glyph again from a client request.
-     */
-    public boolean isSameGlyph(CarvedGlyph other) {
-        return this.pos.equals(other.pos) && this.face == other.face;
-    }
-
-    /**
      * @return the position of the corner, the carved block lifted by {@link #lift}
      */
     public BlockPos corner() {

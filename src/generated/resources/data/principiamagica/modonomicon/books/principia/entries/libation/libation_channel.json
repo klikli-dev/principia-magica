@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:libation",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_libation_channel",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.libation.libation_channel.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.libation.libation_channel.description",
+  "icon": {
+    "id": "principiamagica:libation_channel"
+  },
+  "id": "principiamagica:libation/libation_channel",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.libation.libation_channel.name",
+  "parents": [
+    {
+      "entry": "principiamagica:libation/pitch"
+    }
+  ],
+  "sort_number": 17,
+  "x": 4,
+  "y": -2
+}

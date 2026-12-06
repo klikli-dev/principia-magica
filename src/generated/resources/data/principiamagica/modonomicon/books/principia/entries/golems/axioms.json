@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:golems",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axioms",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.golems.axioms.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.golems.axioms.description",
+  "icon": "principiamagica:textures/gui/book/icon/axioms.png",
+  "id": "principiamagica:golems/axioms",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.golems.axioms.name",
+  "parents": [
+    {
+      "entry": "principiamagica:golems/axiom_tablet"
+    }
+  ],
+  "sort_number": 2,
+  "x": 4,
+  "y": 0
+}

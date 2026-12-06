@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "kohl_compound",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.first_principles.sight.kohl_compound.text",
+  "title": "book.principiamagica.principia.first_principles.sight.kohl_compound.title"
+}

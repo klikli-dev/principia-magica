@@ -90,7 +90,7 @@ public class LibationCategory extends AbstractRecipeCategory<Dissolution> {
     }
 
     /**
-     * The libation the offering yields in an empty slab, which is what the slab settles it to. An offering that annuls itself, like
+     * The libation the offering yields in an empty slab, which is what the slab settles it to. An offering the vessel limits refuse, like
      * rotten flesh, yields nothing, as does one the slab would refuse.
      */
     private static Libation yielded(Libation dissolved) {

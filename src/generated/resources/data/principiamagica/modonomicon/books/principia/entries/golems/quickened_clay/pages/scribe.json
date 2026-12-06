@@ -1,0 +1,13 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay/stages/quickened"
+  },
+  "id": "scribe",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.golems.quickened_clay.scribe.text",
+  "title": "book.principiamagica.principia.golems.quickened_clay.scribe.title"
+}

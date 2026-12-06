@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "link_auto",
+  "show_title_separator": true,
+  "sort_number": 7,
+  "text": "book.principiamagica.principia.golems.kudurru.link_auto.text",
+  "title": "book.principiamagica.principia.golems.kudurru.link_auto.title"
+}

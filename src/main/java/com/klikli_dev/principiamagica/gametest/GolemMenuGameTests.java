@@ -66,26 +66,10 @@ public class GolemMenuGameTests {
         helper.succeed();
     }
 
-    public static void zoneAndLinkIndicesAreValidated(GameTestHelper helper) {
+    public static void linkIndicesAreValidated(GameTestHelper helper) {
         Workplace workplace = Workplace.EMPTY
                 .withFootprints(List.of(WorkFootprint.centered(BlockPos.ZERO, 1, 0)))
                 .withLinks(List.of(new ContainerLink(new BlockPos(1, 1, 1), Direction.NORTH, ContainerRole.SUPPLY)));
-
-        helper.assertTrue(GolemCommands.removeFootprint(workplace, 1).isEmpty(), "Footprint index past the end should be rejected");
-        helper.assertTrue(GolemCommands.removeFootprint(workplace, -1).isEmpty(), "Negative footprint index should be rejected");
-        helper.assertTrue(GolemCommands.removeFootprint(workplace, 0).orElseThrow().footprints().isEmpty(), "A valid footprint index should remove the footprint");
-
-        helper.assertTrue(GolemCommands.shiftFootprint(workplace, 1, 1).isEmpty(), "Footprint index past the end should be rejected when moving");
-        helper.assertTrue(GolemCommands.shiftFootprint(workplace, 0, 3).orElseThrow().footprints().get(0).minY() == 3, "Moving should move the footprint up");
-        helper.assertTrue(GolemCommands.shiftFootprint(workplace, 0, -2).orElseThrow().footprints().get(0).minY() == -2, "Moving should move the footprint down");
-        helper.assertTrue(GolemCommands.shiftFootprint(workplace, 0, 1000).orElseThrow().footprints().get(0).minY() == WorkFootprint.MAX_Y,
-                "Moving up should be clamped to the build limit");
-        helper.assertTrue(GolemCommands.shiftFootprint(workplace, 0, -1000).orElseThrow().footprints().get(0).minY() == WorkFootprint.MIN_Y,
-                "Moving down should be clamped to the build limit");
-
-        helper.assertTrue(GolemCommands.setLinkRole(workplace, 1, ContainerRole.DEPOSIT).isEmpty(), "Link index past the end should be rejected");
-        helper.assertTrue(GolemCommands.setLinkRole(workplace, 0, ContainerRole.DEPOSIT).orElseThrow().links().get(0).role() == ContainerRole.DEPOSIT, "Setting a role should replace the link role");
-        helper.assertTrue(GolemCommands.setLinkRole(workplace, 0, ContainerRole.SUPPLY).orElseThrow().links().get(0).role() == ContainerRole.SUPPLY, "Setting the current role should keep it");
 
         helper.assertTrue(GolemCommands.removeLink(workplace, 1).isEmpty(), "Link index past the end should be rejected on removal");
         helper.assertTrue(GolemCommands.removeLink(workplace, 0).orElseThrow().links().isEmpty(), "A valid link index should remove the link");

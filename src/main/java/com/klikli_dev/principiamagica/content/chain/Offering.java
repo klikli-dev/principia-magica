@@ -29,7 +29,7 @@ public record Offering(Chain chain, ValueTier tier) {
 
     /**
      * The libation the offering dissolves into: {@code V = tier.ka × waterYield / W}, so the Ka is the tier Ka. An unsettled chain
-     * still needs settling by the vessel, see {@link Settling#offer}.
+     * is settled on its own first, then joined, see {@link Settling#offer}.
      */
     public Libation dissolve() {
         return Libation.fromKa(this.chain, (int) Math.round(this.tier.ka() * WATER_YIELD));

@@ -101,8 +101,8 @@ public class ChainGameTests {
     // --- settling ---
 
     /**
-     * Examples of the Libation Slab where the offering settles cleanly: append, stack, merge and annul, by the opposition rule.
-     * Ka is exact, the volume is Ka / W.
+     * Examples of the Libation Slab where the offering settles cleanly: append and stack. Opposed principles sit side by side and keep
+     * their Ka. Ka is exact, the volume is Ka / W.
      */
     public static void settlingVaultExamples(GameTestHelper helper) {
         Libation siltAsh = lib(2000, l("silt"), l("ash"));
@@ -132,61 +132,88 @@ public class ChainGameTests {
         expectLibation(helper, settle(helper, flintOnce, flint, "second flint"),
                 lib(500, l("silt"), l("ash")), "flint × 2");
 
-        // Silt · Sap² (Ka 300, 100 mB) + coal (Ka 250) -> Silt · Sap, Ka 200, 100 mB: the coal annuls one Sap. The base gives up
-        // 300 × 1 / 3 = 100 Ka, the coal gives up its 250 Ka.
+        // Silt · Sap² (Ka 300, 100 mB) + coal (Ka 250) -> Silt · Sap² · Ash, Ka 550, W 4, 137 mB: the Ash sits after the Sap²
         Libation siltSapSquared = lib(300, l("silt"), l("sap", 2));
-        expectLibation(helper, settle(helper, siltSapSquared, coal, "coal on Silt · Sap²"),
-                lib(200, l("silt"), l("sap")), "Silt · Sap² + coal");
+        Libation coalOnSiltSapSquared = settle(helper, siltSapSquared, coal, "coal on Silt · Sap²");
+        expectLibation(helper, coalOnSiltSapSquared, lib(550, l("silt"), l("sap", 2), l("ash")), "Silt · Sap² + coal");
+        helper.assertTrue(coalOnSiltSapSquared.volume() == 137,
+                "Silt · Sap² · Ash should be 137 mB, was " + coalOnSiltSapSquared.volume());
 
-        // rotten flesh alone (Sap · Ash, Ka 100) annuls to nothing and leaves the base as it is
+        // rotten flesh (Sap · Ash, Ka 100, 50 mB) keeps its chain: alone it is Sap · Ash, on Silt · Ash it sits after the Ash
         Libation rottenFlesh = offering(Chain.of(l("sap"), l("ash")), ValueTier.COMMON);
         helper.assertTrue(rottenFlesh.volume() == 50, "rotten flesh should dissolve into 50 mB, was " + rottenFlesh.volume());
-        helper.assertTrue(settle(helper, Libation.EMPTY, rottenFlesh, "rotten flesh").isEmpty(), "rotten flesh alone should settle to nothing");
-        expectLibation(helper, settle(helper, siltAsh, rottenFlesh, "rotten flesh on Silt · Ash"), siltAsh, "rotten flesh on Silt · Ash");
+        expectLibation(helper, settle(helper, Libation.EMPTY, rottenFlesh, "rotten flesh"),
+                lib(100, l("sap"), l("ash")), "rotten flesh alone");
+        expectLibation(helper, settle(helper, siltAsh, rottenFlesh, "rotten flesh on Silt · Ash"),
+                lib(2100, l("silt"), l("ash"), l("sap"), l("ash")), "rotten flesh on Silt · Ash");
 
         helper.succeed();
     }
 
     /**
-     * The annulment of coal into a Sap at the end of the chain: Silt · Ash · Sap at Ka 600 (200 mB) + coal (Ka 250). The base gives up
-     * 600 × 1 / 3 = 200 Ka, the coal 250 Ka. Silt · Ash is left at Ka 400, 200 mB.
+     * Coal after a Sap at the end of the chain: Silt · Ash · Sap at Ka 600 (200 mB) + coal (Ka 250) -> Silt · Ash · Sap · Ash, Ka 850,
+     * W 4, 212 mB. The Ash does not meet the Sap as a pair that annuls, it sits after it.
      */
-    public static void settlingCoalAnnulsSapAtTheEnd(GameTestHelper helper) {
+    public static void settlingCoalAppendsAfterSap(GameTestHelper helper) {
         Libation siltAshSap = lib(600, l("silt"), l("ash"), l("sap"));
         Libation coal = offering(Chain.of(l("ash")), ValueTier.BASIC);
         Libation result = settle(helper, siltAshSap, coal, "coal on Silt · Ash · Sap");
-        expectLibation(helper, result, lib(400, l("silt"), l("ash")), "Silt · Ash · Sap + coal");
-        helper.assertTrue(result.volume() == 200, "Silt · Ash should be 200 mB, was " + result.volume());
+        expectLibation(helper, result, lib(850, l("silt"), l("ash"), l("sap"), l("ash")), "Silt · Ash · Sap + coal");
+        helper.assertTrue(result.volume() == 212, "Silt · Ash · Sap · Ash should be 212 mB, was " + result.volume());
         helper.succeed();
     }
 
     /**
-     * The opposition rule is final: opposed principles never touch. Flint once ({@code Silt · Ash}, Ka 250) with a sapling (Sap, Ka 100):
-     * the Ash and the Sap annul at the contact. The base gives up 250 × 1 / 2 = 125 Ka, the sapling its 100 Ka. Only Silt is left,
-     * Ka 125, 125 mB.
+     * Opposed principles sit side by side. Flint once ({@code Silt · Ash}, Ka 250) with a sapling (Sap, Ka 100): the Ash and the Sap
+     * stay as they are. Silt · Ash · Sap at Ka 350, W 3, 116 mB.
      */
-    public static void settlingFlintThenSaplingAnnulsAsh(GameTestHelper helper) {
+    public static void settlingFlintThenSaplingSitSideBySide(GameTestHelper helper) {
         Libation flintOnce = settle(helper, Libation.EMPTY, offering(Chain.of(l("silt"), l("ash")), ValueTier.BASIC), "first flint");
         Libation sapling = offering(Chain.of(l("sap")), ValueTier.COMMON);
         Libation result = settle(helper, flintOnce, sapling, "sapling on flint");
-        expectLibation(helper, result, lib(125, l("silt")), "flint then sapling");
-        helper.assertTrue(result.volume() == 125, "Silt should be 125 mB, was " + result.volume());
+        expectLibation(helper, result, lib(350, l("silt"), l("ash"), l("sap")), "flint then sapling");
+        helper.assertTrue(result.volume() == 116, "Silt · Ash · Sap should be 116 mB, was " + result.volume());
         helper.succeed();
     }
 
     /**
-     * Dirt twice ({@code Silt · Sap}, Ka 200, 100 mB) with coal ({@code Ash}, Ka 250): the Sap at the end annuls the coal's Ash. The base
-     * gives up 200 × 1 / 2 = 100 Ka and the coal its 250 Ka, leaving Silt at Ka 100, 100 mB.
+     * Dirt twice ({@code Silt · Sap}, Ka 200, 100 mB) with coal ({@code Ash}, Ka 250): the Ash sits after the Sap. Silt · Sap · Ash at
+     * Ka 450, W 3, 150 mB.
      */
-    public static void settlingDirtTwiceThenCoalAnnulsSap(GameTestHelper helper) {
+    public static void settlingDirtTwiceThenCoalAppends(GameTestHelper helper) {
         Libation dirt = offering(Chain.of(l("silt"), l("sap")), ValueTier.COMMON);
         Libation dirtTwice = settle(helper, settle(helper, Libation.EMPTY, dirt, "first dirt"), dirt, "second dirt");
         helper.assertTrue(dirtTwice.volume() == 100 && dirtTwice.ka() == 200,
                 "Dirt twice should be 100 mB at Ka 200, was " + dirtTwice.volume() + " mB at Ka " + dirtTwice.ka());
         Libation coal = offering(Chain.of(l("ash")), ValueTier.BASIC);
         Libation result = settle(helper, dirtTwice, coal, "coal on dirt twice");
-        expectLibation(helper, result, lib(100, l("silt")), "dirt × 2 + coal");
-        helper.assertTrue(result.volume() == 100, "Silt should be 100 mB, was " + result.volume());
+        expectLibation(helper, result, lib(450, l("silt"), l("sap"), l("ash")), "dirt × 2 + coal");
+        helper.assertTrue(result.volume() == 150, "Silt · Sap · Ash should be 150 mB, was " + result.volume());
+        helper.succeed();
+    }
+
+    /**
+     * The alembic on an oak log: {@code Sap · Silt · Ash} at Ka 300 (100 mB, W 3) distils to {@code Silt · Ash · Sap}. The moved Sap
+     * takes its share of 100 Ka, the rest keeps Silt · Ash at Ka 200, and 5% dissipates: Ka 285, 95 mB. No principle is lost.
+     */
+    public static void distillOakLogKeepsEveryPrinciple(GameTestHelper helper) {
+        Libation oakLog = lib(300, l("sap"), l("silt"), l("ash"));
+        Libation distilled = expectOk(helper, Operations.distill(oakLog, VesselLimits.T1), "distillation of an oak log");
+        expectLibation(helper, distilled, lib(285, l("silt"), l("ash"), l("sap")), "oak log distilled");
+        helper.assertTrue(distilled.volume() == 95, "the distilled oak log should be 95 mB, was " + distilled.volume());
+        helper.succeed();
+    }
+
+    /**
+     * Opposed compounds stay side by side when joined, and the light basin cannot unite them: Loam · Glaze is refused with no unitable
+     * pair, because union only unites primals.
+     */
+    public static void unionKeepsOppositeCompounds(GameTestHelper helper) {
+        Libation loamGlaze = settle(helper, mb(250, l("loam")), mb(250, l("glaze")), "glaze on loam");
+        expectLibation(helper, loamGlaze, lib(1000, l("loam"), l("glaze")), "Loam then Glaze");
+        helper.assertTrue(Operations.union(loamGlaze, Principle.Polarity.LIGHT, VesselLimits.T1) instanceof Outcome.Blocked<Libation> blocked
+                        && blocked.reason() == Outcome.Reason.NO_UNITABLE_PAIR,
+                "Loam · Glaze should have no unitable pair for the light basin");
         helper.succeed();
     }
 
@@ -492,7 +519,7 @@ public class ChainGameTests {
     }
 
     /**
-     * Joining a principle onto a phial, as the JEI cheat give does: the principle is appended, stacked, annulled or refused by the limits,
+     * Joining a principle onto a phial, as the JEI cheat give does: the principle is appended, stacked or refused by the limits,
      * the same as a Sema Table join of 250 mB. The phial that is joined onto is not changed.
      */
     public static void filledPhialJoinsPrinciples(GameTestHelper helper) {
@@ -506,14 +533,14 @@ public class ChainGameTests {
         expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, silt, p("silt"), "stack Silt")), lib(500, l("silt", 2)),
                 "Silt then Silt");
 
-        // Silt x2 at 250 mB meets Gleam: one Silt is annulled, Silt keeps Ka 250
+        // Silt x2 at 250 mB meets Gleam: Silt² · Gleam, Ka 750, W 3, 250 mB. The Gleam sits after the Silt
         ItemStack silt2 = ClayPhialItem.createFilled(Chain.of(l("silt", 2)), ClayPhialItem.CAPACITY);
-        expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, silt2, p("gleam"), "annul Gleam")), lib(250, l("silt")),
-                "Silt x2 then Gleam");
+        expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, silt2, p("gleam"), "Gleam after Silt x2")),
+                lib(750, l("silt", 2), l("gleam")), "Silt x2 then Gleam");
 
-        // Silt meets Gleam with equal volumes: everything annuls, the phial is left empty
-        helper.assertTrue(ClayPhialItem.isEmpty(joinedPhial(helper, silt, p("gleam"), "annul all")),
-                "Silt then Gleam annuls to an empty phial");
+        // Silt meets Gleam at equal volumes: the opposites sit side by side, Ka 500 over W 2, 250 mB
+        expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, silt, p("gleam"), "Gleam after Silt")),
+                lib(500, l("silt"), l("gleam")), "Silt then Gleam");
 
         // A fifth link and a fourth Silt are refused by the T1 limits
         ItemStack fourLinks = ClayPhialItem.createFilled(Chain.of(l("silt"), l("ash"), l("loam"), l("shard")), ClayPhialItem.CAPACITY);

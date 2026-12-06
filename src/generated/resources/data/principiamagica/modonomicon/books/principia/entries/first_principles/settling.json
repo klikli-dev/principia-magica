@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:first_principles",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_settling",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.first_principles.settling.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.first_principles.settling.description",
+  "icon": "principiamagica:textures/gui/book/icon/settling.png",
+  "id": "principiamagica:first_principles/settling",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.first_principles.settling.name",
+  "parents": [
+    {
+      "entry": "principiamagica:first_principles/principles"
+    }
+  ],
+  "sort_number": 6,
+  "x": 6,
+  "y": 0
+}

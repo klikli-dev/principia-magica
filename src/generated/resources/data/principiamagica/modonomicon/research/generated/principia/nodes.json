@@ -12,21 +12,15 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/quickened_clay",
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/quickened_clay",
     "required_facts": [
-      "principiamagica:generated/principia/facts/item_crafted/principiamagica/quickened_clay"
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/quickened_clay"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/item_acquired/minecraft/rotten_flesh",
+    "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_the_stylus",
     "required_facts": [
-      "principiamagica:generated/principia/facts/item_acquired/minecraft/rotten_flesh"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_principia",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_principia"
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_the_stylus"
     ],
     "stages": [
       {
@@ -35,10 +29,10 @@
             "id": "principiamagica:copper_stylus"
           },
           "title": {
-            "translate": "book.principiamagica.principia.the_wet_clay.principia.stage.wedge.title"
+            "translate": "book.principiamagica.principia.first_principles.the_stylus.stage.wedge.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_principia/stages/wedge",
+        "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_the_stylus/stages/wedge",
         "required_facts": [
           "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
         ]
@@ -46,53 +40,9 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_the_stylus",
+    "id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_the_stylus"
-    ],
-    "stages": [
-      {
-        "display": {
-          "icon": {
-            "id": "minecraft:rotten_flesh"
-          },
-          "title": {
-            "translate": "book.principiamagica.principia.the_wet_clay.the_stylus.stage.rotten_flesh.title"
-          }
-        },
-        "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_the_stylus/stages/rotten_flesh",
-        "required_facts": [
-          "principiamagica:generated/principia/facts/item_acquired/minecraft/rotten_flesh"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_wet_clay",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_wet_clay"
-    ],
-    "stages": [
-      {
-        "display": {
-          "icon": {
-            "id": "principiamagica:axiom_tablet"
-          },
-          "title": {
-            "translate": "book.principiamagica.principia.the_wet_clay.wet_clay.stage.wet_clay.title"
-          }
-        },
-        "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_wet_clay/stages/wet_clay",
-        "required_facts": [
-          "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_flesh_and_clay",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_flesh_and_clay"
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_quickened_clay"
     ],
     "stages": [
       {
@@ -101,20 +51,42 @@
             "id": "principiamagica:quickened_clay"
           },
           "title": {
-            "translate": "book.principiamagica.principia.the_wet_clay.flesh_and_clay.stage.quickened.title"
+            "translate": "book.principiamagica.principia.golems.quickened_clay.stage.quickened.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_flesh_and_clay/stages/quickened",
+        "id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay/stages/quickened",
         "required_facts": [
-          "principiamagica:generated/principia/facts/item_crafted/principiamagica/quickened_clay"
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/quickened_clay"
         ]
       }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_the_body",
+    "id": "principiamagica:generated/principia/nodes/entry_research/golems_axiom_tablet",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_the_body"
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_tablet"
+    ],
+    "stages": [
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:axiom_tablet"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.golems.axiom_tablet.stage.axiom_tablet.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/golems_axiom_tablet/stages/axiom_tablet",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/golems_the_body",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_the_body"
     ],
     "stages": [
       {
@@ -123,10 +95,10 @@
             "id": "principiamagica:golem"
           },
           "title": {
-            "translate": "book.principiamagica.principia.the_wet_clay.the_body.stage.clay_that_stands.title"
+            "translate": "book.principiamagica.principia.golems.the_body.stage.clay_that_stands.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_the_body/stages/clay_that_stands",
+        "id": "principiamagica:generated/principia/nodes/entry_research/golems_the_body/stages/clay_that_stands",
         "required_facts": [
           "principiamagica:golem_placed"
         ]
@@ -134,9 +106,9 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_purpose",
+    "id": "principiamagica:generated/principia/nodes/entry_research/golems_purpose",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_purpose"
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_purpose"
     ],
     "stages": [
       {
@@ -145,10 +117,10 @@
             "id": "principiamagica:axiom_of_harvest"
           },
           "title": {
-            "translate": "book.principiamagica.principia.the_wet_clay.purpose.stage.purpose.title"
+            "translate": "book.principiamagica.principia.golems.purpose.stage.purpose.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_purpose/stages/purpose",
+        "id": "principiamagica:generated/principia/nodes/entry_research/golems_purpose/stages/purpose",
         "required_facts": [
           "principiamagica:golem_given_axiom"
         ]
@@ -156,66 +128,226 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/the_wet_clay_the_stylus",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_the_stylus",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principia"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_ka",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principia"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_libation",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_ka"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_principles",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_ka"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_sight",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_settling",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_golems",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_clay_phial",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_slab"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_spout_and_jar",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_slab"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_imbuing_trough",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_spout_and_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_drying_slab",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_crystallisation",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron_sponge",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_metal_refining",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_separation",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_spout_and_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_steeping_jar",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron_bed",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation",
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_wabet_basin",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_alembic",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_sema_table",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_brass",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_metal_refining",
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_wabet_basin",
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_sema_table"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_pitch",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough",
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_steeping_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_libation_channel",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_pitch"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_fire_lift",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_channel"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_nemset_jar",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_fire_lift"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_tablet",
     "required_stages": [
       {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_principia",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_principia/stages/wedge"
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay/stages/quickened"
       }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/the_wet_clay_wet_clay",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axioms",
     "required_stages": [
       {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_principia",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_principia/stages/wedge"
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_axiom_tablet",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_axiom_tablet/stages/axiom_tablet"
       }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/the_wet_clay_axioms",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_of_harvest",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_of_felling",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_the_body",
     "required_stages": [
       {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_wet_clay",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_wet_clay/stages/wet_clay"
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay/stages/quickened"
       }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/the_wet_clay_flesh_and_clay",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_purpose",
     "required_stages": [
       {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_the_stylus",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_the_stylus/stages/rotten_flesh"
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_the_body",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_the_body/stages/clay_that_stands"
       }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/the_wet_clay_the_body",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_kudurru",
     "required_stages": [
       {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_flesh_and_clay",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_flesh_and_clay/stages/quickened"
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_purpose",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_purpose/stages/purpose"
       }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/the_wet_clay_purpose",
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_the_body",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_the_body/stages/clay_that_stands"
-      }
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/the_wet_clay_kudurru",
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_purpose",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/the_wet_clay_purpose/stages/purpose"
-      }
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_imprint_tablet",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_kudurru"
     ]
   }
 ]

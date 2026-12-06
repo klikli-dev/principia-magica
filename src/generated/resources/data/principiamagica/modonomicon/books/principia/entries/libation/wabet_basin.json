@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:libation",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_wabet_basin",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.libation.wabet_basin.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.libation.wabet_basin.description",
+  "icon": {
+    "id": "principiamagica:wabet_basin"
+  },
+  "id": "principiamagica:libation/wabet_basin",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.libation.wabet_basin.name",
+  "parents": [
+    {
+      "entry": "principiamagica:libation/separation"
+    }
+  ],
+  "sort_number": 12,
+  "x": 4,
+  "y": 4
+}

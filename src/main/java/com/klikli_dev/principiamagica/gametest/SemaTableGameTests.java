@@ -103,9 +103,9 @@ public class SemaTableGameTests {
     }
 
     /**
-     * Silt is opposed to Gleam, so Silt² joined with Gleam annuls one pair: Silt, Ka 100, which is 100 mB.
+     * Opposed principles sit side by side in the output. Silt² (100 mB) joined with Gleam: Silt² · Gleam, Ka 300, W 3, 100 mB.
      */
-    public static void opposedPrincipleAnnuls(GameTestHelper helper) {
+    public static void opposedPrinciplesSitSideBySide(GameTestHelper helper) {
         SemaTableBlockEntity table = table(helper);
         NemsetJarGameTests.pour(helper, vase(helper, LOTUS, BlockRegistry.LOTUS_VASE.get()),
                 Libation.ofVolume(Chain.of(NemsetJarGameTests.silt(2)), 100));
@@ -114,15 +114,16 @@ public class SemaTableGameTests {
 
         helper.runAfterDelay(CYCLE + 20, () -> {
             NemsetJarGameTests.expectLibation(helper, table.libationTank().libation(),
-                    Libation.ofVolume(Chain.of(NemsetJarGameTests.silt(1)), 100), "Silt² joined with Gleam");
+                    Libation.ofVolume(Chain.of(NemsetJarGameTests.silt(2), gleam(1)), 100), "Silt² joined with Gleam");
             helper.succeed();
         });
     }
 
     /**
-     * Silt joined with Gleam annihilates completely: both measures are used up and the output stays empty.
+     * Opposed principles do not annihilate. A join takes one measure from each vase and the output holds the join: Silt (100 mB) with
+     * Gleam (100 mB) gives Silt · Gleam, Ka 200, 100 mB, and both vases are used up.
      */
-    public static void annihilationMakesNothing(GameTestHelper helper) {
+    public static void oppositesJoinIntoOutput(GameTestHelper helper) {
         SemaTableBlockEntity table = table(helper);
         VesselBlockEntity lotus = vase(helper, LOTUS, BlockRegistry.LOTUS_VASE.get());
         VesselBlockEntity papyrus = vase(helper, PAPYRUS, BlockRegistry.PAPYRUS_VASE.get());
@@ -130,7 +131,8 @@ public class SemaTableGameTests {
         NemsetJarGameTests.pour(helper, papyrus, Libation.ofVolume(Chain.of(gleam(1)), 100));
 
         helper.runAfterDelay(CYCLE + 20, () -> {
-            helper.assertTrue(table.libationTank().isEmpty(), "A full annihilation should make nothing, the output holds " + table.libationTank().libation());
+            NemsetJarGameTests.expectLibation(helper, table.libationTank().libation(),
+                    Libation.ofVolume(Chain.of(NemsetJarGameTests.silt(1), gleam(1)), 100), "Silt joined with Gleam");
             helper.assertTrue(lotus.libationTank().isEmpty() && papyrus.libationTank().isEmpty(),
                     "Both measures should be used up, holds " + lotus.libationTank().libation() + " and " + papyrus.libationTank().libation());
             helper.succeed();

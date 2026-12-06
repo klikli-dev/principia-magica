@@ -5,7 +5,6 @@
 package com.klikli_dev.principiamagica.content.golem.workplace;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -32,8 +31,6 @@ public final class GlyphTargeting {
      */
     public static final double REACH_MARGIN = 4.0;
 
-    private static final double HIT_THICKNESS = 0.125;
-    private static final double HIT_INFLATE = 0.0625;
     private static final double BLOCK_EPSILON = 1.0E-3;
     private static final double CORNER_BLOCK_INFLATE = 0.0625;
 
@@ -52,69 +49,12 @@ public final class GlyphTargeting {
     }
 
     /**
-     * @param footprint the footprint the glyph belongs to
-     * @param glyph     the glyph that was hit
-     * @param distance  the distance from the ray origin to the entry point of the glyph's hit box
-     */
-    public record GlyphHit(WorkFootprint footprint, CarvedGlyph glyph, double distance) {
-    }
-
-    /**
      * @param index     the index of the hit footprint in the workplace
      * @param footprint the footprint that was hit
      * @param distance  the distance from the ray origin to the entry point of the box (0 when inside)
      * @param inside    whether the ray origin is inside the box
      */
     public record ZoneHit(int index, WorkFootprint footprint, double distance, boolean inside) {
-    }
-
-    /**
-     * @return the virtual box of the glyph: the full face of its corner's block, extended outward from the block surface.
-     * A lifted glyph floats at its corner, so its box follows the lift.
-     */
-    public static AABB hitBox(CarvedGlyph glyph) {
-        Direction face = glyph.face();
-        Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-        Vec3 surface = Vec3.atCenterOf(glyph.corner()).add(normal.scale(0.5));
-        Vec3 outer = surface.add(normal.scale(HIT_THICKNESS));
-
-        double half = 0.5 + HIT_INFLATE;
-        return new AABB(surface, outer).inflate(
-                face.getAxis() == Direction.Axis.X ? 0.0 : half,
-                face.getAxis() == Direction.Axis.Y ? 0.0 : half,
-                face.getAxis() == Direction.Axis.Z ? 0.0 : half
-        );
-    }
-
-    /**
-     * @return the glyph whose hit box the segment from {@code from} to {@code to} enters first, if any
-     */
-    public static Optional<GlyphHit> pick(Vec3 from, Vec3 to, Collection<WorkFootprint> footprints) {
-        GlyphHit nearest = null;
-        for (WorkFootprint footprint : footprints) {
-            for (CarvedGlyph glyph : footprint.glyphs()) {
-                Optional<Vec3> entry = hitBox(glyph).clip(from, to);
-                if (entry.isEmpty()) {
-                    continue;
-                }
-
-                double distance = from.distanceTo(entry.get());
-                if (nearest == null || distance < nearest.distance()) {
-                    nearest = new GlyphHit(footprint, glyph, distance);
-                }
-            }
-        }
-
-        return Optional.ofNullable(nearest);
-    }
-
-    /**
-     * A glyph wins over the block in front of it if it is nearer, with a small tolerance for the glyph on the face of that block.
-     *
-     * @param blockDistance the distance to the block the ray hits, or {@link Double#POSITIVE_INFINITY} if it hits none
-     */
-    public static boolean winsOverBlock(GlyphHit hit, double blockDistance) {
-        return hit.distance() <= blockDistance + BLOCK_EPSILON;
     }
 
     /**

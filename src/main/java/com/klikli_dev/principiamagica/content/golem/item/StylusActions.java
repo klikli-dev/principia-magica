@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.content.golem.item;
 
-import com.klikli_dev.principiamagica.content.golem.workplace.CarvedGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,16 +139,13 @@ public final class StylusActions {
             return EditResult.fail(EditFailure.TOO_LARGE);
         }
 
+        if (workplace.cornerBlockCollides(footprint, -1)) {
+            return EditResult.fail(EditFailure.CORNER_OCCUPIED);
+        }
+
         List<WorkFootprint> footprints = new ArrayList<>(workplace.footprints());
         footprints.add(footprint);
         return EditResult.ok(workplace.withFootprints(footprints).markInitialized());
-    }
-
-    /**
-     * Restores a previously removed footprint (e.g. when cancelling a corner move).
-     */
-    public static Workplace restoreFootprint(Workplace workplace, WorkFootprint footprint) {
-        return restoreFootprint(workplace, footprint, Map.of());
     }
 
     /**
@@ -179,6 +174,10 @@ public final class StylusActions {
 
         if (updated.isTooLarge()) {
             return EditResult.fail(EditFailure.TOO_LARGE);
+        }
+
+        if (workplace.cornerBlockCollides(updated, footprintIndex)) {
+            return EditResult.fail(EditFailure.CORNER_OCCUPIED);
         }
 
         List<WorkFootprint> footprints = new ArrayList<>(workplace.footprints());
@@ -232,82 +231,6 @@ public final class StylusActions {
     }
 
     /**
-     * Carves the second glyph of a footprint, spanned between the two glyphs, enforcing unique 3D corner blocks,
-     * world height bounds, and maximum dimensions.
-     */
-    public static EditResult carveResult(Workplace workplace, CarvedGlyph first, CarvedGlyph second) {
-        if (first.corner().equals(second.corner()) || workplace.hasCornerAt(first.corner()) || workplace.hasCornerAt(second.corner())) {
-            return EditResult.fail(EditFailure.CORNER_OCCUPIED);
-        }
-
-        WorkFootprint footprint = WorkFootprint.of(first, second);
-        if (footprint.isOutOfBounds()) {
-            return EditResult.fail(EditFailure.OUT_OF_BOUNDS);
-        }
-
-        if (footprint.isTooLarge()) {
-            return EditResult.fail(EditFailure.TOO_LARGE);
-        }
-
-        List<WorkFootprint> footprints = new ArrayList<>(workplace.footprints());
-        footprints.add(footprint);
-        return EditResult.ok(workplace.withFootprints(footprints).markInitialized());
-    }
-
-    /**
-     * Carves the second glyph of a footprint, spanned between the two glyphs.
-     *
-     * @return the workplace with the footprint added, or empty if rejected
-     */
-    public static Optional<Workplace> carve(Workplace workplace, CarvedGlyph first, CarvedGlyph second) {
-        return carveResult(workplace, first, second).toOptional();
-    }
-
-    /**
-     * Erases the footprint that owns the glyph at pos. Failing that, erases the smallest footprint whose box contains pos
-     * for the given job reach.
-     *
-     * @return the workplace without the footprint, or empty if no footprint is at pos
-     */
-    public static Optional<Workplace> removeFootprintAt(Workplace workplace, BlockPos pos, int below, int above) {
-        return removeFootprintAt(workplace, null, pos, below, above);
-    }
-
-    public static Optional<Workplace> removeFootprintAt(Workplace workplace, @Nullable ResourceKey<Level> dimension, BlockPos pos, int below, int above) {
-        Optional<WorkFootprint> target = workplace.footprints().stream()
-                .filter(footprint -> dimension == null || footprint.isInDimension(dimension))
-                .filter(footprint -> footprint.hasGlyphAt(pos))
-                .findFirst()
-                .or(() -> workplace.footprints().stream()
-                        .filter(footprint -> dimension == null || footprint.isInDimension(dimension))
-                        .filter(footprint -> footprint.zone(below, above).contains(pos))
-                        .min(Comparator.comparingInt(footprint -> footprint.zone(below, above).volume())));
-
-        return target.map(footprint -> {
-            List<WorkFootprint> footprints = new ArrayList<>(workplace.footprints());
-            footprints.remove(footprint);
-            return workplace.withFootprints(footprints).markInitialized();
-        });
-    }
-
-    /**
-     * Erases the footprint that carries a glyph whose 3D corner is at cornerPos.
-     *
-     * @return the workplace without the footprint, or empty if no footprint carries a corner there
-     */
-    public static Optional<Workplace> removeFootprintByCorner(Workplace workplace, BlockPos cornerPos) {
-        Optional<WorkFootprint> target = workplace.footprints().stream()
-                .filter(footprint -> footprint.hasCornerAt(cornerPos))
-                .findFirst();
-
-        return target.map(footprint -> {
-            List<WorkFootprint> footprints = new ArrayList<>(workplace.footprints());
-            footprints.remove(footprint);
-            return workplace.withFootprints(footprints).markInitialized();
-        });
-    }
-
-    /**
      * Erases the footprint at the given index.
      */
     public static Optional<Workplace> removeFootprint(Workplace workplace, int index) {
@@ -320,88 +243,13 @@ public final class StylusActions {
         return Optional.of(workplace.withFootprints(footprints).markInitialized());
     }
 
-    /**
-     * Lifts or lowers the corner at cornerPos, checking bounds, corner collisions, and maximum footprint height.
-     */
-    public static EditResult liftCorner(Workplace workplace, BlockPos cornerPos, int delta) {
-        List<WorkFootprint> footprints = new ArrayList<>(workplace.footprints());
-        for (int i = 0; i < footprints.size(); i++) {
-            WorkFootprint footprint = footprints.get(i);
-            Optional<CarvedGlyph> glyph = footprint.findGlyphByCorner(cornerPos);
-            if (glyph.isEmpty()) {
-                continue;
-            }
-
-            CarvedGlyph target = glyph.get();
-            int newY = target.corner().getY() + delta;
-            if (newY < WorkFootprint.MIN_Y || newY > WorkFootprint.MAX_Y) {
-                return EditResult.fail(EditFailure.OUT_OF_BOUNDS);
-            }
-
-            BlockPos newCorner = new BlockPos(target.pos().getX(), newY, target.pos().getZ());
-            if (hasOtherCornerAt(workplace, target, newCorner)) {
-                return EditResult.fail(EditFailure.CORNER_OCCUPIED);
-            }
-
-            WorkFootprint updated = footprint.liftGlyph(target, delta);
-            if (updated.isTooLarge()) {
-                return EditResult.fail(EditFailure.TOO_LARGE);
-            }
-
-            footprints.set(i, updated);
-            return EditResult.ok(workplace.withFootprints(footprints).markInitialized());
-        }
-
-        return EditResult.fail(EditFailure.NOT_FOUND);
-    }
-
-    private static boolean hasOtherCornerAt(Workplace workplace, CarvedGlyph moving, BlockPos newCorner) {
-        for (WorkFootprint footprint : workplace.footprints()) {
-            for (CarvedGlyph other : footprint.glyphs()) {
-                if (!other.corner().equals(moving.corner()) && other.corner().equals(newCorner)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Moves the footprint at index up or down by delta, checking bounds and corner collisions with other footprints.
-     */
-    public static EditResult shiftFootprint(Workplace workplace, int index, int delta) {
-        if (index < 0 || index >= workplace.footprints().size()) {
-            return EditResult.fail(EditFailure.NOT_FOUND);
-        }
-
-        WorkFootprint footprint = workplace.footprints().get(index);
-        WorkFootprint moved = footprint.moved(delta);
-        if (delta != 0 && moved.minY() == footprint.minY() && moved.maxY() == footprint.maxY()) {
-            return EditResult.fail(EditFailure.OUT_OF_BOUNDS);
-        }
-
-        for (CarvedGlyph glyph : moved.glyphs()) {
-            if (workplace.hasCornerAt(glyph.corner(), index)) {
-                return EditResult.fail(EditFailure.CORNER_OCCUPIED);
-            }
-        }
-
-        List<WorkFootprint> footprints = new ArrayList<>(workplace.footprints());
-        footprints.set(index, moved);
-        return EditResult.ok(workplace.withFootprints(footprints).markInitialized());
-    }
-
-    /**
-     * Overwrites footprints and links of the target with the relative clipboard placed at the target anchor. Options are kept.
-     */
-    public static Workplace paste(Workplace target, Workplace relativeClipboard, BlockPos anchor) {
-        Workplace placed = toAbsolute(relativeClipboard, anchor);
-        return target.withFootprints(placed.footprints()).withLinks(placed.links()).markInitialized();
-    }
-
     public static Workplace paste(Workplace target, Workplace relativeClipboard, BlockPos anchor, ResourceKey<Level> dimension) {
         Workplace placed = toAbsoluteForDimension(relativeClipboard, anchor, dimension);
-        return target.withFootprints(placed.footprints()).withLinks(placed.links()).markInitialized();
+        List<WorkFootprint> footprints = new ArrayList<>(target.footprints().stream()
+                .filter(footprint -> !footprint.isInDimension(dimension))
+                .toList());
+        footprints.addAll(placed.footprints());
+        return target.withFootprints(footprints).withLinks(placed.links()).markInitialized();
     }
 
     /**
@@ -423,13 +271,6 @@ public final class StylusActions {
                 .map(footprint -> footprint.dimension().isEmpty() ? footprint.withDimension(dimension) : footprint)
                 .toList();
         return workplace.withFootprints(stamped);
-    }
-
-    /**
-     * Places a relative workplace at the given anchor.
-     */
-    public static Workplace toAbsolute(Workplace relative, BlockPos anchor) {
-        return shift(relative, anchor.getX(), anchor.getY(), anchor.getZ(), false);
     }
 
     /**

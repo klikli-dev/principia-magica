@@ -1,0 +1,19 @@
+{
+  "anchor": "spout",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_tap",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_tap",
+    "recipe_id_1": "principiamagica:vessel_tap"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.libation.spout_and_jar.tab.recipe_tap.title"
+  }
+}

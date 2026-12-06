@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "supply",
+  "show_title_separator": true,
+  "sort_number": 4,
+  "text": "book.principiamagica.principia.golems.axiom_of_harvest.supply.text",
+  "title": "book.principiamagica.principia.golems.axiom_of_harvest.supply.title"
+}

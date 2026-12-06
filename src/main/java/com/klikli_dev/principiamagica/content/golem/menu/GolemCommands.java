@@ -5,17 +5,11 @@
 package com.klikli_dev.principiamagica.content.golem.menu;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
-import com.klikli_dev.principiamagica.content.golem.item.StylusActions;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.job.JobOption;
-import com.klikli_dev.principiamagica.content.golem.workplace.CarvedGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
-import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
-import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
-import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -52,16 +46,6 @@ public final class GolemCommands {
     }
 
     /**
-     * Finds the glyph whose 3D corner is at cornerPos, if the player is in reach of it.
-     *
-     * @return the stored glyph with its lift, or empty if no footprint carries a corner there or the player is out of reach
-     */
-    public static Optional<CarvedGlyph> findReachableGlyph(ServerPlayer player, Workplace workplace, BlockPos cornerPos) {
-        return workplace.findGlyphAtCorner(cornerPos)
-                .filter(glyph -> GlyphTargeting.isInReach(player.getEyePosition(), glyph.corner()));
-    }
-
-    /**
      * Applies a workplace edit to the golem and re-syncs the workplace to the player, if the edit was valid.
      */
     public static void editWorkplace(ServerPlayer player, GolemEntity golem, Function<Workplace, Optional<Workplace>> edit) {
@@ -83,39 +67,6 @@ public final class GolemCommands {
                 .filter(option -> option.key().equals(key))
                 .findFirst()
                 .map(option -> workplace.withOptions(workplace.options().with(option, value)));
-    }
-
-    /**
-     * @return the workplace without the footprint at the index, or empty if the index is out of range
-     */
-    public static Optional<Workplace> removeFootprint(Workplace workplace, int index) {
-        if (index < 0 || index >= workplace.footprints().size()) {
-            return Optional.empty();
-        }
-
-        List<WorkFootprint> footprints = new ArrayList<>(workplace.footprints());
-        footprints.remove(index);
-        return Optional.of(workplace.withFootprints(footprints).markInitialized());
-    }
-
-    /**
-     * @return the workplace with the footprint at the index moved up or down by delta, clamped so its corners stay in range, or empty if rejected
-     */
-    public static Optional<Workplace> shiftFootprint(Workplace workplace, int index, int delta) {
-        return StylusActions.shiftFootprint(workplace, index, delta).toOptional();
-    }
-
-    /**
-     * @return the workplace with the link at the index set to the role, or empty if the index is out of range
-     */
-    public static Optional<Workplace> setLinkRole(Workplace workplace, int index, ContainerRole role) {
-        if (index < 0 || index >= workplace.links().size()) {
-            return Optional.empty();
-        }
-
-        List<ContainerLink> links = new ArrayList<>(workplace.links());
-        links.set(index, links.get(index).withRole(role));
-        return Optional.of(workplace.withLinks(links).markInitialized());
     }
 
     /**

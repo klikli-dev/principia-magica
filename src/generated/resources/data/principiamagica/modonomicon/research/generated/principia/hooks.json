@@ -16,55 +16,149 @@
     "trigger_type": "modonomicon:item_crafted"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/quickened_clay",
-    "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/quickened_clay_hook",
+    "fact_id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/quickened_clay",
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/quickened_clay_hook",
     "trigger_target": {
       "id": "principiamagica:quickened_clay"
-    },
-    "trigger_type": "modonomicon:item_crafted"
-  },
-  {
-    "fact_id": "principiamagica:generated/principia/facts/item_acquired/minecraft/rotten_flesh",
-    "id": "principiamagica:generated/principia/facts/item_acquired/minecraft/rotten_flesh_hook",
-    "trigger_target": {
-      "id": "minecraft:rotten_flesh"
     },
     "trigger_type": "modonomicon:item_acquired"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_principia",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_principia_hook",
-    "trigger_target": "principiamagica:the_wet_clay/principia",
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_the_stylus",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_the_stylus_hook",
+    "trigger_target": "principiamagica:first_principles/the_stylus",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_the_stylus",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_the_stylus_hook",
-    "trigger_target": "principiamagica:the_wet_clay/the_stylus",
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_quickened_clay",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_quickened_clay_hook",
+    "trigger_target": "principiamagica:golems/quickened_clay",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_wet_clay",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_wet_clay_hook",
-    "trigger_target": "principiamagica:the_wet_clay/wet_clay",
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_tablet",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_tablet_hook",
+    "trigger_target": "principiamagica:golems/axiom_tablet",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_flesh_and_clay",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_flesh_and_clay_hook",
-    "trigger_target": "principiamagica:the_wet_clay/flesh_and_clay",
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_the_body",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_the_body_hook",
+    "trigger_target": "principiamagica:golems/the_body",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_the_body",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_the_body_hook",
-    "trigger_target": "principiamagica:the_wet_clay/the_body",
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_purpose",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_purpose_hook",
+    "trigger_target": "principiamagica:golems/purpose",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_purpose",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/the_wet_clay_purpose_hook",
-    "trigger_target": "principiamagica:the_wet_clay/purpose",
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principia",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principia_hook",
+    "trigger_target": "principiamagica:first_principles/principia",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_ka",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_ka_hook",
+    "trigger_target": "principiamagica:first_principles/ka",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles_hook",
+    "trigger_target": "principiamagica:first_principles/principles",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_slab",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_slab_hook",
+    "trigger_target": "principiamagica:libation/libation_slab",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_spout_and_jar",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_spout_and_jar_hook",
+    "trigger_target": "principiamagica:libation/spout_and_jar",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough_hook",
+    "trigger_target": "principiamagica:libation/imbuing_trough",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation_hook",
+    "trigger_target": "principiamagica:libation/crystallisation",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron_hook",
+    "trigger_target": "principiamagica:libation/natron",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation_hook",
+    "trigger_target": "principiamagica:libation/separation",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_metal_refining",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_metal_refining_hook",
+    "trigger_target": "principiamagica:libation/metal_refining",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_wabet_basin",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_wabet_basin_hook",
+    "trigger_target": "principiamagica:libation/wabet_basin",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_sema_table",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_sema_table_hook",
+    "trigger_target": "principiamagica:libation/sema_table",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_steeping_jar",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_steeping_jar_hook",
+    "trigger_target": "principiamagica:libation/steeping_jar",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_pitch",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_pitch_hook",
+    "trigger_target": "principiamagica:libation/pitch",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_channel",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_channel_hook",
+    "trigger_target": "principiamagica:libation/libation_channel",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_fire_lift",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_fire_lift_hook",
+    "trigger_target": "principiamagica:libation/fire_lift",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms_hook",
+    "trigger_target": "principiamagica:golems/axioms",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_kudurru",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_kudurru_hook",
+    "trigger_target": "principiamagica:golems/kudurru",
     "trigger_type": "modonomicon:entry_viewed_once"
   }
 ]
