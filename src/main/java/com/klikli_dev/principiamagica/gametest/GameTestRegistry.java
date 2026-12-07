@@ -974,6 +974,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_PAYLOADS_ROUND_TRIP_THEIR_CODEC =
             TEST_FUNCTIONS.register("relic_payloads_round_trip_their_codec", () -> RelicGameTests::payloadsRoundTripTheirCodec);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_CROSSES_OUT_INCONSISTENT_CANDIDATES =
+            TEST_FUNCTIONS.register("cylinder_seal_crosses_out_inconsistent_candidates", () -> CylinderSealGameTests::sealCrossesOutInconsistentCandidates);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_REFUSES_WHEN_NOTHING_NEW_TO_CROSS =
+            TEST_FUNCTIONS.register("cylinder_seal_refuses_when_nothing_new_to_cross", () -> CylinderSealGameTests::sealRefusesWhenNothingNewToCross);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_SPENT_IS_REFUSED =
+            TEST_FUNCTIONS.register("cylinder_seal_spent_is_refused", () -> CylinderSealGameTests::spentSealIsRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_PAYLOADS_ROUND_TRIP =
+            TEST_FUNCTIONS.register("cylinder_seal_payloads_round_trip", () -> CylinderSealGameTests::cylinderSealPayloadsRoundTrip);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_POOL_FOLLOWS_GAPS_AND_FOCUS =
+            TEST_FUNCTIONS.register("cylinder_seal_pool_follows_gaps_and_focus", () -> CylinderSealGameTests::cylinderSealPoolFollowsOpenGapsAndFocus);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_RECHARGES_AT_THE_TROUGH =
+            TEST_FUNCTIONS.register("cylinder_seal_recharges_at_the_trough", () -> CylinderSealGameTests::cylinderSealRechargesAtTheTrough);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIND_IS_GATED_UNTIL_THE_MOD_IS_STARTED =
             TEST_FUNCTIONS.register("find_is_gated_until_the_mod_is_started", () -> RelicGameTests::findIsGatedUntilTheModIsStarted);
 
@@ -1630,6 +1648,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerAlchemyTests(event, environment, structure);
         registerImbuingTests(event, environment, structure);
         registerScarabTests(event, environment, structure);
+        registerCylinderSealTests(event, environment, structure);
         registerScribesBrushTests(event, environment, structure);
         registerRelicTests(event, environment, structure);
         registerScriptoriaTests(event, environment, structure);
@@ -1981,6 +2000,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, FOCUSED_PROFILE_RAISES_THE_LEXICON_CANDIDATES, environment, structure, 40, 0);
         registerTest(event, FIND_PROFILES_ROUND_TRIP_THEIR_CODEC, environment, structure, 40, 0);
         registerTest(event, PROFILE_CHANCE_GATES_THE_FIND, environment, structure, 40, 0);
+        registerTest(event, CYLINDER_SEAL_CROSSES_OUT_INCONSISTENT_CANDIDATES, environment, structure, 40, 0);
+        registerTest(event, CYLINDER_SEAL_REFUSES_WHEN_NOTHING_NEW_TO_CROSS, environment, structure, 40, 0);
+        registerTest(event, CYLINDER_SEAL_SPENT_IS_REFUSED, environment, structure, 40, 0);
+        registerTest(event, CYLINDER_SEAL_PAYLOADS_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, CYLINDER_SEAL_POOL_FOLLOWS_GAPS_AND_FOCUS, environment, structure, 40, 0);
+    }
+
+    private static void registerCylinderSealTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, CYLINDER_SEAL_RECHARGES_AT_THE_TROUGH, environment, structure, 300, 0);
     }
 
     private static void registerScarabTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

@@ -1,0 +1,20 @@
+{
+  "type": "principiamagica:imbuing",
+  "core": [
+    {
+      "principle": "principiamagica:sap"
+    },
+    {
+      "principle": "principiamagica:silt"
+    }
+  ],
+  "cost": {
+    "type": "per_charge",
+    "ka_per_charge": 100
+  },
+  "input": "principiamagica:cylinder_seal",
+  "result": {
+    "id": "principiamagica:cylinder_seal"
+  },
+  "time": 200
+}

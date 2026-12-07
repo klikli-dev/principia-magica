@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:libation",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_cylinder_seals",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.libation.cylinder_seals.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.libation.cylinder_seals.description",
+  "icon": {
+    "id": "principiamagica:cylinder_seal"
+  },
+  "id": "principiamagica:libation/cylinder_seals",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.libation.cylinder_seals.name",
+  "parents": [
+    {
+      "entry": "principiamagica:libation/encrusted_relic"
+    }
+  ],
+  "sort_number": 6,
+  "x": -6,
+  "y": -2
+}

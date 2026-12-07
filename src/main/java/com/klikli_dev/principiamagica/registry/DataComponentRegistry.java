@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloads;
 import net.minecraft.resources.Identifier;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
@@ -180,5 +181,13 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Chain>> OSTRACON_CHAIN = DATA_COMPONENTS.registerComponentType("ostracon_chain", builder -> builder
             .persistent(Chain.CODEC)
             .networkSynchronized(Chain.STREAM_CODEC)
+    );
+
+    /**
+     * The attunement and the remaining charges of a cylinder seal.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CylinderSealData>> CYLINDER_SEAL_DATA = DATA_COMPONENTS.registerComponentType("cylinder_seal_data", builder -> builder
+            .persistent(CylinderSealData.CODEC)
+            .networkSynchronized(CylinderSealData.STREAM_CODEC)
     );
 }

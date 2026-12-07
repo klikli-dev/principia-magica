@@ -10,6 +10,9 @@ import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.seal.Attunement;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
@@ -74,7 +77,15 @@ public final class DeskActions {
         /**
          * An empty clay phial.
          */
-        IDLE_EMPTY_PHIAL
+        IDLE_EMPTY_PHIAL,
+        /**
+         * A cylinder seal with charges: one charge probes every open gap of the note, see {@link #seal}. It needs no selected gap.
+         */
+        SEAL,
+        /**
+         * A cylinder seal without charges. It recharges at the Imbuing Trough.
+         */
+        IDLE_SPENT_SEAL
     }
 
     private DeskActions() {
@@ -91,6 +102,10 @@ public final class DeskActions {
         }
         if (stack.is(ItemRegistry.CLAY_PHIAL.get())) {
             return ClayPhialItem.getStored(stack).isEmpty() ? Mode.IDLE_EMPTY_PHIAL : Mode.POUR;
+        }
+        Optional<CylinderSealData> seal = CylinderSealItem.data(stack);
+        if (seal.isPresent()) {
+            return seal.get().isSpent() ? Mode.IDLE_SPENT_SEAL : Mode.SEAL;
         }
         if (FormulaOstraconItem.chain(stack).isPresent()) {
             return Mode.POUR;
@@ -121,7 +136,48 @@ public final class DeskActions {
             case IDLE_EMPTY -> fail(player, "message.principiamagica.scribes_desk.nothing_to_sacrifice");
             case IDLE_PROFANE -> fail(player, "hud.principiamagica.nothing_to_read");
             case IDLE_EMPTY_PHIAL -> fail(player, "message.principiamagica.scribes_desk.nothing_to_pour");
+            case SEAL -> seal(player, noteSlot, offeringSlot);
+            case IDLE_SPENT_SEAL -> fail(player, "message.principiamagica.scribes_desk.seal_spent");
         };
+    }
+
+    /**
+     * Probes every open gap of the note at once with the cylinder seal in the slot. For each open gap, the seal answers whether the gap's
+     * principle is in its attunement, see {@link Attunement#holds}. Every eligible candidate of the gap that gives the other answer cannot be
+     * the gap's principle, so it is crossed out. The gap's own principle always gives the same answer, so it is never crossed out.
+     * <p>
+     * One use spends one charge. A use that crosses out no new candidate is refused, and keeps its charge. The probe needs no selected gap,
+     * and it writes no probe row: the crossed out candidates are the record of it.
+     *
+     * @return true if the seal probed the note.
+     */
+    public static boolean seal(ServerPlayer player, Container noteSlot, Container sealSlot) {
+        Optional<Desk> desk = openDesk(player, noteSlot);
+        if (desk.isEmpty()) {
+            return false;
+        }
+        ItemStack stack = sealSlot.getItem(0);
+        Optional<CylinderSealData> seal = CylinderSealItem.data(stack);
+        if (seal.isEmpty() || seal.get().isSpent()) {
+            return fail(player, "message.principiamagica.scribes_desk.seal_spent");
+        }
+
+        int before = crossedOutCount(desk.get().data());
+        DecreeNoteData next = desk.get().data();
+        for (int position : desk.get().data().unfilledPositions()) {
+            next = ruleOutInconsistent(next, desk.get(), position, seal.get().attunement());
+        }
+        int crossed = crossedOutCount(next) - before;
+        if (crossed <= 0) {
+            return fail(player, "message.principiamagica.scribes_desk.seal_nothing_to_cross");
+        }
+
+        commit(noteSlot, desk.get(), next);
+        stack.set(DataComponentRegistry.CYLINDER_SEAL_DATA.get(), seal.get().spendCharge());
+        sealSlot.setChanged();
+        playSound(player, SoundEvents.BRUSH_GENERIC);
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.scribes_desk.sealed", crossed, seal.get().attunement().displayName()));
+        return true;
     }
 
     /**
@@ -354,6 +410,32 @@ public final class DeskActions {
             next = next.withCandidate(gap, candidate.unwrapKey().orElseThrow().identifier(), true);
         }
         return next;
+    }
+
+    /**
+     * Crosses out the eligible candidates of the gap whose answer to the attunement differs from the gap's own answer, see {@link #seal}.
+     */
+    private static DecreeNoteData ruleOutInconsistent(DecreeNoteData data, Desk desk, int gap, Attunement attunement) {
+        boolean answer = attunement.holds(desk.principles().get(gap));
+        DecreeNoteData next = data;
+        for (Holder.Reference<Principle> candidate : PrincipiaMagicaRegistries.PRINCIPLE.listElements().toList()) {
+            if (!Decree.isEligible(desk.decree().tier(), candidate) || attunement.holds(candidate) == answer) {
+                continue;
+            }
+            next = next.withCandidate(gap, candidate.unwrapKey().orElseThrow().identifier(), true);
+        }
+        return next;
+    }
+
+    /**
+     * @return the number of candidates crossed out over all the gaps of the note.
+     */
+    private static int crossedOutCount(DecreeNoteData data) {
+        int count = 0;
+        for (DecreeNoteData.Gap gap : data.gaps()) {
+            count += gap.crossedOut().size();
+        }
+        return count;
     }
 
     /**

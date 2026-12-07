@@ -74,6 +74,11 @@ public class LibationCategoryProvider extends CategoryProvider {
         this.layout().entry(encrustedRelicEntry).at(-4, -2);
         encrustedRelicEntry.withParent(dryingSlabEntry);
 
+        // The cylinder seals hang from the encrusted relics, the only way to find one.
+        var cylinderSealsEntry = this.add(new CylinderSealsEntry(this).generate());
+        this.layout().entry(cylinderSealsEntry).at(-6, -2);
+        cylinderSealsEntry.withParent(encrustedRelicEntry);
+
         // The excavation sites hang from the encrusted relics they yield.
         var excavationSitesEntry = this.add(new ExcavationSitesEntry(this).generate());
         this.layout().entry(excavationSitesEntry).at(-4, 0);

@@ -16,6 +16,7 @@
     "focus_boost": 1.0,
     "type_weights": {
       "principiamagica:complete_decree": 1.5,
+      "principiamagica:cylinder_seal": 2.0,
       "principiamagica:weathered_decree": 2.0
     }
   }

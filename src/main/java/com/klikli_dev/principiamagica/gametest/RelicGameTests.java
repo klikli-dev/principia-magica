@@ -470,13 +470,13 @@ public final class RelicGameTests {
                 .create(LootContextParamSets.ARCHAEOLOGY);
     }
 
-    private static ItemStack natronNote(ServerPlayer player) {
+    static ItemStack natronNote(ServerPlayer player) {
         ItemStack note = DecreeNoteItem.unboundTemplate(PrincipiaDecrees.NATRON.identifier()).create();
         DecreeNoteItem.bind(note, player);
         return note;
     }
 
-    private static Decree natron(GameTestHelper helper) {
+    static Decree natron(GameTestHelper helper) {
         return helper.getLevel().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
                 .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.DECREE, PrincipiaDecrees.NATRON.identifier()))
                 .orElseThrow().value();

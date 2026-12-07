@@ -560,8 +560,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
 
         DeskActions.Mode mode = DeskActions.modeOf(offering);
         boolean idle = isIdle(mode);
-        // A probe needs the selected gap, so the button is disabled without one, and says why.
-        boolean noGap = this.selectedGap < 0;
+        // A probe needs the selected gap, so the button is disabled without one, and says why. A seal probes every open gap, so it needs none.
+        boolean noGap = this.selectedGap < 0 && mode != DeskActions.Mode.SEAL;
         int x = ScribesDeskLayout.ACTION_X;
         int y = ScribesDeskLayout.ACTION_Y;
         int size = ScribesDeskLayout.ACTION_SIZE;
@@ -673,7 +673,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         }
 
         if (isOver(x, y, ScribesDeskLayout.ACTION_X, ScribesDeskLayout.ACTION_Y, ScribesDeskLayout.ACTION_SIZE, ScribesDeskLayout.ACTION_SIZE)) {
-            if (this.menu.hasNote() && !isIdle(DeskActions.modeOf(this.menu.offering())) && this.selectedGap >= 0) {
+            DeskActions.Mode mode = DeskActions.modeOf(this.menu.offering());
+            if (this.menu.hasNote() && !isIdle(mode) && (this.selectedGap >= 0 || mode == DeskActions.Mode.SEAL)) {
                 Networking.sendToServer(MessageScribesDeskAction.act(this.selectedGap));
             }
             return true;
@@ -956,13 +957,14 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     private static boolean isIdle(DeskActions.Mode mode) {
-        return mode != DeskActions.Mode.SACRIFICE && mode != DeskActions.Mode.POUR;
+        return mode != DeskActions.Mode.SACRIFICE && mode != DeskActions.Mode.POUR && mode != DeskActions.Mode.SEAL;
     }
 
     private static GuiSprite icon(DeskActions.Mode mode) {
         return switch (mode) {
             case SACRIFICE -> DeskSprites.ACTION_SACRIFICE;
-            case POUR -> DeskSprites.ACTION_POUR;
+            // The seal reuses the pour icon until it has its own art, see the art TODOs of the cylinder seals.
+            case POUR, SEAL -> DeskSprites.ACTION_POUR;
             default -> DeskSprites.ACTION_IDLE;
         };
     }
@@ -977,6 +979,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             case IDLE_EMPTY -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_empty");
             case IDLE_PROFANE -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_profane", offering.getHoverName());
             case IDLE_EMPTY_PHIAL -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_empty_phial");
+            case SEAL -> Component.translatable("tooltip.principiamagica.scribes_desk.seal");
+            case IDLE_SPENT_SEAL -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_spent_seal");
         };
     }
 

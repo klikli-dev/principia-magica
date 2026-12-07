@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.registry;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloadType;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CompleteDecree;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CylinderSeal;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.FormulaOstracon;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.LexiconOstracon;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.WeatheredDecree;
@@ -30,4 +31,7 @@ public class RelicPayloadTypeRegistry {
 
     public static final DeferredHolder<RelicPayloadType<?>, RelicPayloadType<CompleteDecree>> COMPLETE_DECREE = PAYLOAD_TYPES.register("complete_decree",
             () -> new RelicPayloadType<>(CompleteDecree.CODEC, CompleteDecree::pool));
+
+    public static final DeferredHolder<RelicPayloadType<?>, RelicPayloadType<CylinderSeal>> CYLINDER_SEAL = PAYLOAD_TYPES.register("cylinder_seal",
+            () -> new RelicPayloadType<>(CylinderSeal.CODEC, CylinderSeal::pool));
 }

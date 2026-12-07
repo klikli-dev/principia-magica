@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.Formula
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.LexiconOstraconItem;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
@@ -78,6 +79,12 @@ public class ItemRegistry {
      */
     public static final DeferredItem<FormulaOstraconItem> FORMULA_OSTRACON = ITEMS.registerItem("formula_ostracon",
             p -> new FormulaOstraconItem(p.stacksTo(FormulaOstraconItem.STACK_SIZE)));
+
+    /**
+     * A cylinder seal: a limited-charge item attuned to a family or polarity, which probes the open gaps of a note at the Scribe's Desk.
+     */
+    public static final DeferredItem<CylinderSealItem> CYLINDER_SEAL = ITEMS.registerItem("cylinder_seal",
+            p -> new CylinderSealItem(p.stacksTo(1)));
 
     public static final DeferredItem<ImprintTabletItem> IMPRINT_TABLET = ITEMS.registerItem("imprint_tablet",
             p -> new ImprintTabletItem(p.stacksTo(1)));

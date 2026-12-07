@@ -242,6 +242,12 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_cylinder_seals",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_encrusted_relic"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_excavation_sites",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/libation_encrusted_relic"
