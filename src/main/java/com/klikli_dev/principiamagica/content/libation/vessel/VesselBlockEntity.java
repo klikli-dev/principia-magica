@@ -32,6 +32,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +42,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -72,6 +75,11 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     protected final SyncThrottle sync = new SyncThrottle(this);
     private final VesselProperties vessel;
     private final LibationTank tank;
+
+    /**
+     * The pottery sherds fired into the vessel, see {@link VesselSherds}. Only a storage jar takes them.
+     */
+    private List<Item> firedSherds = List.of();
     private final LibationDrain drain;
     private final ProgressTracker pass = new ProgressTracker(this.sync);
     /**
@@ -417,10 +425,31 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     }
 
     /**
+     * @return the pottery sherds fired into this vessel, front first. Only a storage jar takes them, see {@link VesselSherds}.
+     */
+    public List<Item> firedSherds() {
+        return this.firedSherds;
+    }
+
+    /**
+     * Fires a pottery sherd into this vessel. The caller checks the capacity, see {@link VesselSherds#fire}.
+     */
+    public void fireSherd(Item sherd) {
+        List<Item> next = new ArrayList<>(this.firedSherds);
+        next.add(sherd);
+        this.firedSherds = List.copyOf(next);
+        this.setChanged();
+        if (this.level != null) {
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /**
      * Restores the libation, and whether the pass ran on it, that a broken vessel kept in its item.
      */
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
+        this.firedSherds = List.copyOf(components.getOrDefault(DataComponentRegistry.FIRED_SHERDS.get(), List.of()));
         this.tank.set(components.getOrDefault(DataComponentRegistry.STORED_LIBATION.get(), Libation.EMPTY));
         VesselPass pass = components.get(DataComponentRegistry.STORED_PASS.get());
         if (pass != null) {
@@ -437,6 +466,9 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         if (!this.tank.isEmpty()) {
             components.set(DataComponentRegistry.STORED_LIBATION.get(), this.tank.libation());
         }
+        if (!this.firedSherds.isEmpty()) {
+            components.set(DataComponentRegistry.FIRED_SHERDS.get(), this.firedSherds);
+        }
         VesselPass pass = new VesselPass(this.processed);
         if (!pass.isDefault()) {
             components.set(DataComponentRegistry.STORED_PASS.get(), pass);
@@ -447,6 +479,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.tank.deserialize(input.childOrEmpty("libation"));
+        this.firedSherds = List.copyOf(input.read(VesselSherds.SAVE_KEY, VesselSherds.LIST_CODEC).orElse(List.of()));
         this.drain.load(input);
         this.pass.load(input);
         this.processed = input.getBooleanOr(PROCESSED_KEY, false);
@@ -458,6 +491,9 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         this.tank.serialize(output.child("libation"));
+        if (!this.firedSherds.isEmpty()) {
+            output.store(VesselSherds.SAVE_KEY, VesselSherds.LIST_CODEC, this.firedSherds);
+        }
         this.drain.save(output);
         this.pass.save(output, this.level != null ? this.level.getGameTime() : 0L);
         output.putBoolean(PROCESSED_KEY, this.processed);
