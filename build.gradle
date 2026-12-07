@@ -108,6 +108,12 @@ dependencies {
 }
 
 repositories {
+    // TODO: remove once modonomicon 2.25.0 is published
+    mavenLocal {
+        content {
+            includeGroup 'com.klikli_dev'
+        }
+    }
     // Temporary: the magic particles lib 1.10.0 snapshot is built into Maven Local until 1.10.0 is released. Remove this block then.
     mavenLocal {
         content {
