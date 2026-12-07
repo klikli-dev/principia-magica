@@ -899,6 +899,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_ENTITY_FLIES_AND_DISSOLVES =
             TEST_FUNCTIONS.register("scarab_entity_flies_and_dissolves", () -> SeekingScarabGameTests::entityFliesAndDissolves);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SEARCH_SESSION_REFUNDS_WHEN_EMPTY =
+            TEST_FUNCTIONS.register("scarab_search_session_refunds_when_empty", () -> SeekingScarabGameTests::searchSessionRefundsWhenEmpty);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE =
             TEST_FUNCTIONS.register("alchemy_dregs_jar_supports_vessel_above", () -> AlchemyGameTests::dregsJarSupportsVesselAbove);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =

@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabLocator;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabTarget;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabEntity;
@@ -186,6 +187,33 @@ public class SeekingScarabGameTests {
 
         helper.runAfterDelay(190, () -> {
             helper.assertTrue(!entity.isAlive(), "Seeking scarab entity should have dissolved by tick 190");
+            helper.succeed();
+        });
+    }
+
+    public static void searchSessionRefundsWhenEmpty(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack scarab = new ItemStack(ItemRegistry.SEEKING_SCARAB.get());
+        SeekingScarabItem.setData(scarab, new ScarabData(ScarabTarget.DESERT, 4));
+        player.setItemInHand(InteractionHand.MAIN_HAND, scarab);
+
+        Vec3 start = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launchSearching(
+                start,
+                new Vec3(0.0, 0.0, 1.0),
+                ScarabTarget.DESERT,
+                ScarabLocator.SearchSession.empty(),
+                player.getUUID(),
+                InteractionHand.MAIN_HAND,
+                true
+        );
+        helper.getLevel().addFreshEntity(entity);
+
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(!entity.isAlive(), "Scarab should discard when search session finishes empty");
+            ScarabData after = SeekingScarabItem.getData(player.getMainHandItem());
+            helper.assertTrue(after.charges() == 5, "Failed async search should refund 1 charge (4 -> 5), got " + after.charges());
             helper.succeed();
         });
     }

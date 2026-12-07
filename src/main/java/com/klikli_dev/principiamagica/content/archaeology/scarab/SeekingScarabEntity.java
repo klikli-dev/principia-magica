@@ -11,23 +11,34 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.magicparticleslib.premade.particle.glow.GlowParticleOptions;
+import com.klikli_dev.principiamagica.network.Networking;
+import com.klikli_dev.principiamagica.network.messages.MessageScarabFeedback;
+import com.klikli_dev.principiamagica.network.messages.MessageScarabFeedback.Feedback;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+import java.util.UUID;
 
 /**
  * Spectral golden scarab released by the {@link SeekingScarabItem}. Drops to the floor in front of the player,
@@ -39,6 +50,7 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     public enum Phase {
         FALL,
         WALK,
+        SCAN,
         TURN,
         FLY;
 
@@ -71,12 +83,21 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     private static final double CLOSE_DIRECT_THRESHOLD = 22.0;
     private static final int GLEAM_COLOR = 0xEEC348;
 
+    private static final long SEARCH_TIME_BUDGET_NANOS = 1_500_000L;
+    private static final int SEARCH_MAX_UNCACHED_PER_TICK = 4;
+
     private final AnimatableInstanceCache animatableInstanceCache = GeckoLibUtil.createInstanceCache(this);
 
     private Vec3 lookDir = new Vec3(0.0, 0.0, 1.0);
     private float lookYaw;
     private float targetYaw;
     private Vec3 rawDestination = Vec3.ZERO;
+
+    private boolean hasDestination = true;
+    private ScarabLocator.@Nullable SearchSession searchSession;
+    private @Nullable UUID ownerUuid;
+    private InteractionHand launchHand = InteractionHand.MAIN_HAND;
+    private boolean refundOnFail;
 
     private Vec3 flightStartPos = Vec3.ZERO;
     private Vec3 flightTargetPos = Vec3.ZERO;
@@ -95,6 +116,35 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     }
 
     public void launch(Vec3 origin, Vec3 lookDir, Vec3 destination, ScarabTarget target, boolean close) {
+        this.initLaunchBase(origin, lookDir, target, close);
+        this.hasDestination = true;
+        this.searchSession = null;
+        this.ownerUuid = null;
+        this.refundOnFail = false;
+        this.rawDestination = destination;
+        this.targetYaw = yawTowards(origin, destination, this.lookYaw);
+    }
+
+    public void launchSearching(
+            Vec3 origin,
+            Vec3 lookDir,
+            ScarabTarget target,
+            ScarabLocator.SearchSession session,
+            @Nullable UUID ownerUuid,
+            InteractionHand hand,
+            boolean refundOnFail
+    ) {
+        this.initLaunchBase(origin, lookDir, target, false);
+        this.hasDestination = false;
+        this.searchSession = session;
+        this.ownerUuid = ownerUuid;
+        this.launchHand = hand;
+        this.refundOnFail = refundOnFail;
+        this.rawDestination = origin;
+        this.targetYaw = this.lookYaw;
+    }
+
+    private void initLaunchBase(Vec3 origin, Vec3 lookDir, ScarabTarget target, boolean close) {
         this.setPos(origin);
         this.entityData.set(DATA_TARGET, target.ordinal());
         this.entityData.set(DATA_CLOSE, close);
@@ -110,9 +160,6 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         }
         this.lookDir = flatLook;
         this.lookYaw = yawFor(flatLook.x, flatLook.z);
-
-        this.rawDestination = destination;
-        this.targetYaw = yawTowards(origin, destination, this.lookYaw);
 
         this.setDeltaMovement(flatLook.x * 0.08, 0.02, flatLook.z * 0.08);
         this.setYRot(this.lookYaw);
@@ -149,11 +196,18 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         super.tick();
         Vec3 prevPos = this.position();
 
-        if (!this.level().isClientSide()) {
+        if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
+            if (!this.hasDestination) {
+                this.stepSearch(serverLevel);
+                if (this.isRemoved()) {
+                    return;
+                }
+            }
             this.phaseTicks++;
             switch (this.getPhase()) {
                 case FALL -> this.tickFall();
                 case WALK -> this.tickWalk();
+                case SCAN -> this.tickScan();
                 case TURN -> this.tickTurn();
                 case FLY -> this.tickFly(prevPos);
             }
@@ -187,10 +241,99 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
         if (this.phaseTicks >= WALK_TICKS || (this.horizontalCollision && this.phaseTicks >= 6)) {
             this.setDeltaMovement(Vec3.ZERO);
+            if (this.hasDestination) {
+                this.targetYaw = yawTowards(this.position(), this.rawDestination, this.lookYaw);
+                this.setPhase(Phase.TURN);
+            } else {
+                this.setPhase(Phase.SCAN);
+            }
+            this.phaseTicks = 0;
+        }
+    }
+
+    private void tickScan() {
+        this.noPhysics = false;
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setYRot(this.lookYaw);
+        this.setXRot(0.0F);
+
+        if (this.hasDestination) {
             this.targetYaw = yawTowards(this.position(), this.rawDestination, this.lookYaw);
             this.setPhase(Phase.TURN);
             this.phaseTicks = 0;
         }
+    }
+
+    private void stepSearch(ServerLevel serverLevel) {
+        if (this.searchSession == null) {
+            this.failAndDiscard(serverLevel);
+            return;
+        }
+        if (!this.searchSession.isDone()) {
+            this.searchSession.step(serverLevel, SEARCH_TIME_BUDGET_NANOS, SEARCH_MAX_UNCACHED_PER_TICK);
+        }
+        if (this.searchSession.isDone()) {
+            var found = this.searchSession.result();
+            this.searchSession = null;
+            if (found.isPresent()) {
+                ScarabLocator.LocateResult res = found.get();
+                this.rawDestination = Vec3.atCenterOf(res.targetPos());
+                this.entityData.set(DATA_CLOSE, res.close());
+                this.targetYaw = yawTowards(this.position(), this.rawDestination, this.lookYaw);
+                this.hasDestination = true;
+            } else {
+                this.failAndDiscard(serverLevel);
+            }
+        }
+    }
+
+    private void failAndDiscard(ServerLevel serverLevel) {
+        serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
+                SoundRegistry.SCARAB_FAIL.get(), SoundSource.NEUTRAL, 0.8F, 1.0F);
+        if (this.ownerUuid != null) {
+            ServerPlayer owner = serverLevel.getServer().getPlayerList().getPlayer(this.ownerUuid);
+            if (owner != null) {
+                if (this.refundOnFail) {
+                    refundChargeToPlayer(owner, this.launchHand);
+                }
+                if (SeekingScarabItem.hasClientChannel(owner)) {
+                    Networking.sendTo(owner, new MessageScarabFeedback(this.launchHand, Feedback.NONE_IN_RANGE, this.getTarget()));
+                }
+                owner.sendOverlayMessage(Component.translatable("message.principiamagica.seeking_scarab.none_in_range",
+                        this.getTarget().displayName()));
+            }
+        }
+        serverLevel.broadcastEntityEvent(this, DISSOLVE_EVENT);
+        this.discard();
+    }
+
+    private static void refundChargeToPlayer(ServerPlayer player, InteractionHand preferredHand) {
+        ItemStack preferred = player.getItemInHand(preferredHand);
+        if (tryRefundStack(preferred)) {
+            return;
+        }
+        InteractionHand otherHand = preferredHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        if (tryRefundStack(player.getItemInHand(otherHand))) {
+            return;
+        }
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (tryRefundStack(inventory.getItem(i))) {
+                return;
+            }
+        }
+    }
+
+    private static boolean tryRefundStack(ItemStack stack) {
+        if (!(stack.getItem() instanceof SeekingScarabItem)) {
+            return false;
+        }
+        ScarabData data = SeekingScarabItem.getData(stack);
+        if (data.charges() >= ScarabData.MAX_CHARGES) {
+            return false;
+        }
+        SeekingScarabItem.setData(stack, data.withCharges(data.charges() + 1));
+        return true;
     }
 
     private void tickTurn() {
@@ -426,6 +569,8 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.lookYaw = input.getFloatOr("LookYaw", 0.0F);
         this.targetYaw = input.getFloatOr("TargetYaw", 0.0F);
         this.rawDestination = new Vec3(input.getDoubleOr("RawDestX", 0.0), input.getDoubleOr("RawDestY", 0.0), input.getDoubleOr("RawDestZ", 0.0));
+        this.hasDestination = input.getBooleanOr("HasDestination", true);
+        this.refundOnFail = input.getBooleanOr("RefundOnFail", false);
         this.directDive = input.getBooleanOr("DirectDive", false);
         this.flightMaxTicks = input.getIntOr("FlightMaxTicks", FAR_FLIGHT_TICKS);
         this.flightStartPos = new Vec3(input.getDoubleOr("StartX", this.getX()), input.getDoubleOr("StartY", this.getY()), input.getDoubleOr("StartZ", this.getZ()));
@@ -446,6 +591,8 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         output.putDouble("RawDestX", this.rawDestination.x);
         output.putDouble("RawDestY", this.rawDestination.y);
         output.putDouble("RawDestZ", this.rawDestination.z);
+        output.putBoolean("HasDestination", this.hasDestination);
+        output.putBoolean("RefundOnFail", this.refundOnFail);
         output.putBoolean("DirectDive", this.directDive);
         output.putInt("FlightMaxTicks", this.flightMaxTicks);
         output.putDouble("StartX", this.flightStartPos.x);
@@ -460,7 +607,7 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<SeekingScarabEntity>("move", 2, test -> {
             RawAnimation anim = switch (test.animatable().getPhase()) {
-                case FALL -> IDLE_ANIM;
+                case FALL, SCAN -> IDLE_ANIM;
                 case WALK, TURN -> WALK_ANIM;
                 case FLY -> FLY_ANIM;
             };

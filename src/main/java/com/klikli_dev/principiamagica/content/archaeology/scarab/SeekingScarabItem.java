@@ -39,7 +39,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -134,10 +133,10 @@ public class SeekingScarabItem extends Item implements GeoItem, KaChargeable {
         }
 
         ScarabVisitedSites visited = player.getData(AttachmentTypeRegistry.SCARAB_VISITED_SITES.get());
-        Optional<ScarabLocator.LocateResult> located = ScarabLocator.findNearestUnvisited(
+        ScarabLocator.SearchSession session = ScarabLocator.createSearch(
                 serverLevel, player.blockPosition(), data.target(), visited);
 
-        if (located.isEmpty()) {
+        if (session.isDone() && session.result().isEmpty()) {
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundRegistry.SCARAB_FAIL.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
             if (player instanceof ServerPlayer serverPlayer && hasClientChannel(serverPlayer)) {
@@ -152,11 +151,11 @@ public class SeekingScarabItem extends Item implements GeoItem, KaChargeable {
             return InteractionResult.CONSUME;
         }
 
-        if (!player.getAbilities().instabuild) {
+        boolean spent = !player.getAbilities().instabuild;
+        if (spent) {
             setData(stack, data.spendCharge());
         }
 
-        ScarabLocator.LocateResult result = located.get();
         if (player instanceof ServerPlayer serverPlayer && hasClientChannel(serverPlayer)) {
             this.triggerAnim(player, animId, ACTION_CONTROLLER, ANIM_LAUNCH);
             Networking.sendTo(serverPlayer, new MessageScarabFeedback(hand, Feedback.LAUNCH, data.target()));
@@ -173,7 +172,7 @@ public class SeekingScarabItem extends Item implements GeoItem, KaChargeable {
         }
         Vec3 spawnPos = player.getEyePosition().add(horizLook.scale(0.65)).add(0.0, -0.35, 0.0);
         SeekingScarabEntity scarabEntity = new SeekingScarabEntity(serverLevel, spawnPos.x, spawnPos.y, spawnPos.z);
-        scarabEntity.launch(spawnPos, horizLook, Vec3.atCenterOf(result.targetPos()), data.target(), result.close());
+        scarabEntity.launchSearching(spawnPos, horizLook, data.target(), session, player.getUUID(), hand, spent);
         serverLevel.addFreshEntity(scarabEntity);
 
         player.getCooldowns().addCooldown(stack, USE_COOLDOWN_TICKS);
