@@ -6,11 +6,12 @@ package com.klikli_dev.principiamagica.content.research.decree;
 
 import com.klikli_dev.modonomicon.bookstate.BookVisualStateManager;
 import com.klikli_dev.modonomicon.research.ResearchServices;
+import com.klikli_dev.modonomicon.research.action.ResearchAction;
+import com.klikli_dev.modonomicon.research.action.ResearchActions;
 import com.klikli_dev.modonomicon.research.data.ResearchData;
 import com.klikli_dev.modonomicon.research.data.ResearchDataManager;
 import com.klikli_dev.modonomicon.research.data.ResearchNodeDefinition;
 import com.klikli_dev.modonomicon.research.effect.GiveItemEffect;
-import com.klikli_dev.modonomicon.research.effect.GrantFactEffect;
 import com.klikli_dev.modonomicon.research.effect.ResearchEffect;
 import com.klikli_dev.modonomicon.research.state.PlayerResearchState;
 import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
@@ -23,6 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -89,7 +91,8 @@ public final class DecreeProgression {
 
     /**
      * Takes the fact back and locks what it unlocked, for debugging: the nodes that require the fact, and the nodes that depend on those
-     * through a stage. Their stage progress starts over, so the gated book entry is closed again. Then the research state is synced.
+     * through a stage. Their stage progress starts over. The lock is a research state change, so a node whose entry is still read unlocks
+     * again at its first stage, and the nodes that stay gated remain closed. Then the research state is synced.
      *
      * @return true if the fact was held and is now revoked.
      */
@@ -121,10 +124,13 @@ public final class DecreeProgression {
             }
         }
 
-        for (Identifier node : locked) {
-            state.lockNode(node);
-            state.setNodeStageIndex(node, 0);
-        }
+        ResearchServices.hooks().applyStateChange(player, () -> {
+            for (Identifier node : locked) {
+                state.lockNode(node);
+                state.setNodeStageIndex(node, 0);
+            }
+            return true;
+        });
         manager.saveData.setDirty();
         manager.syncFor(player);
         BookVisualStateManager.get().syncFor(player);
@@ -132,39 +138,49 @@ public final class DecreeProgression {
     }
 
     /**
-     * Lets the book hand out the decree's note again. The stage that gives the note forgets that it has completed, and the entry it is read
-     * from counts as not viewed. The node goes back to that stage, so the stage completes, and the note is given, again once the player reads
-     * the entry.
+     * Lets the book sell the decree's note again. The note fact is taken back, and the stage that completes on it becomes the current stage
+     * again, so the player is back at the note stage and can buy another note. The research state is re-evaluated, so the entry it is read
+     * from is open at that stage.
+     * <p>
+     * Call this before {@link #revoke} of the decree's fact: the note stage is rewound while the decree's fact is still held, so no stage
+     * completes on the way.
      */
     public static void resetNoteStages(ServerPlayer player, Identifier decree) {
         ResearchStateManager manager = ResearchStateManager.get();
         PlayerResearchState state = manager.getStateFor(player);
-        for (ResearchData.NodeStageRule rule : ResearchDataManager.get().data().stageRulesByLocation().values()) {
-            if (!givesNote(rule, decree)) {
-                continue;
-            }
-            for (Identifier fact : rule.requiredFactIds()) {
-                manager.revokeFact(player, fact);
-            }
-            // The note stage also grants the copy fact, which the copy stage waits for. It is taken back with the note.
-            for (ResearchEffect effect : rule.effects()) {
-                if (effect instanceof GrantFactEffect grant) {
-                    manager.revokeFact(player, grant.factId());
+        ResearchServices.hooks().applyStateChange(player, () -> {
+            for (ResearchData.NodeStageRule rule : ResearchDataManager.get().data().stageRulesByLocation().values()) {
+                if (!givesNote(rule, decree)) {
+                    continue;
                 }
+                for (Identifier fact : rule.requiredFactIds()) {
+                    manager.revokeFact(player, fact);
+                }
+                // The node's stage index is 1-based, the stage rule's index is 0-based, see PlayerResearchState.
+                state.setNodeStageIndex(rule.nodeId(), rule.stageIndex() + 1);
             }
-            state.forgetEffectsGranted(rule.stageId());
-            state.setNodeStageIndex(rule.nodeId(), rule.stageIndex());
-        }
+            return true;
+        });
         manager.saveData.setDirty();
         manager.syncFor(player);
         BookVisualStateManager.get().syncFor(player);
     }
 
     /**
-     * @return true if the stage hands out a note of the decree, see {@link DecreeNoteItem#unboundTemplate}.
+     * @return true if the stage completes on a fact whose action gives a note of the decree, see {@link DecreeNotes}.
      */
     public static boolean givesNote(ResearchData.NodeStageRule rule, Identifier decree) {
-        for (ResearchEffect effect : rule.effects()) {
+        for (Identifier fact : rule.requiredFactIds()) {
+            Optional<ResearchAction> action = ResearchActions.actionFor(fact);
+            if (action.isPresent() && effectsGiveNote(action.get().effects(), decree)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean effectsGiveNote(List<ResearchEffect> effects, Identifier decree) {
+        for (ResearchEffect effect : effects) {
             if (effect instanceof GiveItemEffect give) {
                 for (Map.Entry<DataComponentType<?>, Optional<?>> entry : give.stack().components().entrySet()) {
                     if (entry.getKey() == DataComponentRegistry.UNBOUND_DECREE.get() && entry.getValue().filter(decree::equals).isPresent()) {

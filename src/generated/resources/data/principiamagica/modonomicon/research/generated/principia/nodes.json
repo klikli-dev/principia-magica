@@ -1,11 +1,5 @@
 [
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/libation_natron",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
-    ]
-  },
-  {
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/copper_stylus",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
@@ -54,44 +48,15 @@
       {
         "display": {
           "icon": {
-            "id": "principiamagica:scribes_desk"
+            "id": "principiamagica:decree_note"
           },
           "title": {
             "translate": "book.principiamagica.principia.libation.natron.stage.note.title"
           }
         },
-        "effects": [
-          {
-            "type": "modonomicon:give_item",
-            "stack": {
-              "components": {
-                "principiamagica:unbound_decree": "principiamagica:natron"
-              },
-              "id": "principiamagica:decree_note"
-            }
-          },
-          {
-            "type": "modonomicon:grant_fact",
-            "fact": "principiamagica:decree_natron_copy"
-          }
-        ],
         "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/note",
         "required_facts": [
-          "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
-        ]
-      },
-      {
-        "display": {
-          "icon": {
-            "id": "principiamagica:decree_note"
-          },
-          "title": {
-            "translate": "book.principiamagica.principia.libation.natron.stage.copy.title"
-          }
-        },
-        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/copy",
-        "required_facts": [
-          "principiamagica:decree_natron_copy"
+          "principiamagica:decree_natron_note"
         ]
       },
       {

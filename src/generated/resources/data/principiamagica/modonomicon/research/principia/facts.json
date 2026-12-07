@@ -66,19 +66,20 @@
             }
           }
         ],
+        "grants_fact": true,
         "repeatable": true
       },
       "description": {
-        "translate": "research_fact.principiamagica.decree_natron_copy.description"
+        "translate": "research_fact.principiamagica.decree_natron_note.description"
       },
       "group": "modonomicon:knowledge",
       "icon": {
         "id": "principiamagica:decree_note"
       },
       "title": {
-        "translate": "research_fact.principiamagica.decree_natron_copy"
+        "translate": "research_fact.principiamagica.decree_natron_note"
       }
     },
-    "id": "principiamagica:decree_natron_copy"
+    "id": "principiamagica:decree_natron_note"
   }
 ]

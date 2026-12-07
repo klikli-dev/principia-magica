@@ -10,15 +10,17 @@ import com.klikli_dev.modonomicon.research.data.ResearchData;
 import com.klikli_dev.modonomicon.research.data.ResearchDataManager;
 import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeCommands;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeProgression;
-import com.klikli_dev.principiamagica.datagen.decree.DecreeCopies;
+import com.klikli_dev.principiamagica.datagen.decree.DecreeNotes;
 import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,37 +34,148 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The book hands out a decree note: a research stage gives an unbound note, which binds to the first player who uses it.
+ * The decree notes: the book's first stage of a decree sells a note for a clay ball, and solving the decree completes the stage after it.
+ * A note binds to the first player who uses it.
  */
 public final class DecreeNoteGameTests {
 
     private static final Identifier NATRON_ID = PrincipiaDecrees.NATRON.identifier();
-    private static final Identifier COPY_FACT_ID = DecreeCopies.copyFact(PrincipiaResearch.DECREE_NATRON).id();
+    private static final Identifier NOTE_FACT_ID = DecreeNotes.noteFact(PrincipiaResearch.DECREE_NATRON).id();
+    private static final Identifier DECREE_FACT_ID = PrincipiaResearch.DECREE_NATRON.id();
 
     private DecreeNoteGameTests() {
     }
 
     /**
-     * Completing the stage that gives the note hands the player exactly one unbound note of the natron decree. Completing it again gives
-     * nothing.
+     * Before the entry is read its node is closed, so the note cannot be bought, and no clay ball is taken. Once the entry is read the note
+     * is available.
      */
-    public static void bookStageGivesOneUnboundNote(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
-        ResearchData.NodeStageRule stage = noteStage(helper, NATRON_ID);
-        helper.assertTrue(notesHeld(player) == 0, "A new player holds no decree note");
+    public static void noteNeedsTheEntryRead(GameTestHelper helper) {
+        ServerPlayer player = payingPlayer(helper);
+        giveClayBalls(player, 1);
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.INVALID, "Before the entry is read the note is not available");
+        helper.assertTrue(clayBalls(player) == 1, "A refused note takes no clay ball");
+        helper.assertTrue(notesHeld(player) == 0, "A refused note gives no note");
 
-        for (Identifier fact : stage.requiredFactIds()) {
-            grant(player, fact);
-        }
-        helper.assertTrue(notesHeld(player) == 1, "Completing the stage gives one note, got " + notesHeld(player));
-        ItemStack note = heldNotes(player).getFirst();
-        helper.assertTrue(DecreeNoteItem.unboundDecree(note).equals(Optional.of(NATRON_ID)), "The note is an unbound natron note");
-        helper.assertTrue(DecreeNoteItem.data(note).isEmpty(), "A book note has no gaps until it is bound");
+        readEntry(helper, player);
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.PERFORMED, "After the entry is read the note is available");
+        helper.succeed();
+    }
 
-        for (Identifier fact : stage.requiredFactIds()) {
-            grant(player, fact);
+    /**
+     * A note costs one clay ball and gives one unbound note of the natron decree. Buying it grants the note fact, which completes the note
+     * stage.
+     */
+    public static void noteCostsOneClayBallAndGivesOneUnboundNote(GameTestHelper helper) {
+        ServerPlayer player = payingPlayer(helper);
+        readEntry(helper, player);
+        giveClayBalls(player, 1);
+
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.PERFORMED, "The note is bought with a clay ball");
+        helper.assertTrue(clayBalls(player) == 0, "The note costs one clay ball, got " + clayBalls(player) + " left");
+        helper.assertTrue(notesHeld(player) == 1, "The note gives one note, got " + notesHeld(player));
+        helper.assertTrue(unboundNotes(player) == 1, "The note is an unbound natron note, got " + unboundNotes(player));
+        helper.assertTrue(DecreeNoteItem.data(heldNotes(player).getFirst()).isEmpty(), "A bought note has no gaps until it is bound");
+
+        var state = ResearchStateManager.get().getStateFor(player);
+        ResearchData.NodeStageRule noteStage = noteStage(helper);
+        helper.assertTrue(state.hasFact(NOTE_FACT_ID), "Buying the note grants the note fact");
+        helper.assertTrue(state.isStageCompleted(noteStage.nodeId(), noteStage.stageIndex()), "Buying the note completes the note stage");
+        helper.succeed();
+    }
+
+    /**
+     * A note needs a clay ball: without one it is unaffordable, and another item does not pay for it.
+     */
+    public static void noteFailsWithoutAClayBall(GameTestHelper helper) {
+        ServerPlayer player = payingPlayer(helper);
+        readEntry(helper, player);
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.UNAFFORDABLE, "A note without a clay ball is unaffordable");
+
+        player.getInventory().add(new ItemStack(Items.SAND, 4));
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.UNAFFORDABLE, "Sand does not pay for a note");
+        helper.assertTrue(notesHeld(player) == 0, "A refused note gives no note, got " + notesHeld(player));
+        helper.assertTrue(!ResearchStateManager.get().getStateFor(player).hasFact(NOTE_FACT_ID), "A refused note does not grant the note fact");
+        helper.succeed();
+    }
+
+    /**
+     * The note repeats for every clay ball: three clay balls make three notes, and a fourth note without clay is refused.
+     */
+    public static void noteIsRepeatableForEveryClayBall(GameTestHelper helper) {
+        ServerPlayer player = payingPlayer(helper);
+        readEntry(helper, player);
+        giveClayBalls(player, 3);
+
+        for (int i = 0; i < 3; i++) {
+            helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.PERFORMED, "Note " + (i + 1) + " is bought");
         }
-        helper.assertTrue(notesHeld(player) == 1, "The stage gives its note once, got " + notesHeld(player));
+        helper.assertTrue(clayBalls(player) == 0, "Three notes cost three clay balls, got " + clayBalls(player) + " left");
+        helper.assertTrue(notesHeld(player) == 3, "Three notes are held, got " + notesHeld(player));
+        helper.assertTrue(unboundNotes(player) == 3, "All three notes are unbound, got " + unboundNotes(player));
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.UNAFFORDABLE, "A note without a clay ball is unaffordable");
+        helper.assertTrue(notesHeld(player) == 3, "A refused note gives no note");
+        helper.succeed();
+    }
+
+    /**
+     * A note does not solve the decree: the decree stage stays the current stage, and the decree's fact is not granted, so the natron pages
+     * stay closed.
+     */
+    public static void noteDoesNotSolveTheDecree(GameTestHelper helper) {
+        ServerPlayer player = payingPlayer(helper);
+        readEntry(helper, player);
+        giveClayBalls(player, 1);
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.PERFORMED, "The note is bought");
+
+        var state = ResearchStateManager.get().getStateFor(player);
+        ResearchData.NodeStageRule decreeStage = stageRequiring(helper, DECREE_FACT_ID);
+        helper.assertTrue(!state.hasFact(DECREE_FACT_ID), "A note does not grant the decree's fact");
+        helper.assertTrue(state.currentStageIndex(decreeStage.nodeId()) == decreeStage.stageIndex(), "The decree stage is the current stage");
+        helper.assertTrue(!state.isStageCompleted(decreeStage.nodeId(), decreeStage.stageIndex()), "The decree stage is not complete");
+        helper.succeed();
+    }
+
+    /**
+     * Solving the note and reading it grants the decree's fact, which completes the decree stage.
+     */
+    public static void solvingCompletesTheDecreeStage(GameTestHelper helper) {
+        ServerPlayer player = payingPlayer(helper);
+        readEntry(helper, player);
+        giveClayBalls(player, 1);
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.PERFORMED, "The note is bought");
+
+        helper.assertTrue(DecreeProgression.read(player, solvedNote(helper)) == DecreeProgression.ReadResult.GRANTED, "The solved note is read");
+        var state = ResearchStateManager.get().getStateFor(player);
+        ResearchData.NodeStageRule decreeStage = stageRequiring(helper, DECREE_FACT_ID);
+        helper.assertTrue(state.hasFact(DECREE_FACT_ID), "Reading the solved note grants the decree's fact");
+        helper.assertTrue(state.isStageCompleted(decreeStage.nodeId(), decreeStage.stageIndex()), "Solving the decree completes the decree stage");
+        helper.succeed();
+    }
+
+    /**
+     * A reset takes the decree's fact and the note fact back. The entry stays open, the player is back at the note stage, and a note can be
+     * bought again.
+     */
+    public static void resetReturnsToTheNoteStage(GameTestHelper helper) {
+        ServerPlayer player = payingPlayer(helper);
+        readEntry(helper, player);
+        giveClayBalls(player, 2);
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.PERFORMED, "The note is bought before the reset");
+        helper.assertTrue(DecreeProgression.read(player, solvedNote(helper)) == DecreeProgression.ReadResult.GRANTED, "The solved note is read");
+
+        DecreeCommands.resetDecree(player, NATRON_ID, DECREE_FACT_ID);
+        var state = ResearchStateManager.get().getStateFor(player);
+        ResearchData.NodeStageRule noteStage = noteStage(helper);
+        helper.assertTrue(!state.hasFact(DECREE_FACT_ID), "The reset takes the decree's fact back");
+        helper.assertTrue(!state.hasFact(NOTE_FACT_ID), "The reset takes the note fact back");
+        helper.assertTrue(state.isNodeUnlocked(noteStage.nodeId()), "The entry stays open after the reset");
+        helper.assertTrue(state.currentStageIndex(noteStage.nodeId()) == noteStage.stageIndex(), "The reset returns to the note stage");
+        helper.assertTrue(!state.isStageCompleted(noteStage.nodeId(), noteStage.stageIndex()), "The note stage is not complete after the reset");
+
+        helper.assertTrue(buyNote(helper, player) == ResearchActions.Result.PERFORMED, "After the reset a note can be bought again");
+        helper.assertTrue(clayBalls(player) == 0, "The note after the reset costs a clay ball, got " + clayBalls(player) + " left");
+        helper.assertTrue(notesHeld(player) == 2, "The note before and after the reset are held, got " + notesHeld(player));
         helper.succeed();
     }
 
@@ -104,130 +217,6 @@ public final class DecreeNoteGameTests {
     }
 
     /**
-     * A reset lets the book hand the note out again: the reset takes the entry's fact back, the stage completes once more, and a second note
-     * is given. The first note stays with the player.
-     */
-    public static void resetLetsTheBookGiveTheNoteAgain(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
-        ResearchData.NodeStageRule stage = noteStage(helper, NATRON_ID);
-        for (Identifier fact : stage.requiredFactIds()) {
-            grant(player, fact);
-        }
-        helper.assertTrue(notesHeld(player) == 1, "The first note is given");
-
-        DecreeCommands.resetDecree(player, NATRON_ID, PrincipiaDecrees.NATRON.identifier());
-        for (Identifier fact : stage.requiredFactIds()) {
-            helper.assertTrue(!ResearchStateManager.get().getStateFor(player).hasFact(fact), "The reset takes the entry's fact back");
-            grant(player, fact);
-        }
-        helper.assertTrue(notesHeld(player) == 2, "After the reset the book gives a second note, got " + notesHeld(player));
-        helper.succeed();
-    }
-
-    /**
-     * The copy is not available before the book has handed out the first note. The copy fact comes with the note, and the copy stage
-     * completes with it, so the copy stage gates nothing.
-     */
-    public static void copyNeedsTheFirstNote(GameTestHelper helper) {
-        ServerPlayer player = payingPlayer(helper);
-        giveClayBalls(player, 1);
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.INVALID, "Before the note the copy is not available");
-        helper.assertTrue(clayBalls(player) == 1, "A refused copy takes no clay ball");
-
-        grantNoteStage(helper, player);
-        helper.assertTrue(ResearchStateManager.get().getStateFor(player).hasFact(COPY_FACT_ID), "The note stage grants the copy fact");
-        ResearchData.NodeStageRule copyStage = stageRequiring(helper, COPY_FACT_ID);
-        helper.assertTrue(ResearchStateManager.get().getStateFor(player).isStageCompleted(copyStage.nodeId(), copyStage.stageIndex()),
-                "The copy stage completes with the note");
-        helper.succeed();
-    }
-
-    /**
-     * A copy costs one clay ball and gives one more unbound note of the natron decree.
-     */
-    public static void copyCostsOneClayBallAndGivesOneUnboundNote(GameTestHelper helper) {
-        ServerPlayer player = payingPlayer(helper);
-        grantNoteStage(helper, player);
-        helper.assertTrue(unboundNotes(player) == 1, "The book gave one unbound note");
-        giveClayBalls(player, 1);
-
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.PERFORMED, "The copy is performed with a clay ball");
-        helper.assertTrue(clayBalls(player) == 0, "The copy costs one clay ball, got " + clayBalls(player) + " left");
-        helper.assertTrue(notesHeld(player) == 2, "The copy gives one note, got " + notesHeld(player) + " held");
-        helper.assertTrue(unboundNotes(player) == 2, "The copy is an unbound natron note, got " + unboundNotes(player) + " unbound");
-        helper.succeed();
-    }
-
-    /**
-     * The copy repeats for every clay ball: three clay balls make three copies, and a fourth copy without clay is refused.
-     */
-    public static void copyIsRepeatableForEveryClayBall(GameTestHelper helper) {
-        ServerPlayer player = payingPlayer(helper);
-        grantNoteStage(helper, player);
-        giveClayBalls(player, 3);
-
-        for (int i = 0; i < 3; i++) {
-            helper.assertTrue(copy(helper, player) == ResearchActions.Result.PERFORMED, "Copy " + (i + 1) + " is performed");
-        }
-        helper.assertTrue(clayBalls(player) == 0, "Three copies cost three clay balls, got " + clayBalls(player) + " left");
-        helper.assertTrue(notesHeld(player) == 4, "The book note and three copies are held, got " + notesHeld(player));
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.UNAFFORDABLE, "A copy without a clay ball is unaffordable");
-        helper.assertTrue(notesHeld(player) == 4, "A refused copy gives no note");
-        helper.succeed();
-    }
-
-    /**
-     * A copy needs a clay ball: without one it is unaffordable, and another item does not pay for it.
-     */
-    public static void copyFailsWithoutAClayBall(GameTestHelper helper) {
-        ServerPlayer player = payingPlayer(helper);
-        grantNoteStage(helper, player);
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.UNAFFORDABLE, "A copy without a clay ball is unaffordable");
-
-        player.getInventory().add(new ItemStack(Items.SAND, 4));
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.UNAFFORDABLE, "Sand does not pay for a copy");
-        helper.assertTrue(notesHeld(player) == 1, "A refused copy gives no note, got " + notesHeld(player));
-        helper.succeed();
-    }
-
-    /**
-     * A copy does not solve the decree: the decree stage stays the current stage, and the decree's fact is not granted, so the natron
-     * pages stay closed.
-     */
-    public static void copyKeepsTheDecreeGated(GameTestHelper helper) {
-        ServerPlayer player = payingPlayer(helper);
-        grantNoteStage(helper, player);
-        giveClayBalls(player, 1);
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.PERFORMED, "The copy is performed");
-
-        var state = ResearchStateManager.get().getStateFor(player);
-        ResearchData.NodeStageRule decreeStage = stageRequiring(helper, PrincipiaResearch.DECREE_NATRON.id());
-        helper.assertTrue(!state.hasFact(PrincipiaResearch.DECREE_NATRON.id()), "A copy does not grant the decree's fact");
-        helper.assertTrue(state.currentStageIndex(decreeStage.nodeId()) == decreeStage.stageIndex(),
-                "The decree stage is still the current stage");
-        helper.assertTrue(!state.isStageCompleted(decreeStage.nodeId(), decreeStage.stageIndex()), "The decree stage is not complete");
-        helper.succeed();
-    }
-
-    /**
-     * A reset takes the copy back with the note: the copy waits for the book to hand out the note again, and then it is available again.
-     */
-    public static void resetTakesTheCopyBack(GameTestHelper helper) {
-        ServerPlayer player = payingPlayer(helper);
-        grantNoteStage(helper, player);
-        giveClayBalls(player, 2);
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.PERFORMED, "The copy is performed before the reset");
-
-        DecreeCommands.resetDecree(player, NATRON_ID, PrincipiaResearch.DECREE_NATRON.id());
-        helper.assertTrue(!ResearchStateManager.get().getStateFor(player).hasFact(COPY_FACT_ID), "The reset takes the copy fact back");
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.INVALID, "After the reset the copy waits for the note again");
-
-        grantNoteStage(helper, player);
-        helper.assertTrue(copy(helper, player) == ResearchActions.Result.PERFORMED, "The note given again makes the copy available again");
-        helper.succeed();
-    }
-
-    /**
      * Grants a fact the way the book does: as a state change, after which the research is re-evaluated and the stages it completes give
      * their effects. A bare grant only sets the fact.
      */
@@ -236,15 +225,58 @@ public final class DecreeNoteGameTests {
     }
 
     /**
-     * @return the stage of the research data that hands out a note of the decree.
+     * Reads the natron entry as the player does: the entry's node requires the fact of the entry being viewed, granted here.
      */
-    private static ResearchData.NodeStageRule noteStage(GameTestHelper helper, Identifier decree) {
+    private static void readEntry(GameTestHelper helper, ServerPlayer player) {
+        Identifier node = noteStage(helper).nodeId();
+        for (ResearchData.NodeRule rule : ResearchDataManager.get().data().nodeRules()) {
+            if (rule.nodeId().equals(node)) {
+                for (Identifier fact : rule.requiredFactIds()) {
+                    grant(player, fact);
+                }
+                return;
+            }
+        }
+        throw new IllegalStateException("No node rule for " + node);
+    }
+
+    /**
+     * @return the stage of the research data that completes on the note fact.
+     */
+    private static ResearchData.NodeStageRule noteStage(GameTestHelper helper) {
+        return stageRequiring(helper, NOTE_FACT_ID);
+    }
+
+    /**
+     * @return the stage of the research data that completes on the fact.
+     */
+    private static ResearchData.NodeStageRule stageRequiring(GameTestHelper helper, Identifier fact) {
         for (ResearchData.NodeStageRule rule : ResearchDataManager.get().data().stageRulesByLocation().values()) {
-            if (DecreeProgression.givesNote(rule, decree)) {
+            if (rule.requiredFactIds().contains(fact)) {
                 return rule;
             }
         }
-        throw new IllegalStateException("No stage gives a note of " + decree);
+        throw new IllegalStateException("No stage requires " + fact);
+    }
+
+    /**
+     * Buys a note the way the player does: performs the note's action on the note fact.
+     */
+    private static ResearchActions.Result buyNote(GameTestHelper helper, ServerPlayer player) {
+        return ResearchActions.perform(player, noteStage(helper).nodeId(), NOTE_FACT_ID);
+    }
+
+    /**
+     * @return the natron decree, solved: every gap filled with the decree's own principle.
+     */
+    private static DecreeNoteData solvedNote(GameTestHelper helper) {
+        Decree decree = helper.getLevel().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
+                .get(PrincipiaDecrees.NATRON).orElseThrow().value();
+        DecreeNoteData solved = DecreeNoteData.fresh(NATRON_ID, 7L, DecreeGaps.positions(decree, 7L));
+        for (int gap : solved.unfilledPositions()) {
+            solved = solved.withFilled(gap, decree.principles().get(gap));
+        }
+        return solved;
     }
 
     private static List<ItemStack> heldNotes(ServerPlayer player) {
@@ -264,34 +296,6 @@ public final class DecreeNoteGameTests {
 
     private static int unboundNotes(ServerPlayer player) {
         return (int) heldNotes(player).stream().filter(note -> DecreeNoteItem.unboundDecree(note).equals(Optional.of(NATRON_ID))).count();
-    }
-
-    /**
-     * Gives the book's note stage of the natron decree, the way the book does.
-     */
-    private static void grantNoteStage(GameTestHelper helper, ServerPlayer player) {
-        for (Identifier fact : noteStage(helper, NATRON_ID).requiredFactIds()) {
-            grant(player, fact);
-        }
-    }
-
-    /**
-     * Performs the natron copy action, as the book does when the player clicks it.
-     */
-    private static ResearchActions.Result copy(GameTestHelper helper, ServerPlayer player) {
-        return ResearchActions.perform(player, noteStage(helper, NATRON_ID).nodeId(), COPY_FACT_ID);
-    }
-
-    /**
-     * @return the stage of the research data that completes on the fact.
-     */
-    private static ResearchData.NodeStageRule stageRequiring(GameTestHelper helper, Identifier fact) {
-        for (ResearchData.NodeStageRule rule : ResearchDataManager.get().data().stageRulesByLocation().values()) {
-            if (rule.requiredFactIds().contains(fact)) {
-                return rule;
-            }
-        }
-        throw new IllegalStateException("No stage requires " + fact);
     }
 
     /**

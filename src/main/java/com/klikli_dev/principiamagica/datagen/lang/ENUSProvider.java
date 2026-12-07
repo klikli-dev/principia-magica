@@ -187,7 +187,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("command.principiamagica.decree.unknown", "Unknown decree: %s");
         this.add("command.principiamagica.decree.give", "Gave %s a decree note for %s (seed %s)");
         this.add("command.principiamagica.decree.random_seed", "random");
-        this.add("command.principiamagica.decree.reset", "Reset %s for %s: its book note can be given again and its book entries are locked");
+        this.add("command.principiamagica.decree.reset", "Reset %s for %s: its note can be bought again and its book entries are locked");
         this.add("command.principiamagica.decree.reset_all", "Reset %s decrees for %s");
         this.add("tooltip.principiamagica.decree_note.subject", "Decree: %s");
         this.add("tooltip.principiamagica.decree_note.progress", "Gaps filled: %s of %s");

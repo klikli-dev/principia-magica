@@ -1,8 +1,5 @@
 [
   {
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
-  },
-  {
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
   },
   {
@@ -13,6 +10,9 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_the_stylus"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_quickened_clay"

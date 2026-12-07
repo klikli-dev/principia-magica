@@ -30,7 +30,7 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
                 .withRecipeId1(PrincipiaMagica.loc("scribes_desk")));
 
         this.notebookPage("decree", """
-                The books hand out a note: the natron entry gives the natron decree's note the first time it is read. A note has no gaps until it is first used, at this desk or in hand, and then its gaps are its own. A lost note is copied in the book for a clay ball. The holes in a decree are its **gaps**. A gap has a principle, and only the desk knows which one.""");
+                The books sell a note: the natron entry sells the natron decree's note for a clay ball once it has been read. A note has no gaps until it is first used, at this desk or in hand, and then its gaps are its own. A lost note is sold again in the book for a clay ball. The holes in a decree are its **gaps**. A gap has a principle, and only the desk knows which one.""");
 
         this.notebookPage("marks", """
                 I learn a gap by probing it. Select the gap first, a probe is spent on that gap alone. Each probe is a row in my probe table, and the table shows the probes of the selected gap, newest first. Every row holds one **mark**:

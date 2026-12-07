@@ -31,8 +31,8 @@ import java.util.Optional;
  * <ul>
  *     <li>{@code decree give <player> <decree>}: gives a fresh, unsolved note with the player's seed for the decree.</li>
  *     <li>{@code decree give <player> <decree> random}: the same, with a random seed, for other gap layouts.</li>
- *     <li>{@code decree reset <player> [<decree>]}: forgets that the decree was granted, so its note is granted again, and takes its fact
- *     back, which locks the book entry that requires it. Without a decree, every decree is reset.</li>
+ *     <li>{@code decree reset <player> [<decree>]}: rewinds the decree's book entry to its note stage, so a note can be bought again, and takes
+ *     the decree's fact back, which locks the book entries that require it. Without a decree, every decree is reset.</li>
  * </ul>
  * The decree argument suggests the decrees of the datapack registry. The tree is attached to the root by the lexicon commands.
  */
@@ -123,11 +123,12 @@ public final class DecreeCommands {
     }
 
     /**
-     * Forgets that the decree was granted, and takes its fact back. The book entries that the fact gated are locked again.
+     * Forgets that the decree was solved: its note stage is current again, so the player can buy another note, and the decree's fact is taken
+     * back. The book entries that the fact gated are locked again.
      */
     public static void resetDecree(ServerPlayer player, Identifier decree, Identifier fact) {
-        DecreeProgression.revoke(player, fact);
         DecreeProgression.resetNoteStages(player, decree);
+        DecreeProgression.revoke(player, fact);
     }
 
     /**
@@ -135,8 +136,8 @@ public final class DecreeCommands {
      */
     public static void resetAllDecrees(ServerPlayer player) {
         for (Holder.Reference<Decree> decree : player.level().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE).listElements().toList()) {
-            DecreeProgression.revoke(player, decree.value().fact());
             DecreeProgression.resetNoteStages(player, decree.key().identifier());
+            DecreeProgression.revoke(player, decree.value().fact());
         }
     }
 }

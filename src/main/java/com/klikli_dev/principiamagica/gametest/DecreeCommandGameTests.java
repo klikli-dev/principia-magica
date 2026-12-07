@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeProgression;
+import com.klikli_dev.principiamagica.datagen.decree.DecreeNotes;
 import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
@@ -96,10 +97,23 @@ public class DecreeCommandGameTests {
         helper.succeed();
     }
 
-    public static void resetRevokesTheFactAndLocksTheEntry(GameTestHelper helper) {
+    /**
+     * A reset takes the decree's fact back and rewinds the gated book entry to its note stage. The entry stays open, since it is still read,
+     * so a note can be bought again.
+     */
+    public static void resetRevokesTheFactAndRewindsTheEntry(GameTestHelper helper) {
         ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
 
+        List<Identifier> gated = nodesGatedBy(PrincipiaResearch.DECREE_NATRON.id());
+        helper.assertTrue(!gated.isEmpty(), "The natron fact gates a research node");
+        Identifier node = gated.getFirst();
+
+        // Play the entry through as the book does: the entry is read, the note is bought, and the solved note is read.
+        for (Identifier fact : requiredFacts(node)) {
+            grant(player, fact);
+        }
+        grant(player, DecreeNotes.noteFact(PrincipiaResearch.DECREE_NATRON).id());
         DecreeNoteData solved = DecreeNoteData.fresh(NATRON_ID, 7L, DecreeGaps.positions(decree, 7L));
         for (int gap : solved.unfilledPositions()) {
             solved = solved.withFilled(gap, decree.principles().get(gap));
@@ -108,23 +122,45 @@ public class DecreeCommandGameTests {
         helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.DECREE_NATRON.id()),
                 "Reading the note grants the fact");
 
-        // Stand in for the gated entry having been unlocked and its decree stage completed.
-        List<Identifier> gated = nodesGatedBy(PrincipiaResearch.DECREE_NATRON.id());
-        helper.assertTrue(!gated.isEmpty(), "The natron fact gates a research node");
-        var state = ResearchServices.state().getStateFor(player);
-        for (Identifier node : gated) {
-            state.unlockNode(node);
-            state.setNodeStageIndex(node, 2);
-        }
-
         DecreeCommands.resetDecree(player, NATRON_ID, PrincipiaResearch.DECREE_NATRON.id());
-        helper.assertTrue(!ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.DECREE_NATRON.id()),
-                "Reset revokes the natron fact");
-        for (Identifier node : gated) {
-            helper.assertTrue(!ResearchServices.state().getStateFor(player).isNodeUnlocked(node), "Reset locks the gated node " + node);
-            helper.assertTrue(ResearchServices.state().getStateFor(player).getNodeStageIndex(node) == 0, "Reset starts the gated node over");
-        }
+        var state = ResearchServices.state().getStateFor(player);
+        helper.assertTrue(!state.hasFact(PrincipiaResearch.DECREE_NATRON.id()), "Reset revokes the natron fact");
+        helper.assertTrue(!state.hasFact(DecreeNotes.noteFact(PrincipiaResearch.DECREE_NATRON).id()), "Reset revokes the note fact");
+        helper.assertTrue(state.isNodeUnlocked(node), "Reset keeps the entry open, it is still read");
+        helper.assertTrue(state.currentStageIndex(node) == stageRequiring(DecreeNotes.noteFact(PrincipiaResearch.DECREE_NATRON).id()).stageIndex(),
+                "Reset returns the entry to its note stage");
         helper.succeed();
+    }
+
+    /**
+     * Grants a fact the way the book does, see {@code DecreeNoteGameTests}.
+     */
+    private static void grant(ServerPlayer player, Identifier fact) {
+        ResearchServices.hooks().applyStateChange(player, () -> ResearchStateManager.get().grantFact(player, fact));
+    }
+
+    /**
+     * @return the facts the node requires, which the book grants when the player reads the entry.
+     */
+    private static List<Identifier> requiredFacts(Identifier node) {
+        for (ResearchData.NodeRule rule : ResearchDataManager.get().data().nodeRules()) {
+            if (rule.nodeId().equals(node)) {
+                return rule.requiredFactIds();
+            }
+        }
+        throw new IllegalStateException("No node rule for " + node);
+    }
+
+    /**
+     * @return the stage of the research data that completes on the fact.
+     */
+    private static ResearchData.NodeStageRule stageRequiring(Identifier fact) {
+        for (ResearchData.NodeStageRule rule : ResearchDataManager.get().data().stageRulesByLocation().values()) {
+            if (rule.requiredFactIds().contains(fact)) {
+                return rule;
+            }
+        }
+        throw new IllegalStateException("No stage requires " + fact);
     }
 
     public static void lexiconResetClearsReadingsAndDecrees(GameTestHelper helper) {

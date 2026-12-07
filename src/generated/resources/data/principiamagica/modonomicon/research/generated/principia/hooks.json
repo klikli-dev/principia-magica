@@ -1,11 +1,5 @@
 [
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron_hook",
-    "trigger_target": "principiamagica:libation/natron",
-    "trigger_type": "modonomicon:entry_viewed_once"
-  },
-  {
     "fact_id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus",
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus_hook",
     "trigger_target": {
@@ -33,6 +27,12 @@
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_the_stylus",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_the_stylus_hook",
     "trigger_target": "principiamagica:first_principles/the_stylus",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron_hook",
+    "trigger_target": "principiamagica:libation/natron",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {

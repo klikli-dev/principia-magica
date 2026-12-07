@@ -10,7 +10,7 @@ import com.klikli_dev.modonomicon.api.datagen.research.ResearchFactRef;
 import com.klikli_dev.modonomicon.api.datagen.research.SingleResearchSubProvider;
 import com.klikli_dev.modonomicon.research.data.ResearchGroups;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
-import com.klikli_dev.principiamagica.datagen.decree.DecreeCopies;
+import com.klikli_dev.principiamagica.datagen.decree.DecreeNotes;
 import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.ResearchTriggerTypeRegistry;
@@ -51,11 +51,11 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
         this.factDisplay(DECREE_NATRON, ItemRegistry.NATRON.get(), "Solve the natron decree",
                 "Fill every gap of the natron decree at a Scribe's Desk, then read the note.");
 
-        // The copy fact is granted by the natron note stage. Its action gives a copy of the note for a clay ball, see DecreeCopies.
-        ResearchFactRef copyFact = DecreeCopies.copyFact(DECREE_NATRON);
-        this.research().fact(copyFact);
-        this.factDisplay(copyFact, ItemRegistry.DECREE_NOTE.get(), "Request a copy of the natron decree",
-                "A blank copy of the natron decree's note, for one clay ball.", DecreeCopies.copyAction(PrincipiaDecrees.NATRON));
+        // The note fact completes the first stage of the natron entry. Its action gives a note for a clay ball and grants the fact, see DecreeNotes.
+        ResearchFactRef noteFact = DecreeNotes.noteFact(DECREE_NATRON);
+        this.research().fact(noteFact);
+        this.factDisplay(noteFact, ItemRegistry.DECREE_NOTE.get(), "Get a note of the natron decree",
+                "A blank note of the natron decree, for one clay ball.", DecreeNotes.noteAction(PrincipiaDecrees.NATRON));
     }
 
     /**

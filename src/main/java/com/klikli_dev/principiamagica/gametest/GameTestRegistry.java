@@ -1173,35 +1173,32 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_DEFAULT_ANCHORS =
             TEST_FUNCTIONS.register("decree_default_anchors", () -> DecreeGameTests::decreeDefaultAnchorsAreMostlyNonLinking);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_BOOK_STAGE_GIVES_ONE =
-            TEST_FUNCTIONS.register("note_book_stage_gives_one", () -> DecreeNoteGameTests::bookStageGivesOneUnboundNote);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_NEEDS_THE_ENTRY_READ =
+            TEST_FUNCTIONS.register("note_needs_the_entry_read", () -> DecreeNoteGameTests::noteNeedsTheEntryRead);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_COSTS_ONE_CLAY_BALL =
+            TEST_FUNCTIONS.register("note_costs_one_clay_ball", () -> DecreeNoteGameTests::noteCostsOneClayBallAndGivesOneUnboundNote);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_FAILS_WITHOUT_CLAY =
+            TEST_FUNCTIONS.register("note_fails_without_a_clay_ball", () -> DecreeNoteGameTests::noteFailsWithoutAClayBall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_IS_REPEATABLE =
+            TEST_FUNCTIONS.register("note_is_repeatable_for_each_clay_ball", () -> DecreeNoteGameTests::noteIsRepeatableForEveryClayBall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_DOES_NOT_SOLVE_THE_DECREE =
+            TEST_FUNCTIONS.register("note_does_not_solve_the_decree", () -> DecreeNoteGameTests::noteDoesNotSolveTheDecree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVING_COMPLETES_THE_DECREE_STAGE =
+            TEST_FUNCTIONS.register("solving_completes_the_decree_stage", () -> DecreeNoteGameTests::solvingCompletesTheDecreeStage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RESET_RETURNS_TO_THE_NOTE_STAGE =
+            TEST_FUNCTIONS.register("reset_returns_to_the_note_stage", () -> DecreeNoteGameTests::resetReturnsToTheNoteStage);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_BINDS_ON_FIRST_USE =
             TEST_FUNCTIONS.register("note_binds_on_first_use", () -> DecreeNoteGameTests::unboundNoteBindsOnFirstUse);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_BIND_IS_ONCE =
             TEST_FUNCTIONS.register("note_bind_is_once", () -> DecreeNoteGameTests::bindIsOnceAndNeedsAKnownDecree);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_RESET_GIVES_AGAIN =
-            TEST_FUNCTIONS.register("note_reset_gives_again", () -> DecreeNoteGameTests::resetLetsTheBookGiveTheNoteAgain);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_NEEDS_THE_FIRST_NOTE =
-            TEST_FUNCTIONS.register("copy_needs_the_first_note", () -> DecreeNoteGameTests::copyNeedsTheFirstNote);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_COSTS_ONE_CLAY_BALL =
-            TEST_FUNCTIONS.register("copy_costs_one_clay_ball", () -> DecreeNoteGameTests::copyCostsOneClayBallAndGivesOneUnboundNote);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_IS_REPEATABLE =
-            TEST_FUNCTIONS.register("copy_is_repeatable_for_each_clay_ball", () -> DecreeNoteGameTests::copyIsRepeatableForEveryClayBall);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_FAILS_WITHOUT_CLAY =
-            TEST_FUNCTIONS.register("copy_fails_without_a_clay_ball", () -> DecreeNoteGameTests::copyFailsWithoutAClayBall);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_KEEPS_THE_DECREE_GATED =
-            TEST_FUNCTIONS.register("copy_keeps_the_decree_gated", () -> DecreeNoteGameTests::copyKeepsTheDecreeGated);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RESET_TAKES_THE_COPY_BACK =
-            TEST_FUNCTIONS.register("reset_takes_the_copy_back", () -> DecreeNoteGameTests::resetTakesTheCopyBack);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_NOTE_FILLS_AND_SOLVES =
             TEST_FUNCTIONS.register("decree_note_fills_and_solves", () -> DecreeGameTests::decreeNoteFillsAndSolves);
@@ -1280,8 +1277,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GIVE_RANDOM_USES_ANOTHER_SEED =
             TEST_FUNCTIONS.register("decree_give_random_uses_another_seed", () -> DecreeCommandGameTests::giveRandomUsesAnotherSeed);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_RESET_REVOKES_FACT_AND_LOCKS_ENTRY =
-            TEST_FUNCTIONS.register("decree_reset_revokes_fact_and_locks_entry", () -> DecreeCommandGameTests::resetRevokesTheFactAndLocksTheEntry);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_RESET_REWINDS_ENTRY =
+            TEST_FUNCTIONS.register("decree_reset_rewinds_entry", () -> DecreeCommandGameTests::resetRevokesTheFactAndRewindsTheEntry);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_RESET_CLEARS_READINGS_AND_DECREES =
             TEST_FUNCTIONS.register("lexicon_reset_clears_readings_and_decrees", () -> DecreeCommandGameTests::lexiconResetClearsReadingsAndDecrees);
@@ -1325,7 +1322,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var commands = event.registerEnvironment(PrincipiaMagica.loc("decree_commands"));
         registerTest(event, DECREE_GIVE_GIVES_FRESH_UNSOLVED_NOTE, commands, structure, 40, 0);
         registerTest(event, DECREE_GIVE_RANDOM_USES_ANOTHER_SEED, commands, structure, 40, 0);
-        registerTest(event, DECREE_RESET_REVOKES_FACT_AND_LOCKS_ENTRY, commands, structure, 40, 0);
+        registerTest(event, DECREE_RESET_REWINDS_ENTRY, commands, structure, 40, 0);
         registerTest(event, LEXICON_RESET_CLEARS_READINGS_AND_DECREES, commands, structure, 40, 0);
     }
 
@@ -1352,16 +1349,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DECREE_VALIDATION, environment, structure, 40, 0);
         registerTest(event, DECREE_DEFAULT_GAPS, environment, structure, 40, 0);
         registerTest(event, DECREE_DEFAULT_ANCHORS, environment, structure, 40, 0);
-        registerTest(event, NOTE_BOOK_STAGE_GIVES_ONE, environment, structure, 40, 0);
+        registerTest(event, NOTE_NEEDS_THE_ENTRY_READ, environment, structure, 40, 0);
+        registerTest(event, NOTE_COSTS_ONE_CLAY_BALL, environment, structure, 40, 0);
+        registerTest(event, NOTE_FAILS_WITHOUT_CLAY, environment, structure, 40, 0);
+        registerTest(event, NOTE_IS_REPEATABLE, environment, structure, 40, 0);
+        registerTest(event, NOTE_DOES_NOT_SOLVE_THE_DECREE, environment, structure, 40, 0);
+        registerTest(event, SOLVING_COMPLETES_THE_DECREE_STAGE, environment, structure, 40, 0);
+        registerTest(event, RESET_RETURNS_TO_THE_NOTE_STAGE, environment, structure, 40, 0);
         registerTest(event, NOTE_BINDS_ON_FIRST_USE, environment, structure, 40, 0);
         registerTest(event, NOTE_BIND_IS_ONCE, environment, structure, 40, 0);
-        registerTest(event, NOTE_RESET_GIVES_AGAIN, environment, structure, 40, 0);
-        registerTest(event, COPY_NEEDS_THE_FIRST_NOTE, environment, structure, 40, 0);
-        registerTest(event, COPY_COSTS_ONE_CLAY_BALL, environment, structure, 40, 0);
-        registerTest(event, COPY_IS_REPEATABLE, environment, structure, 40, 0);
-        registerTest(event, COPY_FAILS_WITHOUT_CLAY, environment, structure, 40, 0);
-        registerTest(event, COPY_KEEPS_THE_DECREE_GATED, environment, structure, 40, 0);
-        registerTest(event, RESET_TAKES_THE_COPY_BACK, environment, structure, 40, 0);
         registerTest(event, DECREE_NOTE_FILLS_AND_SOLVES, environment, structure, 40, 0);
         registerTest(event, DECREE_NOTE_KEEPS_EVERY_PROBE_ROW, environment, structure, 40, 0);
     }
