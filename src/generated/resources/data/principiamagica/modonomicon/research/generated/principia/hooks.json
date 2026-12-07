@@ -132,6 +132,12 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_brass",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_brass_hook",
+    "trigger_target": "principiamagica:libation/brass",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_steeping_jar",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_steeping_jar_hook",
     "trigger_target": "principiamagica:libation/steeping_jar",

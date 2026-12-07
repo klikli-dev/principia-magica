@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "principiamagica:brass_ingot",
+    "F": "minecraft:feather",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    " F ",
+    " B ",
+    " S "
+  ],
+  "result": {
+    "id": "principiamagica:scribes_brush"
+  }
+}

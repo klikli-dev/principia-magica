@@ -38,11 +38,12 @@ public class LibationCategoryProvider extends CategoryProvider {
      *   y=0                         libation_slab     spout_and_jar     steeping_jar      nemset_jar
      *   y=2      crystallisation    clay_phial        natron_bed        separation        alembic
      *   y=4                         natron            natron_sponge     wabet_basin       sema_table
-     *   y=6      metal_refining                                         brass
+     *   y=6      metal_refining                                         brass             scribes_brush
      *
      * The separation ring is the cluster around separation: natron_bed west, steeping_jar north, alembic east, sema_table
      * south-east and wabet_basin south. Brass has three parents, metal_refining, wabet_basin and sema_table, and is fed from
-     * below. Pitch has two parents, imbuing_trough and steeping_jar. Natron bed has two parents, separation and natron.
+     * below. The scribes_brush hangs off brass to the east. Pitch has two parents, imbuing_trough and steeping_jar. Natron bed
+     * has two parents, separation and natron.
      * The longest lines are crystallisation from imbuing_trough (4.5 cells), metal_refining from crystallisation (4 cells) and
      * brass from metal_refining (6 cells). None crosses another line.
      *
@@ -112,6 +113,11 @@ public class LibationCategoryProvider extends CategoryProvider {
         var brassEntry = this.add(new BrassEntry(this).generate());
         this.layout().entry(brassEntry).at(4, 6);
         brassEntry.withParent(metalRefiningEntry).withParent(wabetBasinEntry).withParent(semaTableEntry);
+
+        // The scribe's brush is gated by brass, the metal it is made of.
+        var scribesBrushEntry = this.add(new ScribesBrushEntry(this).generate());
+        this.layout().entry(scribesBrushEntry).at(6, 6);
+        scribesBrushEntry.withParent(brassEntry);
 
         var pitchEntry = this.add(new PitchEntry(this).generate());
         this.layout().entry(pitchEntry).at(2, -2);

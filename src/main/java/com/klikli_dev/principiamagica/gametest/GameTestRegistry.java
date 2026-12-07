@@ -875,6 +875,26 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     // --- Seeking Scarab ---
 
+    // --- Scribe's brush ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_BRUSH_IS_A_BRUSH =
+            TEST_FUNCTIONS.register("scribes_brush_is_a_brush", () -> ScribesBrushGameTests::isABrush);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_BRUSH_FINISHES_BLOCK_IN_THIRTY_TICKS =
+            TEST_FUNCTIONS.register("scribes_brush_finishes_block_in_thirty_ticks", () -> ScribesBrushGameTests::strokesFinishBlockInThirtyTicks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_BRUSH_STROKES_IGNORE_BLOCK_COOLDOWN =
+            TEST_FUNCTIONS.register("scribes_brush_strokes_ignore_block_cooldown", () -> ScribesBrushGameTests::strokesIgnoreTheBlockCooldown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_BRUSH_USE_TICKS_FINISH_BLOCK =
+            TEST_FUNCTIONS.register("scribes_brush_use_ticks_finish_block", () -> ScribesBrushGameTests::useTicksFinishBlockInThirtyTicks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VANILLA_BRUSH_KEEPS_ITS_COOLDOWN =
+            TEST_FUNCTIONS.register("vanilla_brush_keeps_its_cooldown", () -> ScribesBrushGameTests::vanillaBrushKeepsItsCooldown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_BRUSH_STROKE_ON_PLAIN_BLOCK_DOES_NOTHING =
+            TEST_FUNCTIONS.register("scribes_brush_stroke_on_plain_block_does_nothing", () -> ScribesBrushGameTests::strokeOnBlockWithoutEntityDoesNothing);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_CHARGES_WITH_PURE_GLEAM =
             TEST_FUNCTIONS.register("scarab_charges_with_pure_gleam", () -> SeekingScarabGameTests::chargesWithPureGleam);
 
@@ -1454,6 +1474,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerAlchemyTests(event, environment, structure);
         registerImbuingTests(event, environment, structure);
         registerScarabTests(event, environment, structure);
+        registerScribesBrushTests(event, environment, structure);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -1773,6 +1794,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_CRYSTALLISATION_COPPER_WITH_LOAM_AND_ASH, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
+    }
+
+    private static void registerScribesBrushTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, SCRIBES_BRUSH_IS_A_BRUSH, environment, structure, 40, 0);
+        registerTest(event, SCRIBES_BRUSH_FINISHES_BLOCK_IN_THIRTY_TICKS, environment, structure, 60, 0);
+        registerTest(event, SCRIBES_BRUSH_USE_TICKS_FINISH_BLOCK, environment, structure, 60, 0);
+        registerTest(event, SCRIBES_BRUSH_STROKES_IGNORE_BLOCK_COOLDOWN, environment, structure, 40, 0);
+        registerTest(event, VANILLA_BRUSH_KEEPS_ITS_COOLDOWN, environment, structure, 40, 0);
+        registerTest(event, SCRIBES_BRUSH_STROKE_ON_PLAIN_BLOCK_DOES_NOTHING, environment, structure, 40, 0);
     }
 
     private static void registerScarabTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

@@ -555,6 +555,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.golem.material", "Material: %s");
         this.add("message.principiamagica.golem.destroyed", "Your %s was destroyed at %s, %s, %s.");
         this.add("item.principiamagica.copper_stylus", "Copper Stylus");
+        this.add("item.principiamagica.scribes_brush", "Scribe's Brush");
         this.add("item.principiamagica.imprint_tablet", "Imprint Tablet");
         this.add("golem_role.principiamagica.supply", "Supply");
         this.add("golem_role.principiamagica.deposit", "Deposit");

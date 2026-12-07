@@ -51,6 +51,7 @@ public class CreativeModeTabRegistry {
                 PrincipiaMagicaRegistries.PRINCIPLE.listElements().forEach(principle -> output.accept(ClayPhialItem.createFilled(principle)));
                 output.accept(ItemRegistry.NATRON_SPONGE.get());
                 output.accept(ItemRegistry.COPPER_STYLUS.get());
+        output.accept(ItemRegistry.SCRIBES_BRUSH.get());
                 output.accept(ItemRegistry.IMPRINT_TABLET.get());
                 output.accept(ItemRegistry.AXIOM_TABLET.get());
                 output.accept(ItemRegistry.QUICKENED_CLAY.get());

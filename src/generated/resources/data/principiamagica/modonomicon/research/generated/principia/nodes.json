@@ -313,6 +313,12 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_scribes_brush",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_brass"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_pitch",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough",

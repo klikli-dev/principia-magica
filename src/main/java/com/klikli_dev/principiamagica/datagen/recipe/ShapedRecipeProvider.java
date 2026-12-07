@@ -86,6 +86,11 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("  C", " S ", "S  "),
                 Map.of('C', Items.COPPER_INGOT, 'S', Items.STICK));
 
+        // The vanilla brush shape, with brass for the copper and a feather for the bristles.
+        this.shaped(consumer, ItemRegistry.SCRIBES_BRUSH.get(),
+                List.of(" F ", " B ", " S "),
+                Map.of('F', Items.FEATHER, 'B', ItemRegistry.BRASS_INGOT.get(), 'S', Items.STICK));
+
         this.shaped(consumer, ItemRegistry.LIBATION_SLAB.get(),
                 List.of("TTT", "BBB"),
                 Map.of('T', Items.SMOOTH_SANDSTONE_SLAB, 'B', Items.SANDSTONE));

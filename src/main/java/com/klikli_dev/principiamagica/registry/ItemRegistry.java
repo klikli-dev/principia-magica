@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.brush.ScribesBrushItem;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
@@ -50,6 +51,12 @@ public class ItemRegistry {
 
     public static final DeferredItem<StylusItem> COPPER_STYLUS = ITEMS.registerItem("copper_stylus",
             p -> new StylusItem(p.stacksTo(1).craftRemainder(selfTemplate("copper_stylus"))));
+
+    /**
+     * Scribe's brush, a brass brush that excavates about three times as fast as the vanilla brush. The vanilla brush keeps working.
+     */
+    public static final DeferredItem<ScribesBrushItem> SCRIBES_BRUSH = ITEMS.registerItem("scribes_brush",
+            p -> new ScribesBrushItem(p.durability(ScribesBrushItem.DURABILITY)));
 
     public static final DeferredItem<ImprintTabletItem> IMPRINT_TABLET = ITEMS.registerItem("imprint_tablet",
             p -> new ImprintTabletItem(p.stacksTo(1)));
