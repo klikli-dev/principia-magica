@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.datagen.book;
 
 import com.klikli_dev.modonomicon.api.datagen.SingleBookSubProvider;
 import com.klikli_dev.modonomicon.api.datagen.book.BookModel;
+import com.klikli_dev.modonomicon.api.datagen.research.ScholarshipTooltipModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.NodeConnectionRendererType;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.datagen.book.firstprinciples.FirstPrinciplesCategoryProvider;
@@ -50,6 +51,14 @@ public class PrincipiaBookProvider extends SingleBookSubProvider {
                 .withCustomBookItem(this.modLoc(BOOK_ID))
                 .withCreativeTab(CreativeModeTabRegistry.PRINCIPIA_MAGICA.getId())
                 .withGenerateEntryHierarchyResearch(true)
+                // Requirement tooltips show the title, the status ("✘ Not done yet" while unmet, nothing once met), the action
+                // effects, the costs and the game master grant hint. No description, stage, group or hint lines.
+                .withScholarshipTooltip(ScholarshipTooltipModel.create()
+                        .title()
+                        .status()
+                        .actionEffects()
+                        .costs()
+                        .grantHint())
                 // Use a clay themed skin for the book. The theme keeps the default layout and palette and only serves
                 // custom textures from the "clay" theme folder. Node connections use the dynamic direct line renderer,
                 // drawn at 4.0 instead of its default width of 2.25, about 1.8 times as thick.

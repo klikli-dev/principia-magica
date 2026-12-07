@@ -69,9 +69,6 @@
         "grants_fact": true,
         "repeatable": true
       },
-      "description": {
-        "translate": "research_fact.principiamagica.decree_natron_note.description"
-      },
       "group": "modonomicon:knowledge",
       "icon": {
         "id": "principiamagica:decree_note"

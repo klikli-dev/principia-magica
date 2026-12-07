@@ -55,7 +55,7 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
         ResearchFactRef noteFact = DecreeNotes.noteFact(DECREE_NATRON);
         this.research().fact(noteFact);
         this.factDisplay(noteFact, ItemRegistry.DECREE_NOTE.get(), "Get a note of the natron decree",
-                "A blank note of the natron decree, for one clay ball.", DecreeNotes.noteAction(PrincipiaDecrees.NATRON));
+                null, DecreeNotes.noteAction(PrincipiaDecrees.NATRON));
     }
 
     /**
