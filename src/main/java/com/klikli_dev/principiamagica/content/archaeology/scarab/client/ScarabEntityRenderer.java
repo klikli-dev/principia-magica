@@ -9,15 +9,12 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabEntity;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 public class ScarabEntityRenderer extends GeoEntityRenderer<SeekingScarabEntity, ScarabRenderState> {
 
-    private static final int SPECTRAL_GOLD = 0xD8FFE38A;
+    private static final int SPECTRAL_GOLD = 0xFFFFE38A;
 
     public ScarabEntityRenderer(EntityRendererProvider.Context context) {
         super(context, new ScarabModel());
@@ -35,11 +32,6 @@ public class ScarabEntityRenderer extends GeoEntityRenderer<SeekingScarabEntity,
         renderState.yRot = Mth.lerp(partialTick, entity.yRotO, entity.getYRot());
         renderState.xRot = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
         renderState.target = entity.getTarget();
-    }
-
-    @Override
-    public @Nullable RenderType getRenderType(ScarabRenderState renderState, Identifier texture) {
-        return RenderTypes.entityTranslucentEmissive(texture);
     }
 
     @Override
