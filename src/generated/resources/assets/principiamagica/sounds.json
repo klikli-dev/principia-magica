@@ -204,6 +204,19 @@
     ],
     "subtitle": "subtitles.principiamagica.imbuing_trough.take_item"
   },
+  "imbuing_trough.work": {
+    "sounds": [
+      {
+        "name": "block/bubble_column/upwards_ambient2",
+        "volume": 0.6
+      },
+      {
+        "name": "block/bubble_column/upwards_ambient3",
+        "pitch": 1.1,
+        "volume": 0.6
+      }
+    ]
+  },
   "imprint_tablet.clear": {
     "sounds": [
       {

@@ -34,11 +34,12 @@ public final class LibationRecipes {
     }
 
     /**
-     * @return the imbuing recipe that takes the item and whose core the libation starts with.
+     * @return the imbuing recipe that takes the item and whose plan the item and the libation allow. The plan needs the item too, as
+     * a charge recipe only takes an item that can hold charges.
      */
     public static Optional<ImbuingRecipe> imbuing(ItemStack stack, Libation libation) {
         for (RecipeHolder<ImbuingRecipe> holder : ClientRecipes.byType(RecipeTypeRegistry.IMBUING.get())) {
-            if (holder.value().acceptsItem(stack) && holder.value().plan(libation) instanceof Outcome.Ok<?>) {
+            if (holder.value().acceptsItem(stack) && holder.value().plan(stack, libation) instanceof Outcome.Ok<?>) {
                 return Optional.of(holder.value());
             }
         }

@@ -24,6 +24,10 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_IMBUE = register("imbuing_trough.imbue");
     public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_PLACE_ITEM = register("imbuing_trough.place_item");
     public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_TAKE_ITEM = register("imbuing_trough.take_item");
+    /**
+     * The loop that plays while the trough imbues, see ImbuingTroughSound.
+     */
+    public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_WORK = register("imbuing_trough.work");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_TAP_OPEN = register("vessel.tap_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_TAP_CLOSE = register("vessel.tap_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_CURE = register("vessel.cure");

@@ -221,6 +221,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         if (!(level instanceof ClientLevel clientLevel) || !trough.isProcessing()) {
             return;
         }
+        ImbuingTroughSound.ensurePlaying(clientLevel, pos);
         if (level.getRandom().nextFloat() < MOTE_CHANCE) {
             spawnMote(clientLevel, pos, ChainColors.colorAt(trough.getLibation().chain(), ChainColors.currentTime()), trough.getLibation().volume());
         }

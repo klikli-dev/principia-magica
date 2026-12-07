@@ -54,6 +54,12 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                         sound("minecraft:block/brewing_stand/brew2").volume(0.5F).pitch(1.1F),
                         sound("minecraft:block/amethyst/shimmer").volume(0.3F).pitch(1.5F)));
 
+        // A loop without subtitle: it plays while the trough works, and the pitch and volume follow the work on the client.
+        add(SoundRegistry.IMBUING_TROUGH_WORK, definition()
+                .with(
+                        sound("minecraft:block/bubble_column/upwards_ambient2").volume(0.6F).pitch(1.0F),
+                        sound("minecraft:block/bubble_column/upwards_ambient3").volume(0.6F).pitch(1.1F)));
+
         add(SoundRegistry.VESSEL_TAP_OPEN, definition()
                 .subtitle("subtitles.principiamagica.vessel.tap_open")
                 .with(
