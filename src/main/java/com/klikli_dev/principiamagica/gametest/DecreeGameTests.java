@@ -16,9 +16,13 @@ import com.klikli_dev.principiamagica.content.research.decree.Marks;
 import com.klikli_dev.principiamagica.content.research.decree.SequenceFit;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
 
 import java.util.HashSet;
 import java.util.List;
@@ -344,6 +348,22 @@ public class DecreeGameTests {
                 List.of(new Link(PrincipleRegistry.SILT, 1)), List.of(4), 0,
                 Decree.Tier.T1, PrincipiaMagica.loc("test_fact"));
         helper.assertTrue(Decree.validate(badLinking).result().isEmpty(), "Linking index outside the sequence is refused");
+        helper.succeed();
+    }
+
+    public static void networkCodecDecodesKnownPackWithoutGaps(GameTestHelper helper) {
+        RegistryOps<JsonElement> ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        Decree natron = natron(helper);
+        JsonObject datapackJson = Decree.CODEC.encodeStart(ops, natron).getOrThrow().getAsJsonObject();
+        helper.assertTrue(!datapackJson.has("gaps"), "Default-gap decree should omit gaps in datapack JSON");
+
+        Decree decoded = Decree.NETWORK_CODEC.parse(ops, datapackJson).getOrThrow();
+        helper.assertTrue(decoded.gaps() == natron.gaps(), "Network codec should compute default gaps, expected " + natron.gaps() + " got " + decoded.gaps());
+        helper.assertTrue(decoded.sequence().isEmpty(), "Client network decree must keep sequence empty");
+
+        JsonObject wireJson = Decree.NETWORK_CODEC.encodeStart(ops, natron).getOrThrow().getAsJsonObject();
+        helper.assertTrue(!wireJson.has("sequence"), "Network codec must not serialize hidden sequence");
+        helper.assertTrue(wireJson.get("gaps").getAsInt() == natron.gaps(), "Network codec should serialize explicit gaps");
         helper.succeed();
     }
 }

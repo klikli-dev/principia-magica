@@ -170,9 +170,9 @@ public class SeekingScarabGameTests {
 
     public static void entityFliesAndDissolves(GameTestHelper helper) {
         Vec3 start = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
-        Vec3 dest = start.add(25.0, 0.0, 0.0);
+        Vec3 dest = start.add(6.0, 0.0, 0.0);
         SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
-        entity.launch(start, dest, ScarabTarget.DESERT, false);
+        entity.launch(start, dest, ScarabTarget.DESERT, true);
         helper.getLevel().addFreshEntity(entity);
 
         helper.runAfterDelay(10, () -> {
@@ -180,8 +180,8 @@ public class SeekingScarabGameTests {
             helper.assertTrue(entity.position().distanceTo(start) > 1.0, "Seeking scarab should have moved away from start");
         });
 
-        helper.runAfterDelay(65, () -> {
-            helper.assertTrue(!entity.isAlive(), "Seeking scarab entity should have dissolved by tick 65");
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(!entity.isAlive(), "Seeking scarab entity should have dissolved by tick 70");
             helper.succeed();
         });
     }

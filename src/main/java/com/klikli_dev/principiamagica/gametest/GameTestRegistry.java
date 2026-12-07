@@ -1131,6 +1131,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_SEED_PER_PLAYER =
             TEST_FUNCTIONS.register("decree_seed_per_player", () -> DecreeGameTests::decreeSeedDiffersPerPlayer);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_NETWORK_CODEC_KNOWN_PACK =
+            TEST_FUNCTIONS.register("decree_network_codec_known_pack", () -> DecreeGameTests::networkCodecDecodesKnownPackWithoutGaps);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_MARKS_EXACT_TWIN_KIN_NONE =
             TEST_FUNCTIONS.register("decree_marks_exact_twin_kin_none", () -> DecreeGameTests::marksExactTwinKinNone);
 
@@ -1332,6 +1335,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DECREE_GAPS_FAVOUR_LINKING, environment, structure, 40, 0);
         registerTest(event, DECREE_GAPS_SKIP_EXALTED, environment, structure, 40, 0);
         registerTest(event, DECREE_SEED_PER_PLAYER, environment, structure, 40, 0);
+        registerTest(event, DECREE_NETWORK_CODEC_KNOWN_PACK, environment, structure, 40, 0);
         registerTest(event, DECREE_GAPS_AVOID_SHARED_ANSWERS, environment, structure, 40, 0);
         registerTest(event, DECREE_MARKS_EXACT_TWIN_KIN_NONE, environment, structure, 40, 0);
         registerTest(event, DECREE_MARKS_BEST, environment, structure, 40, 0);

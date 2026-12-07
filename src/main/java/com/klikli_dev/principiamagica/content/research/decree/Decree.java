@@ -90,12 +90,15 @@ public record Decree(Identifier subject, List<Link> sequence, List<Integer> link
      */
     public static final Codec<Decree> NETWORK_CODEC = RecordCodecBuilder.<Decree>create(instance -> instance.group(
             Identifier.CODEC.fieldOf("subject").forGetter(Decree::subject),
+            Link.CODEC.listOf().optionalFieldOf("sequence").forGetter(decree -> Optional.empty()),
             Codec.INT.listOf().optionalFieldOf("linking", List.of()).forGetter(Decree::linking),
-            Codec.INT.fieldOf("gaps").forGetter(Decree::gaps),
+            Codec.INT.optionalFieldOf("gaps").forGetter(decree -> Optional.of(decree.gaps())),
             Tier.CODEC.fieldOf("tier").forGetter(Decree::tier),
             Identifier.CODEC.fieldOf("fact").forGetter(Decree::fact)
-    ).apply(instance, (subject, linking, gaps, tier, fact) ->
-            new Decree(subject, List.of(), linking, gaps, tier, fact)));
+    ).apply(instance, (subject, sequence, linking, gaps, tier, fact) ->
+            new Decree(subject, List.of(), linking,
+                    gaps.orElseGet(() -> sequence.map(seq -> defaultGaps(tier, seq)).orElse(0)),
+                    tier, fact)));
 
     public Decree {
         sequence = List.copyOf(sequence);
