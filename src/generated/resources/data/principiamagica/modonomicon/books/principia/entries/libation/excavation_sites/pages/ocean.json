@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "ocean",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.libation.excavation_sites.ocean.text",
+  "title": "book.principiamagica.principia.libation.excavation_sites.ocean.title"
+}

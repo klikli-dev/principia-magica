@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.archaeology.relic.payload;
 
+import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfile;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloadType;
@@ -31,7 +32,7 @@ import java.util.Set;
  * it fills the gaps its chain fits, or probes the selected gap otherwise.
  * <p>
  * The candidates are the chains of the offering items. A chain that fits an open gap of one of the player's decrees weighs 6, a chain
- * that is only related to a gap weighs its mark, and a chain the player does not know yet counts double.
+ * that is only related to a gap weighs its mark, and a chain the player does not know yet counts double. Every weight is then scaled by the focus of the location, see {@link FindProfile#focusScale}.
  *
  * @param chain the chain the ostracon carries.
  */
@@ -80,6 +81,7 @@ public record FormulaOstracon(Chain chain) implements RelicPayload {
             if (!find.knownChains().contains(chain)) {
                 weight *= 2.0;
             }
+            weight *= find.profile().focusScale(principles);
             candidates.add(new RelicPayloadType.Candidate(weight, random -> new FormulaOstracon(chain)));
         }
         return candidates.isEmpty() ? RelicPayloadType.Pool.EMPTY : new RelicPayloadType.Pool(TYPE_WEIGHT, candidates);

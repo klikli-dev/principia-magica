@@ -5,5 +5,20 @@
       "condition": "neoforge:loot_table_id",
       "loot_table_id": "minecraft:archaeology/ocean_ruin_warm"
     }
-  ]
+  ],
+  "profile": {
+    "focus": [
+      "principiamagica:sap",
+      "principiamagica:silt",
+      "principiamagica:mire",
+      "principiamagica:bitumen",
+      "principiamagica:brine",
+      "principiamagica:sinew",
+      "principiamagica:veil"
+    ],
+    "focus_boost": 1.0,
+    "type_weights": {
+      "principiamagica:formula_ostracon": 1.25
+    }
+  }
 }

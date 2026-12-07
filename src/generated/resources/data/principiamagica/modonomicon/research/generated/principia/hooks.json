@@ -108,6 +108,12 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_encrusted_relic",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_encrusted_relic_hook",
+    "trigger_target": "principiamagica:libation/encrusted_relic",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation_hook",
     "trigger_target": "principiamagica:libation/crystallisation",

@@ -36,8 +36,9 @@ import java.util.Set;
  * @param readItems   the item ids the player has read, see {@link Lexicon#data}.
  * @param knownChains the chains the player knows, see {@link Lexicon#knownChains}.
  * @param openDecrees the decrees the player took up and has not solved yet, see {@link OpenDecree}.
+ * @param profile     the profile of the location the find is rolled at. The payload types weigh their chains by its focus.
  */
-public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<OpenDecree> openDecrees) {
+public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<OpenDecree> openDecrees, FindProfile profile) {
 
     /**
      * The fact that marks the player as started: taking up the natron decree, which is the first note stage of the book. The value is the
@@ -77,9 +78,16 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
     }
 
     /**
-     * @return the find context of the player, empty if the player has not started the mod, so that nothing is added to the loot.
+     * @return the find context of the player at the default profile, see {@link #of(ServerPlayer, FindProfile)}.
      */
     public static Optional<RelicFind> of(ServerPlayer player) {
+        return of(player, FindProfile.DEFAULT);
+    }
+
+    /**
+     * @return the find context of the player, empty if the player has not started the mod, so that nothing is added to the loot.
+     */
+    public static Optional<RelicFind> of(ServerPlayer player, FindProfile profile) {
         if (!started(player)) {
             return Optional.empty();
         }
@@ -99,7 +107,7 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
             long seed = DecreeGaps.seedFor(player.getUUID(), id);
             open.add(new OpenDecree(id, decree, seed, decree.principles(), DecreeGaps.positions(decree, seed)));
         }
-        return Optional.of(new RelicFind(Set.copyOf(Lexicon.data(player).readItems()), Lexicon.knownChains(player), open));
+        return Optional.of(new RelicFind(Set.copyOf(Lexicon.data(player).readItems()), Lexicon.knownChains(player), open, profile));
     }
 
     /**

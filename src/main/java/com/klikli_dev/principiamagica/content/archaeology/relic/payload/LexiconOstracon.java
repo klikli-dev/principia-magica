@@ -11,10 +11,12 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.Lexicon
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
+import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import com.klikli_dev.principiamagica.registry.RelicPayloadTypeRegistry;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -56,7 +58,8 @@ public record LexiconOstracon(Identifier item) implements RelicPayload {
     }
 
     /**
-     * One candidate per unknown chain: the first item of the chain in registry order. Known chains are left out.
+     * One candidate per unknown chain: the first item of the chain in registry order. Known chains are left out. A candidate weighs 1, plus
+     * its mark on the open gaps, times the focus of the location.
      */
     public static RelicPayloadType.Pool pool(RelicFind find) {
         Map<Chain, Identifier> unknown = new LinkedHashMap<>();
@@ -71,7 +74,8 @@ public record LexiconOstracon(Identifier item) implements RelicPayload {
         List<RelicPayloadType.Candidate> candidates = new ArrayList<>(unknown.size());
         for (var entry : unknown.entrySet()) {
             Identifier item = entry.getValue();
-            double weight = 1.0 + find.relevance(Decree.expand(entry.getKey().links()));
+            List<Holder<Principle>> principles = Decree.expand(entry.getKey().links());
+            double weight = (1.0 + find.relevance(principles)) * find.profile().focusScale(principles);
             candidates.add(new RelicPayloadType.Candidate(weight, random -> new LexiconOstracon(item)));
         }
         return candidates.isEmpty() ? RelicPayloadType.Pool.EMPTY : new RelicPayloadType.Pool(TYPE_WEIGHT, candidates);

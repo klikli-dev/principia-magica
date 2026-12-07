@@ -5,29 +5,67 @@
 package com.klikli_dev.principiamagica.content.archaeology.relic;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
-import net.minecraft.resources.Identifier;
 
+import java.util.List;
 import java.util.Map;
 
 /**
- * The named find profiles. A loot modifier refers to a profile by its id, see {@link RelicFindModifier}. Unknown ids get the default
- * profile, so a removed profile does not break a datapack.
+ * The find profiles of the vanilla archaeology sites. The datagen writes each one inline into the loot modifier of its table, see
+ * {@code PrincipiaMagicaGlobalLootModifierProvider}, so a datapack can tune a site by editing its modifier JSON.
  * <p>
- * Location pools (desert, ocean, trail) add their profiles here, see {@link #register}.
+ * Each site has a principle focus and a research focus, from the design notes. The principle focus is the list of principles in the
+ * profile. The research focus is the payload types that lean toward the readings the site is known for, in the type weights.
+ * <ul>
+ *     <li>Desert wells and pyramids: Silt, Ash, Gleam. Libation and purification: Natron, Wabet Basin, Drying Slab, Glaze and Shard
+ *     readings. Formula ostraca lean that way.</li>
+ *     <li>Warm and cold ocean ruins: Sap, Silt, Mire, Bitumen. Dissolution and dark union: Steeping Jar, Alembic, Natron Bed, and the T2
+ *     Cistern leads Brine, Sinew and Veil. Formula ostraca lean that way.</li>
+ *     <li>Trail ruins: Loam, Sap, Silt. Golems and practical craft: Quickened Clay, Axioms (Loam, Shard, Mire cores), Kudurru and the
+ *     Scribe's Desk chains. Weathered decree tablets and formula ostraca lean that way.</li>
+ * </ul>
+ * <p>
+ * <b>Buried Scriptoria</b> (optional, a later branch): add its profile here, and its table to the modifier list in the provider. A table
+ * that has no profile gets {@link FindProfile#DEFAULT}.
  */
 public final class FindProfiles {
-
-    public static final Identifier DEFAULT_ID = PrincipiaMagica.loc("default");
-
-    private static final Map<Identifier, FindProfile> PROFILES = Map.of(DEFAULT_ID, FindProfile.DEFAULT);
 
     private FindProfiles() {
     }
 
-    /**
-     * @return the profile with the id, or the default profile if there is none.
-     */
-    public static FindProfile get(Identifier id) {
-        return PROFILES.getOrDefault(id, FindProfile.DEFAULT);
-    }
+    public static final FindProfile DESERT = new FindProfile(
+            0.35,
+            Map.of(PrincipiaMagica.loc("formula_ostracon"), 1.5),
+            List.of(
+                    PrincipiaMagica.loc("silt"),
+                    PrincipiaMagica.loc("ash"),
+                    PrincipiaMagica.loc("gleam"),
+                    PrincipiaMagica.loc("shard"),
+                    PrincipiaMagica.loc("glaze")),
+            1.0);
+
+    public static final FindProfile OCEAN = new FindProfile(
+            0.3,
+            Map.of(PrincipiaMagica.loc("formula_ostracon"), 1.25),
+            List.of(
+                    PrincipiaMagica.loc("sap"),
+                    PrincipiaMagica.loc("silt"),
+                    PrincipiaMagica.loc("mire"),
+                    PrincipiaMagica.loc("bitumen"),
+                    PrincipiaMagica.loc("brine"),
+                    PrincipiaMagica.loc("sinew"),
+                    PrincipiaMagica.loc("veil")),
+            1.0);
+
+    public static final FindProfile TRAIL = new FindProfile(
+            0.4,
+            Map.of(
+                    PrincipiaMagica.loc("weathered_decree"), 1.5,
+                    PrincipiaMagica.loc("formula_ostracon"), 1.25),
+            List.of(
+                    PrincipiaMagica.loc("loam"),
+                    PrincipiaMagica.loc("sap"),
+                    PrincipiaMagica.loc("silt"),
+                    PrincipiaMagica.loc("shard"),
+                    PrincipiaMagica.loc("mire")),
+            1.0);
 }

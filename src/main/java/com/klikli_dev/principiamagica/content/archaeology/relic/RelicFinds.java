@@ -30,7 +30,7 @@ public final class RelicFinds {
      * misses, or no payload is possible.
      */
     public static Optional<RelicPayload> roll(ServerPlayer player, FindProfile profile, RandomSource random) {
-        Optional<RelicFind> find = RelicFind.of(player);
+        Optional<RelicFind> find = RelicFind.of(player, profile);
         if (find.isEmpty() || random.nextDouble() >= profile.chance()) {
             return Optional.empty();
         }

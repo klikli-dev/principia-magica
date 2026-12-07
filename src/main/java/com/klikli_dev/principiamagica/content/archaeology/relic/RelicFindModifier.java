@@ -28,27 +28,27 @@ import java.util.Optional;
  * otherwise the vanilla loot stays as it is. Nothing is added before the player started the mod, see {@link RelicFind#started}.
  * <p>
  * One modifier is added per archaeology table (desert, ocean, trail), each with a {@code neoforge:loot_table_id} condition. Its
- * {@code profile} names the {@link FindProfile}, so a location pool sets its own chance and type weights by naming another profile.
+ * {@code profile} is the {@link FindProfile} inline in the JSON, so a table tunes its own chance, type weights and focus in data.
  *
- * @param profile the id of the find profile, see {@link FindProfiles}. Defaults to the default profile.
+ * @param profile the find profile of the table. Defaults to {@link FindProfile#DEFAULT}.
  */
 public class RelicFindModifier extends LootModifier {
 
     public static final MapCodec<RelicFindModifier> CODEC = RecordCodecBuilder.mapCodec(instance -> codecStart(instance)
-            .and(Identifier.CODEC.optionalFieldOf("profile", FindProfiles.DEFAULT_ID).forGetter(RelicFindModifier::profile))
+            .and(FindProfile.CODEC.optionalFieldOf("profile", FindProfile.DEFAULT).forGetter(RelicFindModifier::profile))
             .apply(instance, RelicFindModifier::new));
 
-    private final Identifier profile;
+    private final FindProfile profile;
 
-    public RelicFindModifier(LootItemCondition[] conditions, int priority, Identifier profile) {
+    public RelicFindModifier(LootItemCondition[] conditions, int priority, FindProfile profile) {
         super(conditions, priority);
         this.profile = profile;
     }
 
     /**
-     * @return the id of the find profile of the modifier.
+     * @return the find profile of the modifier.
      */
-    public Identifier profile() {
+    public FindProfile profile() {
         return this.profile;
     }
 
@@ -61,7 +61,7 @@ public class RelicFindModifier extends LootModifier {
             return generatedLoot;
         }
 
-        Optional<RelicPayload> payload = RelicFinds.roll(player, FindProfiles.get(this.profile), context.getRandom());
+        Optional<RelicPayload> payload = RelicFinds.roll(player, this.profile, context.getRandom());
         if (payload.isEmpty()) {
             return generatedLoot;
         }

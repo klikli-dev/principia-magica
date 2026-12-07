@@ -73,6 +73,11 @@ public class LibationCategoryProvider extends CategoryProvider {
         var encrustedRelicEntry = this.add(new EncrustedRelicEntry(this).generate());
         this.layout().entry(encrustedRelicEntry).at(-4, -2);
         encrustedRelicEntry.withParent(dryingSlabEntry);
+
+        // The excavation sites hang from the encrusted relics they yield.
+        var excavationSitesEntry = this.add(new ExcavationSitesEntry(this).generate());
+        this.layout().entry(excavationSitesEntry).at(-4, 0);
+        excavationSitesEntry.withParent(encrustedRelicEntry);
         var crystallisationEntry = this.add(new CrystallisationEntry(this).generate());
         this.layout().entry(crystallisationEntry).at(-2, 2);
         crystallisationEntry.withParent(imbuingTroughEntry);

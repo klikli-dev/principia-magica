@@ -9,8 +9,8 @@ import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.relic.EncrustedRelicItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfile;
-import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFindModifier;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFinds;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
@@ -66,6 +66,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The encrusted relics and their payloads: the drying unwraps the payload, the ostraca record and pour, and the find is gated and weighted.
@@ -286,7 +287,7 @@ public final class RelicGameTests {
      */
     public static void brushFindReplacesVanillaLootOnlyWhenStarted(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        RelicFindModifier modifier = new RelicFindModifier(new LootItemCondition[0], IGlobalLootModifier.DEFAULT_PRIORITY, FindProfiles.DEFAULT_ID);
+        RelicFindModifier modifier = new RelicFindModifier(new LootItemCondition[0], IGlobalLootModifier.DEFAULT_PRIORITY, FindProfile.DEFAULT);
         ItemStack brush = new ItemStack(Items.BRUSH);
         ItemStack pickaxe = new ItemStack(Items.WOODEN_PICKAXE);
 
@@ -332,6 +333,75 @@ public final class RelicGameTests {
         }
         helper.assertTrue(found, "Once started, the desert well yields a relic through the loot modifier");
         helper.succeed();
+    }
+
+    /**
+     * A focus scales a chain by the share of its principles in the focus: all in the focus weighs up to {@code 1 + focusBoost}, none keeps
+     * the weight, and a profile with no focus does not scale at all.
+     */
+    public static void focusScalesChainsByTheirFocusPrinciples(GameTestHelper helper) {
+        List<Holder<Principle>> silt = List.of(PrincipleRegistry.SILT);
+        List<Holder<Principle>> sapSilt = List.of(PrincipleRegistry.SAP, PrincipleRegistry.SILT);
+        List<Holder<Principle>> sap = List.of(PrincipleRegistry.SAP);
+        FindProfile focused = new FindProfile(1.0, Map.of(), List.of(PrincipiaMagica.loc("silt")), 1.0);
+
+        helper.assertTrue(focused.focusScale(silt) == 2.0, "A chain of the focus principle weighs 1 + boost, got " + focused.focusScale(silt));
+        helper.assertTrue(focused.focusScale(sapSilt) == 1.5, "A half focus chain weighs halfway, got " + focused.focusScale(sapSilt));
+        helper.assertTrue(focused.focusScale(sap) == 1.0, "A chain with no focus principle keeps its weight, got " + focused.focusScale(sap));
+        helper.assertTrue(FindProfile.DEFAULT.focusScale(silt) == 1.0, "A profile with no focus does not scale");
+        helper.succeed();
+    }
+
+    /**
+     * The desert focus raises the lexicon candidates over the default profile, since the desert focus shares its principles with most chains.
+     */
+    public static void focusedProfileRaisesTheLexiconCandidates(GameTestHelper helper) {
+        RelicFind desert = new RelicFind(Set.of(), Set.of(), List.of(), FindProfiles.DESERT);
+        RelicFind plain = new RelicFind(Set.of(), Set.of(), List.of(), FindProfile.DEFAULT);
+        double focused = totalWeight(LexiconOstracon.pool(desert));
+        double unfocused = totalWeight(LexiconOstracon.pool(plain));
+        helper.assertTrue(focused > unfocused, "The desert focus should raise the candidates, got " + focused + " against " + unfocused);
+        helper.succeed();
+    }
+
+    /**
+     * The find profiles of the sites round-trip through their codec, the same codec the loot modifiers read their inline profile with.
+     */
+    public static void findProfilesRoundTripTheirCodec(GameTestHelper helper) {
+        for (FindProfile profile : List.of(FindProfiles.DESERT, FindProfiles.OCEAN, FindProfiles.TRAIL, FindProfile.DEFAULT)) {
+            Tag encoded = FindProfile.CODEC.encodeStart(NbtOps.INSTANCE, profile).getOrThrow();
+            FindProfile decoded = FindProfile.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+            helper.assertTrue(decoded.equals(profile), "The profile should round-trip, got " + decoded + " for " + profile);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The chance of a profile decides whether a started player's brush finds a relic: a zero chance never finds one, a full chance always does.
+     */
+    public static void profileChanceGatesTheFind(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        grant(player, RelicFind.STARTED_FACT);
+        RandomSource random = RandomSource.create(11L);
+        FindProfile never = new FindProfile(0.0, Map.of());
+        FindProfile always = new FindProfile(1.0, Map.of());
+
+        for (int attempt = 0; attempt < 50; attempt++) {
+            helper.assertTrue(RelicFinds.roll(player, never, random).isEmpty(), "A zero chance never finds a relic");
+        }
+        helper.assertTrue(RelicFinds.roll(player, always, random).isPresent(), "A full chance always finds a relic");
+        helper.succeed();
+    }
+
+    /**
+     * @return the total weight of the candidates of a pool.
+     */
+    private static double totalWeight(RelicPayloadType.Pool pool) {
+        double total = 0.0;
+        for (RelicPayloadType.Candidate candidate : pool.candidates()) {
+            total += candidate.weight();
+        }
+        return total;
     }
 
     /**

@@ -949,6 +949,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT =
             TEST_FUNCTIONS.register("complete_decree_is_solved_and_grants_its_fact", () -> RelicGameTests::completeDecreeIsSolvedAndGrantsItsFact);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES =
+            TEST_FUNCTIONS.register("focus_scales_chains_by_their_focus_principles", () -> RelicGameTests::focusScalesChainsByTheirFocusPrinciples);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUSED_PROFILE_RAISES_THE_LEXICON_CANDIDATES =
+            TEST_FUNCTIONS.register("focused_profile_raises_the_lexicon_candidates", () -> RelicGameTests::focusedProfileRaisesTheLexiconCandidates);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIND_PROFILES_ROUND_TRIP_THEIR_CODEC =
+            TEST_FUNCTIONS.register("find_profiles_round_trip_their_codec", () -> RelicGameTests::findProfilesRoundTripTheirCodec);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROFILE_CHANCE_GATES_THE_FIND =
+            TEST_FUNCTIONS.register("profile_chance_gates_the_find", () -> RelicGameTests::profileChanceGatesTheFind);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_CHARGES_WITH_PURE_GLEAM =
             TEST_FUNCTIONS.register("scarab_charges_with_pure_gleam", () -> SeekingScarabGameTests::chargesWithPureGleam);
 
@@ -1885,6 +1897,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT, environment, structure, 40, 0);
         registerTest(event, BRUSH_FIND_REPLACES_VANILLA_LOOT_ONLY_WHEN_STARTED, environment, structure, 40, 0);
         registerTest(event, BRUSHED_DESERT_WELL_YIELDS_RELIC_ONLY_WHEN_STARTED, environment, structure, 40, 0);
+        registerTest(event, FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES, environment, structure, 40, 0);
+        registerTest(event, FOCUSED_PROFILE_RAISES_THE_LEXICON_CANDIDATES, environment, structure, 40, 0);
+        registerTest(event, FIND_PROFILES_ROUND_TRIP_THEIR_CODEC, environment, structure, 40, 0);
+        registerTest(event, PROFILE_CHANCE_GATES_THE_FIND, environment, structure, 40, 0);
     }
 
     private static void registerScarabTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

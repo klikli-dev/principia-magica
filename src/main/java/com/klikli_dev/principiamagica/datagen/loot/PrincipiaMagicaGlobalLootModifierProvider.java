@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.datagen.loot;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfile;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFindModifier;
 import com.mojang.serialization.Codec;
@@ -25,23 +26,32 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Writes the relic find modifiers: one per vanilla archaeology table, so each table can get its own profile later. The modifier files go to
+ * Writes the relic find modifiers: one per vanilla archaeology table, each with the find profile of its site. The modifier files go to
  * {@code data/principiamagica/loot_modifiers}, and the list that activates them to {@code data/neoforge/loot_modifiers/global_loot_modifiers.json}.
  * <p>
- * To add a location pool: add its table ids to {@link #TABLES} with a profile, or give a table another profile id, see {@link FindProfiles}.
+ * To tune a site: change its profile in {@link FindProfiles}. To add a site: add its table with its profile to {@link #SITES}.
  */
 public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifierProvider {
 
     /**
+     * A vanilla archaeology table that brushing draws from, with the find profile of its site.
+     *
+     * @param table   the path of the table in the minecraft namespace.
+     * @param profile the find profile of the site.
+     */
+    record Site(String table, FindProfile profile) {
+    }
+
+    /**
      * The vanilla archaeology tables that brushing draws from: the desert wells and pyramids, the ocean ruins, and the trail ruins.
      */
-    static final List<String> TABLES = List.of(
-            "archaeology/desert_well",
-            "archaeology/desert_pyramid",
-            "archaeology/ocean_ruin_cold",
-            "archaeology/ocean_ruin_warm",
-            "archaeology/trail_ruins_common",
-            "archaeology/trail_ruins_rare"
+    static final List<Site> SITES = List.of(
+            new Site("archaeology/desert_well", FindProfiles.DESERT),
+            new Site("archaeology/desert_pyramid", FindProfiles.DESERT),
+            new Site("archaeology/ocean_ruin_cold", FindProfiles.OCEAN),
+            new Site("archaeology/ocean_ruin_warm", FindProfiles.OCEAN),
+            new Site("archaeology/trail_ruins_common", FindProfiles.TRAIL),
+            new Site("archaeology/trail_ruins_rare", FindProfiles.TRAIL)
     );
 
     private static final String GLOBAL_LIST_NAME = "global_loot_modifiers";
@@ -55,10 +65,10 @@ public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifie
 
     @Override
     protected void start() {
-        for (String table : TABLES) {
-            Identifier tableId = Identifier.fromNamespaceAndPath("minecraft", table);
+        for (Site site : SITES) {
+            Identifier tableId = Identifier.fromNamespaceAndPath("minecraft", site.table());
             LootItemCondition[] conditions = new LootItemCondition[]{LootTableIdCondition.builder(tableId).build()};
-            this.add(modifierName(table), new RelicFindModifier(conditions, IGlobalLootModifier.DEFAULT_PRIORITY, FindProfiles.DEFAULT_ID));
+            this.add(modifierName(site.table()), new RelicFindModifier(conditions, IGlobalLootModifier.DEFAULT_PRIORITY, site.profile()));
         }
     }
 
@@ -70,8 +80,8 @@ public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifie
         CompletableFuture<?> modifiers = super.run(cache, registries);
 
         List<Identifier> entries = new ArrayList<>();
-        for (String table : TABLES) {
-            entries.add(PrincipiaMagica.loc(modifierName(table)));
+        for (Site site : SITES) {
+            entries.add(PrincipiaMagica.loc(modifierName(site.table())));
         }
         Path list = this.output.getOutputFolder(PackOutput.Target.DATA_PACK)
                 .resolve("neoforge").resolve("loot_modifiers").resolve(GLOBAL_LIST_NAME + ".json");
