@@ -69,7 +69,9 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.walk");
-    private static final RawAnimation FLY_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.fly");
+    private static final RawAnimation FLY_ANIM = RawAnimation.begin()
+            .thenPlay("animation.seeking_scarab.takeoff")
+            .thenLoop("animation.seeking_scarab.fly");
     private static final byte DISSOLVE_EVENT = 10;
 
     private static final int MAX_FALL_TICKS = 24;
