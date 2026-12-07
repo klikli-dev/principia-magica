@@ -293,7 +293,9 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
                 SoundRegistry.SCARAB_FAIL.get(), SoundSource.NEUTRAL, 0.8F, 1.0F);
         if (this.ownerUuid != null) {
-            ServerPlayer owner = serverLevel.getServer().getPlayerList().getPlayer(this.ownerUuid);
+            ServerPlayer owner = serverLevel.getPlayerByUUID(this.ownerUuid) instanceof ServerPlayer sp
+                    ? sp
+                    : serverLevel.getServer().getPlayerList().getPlayer(this.ownerUuid);
             if (owner != null) {
                 if (this.refundOnFail) {
                     refundChargeToPlayer(owner, this.launchHand);

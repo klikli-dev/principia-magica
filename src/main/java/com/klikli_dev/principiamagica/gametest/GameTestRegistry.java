@@ -1788,6 +1788,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SCARAB_VISITED_SITES_SKIPS_AND_PERSISTS, environment, structure, 40, 0);
         registerTest(event, SCARAB_NONE_IN_RANGE_KEEPS_CHARGE, environment, structure, 40, 0);
         registerTest(event, SCARAB_ENTITY_FLIES_AND_DISSOLVES, environment, structure, 240, 0);
+        registerTest(event, SCARAB_SEARCH_SESSION_REFUNDS_WHEN_EMPTY, environment, structure, 40, 0);
     }
 
     private static void registerTest(
