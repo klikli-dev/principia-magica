@@ -22,6 +22,7 @@ final class DeskSprites {
     static final GuiSprite RULED_OUT = named("ruled_out", 16, 16);
     static final GuiSprite ACTION_SACRIFICE = named("action_sacrifice", 16, 16);
     static final GuiSprite ACTION_POUR = named("action_pour", 16, 16);
+    static final GuiSprite ACTION_SEAL = named("action_seal", 16, 16);
     static final GuiSprite ACTION_IDLE = named("action_idle", 16, 16);
     static final GuiSprite SLOT_OFFERING = named("slot_offering", 16, 16);
     static final GuiSprite SEPARATOR_H = named("separator_h", 16, 3);

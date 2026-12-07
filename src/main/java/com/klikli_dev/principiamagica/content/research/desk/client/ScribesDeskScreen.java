@@ -963,8 +963,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private static GuiSprite icon(DeskActions.Mode mode) {
         return switch (mode) {
             case SACRIFICE -> DeskSprites.ACTION_SACRIFICE;
-            // The seal reuses the pour icon until it has its own art, see the art TODOs of the cylinder seals.
-            case POUR, SEAL -> DeskSprites.ACTION_POUR;
+            case POUR -> DeskSprites.ACTION_POUR;
+            case SEAL -> DeskSprites.ACTION_SEAL;
             default -> DeskSprites.ACTION_IDLE;
         };
     }
