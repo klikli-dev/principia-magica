@@ -873,6 +873,32 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED =
             TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed", () -> ImbuingGameTests::vesselBreakKeepsProcessed);
 
+    // --- Seeking Scarab ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_CHARGES_WITH_PURE_GLEAM =
+            TEST_FUNCTIONS.register("scarab_charges_with_pure_gleam", () -> SeekingScarabGameTests::chargesWithPureGleam);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_CHARGE_CAPS_AT_MAX =
+            TEST_FUNCTIONS.register("scarab_charge_caps_at_max", () -> SeekingScarabGameTests::chargeCapsAtMaxAndLeavesExcessKa);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_REFUSES_NON_PURE_GLEAM =
+            TEST_FUNCTIONS.register("scarab_refuses_non_pure_gleam", () -> SeekingScarabGameTests::refusesNonPureGleam);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_FULL_REFUSED_BY_TROUGH =
+            TEST_FUNCTIONS.register("scarab_full_refused_by_trough", () -> SeekingScarabGameTests::fullScarabRefusedByTrough);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_TARGET_CYCLES_AND_PERSISTS =
+            TEST_FUNCTIONS.register("scarab_target_cycles_and_persists", () -> SeekingScarabGameTests::targetCyclesAndPersists);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_VISITED_SITES_SKIPS_AND_PERSISTS =
+            TEST_FUNCTIONS.register("scarab_visited_sites_skips_and_persists", () -> SeekingScarabGameTests::visitedSitesSkipsAndPersists);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_NONE_IN_RANGE_KEEPS_CHARGE =
+            TEST_FUNCTIONS.register("scarab_none_in_range_keeps_charge", () -> SeekingScarabGameTests::noneInRangeDoesNotSpendCharge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_ENTITY_FLIES_AND_DISSOLVES =
+            TEST_FUNCTIONS.register("scarab_entity_flies_and_dissolves", () -> SeekingScarabGameTests::entityFliesAndDissolves);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE =
             TEST_FUNCTIONS.register("alchemy_dregs_jar_supports_vessel_above", () -> AlchemyGameTests::dregsJarSupportsVesselAbove);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =
@@ -1424,6 +1450,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerLibationTests(event, environment, structure);
         registerAlchemyTests(event, environment, structure);
         registerImbuingTests(event, environment, structure);
+        registerScarabTests(event, environment, structure);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -1743,6 +1770,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_CRYSTALLISATION_COPPER_WITH_LOAM_AND_ASH, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
+    }
+
+    private static void registerScarabTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, SCARAB_CHARGES_WITH_PURE_GLEAM, environment, structure, 300, 0);
+        registerTest(event, SCARAB_CHARGE_CAPS_AT_MAX, environment, structure, 300, 0);
+        registerTest(event, SCARAB_REFUSES_NON_PURE_GLEAM, environment, structure, 300, 0);
+        registerTest(event, SCARAB_FULL_REFUSED_BY_TROUGH, environment, structure, 40, 0);
+        registerTest(event, SCARAB_TARGET_CYCLES_AND_PERSISTS, environment, structure, 40, 0);
+        registerTest(event, SCARAB_VISITED_SITES_SKIPS_AND_PERSISTS, environment, structure, 40, 0);
+        registerTest(event, SCARAB_NONE_IN_RANGE_KEEPS_CHARGE, environment, structure, 40, 0);
+        registerTest(event, SCARAB_ENTITY_FLIES_AND_DISSOLVES, environment, structure, 100, 0);
     }
 
     private static void registerTest(

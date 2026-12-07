@@ -418,6 +418,58 @@
     ],
     "subtitle": "subtitles.principiamagica.phial.fill"
   },
+  "seeking_scarab.dissolve": {
+    "sounds": [
+      {
+        "name": "principiamagica:scarab/dissolve1",
+        "volume": 0.75
+      },
+      {
+        "name": "principiamagica:scarab/dissolve2",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.seeking_scarab.dissolve"
+  },
+  "seeking_scarab.fail": {
+    "sounds": [
+      {
+        "name": "principiamagica:scarab/fail1",
+        "volume": 0.8
+      },
+      {
+        "name": "principiamagica:scarab/fail2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.seeking_scarab.fail"
+  },
+  "seeking_scarab.launch": {
+    "sounds": [
+      {
+        "name": "principiamagica:scarab/launch1",
+        "volume": 0.85
+      },
+      {
+        "name": "principiamagica:scarab/launch2",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.seeking_scarab.launch"
+  },
+  "seeking_scarab.switch": {
+    "sounds": [
+      {
+        "name": "principiamagica:scarab/switch1",
+        "volume": 0.8
+      },
+      {
+        "name": "principiamagica:scarab/switch2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.seeking_scarab.switch"
+  },
   "sema_table.join": {
     "sounds": [
       {

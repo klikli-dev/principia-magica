@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.client.hud;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabHud;
 import com.klikli_dev.principiamagica.content.golem.client.ImprintTabletHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.StylusHud;
 import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
@@ -46,7 +47,7 @@ public class CrosshairHud {
 
         InfoPanel.Layout block = InfoPanel.layout(font, LibationHud.rows(minecraft, deltaTracker), maxWidth);
         List<InfoPanel.Layout> tools = new ArrayList<>();
-        for (List<InfoRow> rows : List.of(StylusHud.rows(minecraft), ImprintTabletHud.rows(minecraft))) {
+        for (List<InfoRow> rows : List.of(StylusHud.rows(minecraft), ImprintTabletHud.rows(minecraft), ScarabHud.rows(minecraft))) {
             InfoPanel.Layout tool = InfoPanel.layout(font, rows, maxWidth);
             if (tool.height() > 0) {
                 tools.add(tool);

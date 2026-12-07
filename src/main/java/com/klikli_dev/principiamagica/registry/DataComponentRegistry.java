@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
@@ -134,5 +135,13 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<QueuedOffering>>> STORED_QUEUE = DATA_COMPONENTS.registerComponentType("stored_queue", builder -> builder
             .persistent(QueuedOffering.CODEC.listOf())
             .networkSynchronized(QueuedOffering.STREAM_CODEC.apply(ByteBufCodecs.list()))
+    );
+
+    /**
+     * Target site type and remaining Gleam charges of a Seeking Scarab.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ScarabData>> SCARAB_DATA = DATA_COMPONENTS.registerComponentType("scarab_data", builder -> builder
+            .persistent(ScarabData.CODEC)
+            .networkSynchronized(ScarabData.STREAM_CODEC)
     );
 }

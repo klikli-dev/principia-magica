@@ -616,6 +616,27 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.imprint_tablet.pasted", "Pasted workplace");
         this.add("message.principiamagica.imprint_tablet.cleared", "Cleared clipboard");
 
+        this.add("item.principiamagica.seeking_scarab", "Seeking Scarab");
+        this.add("entity.principiamagica.seeking_scarab", "Seeking Scarab");
+        this.add("scarab_target.principiamagica.desert", "Desert Ruins");
+        this.add("scarab_target.principiamagica.ocean", "Ocean Ruins");
+        this.add("scarab_target.principiamagica.trail", "Trail Ruins");
+        this.add("hud.principiamagica.seeking_scarab.charges", "Gleam: %s / %s");
+        this.add("hud.principiamagica.seeking_scarab.hint.release", "%s: release scarab");
+        this.add("hud.principiamagica.seeking_scarab.hint.recharge", "Recharge with pure Gleam in an Imbuing Trough");
+        this.add("hud.principiamagica.seeking_scarab.hint.cycle", "%s: cycle target");
+        this.add("tooltip.principiamagica.seeking_scarab.target", "Attuned: %s");
+        this.add("tooltip.principiamagica.seeking_scarab.charges", "Charges: %s / %s");
+        this.add("tooltip.principiamagica.seeking_scarab.cycle", "%s: cycle target");
+        this.add("tooltip.principiamagica.seeking_scarab.recharge", "Recharge with pure Gleam in an Imbuing Trough");
+        this.add("message.principiamagica.seeking_scarab.empty", "The scarab is out of Gleam charges");
+        this.add("message.principiamagica.seeking_scarab.none_in_range", "No unvisited %s found nearby");
+        this.add("jei.principiamagica.imbuing.cost_per_charge", "%s Ka / charge");
+        this.add("subtitles.principiamagica.seeking_scarab.switch", "Scarab clicks");
+        this.add("subtitles.principiamagica.seeking_scarab.launch", "Scarab launches");
+        this.add("subtitles.principiamagica.seeking_scarab.dissolve", "Scarab chimes");
+        this.add("subtitles.principiamagica.seeking_scarab.fail", "Scarab twitches");
+
         this.langCache.data().forEach(this::add);
     }
 }

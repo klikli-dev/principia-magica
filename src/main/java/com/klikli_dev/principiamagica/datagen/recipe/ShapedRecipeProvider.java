@@ -173,6 +173,10 @@ public class ShapedRecipeProvider implements DataProvider {
         this.recipe(consumer, PrincipiaMagica.loc("unfired_clay_phial"), ItemRegistry.UNFIRED_CLAY_PHIAL.get(), 8, DataComponentPatch.EMPTY,
                 List.of("CCC", " C "),
                 Map.of('C', Ingredient.of(Items.CLAY_BALL)));
+
+        this.shaped(consumer, ItemRegistry.SEEKING_SCARAB.get(),
+                List.of(" B ", "LNL", " B "),
+                Map.of('B', ItemRegistry.BRASS_INGOT.get(), 'L', Items.LAPIS_LAZULI, 'N', ItemRegistry.NATRON.get()));
     }
 
     private void woodGolemRecipe(BiConsumer<Identifier, JsonObject> consumer) {

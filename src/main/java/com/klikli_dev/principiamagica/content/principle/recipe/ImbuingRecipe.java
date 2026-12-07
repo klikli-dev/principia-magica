@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.principle.recipe;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuing;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
+import com.klikli_dev.principiamagica.content.chain.KaChargeable;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
@@ -67,18 +68,47 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
     );
 
     /**
-     * What an imbuing takes from the libation, and the imbuement of the result if it has one.
+     * What an imbuing takes from the libation, and the imbuement or charges added to the result.
      *
-     * @param consumedKa the Ka removed from the libation.
-     * @param imbuement  the imbuement of the result, null for a per-item recipe.
+     * @param consumedKa   the Ka removed from the libation.
+     * @param imbuement    the imbuement of the result, null for per-item and per-charge recipes.
+     * @param addedCharges the charges added to a {@link KaChargeable} item, zero otherwise.
      */
-    public record Plan(int consumedKa, @Nullable Imbuement imbuement) {
+    public record Plan(int consumedKa, @Nullable Imbuement imbuement, int addedCharges) {
+        public Plan(int consumedKa, @Nullable Imbuement imbuement) {
+            this(consumedKa, imbuement, 0);
+        }
     }
 
     /**
-     * @return the outcome of imbuing the libation: the plan, or the reason it cannot be imbued. The core must match first.
+     * @return the outcome of imbuing the libation without an item context.
      */
     public Outcome<Plan> plan(Libation libation) {
+        return this.plan(ItemStack.EMPTY, libation);
+    }
+
+    /**
+     * @return the outcome of imbuing the input item with the libation: the plan, or the reason it cannot be imbued.
+     */
+    public Outcome<Plan> plan(ItemStack input, Libation libation) {
+        if (this.cost instanceof Cost.PerCharge perCharge) {
+            if (!libation.chain().equals(this.core)) {
+                return new Outcome.Blocked<Plan>(Outcome.Reason.WRONG_CHAIN);
+            }
+            if (!(input.getItem() instanceof KaChargeable chargeable)) {
+                return new Outcome.Blocked<Plan>(Outcome.Reason.NO_RECIPE);
+            }
+            int missing = chargeable.getMaxCharges(input) - chargeable.getCharges(input);
+            if (missing <= 0) {
+                return new Outcome.Blocked<Plan>(Outcome.Reason.OUTPUT_FULL);
+            }
+            int added = Math.min(missing, libation.ka() / perCharge.kaPerCharge());
+            if (added < 1) {
+                return new Outcome.Blocked<Plan>(Outcome.Reason.NOT_ENOUGH_KA);
+            }
+            return new Outcome.Ok<Plan>(new Plan(added * perCharge.kaPerCharge(), null, added));
+        }
+
         Optional<List<Link>> modifiers = Imbuing.startsWithCore(libation.chain(), this.core);
         if (modifiers.isEmpty()) {
             return new Outcome.Blocked<Plan>(Outcome.Reason.NO_MATCHING_CORE);
@@ -94,6 +124,7 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
                         ? new Outcome.Blocked<Plan>(Outcome.Reason.NOT_ENOUGH_KA)
                         : new Outcome.Ok<Plan>(new Plan(potency * perPotency.kaPerLevel(), new Imbuement(potency, modifiers.get())));
             }
+            case Cost.PerCharge ignored -> throw new IllegalStateException("Handled above");
         };
     }
 
@@ -101,22 +132,39 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
      * @return true if the item is taken by the input of this recipe, regardless of the libation.
      */
     public boolean acceptsItem(ItemStack stack) {
-        return this.input.test(stack);
+        if (!this.input.test(stack)) {
+            return false;
+        }
+        if (this.cost instanceof Cost.PerCharge && stack.getItem() instanceof KaChargeable chargeable) {
+            return chargeable.getCharges(stack) < chargeable.getMaxCharges(stack);
+        }
+        return true;
     }
 
     @Override
     public boolean matches(ImbuingInput input, Level level) {
-        return this.acceptsItem(input.item()) && Imbuing.startsWithCore(input.libation().chain(), this.core).isPresent();
+        if (!this.acceptsItem(input.item())) {
+            return false;
+        }
+        if (this.cost instanceof Cost.PerCharge) {
+            return input.libation().chain().equals(this.core);
+        }
+        return Imbuing.startsWithCore(input.libation().chain(), this.core).isPresent();
     }
 
     /**
-     * The result, with the imbuement of the potency and modifiers for per-potency recipes. Empty if the libation cannot be imbued,
-     * which the caller checks first with {@link #plan}.
+     * The result, with the imbuement of the potency and modifiers for per-potency recipes, or updated charges for per-charge recipes.
      */
     @Override
     public ItemStack assemble(ImbuingInput input) {
+        if (this.cost instanceof Cost.PerCharge && input.item().getItem() instanceof KaChargeable chargeable) {
+            if (this.plan(input.item(), input.libation()) instanceof Outcome.Ok<Plan> ok && ok.value().addedCharges() > 0) {
+                return chargeable.withCharges(input.item(), chargeable.getCharges(input.item()) + ok.value().addedCharges());
+            }
+            return ItemStack.EMPTY;
+        }
         ItemStack stack = this.result.create();
-        if (this.plan(input.libation()) instanceof Outcome.Ok<Plan> ok && ok.value().imbuement() != null) {
+        if (this.plan(input.item(), input.libation()) instanceof Outcome.Ok<Plan> ok && ok.value().imbuement() != null) {
             stack.set(DataComponentRegistry.IMBUEMENT.get(), ok.value().imbuement());
         }
         return stack;
@@ -156,20 +204,27 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
         }
 
         /**
+         * @param kaPerCharge the Ka that one restored charge takes.
+         */
+        record PerCharge(int kaPerCharge) implements Cost {
+        }
+
+        /**
          * The flat form of a cost, the type decides which of the amounts are used.
          */
-        record Raw(String type, int ka, int kaPerLevel, int maxPotency) {
+        record Raw(String type, int ka, int kaPerLevel, int maxPotency, int kaPerCharge) {
         }
 
         Codec<Raw> RAW_CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("type").forGetter(Raw::type),
                 Codec.INT.optionalFieldOf("ka", 0).forGetter(Raw::ka),
                 Codec.INT.optionalFieldOf("ka_per_level", 0).forGetter(Raw::kaPerLevel),
-                Codec.INT.optionalFieldOf("max_potency", 0).forGetter(Raw::maxPotency)
+                Codec.INT.optionalFieldOf("max_potency", 0).forGetter(Raw::maxPotency),
+                Codec.INT.optionalFieldOf("ka_per_charge", 0).forGetter(Raw::kaPerCharge)
         ).apply(instance, Raw::new));
 
         /**
-         * Reads {@code {"type": "per_item", "ka": 50}} or {@code {"type": "per_potency", "ka_per_level": 250, "max_potency": 3}}.
+         * Reads {@code {"type": "per_item", "ka": 50}}, {@code {"type": "per_potency", ...}}, or {@code {"type": "per_charge", "ka_per_charge": 50}}.
          */
         Codec<Cost> CODEC = RAW_CODEC.comapFlatMap(Cost::fromRaw, Cost::toRaw);
 
@@ -178,6 +233,7 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
                 ByteBufCodecs.VAR_INT, Raw::ka,
                 ByteBufCodecs.VAR_INT, Raw::kaPerLevel,
                 ByteBufCodecs.VAR_INT, Raw::maxPotency,
+                ByteBufCodecs.VAR_INT, Raw::kaPerCharge,
                 Raw::new
         );
 
@@ -194,14 +250,18 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
                 case "per_potency" -> raw.kaPerLevel() > 0 && raw.maxPotency() > 0
                         ? DataResult.success(new PerPotency(raw.kaPerLevel(), raw.maxPotency()))
                         : DataResult.error(() -> "per_potency cost needs a positive ka_per_level and max_potency");
-                default -> DataResult.error(() -> "Unknown cost type " + raw.type() + ", expected per_item or per_potency");
+                case "per_charge" -> raw.kaPerCharge() > 0
+                        ? DataResult.success(new PerCharge(raw.kaPerCharge()))
+                        : DataResult.error(() -> "per_charge cost needs a positive ka_per_charge");
+                default -> DataResult.error(() -> "Unknown cost type " + raw.type() + ", expected per_item, per_potency or per_charge");
             };
         }
 
         private static Raw toRaw(Cost cost) {
             return switch (cost) {
-                case PerItem perItem -> new Raw("per_item", perItem.ka(), 0, 0);
-                case PerPotency perPotency -> new Raw("per_potency", 0, perPotency.kaPerLevel(), perPotency.maxPotency());
+                case PerItem perItem -> new Raw("per_item", perItem.ka(), 0, 0, 0);
+                case PerPotency perPotency -> new Raw("per_potency", 0, perPotency.kaPerLevel(), perPotency.maxPotency(), 0);
+                case PerCharge perCharge -> new Raw("per_charge", 0, 0, 0, perCharge.kaPerCharge());
             };
         }
     }

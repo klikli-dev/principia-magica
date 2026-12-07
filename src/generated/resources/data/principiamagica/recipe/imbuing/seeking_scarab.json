@@ -1,0 +1,22 @@
+{
+  "type": "principiamagica:imbuing",
+  "core": [
+    {
+      "principle": "principiamagica:gleam"
+    }
+  ],
+  "cost": {
+    "type": "per_charge",
+    "ka_per_charge": 50
+  },
+  "input": "principiamagica:seeking_scarab",
+  "result": {
+    "components": {
+      "principiamagica:scarab_data": {
+        "charges": 8
+      }
+    },
+    "id": "principiamagica:seeking_scarab"
+  },
+  "time": 200
+}

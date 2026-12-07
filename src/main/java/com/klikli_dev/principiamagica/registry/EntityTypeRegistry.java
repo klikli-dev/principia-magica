@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -23,5 +24,11 @@ public class EntityTypeRegistry {
             .sized(GOLEM_WIDTH, GOLEM_HEIGHT)
             .clientTrackingRange(GOLEM_TRACKING_RANGE_CHUNKS)
             .updateInterval(GOLEM_UPDATE_INTERVAL_TICKS)
+    );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SeekingScarabEntity>> SEEKING_SCARAB = ENTITY_TYPES.registerEntityType("seeking_scarab", SeekingScarabEntity::new, MobCategory.MISC, builder -> builder
+            .sized(0.4F, 0.3F)
+            .clientTrackingRange(8)
+            .updateInterval(1)
     );
 }

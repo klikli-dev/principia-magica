@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
@@ -64,5 +65,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.WET_AXIOM_OF_FELLING.get());
                 output.accept(ItemRegistry.AXIOM_OF_HARVEST.get());
                 output.accept(ItemRegistry.AXIOM_OF_FELLING.get());
+                output.accept(ItemRegistry.SEEKING_SCARAB.get());
+                output.accept(SeekingScarabItem.createCharged());
             }).build());
 }

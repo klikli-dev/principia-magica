@@ -271,6 +271,31 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
         add(SoundRegistry.GOLEM_WOOD_PICK_UP, definition()
                 .subtitle("subtitles.principiamagica.golem.wood.pick_up")
                 .with(event(SoundEvents.WOOD_PLACE).volume(0.8F).pitch(1.25F)));
+
+        // Seeking Scarab
+        add(SoundRegistry.SCARAB_SWITCH, definition()
+                .subtitle("subtitles.principiamagica.seeking_scarab.switch")
+                .with(
+                        sound(PrincipiaMagica.loc("scarab/switch1")).volume(0.8F),
+                        sound(PrincipiaMagica.loc("scarab/switch2")).volume(0.8F)));
+
+        add(SoundRegistry.SCARAB_LAUNCH, definition()
+                .subtitle("subtitles.principiamagica.seeking_scarab.launch")
+                .with(
+                        sound(PrincipiaMagica.loc("scarab/launch1")).volume(0.85F),
+                        sound(PrincipiaMagica.loc("scarab/launch2")).volume(0.85F)));
+
+        add(SoundRegistry.SCARAB_DISSOLVE, definition()
+                .subtitle("subtitles.principiamagica.seeking_scarab.dissolve")
+                .with(
+                        sound(PrincipiaMagica.loc("scarab/dissolve1")).volume(0.75F),
+                        sound(PrincipiaMagica.loc("scarab/dissolve2")).volume(0.75F)));
+
+        add(SoundRegistry.SCARAB_FAIL, definition()
+                .subtitle("subtitles.principiamagica.seeking_scarab.fail")
+                .with(
+                        sound(PrincipiaMagica.loc("scarab/fail1")).volume(0.8F),
+                        sound(PrincipiaMagica.loc("scarab/fail2")).volume(0.8F)));
     }
 
     private static SoundDefinition.Sound event(SoundEvent sound) {

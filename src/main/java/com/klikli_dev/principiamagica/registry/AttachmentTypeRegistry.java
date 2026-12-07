@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
 import com.klikli_dev.principiamagica.content.lexicon.LexiconData;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -21,6 +22,15 @@ public class AttachmentTypeRegistry {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LexiconData>> LEXICON = ATTACHMENT_TYPES.register("lexicon",
             () -> AttachmentType.builder(() -> LexiconData.EMPTY)
                     .serialize(LexiconData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /**
+     * Archaeological sites already excavated by the player, skipped by the Seeking Scarab.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ScarabVisitedSites>> SCARAB_VISITED_SITES = ATTACHMENT_TYPES.register("scarab_visited_sites",
+            () -> AttachmentType.builder(() -> ScarabVisitedSites.EMPTY)
+                    .serialize(ScarabVisitedSites.CODEC)
                     .copyOnDeath()
                     .build());
 }

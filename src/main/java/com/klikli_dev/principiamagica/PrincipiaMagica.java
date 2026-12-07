@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica;
 
 import com.klikli_dev.principiamagica.datagen.PrincipiaMagicaDataGenerators;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
@@ -98,6 +99,7 @@ public class PrincipiaMagica {
         modEventBus.addListener(Networking::register);
         NeoForge.EVENT_BUS.addListener(PrincipiaMagica::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(ScarabVisitedSites::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(Lexicon::onOfferingDissolved);
         NeoForge.EVENT_BUS.addListener(Lexicon::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(Lexicon::onPlayerRespawn);

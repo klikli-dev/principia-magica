@@ -69,6 +69,11 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_UNLINK = register("stylus.unlink");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_FAIL = register("stylus.fail");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_SWITCH = register("seeking_scarab.switch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_LAUNCH = register("seeking_scarab.launch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_DISSOLVE = register("seeking_scarab.dissolve");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_FAIL = register("seeking_scarab.fail");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, SoundEvent::createVariableRangeEvent);
     }

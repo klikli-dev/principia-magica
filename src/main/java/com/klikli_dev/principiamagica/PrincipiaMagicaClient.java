@@ -5,6 +5,9 @@
 package com.klikli_dev.principiamagica;
 
 import com.klikli_dev.principiamagica.client.hud.CrosshairHud;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabClientState;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabEntityRenderer;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabInput;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
@@ -100,11 +103,15 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(ClientLexicon::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientSight::onClientTick);
         NeoForge.EVENT_BUS.addListener(ClientSight::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(ScarabInput::onMouseScrolling);
+        NeoForge.EVENT_BUS.addListener(ScarabClientState::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ScarabClientState::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(PrincipleTooltips::onItemTooltip);
     }
 
     public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EntityTypeRegistry.GOLEM.get(), GolemRenderer::new);
+        event.registerEntityRenderer(EntityTypeRegistry.SEEKING_SCARAB.get(), ScarabEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SLAB.get(), LibationSlabRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SPOUT.get(), LibationSpoutRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DRYING_SLAB.get(), DryingSlabRenderer::new);

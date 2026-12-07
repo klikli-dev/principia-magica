@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "principiamagica:item/seeking_scarab",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

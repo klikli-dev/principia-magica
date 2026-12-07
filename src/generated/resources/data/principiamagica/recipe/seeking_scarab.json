@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "principiamagica:brass_ingot",
+    "L": "minecraft:lapis_lazuli",
+    "N": "principiamagica:natron"
+  },
+  "pattern": [
+    " B ",
+    "LNL",
+    " B "
+  ],
+  "result": {
+    "id": "principiamagica:seeking_scarab"
+  }
+}
