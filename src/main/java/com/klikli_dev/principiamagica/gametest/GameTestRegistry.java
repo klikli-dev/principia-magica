@@ -946,6 +946,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUSHED_DESERT_WELL_YIELDS_RELIC_ONLY_WHEN_STARTED =
             TEST_FUNCTIONS.register("brushed_desert_well_yields_relic_only_when_started", () -> RelicGameTests::brushedDesertWellYieldsRelicOnlyWhenStarted);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_FIND_MODIFIERS_ARE_LOADED_INTO_THE_LOOT_PIPELINE =
+            TEST_FUNCTIONS.register("relic_find_modifiers_are_loaded_into_the_loot_pipeline", () -> RelicGameTests::relicFindModifiersAreLoadedIntoTheLootPipeline);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT =
             TEST_FUNCTIONS.register("complete_decree_is_solved_and_grants_its_fact", () -> RelicGameTests::completeDecreeIsSolvedAndGrantsItsFact);
 
@@ -1915,6 +1918,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT, environment, structure, 40, 0);
         registerTest(event, BRUSH_FIND_REPLACES_VANILLA_LOOT_ONLY_WHEN_STARTED, environment, structure, 40, 0);
         registerTest(event, BRUSHED_DESERT_WELL_YIELDS_RELIC_ONLY_WHEN_STARTED, environment, structure, 40, 0);
+        registerTest(event, RELIC_FIND_MODIFIERS_ARE_LOADED_INTO_THE_LOOT_PIPELINE, environment, structure, 40, 0);
         registerTest(event, FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES, environment, structure, 40, 0);
         registerTest(event, FOCUSED_PROFILE_RAISES_THE_LEXICON_CANDIDATES, environment, structure, 40, 0);
         registerTest(event, FIND_PROFILES_ROUND_TRIP_THEIR_CODEC, environment, structure, 40, 0);

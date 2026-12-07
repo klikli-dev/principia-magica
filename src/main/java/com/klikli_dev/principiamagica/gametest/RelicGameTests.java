@@ -22,6 +22,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.Formula
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.LexiconOstraconItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.FormulaOstracon;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.LexiconOstracon;
+import com.klikli_dev.principiamagica.content.archaeology.scriptoria.BuriedScriptoria;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
@@ -61,6 +62,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifierManager;
+import net.neoforged.neoforge.resource.NeoForgeReloadListeners;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import java.util.List;
@@ -74,6 +77,19 @@ import java.util.Set;
 public final class RelicGameTests {
 
     private static final Identifier SAND_ID = Identifier.fromNamespaceAndPath("minecraft", "sand");
+
+    /**
+     * The modifiers that {@code PrincipiaMagicaGlobalLootModifierProvider} writes, one per archaeology site.
+     */
+    private static final List<Identifier> RELIC_FIND_MODIFIERS = List.of(
+            PrincipiaMagica.loc("relic_find_archaeology_desert_well"),
+            PrincipiaMagica.loc("relic_find_archaeology_desert_pyramid"),
+            PrincipiaMagica.loc("relic_find_archaeology_ocean_ruin_cold"),
+            PrincipiaMagica.loc("relic_find_archaeology_ocean_ruin_warm"),
+            PrincipiaMagica.loc("relic_find_archaeology_trail_ruins_common"),
+            PrincipiaMagica.loc("relic_find_archaeology_trail_ruins_rare"),
+            PrincipiaMagica.loc("relic_find_archaeology_buried_scriptoria")
+    );
 
     private RelicGameTests() {
     }
@@ -332,6 +348,31 @@ public final class RelicGameTests {
             found |= table.getRandomItems(brushParams(helper, player, brush), seed).stream().anyMatch(stack -> stack.is(ItemRegistry.ENCRUSTED_RELIC.get()));
         }
         helper.assertTrue(found, "Once started, the desert well yields a relic through the loot modifier");
+        helper.succeed();
+    }
+
+    /**
+     * The relic find modifiers reach the live loot pipeline: the server's loot modifier manager holds the modifier of every archaeology site,
+     * and the buried scriptoria table, rolled as brushing rolls it, gives relics to a started player through them.
+     */
+    public static void relicFindModifiersAreLoadedIntoTheLootPipeline(GameTestHelper helper) {
+        LootModifierManager manager = (LootModifierManager) helper.getLevel().getServer().getServerResources().managers()
+                .getListener(NeoForgeReloadListeners.LOOT_MODIFIERS_KEY);
+        for (Identifier id : RELIC_FIND_MODIFIERS) {
+            helper.assertTrue(manager.getModifier(id) instanceof RelicFindModifier,
+                    "The relic find modifier " + id + " should be loaded into the loot pipeline, got " + manager.getModifier(id));
+        }
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        grant(player, RelicFind.STARTED_FACT);
+        LootTable scriptoria = helper.getLevel().getServer().reloadableRegistries()
+                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, BuriedScriptoria.LOOT_TABLE.identifier()));
+        ItemStack brush = new ItemStack(Items.BRUSH);
+        boolean found = false;
+        for (long seed = 1; seed <= 200; seed++) {
+            found |= scriptoria.getRandomItems(brushParams(helper, player, brush), seed).stream().anyMatch(stack -> stack.is(ItemRegistry.ENCRUSTED_RELIC.get()));
+        }
+        helper.assertTrue(found, "Once started, the buried scriptoria yields a relic through the loot modifier");
         helper.succeed();
     }
 
