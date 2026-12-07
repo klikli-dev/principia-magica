@@ -41,6 +41,22 @@ public class ClientConfig {
             .define("sightEyeScrollSlot", true);
 
     /**
+     * How far around the player the Sight scans for suspicious blocks to glint through cover. Zero turns the glint off.
+     */
+    public static final ModConfigSpec.IntValue SIGHT_GLINT_RADIUS = BUILDER
+            .comment("Blocks around the player that the Sight scans for suspicious blocks to glint through cover. Zero turns the glint off.")
+            .translation("config.principiamagica.sight_glint_radius")
+            .defineInRange("sightGlintRadius", 8, 0, 16);
+
+    /**
+     * Blocks the glint scan checks each tick. Higher finds glints sooner, and costs more in each tick.
+     */
+    public static final ModConfigSpec.IntValue SIGHT_GLINT_BUDGET = BUILDER
+            .comment("Blocks the Sight checks each tick when it scans for glints. A higher budget finds them sooner, and costs more each tick.")
+            .translation("config.principiamagica.sight_glint_budget")
+            .defineInRange("sightGlintBudget", 256, 32, 4096);
+
+    /**
      * Set once the Scribe's Desk tutorial has opened for the first time, so it opens automatically only once.
      */
     public static final ModConfigSpec.BooleanValue SCRIBES_DESK_TUTORIAL_SEEN = BUILDER

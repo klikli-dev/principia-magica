@@ -666,6 +666,49 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_MESSAGE_READS_OPEN_SLOT =
             TEST_FUNCTIONS.register("sight_message_reads_open_slot", () -> SightGameTests::messageReadsOpenSlot);
 
+    // --- Sight preview ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_FAVOURS_FIRST_FOCUS =
+            TEST_FUNCTIONS.register("sight_preview_favours_first_focus", () -> SightPreviewGameTests::leanFavoursTheFirstFocusWithoutAGap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_PICKS_EXACT_GAP =
+            TEST_FUNCTIONS.register("sight_preview_picks_exact_gap", () -> SightPreviewGameTests::leanPicksTheExactGap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_PICKS_TWIN_OVER_KIN =
+            TEST_FUNCTIONS.register("sight_preview_picks_twin_over_kin", () -> SightPreviewGameTests::leanPicksTheTwinOverKin);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_EMPTY_FOCUS =
+            TEST_FUNCTIONS.register("sight_preview_empty_focus", () -> SightPreviewGameTests::emptyFocusGivesNoLean);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_SITE_TABLES =
+            TEST_FUNCTIONS.register("sight_preview_site_tables", () -> SightPreviewGameTests::siteTablesMapToTheirProfiles);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_REFUSED_WITHOUT_SIGHT =
+            TEST_FUNCTIONS.register("sight_preview_refused_without_sight", () -> SightPreviewGameTests::previewIsRefusedWithoutSight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_LEANS_TOWARD_SITE =
+            TEST_FUNCTIONS.register("sight_preview_leans_toward_site", () -> SightPreviewGameTests::previewLeansTowardTheSiteWithSight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_REFUSES_FAR_AND_PLAIN =
+            TEST_FUNCTIONS.register("sight_preview_refuses_far_and_plain", () -> SightPreviewGameTests::previewRefusesFarAndPlainBlocks);
+
+    // --- Sight glint ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_EXPOSED_GLINTS_ABOVE_ITSELF =
+            TEST_FUNCTIONS.register("sight_glint_exposed_glints_above_itself", () -> SightGlintGameTests::exposedSuspiciousBlockGlintsAboveItself);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_ONE_AND_TWO_COVER_GLINT =
+            TEST_FUNCTIONS.register("sight_glint_one_and_two_cover_glint", () -> SightGlintGameTests::oneAndTwoBlocksOfCoverGlintOnTheSurface);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_THREE_COVER_DOES_NOT_GLINT =
+            TEST_FUNCTIONS.register("sight_glint_three_cover_does_not_glint", () -> SightGlintGameTests::threeBlocksOfCoverDoNotGlint);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_PLAIN_BLOCK_NEVER_GLINTS =
+            TEST_FUNCTIONS.register("sight_glint_plain_block_never_glints", () -> SightGlintGameTests::plainBlockNeverGlints);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_TAG_HOLDS_SUSPICIOUS_BLOCKS =
+            TEST_FUNCTIONS.register("sight_glint_tag_holds_suspicious_blocks", () -> SightGlintGameTests::glintTagHoldsSuspiciousSandAndGravel);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLAB_QUEUE_KEEPS_INSERTION_ORDER_ACROSS_OWNERS =
             TEST_FUNCTIONS.register("slab_queue_keeps_insertion_order_across_owners", () -> LexiconGameTests::queueKeepsInsertionOrderAcrossOwners);
 
@@ -1483,6 +1526,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SIGHT_READ_NEAR_ITEM_ENTITY, environment, structure, 40, 0);
         registerTest(event, SIGHT_READ_REFUSES_FAR_ENTITY, environment, structure, 40, 0);
         registerTest(event, SIGHT_MESSAGE_READS_OPEN_SLOT, environment, structure, 40, 0);
+
+        registerTest(event, SIGHT_GLINT_EXPOSED_GLINTS_ABOVE_ITSELF, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_ONE_AND_TWO_COVER_GLINT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_THREE_COVER_DOES_NOT_GLINT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_PLAIN_BLOCK_NEVER_GLINTS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_TAG_HOLDS_SUSPICIOUS_BLOCKS, environment, structure, 40, 0);
+
+        registerTest(event, SIGHT_PREVIEW_FAVOURS_FIRST_FOCUS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_PREVIEW_PICKS_EXACT_GAP, environment, structure, 40, 0);
+        registerTest(event, SIGHT_PREVIEW_PICKS_TWIN_OVER_KIN, environment, structure, 40, 0);
+        registerTest(event, SIGHT_PREVIEW_EMPTY_FOCUS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_PREVIEW_SITE_TABLES, environment, structure, 40, 0);
+        registerTest(event, SIGHT_PREVIEW_REFUSED_WITHOUT_SIGHT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_PREVIEW_LEANS_TOWARD_SITE, environment, structure, 40, 0);
+        registerTest(event, SIGHT_PREVIEW_REFUSES_FAR_AND_PLAIN, environment, structure, 40, 0);
     }
 
     private static void registerSherdTests(RegisterGameTestsEvent event) {

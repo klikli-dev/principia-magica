@@ -14,6 +14,8 @@ import com.klikli_dev.principiamagica.network.messages.MessageResizeCorner;
 import com.klikli_dev.principiamagica.network.messages.MessageScarabFeedback;
 import com.klikli_dev.principiamagica.network.messages.MessageSetGolemMode;
 import com.klikli_dev.principiamagica.network.messages.MessageSetJobOption;
+import com.klikli_dev.principiamagica.network.messages.MessageSightPreview;
+import com.klikli_dev.principiamagica.network.messages.MessageSightPreviewRequest;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead;
 import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskAction;
 import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskView;
@@ -35,6 +37,7 @@ public class Networking {
         registrar.playToClient(MessageSyncLexicon.TYPE, MessageSyncLexicon.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageScribesDeskView.TYPE, MessageScribesDeskView.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageScarabFeedback.TYPE, MessageScarabFeedback.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageSightPreview.TYPE, MessageSightPreview.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageScribesDeskAction.TYPE, MessageScribesDeskAction.STREAM_CODEC, MessageHandler::handle);
 
         //to server
@@ -47,6 +50,7 @@ public class Networking {
         registrar.playToServer(MessageResizeCorner.TYPE, MessageResizeCorner.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessagePickUpCorner.TYPE, MessagePickUpCorner.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageSightRead.TYPE, MessageSightRead.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageSightPreviewRequest.TYPE, MessageSightPreviewRequest.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageCycleScarabTarget.TYPE, MessageCycleScarabTarget.STREAM_CODEC, MessageHandler::handle);
     }
 

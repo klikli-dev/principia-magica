@@ -5,9 +5,12 @@
 package com.klikli_dev.principiamagica.content.archaeology.relic;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.scriptoria.BuriedScriptoria;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The find profiles of the archaeology sites. The datagen writes each one inline into the loot modifier of its table, see
@@ -83,4 +86,25 @@ public final class FindProfiles {
                     PrincipiaMagica.loc("stele"),
                     PrincipiaMagica.loc("veil")),
             1.0);
+
+    /**
+     * The archaeology tables that brushing draws from, each with the find profile of its site. The loot modifiers are written from this map by
+     * datagen, see {@code PrincipiaMagicaGlobalLootModifierProvider}. The Sight reads it too, to lean the preview of a suspicious block toward
+     * the site it lies in, see {@link #forTable}.
+     */
+    public static final Map<Identifier, FindProfile> BY_TABLE = Map.of(
+            Identifier.withDefaultNamespace("archaeology/desert_well"), DESERT,
+            Identifier.withDefaultNamespace("archaeology/desert_pyramid"), DESERT,
+            Identifier.withDefaultNamespace("archaeology/ocean_ruin_cold"), OCEAN,
+            Identifier.withDefaultNamespace("archaeology/ocean_ruin_warm"), OCEAN,
+            Identifier.withDefaultNamespace("archaeology/trail_ruins_common"), TRAIL,
+            Identifier.withDefaultNamespace("archaeology/trail_ruins_rare"), TRAIL,
+            BuriedScriptoria.LOOT_TABLE.identifier(), SCRIPTORIA);
+
+    /**
+     * @return the find profile of the site whose archaeology table has the id, empty for a table that is not a site.
+     */
+    public static Optional<FindProfile> forTable(Identifier table) {
+        return Optional.ofNullable(BY_TABLE.get(table));
+    }
 }

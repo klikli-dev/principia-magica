@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfile;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFindModifier;
-import com.klikli_dev.principiamagica.content.archaeology.scriptoria.BuriedScriptoria;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
@@ -38,18 +37,11 @@ public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifie
     }
 
     /**
-     * The archaeology tables that brushing draws from: the vanilla desert wells and pyramids, the ocean ruins, and the trail ruins, and
-     * the buried scriptoria of the mod.
+     * The archaeology tables that brushing draws from, with the find profile of each site, from {@link FindProfiles#BY_TABLE}.
      */
-    static final List<Site> SITES = List.of(
-            new Site(vanilla("archaeology/desert_well"), FindProfiles.DESERT),
-            new Site(vanilla("archaeology/desert_pyramid"), FindProfiles.DESERT),
-            new Site(vanilla("archaeology/ocean_ruin_cold"), FindProfiles.OCEAN),
-            new Site(vanilla("archaeology/ocean_ruin_warm"), FindProfiles.OCEAN),
-            new Site(vanilla("archaeology/trail_ruins_common"), FindProfiles.TRAIL),
-            new Site(vanilla("archaeology/trail_ruins_rare"), FindProfiles.TRAIL),
-            new Site(BuriedScriptoria.LOOT_TABLE.identifier(), FindProfiles.SCRIPTORIA)
-    );
+    static final List<Site> SITES = FindProfiles.BY_TABLE.entrySet().stream()
+            .map(entry -> new Site(entry.getKey(), entry.getValue()))
+            .toList();
 
     public PrincipiaMagicaGlobalLootModifierProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries, PrincipiaMagica.MODID);
@@ -61,13 +53,6 @@ public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifie
             LootItemCondition[] conditions = new LootItemCondition[]{LootTableIdCondition.builder(site.table()).build()};
             this.add(modifierName(site.table()), new RelicFindModifier(conditions, IGlobalLootModifier.DEFAULT_PRIORITY, site.profile()));
         }
-    }
-
-    /**
-     * @return the id of a vanilla table, in the minecraft namespace.
-     */
-    static Identifier vanilla(String path) {
-        return Identifier.fromNamespaceAndPath("minecraft", path);
     }
 
     /**

@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingTargets;
 import com.klikli_dev.principiamagica.content.golem.job.farming.crop.GourdHandler;
 import com.klikli_dev.principiamagica.content.golem.job.farming.crop.StackedPlantHandler;
+import com.klikli_dev.principiamagica.content.sight.SightGlintRule;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -99,5 +100,10 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
 
         this.tag(Tags.Blocks.STORAGE_BLOCKS)
                 .addTag(BRASS_STORAGE_BLOCKS);
+
+        // The suspicious blocks the Sight glints through, see SightGlintRule.
+        this.tag(SightGlintRule.GLINTS)
+                .add(Blocks.SUSPICIOUS_SAND)
+                .add(Blocks.SUSPICIOUS_GRAVEL);
     }
 }
