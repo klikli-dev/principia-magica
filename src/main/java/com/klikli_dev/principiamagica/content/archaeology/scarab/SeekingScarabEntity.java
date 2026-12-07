@@ -23,40 +23,70 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Spectral golden scarab released by the {@link SeekingScarabItem}. Flies 15-20 blocks toward the
- * nearest unvisited matching ruin, or dives straight down into the ground/ocean surface when close.
+ * Spectral golden scarab released by the {@link SeekingScarabItem}. Drops to the floor in front of the player,
+ * walks 1-2 blocks in the player's look direction, turns toward the nearest unvisited ruin, and flies away
+ * (or dives straight down when close) leaving a slow-drifting, lingering Gleam trail.
  */
 public class SeekingScarabEntity extends Entity implements GeoEntity {
 
+    public enum Phase {
+        FALL,
+        WALK,
+        TURN,
+        FLY;
+
+        public static Phase byOrdinal(int ordinal) {
+            Phase[] values = values();
+            if (ordinal < 0 || ordinal >= values.length) {
+                return FALL;
+            }
+            return values[ordinal];
+        }
+    }
+
     private static final EntityDataAccessor<Integer> DATA_TARGET = SynchedEntityData.defineId(SeekingScarabEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_CLOSE = SynchedEntityData.defineId(SeekingScarabEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(SeekingScarabEntity.class, EntityDataSerializers.INT);
 
+    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.idle");
+    private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.walk");
     private static final RawAnimation FLY_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.fly");
     private static final byte DISSOLVE_EVENT = 10;
 
-    private static final int FAR_MAX_LIFE = 54;
-    private static final int CLOSE_MAX_LIFE = 60;
+    private static final int MAX_FALL_TICKS = 24;
+    private static final int WALK_TICKS = 22;
+    private static final double WALK_SPEED = 0.072;
+    private static final int TURN_TICKS = 16;
+
+    private static final int FAR_FLIGHT_TICKS = 110;
+    private static final int CLOSE_FLIGHT_TICKS = 115;
     private static final double FAR_FLIGHT_DISTANCE = 18.0;
     private static final double CLOSE_DIRECT_THRESHOLD = 22.0;
     private static final int GLEAM_COLOR = 0xEEC348;
 
     private final AnimatableInstanceCache animatableInstanceCache = GeckoLibUtil.createInstanceCache(this);
 
-    private Vec3 startPos = Vec3.ZERO;
-    private Vec3 targetPos = Vec3.ZERO;
+    private Vec3 lookDir = new Vec3(0.0, 0.0, 1.0);
+    private float lookYaw;
+    private float targetYaw;
+    private Vec3 rawDestination = Vec3.ZERO;
+
+    private Vec3 flightStartPos = Vec3.ZERO;
+    private Vec3 flightTargetPos = Vec3.ZERO;
     private boolean directDive;
-    private int life;
-    private int maxLife = FAR_MAX_LIFE;
+    private int phaseTicks;
+    private int flightMaxTicks = FAR_FLIGHT_TICKS;
 
     public SeekingScarabEntity(EntityType<? extends SeekingScarabEntity> type, Level level) {
         super(type, level);
-        this.noPhysics = true;
+        this.noPhysics = false;
     }
 
     public SeekingScarabEntity(Level level, double x, double y, double z) {
@@ -64,37 +94,31 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.setPos(x, y, z);
     }
 
-    public void launch(Vec3 origin, Vec3 destination, ScarabTarget target, boolean close) {
+    public void launch(Vec3 origin, Vec3 lookDir, Vec3 destination, ScarabTarget target, boolean close) {
         this.setPos(origin);
-        this.startPos = origin;
         this.entityData.set(DATA_TARGET, target.ordinal());
         this.entityData.set(DATA_CLOSE, close);
-        this.life = 0;
+        this.setPhase(Phase.FALL);
+        this.phaseTicks = 0;
+        this.noPhysics = false;
 
-        Vec3 delta = destination.subtract(origin);
-        double horizDist = Math.hypot(delta.x, delta.z);
-        Vec3 dir = horizDist > 1.0E-4
-                ? new Vec3(delta.x / horizDist, 0.0, delta.z / horizDist)
-                : new Vec3(0.0, 0.0, 1.0);
-
-        if (close && horizDist <= CLOSE_DIRECT_THRESHOLD) {
-            this.directDive = true;
-            this.targetPos = destination;
-            this.maxLife = CLOSE_MAX_LIFE;
-        } else if (close) {
-            this.directDive = false;
-            double dist = Math.min(FAR_FLIGHT_DISTANCE, horizDist);
-            this.targetPos = new Vec3(origin.x + dir.x * dist, destination.y, origin.z + dir.z * dist);
-            this.maxLife = CLOSE_MAX_LIFE;
+        Vec3 flatLook = new Vec3(lookDir.x, 0.0, lookDir.z);
+        if (flatLook.lengthSqr() > 1.0E-6) {
+            flatLook = flatLook.normalize();
         } else {
-            this.directDive = false;
-            this.targetPos = new Vec3(origin.x + dir.x * FAR_FLIGHT_DISTANCE, origin.y + 3.2, origin.z + dir.z * FAR_FLIGHT_DISTANCE);
-            this.maxLife = FAR_MAX_LIFE;
+            flatLook = new Vec3(0.0, 0.0, 1.0);
         }
+        this.lookDir = flatLook;
+        this.lookYaw = yawFor(flatLook.x, flatLook.z);
 
-        float yaw = (float) (Mth.atan2(-dir.x, dir.z) * Mth.RAD_TO_DEG);
-        this.setYRot(yaw);
-        this.yRotO = yaw;
+        this.rawDestination = destination;
+        this.targetYaw = yawTowards(origin, destination, this.lookYaw);
+
+        this.setDeltaMovement(flatLook.x * 0.08, 0.02, flatLook.z * 0.08);
+        this.setYRot(this.lookYaw);
+        this.yRotO = this.lookYaw;
+        this.setXRot(0.0F);
+        this.xRotO = 0.0F;
     }
 
     public ScarabTarget getTarget() {
@@ -105,10 +129,19 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         return this.entityData.get(DATA_CLOSE);
     }
 
+    public Phase getPhase() {
+        return Phase.byOrdinal(this.entityData.get(DATA_PHASE));
+    }
+
+    private void setPhase(Phase phase) {
+        this.entityData.set(DATA_PHASE, phase.ordinal());
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         entityData.define(DATA_TARGET, ScarabTarget.DESERT.ordinal());
         entityData.define(DATA_CLOSE, false);
+        entityData.define(DATA_PHASE, Phase.FALL.ordinal());
     }
 
     @Override
@@ -117,68 +150,161 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         Vec3 prevPos = this.position();
 
         if (!this.level().isClientSide()) {
-            this.life++;
-            Vec3 nextPos = this.computePosition(this.life);
-            Vec3 velocity = nextPos.subtract(prevPos);
-            this.setDeltaMovement(velocity);
-            this.updateRotationFromVelocity(velocity);
-            this.setPos(nextPos);
-
-            if (this.life >= this.maxLife) {
-                this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
-                        SoundRegistry.SCARAB_DISSOLVE.get(), SoundSource.NEUTRAL, 0.7F, 1.0F);
-                this.level().broadcastEntityEvent(this, DISSOLVE_EVENT);
-                this.discard();
+            this.phaseTicks++;
+            switch (this.getPhase()) {
+                case FALL -> this.tickFall();
+                case WALK -> this.tickWalk();
+                case TURN -> this.tickTurn();
+                case FLY -> this.tickFly(prevPos);
             }
         } else {
             this.spawnTrailParticles(prevPos, this.position());
         }
     }
 
-    private Vec3 computePosition(int tick) {
-        float t = Mth.clamp(tick / (float) this.maxLife, 0.0F, 1.0F);
+    private void tickFall() {
+        this.noPhysics = false;
+        Vec3 vel = this.getDeltaMovement().scale(0.92).add(0.0, -0.055, 0.0);
+        this.move(MoverType.SELF, vel);
+        this.setDeltaMovement(vel);
+        this.setYRot(this.lookYaw);
+        this.setXRot(0.0F);
+
+        if (this.onGround() || this.isInWater() || this.phaseTicks >= MAX_FALL_TICKS) {
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setPhase(Phase.WALK);
+            this.phaseTicks = 0;
+        }
+    }
+
+    private void tickWalk() {
+        this.noPhysics = false;
+        Vec3 step = new Vec3(this.lookDir.x * WALK_SPEED, this.isInWater() ? 0.0 : -0.08, this.lookDir.z * WALK_SPEED);
+        this.move(MoverType.SELF, step);
+        this.setDeltaMovement(step);
+        this.setYRot(this.lookYaw);
+        this.setXRot(0.0F);
+
+        if (this.phaseTicks >= WALK_TICKS || (this.horizontalCollision && this.phaseTicks >= 6)) {
+            this.setDeltaMovement(Vec3.ZERO);
+            this.targetYaw = yawTowards(this.position(), this.rawDestination, this.lookYaw);
+            this.setPhase(Phase.TURN);
+            this.phaseTicks = 0;
+        }
+    }
+
+    private void tickTurn() {
+        this.noPhysics = false;
+        float t = Mth.clamp(this.phaseTicks / (float) TURN_TICKS, 0.0F, 1.0F);
+        float smooth = t * t * (3.0F - 2.0F * t);
+        float yaw = this.lookYaw + Mth.wrapDegrees(this.targetYaw - this.lookYaw) * smooth;
+        this.setYRot(yaw);
+        this.setXRot(0.0F);
+
+        if (this.phaseTicks >= TURN_TICKS) {
+            this.beginFlight();
+        }
+    }
+
+    private void beginFlight() {
+        this.noPhysics = true;
+        this.flightStartPos = this.position();
+
+        Vec3 delta = this.rawDestination.subtract(this.flightStartPos);
+        double horizDist = Math.hypot(delta.x, delta.z);
+        Vec3 dir = horizDist > 1.0E-4
+                ? new Vec3(delta.x / horizDist, 0.0, delta.z / horizDist)
+                : this.lookDir;
+
+        if (this.isCloseMode() && horizDist <= CLOSE_DIRECT_THRESHOLD) {
+            this.directDive = true;
+            this.flightTargetPos = this.rawDestination;
+            this.flightMaxTicks = CLOSE_FLIGHT_TICKS;
+        } else if (this.isCloseMode()) {
+            this.directDive = false;
+            double dist = Math.min(FAR_FLIGHT_DISTANCE, horizDist);
+            this.flightTargetPos = new Vec3(
+                    this.flightStartPos.x + dir.x * dist,
+                    this.rawDestination.y,
+                    this.flightStartPos.z + dir.z * dist
+            );
+            this.flightMaxTicks = CLOSE_FLIGHT_TICKS;
+        } else {
+            this.directDive = false;
+            this.flightTargetPos = new Vec3(
+                    this.flightStartPos.x + dir.x * FAR_FLIGHT_DISTANCE,
+                    this.flightStartPos.y + 3.2,
+                    this.flightStartPos.z + dir.z * FAR_FLIGHT_DISTANCE
+            );
+            this.flightMaxTicks = FAR_FLIGHT_TICKS;
+        }
+
+        this.setPhase(Phase.FLY);
+        this.phaseTicks = 0;
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                SoundRegistry.SCARAB_LAUNCH.get(), SoundSource.NEUTRAL, 0.9F, 1.0F);
+    }
+
+    private void tickFly(Vec3 prevPos) {
+        this.noPhysics = true;
+        Vec3 nextPos = this.computeFlightPosition(this.phaseTicks);
+        Vec3 velocity = nextPos.subtract(prevPos);
+        this.setDeltaMovement(velocity);
+        this.updateRotationFromVelocity(velocity);
+        this.setPos(nextPos);
+
+        if (this.phaseTicks >= this.flightMaxTicks) {
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundRegistry.SCARAB_DISSOLVE.get(), SoundSource.NEUTRAL, 0.7F, 1.0F);
+            this.level().broadcastEntityEvent(this, DISSOLVE_EVENT);
+            this.discard();
+        }
+    }
+
+    private Vec3 computeFlightPosition(int tick) {
+        float t = Mth.clamp(tick / (float) this.flightMaxTicks, 0.0F, 1.0F);
 
         if (this.isCloseMode()) {
             if (this.directDive) {
-                if (t < 0.65F) {
-                    float f = t / 0.65F;
-                    float ease = 1.0F - (1.0F - f) * (1.0F - f);
-                    double x = Mth.lerp(ease, this.startPos.x, this.targetPos.x);
-                    double z = Mth.lerp(ease, this.startPos.z, this.targetPos.z);
-                    double hoverY = this.targetPos.y + 3.0;
+                if (t < 0.68F) {
+                    float f = t / 0.68F;
+                    float ease = f * f * (3.0F - 2.0F * f);
+                    double x = Mth.lerp(ease, this.flightStartPos.x, this.flightTargetPos.x);
+                    double z = Mth.lerp(ease, this.flightStartPos.z, this.flightTargetPos.z);
+                    double hoverY = this.flightTargetPos.y + 3.0;
                     double arc = Math.sin(f * Math.PI) * 1.4;
-                    double y = Mth.lerp(ease, this.startPos.y, hoverY) + arc;
+                    double y = Mth.lerp(ease, this.flightStartPos.y, hoverY) + arc;
                     return new Vec3(x, y, z);
                 } else {
-                    float f = (t - 0.65F) / 0.35F;
+                    float f = (t - 0.68F) / 0.32F;
                     float dive = f * f;
-                    double y = Mth.lerp(dive, this.targetPos.y + 3.0, this.targetPos.y);
-                    return new Vec3(this.targetPos.x, y, this.targetPos.z);
+                    double y = Mth.lerp(dive, this.flightTargetPos.y + 3.0, this.flightTargetPos.y);
+                    return new Vec3(this.flightTargetPos.x, y, this.flightTargetPos.z);
                 }
             } else {
-                if (t < 0.72F) {
-                    float f = t / 0.72F;
-                    float ease = 1.0F - (1.0F - f) * (1.0F - f);
-                    double x = Mth.lerp(ease, this.startPos.x, this.targetPos.x);
-                    double z = Mth.lerp(ease, this.startPos.z, this.targetPos.z);
-                    double y = Mth.lerp(ease, this.startPos.y, this.startPos.y + 1.5) + Math.sin(tick * 0.25) * 0.1;
+                if (t < 0.74F) {
+                    float f = t / 0.74F;
+                    float ease = f * f * (3.0F - 2.0F * f);
+                    double x = Mth.lerp(ease, this.flightStartPos.x, this.flightTargetPos.x);
+                    double z = Mth.lerp(ease, this.flightStartPos.z, this.flightTargetPos.z);
+                    double y = Mth.lerp(ease, this.flightStartPos.y, this.flightStartPos.y + 1.6) + Math.sin(tick * 0.16) * 0.1;
                     return new Vec3(x, y, z);
                 } else {
-                    float f = (t - 0.72F) / 0.28F;
+                    float f = (t - 0.74F) / 0.26F;
                     float dive = f * f;
-                    double y = Mth.lerp(dive, this.startPos.y + 1.5, Math.min(this.startPos.y - 4.0, this.targetPos.y));
-                    return new Vec3(this.targetPos.x, y, this.targetPos.z);
+                    double y = Mth.lerp(dive, this.flightStartPos.y + 1.6, Math.min(this.flightStartPos.y - 4.0, this.flightTargetPos.y));
+                    return new Vec3(this.flightTargetPos.x, y, this.flightTargetPos.z);
                 }
             }
         }
 
-        // Far mode: rise off palm in first 10 ticks, then cruise high and level toward the horizon
-        float ease = 1.0F - (1.0F - t) * (1.0F - t) * 0.35F;
-        double x = Mth.lerp(ease, this.startPos.x, this.targetPos.x);
-        double z = Mth.lerp(ease, this.startPos.z, this.targetPos.z);
-        float riseT = Mth.clamp(tick / 12.0F, 0.0F, 1.0F);
+        // Far mode: smooth rise over first ~24 ticks, then steady slow cruise across 18 blocks
+        float ease = t * t * (3.0F - 2.0F * t) * 0.35F + t * 0.65F;
+        double x = Mth.lerp(ease, this.flightStartPos.x, this.flightTargetPos.x);
+        double z = Mth.lerp(ease, this.flightStartPos.z, this.flightTargetPos.z);
+        float riseT = Mth.clamp(tick / 24.0F, 0.0F, 1.0F);
         float riseEase = 1.0F - (1.0F - riseT) * (1.0F - riseT);
-        double y = Mth.lerp(riseEase, this.startPos.y, this.targetPos.y) + Math.sin(tick * 0.25) * 0.12;
+        double y = Mth.lerp(riseEase, this.flightStartPos.y, this.flightTargetPos.y) + Math.sin(tick * 0.16) * 0.12;
         return new Vec3(x, y, z);
     }
 
@@ -186,26 +312,58 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         double horiz = Math.hypot(velocity.x, velocity.z);
         if (horiz > 1.0E-4 || Math.abs(velocity.y) > 1.0E-4) {
             if (horiz > 1.0E-4) {
-                this.setYRot((float) (Mth.atan2(-velocity.x, velocity.z) * Mth.RAD_TO_DEG));
+                this.setYRot(yawFor(velocity.x, velocity.z));
             }
             this.setXRot((float) (-Mth.atan2(velocity.y, Math.max(1.0E-4, horiz)) * Mth.RAD_TO_DEG));
         }
     }
 
+    private static float yawFor(double dx, double dz) {
+        return (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
+    }
+
+    private static float yawTowards(Vec3 from, Vec3 to, float fallbackYaw) {
+        double dx = to.x - from.x;
+        double dz = to.z - from.z;
+        if (dx * dx + dz * dz < 1.0E-6) {
+            return fallbackYaw;
+        }
+        return yawFor(dx, dz);
+    }
+
     private void spawnTrailParticles(Vec3 prevPos, Vec3 curPos) {
+        Phase phase = this.getPhase();
         int color = blendRibbonColor(this.getTarget().tintColor());
         RandomSource random = this.random;
-        for (int i = 0; i < 2; i++) {
-            double f = i == 0 ? 0.25 : 0.75;
-            double px = Mth.lerp(f, prevPos.x, curPos.x) + (random.nextDouble() - 0.5) * 0.05;
-            double py = Mth.lerp(f, prevPos.y, curPos.y) + 0.06 + (random.nextDouble() - 0.5) * 0.05;
-            double pz = Mth.lerp(f, prevPos.z, curPos.z) + (random.nextDouble() - 0.5) * 0.05;
+
+        if (phase == Phase.FLY) {
+            for (int i = 0; i < 2; i++) {
+                double f = i == 0 ? 0.25 : 0.75;
+                double px = Mth.lerp(f, prevPos.x, curPos.x) + (random.nextDouble() - 0.5) * 0.04;
+                double py = Mth.lerp(f, prevPos.y, curPos.y) + 0.06 + (random.nextDouble() - 0.5) * 0.04;
+                double pz = Mth.lerp(f, prevPos.z, curPos.z) + (random.nextDouble() - 0.5) * 0.04;
+                this.level().addParticle(
+                        GlowParticleOptions.of(0xFF000000 | color).size(0.07F).age(90),
+                        px, py, pz,
+                        (random.nextDouble() - 0.5) * 0.0012,
+                        0.0006,
+                        (random.nextDouble() - 0.5) * 0.0012
+                );
+            }
+            return;
+        }
+
+        if (this.tickCount % 2 == 0) {
+            int age = phase == Phase.FALL ? 45 : 65;
+            float size = phase == Phase.FALL ? 0.05F : 0.055F;
             this.level().addParticle(
-                    GlowParticleOptions.of(0xFF000000 | color).size(0.055F).age(22),
-                    px, py, pz,
-                    (random.nextDouble() - 0.5) * 0.006,
-                    0.004,
-                    (random.nextDouble() - 0.5) * 0.006
+                    GlowParticleOptions.of(0xFF000000 | color).size(size).age(age),
+                    curPos.x + (random.nextDouble() - 0.5) * 0.05,
+                    curPos.y + 0.05,
+                    curPos.z + (random.nextDouble() - 0.5) * 0.05,
+                    (random.nextDouble() - 0.5) * 0.001,
+                    0.0005,
+                    (random.nextDouble() - 0.5) * 0.001
             );
         }
     }
@@ -215,14 +373,14 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         if (id == DISSOLVE_EVENT && this.level().isClientSide()) {
             int color = blendRibbonColor(this.getTarget().tintColor());
             RandomSource random = this.random;
-            for (int i = 0; i < 14; i++) {
-                double angle = (Math.PI * 2.0 * i) / 14.0 + random.nextDouble() * 0.3;
-                double speed = 0.03 + random.nextDouble() * 0.03;
+            for (int i = 0; i < 16; i++) {
+                double angle = (Math.PI * 2.0 * i) / 16.0 + random.nextDouble() * 0.3;
+                double speed = 0.015 + random.nextDouble() * 0.015;
                 this.level().addParticle(
-                        GlowParticleOptions.of(0xFF000000 | color).size(0.065F).age(18),
+                        GlowParticleOptions.of(0xFF000000 | color).size(0.075F).age(50),
                         this.getX(), this.getY() + 0.08, this.getZ(),
                         Math.cos(angle) * speed,
-                        0.02 + random.nextDouble() * 0.02,
+                        0.01 + random.nextDouble() * 0.01,
                         Math.sin(angle) * speed
                 );
             }
@@ -245,7 +403,7 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
     @Override
     public boolean isNoGravity() {
-        return true;
+        return this.getPhase() == Phase.FLY;
     }
 
     @Override
@@ -262,31 +420,52 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     protected void readAdditionalSaveData(ValueInput input) {
         this.entityData.set(DATA_TARGET, input.getIntOr("Target", 0));
         this.entityData.set(DATA_CLOSE, input.getBooleanOr("Close", false));
+        this.setPhase(Phase.byOrdinal(input.getIntOr("Phase", 0)));
+        this.phaseTicks = input.getIntOr("PhaseTicks", 0);
+        this.lookDir = new Vec3(input.getDoubleOr("LookX", 0.0), 0.0, input.getDoubleOr("LookZ", 1.0));
+        this.lookYaw = input.getFloatOr("LookYaw", 0.0F);
+        this.targetYaw = input.getFloatOr("TargetYaw", 0.0F);
+        this.rawDestination = new Vec3(input.getDoubleOr("RawDestX", 0.0), input.getDoubleOr("RawDestY", 0.0), input.getDoubleOr("RawDestZ", 0.0));
         this.directDive = input.getBooleanOr("DirectDive", false);
-        this.life = input.getIntOr("Life", 0);
-        this.maxLife = input.getIntOr("MaxLife", FAR_MAX_LIFE);
-        this.startPos = new Vec3(input.getDoubleOr("StartX", this.getX()), input.getDoubleOr("StartY", this.getY()), input.getDoubleOr("StartZ", this.getZ()));
-        this.targetPos = new Vec3(input.getDoubleOr("TargetX", this.getX()), input.getDoubleOr("TargetY", this.getY()), input.getDoubleOr("TargetZ", this.getZ()));
+        this.flightMaxTicks = input.getIntOr("FlightMaxTicks", FAR_FLIGHT_TICKS);
+        this.flightStartPos = new Vec3(input.getDoubleOr("StartX", this.getX()), input.getDoubleOr("StartY", this.getY()), input.getDoubleOr("StartZ", this.getZ()));
+        this.flightTargetPos = new Vec3(input.getDoubleOr("TargetX", this.getX()), input.getDoubleOr("TargetY", this.getY()), input.getDoubleOr("TargetZ", this.getZ()));
+        this.noPhysics = this.getPhase() == Phase.FLY;
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         output.putInt("Target", this.entityData.get(DATA_TARGET));
         output.putBoolean("Close", this.entityData.get(DATA_CLOSE));
+        output.putInt("Phase", this.getPhase().ordinal());
+        output.putInt("PhaseTicks", this.phaseTicks);
+        output.putDouble("LookX", this.lookDir.x);
+        output.putDouble("LookZ", this.lookDir.z);
+        output.putFloat("LookYaw", this.lookYaw);
+        output.putFloat("TargetYaw", this.targetYaw);
+        output.putDouble("RawDestX", this.rawDestination.x);
+        output.putDouble("RawDestY", this.rawDestination.y);
+        output.putDouble("RawDestZ", this.rawDestination.z);
         output.putBoolean("DirectDive", this.directDive);
-        output.putInt("Life", this.life);
-        output.putInt("MaxLife", this.maxLife);
-        output.putDouble("StartX", this.startPos.x);
-        output.putDouble("StartY", this.startPos.y);
-        output.putDouble("StartZ", this.startPos.z);
-        output.putDouble("TargetX", this.targetPos.x);
-        output.putDouble("TargetY", this.targetPos.y);
-        output.putDouble("TargetZ", this.targetPos.z);
+        output.putInt("FlightMaxTicks", this.flightMaxTicks);
+        output.putDouble("StartX", this.flightStartPos.x);
+        output.putDouble("StartY", this.flightStartPos.y);
+        output.putDouble("StartZ", this.flightStartPos.z);
+        output.putDouble("TargetX", this.flightTargetPos.x);
+        output.putDouble("TargetY", this.flightTargetPos.y);
+        output.putDouble("TargetZ", this.flightTargetPos.z);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<SeekingScarabEntity>("fly", 0, test -> test.setAndContinue(FLY_ANIM)));
+        controllers.add(new AnimationController<SeekingScarabEntity>("move", 2, test -> {
+            RawAnimation anim = switch (test.animatable().getPhase()) {
+                case FALL -> IDLE_ANIM;
+                case WALK, TURN -> WALK_ANIM;
+                case FLY -> FLY_ANIM;
+            };
+            return test.setAndContinue(anim);
+        }));
     }
 
     @Override

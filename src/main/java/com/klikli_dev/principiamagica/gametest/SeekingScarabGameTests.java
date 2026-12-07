@@ -172,16 +172,20 @@ public class SeekingScarabGameTests {
         Vec3 start = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
         Vec3 dest = start.add(6.0, 0.0, 0.0);
         SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
-        entity.launch(start, dest, ScarabTarget.DESERT, true);
+        entity.launch(start, new Vec3(0.0, 0.0, 1.0), dest, ScarabTarget.DESERT, true);
         helper.getLevel().addFreshEntity(entity);
 
-        helper.runAfterDelay(10, () -> {
-            helper.assertTrue(entity.isAlive(), "Seeking scarab entity should still be flying at tick 10");
-            helper.assertTrue(entity.position().distanceTo(start) > 1.0, "Seeking scarab should have moved away from start");
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(entity.isAlive(), "Seeking scarab entity should still be active at tick 40");
+            helper.assertTrue(entity.position().distanceTo(start) > 0.5, "Seeking scarab should have dropped/walked away from start");
         });
 
-        helper.runAfterDelay(70, () -> {
-            helper.assertTrue(!entity.isAlive(), "Seeking scarab entity should have dissolved by tick 70");
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(entity.isAlive(), "Seeking scarab entity should still be flying at tick 80");
+        });
+
+        helper.runAfterDelay(190, () -> {
+            helper.assertTrue(!entity.isAlive(), "Seeking scarab entity should have dissolved by tick 190");
             helper.succeed();
         });
     }

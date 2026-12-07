@@ -162,11 +162,18 @@ public class SeekingScarabItem extends Item implements GeoItem, KaChargeable {
             Networking.sendTo(serverPlayer, new MessageScarabFeedback(hand, Feedback.LAUNCH, data.target()));
         }
         serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundRegistry.SCARAB_LAUNCH.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                SoundRegistry.SCARAB_SWITCH.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
 
-        Vec3 palmPos = player.getEyePosition().add(player.getLookAngle().scale(0.55)).add(0.0, -0.25, 0.0);
-        SeekingScarabEntity scarabEntity = new SeekingScarabEntity(serverLevel, palmPos.x, palmPos.y, palmPos.z);
-        scarabEntity.launch(palmPos, Vec3.atCenterOf(result.targetPos()), data.target(), result.close());
+        Vec3 look = player.getLookAngle();
+        Vec3 horizLook = new Vec3(look.x, 0.0, look.z);
+        if (horizLook.lengthSqr() > 1.0E-6) {
+            horizLook = horizLook.normalize();
+        } else {
+            horizLook = new Vec3(0.0, 0.0, 1.0);
+        }
+        Vec3 spawnPos = player.getEyePosition().add(horizLook.scale(0.65)).add(0.0, -0.35, 0.0);
+        SeekingScarabEntity scarabEntity = new SeekingScarabEntity(serverLevel, spawnPos.x, spawnPos.y, spawnPos.z);
+        scarabEntity.launch(spawnPos, horizLook, Vec3.atCenterOf(result.targetPos()), data.target(), result.close());
         serverLevel.addFreshEntity(scarabEntity);
 
         player.getCooldowns().addCooldown(stack, USE_COOLDOWN_TICKS);

@@ -1901,15 +1901,17 @@
 	],
 	"textures": [
 		{
-			"path": "",
+			"uuid": "8437b6d2-0c54-4200-bb44-d86e6405971b",
 			"name": "seeking_scarab",
-			"folder": "",
-			"namespace": "",
-			"id": "0",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABMElEQVR42u3XMYrCQBiG4ZzDQsTCwsrCc1gE7Kw8gZXVnkCsxdJSENwbWCx7AguPIFaytU3kD/xhjJNkdBWd8X3gwyROgvkyiRq16rUkn267eZVx3LiKbd/pqJNl+93PYm43I8dZfnXT6HHL1qNHe3YBp8OisoBb4l0BLjMg2AJcElwBkW9sJ/GfeFdAZz5JJLtVnKY2HGTL+p4tMk7H6v66zYweqyhvU0DvZ51GPrQuuxRg22ZGv8KK8jYF2D5cVQGH39HFyebXJd7cArcmCkX+qsvTXe5NuZpV01fHlk3p4262Sf42e3mVBFWAyz0dbAGux6cA3wq4d6oXMU/eiwLkyssMMP+GFsU27qMKcJkZwRbw8bdAsD+EHv0QBAAAAAAAAAAAAAAAAAAAAIBXOAPvP1nfpSFCdQAAAABJRU5ErkJggg==",
+			"path": "",
 			"width": 64,
 			"height": 64,
 			"uv_width": 64,
 			"uv_height": 64,
+			"folder": "",
+			"namespace": "",
+			"id": "0",
 			"particle": false,
 			"use_as_default": false,
 			"layers_enabled": false,
@@ -1923,9 +1925,7 @@
 			"visible": true,
 			"internal": true,
 			"saved": false,
-			"uuid": "8437b6d2-0c54-4200-bb44-d86e6405971b",
-			"relative_path": "",
-			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABMElEQVR42u3XMYrCQBiG4ZzDQsTCwsrCc1gE7Kw8gZXVnkCsxdJSENwbWCx7AguPIFaytU3kD/xhjJNkdBWd8X3gwyROgvkyiRq16rUkn267eZVx3LiKbd/pqJNl+93PYm43I8dZfnXT6HHL1qNHe3YBp8OisoBb4l0BLjMg2AJcElwBkW9sJ/GfeFdAZz5JJLtVnKY2HGTL+p4tMk7H6v66zYweqyhvU0DvZ51GPrQuuxRg22ZGv8KK8jYF2D5cVQGH39HFyebXJd7cArcmCkX+qsvTXe5NuZpV01fHlk3p4262Sf42e3mVBFWAyz0dbAGux6cA3wq4d6oXMU/eiwLkyssMMP+GFsU27qMKcJkZwRbw8bdAsD+EHv0QBAAAAAAAAAAAAAAAAAAAAIBXOAPvP1nfpSFCdQAAAABJRU5ErkJggg=="
+			"relative_path": ""
 		}
 	],
 	"animations": [
@@ -2815,6 +2815,165 @@
 			"blend_weight": "",
 			"start_delay": "",
 			"loop_delay": ""
+		},
+		{
+			"uuid": "12ba98c2-c3ac-4ede-95fa-ed50ad02ff5c",
+			"name": "animation.seeking_scarab.walk",
+			"loop": "loop",
+			"override": false,
+			"length": 0.4,
+			"snapping": 24,
+			"selected": false,
+			"anim_time_update": "",
+			"blend_weight": "",
+			"start_delay": "",
+			"loop_delay": "",
+			"animators": {
+				"9d97c082-5546-4ce3-b2a5-d9c4e87df0b5": {
+					"name": "body",
+					"type": "bone",
+					"keyframes": [
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "3",
+									"z": "-2"
+								}
+							],
+							"uuid": "1c615950-1a33-4200-a797-f873080f59fa",
+							"time": 0,
+							"color": -1,
+							"interpolation": "catmullrom"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "-3",
+									"z": "2"
+								}
+							],
+							"uuid": "5ddc6024-de26-482e-8b0a-846918485876",
+							"time": 0.2,
+							"color": -1,
+							"interpolation": "catmullrom"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "3",
+									"z": "-2"
+								}
+							],
+							"uuid": "21283765-24e6-4dc7-bbc1-0099c49420c9",
+							"time": 0.4,
+							"color": -1,
+							"interpolation": "catmullrom"
+						}
+					]
+				},
+				"075c0a86-8ccc-4de6-9b29-4d4e62b6835b": {
+					"name": "legs_left",
+					"type": "bone",
+					"keyframes": [
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "18",
+									"y": "0",
+									"z": "-8"
+								}
+							],
+							"uuid": "6679662f-bd2e-4e87-90ef-2bc840cc4c47",
+							"time": 0,
+							"color": -1,
+							"interpolation": "linear"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "-18",
+									"y": "0",
+									"z": "8"
+								}
+							],
+							"uuid": "30d55c50-8ae0-442c-b9b7-ba1d542e4cd4",
+							"time": 0.2,
+							"color": -1,
+							"interpolation": "linear"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "18",
+									"y": "0",
+									"z": "-8"
+								}
+							],
+							"uuid": "ca6fc57c-ef7e-4fa5-af09-b73b1ba915ba",
+							"time": 0.4,
+							"color": -1,
+							"interpolation": "linear"
+						}
+					]
+				},
+				"cece10b3-c286-419a-a624-5d0725465089": {
+					"name": "legs_right",
+					"type": "bone",
+					"keyframes": [
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "-18",
+									"y": "0",
+									"z": "8"
+								}
+							],
+							"uuid": "1ac7f2e5-cfe9-4316-9745-60231629ee78",
+							"time": 0,
+							"color": -1,
+							"interpolation": "linear"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "18",
+									"y": "0",
+									"z": "-8"
+								}
+							],
+							"uuid": "75346dea-944e-42b3-9af5-a18cc560b369",
+							"time": 0.2,
+							"color": -1,
+							"interpolation": "linear"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "-18",
+									"y": "0",
+									"z": "8"
+								}
+							],
+							"uuid": "b1e4592d-9a7e-42ed-b278-7b6793c5817b",
+							"time": 0.4,
+							"color": -1,
+							"interpolation": "linear"
+						}
+					]
+				}
+			}
 		}
 	],
 	"variable_placeholders": "",
