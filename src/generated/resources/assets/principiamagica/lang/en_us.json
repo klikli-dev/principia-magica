@@ -528,6 +528,7 @@
   "config.jade.plugin_principiamagica.libation": "Libation",
   "config.principiamagica.block_hud": "Block info in HUD",
   "config.principiamagica.jade_info": "Libation info in Jade",
+  "config.principiamagica.scarab_line_of_sight_halo": "Seeking Scarab out-of-sight halo",
   "config.principiamagica.scribes_desk_tutorial_seen": "Scribe's Desk tutorial seen",
   "config.principiamagica.sight_eye_scroll_slot": "Scroll to the Sight eye slot",
   "config.principiamagica.sight_glint_budget": "Sight glint scan budget",

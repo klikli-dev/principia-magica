@@ -33,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -216,6 +217,88 @@ public class SeekingScarabGameTests {
             helper.assertTrue(after.charges() == 5, "Failed async search should refund 1 charge (4 -> 5), got " + after.charges());
             helper.succeed();
         });
+    }
+
+    public static void swimsUnderwaterTowardTarget(GameTestHelper helper) {
+        buildPool(helper);
+        Vec3 start = helper.absoluteVec(new Vec3(2.5, 3.0, 2.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(12.5, 3.0, 2.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(entity.isAlive(), "Scarab should still be swimming at tick 60");
+            helper.assertTrue(entity.getPhase() == SeekingScarabEntity.Phase.SWIM, "Scarab in water should swim, phase=" + entity.getPhase());
+            helper.assertTrue(entity.isInWater(), "Scarab should stay in the water");
+            double moved = entity.position().x - start.x;
+            helper.assertTrue(moved > 2.0, "Scarab should have swum toward the underwater target, moved " + moved);
+            helper.succeed();
+        });
+    }
+
+    public static void fallingIntoWaterSwims(GameTestHelper helper) {
+        buildPool(helper);
+        Vec3 start = helper.absoluteVec(new Vec3(2.5, 5.2, 2.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(13.5, 3.0, 13.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(entity.isAlive(), "Scarab dropped into the pool should still be alive at tick 60");
+            helper.assertTrue(entity.getPhase() == SeekingScarabEntity.Phase.SWIM,
+                    "Falling into water should switch to swimming, phase=" + entity.getPhase());
+            helper.succeed();
+        });
+    }
+
+    public static void swimLeashHoldsScarabNearOwner(GameTestHelper helper) {
+        buildPool(helper);
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        owner.setPos(helper.absoluteVec(new Vec3(2.5, 3.0, 2.5)));
+        Vec3 start = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(14.5, 3.0, 14.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        entity.setOwner(owner.getUUID());
+        helper.getLevel().addFreshEntity(entity);
+
+        helper.runAfterDelay(160, () -> {
+            helper.assertTrue(entity.isAlive(), "Leashed scarab should still be alive at tick 160");
+            double dist = entity.position().distanceTo(owner.position());
+            helper.assertTrue(dist <= 8.5, "Leash should keep the scarab within 8 blocks of its owner, dist=" + dist);
+            helper.assertTrue(dist >= 6.0, "Scarab should advance to the leash edge rather than stay at the owner, dist=" + dist);
+            helper.succeed();
+        });
+    }
+
+    public static void swimDissolvesOnArrivalUnderwater(GameTestHelper helper) {
+        buildPool(helper);
+        Vec3 start = helper.absoluteVec(new Vec3(9.5, 3.0, 2.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(10.5, 3.0, 2.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(!entity.isAlive(), "Scarab should dissolve once it reaches the underwater target");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Fills a 14x14 pool with a stone seabed at y=1 and water at y=2..4 within the test area.
+     */
+    private static void buildPool(GameTestHelper helper) {
+        for (int x = 1; x <= 14; x++) {
+            for (int z = 1; z <= 14; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+                for (int y = 2; y <= 4; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.WATER);
+                }
+            }
+        }
     }
 
     private static ImbuingTroughBlockEntity trough(GameTestHelper helper, BlockPos pos) {

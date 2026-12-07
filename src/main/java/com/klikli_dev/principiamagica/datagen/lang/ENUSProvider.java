@@ -92,6 +92,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("config.principiamagica.sight_eye_scroll_slot", "Scroll to the Sight eye slot");
         this.add("config.principiamagica.sight_glint_radius", "Sight glint radius");
         this.add("config.principiamagica.sight_glint_budget", "Sight glint scan budget");
+        this.add("config.principiamagica.scarab_line_of_sight_halo", "Seeking Scarab out-of-sight halo");
 
         this.add("key.principiamagica.sight_eye", "Sight Eye");
         this.add("key.category.principiamagica.principia_magica", "Principia Magica");

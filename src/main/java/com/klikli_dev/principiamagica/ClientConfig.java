@@ -57,6 +57,14 @@ public class ClientConfig {
             .defineInRange("sightGlintBudget", 256, 32, 4096);
 
     /**
+     * Shows a brief ring of glints around the Seeking Scarab while its owner cannot see it, for example behind a wall. Only the owner sees it.
+     */
+    public static final ModConfigSpec.BooleanValue SCARAB_LINE_OF_SIGHT_HALO = BUILDER
+            .comment("Show a brief ring of glints around the Seeking Scarab while you cannot see it, for example behind a wall. Only its owner sees it.")
+            .translation("config.principiamagica.scarab_line_of_sight_halo")
+            .define("scarabLineOfSightHalo", true);
+
+    /**
      * Set once the Scribe's Desk tutorial has opened for the first time, so it opens automatically only once.
      */
     public static final ModConfigSpec.BooleanValue SCRIBES_DESK_TUTORIAL_SEEN = BUILDER

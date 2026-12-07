@@ -11,11 +11,14 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.magicparticleslib.premade.particle.glow.GlowParticleOptions;
+import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageScarabFeedback;
 import com.klikli_dev.principiamagica.network.messages.MessageScarabFeedback.Feedback;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -31,10 +34,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -44,6 +52,10 @@ import java.util.UUID;
  * Spectral golden scarab released by the {@link SeekingScarabItem}. Drops to the floor in front of the player,
  * walks 1-2 blocks in the player's look direction, turns toward the nearest unvisited ruin, and flies away
  * (or dives straight down when close) leaving a slow-drifting, lingering Gleam trail.
+ * <p>
+ * In water, or when the destination lies in a water column (ocean ruins), the scarab swims instead: it paddles toward the
+ * seabed-level goal in short bursts and is leashed to its owner, waiting when the owner falls more than
+ * {@link #LEASH_RADIUS} blocks behind and returning when they fall more than {@link #LEASH_RETURN_DISTANCE} behind.
  */
 public class SeekingScarabEntity extends Entity implements GeoEntity {
 
@@ -52,7 +64,9 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         WALK,
         SCAN,
         TURN,
-        FLY;
+        FLY,
+        /** Appended last so that saved phase ordinals stay valid. */
+        SWIM;
 
         public static Phase byOrdinal(int ordinal) {
             Phase[] values = values();
@@ -66,12 +80,15 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_TARGET = SynchedEntityData.defineId(SeekingScarabEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_CLOSE = SynchedEntityData.defineId(SeekingScarabEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(SeekingScarabEntity.class, EntityDataSerializers.INT);
+    /** Entity id of the owning player, or -1, so that clients can tell whether the scarab is theirs. */
+    private static final EntityDataAccessor<Integer> DATA_OWNER_ID = SynchedEntityData.defineId(SeekingScarabEntity.class, EntityDataSerializers.INT);
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.walk");
     private static final RawAnimation FLY_ANIM = RawAnimation.begin()
             .thenPlay("animation.seeking_scarab.takeoff")
             .thenLoop("animation.seeking_scarab.fly");
+    private static final RawAnimation SWIM_ANIM = RawAnimation.begin().thenLoop("animation.seeking_scarab.swim");
     private static final byte DISSOLVE_EVENT = 10;
 
     private static final int MAX_FALL_TICKS = 24;
@@ -84,6 +101,37 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     private static final double FAR_FLIGHT_DISTANCE = 18.0;
     private static final double CLOSE_DIRECT_THRESHOLD = 22.0;
     private static final int GLEAM_COLOR = 0xEEC348;
+
+    private static final double SWIM_SPEED = 0.14;
+    private static final double SWIM_GLIDE_FACTOR = 0.25;
+    private static final int SWIM_PADDLE_PERIOD = 24;
+    private static final int SWIM_PADDLE_TICKS = 10;
+    private static final double SWIM_MAX_VERTICAL = 0.10;
+    private static final double SWIM_CLIMB = 0.12;
+    private static final double SWIM_HOP = 1.0;
+    private static final double SWIM_ARRIVE_HORIZONTAL = 2.5;
+    private static final double SWIM_ARRIVE_VERTICAL = 3.0;
+    private static final int SWIM_MAX_TICKS = 20 * 60 * 6;
+    private static final int OWNER_LOST_MAX_TICKS = 100;
+    /** The scarab never advances further than this from its owner. */
+    private static final double LEASH_RADIUS = 8.0;
+    /** Beyond this distance the scarab turns back toward its owner until it is within {@link #LEASH_RADIUS} again. */
+    private static final double LEASH_RETURN_DISTANCE = 20.0;
+    /** Water blocks between the surface and the seabed at which a column counts as underwater. */
+    private static final int WATER_COLUMN_MIN_DEPTH = 3;
+    /** Height above the seabed at which the scarab hovers while swimming to an underwater target. */
+    private static final double SEABED_HOVER = 1.0;
+
+    /** Client only: a soft ring of glints around the scarab every this many ticks. */
+    private static final int PULSE_PERIOD = 30;
+    private static final int PULSE_PARTICLES = 6;
+    private static final double PULSE_RADIUS = 0.3;
+    private static final int PULSE_AGE = 24;
+    /** Client only: the owner gets a glint halo when the scarab is out of their line of sight, within this range. */
+    private static final double HALO_RANGE = 24.0;
+    private static final int HALO_PARTICLES = 8;
+    private static final int HALO_AGE = 18;
+    private static final int HALO_COOLDOWN = 40;
 
     private static final long SEARCH_TIME_BUDGET_NANOS = 1_500_000L;
     private static final int SEARCH_MAX_UNCACHED_PER_TICK = 4;
@@ -106,6 +154,11 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     private boolean directDive;
     private int phaseTicks;
     private int flightMaxTicks = FAR_FLIGHT_TICKS;
+
+    private boolean swimReturning;
+    private int ownerLostTicks;
+    /** Client only: ticks until the owner's out-of-sight halo may flare again. */
+    private int haloCooldown;
 
     public SeekingScarabEntity(EntityType<? extends SeekingScarabEntity> type, Level level) {
         super(type, level);
@@ -178,6 +231,13 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         return this.entityData.get(DATA_CLOSE);
     }
 
+    /**
+     * Sets the player the scarab is leashed to while swimming. Launches reset the owner, so set it after launching.
+     */
+    public void setOwner(@Nullable UUID ownerUuid) {
+        this.ownerUuid = ownerUuid;
+    }
+
     public Phase getPhase() {
         return Phase.byOrdinal(this.entityData.get(DATA_PHASE));
     }
@@ -191,6 +251,7 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         entityData.define(DATA_TARGET, ScarabTarget.DESERT.ordinal());
         entityData.define(DATA_CLOSE, false);
         entityData.define(DATA_PHASE, Phase.FALL.ordinal());
+        entityData.define(DATA_OWNER_ID, -1);
     }
 
     @Override
@@ -205,16 +266,28 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
                     return;
                 }
             }
+            this.syncOwnerId(serverLevel);
             this.phaseTicks++;
             switch (this.getPhase()) {
                 case FALL -> this.tickFall();
                 case WALK -> this.tickWalk();
                 case SCAN -> this.tickScan();
-                case TURN -> this.tickTurn();
+                case TURN -> this.tickTurn(serverLevel);
                 case FLY -> this.tickFly(prevPos);
+                case SWIM -> this.tickSwim(serverLevel, prevPos);
             }
         } else {
             this.spawnTrailParticles(prevPos, this.position());
+            this.spawnAmbientParticles();
+            this.tickOwnerLineOfSightHalo();
+        }
+    }
+
+    private void syncOwnerId(ServerLevel serverLevel) {
+        Player owner = this.findOwner(serverLevel);
+        int id = owner == null ? -1 : owner.getId();
+        if (this.entityData.get(DATA_OWNER_ID) != id) {
+            this.entityData.set(DATA_OWNER_ID, id);
         }
     }
 
@@ -227,6 +300,10 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.setXRot(0.0F);
 
         if (this.onGround() || this.isInWater() || this.phaseTicks >= MAX_FALL_TICKS) {
+            if (this.isInWater()) {
+                this.beginSwim();
+                return;
+            }
             this.setDeltaMovement(Vec3.ZERO);
             this.setPhase(Phase.WALK);
             this.phaseTicks = 0;
@@ -235,11 +312,16 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
     private void tickWalk() {
         this.noPhysics = false;
-        Vec3 step = new Vec3(this.lookDir.x * WALK_SPEED, this.isInWater() ? 0.0 : -0.08, this.lookDir.z * WALK_SPEED);
+        Vec3 step = new Vec3(this.lookDir.x * WALK_SPEED, -0.08, this.lookDir.z * WALK_SPEED);
         this.move(MoverType.SELF, step);
         this.setDeltaMovement(step);
         this.setYRot(this.lookYaw);
         this.setXRot(0.0F);
+
+        if (this.isInWater()) {
+            this.beginSwim();
+            return;
+        }
 
         if (this.phaseTicks >= WALK_TICKS || (this.horizontalCollision && this.phaseTicks >= 6)) {
             this.setDeltaMovement(Vec3.ZERO);
@@ -340,7 +422,7 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         return true;
     }
 
-    private void tickTurn() {
+    private void tickTurn(ServerLevel serverLevel) {
         this.noPhysics = false;
         float t = Mth.clamp(this.phaseTicks / (float) TURN_TICKS, 0.0F, 1.0F);
         float smooth = t * t * (3.0F - 2.0F * t);
@@ -349,8 +431,144 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.setXRot(0.0F);
 
         if (this.phaseTicks >= TURN_TICKS) {
-            this.beginFlight();
+            if (this.shouldSwim(serverLevel)) {
+                this.beginSwim();
+                serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
+                        SoundRegistry.SCARAB_LAUNCH.get(), SoundSource.NEUTRAL, 0.9F, 1.0F);
+            } else {
+                this.beginFlight();
+            }
         }
+    }
+
+    /**
+     * Swims instead of flying when the scarab is already in water, or when its destination lies in a water column.
+     */
+    private boolean shouldSwim(ServerLevel serverLevel) {
+        return this.isInWater() || isWaterColumn(serverLevel, Mth.floor(this.rawDestination.x), Mth.floor(this.rawDestination.z));
+    }
+
+    private void beginSwim() {
+        this.setPhase(Phase.SWIM);
+        this.phaseTicks = 0;
+        this.swimReturning = false;
+        this.ownerLostTicks = 0;
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private static boolean isWaterColumn(ServerLevel level, int x, int z) {
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+        return surface - floor >= WATER_COLUMN_MIN_DEPTH;
+    }
+
+    /**
+     * The point the scarab swims to: a hover just above the seabed for underwater destinations, otherwise the destination itself.
+     */
+    private Vec3 swimGoal(ServerLevel level) {
+        Vec3 dest = this.rawDestination;
+        int x = Mth.floor(dest.x);
+        int z = Mth.floor(dest.z);
+        if (!isWaterColumn(level, x, z)) {
+            return dest;
+        }
+        int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+        return new Vec3(dest.x, floor + SEABED_HOVER, dest.z);
+    }
+
+    @Nullable
+    private Player findOwner(ServerLevel level) {
+        return this.ownerUuid == null ? null : level.getPlayerByUUID(this.ownerUuid);
+    }
+
+    /**
+     * Buoyant swimming toward the goal in paddling bursts, leashed to the owner. Also walks when out of the water, so the
+     * scarab can leave a pool or wade to an underwater ruin from the shore.
+     */
+    private void tickSwim(ServerLevel serverLevel, Vec3 prevPos) {
+        this.noPhysics = false;
+        if (this.phaseTicks >= SWIM_MAX_TICKS) {
+            this.dissolve(serverLevel);
+            return;
+        }
+
+        Vec3 pos = this.position();
+        Vec3 goal = this.swimGoal(serverLevel);
+        if (Math.hypot(goal.x - pos.x, goal.z - pos.z) <= SWIM_ARRIVE_HORIZONTAL
+                && Math.abs(goal.y - pos.y) <= SWIM_ARRIVE_VERTICAL) {
+            this.dissolve(serverLevel);
+            return;
+        }
+
+        boolean wet = this.isInWater();
+        Player owner = this.findOwner(serverLevel);
+        Vec3 aim = goal;
+        boolean hold = false;
+        if (owner == null) {
+            if (this.ownerUuid != null && ++this.ownerLostTicks >= OWNER_LOST_MAX_TICKS) {
+                this.dissolve(serverLevel);
+                return;
+            }
+        } else {
+            this.ownerLostTicks = 0;
+            Vec3 ownerPos = owner.position();
+            double dist = pos.distanceTo(ownerPos);
+            if (dist > LEASH_RETURN_DISTANCE) {
+                this.swimReturning = true;
+            } else if (dist <= LEASH_RADIUS) {
+                this.swimReturning = false;
+            }
+            if (this.swimReturning) {
+                aim = ownerPos;
+            } else if (dist > LEASH_RADIUS) {
+                hold = true;
+            }
+        }
+
+        Vec3 toAim = new Vec3(aim.x - pos.x, 0.0, aim.z - pos.z);
+        double horizLength = toAim.length();
+        Vec3 dir = horizLength > 1.0E-4 ? toAim.scale(1.0 / horizLength) : Vec3.ZERO;
+
+        int cycle = this.phaseTicks % SWIM_PADDLE_PERIOD;
+        boolean paddling = cycle < SWIM_PADDLE_TICKS;
+        double speed = !wet ? WALK_SPEED : paddling ? SWIM_SPEED : SWIM_SPEED * SWIM_GLIDE_FACTOR;
+        Vec3 horiz = hold ? Vec3.ZERO : dir.scale(speed);
+        if (!hold && owner != null && !this.swimReturning
+                && pos.add(horiz.x, 0.0, horiz.z).distanceTo(owner.position()) > LEASH_RADIUS) {
+            horiz = Vec3.ZERO;
+            hold = true;
+        }
+
+        double vy;
+        if (wet) {
+            double targetY = hold ? pos.y : goal.y;
+            vy = Mth.clamp((targetY - pos.y) * 0.06, -SWIM_MAX_VERTICAL, SWIM_MAX_VERTICAL);
+            vy += Math.sin(this.phaseTicks * 0.2) * 0.01;
+            if (cycle == 0 && !hold) {
+                vy += 0.03;
+            }
+        } else if (this.onGround()) {
+            vy = 0.0;
+        } else {
+            vy = this.getDeltaMovement().y * 0.98 - 0.055;
+        }
+
+        this.move(MoverType.SELF, new Vec3(horiz.x, vy, horiz.z));
+        // Climb over ruin walls in water, and hop one-block steps on land, so the scarab does not stall at the shore.
+        if (this.horizontalCollision && (wet || this.onGround())) {
+            this.move(MoverType.SELF, new Vec3(0.0, wet ? SWIM_CLIMB : SWIM_HOP, 0.0));
+        }
+
+        Vec3 moved = this.position().subtract(prevPos);
+        this.setDeltaMovement(moved);
+        this.updateRotationFromVelocity(moved);
+    }
+
+    private void dissolve(ServerLevel serverLevel) {
+        serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
+                SoundRegistry.SCARAB_DISSOLVE.get(), SoundSource.NEUTRAL, 0.7F, 1.0F);
+        serverLevel.broadcastEntityEvent(this, DISSOLVE_EVENT);
+        this.discard();
     }
 
     private void beginFlight() {
@@ -515,6 +733,77 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         }
     }
 
+    /**
+     * Client only. Bubbles while in water, and a soft periodic ring of glints so the scarab reads as lit in any light.
+     */
+    private void spawnAmbientParticles() {
+        RandomSource random = this.random;
+        int color = blendRibbonColor(this.getTarget().tintColor());
+
+        if (this.isInWater() && this.tickCount % 3 == 0) {
+            this.level().addParticle(
+                    ParticleTypes.BUBBLE,
+                    this.getX() + (random.nextDouble() - 0.5) * 0.12,
+                    this.getY() + 0.12,
+                    this.getZ() + (random.nextDouble() - 0.5) * 0.12,
+                    0.0, 0.05, 0.0
+            );
+        }
+
+        if (this.tickCount % PULSE_PERIOD == 0) {
+            for (int i = 0; i < PULSE_PARTICLES; i++) {
+                double angle = Math.PI * 2.0 * i / PULSE_PARTICLES;
+                this.level().addParticle(
+                        GlowParticleOptions.of(0xFF000000 | color).size(0.045F).age(PULSE_AGE),
+                        this.getX() + Math.cos(angle) * PULSE_RADIUS,
+                        this.getY() + 0.15,
+                        this.getZ() + Math.sin(angle) * PULSE_RADIUS,
+                        0.0, 0.002, 0.0
+                );
+            }
+        }
+    }
+
+    /**
+     * Client only. When the owner cannot see the scarab (behind a wall, around a corner), a brief ring of glints flares around it.
+     * Only the owner's client spawns it, and only while {@code ClientConfig.SCARAB_LINE_OF_SIGHT_HALO} is on.
+     */
+    private void tickOwnerLineOfSightHalo() {
+        if (this.haloCooldown > 0) {
+            this.haloCooldown--;
+            return;
+        }
+        if (this.tickCount % 5 != 0 || !ClientConfig.SCARAB_LINE_OF_SIGHT_HALO.get()) {
+            return;
+        }
+        if (!(this.level().getEntity(this.entityData.get(DATA_OWNER_ID)) instanceof Player owner) || !owner.isLocalPlayer()) {
+            return;
+        }
+        if (owner.position().distanceToSqr(this.position()) > HALO_RANGE * HALO_RANGE) {
+            return;
+        }
+
+        Vec3 eye = owner.getEyePosition();
+        Vec3 target = this.position().add(0.0, 0.1, 0.0);
+        BlockHitResult hit = this.level().clip(new ClipContext(eye, target, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, owner));
+        if (hit.getType() == HitResult.Type.MISS) {
+            return;
+        }
+
+        int color = blendRibbonColor(this.getTarget().tintColor());
+        for (int i = 0; i < HALO_PARTICLES; i++) {
+            double angle = Math.PI * 2.0 * i / HALO_PARTICLES;
+            this.level().addParticle(
+                    GlowParticleOptions.of(0xFF000000 | color).size(0.05F).age(HALO_AGE),
+                    this.getX() + Math.cos(angle) * 0.42,
+                    this.getY() + 0.2,
+                    this.getZ() + Math.sin(angle) * 0.42,
+                    0.0, 0.0, 0.0
+            );
+        }
+        this.haloCooldown = HALO_COOLDOWN;
+    }
+
     @Override
     public void handleEntityEvent(byte id) {
         if (id == DISSOLVE_EVENT && this.level().isClientSide()) {
@@ -579,7 +868,19 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.flightMaxTicks = input.getIntOr("FlightMaxTicks", FAR_FLIGHT_TICKS);
         this.flightStartPos = new Vec3(input.getDoubleOr("StartX", this.getX()), input.getDoubleOr("StartY", this.getY()), input.getDoubleOr("StartZ", this.getZ()));
         this.flightTargetPos = new Vec3(input.getDoubleOr("TargetX", this.getX()), input.getDoubleOr("TargetY", this.getY()), input.getDoubleOr("TargetZ", this.getZ()));
+        this.ownerUuid = parseUuid(input.getStringOr("Owner", ""));
         this.noPhysics = this.getPhase() == Phase.FLY;
+    }
+
+    private static @Nullable UUID parseUuid(String value) {
+        if (value.isEmpty()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     @Override
@@ -605,6 +906,9 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         output.putDouble("TargetX", this.flightTargetPos.x);
         output.putDouble("TargetY", this.flightTargetPos.y);
         output.putDouble("TargetZ", this.flightTargetPos.z);
+        if (this.ownerUuid != null) {
+            output.putString("Owner", this.ownerUuid.toString());
+        }
     }
 
     @Override
@@ -614,6 +918,8 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
                 case FALL, SCAN -> IDLE_ANIM;
                 case WALK, TURN -> WALK_ANIM;
                 case FLY -> FLY_ANIM;
+                // Paddling while in water; walking gait when the scarab wades out onto land.
+                case SWIM -> test.animatable().isInWater() ? SWIM_ANIM : WALK_ANIM;
             };
             return test.setAndContinue(anim);
         }));

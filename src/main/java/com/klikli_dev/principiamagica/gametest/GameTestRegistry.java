@@ -1069,6 +1069,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SEARCH_SESSION_REFUNDS_WHEN_EMPTY =
             TEST_FUNCTIONS.register("scarab_search_session_refunds_when_empty", () -> SeekingScarabGameTests::searchSessionRefundsWhenEmpty);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SWIMS_UNDERWATER_TOWARD_TARGET =
+            TEST_FUNCTIONS.register("scarab_swims_underwater_toward_target", () -> SeekingScarabGameTests::swimsUnderwaterTowardTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_FALLING_INTO_WATER_SWIMS =
+            TEST_FUNCTIONS.register("scarab_falling_into_water_swims", () -> SeekingScarabGameTests::fallingIntoWaterSwims);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SWIM_LEASH_HOLDS_NEAR_OWNER =
+            TEST_FUNCTIONS.register("scarab_swim_leash_holds_near_owner", () -> SeekingScarabGameTests::swimLeashHoldsScarabNearOwner);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SWIM_DISSOLVES_ON_ARRIVAL =
+            TEST_FUNCTIONS.register("scarab_swim_dissolves_on_arrival", () -> SeekingScarabGameTests::swimDissolvesOnArrivalUnderwater);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE =
             TEST_FUNCTIONS.register("alchemy_dregs_jar_supports_vessel_above", () -> AlchemyGameTests::dregsJarSupportsVesselAbove);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =
@@ -2021,6 +2033,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SCARAB_NONE_IN_RANGE_KEEPS_CHARGE, environment, structure, 40, 0);
         registerTest(event, SCARAB_ENTITY_FLIES_AND_DISSOLVES, environment, structure, 240, 0);
         registerTest(event, SCARAB_SEARCH_SESSION_REFUNDS_WHEN_EMPTY, environment, structure, 40, 0);
+        registerTest(event, SCARAB_SWIMS_UNDERWATER_TOWARD_TARGET, environment, structure, 100, 0);
+        registerTest(event, SCARAB_FALLING_INTO_WATER_SWIMS, environment, structure, 100, 0);
+        registerTest(event, SCARAB_SWIM_LEASH_HOLDS_NEAR_OWNER, environment, structure, 200, 0);
+        registerTest(event, SCARAB_SWIM_DISSOLVES_ON_ARRIVAL, environment, structure, 40, 0);
     }
 
     private static void registerScriptoriaTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

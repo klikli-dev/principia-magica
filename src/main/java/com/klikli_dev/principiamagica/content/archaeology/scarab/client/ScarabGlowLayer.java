@@ -12,6 +12,7 @@ import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.util.LightCoordsUtil;
 
 /**
  * Emissive glowmask layer for the Seeking Scarab that tints and dims/brightens the inlaid Gleam veins
@@ -23,6 +24,14 @@ public class ScarabGlowLayer<T extends GeoAnimatable, O, R extends GeoRenderStat
 
     public ScarabGlowLayer(GeoRenderer<T, O, R> renderer) {
         super(renderer);
+    }
+
+    /**
+     * Always full sky light, so the Gleam veins stay bright underwater and in caves. The glowmask is not lit by the world.
+     */
+    @Override
+    protected int getBrightness(R renderState) {
+        return LightCoordsUtil.FULL_SKY;
     }
 
     @Override
