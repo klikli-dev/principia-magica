@@ -1,0 +1,82 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/scribes_desk_scribe"
+      },
+      "when": {
+        "facing": "north",
+        "part": "scribe"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/scribes_desk_offering"
+      },
+      "when": {
+        "facing": "north",
+        "part": "offering"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/scribes_desk_scribe",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "part": "scribe"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/scribes_desk_offering",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "part": "offering"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/scribes_desk_scribe",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "part": "scribe"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/scribes_desk_offering",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "part": "offering"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/scribes_desk_scribe",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "part": "scribe"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/scribes_desk_offering",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "part": "offering"
+      }
+    }
+  ]
+}

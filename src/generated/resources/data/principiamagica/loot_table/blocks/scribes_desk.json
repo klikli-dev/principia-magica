@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "principiamagica:scribes_desk",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "part": "scribe"
+              }
+            }
+          ],
+          "name": "principiamagica:scribes_desk"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "principiamagica:blocks/scribes_desk"
+}

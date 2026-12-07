@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.PapyrusVaseBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
+import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
@@ -103,6 +104,16 @@ public class BlockRegistry {
                     .mapColor(MapColor.TERRACOTTA_RED)
                     .strength(HARDNESS, 6.0F)
                     .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    /**
+     * Where decree notes are solved, see {@link ScribesDeskBlock}.
+     */
+    public static final DeferredBlock<ScribesDeskBlock> SCRIBES_DESK = BLOCKS.registerBlock("scribes_desk", ScribesDeskBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_YELLOW)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
                     .noOcclusion());
 
     public static final DeferredBlock<AlembicBlock> ALEMBIC = BLOCKS.registerBlock("alembic", AlembicBlock::new,

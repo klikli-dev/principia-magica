@@ -10,7 +10,6 @@ import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingTargets;
 import com.klikli_dev.principiamagica.content.golem.job.JobOptionValues;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
-import com.klikli_dev.principiamagica.content.golem.workplace.CarvedGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
@@ -52,9 +51,7 @@ public class PersistenceGameTests {
         golem.setAnchor(GlobalPos.of(level.dimension(), helper.absolutePos(GOLEM_POS)));
         golem.setMode(GolemMode.FOLLOW);
 
-        WorkFootprint footprint = WorkFootprint.of(
-                new CarvedGlyph(helper.absolutePos(new BlockPos(0, 1, 0)), Direction.UP),
-                new CarvedGlyph(helper.absolutePos(new BlockPos(4, 3, 4)), Direction.EAST)).moved(2);
+        WorkFootprint footprint = WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(4, 3, 4))).moved(2);
         ContainerLink link = new ContainerLink(helper.absolutePos(CHEST_POS), Direction.UP, ContainerRole.DEPOSIT);
         golem.updateWorkplace(workplace -> workplace
                 .withFootprints(List.of(footprint))

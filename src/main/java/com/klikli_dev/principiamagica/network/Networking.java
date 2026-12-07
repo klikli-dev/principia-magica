@@ -12,6 +12,10 @@ import com.klikli_dev.principiamagica.network.messages.MessagePickUpCorner;
 import com.klikli_dev.principiamagica.network.messages.MessageResizeCorner;
 import com.klikli_dev.principiamagica.network.messages.MessageSetGolemMode;
 import com.klikli_dev.principiamagica.network.messages.MessageSetJobOption;
+import com.klikli_dev.principiamagica.network.messages.MessageSightRead;
+import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskAction;
+import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskView;
+import com.klikli_dev.principiamagica.network.messages.MessageSyncLexicon;
 import com.klikli_dev.principiamagica.network.messages.MessageTargetLink;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +30,9 @@ public class Networking {
 
         //to client
         registrar.playToClient(MessageSyncGolemWorkplace.TYPE, MessageSyncGolemWorkplace.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageSyncLexicon.TYPE, MessageSyncLexicon.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageScribesDeskView.TYPE, MessageScribesDeskView.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageScribesDeskAction.TYPE, MessageScribesDeskAction.STREAM_CODEC, MessageHandler::handle);
 
         //to server
         registrar.playToServer(MessageSetGolemMode.TYPE, MessageSetGolemMode.STREAM_CODEC, MessageHandler::handle);
@@ -36,6 +43,7 @@ public class Networking {
         registrar.playToServer(MessageLiftPending.TYPE, MessageLiftPending.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageResizeCorner.TYPE, MessageResizeCorner.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessagePickUpCorner.TYPE, MessagePickUpCorner.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageSightRead.TYPE, MessageSightRead.STREAM_CODEC, MessageHandler::handle);
     }
 
     public static <T extends Message> void sendTo(ServerPlayer player, T message) {

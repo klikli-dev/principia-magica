@@ -4,11 +4,14 @@
 
 package com.klikli_dev.principiamagica.datagen.research;
 
+import com.klikli_dev.modonomicon.api.datagen.research.ResearchActionModel;
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchDisplayModel;
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchFactRef;
 import com.klikli_dev.modonomicon.api.datagen.research.SingleResearchSubProvider;
 import com.klikli_dev.modonomicon.research.data.ResearchGroups;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.datagen.decree.DecreeCopies;
+import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.ResearchTriggerTypeRegistry;
 import net.minecraft.resources.Identifier;
@@ -20,6 +23,11 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
 
     public static final ResearchFactRef GOLEM_PLACED = factRef("golem_placed");
     public static final ResearchFactRef GOLEM_GIVEN_AXIOM = factRef("golem_given_axiom");
+
+    /**
+     * Granted by reading the solved natron decree note, see {@code DecreeProgression}. The fact is not hooked, so it is declared directly.
+     */
+    public static final ResearchFactRef DECREE_NATRON = factRef("decree_natron");
 
     public PrincipiaResearch() {
         super("principia", PrincipiaMagica.MODID);
@@ -38,6 +46,16 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
                 .declareFact(GOLEM_GIVEN_AXIOM.id().getPath());
         this.factDisplay(golemGivenAxiomFact, ItemRegistry.AXIOM_OF_HARVEST.get(), "Give a golem an axiom",
                 "Hold a fired axiom and right-click the golem with it.");
+
+        this.research().fact(DECREE_NATRON);
+        this.factDisplay(DECREE_NATRON, ItemRegistry.NATRON.get(), "Solve the natron decree",
+                "Fill every gap of the natron decree at a Scribe's Desk, then read the note.");
+
+        // The copy fact is granted by the natron note stage. Its action gives a copy of the note for a clay ball, see DecreeCopies.
+        ResearchFactRef copyFact = DecreeCopies.copyFact(DECREE_NATRON);
+        this.research().fact(copyFact);
+        this.factDisplay(copyFact, ItemRegistry.DECREE_NOTE.get(), "Request a copy of the natron decree",
+                "A blank copy of the natron decree's note, for one clay ball.", DecreeCopies.copyAction(PrincipiaDecrees.NATRON));
     }
 
     /**
@@ -45,13 +63,21 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
      * Golem events have no default presenter, so the facts are grouped into the knowledge category, like the advancements they replace.
      */
     private void factDisplay(ResearchFactRef fact, Item icon, String title, @Nullable String description) {
+        this.factDisplay(fact, icon, title, description, null);
+    }
+
+    /**
+     * As {@link #factDisplay(ResearchFactRef, Item, String, String)}, and the fact's research action, if any, is shown with the fact.
+     */
+    private void factDisplay(ResearchFactRef fact, Item icon, String title, @Nullable String description, @Nullable ResearchActionModel action) {
         var titleKey = Util.makeDescriptionId("research_fact", fact.id());
         var descriptionKey = description != null ? titleKey + ".description" : null;
         this.research().display(fact, ResearchDisplayModel.create()
                 .withIcon(icon)
                 .withTitle(titleKey)
                 .withDescription(descriptionKey)
-                .withGroup(ResearchGroups.KNOWLEDGE));
+                .withGroup(ResearchGroups.KNOWLEDGE)
+                .withAction(action));
         this.add(titleKey, title);
         if (description != null) {
             this.add(descriptionKey, description);

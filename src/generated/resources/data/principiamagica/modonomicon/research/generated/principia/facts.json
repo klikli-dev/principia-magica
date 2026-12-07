@@ -1,5 +1,8 @@
 [
   {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+  },
+  {
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
   },
   {
@@ -33,6 +36,9 @@
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles"
   },
   {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_discovering_libation"
+  },
+  {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_slab"
   },
   {
@@ -43,9 +49,6 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation"
-  },
-  {
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"

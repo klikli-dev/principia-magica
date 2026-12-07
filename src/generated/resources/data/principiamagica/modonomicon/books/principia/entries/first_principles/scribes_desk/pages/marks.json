@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "marks",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.first_principles.scribes_desk.marks.text",
+  "title": "book.principiamagica.principia.first_principles.scribes_desk.marks.title"
+}

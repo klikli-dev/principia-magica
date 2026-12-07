@@ -1,0 +1,13 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree"
+  },
+  "id": "note",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.libation.natron.note.text",
+  "title": "book.principiamagica.principia.libation.natron.note.title"
+}

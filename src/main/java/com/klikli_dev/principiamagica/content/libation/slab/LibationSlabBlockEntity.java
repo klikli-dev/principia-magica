@@ -29,7 +29,6 @@ import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.sounds.SoundEvents;
@@ -46,23 +45,21 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.CombinedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.UUID;
 
 /**
  * Holds water, a queue of offerings and an internal {@link LibationTank}.
@@ -86,7 +83,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     private static final String BLOCKED_KEY = "blocked";
 
     private final SyncThrottle sync = new SyncThrottle(this);
-    private final QueueHandler queue = new QueueHandler();
+    private final OfferingQueue queue = new OfferingQueue(QUEUE_SIZE, () -> this.sync.syncNow());
     private final FluidStacksResourceHandler water = new WaterHandler();
     private final ResourceHandler<FluidResource> waterInput = new InsertOnlyResourceHandler<>(this.water);
     /**
@@ -122,6 +119,13 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             }
         }
         return stacks;
+    }
+
+    /**
+     * @return the queue entries with their owners, front first. Hand-placed entries name their player, hopper-fed entries have no owner.
+     */
+    public List<QueuedOffering> getQueuedOfferings() {
+        return this.queue.entries();
     }
 
     /**
@@ -275,10 +279,16 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         }
 
         // The same handler that pipes and hoppers insert into decides whether the item is accepted.
-        int moved;
+        // The stack of the hand goes into the queue under the player's name, so the offering keeps its owner
+        int moved = 0;
         try (Transaction transaction = Transaction.open(null)) {
             ResourceHandler<ItemResource> handHandler = PlayerInventoryWrapper.of(player).getHandSlot(hand);
-            moved = ResourceHandlerUtil.move(handHandler, this.itemInput, resource -> true, held.getCount(), transaction);
+            ItemResource resource = handHandler.getResource(0);
+            int inserted = this.queue.insertFrom(player.getUUID(), resource, handHandler.getAmountAsInt(0), transaction);
+            if (inserted > 0) {
+                handHandler.extract(resource, inserted, transaction);
+                moved = inserted;
+            }
             transaction.commit();
         }
         if (moved > 0) {
@@ -467,13 +477,13 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             return;
         }
 
+        // The front entry is the one that dissolves. Its owner is read before the item leaves the queue.
+        UUID owner = this.queue.front().owner();
+        ItemStack dissolvedItem = this.queue.getResource(0).toStack(1);
         try (Transaction transaction = Transaction.open(null)) {
             this.queue.extract(0, this.queue.getResource(0), 1, transaction);
             this.water.extract(0, FluidResource.of(Fluids.WATER), waterCost(dissolved), transaction);
             transaction.commit();
-        }
-        if (this.queue.getAmountAsInt(0) == 0) {
-            this.queue.shiftForward();
         }
         this.tank.set(ok.value());
         this.dissolveColor = dissolved.chain().representativeColor();
@@ -481,6 +491,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         this.sync.syncNow();
 
         this.level.playSound(null, this.worldPosition, SoundRegistry.LIBATION_SLAB_DISSOLVE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        NeoForge.EVENT_BUS.post(new OfferingDissolvedEvent(this.level, this.worldPosition, owner, dissolvedItem));
     }
 
     /**
@@ -521,11 +532,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
                 transaction.commit();
             }
         }
-        List<ItemStack> queued = components.getOrDefault(DataComponentRegistry.STORED_QUEUE.get(), List.of());
-        for (int index = 0; index < Math.min(queued.size(), QUEUE_SIZE); index++) {
-            ItemStack stack = queued.get(index);
-            this.queue.set(index, ItemResource.of(stack), stack.getCount());
-        }
+        this.queue.restore(components.getOrDefault(DataComponentRegistry.STORED_QUEUE.get(), List.of()));
     }
 
     /**
@@ -539,7 +546,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
         if (this.getWater() > 0) {
             components.set(DataComponentRegistry.STORED_WATER.get(), this.getWater());
         }
-        List<ItemStack> queued = this.getQueue();
+        List<QueuedOffering> queued = this.queue.entries();
         if (!queued.isEmpty()) {
             components.set(DataComponentRegistry.STORED_QUEUE.get(), queued);
         }
@@ -548,7 +555,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.queue.deserialize(input.childOrEmpty("items"));
+        this.queue.deserialize(input);
         this.water.deserialize(input.childOrEmpty("water"));
         this.dissolveSlot = input.getIntOr("dissolve_slot", NO_SLOT);
         this.dissolve.load(input);
@@ -561,7 +568,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        this.queue.serialize(output.child("items"));
+        this.queue.serialize(output);
         this.water.serialize(output.child("water"));
         output.putInt("dissolve_slot", this.dissolveSlot);
         this.dissolve.save(output, this.level != null ? this.level.getGameTime() : 0L);
@@ -583,121 +590,11 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     }
 
     /**
-     * Fits saved stacks to a handler of the given size. The handler takes its size from the saved list, so saves that held a different
-     * number of slots (older saves held one) would otherwise change it. The non-empty stacks keep their order and move to the front,
-     * the remaining slots are empty, and stacks beyond the size are dropped.
-     */
-    private static <S> NonNullList<S> fitToSize(List<S> saved, int size, S empty, Predicate<S> isEmpty) {
-        NonNullList<S> fitted = NonNullList.withSize(size, empty);
-        int next = 0;
-        for (S stack : saved) {
-            if (!isEmpty.test(stack) && next < size) {
-                fitted.set(next++, stack);
-            }
-        }
-        return fitted;
-    }
-
-    /**
-     * The queue of offerings. Slot 0 is the front, the queue never has gaps. Only offerings are accepted, and a stack merges only
-     * into the last stack of the queue.
-     */
-    private final class QueueHandler extends ItemStacksResourceHandler {
-        private QueueHandler() {
-            super(QUEUE_SIZE);
-        }
-
-        /**
-         * Loads the saved stacks, then fits them to {@link #QUEUE_SIZE}, see {@link #fitToSize}.
-         */
-        @Override
-        public void deserialize(ValueInput input) {
-            super.deserialize(input);
-            this.setStacks(fitToSize(this.copyToList(), QUEUE_SIZE, ItemStack.EMPTY, ItemStack::isEmpty));
-        }
-
-        @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return Offerings.get(resource.getItem()).isPresent();
-        }
-
-        @Override
-        public int insert(ItemResource resource, int amount, TransactionContext transaction) {
-            return this.append(resource, amount, transaction);
-        }
-
-        /**
-         * Only the append positions accept an indexed insert: the last stack if the item merges into it, otherwise the next empty
-         * slot. Any other index would leave a gap or reorder the queue, so it takes nothing. The insert writes only the requested
-         * slot, it never spills into the next one: that is left to the unindexed overload.
-         */
-        @Override
-        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            int last = this.lastIndex();
-            boolean merges = last >= 0 && this.getResource(last).equals(resource);
-            int appendIndex = merges ? last : last + 1;
-            return index == appendIndex && index < QUEUE_SIZE ? super.insert(index, resource, amount, transaction) : 0;
-        }
-
-        /**
-         * Appends to the queue: the last stack takes the item if it holds the same item, otherwise the next empty slot does.
-         * Calls the superclass insert, so that it never routes back through the overrides.
-         */
-        private int append(ItemResource resource, int amount, TransactionContext transaction) {
-            int last = this.lastIndex();
-            int moved = 0;
-            if (last >= 0 && this.getResource(last).equals(resource)) {
-                moved = super.insert(last, resource, amount, transaction);
-            }
-            if (moved == 0 && last + 1 < QUEUE_SIZE) {
-                moved = super.insert(last + 1, resource, amount, transaction);
-            }
-            return moved;
-        }
-
-        /**
-         * @return the index of the last non-empty stack, or -1 if the queue is empty.
-         */
-        private int lastIndex() {
-            for (int index = QUEUE_SIZE - 1; index >= 0; index--) {
-                if (!this.getResource(index).isEmpty()) {
-                    return index;
-                }
-            }
-            return -1;
-        }
-
-        /**
-         * Moves every stack behind the front one slot forward, once the front stack is used up.
-         */
-        private void shiftForward() {
-            for (int index = 0; index + 1 < QUEUE_SIZE; index++) {
-                this.set(index, this.getResource(index + 1), this.getAmountAsInt(index + 1));
-            }
-            this.set(QUEUE_SIZE - 1, ItemResource.EMPTY, 0);
-        }
-
-        @Override
-        protected void onContentsChanged(int index, ItemStack previousContents) {
-            LibationSlabBlockEntity.this.sync.syncNow();
-        }
-    }
-
-    /**
      * Holds water in mB. Only water is accepted. Water that appears or runs out syncs at once, the level changes are requested.
      */
     private final class WaterHandler extends FluidStacksResourceHandler {
         private WaterHandler() {
             super(1, WATER_CAPACITY);
-        }
-
-        /**
-         * Loads the saved stacks, then fits them to the single slot, see {@link #fitToSize}.
-         */
-        @Override
-        public void deserialize(ValueInput input) {
-            super.deserialize(input);
-            this.setStacks(fitToSize(this.copyToList(), 1, FluidStack.EMPTY, FluidStack::isEmpty));
         }
 
         @Override

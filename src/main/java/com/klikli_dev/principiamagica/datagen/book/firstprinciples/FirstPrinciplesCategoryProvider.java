@@ -37,7 +37,7 @@ public class FirstPrinciplesCategoryProvider extends CategoryProvider {
      *            x=-2        x=0         x=2                 x=4          x=6
      *   y=-2                                                              sight
      *   y=0      the_stylus  principia   ka                  principles   settling
-     *   y=2                                discovering_libation             discovering_golems
+     *   y=2                                discovering_libation scribes_desk  discovering_golems
      *
      * Every parent line is a single straight or diagonal step, and no line passes through another entry.
      */
@@ -69,6 +69,11 @@ public class FirstPrinciplesCategoryProvider extends CategoryProvider {
         var settlingEntry = this.add(new SettlingEntry(this).generate());
         this.layout().entry(settlingEntry).at(6, 0);
         settlingEntry.withParent(principlesEntry);
+
+        // The desk is for the decree notes the books hand out, so it follows discovering the libation.
+        var scribesDeskEntry = this.add(new ScribesDeskEntry(this).generate());
+        this.layout().entry(scribesDeskEntry).at(4, 2);
+        scribesDeskEntry.withParent(discoveringLibationEntry);
 
         var discoveringGolemsEntry = this.add(new DiscoveringGolemsEntry(this).generate());
         this.layout().entry(discoveringGolemsEntry).at(6, 2);

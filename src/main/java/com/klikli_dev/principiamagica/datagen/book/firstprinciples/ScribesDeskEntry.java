@@ -1,0 +1,91 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.datagen.book.firstprinciples;
+
+import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
+import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
+import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
+import com.klikli_dev.modonomicon.api.datagen.book.page.BookCraftingRecipePageModel;
+import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
+import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
+
+public class ScribesDeskEntry extends PrincipiaEntryProvider {
+
+    public static final String ENTRY_ID = "scribes_desk";
+
+    public ScribesDeskEntry(CategoryProvider parent) {
+        super(parent);
+    }
+
+    @Override
+    protected void generatePages() {
+        this.notebookPage("notebook", """
+                The river gives me notes that are never whole. Each is a decree: the line of principles that some substance is made of, the readings of its items joined by the principles of the processes between them. Holes have been punched in it where the words were lost. The scribe's desk is where I fill them.""");
+
+        this.recipeTab("recipe", "Scribe's Desk", BookCraftingRecipePageModel.create()
+                .withRecipeId1(PrincipiaMagica.loc("scribes_desk")));
+
+        this.notebookPage("decree", """
+                The books hand out a note: the natron entry gives the natron decree's note the first time it is read. A note has no gaps until it is first used, at this desk or in hand, and then its gaps are its own. A lost note is copied in the book for a clay ball. The holes in a decree are its **gaps**. A gap has a principle, and only the desk knows which one.""");
+
+        this.notebookPage("marks", """
+                I learn a gap by probing it. Select the gap first, a probe is spent on that gap alone. Each probe is a row in my probe table, and the table shows the probes of the selected gap, newest first. Every row holds one **mark**:
+                \\
+                \\
+                **Exact** when its principle is the gap's own.
+                \\
+                **Twin** when it has the same primals in the other aspect, Loam against Mire.
+                \\
+                **Kin** when it shares a primal.
+                \\
+                **None** when it shares nothing.
+                \\
+                \\
+                A mark is about the whole item: one of its principles is exact, twin, kin, or none relates to the answer. It says nothing about where a chain fits. A **none** mark also rules out, for that gap, every principle that shares a primal with the probe. I can restore one by hand.""");
+
+        this.notebookPage("sacrifice", """
+                Select an open gap, put an item in the offering slot and press the action button. The item is consumed, and it never fills a gap. It becomes a new row in the probe table, on the selected gap, with the best mark its principles give that gap. Its reading is written in my lexicon, if I had not read it before. Profane things hold nothing for the desk and are refused.
+                \\
+                \\
+                Click the selected gap again to deselect it. Without a selected gap, the desk cannot be probed.""");
+
+        this.notebookPage("pour", """
+                A phial poured into the desk is spent, and the phial comes back empty. If its chain fits the decree, one place it fits is filled: the one covering the selected gap, or else the leftmost. If not, the chain becomes a row of the probe table, on the selected gap.""");
+
+        this.notebookPage("readings", """
+                My readings are listed beside the desk. A reading fills a gap only when its whole chain lines up with the links I already know beside that gap. Those that fit are highlighted, and a click on one fills one place it lines up with, for nothing: the place covering the selected gap, or else the leftmost. A reading that fits elsewhere stays listed, so a click again fills the next place.
+                \\
+                \\
+                Cross out a candidate in a gap's grid when it cannot be right. A click on it again brings it back.""");
+
+        this.notebookPage("solved", """
+                When every gap is filled, the note is solved. Right-click it in hand to read it. The reading opens what the decree was for, and the note stays with me as the record. Reading it again changes nothing, and the note says so.""");
+
+        this.scribePage("scribe",
+                "Sit with the note and the pen. The gaps are the words that were forgotten, and they answer to what is poured into the desk, and not to what is wished.");
+    }
+
+    @Override
+    protected String entryName() {
+        return "Scribe's Desk";
+    }
+
+    @Override
+    protected GuiSprite entryBackground() {
+        return EntryBackground.DEFAULT;
+    }
+
+    @Override
+    protected BookIconModel entryIcon() {
+        return BookIconModel.create(ItemRegistry.SCRIBES_DESK.get());
+    }
+
+    @Override
+    protected String entryId() {
+        return ENTRY_ID;
+    }
+}

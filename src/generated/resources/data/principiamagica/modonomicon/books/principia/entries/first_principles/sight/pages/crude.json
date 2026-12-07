@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "crude",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.first_principles.sight.crude.text",
+  "title": "book.principiamagica.principia.first_principles.sight.crude.title"
+}

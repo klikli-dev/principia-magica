@@ -27,6 +27,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
+import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -81,7 +82,7 @@ public final class LibationInfo {
             rows.add(libationRow(stored, stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY));
             rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.water", slab.getWater())));
             if (slab.isDissolving()) {
-                rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.slab.dissolving")));
+                rows.add(InfoRow.plain(dissolvingLine(slab)));
             } else if (slab.blockedReason() != null) {
                 rows.add(InfoRow.plain(blockedLine(slab.blockedReason())));
             }
@@ -277,6 +278,20 @@ public final class LibationInfo {
             rows.add(InfoRow.plain(blockedLine(trough.blockedReason())));
         }
         return rows;
+    }
+
+    /**
+     * @return the line of the item that dissolves: its name, and the chain it dissolves into once the player has read the item.
+     */
+    private static Component dissolvingLine(LibationSlabBlockEntity slab) {
+        List<ItemStack> queue = slab.getQueue();
+        if (queue.isEmpty()) {
+            return Component.translatable("hud.principiamagica.slab.dissolving");
+        }
+        ItemStack front = queue.getFirst();
+        return ClientLexicon.chainText(front.getItem())
+                .map(chain -> Component.translatable("hud.principiamagica.slab.dissolving_item", front.getHoverName(), chain))
+                .orElseGet(() -> Component.translatable("hud.principiamagica.slab.dissolving"));
     }
 
     /**

@@ -105,7 +105,7 @@ public record Workplace(
     }
 
     /**
-     * @return the footprints belonging to {@code dimension} (including legacy footprints with no stored dimension)
+     * @return the footprints belonging to {@code dimension} (including the footprints of a relative workplace, which have no dimension)
      */
     public List<WorkFootprint> footprintsIn(ResourceKey<Level> dimension) {
         return this.footprints.stream().filter(footprint -> footprint.isInDimension(dimension)).toList();

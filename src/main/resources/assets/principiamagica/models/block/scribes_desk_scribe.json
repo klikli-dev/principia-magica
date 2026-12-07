@@ -1,0 +1,585 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/scribes_desk_side",
+    "libation_slab_side": "principiamagica:block/libation_slab_side",
+    "limestone": "principiamagica:block/limestone",
+    "scribes_desk_detail": "principiamagica:block/scribes_desk_detail",
+    "scribes_desk_side": "principiamagica:block/scribes_desk_side",
+    "scribes_desk_tablet": "principiamagica:block/scribes_desk_tablet",
+    "scribes_desk_top": "principiamagica:block/scribes_desk_top"
+  },
+  "elements": [
+    {
+      "name": "shelf_tablet_1",
+      "from": [7.5, 6, 8],
+      "to": [11, 7, 12],
+      "faces": {
+        "north": {
+          "uv": [8, 5, 12, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "east": {
+          "uv": [8, 5, 13, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "south": {
+          "uv": [8, 5, 12, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "west": {
+          "uv": [8, 5, 13, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "up": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#scribes_desk_tablet"
+        },
+        "down": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#scribes_desk_tablet"
+        }
+      }
+    },
+    {
+      "name": "shelf_tablet_2",
+      "from": [7.75, 7, 8.25],
+      "to": [10.75, 8, 11.75],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [9.25, 7.5, 10]
+      },
+      "faces": {
+        "north": {
+          "uv": [8, 5, 12, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "east": {
+          "uv": [8, 5, 13, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "south": {
+          "uv": [8, 5, 12, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "west": {
+          "uv": [8, 5, 13, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "up": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#scribes_desk_tablet"
+        },
+        "down": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#scribes_desk_tablet"
+        }
+      }
+    },
+    {
+      "name": "wet_tablet",
+      "from": [3, 12, 4],
+      "to": [9, 13, 11],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [6, 12.5, 7.5]
+      },
+      "faces": {
+        "north": {
+          "uv": [0, 7, 6, 8],
+          "texture": "#scribes_desk_tablet"
+        },
+        "east": {
+          "uv": [0, 7, 7, 8],
+          "texture": "#scribes_desk_tablet"
+        },
+        "south": {
+          "uv": [0, 7, 6, 8],
+          "texture": "#scribes_desk_tablet"
+        },
+        "west": {
+          "uv": [0, 7, 7, 8],
+          "texture": "#scribes_desk_tablet"
+        },
+        "up": {
+          "uv": [0, 0, 6, 7],
+          "texture": "#scribes_desk_tablet"
+        },
+        "down": {
+          "uv": [0, 0, 6, 7],
+          "texture": "#scribes_desk_tablet"
+        }
+      }
+    },
+    {
+      "name": "baked_tablet_1",
+      "from": [10.5, 12, 8.5],
+      "to": [14.5, 13, 13.5],
+      "faces": {
+        "north": {
+          "uv": [8, 5, 12, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "east": {
+          "uv": [8, 5, 13, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "south": {
+          "uv": [8, 5, 12, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "west": {
+          "uv": [8, 5, 13, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "up": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#scribes_desk_tablet"
+        },
+        "down": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#scribes_desk_tablet"
+        }
+      }
+    },
+    {
+      "name": "baked_tablet_2",
+      "from": [10.75, 13, 8.75],
+      "to": [14.25, 14, 13.25],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [12.5, 13.5, 11]
+      },
+      "faces": {
+        "north": {
+          "uv": [8, 5, 12, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "east": {
+          "uv": [8, 5, 13, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "south": {
+          "uv": [8, 5, 12, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "west": {
+          "uv": [8, 5, 13, 6],
+          "texture": "#scribes_desk_tablet"
+        },
+        "up": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#scribes_desk_tablet"
+        },
+        "down": {
+          "uv": [8, 0, 12, 5],
+          "texture": "#scribes_desk_tablet"
+        }
+      }
+    },
+    {
+      "name": "leaning_tablet",
+      "from": [3.5, 12, 12.5],
+      "to": [8.5, 15.75, 13.5],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [6, 12, 13.5]
+      },
+      "faces": {
+        "north": {
+          "uv": [0, 9, 5, 13],
+          "texture": "#scribes_desk_tablet"
+        },
+        "east": {
+          "uv": [0, 13, 4, 14],
+          "texture": "#scribes_desk_tablet"
+        },
+        "south": {
+          "uv": [0, 9, 5, 13],
+          "texture": "#scribes_desk_tablet"
+        },
+        "west": {
+          "uv": [0, 13, 4, 14],
+          "texture": "#scribes_desk_tablet"
+        },
+        "up": {
+          "uv": [0, 13, 5, 14],
+          "texture": "#scribes_desk_tablet"
+        },
+        "down": {
+          "uv": [0, 13, 5, 14],
+          "texture": "#scribes_desk_tablet"
+        }
+      }
+    },
+    {
+      "name": "stylus_shaft",
+      "from": [6.75, 12.6, 7.25],
+      "to": [7.25, 16.4, 7.75],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [7, 12.6, 7.5]
+      },
+      "faces": {
+        "north": {
+          "uv": [0, 0, 1, 6],
+          "texture": "#scribes_desk_detail"
+        },
+        "east": {
+          "uv": [0, 0, 1, 6],
+          "texture": "#scribes_desk_detail"
+        },
+        "south": {
+          "uv": [1, 0, 2, 6],
+          "texture": "#scribes_desk_detail"
+        },
+        "west": {
+          "uv": [1, 0, 2, 6],
+          "texture": "#scribes_desk_detail"
+        },
+        "up": {
+          "uv": [0, 0, 1, 1],
+          "texture": "#scribes_desk_detail"
+        },
+        "down": {
+          "uv": [0, 5, 1, 6],
+          "texture": "#scribes_desk_detail"
+        }
+      }
+    },
+    {
+      "name": "stylus_head",
+      "from": [6.6, 16.2, 7.1],
+      "to": [7.4, 16.9, 7.9],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [7, 12.6, 7.5]
+      },
+      "faces": {
+        "north": {
+          "uv": [2, 0, 4, 2],
+          "texture": "#scribes_desk_detail"
+        },
+        "east": {
+          "uv": [2, 0, 4, 2],
+          "texture": "#scribes_desk_detail"
+        },
+        "south": {
+          "uv": [2, 0, 4, 2],
+          "texture": "#scribes_desk_detail"
+        },
+        "west": {
+          "uv": [2, 0, 4, 2],
+          "texture": "#scribes_desk_detail"
+        },
+        "up": {
+          "uv": [2, 0, 4, 2],
+          "texture": "#scribes_desk_detail"
+        },
+        "down": {
+          "uv": [2, 0, 4, 2],
+          "texture": "#scribes_desk_detail"
+        }
+      }
+    },
+    {
+      "name": "plinth_scribe",
+      "from": [1, 0, 1],
+      "to": [16, 2, 15],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 15, 16],
+          "texture": "#libation_slab_side"
+        },
+        "south": {
+          "uv": [1, 14, 16, 16],
+          "texture": "#libation_slab_side"
+        },
+        "west": {
+          "uv": [1, 14, 15, 16],
+          "texture": "#libation_slab_side"
+        },
+        "up": {
+          "uv": [1, 1, 16, 15],
+          "texture": "#limestone"
+        },
+        "down": {
+          "uv": [1, 1, 16, 15],
+          "texture": "#limestone"
+        }
+      }
+    },
+    {
+      "name": "leg_nw",
+      "from": [2, 2, 2],
+      "to": [4, 11, 4],
+      "faces": {
+        "north": {
+          "uv": [12, 5, 14, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "east": {
+          "uv": [12, 5, 14, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "south": {
+          "uv": [2, 5, 4, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "west": {
+          "uv": [2, 5, 4, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "up": {
+          "uv": [2, 2, 4, 4],
+          "texture": "#scribes_desk_top"
+        }
+      }
+    },
+    {
+      "name": "leg_ne",
+      "from": [12, 2, 2],
+      "to": [14, 11, 4],
+      "faces": {
+        "north": {
+          "uv": [2, 5, 4, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "east": {
+          "uv": [12, 5, 14, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "south": {
+          "uv": [12, 5, 14, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "west": {
+          "uv": [2, 5, 4, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "up": {
+          "uv": [12, 2, 14, 4],
+          "texture": "#scribes_desk_top"
+        }
+      }
+    },
+    {
+      "name": "leg_sw",
+      "from": [2, 2, 12],
+      "to": [4, 11, 14],
+      "faces": {
+        "north": {
+          "uv": [12, 5, 14, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "east": {
+          "uv": [2, 5, 4, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "south": {
+          "uv": [2, 5, 4, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "west": {
+          "uv": [12, 5, 14, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "up": {
+          "uv": [2, 12, 4, 14],
+          "texture": "#scribes_desk_top"
+        }
+      }
+    },
+    {
+      "name": "leg_se",
+      "from": [12, 2, 12],
+      "to": [14, 11, 14],
+      "faces": {
+        "north": {
+          "uv": [2, 5, 4, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "east": {
+          "uv": [2, 5, 4, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "south": {
+          "uv": [12, 5, 14, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "west": {
+          "uv": [12, 5, 14, 14],
+          "texture": "#scribes_desk_side"
+        },
+        "up": {
+          "uv": [12, 12, 14, 14],
+          "texture": "#scribes_desk_top"
+        }
+      }
+    },
+    {
+      "name": "shelf",
+      "from": [2.5, 5, 2.5],
+      "to": [13.5, 6, 13.5],
+      "faces": {
+        "north": {
+          "uv": [2.5, 10, 13.5, 11],
+          "texture": "#scribes_desk_side"
+        },
+        "east": {
+          "uv": [2.5, 10, 13.5, 11],
+          "texture": "#scribes_desk_side"
+        },
+        "south": {
+          "uv": [2.5, 10, 13.5, 11],
+          "texture": "#scribes_desk_side"
+        },
+        "west": {
+          "uv": [2.5, 10, 13.5, 11],
+          "texture": "#scribes_desk_side"
+        },
+        "up": {
+          "uv": [2.5, 2.5, 13.5, 13.5],
+          "texture": "#scribes_desk_top"
+        },
+        "down": {
+          "uv": [2.5, 2.5, 13.5, 13.5],
+          "texture": "#scribes_desk_top"
+        }
+      }
+    },
+    {
+      "name": "table_top",
+      "from": [1, 11, 1],
+      "to": [16, 12, 15],
+      "faces": {
+        "north": {
+          "uv": [0, 4, 15, 5],
+          "texture": "#scribes_desk_side"
+        },
+        "south": {
+          "uv": [1, 4, 16, 5],
+          "texture": "#scribes_desk_side"
+        },
+        "west": {
+          "uv": [1, 4, 15, 5],
+          "texture": "#scribes_desk_side"
+        },
+        "up": {
+          "uv": [1, 1, 16, 15],
+          "texture": "#scribes_desk_top"
+        },
+        "down": {
+          "uv": [1, 1, 16, 15],
+          "texture": "#scribes_desk_top"
+        }
+      }
+    },
+    {
+      "name": "papyrus_roll",
+      "from": [3.5, 6, 6],
+      "to": [10.5, 7.5, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 14, 7, 15.5],
+          "texture": "#scribes_desk_detail"
+        },
+        "east": {
+          "uv": [5, 12, 7, 14],
+          "texture": "#scribes_desk_detail"
+        },
+        "south": {
+          "uv": [0, 14, 7, 15.5],
+          "texture": "#scribes_desk_detail"
+        },
+        "west": {
+          "uv": [5, 12, 7, 14],
+          "texture": "#scribes_desk_detail"
+        },
+        "up": {
+          "uv": [0, 14, 7, 15.5],
+          "texture": "#scribes_desk_detail"
+        },
+        "down": {
+          "uv": [0, 14, 7, 15.5],
+          "texture": "#scribes_desk_detail"
+        }
+      }
+    },
+    {
+      "name": "ink_palette",
+      "from": [11, 12, 2],
+      "to": [14.5, 12.5, 6],
+      "faces": {
+        "north": {
+          "uv": [0, 12, 4, 13],
+          "texture": "#scribes_desk_detail"
+        },
+        "east": {
+          "uv": [0, 12, 4, 13],
+          "texture": "#scribes_desk_detail"
+        },
+        "south": {
+          "uv": [0, 12, 4, 13],
+          "texture": "#scribes_desk_detail"
+        },
+        "west": {
+          "uv": [0, 12, 4, 13],
+          "texture": "#scribes_desk_detail"
+        },
+        "up": {
+          "uv": [0, 8, 4, 12],
+          "texture": "#scribes_desk_detail"
+        },
+        "down": {
+          "uv": [0, 8, 4, 12],
+          "texture": "#scribes_desk_detail"
+        }
+      }
+    },
+    {
+      "name": "reed",
+      "from": [12.5, 12.5, 1.5],
+      "to": [13, 13, 7],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [12.75, 12.75, 4.25]
+      },
+      "faces": {
+        "north": {
+          "uv": [4, 8, 5, 9],
+          "texture": "#scribes_desk_detail"
+        },
+        "east": {
+          "uv": [4, 8, 5, 14],
+          "rotation": 90,
+          "texture": "#scribes_desk_detail"
+        },
+        "south": {
+          "uv": [4, 13, 5, 14],
+          "texture": "#scribes_desk_detail"
+        },
+        "west": {
+          "uv": [4, 8, 5, 14],
+          "rotation": 90,
+          "texture": "#scribes_desk_detail"
+        },
+        "up": {
+          "uv": [4, 8, 5, 14],
+          "texture": "#scribes_desk_detail"
+        },
+        "down": {
+          "uv": [4, 8, 5, 14],
+          "texture": "#scribes_desk_detail"
+        }
+      }
+    }
+  ]
+}

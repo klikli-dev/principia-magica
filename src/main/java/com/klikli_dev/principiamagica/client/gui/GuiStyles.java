@@ -142,6 +142,7 @@ public final class GuiStyles {
                 .set(BuiltinGuiParts.TOGGLE_SWITCH_HOVER, GuiStyleProperties.ON_SPRITE, sprite("toggle_on_hover"))
                 .set(BuiltinGuiParts.TOGGLE_SWITCH_HOVER, GuiStyleProperties.OFF_SPRITE, sprite("toggle_off_hover"))
                 .set(BuiltinGuiParts.TEXT, GuiStyleProperties.TEXT_COLOR, TEXT_PRIMARY)
+                .set(BuiltinGuiParts.LABEL, GuiStyleProperties.TEXT_COLOR, TEXT_PRIMARY)
                 .set(BuiltinGuiParts.LIST_ROW, GuiStyleProperties.COLOR, ROW_HIGHLIGHT)
                 .set(BuiltinGuiParts.LIST_ROW, GuiStyleProperties.TEXT_COLOR, TEXT_PRIMARY)
                 .set(BuiltinGuiParts.LIST_SCROLLBAR, GuiStyleProperties.SPRITE, sprite("scrollbar_track"))

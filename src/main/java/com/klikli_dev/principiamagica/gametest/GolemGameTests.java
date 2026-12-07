@@ -14,7 +14,6 @@ import com.klikli_dev.principiamagica.content.golem.job.JobOptionValues;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
-import com.klikli_dev.principiamagica.content.golem.workplace.CarvedGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
@@ -172,9 +171,7 @@ public class GolemGameTests {
     public static void workplaceCodecRoundTrips(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
         JobOptionValues options = JobOptionValues.defaults(List.of(CommonJobOptions.PICKUP_ITEMS)).with(CommonJobOptions.PICKUP_ITEMS, false);
-        WorkFootprint footprint = WorkFootprint.of(
-                new CarvedGlyph(pos, Direction.UP),
-                new CarvedGlyph(pos.offset(4, 0, 4), Direction.NORTH)).moved(3);
+        WorkFootprint footprint = WorkFootprint.ofBox(pos, pos.offset(4, 0, 4)).moved(3);
         Workplace workplace = new Workplace(
                 List.of(footprint),
                 List.of(new ContainerLink(pos.above(), Direction.UP, ContainerRole.BOTH)),
@@ -242,9 +239,7 @@ public class GolemGameTests {
         ServerLevel level = helper.getLevel();
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(1, 2, 1));
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
-        WorkFootprint configured = WorkFootprint.of(
-                new CarvedGlyph(helper.absolutePos(new BlockPos(0, 1, 0)), Direction.UP),
-                new CarvedGlyph(helper.absolutePos(new BlockPos(1, 1, 1)), Direction.UP));
+        WorkFootprint configured = WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(1, 1, 1)));
         golem.updateWorkplace(workplace -> workplace.withFootprints(List.of(configured)));
 
         WorkplaceDefaults.applyIfEmpty(golem, level);
@@ -329,7 +324,6 @@ public class GolemGameTests {
         WorkZone zone = footprint.zone(FarmingJob.BELOW, FarmingJob.ABOVE);
         helper.assertTrue(zone.min().equals(helper.absolutePos(new BlockPos(-3, 1, -3))) && zone.max().equals(helper.absolutePos(new BlockPos(5, 4, 5))),
                 "Default footprint should be 9x9 around the golem, got " + zone.min() + " to " + zone.max());
-        helper.assertTrue(footprint.glyphs().isEmpty(), "The default footprint is implicit and should carry no glyphs");
         BlockPos absoluteChest = helper.absolutePos(new BlockPos(2, 2, 1));
         helper.assertTrue(workplace.links().stream().anyMatch(link -> link.pos().equals(absoluteChest) && link.role() == ContainerRole.BOTH),
                 "The adjacent chest should be linked as BOTH");
@@ -340,9 +334,7 @@ public class GolemGameTests {
     public static void axiomGivenKeepsConfiguredWorkplace(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(1, 2, 1));
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
-        WorkFootprint configured = WorkFootprint.of(
-                new CarvedGlyph(helper.absolutePos(new BlockPos(0, 1, 0)), Direction.UP),
-                new CarvedGlyph(helper.absolutePos(new BlockPos(1, 1, 1)), Direction.UP));
+        WorkFootprint configured = WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(1, 1, 1)));
         golem.updateWorkplace(workplace -> workplace.withFootprints(List.of(configured)));
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -374,9 +366,7 @@ public class GolemGameTests {
                 "A moved footprint should move its box up by the move, got " + lifted.min() + " to " + lifted.max());
 
         BlockPos bottom = helper.absolutePos(new BlockPos(0, 1, 0));
-        WorkFootprint volume = WorkFootprint.of(
-                new CarvedGlyph(bottom, Direction.UP),
-                new CarvedGlyph(helper.absolutePos(new BlockPos(4, 1, 4)), Direction.UP, 5));
+        WorkFootprint volume = WorkFootprint.ofBox(bottom, helper.absolutePos(new BlockPos(4, 1, 4)).offset(0, 5, 0));
         helper.assertTrue(!volume.isFlat() && volume.minY() == bottom.getY() && volume.maxY() == bottom.getY() + 5,
                 "A lifted corner should make a volume spanning both corners, got " + volume.minY() + " to " + volume.maxY());
         WorkZone box = volume.zone(FarmingJob.BELOW, FarmingJob.ABOVE);
@@ -395,9 +385,7 @@ public class GolemGameTests {
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
 
         BlockPos glyphPos = helper.absolutePos(new BlockPos(0, 1, 0));
-        WorkFootprint carved = WorkFootprint.of(
-                new CarvedGlyph(glyphPos, Direction.UP),
-                new CarvedGlyph(helper.absolutePos(new BlockPos(2, 1, 2)), Direction.UP));
+        WorkFootprint carved = WorkFootprint.ofBox(glyphPos, helper.absolutePos(new BlockPos(2, 1, 2)));
         WorkFootprint other = WorkFootprint.centered(helper.absolutePos(new BlockPos(8, 2, 8)), 1, glyphPos.getY());
         golem.updateWorkplace(workplace -> workplace.withFootprints(List.of(carved, other)));
 

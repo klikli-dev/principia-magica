@@ -128,9 +128,6 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_AND_PASTE_KEEPS_RELATIVE_LAYOUT =
             TEST_FUNCTIONS.register("copy_and_paste_keeps_relative_layout", () -> StylusGameTests::copyAndPasteKeepsRelativeLayout);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
-LEGACY_FOOTPRINT_LOADS_FLAT =
-            TEST_FUNCTIONS.register("legacy_footprint_loads_flat", () -> StylusGameTests::legacyFootprintLoadsFlat);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
 ZONE_BOX_TARGETING_PICKS_NEAREST_AND_FLOATING_BOXES =
             TEST_FUNCTIONS.register("zone_box_targeting_picks_nearest_and_floating_boxes", () -> StylusGameTests::zoneBoxTargetingPicksNearestAndFloatingBoxes);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> 
@@ -565,9 +562,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRYING_SLAB_HOLDS_NO_LIBATION =
             TEST_FUNCTIONS.register("drying_slab_holds_no_libation", () -> ImbuingGameTests::dryingSlabHoldsNoLibation);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OLD_DRYING_SLAB_SAVE_LOADS =
-            TEST_FUNCTIONS.register("old_drying_slab_save_loads", () -> ImbuingGameTests::oldDryingSlabSaveLoads);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRYING_CLAY_PHIAL_DRIES =
             TEST_FUNCTIONS.register("drying_clay_phial_dries", () -> ImbuingGameTests::clayPhialDriesOnSlab);
 
@@ -598,6 +592,67 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT =
             TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_eight", () -> LibationGameTests::natronSpongeRecipeProducesEight);
 
+    // --- Lexicon ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_READ_RECORDS_TAG_EQUIVALENTS =
+            TEST_FUNCTIONS.register("lexicon_read_records_tag_equivalents", () -> LexiconGameTests::readRecordsTagEquivalents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_EQUIVALENTS_NEED_THE_SAME_OFFERING =
+            TEST_FUNCTIONS.register("lexicon_equivalents_need_the_same_offering", () -> LexiconGameTests::equivalentsNeedTheSameOffering);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_READ_REFUSES_PROFANE =
+            TEST_FUNCTIONS.register("lexicon_read_refuses_profane", () -> LexiconGameTests::readRefusesProfane);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_CREATIVE_RECORDS_NOTHING =
+            TEST_FUNCTIONS.register("lexicon_creative_records_nothing", () -> LexiconGameTests::creativeRecordsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_KNOWN_CHAINS_FOLLOW_READINGS =
+            TEST_FUNCTIONS.register("lexicon_known_chains_follow_readings", () -> LexiconGameTests::knownChainsFollowReadings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_DATA_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("lexicon_data_round_trips", () -> LexiconGameTests::lexiconDataRoundTrips);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_HAND_PLACED_DISSOLVE_READS_FOR_OWNER =
+            TEST_FUNCTIONS.register("lexicon_hand_placed_dissolve_reads_for_owner", () -> LexiconGameTests::handPlacedDissolveReadsForOwner);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_HOPPER_FED_DISSOLVE_READS_NOTHING =
+            TEST_FUNCTIONS.register("lexicon_hopper_fed_dissolve_reads_nothing", () -> LexiconGameTests::hopperFedDissolveReadsNothing);
+
+    // --- Sight ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_NEEDS_SIGHT =
+            TEST_FUNCTIONS.register("sight_read_needs_sight", () -> SightGameTests::readNeedsSight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_SLOT_OF_OPEN_MENU =
+            TEST_FUNCTIONS.register("sight_read_slot_of_open_menu", () -> SightGameTests::readSlotOfOpenMenu);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_REFUSES_OTHER_CONTAINER =
+            TEST_FUNCTIONS.register("sight_read_refuses_other_container", () -> SightGameTests::readRefusesOtherContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_REFUSES_BAD_SLOT =
+            TEST_FUNCTIONS.register("sight_read_refuses_bad_slot", () -> SightGameTests::readRefusesBadSlot);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_REFUSES_PROFANE_SLOT =
+            TEST_FUNCTIONS.register("sight_read_refuses_profane_slot", () -> SightGameTests::readRefusesProfaneSlot);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_NEAR_BLOCK =
+            TEST_FUNCTIONS.register("sight_read_near_block", () -> SightGameTests::readNearBlock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_REFUSES_FAR_BLOCK =
+            TEST_FUNCTIONS.register("sight_read_refuses_far_block", () -> SightGameTests::readRefusesFarBlock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_NEAR_ITEM_ENTITY =
+            TEST_FUNCTIONS.register("sight_read_near_item_entity", () -> SightGameTests::readNearItemEntity);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_READ_REFUSES_FAR_ENTITY =
+            TEST_FUNCTIONS.register("sight_read_refuses_far_entity", () -> SightGameTests::readRefusesFarEntity);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_MESSAGE_READS_OPEN_SLOT =
+            TEST_FUNCTIONS.register("sight_message_reads_open_slot", () -> SightGameTests::messageReadsOpenSlot);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLAB_QUEUE_KEEPS_INSERTION_ORDER_ACROSS_OWNERS =
+            TEST_FUNCTIONS.register("slab_queue_keeps_insertion_order_across_owners", () -> LexiconGameTests::queueKeepsInsertionOrderAcrossOwners);
+
     // --- Alchemy ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_DISSOLVES_FRONT_FIRST =
@@ -612,9 +667,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_WAITS_FOR_WATER =
             TEST_FUNCTIONS.register("alchemy_slab_waits_for_water", () -> AlchemyGameTests::slabWaitsForWater);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_SLAB_LOADS_OLDER_SAVE_WITH_FULL_QUEUE =
-            TEST_FUNCTIONS.register("alchemy_slab_loads_older_save_with_full_queue", () -> AlchemyGameTests::slabLoadsOlderSaveWithFullQueue);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_CREATIVE_BREAK_DROPS_FILLED_SLAB =
             TEST_FUNCTIONS.register("alchemy_creative_break_drops_filled_slab", () -> AlchemyGameTests::creativeBreakDropsFilledSlab);
@@ -911,9 +963,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOUT_FOLLOWS_REPLACED_HOST =
             TEST_FUNCTIONS.register("spout_follows_replaced_host", () -> SpoutHostGameTests::spoutFollowsReplacedHost);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VESSEL_OLD_SAVES_LOAD =
-            TEST_FUNCTIONS.register("vessel_old_saves_load", () -> ContainerGameTests::oldVesselSavesLoad);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_TANK_ONLY_ACCEPTS_IDENTICAL_CHAINS_WITHIN_LIMITS =
             TEST_FUNCTIONS.register("libation_tank_only_accepts_identical_chains_within_limits", () -> LibationGameTests::libationTankOnlyAcceptsIdenticalChainsWithinLimits);
 
@@ -1038,10 +1087,281 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
 
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_FILL_THE_COUNT =
+            TEST_FUNCTIONS.register("decree_gaps_fill_the_count", () -> DecreeGameTests::decreeGapsFillTheCountOnEligiblePositions);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_ARE_DETERMINISTIC =
+            TEST_FUNCTIONS.register("decree_gaps_are_deterministic", () -> DecreeGameTests::decreeGapsAreDeterministicPerSeed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_FAVOUR_LINKING =
+            TEST_FUNCTIONS.register("decree_gaps_favour_linking", () -> DecreeGameTests::decreeGapsFavourLinkingPositions);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_SKIP_EXALTED =
+            TEST_FUNCTIONS.register("decree_gaps_skip_exalted", () -> DecreeGameTests::decreeGapsSkipExaltedAtT1);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_AVOID_SHARED_ANSWERS =
+            TEST_FUNCTIONS.register("decree_gaps_avoid_shared_answers", () -> DecreeGameTests::decreeGapsAvoidSharedAnswers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_SEED_PER_PLAYER =
+            TEST_FUNCTIONS.register("decree_seed_per_player", () -> DecreeGameTests::decreeSeedDiffersPerPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_MARKS_EXACT_TWIN_KIN_NONE =
+            TEST_FUNCTIONS.register("decree_marks_exact_twin_kin_none", () -> DecreeGameTests::marksExactTwinKinNone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_MARKS_BEST =
+            TEST_FUNCTIONS.register("decree_marks_best", () -> DecreeGameTests::marksBestIsStrongestOverProbes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_SINGLE_LINK =
+            TEST_FUNCTIONS.register("decree_fit_single_link", () -> DecreeGameTests::fitSingleLinkFillsItsAnswer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_NEEDS_UNFILLED_GAP =
+            TEST_FUNCTIONS.register("decree_fit_needs_unfilled_gap", () -> DecreeGameTests::fitNeedsAnUnfilledGap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_INSIDE =
+            TEST_FUNCTIONS.register("decree_fit_inside", () -> DecreeGameTests::fitMustLieInsideTheDecree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_ALL_PLACEMENTS =
+            TEST_FUNCTIONS.register("decree_fit_all_placements", () -> DecreeGameTests::fitEnumeratesEveryPlacement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_MULTIPLICITY =
+            TEST_FUNCTIONS.register("decree_fit_multiplicity", () -> DecreeGameTests::fitMultiplicityCountsConsecutiveLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_REJECTS_MISMATCH =
+            TEST_FUNCTIONS.register("decree_fit_rejects_mismatch", () -> DecreeGameTests::fitRejectsMismatch);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_CHOOSES_ONE_PLACEMENT =
+            TEST_FUNCTIONS.register("decree_fit_chooses_one_placement", () -> DecreeGameTests::fitChoosesOnePlacement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_VALIDATION =
+            TEST_FUNCTIONS.register("decree_validation", () -> DecreeGameTests::decreeValidationRejectsImpossibleDecrees);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_DEFAULT_GAPS =
+            TEST_FUNCTIONS.register("decree_default_gaps", () -> DecreeGameTests::decreeDefaultGapsHideEveryPositionButTheAnchors);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_DEFAULT_ANCHORS =
+            TEST_FUNCTIONS.register("decree_default_anchors", () -> DecreeGameTests::decreeDefaultAnchorsAreMostlyNonLinking);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_BOOK_STAGE_GIVES_ONE =
+            TEST_FUNCTIONS.register("note_book_stage_gives_one", () -> DecreeNoteGameTests::bookStageGivesOneUnboundNote);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_BINDS_ON_FIRST_USE =
+            TEST_FUNCTIONS.register("note_binds_on_first_use", () -> DecreeNoteGameTests::unboundNoteBindsOnFirstUse);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_BIND_IS_ONCE =
+            TEST_FUNCTIONS.register("note_bind_is_once", () -> DecreeNoteGameTests::bindIsOnceAndNeedsAKnownDecree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_RESET_GIVES_AGAIN =
+            TEST_FUNCTIONS.register("note_reset_gives_again", () -> DecreeNoteGameTests::resetLetsTheBookGiveTheNoteAgain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_NEEDS_THE_FIRST_NOTE =
+            TEST_FUNCTIONS.register("copy_needs_the_first_note", () -> DecreeNoteGameTests::copyNeedsTheFirstNote);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_COSTS_ONE_CLAY_BALL =
+            TEST_FUNCTIONS.register("copy_costs_one_clay_ball", () -> DecreeNoteGameTests::copyCostsOneClayBallAndGivesOneUnboundNote);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_IS_REPEATABLE =
+            TEST_FUNCTIONS.register("copy_is_repeatable_for_each_clay_ball", () -> DecreeNoteGameTests::copyIsRepeatableForEveryClayBall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_FAILS_WITHOUT_CLAY =
+            TEST_FUNCTIONS.register("copy_fails_without_a_clay_ball", () -> DecreeNoteGameTests::copyFailsWithoutAClayBall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPY_KEEPS_THE_DECREE_GATED =
+            TEST_FUNCTIONS.register("copy_keeps_the_decree_gated", () -> DecreeNoteGameTests::copyKeepsTheDecreeGated);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RESET_TAKES_THE_COPY_BACK =
+            TEST_FUNCTIONS.register("reset_takes_the_copy_back", () -> DecreeNoteGameTests::resetTakesTheCopyBack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_NOTE_FILLS_AND_SOLVES =
+            TEST_FUNCTIONS.register("decree_note_fills_and_solves", () -> DecreeGameTests::decreeNoteFillsAndSolves);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_NOTE_KEEPS_EVERY_PROBE_ROW =
+            TEST_FUNCTIONS.register("decree_note_keeps_every_probe_row", () -> DecreeGameTests::decreeNoteKeepsEveryProbeRowWithItsGap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NATRON_DECREE_IS_REGISTERED =
+            TEST_FUNCTIONS.register("natron_decree_is_registered", () -> DeskGameTests::natronDecreeIsRegistered);
+
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SACRIFICE_PROBES_THE_SELECTED_GAP =
+            TEST_FUNCTIONS.register("sacrifice_probes_the_selected_gap", () -> DeskGameTests::sacrificeProbesTheSelectedGap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROBE_NEEDS_AN_OPEN_SELECTED_GAP =
+            TEST_FUNCTIONS.register("probe_needs_an_open_selected_gap", () -> DeskGameTests::probeNeedsAnOpenSelectedGap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NONE_PROBE_RULES_OUT_RELATED_CANDIDATES =
+            TEST_FUNCTIONS.register("none_probe_rules_out_related_candidates", () -> DeskGameTests::noneProbeRulesOutRelatedCandidates);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELATED_PROBE_RULES_OUT_NOTHING =
+            TEST_FUNCTIONS.register("related_probe_rules_out_nothing", () -> DeskGameTests::relatedProbeRulesOutNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OFFERING_ACTION_IS_DECIDED_BY_ITS_CONTENTS =
+            TEST_FUNCTIONS.register("offering_action_is_decided_by_its_contents", () -> DeskGameTests::offeringActionIsDecidedByItsContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SACRIFICE_REFUSES_PROFANE_ITEMS =
+            TEST_FUNCTIONS.register("sacrifice_refuses_profane_items", () -> DeskGameTests::sacrificeRefusesProfaneItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> POUR_FILLS_ON_FIT_OR_HINTS_BY_CHAIN =
+            TEST_FUNCTIONS.register("pour_fills_on_fit_or_hints_by_chain", () -> DeskGameTests::pourFillsOnFitOrHintsByChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READING_FILLS_ONLY_KNOWN_FITTING_CHAINS =
+            TEST_FUNCTIONS.register("reading_fills_only_known_fitting_chains", () -> DeskGameTests::readingFillsOnlyKnownFittingChains);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANDIDATES_MUST_BE_ELIGIBLE_AND_UNFILLED =
+            TEST_FUNCTIONS.register("candidates_must_be_eligible_and_unfilled", () -> DeskGameTests::candidatesMustBeEligibleAndUnfilled);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEW_NEVER_REVEALS_OPEN_GAPS =
+            TEST_FUNCTIONS.register("view_never_reveals_open_gaps", () -> DeskGameTests::viewNeverRevealsOpenGaps);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_NOTE_READ_GRANTS_THE_FACT =
+            TEST_FUNCTIONS.register("solved_note_read_grants_the_fact", () -> DeskGameTests::solvedNoteReadGrantsTheFact);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_NOTE_READ_TWICE_REPORTS_THE_KNOWN_FACT =
+            TEST_FUNCTIONS.register("solved_note_read_twice_reports_the_known_fact", () -> DeskGameTests::solvedNoteReadTwiceReportsTheKnownFact);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_LAYOUT_FITS_AND_ALIGNS_SLOTS =
+            TEST_FUNCTIONS.register("desk_layout_fits_and_aligns_slots", () -> DeskGameTests::deskLayoutFitsAndAlignsSlots);
+
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_DESK_PLACES_BOTH_HALVES_FOR_EVERY_FACING =
+            TEST_FUNCTIONS.register("scribes_desk_places_both_halves_for_every_facing", () -> DeskGameTests::scribesDeskPlacesBothHalvesForEveryFacing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_DESK_REFUSES_BLOCKED_OFFERING_SIDE =
+            TEST_FUNCTIONS.register("scribes_desk_refuses_blocked_offering_side", () -> DeskGameTests::scribesDeskRefusesPlacementWhenOfferingSideIsBlocked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BREAKING_OFFERING_HALF_DROPS_ONE_DESK_AND_NOTE =
+            TEST_FUNCTIONS.register("breaking_offering_half_drops_one_desk_and_note", () -> DeskGameTests::breakingOfferingHalfDropsOneDeskAndTheNote);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BREAKING_SCRIBE_HALF_DROPS_ONE_DESK_AND_NOTE =
+            TEST_FUNCTIONS.register("breaking_scribe_half_drops_one_desk_and_note", () -> DeskGameTests::breakingScribeHalfDropsOneDeskAndTheNote);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CREATIVE_BREAK_DROPS_NOTHING =
+            TEST_FUNCTIONS.register("creative_break_drops_nothing", () -> DeskGameTests::creativeBreakDropsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OFFERING_HALF_OPENS_THE_SCRIBE_MENU =
+            TEST_FUNCTIONS.register("offering_half_opens_the_scribe_menu", () -> DeskGameTests::offeringHalfOpensTheScribeMenu);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_DESK_IS_QUICK_WITH_AXE_AND_PICKAXE =
+            TEST_FUNCTIONS.register("scribes_desk_is_quick_with_axe_and_pickaxe", () -> DeskGameTests::scribesDeskIsQuickWithAxeAndPickaxe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GIVE_GIVES_FRESH_UNSOLVED_NOTE =
+            TEST_FUNCTIONS.register("decree_give_gives_fresh_unsolved_note", () -> DecreeCommandGameTests::giveGivesAFreshUnsolvedNote);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GIVE_RANDOM_USES_ANOTHER_SEED =
+            TEST_FUNCTIONS.register("decree_give_random_uses_another_seed", () -> DecreeCommandGameTests::giveRandomUsesAnotherSeed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_RESET_REVOKES_FACT_AND_LOCKS_ENTRY =
+            TEST_FUNCTIONS.register("decree_reset_revokes_fact_and_locks_entry", () -> DecreeCommandGameTests::resetRevokesTheFactAndLocksTheEntry);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_RESET_CLEARS_READINGS_AND_DECREES =
+            TEST_FUNCTIONS.register("lexicon_reset_clears_readings_and_decrees", () -> DecreeCommandGameTests::lexiconResetClearsReadingsAndDecrees);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerProgressionTests(event);
         registerChainTests(event);
+        registerLexiconTests(event);
+        registerSightTests(event);
+        registerDecreeTests(event);
+        registerDeskTests(event);
+    }
+
+    private static void registerDeskTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("desk"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, NATRON_DECREE_IS_REGISTERED, environment, structure, 40, 0);
+        registerTest(event, SACRIFICE_PROBES_THE_SELECTED_GAP, environment, structure, 40, 0);
+        registerTest(event, PROBE_NEEDS_AN_OPEN_SELECTED_GAP, environment, structure, 40, 0);
+        registerTest(event, NONE_PROBE_RULES_OUT_RELATED_CANDIDATES, environment, structure, 40, 0);
+        registerTest(event, RELATED_PROBE_RULES_OUT_NOTHING, environment, structure, 40, 0);
+        registerTest(event, SACRIFICE_REFUSES_PROFANE_ITEMS, environment, structure, 40, 0);
+        registerTest(event, OFFERING_ACTION_IS_DECIDED_BY_ITS_CONTENTS, environment, structure, 40, 0);
+        registerTest(event, POUR_FILLS_ON_FIT_OR_HINTS_BY_CHAIN, environment, structure, 40, 0);
+        registerTest(event, READING_FILLS_ONLY_KNOWN_FITTING_CHAINS, environment, structure, 40, 0);
+        registerTest(event, CANDIDATES_MUST_BE_ELIGIBLE_AND_UNFILLED, environment, structure, 40, 0);
+        registerTest(event, VIEW_NEVER_REVEALS_OPEN_GAPS, environment, structure, 40, 0);
+        registerTest(event, SOLVED_NOTE_READ_GRANTS_THE_FACT, environment, structure, 40, 0);
+        registerTest(event, SOLVED_NOTE_READ_TWICE_REPORTS_THE_KNOWN_FACT, environment, structure, 40, 0);
+        registerTest(event, DESK_LAYOUT_FITS_AND_ALIGNS_SLOTS, environment, structure, 40, 0);
+        registerTest(event, SCRIBES_DESK_PLACES_BOTH_HALVES_FOR_EVERY_FACING, environment, structure, 40, 0);
+        registerTest(event, SCRIBES_DESK_REFUSES_BLOCKED_OFFERING_SIDE, environment, structure, 40, 0);
+        registerTest(event, BREAKING_OFFERING_HALF_DROPS_ONE_DESK_AND_NOTE, environment, structure, 40, 0);
+        registerTest(event, BREAKING_SCRIBE_HALF_DROPS_ONE_DESK_AND_NOTE, environment, structure, 40, 0);
+        registerTest(event, CREATIVE_BREAK_DROPS_NOTHING, environment, structure, 40, 0);
+        registerTest(event, OFFERING_HALF_OPENS_THE_SCRIBE_MENU, environment, structure, 40, 0);
+        registerTest(event, SCRIBES_DESK_IS_QUICK_WITH_AXE_AND_PICKAXE, environment, structure, 40, 0);
+
+        var commands = event.registerEnvironment(PrincipiaMagica.loc("decree_commands"));
+        registerTest(event, DECREE_GIVE_GIVES_FRESH_UNSOLVED_NOTE, commands, structure, 40, 0);
+        registerTest(event, DECREE_GIVE_RANDOM_USES_ANOTHER_SEED, commands, structure, 40, 0);
+        registerTest(event, DECREE_RESET_REVOKES_FACT_AND_LOCKS_ENTRY, commands, structure, 40, 0);
+        registerTest(event, LEXICON_RESET_CLEARS_READINGS_AND_DECREES, commands, structure, 40, 0);
+    }
+
+    private static void registerDecreeTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("decree"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, DECREE_GAPS_FILL_THE_COUNT, environment, structure, 40, 0);
+        registerTest(event, DECREE_GAPS_ARE_DETERMINISTIC, environment, structure, 40, 0);
+        registerTest(event, DECREE_GAPS_FAVOUR_LINKING, environment, structure, 40, 0);
+        registerTest(event, DECREE_GAPS_SKIP_EXALTED, environment, structure, 40, 0);
+        registerTest(event, DECREE_SEED_PER_PLAYER, environment, structure, 40, 0);
+        registerTest(event, DECREE_GAPS_AVOID_SHARED_ANSWERS, environment, structure, 40, 0);
+        registerTest(event, DECREE_MARKS_EXACT_TWIN_KIN_NONE, environment, structure, 40, 0);
+        registerTest(event, DECREE_MARKS_BEST, environment, structure, 40, 0);
+        registerTest(event, DECREE_FIT_SINGLE_LINK, environment, structure, 40, 0);
+        registerTest(event, DECREE_FIT_NEEDS_UNFILLED_GAP, environment, structure, 40, 0);
+        registerTest(event, DECREE_FIT_INSIDE, environment, structure, 40, 0);
+        registerTest(event, DECREE_FIT_ALL_PLACEMENTS, environment, structure, 40, 0);
+        registerTest(event, DECREE_FIT_MULTIPLICITY, environment, structure, 40, 0);
+        registerTest(event, DECREE_FIT_REJECTS_MISMATCH, environment, structure, 40, 0);
+        registerTest(event, DECREE_FIT_CHOOSES_ONE_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, DECREE_VALIDATION, environment, structure, 40, 0);
+        registerTest(event, DECREE_DEFAULT_GAPS, environment, structure, 40, 0);
+        registerTest(event, DECREE_DEFAULT_ANCHORS, environment, structure, 40, 0);
+        registerTest(event, NOTE_BOOK_STAGE_GIVES_ONE, environment, structure, 40, 0);
+        registerTest(event, NOTE_BINDS_ON_FIRST_USE, environment, structure, 40, 0);
+        registerTest(event, NOTE_BIND_IS_ONCE, environment, structure, 40, 0);
+        registerTest(event, NOTE_RESET_GIVES_AGAIN, environment, structure, 40, 0);
+        registerTest(event, COPY_NEEDS_THE_FIRST_NOTE, environment, structure, 40, 0);
+        registerTest(event, COPY_COSTS_ONE_CLAY_BALL, environment, structure, 40, 0);
+        registerTest(event, COPY_IS_REPEATABLE, environment, structure, 40, 0);
+        registerTest(event, COPY_FAILS_WITHOUT_CLAY, environment, structure, 40, 0);
+        registerTest(event, COPY_KEEPS_THE_DECREE_GATED, environment, structure, 40, 0);
+        registerTest(event, RESET_TAKES_THE_COPY_BACK, environment, structure, 40, 0);
+        registerTest(event, DECREE_NOTE_FILLS_AND_SOLVES, environment, structure, 40, 0);
+        registerTest(event, DECREE_NOTE_KEEPS_EVERY_PROBE_ROW, environment, structure, 40, 0);
+    }
+
+    private static void registerSightTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("sight"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, SIGHT_READ_NEEDS_SIGHT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_READ_SLOT_OF_OPEN_MENU, environment, structure, 40, 0);
+        registerTest(event, SIGHT_READ_REFUSES_OTHER_CONTAINER, environment, structure, 40, 0);
+        registerTest(event, SIGHT_READ_REFUSES_BAD_SLOT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_READ_REFUSES_PROFANE_SLOT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_READ_NEAR_BLOCK, environment, structure, 40, 0);
+        registerTest(event, SIGHT_READ_REFUSES_FAR_BLOCK, environment, structure, 40, 0);
+        registerTest(event, SIGHT_READ_NEAR_ITEM_ENTITY, environment, structure, 40, 0);
+        registerTest(event, SIGHT_READ_REFUSES_FAR_ENTITY, environment, structure, 40, 0);
+        registerTest(event, SIGHT_MESSAGE_READS_OPEN_SLOT, environment, structure, 40, 0);
+    }
+
+    private static void registerLexiconTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("lexicon"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, LEXICON_READ_RECORDS_TAG_EQUIVALENTS, environment, structure, 40, 0);
+        registerTest(event, LEXICON_EQUIVALENTS_NEED_THE_SAME_OFFERING, environment, structure, 40, 0);
+        registerTest(event, LEXICON_READ_REFUSES_PROFANE, environment, structure, 40, 0);
+        registerTest(event, LEXICON_CREATIVE_RECORDS_NOTHING, environment, structure, 40, 0);
+        registerTest(event, LEXICON_KNOWN_CHAINS_FOLLOW_READINGS, environment, structure, 40, 0);
+        registerTest(event, LEXICON_DATA_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, LEXICON_HAND_PLACED_DISSOLVE_READS_FOR_OWNER, environment, structure, 200, 0);
+        registerTest(event, LEXICON_HOPPER_FED_DISSOLVE_READS_NOTHING, environment, structure, 200, 0);
+        registerTest(event, SLAB_QUEUE_KEEPS_INSERTION_ORDER_ACROSS_OWNERS, environment, structure, 600, 0);
     }
 
     private static void registerChainTests(RegisterGameTestsEvent event) {
@@ -1127,7 +1447,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, OVERSIZED_FOOTPRINT_IS_REJECTED, environment, structure, 40, 0);
         registerTest(event, ERASE_REMOVES_ONLY_THE_CHOSEN_BOUNDARY, environment, structure, 40, 0);
         registerTest(event, COPY_AND_PASTE_KEEPS_RELATIVE_LAYOUT, environment, structure, 40, 0);
-        registerTest(event, LEGACY_FOOTPRINT_LOADS_FLAT, environment, structure, 40, 0);
         registerTest(event, ZONE_BOX_TARGETING_PICKS_NEAREST_AND_FLOATING_BOXES, environment, structure, 40, 0);
         registerTest(event, RIGHT_CLICK_BLOCK_SUPPRESSES_BLOCK_USE_WHEN_GOLEM_SELECTED, environment, structure, 40, 0);
         registerTest(event, COPPER_STYLUS_RETURNED_BY_CRAFTING_RECIPES, environment, structure, 40, 0);
@@ -1310,7 +1629,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DRYING_CLAY_PHIAL_DRIES, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, DRYING_SLAB_HOLDS_NO_LIBATION, environment, structure, 40, 0);
         registerTest(event, TROUGH_IS_PROCESSING_ONLY_WHILE_IT_WORKS, environment, structure, 40, 0);
-        registerTest(event, OLD_DRYING_SLAB_SAVE_LOADS, environment, structure, 40, 0);
         registerTest(event, LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL, environment, structure, 1000 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_SLAB_HOPPER_INSERTS_WASHABLE_ONLY, environment, structure, 40, 0);
@@ -1329,7 +1647,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_SLAB_DISSOLVES_FRONT_FIRST, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_SLAB_DISSOLVES_COAL_FIRST, environment, structure, 300, 0);
         registerTest(event, ALCHEMY_SLAB_QUEUE_MERGES_ONLY_INTO_LAST_STACK, environment, structure, 40, 0);
-        registerTest(event, ALCHEMY_SLAB_LOADS_OLDER_SAVE_WITH_FULL_QUEUE, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_CREATIVE_BREAK_DROPS_FILLED_SLAB, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_CREATIVE_BREAK_DROPS_NOTHING_FROM_EMPTY_SLAB, environment, structure, 40, 0);
         registerTest(event, ALCHEMY_SLAB_WAITS_FOR_WATER, environment, structure, 200, 0);
@@ -1383,12 +1700,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ALCHEMY_STORAGE_JAR_HOLDS_WITHOUT_OPERATION, environment, structure, 300, 0);
         registerTest(event, CONTAINER_SLAB_REFUSES_DIFFERENT_LIBATION, environment, structure, 200, 0);
         registerTest(event, CONTAINER_SLAB_TAKES_IDENTICAL_CHAIN, environment, structure, 200, 0);
-        registerTest(event, CONTAINER_TAP_RESULTS_HOLDS_RAW, environment, structure, 100, 0);
+        registerTest(event, CONTAINER_TAP_RESULTS_HOLDS_RAW, environment, structure, 100 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, CONTAINER_TAP_RESULTS_DRAINS, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, CONTAINER_STEEPING_MID_CURE, environment, structure, 150, 0);
-        registerTest(event, VESSEL_OLD_SAVES_LOAD, environment, structure, 40, 0);
         registerTest(event, CONTAINER_PHIAL_REFUSED_MID_PASS, environment, structure, 60, 0);
-        registerTest(event, CONTAINER_PHIAL_REFUSED_ON_RAW, environment, structure, 60, 0);
+        registerTest(event, CONTAINER_PHIAL_REFUSED_ON_RAW, environment, structure, 60 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, CONTAINER_PHIAL_TAKES_RESULT, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, CONTAINER_TAP_HOLDS_AT_REFUSING, environment, structure, 260, 0);
         registerTest(event, CONTAINER_STUCK_CONTENTS_DRAIN, environment, structure, 260, 0);
@@ -1401,7 +1717,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SPONGE_IS_REUSABLE, environment, structure, 60, 0);
         registerTest(event, SPONGE_IGNORES_EMPTY_CONTAINER, environment, structure, 60, 0);
         registerTest(event, SPONGE_REFUSED_MID_PASS, environment, structure, 60, 0);
-        registerTest(event, SPONGE_DRAINS_RAW_INPUT, environment, structure, 60, 0);
+        registerTest(event, SPONGE_DRAINS_RAW_INPUT, environment, structure, 60 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, SPONGE_EMPTIES_FINISHED_RESULT, environment, structure, 280, 0);
         registerTest(event, SPONGE_EMPTIES_TROUGH, environment, structure, 60, 0);
         registerTest(event, SPOUT_DRAINS_TROUGH_LEFTOVER, environment, structure, 400, 0);

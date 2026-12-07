@@ -32,6 +32,9 @@
       "entry": "principiamagica:libation/crystallisation"
     }
   ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/libation_natron"
+  },
   "sort_number": 6,
   "x": 0,
   "y": 4

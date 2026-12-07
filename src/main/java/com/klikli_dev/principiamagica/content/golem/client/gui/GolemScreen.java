@@ -13,6 +13,9 @@ import com.klikli_dev.codedefinedgui.api.style.BuiltinGuiParts;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
+import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
+import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.HorizontalAlignment;
+import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.VerticalAlignment;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
@@ -54,11 +57,6 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
     private static final int CARTOUCHE_Y = 6;
     private static final int CARTOUCHE_WIDTH = 188;
     private static final int CARTOUCHE_HEIGHT = 17;
-    /**
-     * The height of the capitals and digits of the font. The font's line height adds one pixel of descender space below the baseline, so the
-     * text is centred with this height, not with the line height.
-     */
-    private static final int TITLE_GLYPH_HEIGHT = 7;
 
     private GolemView view;
     private @Nullable TabHost tabs;
@@ -83,8 +81,14 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
         this.addGuiWidget(new GuiSpriteWidget(panel.x(), panel.y(), panel.width(), panel.height(), this.sprite(style, "panel")));
         this.addGuiWidget(new GuiSpriteWidget(inventory.x(), inventory.y(), inventory.width(), inventory.height(),
                 style.sprite(BuiltinGuiParts.PLAYER_INVENTORY_BACKGROUND, GuiStyles.sprite("inventory_panel"))));
-        this.addGuiWidget(new GuiSpriteWidget(content.x() + CARTOUCHE_X, content.y() + CARTOUCHE_Y, CARTOUCHE_WIDTH, CARTOUCHE_HEIGHT,
-                this.sprite(style, "cartouche")));
+        // The name cartouche: the golem's name, centred on the cartouche sprite both ways, and cut to one line if it is too long.
+        this.addGuiWidget(new LabelWidget(content.x() + CARTOUCHE_X, content.y() + CARTOUCHE_Y, CARTOUCHE_WIDTH, CARTOUCHE_HEIGHT,
+                () -> GolemGuiText.golemName(this.view))
+                .withStyle(style)
+                .withBackground(this.sprite(style, "cartouche"))
+                .withPadding(CARTOUCHE_X, 0)
+                .withAlignment(HorizontalAlignment.CENTER, VerticalAlignment.MIDDLE)
+                .withMaxLines(1));
 
         WidgetGroup playerSlots = new WidgetGroup(this);
         GuiSprite slot = style.sprite(BuiltinGuiParts.PLAYER_SLOT, GuiStyles.sprite("slot"));
@@ -153,16 +157,11 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
     }
 
     /**
-     * Draws the golem's name in the cartouche. Vanilla's title and inventory labels are replaced by this, so they never collide with the panels.
-     * The name is centred on the cartouche, both ways, without shadow. Coordinates are relative to the screen, like vanilla's labels.
+     * Draws no vanilla labels. The golem's name is a widget in its cartouche, and the inventory has its own panel, so vanilla's title and
+     * inventory labels would only collide with the panels.
      */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        String name = this.font.plainSubstrByWidth(GolemGuiText.golemName(this.view).getString(), CARTOUCHE_WIDTH - 2 * CARTOUCHE_X);
-        int cartoucheTop = GolemMenuLayout.CONTENT_Y + CARTOUCHE_Y;
-        int nameY = cartoucheTop + (CARTOUCHE_HEIGHT - TITLE_GLYPH_HEIGHT) / 2;
-        int nameX = GolemMenuLayout.PANEL_X + GolemMenuLayout.PANEL_WIDTH / 2;
-        graphics.text(this.font, name, nameX - this.font.width(name) / 2, nameY, GuiStyles.TEXT_PRIMARY, false);
     }
 
     private void selectTab(GolemMenuTab tab) {

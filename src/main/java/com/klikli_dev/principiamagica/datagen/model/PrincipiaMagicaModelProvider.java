@@ -19,6 +19,8 @@ import com.klikli_dev.principiamagica.content.libation.spout.SpoutHostKind;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
+import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
+import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -67,7 +69,10 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.AXIOM_TABLET.get(), ItemModelUtils.plainModel(axiomTabletModel));
         itemModels.generateFlatItem(ItemRegistry.QUICKENED_CLAY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.DECREE_NOTE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.PITCH.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.CRUDE_KOHL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.KOHL_MAKEUP.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.BRASS_INGOT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.BRASS_NUGGET.get(), ModelTemplates.FLAT_ITEM);
         blockModels.createTrivialCube(BlockRegistry.BRASS_BLOCK.get());
@@ -104,6 +109,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LOTUS_VASE.get(), plainVariant("lotus_vase")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.PAPYRUS_VASE.get(), plainVariant("papyrus_vase")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEMA_TABLE.get(), plainVariant("sema_table")));
+        scribesDeskBlockState(blockModels, BlockRegistry.SCRIBES_DESK.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.SCRIBES_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("item/scribes_desk")));
 
         spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
@@ -186,6 +193,19 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     /**
      * The alembic model has its beak to the east. It is rotated so the beak points to the facing.
      */
+    /**
+     * The two halves are modelled for north, and turned to the facing of the desk. Each half has its own model, picked by its part.
+     */
+    private static void scribesDeskBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            generator.with(facingCondition(facing).term(ScribesDeskBlock.PART, DeskPart.SCRIBE), plainVariant("scribes_desk_scribe").with(rotation));
+            generator.with(facingCondition(facing).term(ScribesDeskBlock.PART, DeskPart.OFFERING), plainVariant("scribes_desk_offering").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
     private static void alembicBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {

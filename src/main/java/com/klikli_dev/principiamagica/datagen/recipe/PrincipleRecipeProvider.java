@@ -50,6 +50,9 @@ public class PrincipleRecipeProvider implements DataProvider {
     private static final int AXIOM_POTENCY_KA = 250;
     private static final int AXIOM_MAX_POTENCY = 3;
 
+    private static final int KOHL_POTENCY_KA = 250;
+    private static final int KOHL_MAX_POTENCY = 3;
+
     private final PackOutput.PathProvider pathProvider;
     private final CompletableFuture<HolderLookup.Provider> lookupProvider;
 
@@ -118,6 +121,12 @@ public class PrincipleRecipeProvider implements DataProvider {
                 Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.SAP, 1)),
                 new ImbuingRecipe.Cost.PerPotency(AXIOM_POTENCY_KA, AXIOM_MAX_POTENCY),
                 ItemRegistry.WET_AXIOM_OF_HARVEST.get());
+
+        // Kohl makeup is imbued into an unfired phial: a fired phial may hold a libation, which the ingredient would consume
+        this.imbuing(consumer, "kohl_makeup", ItemRegistry.UNFIRED_CLAY_PHIAL.get(),
+                Chain.of(link(PrincipleRegistry.KOHL, 1)),
+                new ImbuingRecipe.Cost.PerPotency(KOHL_POTENCY_KA, KOHL_MAX_POTENCY),
+                ItemRegistry.KOHL_MAKEUP.get());
     }
 
     private void imbuing(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item input, Chain core, ImbuingRecipe.Cost cost, Item result) {

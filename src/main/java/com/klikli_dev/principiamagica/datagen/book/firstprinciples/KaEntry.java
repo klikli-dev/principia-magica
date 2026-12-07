@@ -24,10 +24,10 @@ public class KaEntry extends PrincipiaEntryProvider {
                 Everything I have touched has a Ka. It is the part of a thing that keeps it what it is, and it can be drawn out. Set an offering in water and its Ka goes into the water. What it carries there is a libation.""");
 
         this.notebookPage("chains", """
-                A libation carries its Ka in order. That order is its chain, written front to back: SiltÂ² Â· Ash is two Silt, then one Ash. The small raised number is the multiplicity. A single unit has none, so Ash needs no mark. The dot only separates the links.""");
+                A libation carries its Ka in order. That order is its chain, written front to back: Silt² · Ash is two Silt, then one Ash. The small raised number is the multiplicity. A single unit has none, so Ash needs no mark. The dot only separates the links.""");
 
         this.notebookPage("volume", """
-                Volume is how much I can pour. Divide the Ka by the weight of the chain and round down: that is the volume in mB. A primal weighs 1 and a compound weighs 2. A link weighs its multiplicity times its principle's weight, so SiltÂ² Â· Ash weighs 3. Three hundred Ka of it is 100 mB, one measure.
+                Volume is how much I can pour. Divide the Ka by the weight of the chain and round down: that is the volume in mB. A primal weighs 1 and a compound weighs 2. A link weighs its multiplicity times its principle's weight, so Silt² · Ash weighs 3. Three hundred Ka of it is 100 mB, one measure.
                 \\
                 \\
                 Less than one mB of Ka is not a libation at all, and it is lost. Any Ka left over below a whole mB is kept.""");

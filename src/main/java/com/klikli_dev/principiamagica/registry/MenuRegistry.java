@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
+import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -14,6 +15,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class MenuRegistry {
     public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(Registries.MENU, PrincipiaMagica.MODID);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ScribesDeskMenu>> SCRIBES_DESK = MENU_TYPES.register("scribes_desk",
+            () -> IMenuTypeExtension.<ScribesDeskMenu>create((windowId, inventory, data) -> new ScribesDeskMenu(windowId, inventory, data.readBlockPos())));
 
     public static final DeferredHolder<MenuType<?>, MenuType<GolemMenu>> GOLEM = MENU_TYPES.register("golem",
             () -> IMenuTypeExtension.<GolemMenu>create((windowId, inventory, data) -> new GolemMenu(windowId, inventory, data.readVarInt())));

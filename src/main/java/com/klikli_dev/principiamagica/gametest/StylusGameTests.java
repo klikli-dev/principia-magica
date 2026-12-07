@@ -13,7 +13,6 @@ import com.klikli_dev.principiamagica.content.golem.item.StylusActions.EditFailu
 import com.klikli_dev.principiamagica.content.golem.item.StylusActions.EditResult;
 import com.klikli_dev.principiamagica.content.golem.item.StylusActions.PickUpResult;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
-import com.klikli_dev.principiamagica.content.golem.workplace.CarvedGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
@@ -33,8 +32,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
@@ -141,9 +138,7 @@ public class StylusGameTests {
     public static void removeLinkKeepsFootprint(GameTestHelper helper) {
         BlockPos chest = helper.absolutePos(new BlockPos(2, 2, 1));
         Workplace workplace = StylusActions.cycleLink(Workplace.EMPTY, chest, Direction.UP)
-                .withFootprints(List.of(WorkFootprint.of(
-                        new CarvedGlyph(helper.absolutePos(new BlockPos(0, 1, 0)), Direction.UP),
-                        new CarvedGlyph(helper.absolutePos(new BlockPos(4, 1, 4)), Direction.UP))));
+                .withFootprints(List.of(WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(4, 1, 4)))));
 
         Optional<Workplace> removed = StylusActions.removeLink(workplace, chest);
         helper.assertTrue(removed.isPresent(), "A linked container should be removable");
@@ -190,7 +185,7 @@ public class StylusGameTests {
     public static void copyAndPasteKeepsRelativeLayout(GameTestHelper helper) {
         BlockPos sourceAnchor = new BlockPos(10, 64, 10);
         Workplace source = Workplace.EMPTY
-                .withFootprints(List.of(new WorkFootprint(11, 11, 13, 12, 64, 64, List.of())))
+                .withFootprints(List.of(new WorkFootprint(11, 11, 13, 12, 64, 64, Optional.empty())))
                 .withLinks(List.of(new ContainerLink(new BlockPos(12, 64, 9), Direction.NORTH, ContainerRole.BOTH)));
 
         Workplace clipboard = StylusActions.toRelative(source, sourceAnchor);
@@ -210,15 +205,9 @@ public class StylusGameTests {
     }
 
     public static void zoneBoxTargetingPicksNearestAndFloatingBoxes(GameTestHelper helper) {
-        WorkFootprint near = WorkFootprint.of(
-                new CarvedGlyph(new BlockPos(2, 10, 2), Direction.UP),
-                new CarvedGlyph(new BlockPos(4, 12, 4), Direction.UP));
-        WorkFootprint far = WorkFootprint.of(
-                new CarvedGlyph(new BlockPos(10, 10, 2), Direction.UP),
-                new CarvedGlyph(new BlockPos(12, 12, 4), Direction.UP));
-        WorkFootprint outer = WorkFootprint.of(
-                new CarvedGlyph(new BlockPos(0, 8, 0), Direction.UP),
-                new CarvedGlyph(new BlockPos(14, 14, 6), Direction.UP));
+        WorkFootprint near = WorkFootprint.ofBox(new BlockPos(2, 10, 2), new BlockPos(4, 12, 4));
+        WorkFootprint far = WorkFootprint.ofBox(new BlockPos(10, 10, 2), new BlockPos(12, 12, 4));
+        WorkFootprint outer = WorkFootprint.ofBox(new BlockPos(0, 8, 0), new BlockPos(14, 14, 6));
 
         Vec3 from = new Vec3(-5.0, 11.5, 3.5);
         Vec3 to = new Vec3(20.0, 11.5, 3.5);
@@ -260,39 +249,6 @@ public class StylusGameTests {
         StylusItem.onRightClickBlock(selected);
         helper.assertTrue(selected.getUseBlock() == TriState.FALSE,
                 "With a selected golem, block interaction should be suppressed so containers link on right-click");
-
-        helper.succeed();
-    }
-
-    /**
-     * Footprints saved before boxes loaded as a flat footprint at ground + raise, and save in the current format afterwards.
-     */
-    public static void legacyFootprintLoadsFlat(GameTestHelper helper) {
-        BlockPos corner = helper.absolutePos(new BlockPos(0, 1, 0));
-        CompoundTag legacy = new CompoundTag();
-        legacy.putInt("min_x", corner.getX());
-        legacy.putInt("min_z", corner.getZ());
-        legacy.putInt("max_x", corner.getX() + 4);
-        legacy.putInt("max_z", corner.getZ() + 4);
-        legacy.putInt("ground_y", corner.getY());
-        legacy.putInt("raise", 2);
-        CompoundTag glyph = new CompoundTag();
-        glyph.put("pos", BlockPos.CODEC.encodeStart(NbtOps.INSTANCE, corner).getOrThrow());
-        glyph.put("face", Direction.CODEC.encodeStart(NbtOps.INSTANCE, Direction.UP).getOrThrow());
-        ListTag glyphs = new ListTag();
-        glyphs.add(glyph);
-        legacy.put("glyphs", glyphs);
-
-        WorkFootprint loaded = WorkFootprint.CODEC.parse(NbtOps.INSTANCE, legacy).getOrThrow();
-        int level = corner.getY() + 2;
-        helper.assertTrue(loaded.isFlat() && loaded.minY() == level && loaded.maxY() == level,
-                "A legacy footprint should load flat at ground + raise, got " + loaded.minY() + " to " + loaded.maxY());
-        helper.assertTrue(loaded.glyphs().getFirst().corner().getY() == level, "A legacy glyph should sit on the level");
-        helper.assertTrue(loaded.minX() == corner.getX() && loaded.maxZ() == corner.getZ() + 4, "A legacy rectangle should load unchanged");
-
-        Tag saved = WorkFootprint.CODEC.encodeStart(NbtOps.INSTANCE, loaded).getOrThrow();
-        helper.assertTrue(WorkFootprint.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(loaded),
-                "A migrated footprint should save and load in the current format");
 
         helper.succeed();
     }

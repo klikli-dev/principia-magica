@@ -12,7 +12,6 @@ import com.klikli_dev.principiamagica.content.golem.job.JobOptionValues;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingTargets;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
-import com.klikli_dev.principiamagica.content.golem.workplace.CarvedGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
@@ -163,9 +162,7 @@ public class GolemRemovalGameTests {
         golem.setOwnerUUID(player.getUUID());
         golem.setAnchor(GlobalPos.of(level.dimension(), helper.absolutePos(originalPos)));
 
-        WorkFootprint footprint = WorkFootprint.of(
-                new CarvedGlyph(helper.absolutePos(new BlockPos(0, 1, 0)), Direction.UP),
-                new CarvedGlyph(helper.absolutePos(new BlockPos(3, 1, 3)), Direction.UP, 2)).withDimension(level.dimension());
+        WorkFootprint footprint = WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(3, 1, 3)).offset(0, 2, 0)).withDimension(level.dimension());
         ContainerLink link = new ContainerLink(helper.absolutePos(chestPos), Direction.UP, ContainerRole.BOTH);
         golem.updateWorkplace(current -> current
                 .withFootprints(List.of(footprint))

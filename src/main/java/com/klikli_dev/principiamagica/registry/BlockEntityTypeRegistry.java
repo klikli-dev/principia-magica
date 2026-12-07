@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntit
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -56,6 +57,9 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> STEEPING_JAR = BLOCK_ENTITY_TYPES.register("steeping_jar",
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.STEEPING_JAR.get(), pos, state, VesselProperties.STEEPING_JAR),
                     BlockRegistry.STEEPING_JAR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScribesDeskBlockEntity>> SCRIBES_DESK = BLOCK_ENTITY_TYPES.register("scribes_desk",
+            () -> new BlockEntityType<>(ScribesDeskBlockEntity::new, BlockRegistry.SCRIBES_DESK.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALEMBIC = BLOCK_ENTITY_TYPES.register("alembic",
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALEMBIC.get(), pos, state, VesselProperties.ALEMBIC),

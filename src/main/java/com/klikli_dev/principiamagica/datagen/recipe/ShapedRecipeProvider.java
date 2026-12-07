@@ -117,6 +117,11 @@ public class ShapedRecipeProvider implements DataProvider {
                         'P', DataComponentIngredient.of(false, DataComponentPatch.builder().remove(DataComponentRegistry.STORED_LIBATION.get()).build(), ItemRegistry.CLAY_PHIAL.get()),
                         'T', Ingredient.of(Items.TERRACOTTA)));
 
+        // Paper for the papyrus, brick for the clay, sticks for the legs
+        this.shaped(consumer, ItemRegistry.SCRIBES_DESK.get(),
+                List.of("PPP", "BBB", "S S"),
+                Map.of('P', Items.PAPER, 'B', Items.BRICK, 'S', Items.STICK));
+
         this.shaped(consumer, ItemRegistry.NATRON_BED.get(),
                 List.of("NNN", "SSS"),
                 Map.of('N', ItemRegistry.NATRON.get(), 'S', Items.SMOOTH_STONE_SLAB));

@@ -4,6 +4,8 @@
 
 package com.klikli_dev.principiamagica.datagen.loot;
 
+import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
+import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.HolderLookup;
@@ -32,6 +34,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.LIBATION_SPOUT.get());
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
         this.dropSelf(BlockRegistry.DRYING_SLAB.get());
+        this.add(BlockRegistry.SCRIBES_DESK.get(), this.createScribesDeskTable());
         this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.IMBUING_TROUGH.get()));
         this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
         this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
@@ -64,6 +67,14 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     /**
+     * The desk is two halves, and only the scribe half drops the desk item, like the head of a bed. Breaking the offering half drops it too,
+     * see {@link ScribesDeskBlock#playerWillDestroy}.
+     */
+    private LootTable.Builder createScribesDeskTable() {
+        return this.createSinglePropConditionTable(BlockRegistry.SCRIBES_DESK.get(), ScribesDeskBlock.PART, DeskPart.SCRIBE);
+    }
+
+    /**
      * Drops the slab with the water, the libation and the queue it holds, stored in {@link DataComponentRegistry#STORED_WATER},
      * {@link DataComponentRegistry#STORED_LIBATION} and {@link DataComponentRegistry#STORED_QUEUE}. They are restored when the item is placed again.
      */
@@ -81,6 +92,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return List.of(
+                BlockRegistry.SCRIBES_DESK.get(),
                 BlockRegistry.LIBATION_SLAB.get(),
                 BlockRegistry.LIBATION_SPOUT.get(),
                 BlockRegistry.LIBATION_RISER.get(),

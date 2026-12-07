@@ -12,12 +12,15 @@ import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
+import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -48,6 +51,23 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GolemStorage>> GOLEM_STORAGE = DATA_COMPONENTS.registerComponentType("golem_storage", builder -> builder
             .persistent(GolemStorage.CODEC)
             .networkSynchronized(GolemStorage.STREAM_CODEC)
+    );
+
+    /**
+     * Progress of a decree note: its gaps, what is filled, the probe log and the crossed out candidates.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DecreeNoteData>> DECREE_NOTE = DATA_COMPONENTS.registerComponentType("decree_note", builder -> builder
+            .persistent(DecreeNoteData.CODEC)
+            .networkSynchronized(DecreeNoteData.STREAM_CODEC)
+    );
+
+    /**
+     * The decree of a note that was handed out by the book and is not bound to a player yet. Such a note has no {@link #DECREE_NOTE} data:
+     * its gaps depend on the player who binds it, see {@code DecreeNoteItem#bind}.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> UNBOUND_DECREE = DATA_COMPONENTS.registerComponentType("unbound_decree", builder -> builder
+            .persistent(Identifier.CODEC)
+            .networkSynchronized(Identifier.STREAM_CODEC)
     );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_SELECTION = DATA_COMPONENTS.registerComponentType("stylus_selection", builder -> builder
@@ -111,8 +131,8 @@ public class DataComponentRegistry {
     /**
      * The queued stacks of a libation slab when it was broken, front first. Restored when the item is placed.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ItemStack>>> STORED_QUEUE = DATA_COMPONENTS.registerComponentType("stored_queue", builder -> builder
-            .persistent(ItemStack.CODEC.listOf())
-            .networkSynchronized(ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()))
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<QueuedOffering>>> STORED_QUEUE = DATA_COMPONENTS.registerComponentType("stored_queue", builder -> builder
+            .persistent(QueuedOffering.CODEC.listOf())
+            .networkSynchronized(QueuedOffering.STREAM_CODEC.apply(ByteBufCodecs.list()))
     );
 }

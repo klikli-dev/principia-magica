@@ -16,7 +16,6 @@ import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
@@ -27,11 +26,8 @@ import java.util.Optional;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.GameType;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -43,7 +39,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -102,15 +97,18 @@ public class ContainerGameTests {
     public static void tapHoldsRawInput(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState()); ImbuingGameTests.enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
         helper.setBlock(TAP.below(), BlockRegistry.STORAGE_JAR.get().defaultBlockState());
         helper.setBlock(TAP, tap());
+        encloseTap(helper);
 
-        helper.runAfterDelay(60, () -> {
-            helper.assertTrue(basin.libationTank().libation().volume() == 100,
-                    "A results tap should hold the raw Silt in the basin, holds " + basin.libationTank().libation());
-            helper.assertTrue(vessel(helper, TAP.below()).libationTank().isEmpty(), "No raw input should reach the storage jar");
-            helper.succeed();
+        LightSettle.then(helper, ORIGIN.above(), 0, () -> {
+            basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
+            helper.runAfterDelay(60, () -> {
+                helper.assertTrue(basin.libationTank().libation().volume() == 100,
+                        "A results tap should hold the raw Silt in the basin, holds " + basin.libationTank().libation());
+                helper.assertTrue(vessel(helper, TAP.below()).libationTank().isEmpty(), "No raw input should reach the storage jar");
+                helper.succeed();
+            });
         });
     }
 
@@ -157,37 +155,6 @@ public class ContainerGameTests {
     }
 
     /**
-     * Saves from before the techniques and the filter were removed still load: a Wabet Basin saved with the removed Directed technique and
-     * a filter keeps its processed state, the Alembic saved with the removed Reverse technique loads too, and the stored pass of a broken
-     * vessel reads the processed state with the old fields ignored.
-     */
-    public static void oldVesselSavesLoad(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState());
-        VesselBlockEntity basin = vessel(helper, ORIGIN);
-        CompoundTag saved = new CompoundTag();
-        saved.putBoolean("processed", true);
-        saved.putString("technique", "DIRECTED");
-        saved.putString("filter", "principiamagica:shard");
-        basin.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
-        helper.assertTrue(basin.isProcessed(), "A processed basin should load processed from an old save");
-
-        helper.setBlock(ORIGIN.north(), BlockRegistry.ALEMBIC.get().defaultBlockState());
-        VesselBlockEntity alembic = vessel(helper, ORIGIN.north());
-        CompoundTag oldAlembic = new CompoundTag();
-        oldAlembic.putString("technique", "REVERSE");
-        alembic.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), oldAlembic));
-        helper.assertTrue(!alembic.isProcessed(), "The Alembic should load unprocessed from its old save");
-
-        CompoundTag oldPass = new CompoundTag();
-        oldPass.putBoolean("processed", true);
-        oldPass.putString("technique", "DIRECTED");
-        VesselPass pass = VesselPass.CODEC.parse(NbtOps.INSTANCE, oldPass).result().orElseThrow(
-                () -> new IllegalStateException("A stored pass with a removed technique should still parse"));
-        helper.assertTrue(pass.processed(), "The stored pass should keep its processed state, was " + pass);
-        helper.succeed();
-    }
-
-    /**
      * An empty clay phial is refused by the Steeping Jar mid-cure: the jar is curing the dark union of Silt and Ash, so the phial takes
      * nothing, the jar keeps its libation, and the click fails instead of passing through.
      */
@@ -217,19 +184,22 @@ public class ContainerGameTests {
     public static void phialRefusedOnRawInput(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState()); ImbuingGameTests.enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
 
-        helper.runAfterDelay(20, () -> {
-            helper.assertTrue(basin.drainHold() == VesselBlockEntity.DrainHold.AWAITING_RESULT,
-                    "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold());
-            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
-            InteractionResult result = useHeld(helper, player, ORIGIN);
-            helper.assertTrue(result == InteractionResult.FAIL, "A phial refused on raw input should fail, got " + result);
-            helper.assertTrue(ClayPhialItem.isEmpty(player.getMainHandItem()), "The phial should take no raw input");
-            helper.assertTrue(basin.libationTank().libation().volume() == 100,
-                    "The basin should keep its raw Silt, holds " + basin.libationTank().libation());
-            helper.succeed();
+        LightSettle.then(helper, ORIGIN.above(), 0, () -> {
+            basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
+
+            helper.runAfterDelay(20, () -> {
+                helper.assertTrue(basin.drainHold() == VesselBlockEntity.DrainHold.AWAITING_RESULT,
+                        "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold());
+                Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CLAY_PHIAL.get()));
+                InteractionResult result = useHeld(helper, player, ORIGIN);
+                helper.assertTrue(result == InteractionResult.FAIL, "A phial refused on raw input should fail, got " + result);
+                helper.assertTrue(ClayPhialItem.isEmpty(player.getMainHandItem()), "The phial should take no raw input");
+                helper.assertTrue(basin.libationTank().libation().volume() == 100,
+                        "The basin should keep its raw Silt, holds " + basin.libationTank().libation());
+                helper.succeed();
+            });
         });
     }
 
@@ -469,6 +439,21 @@ public class ContainerGameTests {
         helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof VesselBlockEntity,
                 "A vessel block entity should be at " + pos);
         return (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+    }
+
+    /**
+     * Encloses the tap and the storage jar below it in stone, on every side the tap and jar leave open. An open tap and a jar are light
+     * transparent: without this, the sky reaches the cell above the basin through the tap and the basin, and the basin is lit.
+     */
+    private static void encloseTap(GameTestHelper helper) {
+        BlockPos jar = TAP.below();
+        helper.setBlock(TAP.east(), Blocks.STONE);
+        helper.setBlock(TAP.north(), Blocks.STONE);
+        helper.setBlock(TAP.south(), Blocks.STONE);
+        helper.setBlock(jar.east(), Blocks.STONE);
+        helper.setBlock(jar.north(), Blocks.STONE);
+        helper.setBlock(jar.south(), Blocks.STONE);
+        helper.setBlock(jar.below(), Blocks.STONE);
     }
 
     /**

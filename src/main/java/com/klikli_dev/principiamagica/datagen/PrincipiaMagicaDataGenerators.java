@@ -8,10 +8,13 @@ import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.modonomicon.api.datagen.NeoBookProvider;
 import com.klikli_dev.modonomicon.api.datagen.NeoResearchProvider;
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchCache;
+import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.datagen.PrincipiaMagicaDataGenerators;
 import com.klikli_dev.principiamagica.datagen.advancement.PrincipiaMagicaAdvancementSubProvider;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaBookProvider;
 import com.klikli_dev.principiamagica.datagen.datamap.PrincipiaMagicaDataMapProvider;
+import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
+import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.datagen.lang.ENUSProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaBlockLootSubProvider;
 import com.klikli_dev.principiamagica.datagen.model.PrincipiaMagicaModelProvider;
@@ -24,10 +27,12 @@ import com.klikli_dev.principiamagica.datagen.recipe.PrincipleRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.sound.PrincipiaMagicaSoundDefinitionsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaBlockTagsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaItemTagsProvider;
+import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.advancements.AdvancementProvider;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import java.util.List;
@@ -63,6 +68,9 @@ public class PrincipiaMagicaDataGenerators {
         generator.addProvider(true, new CookingRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipleRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaDataMapProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new DatapackBuiltinEntriesProvider(generator.getPackOutput(), event.getLookupProvider(),
+                new RegistrySetBuilder().add(PrincipiaMagicaRegistries.Keys.DECREE, PrincipiaDecrees::bootstrap),
+                Set.of(PrincipiaMagica.MODID)));
         generator.addProvider(true, new AdvancementProvider(generator.getPackOutput(), event.getLookupProvider(), List.of(
                 new PrincipiaMagicaAdvancementSubProvider()
         )));

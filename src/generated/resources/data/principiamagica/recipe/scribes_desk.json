@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "P": "minecraft:paper",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPP",
+    "BBB",
+    "S S"
+  ],
+  "result": {
+    "id": "principiamagica:scribes_desk"
+  }
+}

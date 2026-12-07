@@ -1,0 +1,365 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.research.desk;
+
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.chain.Offering;
+import com.klikli_dev.principiamagica.content.libation.Offerings;
+import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
+import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.research.decree.Decree;
+import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
+import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
+import com.klikli_dev.principiamagica.content.research.decree.Mark;
+import com.klikli_dev.principiamagica.content.research.decree.Marks;
+import com.klikli_dev.principiamagica.content.research.decree.SequenceFit;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
+import com.mojang.datafixers.util.Either;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * The server side of the Scribe's Desk. Every action is validated here, the client only asks for it. Nothing a client sends is trusted:
+ * the readings must be known to the player, the candidates must be eligible for the decree, and gaps are filled from the decree itself.
+ * <p>
+ * The offering slot takes one action, decided by what the slot holds, see {@link #modeOf}. Both the sacrifice and the pour need the gap the
+ * player selected, and it must be open: the probe is spent on that gap alone. A sacrifice never fills a gap, it marks the selected gap with
+ * the best mark its principles give. A pour fills the gaps its chain fits. Without a fit, it is a probe of the selected gap, keyed by the chain.
+ */
+public final class DeskActions {
+
+    /**
+     * What the offering slot does with its item. The client shows it on the action button, the server decides it.
+     */
+    public enum Mode {
+        /**
+         * Consume the item and mark the open gaps.
+         */
+        SACRIFICE,
+        /**
+         * Consume the libation of the phial, fill or mark the gaps.
+         */
+        POUR,
+        /**
+         * Nothing in the slot.
+         */
+        IDLE_EMPTY,
+        /**
+         * An item without principles.
+         */
+        IDLE_PROFANE,
+        /**
+         * An empty clay phial.
+         */
+        IDLE_EMPTY_PHIAL
+    }
+
+    private DeskActions() {
+    }
+
+    /**
+     * What the offering slot holds, and what pressing the action button does with it.
+     *
+     * @return the mode of the stack.
+     */
+    public static Mode modeOf(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return Mode.IDLE_EMPTY;
+        }
+        if (stack.is(ItemRegistry.CLAY_PHIAL.get())) {
+            return ClayPhialItem.getStored(stack).isEmpty() ? Mode.IDLE_EMPTY_PHIAL : Mode.POUR;
+        }
+        return Offerings.get(stack).isPresent() ? Mode.SACRIFICE : Mode.IDLE_PROFANE;
+    }
+
+    /**
+     * A note in the note slot, with the decree it is for.
+     */
+    private record Desk(ItemStack note, DecreeNoteData data, Decree decree) {
+
+        List<Holder<Principle>> principles() {
+            return this.decree.principles();
+        }
+    }
+
+    /**
+     * The action of the offering slot: a pour for a filled phial, a sacrifice for any other item with principles. Anything else is refused.
+     *
+     * @param gap the selected gap the action is made on, see {@link #sacrifice}.
+     * @return true if the action was done.
+     */
+    public static boolean act(ServerPlayer player, Container noteSlot, Container offeringSlot, int gap) {
+        return switch (modeOf(offeringSlot.getItem(0))) {
+            case POUR -> pour(player, noteSlot, offeringSlot, gap);
+            case SACRIFICE -> sacrifice(player, noteSlot, offeringSlot, gap);
+            case IDLE_EMPTY -> fail(player, "message.principiamagica.scribes_desk.nothing_to_sacrifice");
+            case IDLE_PROFANE -> fail(player, "hud.principiamagica.nothing_to_read");
+            case IDLE_EMPTY_PHIAL -> fail(player, "message.principiamagica.scribes_desk.nothing_to_pour");
+        };
+    }
+
+    /**
+     * Sacrifices one item of the slot to the desk. The probe is made on the selected gap: it takes the best mark over the principles of the
+     * item's reading for that gap, and the reading is recorded if it was unread. Profane items are refused and not consumed.
+     *
+     * @param gap the position of the selected gap, which must be open. Only this gap is probed.
+     * @return true if the item was sacrificed.
+     */
+    public static boolean sacrifice(ServerPlayer player, Container noteSlot, Container sacrificeSlot, int gap) {
+        Optional<Desk> desk = openDesk(player, noteSlot);
+        if (desk.isEmpty() || !selectOpenGap(player, desk.get(), gap)) {
+            return false;
+        }
+        ItemStack item = sacrificeSlot.getItem(0);
+        if (item.isEmpty()) {
+            return fail(player, "message.principiamagica.scribes_desk.nothing_to_sacrifice");
+        }
+        if (Lexicon.read(player, item) == Lexicon.ReadResult.PROFANE) {
+            return fail(player, "hud.principiamagica.nothing_to_read");
+        }
+        Optional<Offering> offering = Offerings.get(item);
+        if (offering.isEmpty()) {
+            return fail(player, "hud.principiamagica.nothing_to_read");
+        }
+
+        List<Holder<Principle>> principles = Decree.expand(offering.get().chain().links());
+        Mark mark = Marks.best(principles, desk.get().principles().get(gap));
+        DecreeNoteData next = desk.get().data().withProbe(Either.left(Lexicon.itemId(item.getItem())), gap, mark);
+        if (mark == Mark.NONE) {
+            next = ruleOutRelated(next, desk.get(), gap, principles);
+        }
+        commit(noteSlot, desk.get(), next);
+        sacrificeSlot.removeItem(0, 1);
+        playSound(player, SoundEvents.BOOK_PAGE_TURN);
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.scribes_desk.sacrificed", item.getHoverName()));
+        return true;
+    }
+
+    /**
+     * Pours the libation of the phial into the desk. The libation is consumed and the phial stays, empty. On a fit, the gaps the fit covers
+     * are filled. Otherwise the probe is made on the selected gap: it takes the best mark of the chain for that gap, keyed by the chain.
+     *
+     * @param gap the position of the selected gap, which must be open, see {@link #sacrifice}.
+     * @return true if the libation was poured.
+     */
+    public static boolean pour(ServerPlayer player, Container noteSlot, Container phialSlot, int gap) {
+        Optional<Desk> desk = openDesk(player, noteSlot);
+        if (desk.isEmpty() || !selectOpenGap(player, desk.get(), gap)) {
+            return false;
+        }
+        ItemStack phial = phialSlot.getItem(0);
+        Libation libation = ClayPhialItem.getStored(phial);
+        if (!phial.is(ItemRegistry.CLAY_PHIAL.get()) || libation.isEmpty()) {
+            return fail(player, "message.principiamagica.scribes_desk.nothing_to_pour");
+        }
+
+        Chain chain = libation.chain();
+        List<Holder<Principle>> principles = Decree.expand(chain.links());
+        DecreeNoteData next = desk.get().data();
+        // A fitting pour fills one place its chain fits: the one covering the selected gap, else the leftmost. The libation is spent either way.
+        List<SequenceFit.Fit> fits = SequenceFit.fits(principles, desk.get().principles(), desk.get().data().unfilledPositions());
+        boolean fitting = !fits.isEmpty();
+        if (fitting) {
+            int chosen = SequenceFit.choose(SequenceFit.placementsOf(fits), gap);
+            next = fillAll(next, desk.get(), fits.get(chosen).fills());
+        } else {
+            Mark mark = Marks.best(principles, desk.get().principles().get(gap));
+            next = next.withProbe(Either.right(chain), gap, mark);
+            if (mark == Mark.NONE) {
+                next = ruleOutRelated(next, desk.get(), gap, principles);
+            }
+        }
+        commit(noteSlot, desk.get(), next);
+        phial.remove(DataComponentRegistry.STORED_LIBATION.get());
+        phialSlot.setChanged();
+        playSound(player, SoundEvents.BUCKET_EMPTY);
+        player.sendOverlayMessage(Component.translatable(fitting
+                ? "message.principiamagica.scribes_desk.poured_fit"
+                : "message.principiamagica.scribes_desk.poured_hint", chain.text()));
+        return true;
+    }
+
+    /**
+     * Uses a reading of the player to fill one place the reading fits: the place covering the selected gap, else the leftmost. The reading
+     * must be known to the player, see {@link Lexicon#knownChains}. A reading that fits elsewhere stays usable for the next click.
+     *
+     * @param preferredGap the selected gap, or -1 for none.
+     * @return true if the reading was used.
+     */
+    public static boolean read(ServerPlayer player, Container noteSlot, Chain chain, int preferredGap) {
+        Optional<Desk> desk = openDesk(player, noteSlot);
+        if (desk.isEmpty()) {
+            return false;
+        }
+        if (!Lexicon.knownChains(player).contains(chain)) {
+            return fail(player, "message.principiamagica.scribes_desk.unknown_reading");
+        }
+        List<SequenceFit.Fit> fits = SequenceFit.fits(Decree.expand(chain.links()), desk.get().principles(), desk.get().data().unfilledPositions());
+        int chosen = SequenceFit.choose(SequenceFit.placementsOf(fits), preferredGap);
+        if (chosen < 0) {
+            return fail(player, "message.principiamagica.scribes_desk.no_fit");
+        }
+        commit(noteSlot, desk.get(), fillAll(desk.get().data(), desk.get(), fits.get(chosen).fills()));
+        playSound(player, SoundEvents.BOOK_PAGE_TURN);
+        return true;
+    }
+
+    /**
+     * Crosses a principle out as a candidate of an unfilled gap, or undoes that. Only eligible principles of the decree's tier can be
+     * candidates.
+     *
+     * @return true if the candidate changed.
+     */
+    public static boolean toggleCandidate(ServerPlayer player, Container noteSlot, int gap, Identifier principle, boolean crossedOut) {
+        Optional<Desk> desk = openDesk(player, noteSlot);
+        if (desk.isEmpty()) {
+            return false;
+        }
+        Optional<DecreeNoteData.Gap> target = desk.get().data().gap(gap);
+        if (target.isEmpty() || target.get().isFilled()) {
+            return fail(player, "message.principiamagica.scribes_desk.not_a_candidate");
+        }
+        Optional<Holder.Reference<Principle>> holder = PrincipiaMagicaRegistries.PRINCIPLE.get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.PRINCIPLE, principle));
+        if (holder.isEmpty() || !Decree.isEligible(desk.get().decree().tier(), holder.get())) {
+            return fail(player, "message.principiamagica.scribes_desk.not_a_candidate");
+        }
+        commit(noteSlot, desk.get(), desk.get().data().withCandidate(gap, principle, crossedOut));
+        return true;
+    }
+
+    /**
+     * @return what the menu may show of the note in the note slot: the revealed principles, and the readings of the player that fit, with
+     * the open gaps they fill.
+     */
+    public static DeskView view(ServerPlayer player, ItemStack note) {
+        Optional<DecreeNoteData> data = DecreeNoteItem.data(note);
+        if (data.isEmpty()) {
+            return DeskView.EMPTY;
+        }
+        Optional<Holder.Reference<Decree>> decree = decreeOf(player, data.get());
+        if (decree.isEmpty()) {
+            return DeskView.EMPTY;
+        }
+        List<Holder<Principle>> principles = decree.get().value().principles();
+        Set<Integer> unfilled = data.get().unfilledPositions();
+
+        List<Optional<Holder<Principle>>> revealed = new ArrayList<>(principles.size());
+        for (int position = 0; position < principles.size(); position++) {
+            boolean hidden = unfilled.contains(position);
+            revealed.add(hidden ? Optional.empty() : Optional.of(principles.get(position)));
+        }
+
+        List<DeskView.Fitting> fitting = new ArrayList<>();
+        if (!unfilled.isEmpty()) {
+            for (Chain chain : Lexicon.knownChains(player)) {
+                List<SequenceFit.Fit> fits = SequenceFit.fits(Decree.expand(chain.links()), principles, unfilled);
+                if (!fits.isEmpty()) {
+                    fitting.add(new DeskView.Fitting(chain, SequenceFit.placementsOf(fits)));
+                }
+            }
+        }
+        return new DeskView(principles.size(), revealed, fitting);
+    }
+
+    private static void playSound(ServerPlayer player, SoundEvent sound) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS);
+    }
+
+    private static Optional<Desk> openDesk(ServerPlayer player, Container noteSlot) {
+        ItemStack note = noteSlot.getItem(0);
+        Optional<DecreeNoteData> data = DecreeNoteItem.data(note);
+        if (data.isEmpty()) {
+            fail(player, "message.principiamagica.scribes_desk.no_note");
+            return Optional.empty();
+        }
+        if (data.get().solved()) {
+            fail(player, "message.principiamagica.scribes_desk.solved");
+            return Optional.empty();
+        }
+        Optional<Holder.Reference<Decree>> decree = decreeOf(player, data.get());
+        if (decree.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new Desk(note, data.get(), decree.get().value()));
+    }
+
+    private static Optional<Holder.Reference<Decree>> decreeOf(ServerPlayer player, DecreeNoteData data) {
+        return player.level().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
+                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.DECREE, data.decree()));
+    }
+
+    /**
+     * A none probe says that no principle of the probe shares a primal with the gap's principle, so the gap is not any eligible principle that
+     * shares a primal with the probe. Those candidates are crossed out for the gap, in the same action. The gap's own principle shares no
+     * primal with the probe, so it is never crossed out. The player can still restore a cell by hand.
+     */
+    private static DecreeNoteData ruleOutRelated(DecreeNoteData data, Desk desk, int gap, List<Holder<Principle>> probePrinciples) {
+        Set<Identifier> probePrimals = new HashSet<>();
+        for (Holder<Principle> probe : probePrinciples) {
+            probePrimals.addAll(Marks.primals(probe));
+        }
+        DecreeNoteData next = data;
+        for (Holder.Reference<Principle> candidate : PrincipiaMagicaRegistries.PRINCIPLE.listElements().toList()) {
+            if (!Decree.isEligible(desk.decree().tier(), candidate) || Collections.disjoint(Marks.primals(candidate), probePrimals)) {
+                continue;
+            }
+            next = next.withCandidate(gap, candidate.unwrapKey().orElseThrow().identifier(), true);
+        }
+        return next;
+    }
+
+    /**
+     * A probe is made on the selected gap, which must be one of the open gaps. Otherwise the action is refused, and nothing is consumed.
+     */
+    private static boolean selectOpenGap(ServerPlayer player, Desk desk, int gap) {
+        if (!desk.data().unfilledPositions().contains(gap)) {
+            return fail(player, "message.principiamagica.scribes_desk.select_gap");
+        }
+        return true;
+    }
+
+    /**
+     * Fills the positions with the principles of the decree. The sequence is the truth, so a fit fills the right principle.
+     */
+    private static DecreeNoteData fillAll(DecreeNoteData data, Desk desk, Set<Integer> positions) {
+        DecreeNoteData next = data;
+        for (int position : positions) {
+            next = next.withFilled(position, desk.principles().get(position));
+        }
+        return next;
+    }
+
+    private static void commit(Container noteSlot, Desk desk, DecreeNoteData next) {
+        if (!next.equals(desk.data())) {
+            desk.note().set(DataComponentRegistry.DECREE_NOTE.get(), next);
+            noteSlot.setChanged();
+        }
+    }
+
+    private static boolean fail(ServerPlayer player, String key) {
+        player.sendOverlayMessage(Component.translatable(key));
+        return false;
+    }
+}

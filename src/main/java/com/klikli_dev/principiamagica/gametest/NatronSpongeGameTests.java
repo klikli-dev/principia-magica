@@ -125,18 +125,21 @@ public class NatronSpongeGameTests {
     public static void spongeDrainsRawInput(GameTestHelper helper) {
         helper.setBlock(ORIGIN, BlockRegistry.WABET_BASIN.get().defaultBlockState()); ImbuingGameTests.enclose(helper, ORIGIN);
         VesselBlockEntity basin = vessel(helper, ORIGIN);
-        basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get());
 
-        helper.runAfterDelay(20, () -> {
-            helper.assertTrue(basin.drainHold() == VesselBlockEntity.DrainHold.AWAITING_RESULT,
-                    "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold());
-            InteractionResult result = use(helper, player, sponge, ORIGIN);
-            helper.assertTrue(result == InteractionResult.SUCCESS, "The sponge should pour out the basin, got " + result);
-            helper.assertTrue(basin.libationTank().isEmpty(),
-                    "The sponge should drain raw input, which the basin holds " + basin.libationTank().libation());
-            helper.succeed();
+        LightSettle.then(helper, ORIGIN.above(), 0, () -> {
+            basin.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
+
+            helper.runAfterDelay(20, () -> {
+                helper.assertTrue(basin.drainHold() == VesselBlockEntity.DrainHold.AWAITING_RESULT,
+                        "The unlit basin should hold raw Silt, the drain gate says " + basin.drainHold());
+                InteractionResult result = use(helper, player, sponge, ORIGIN);
+                helper.assertTrue(result == InteractionResult.SUCCESS, "The sponge should pour out the basin, got " + result);
+                helper.assertTrue(basin.libationTank().isEmpty(),
+                        "The sponge should drain raw input, which the basin holds " + basin.libationTank().libation());
+                helper.succeed();
+            });
         });
     }
 

@@ -13,9 +13,6 @@ import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
@@ -420,23 +417,6 @@ public class ImbuingGameTests {
         slab(helper, ORIGIN, true);
         helper.assertTrue(helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(ORIGIN), Direction.UP) == null,
                 "The drying slab should expose no fluid capability");
-        helper.succeed();
-    }
-
-    /**
-     * A drying slab saved with the libation of its former tank still loads: the libation is dropped, and the waiting reason is kept.
-     */
-    public static void oldDryingSlabSaveLoads(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.DRYING_SLAB.get().defaultBlockState());
-        DryingSlabBlockEntity slab = (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(ORIGIN));
-        CompoundTag saved = new CompoundTag();
-        CompoundTag libation = new CompoundTag();
-        libation.putInt("volume", 250);
-        saved.put("libation", libation);
-        saved.putString("blocked", Outcome.Reason.NO_LIGHT.name());
-        slab.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
-        helper.assertTrue(slab.blockedReason() == Outcome.Reason.NO_LIGHT, "The slab should keep its waiting reason, got " + slab.blockedReason());
-        helper.assertTrue(slab.getInput().isEmpty() && slab.getOutput().isEmpty(), "A slab with no items should load with none");
         helper.succeed();
     }
 

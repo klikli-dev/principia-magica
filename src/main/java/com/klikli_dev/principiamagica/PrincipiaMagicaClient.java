@@ -8,6 +8,13 @@ import com.klikli_dev.principiamagica.client.hud.CrosshairHud;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
+import com.klikli_dev.principiamagica.content.research.desk.client.ScribesDeskScreen;
+import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
+import com.klikli_dev.principiamagica.content.sight.ClientSight;
+import com.klikli_dev.principiamagica.content.sight.client.EyeSlot;
+import com.klikli_dev.principiamagica.content.sight.client.EyeReader;
+import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
+import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceOverlayRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
@@ -40,6 +47,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
@@ -63,6 +71,8 @@ public class PrincipiaMagicaClient {
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterSpecialModelRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterFluidModels);
         modEventBus.addListener(WorkplaceRenderTypes::onRegisterRenderPipelines);
+        modEventBus.addListener(EyeSlot::onRegisterKeyMappings);
+        modEventBus.addListener(EyeSlotHud::onRegisterGuiLayers);
         LibationClientEffects.install(new LibationEffects());
         WorkplaceOverlayRenderer workplaceOverlay = new WorkplaceOverlayRenderer();
         CrosshairHud crosshairHud = new CrosshairHud();
@@ -71,10 +81,25 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onClientTick);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onInteractionKeyMapping);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EyeSlot::onInteractionKeyMapping);
+        NeoForge.EVENT_BUS.addListener(EyeSlot::onMouseScrolling);
+        NeoForge.EVENT_BUS.addListener(EyeSlot::onKeyInput);
+        NeoForge.EVENT_BUS.addListener(EyeSlot::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EyeReader::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EyeScreenMode::onRender);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EyeScreenMode::onMouseButtonPressed);
+        NeoForge.EVENT_BUS.addListener(EyeScreenMode::onMouseButtonReleased);
+        NeoForge.EVENT_BUS.addListener(EyeScreenMode::onMouseDragged);
+        NeoForge.EVENT_BUS.addListener(EyeScreenMode::onGatherTooltip);
+        NeoForge.EVENT_BUS.addListener(EyeScreenMode::onClosing);
+        NeoForge.EVENT_BUS.addListener(EyeScreenMode::onClientTick);
         NeoForge.EVENT_BUS.addListener(ClientRecipes::onRecipesReceived);
         NeoForge.EVENT_BUS.addListener(ClientRecipes::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientGolemWorkplaceCache::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientGolemWorkplaceCache::onEntityLeaveLevel);
+        NeoForge.EVENT_BUS.addListener(ClientLexicon::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(ClientSight::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ClientSight::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(PrincipleTooltips::onItemTooltip);
     }
 
@@ -101,6 +126,7 @@ public class PrincipiaMagicaClient {
 
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(MenuRegistry.GOLEM.get(), GolemScreen::new);
+        event.register(MenuRegistry.SCRIBES_DESK.get(), ScribesDeskScreen::new);
     }
 
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {

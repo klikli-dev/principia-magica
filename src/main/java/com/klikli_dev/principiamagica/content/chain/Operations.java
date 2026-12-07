@@ -16,7 +16,7 @@ import java.util.Optional;
  * The alchemical operations that act on a libation inside a vessel: union, distillation and purification.
  * <p>
  * Everything is computed in Ka. Each operation runs once per pass, then dissipates a percentage of the Ka, the volumes follow from
- * the Ka. Where an operation splits a libation into two outputs, the byproduct takes its Ka share, {@code floor(Ka Ãƒâ€” w / W)}, and the
+ * the Ka. Where an operation splits a libation into two outputs, the byproduct takes its Ka share, {@code floor(Ka × w / W)}, and the
  * main output keeps the rest, so the two outputs add up to the input Ka before dissipation. Chains settle internally where the
  * operation created neighbours that stack. Opposed neighbours sit side by side and keep their Ka. Every operation checks the {@link VesselLimits}: if the result would exceed
  * them, the operation is blocked and the input is untouched.
@@ -55,7 +55,7 @@ public final class Operations {
      * Union (Wabet Basin for light, Steeping Jar for dark): the first unitable pair of neighbouring primals from the front is
      * replaced by the compound of the polarity. The union conserves Ka, then {@value #UNION_DISSIPATION}% dissipates.
      * <p>
-     * {@code SiltÃ‚Â² Ã‚Â· Ash} with light becomes {@code Silt Ã‚Â· Shard}.
+     * {@code Silt² · Ash} with light becomes {@code Silt · Shard}.
      *
      * @param input    the libation to act on.
      * @param polarity the polarity of the union, light or dark.
@@ -67,10 +67,10 @@ public final class Operations {
 
     /**
      * Distillation (Alembic): the first link moves to the end of the chain and settles there, like an offering arriving at the end.
-     * The moved link takes its Ka share, {@code floor(Ka Ãƒâ€” its weight / W)}, the rest keeps the others. {@value #DISTILLATION_DISSIPATION}%
+     * The moved link takes its Ka share, {@code floor(Ka × its weight / W)}, the rest keeps the others. {@value #DISTILLATION_DISSIPATION}%
      * dissipates.
      * <p>
-     * {@code Ash Ã‚Â· Silt} becomes {@code Silt Ã‚Â· Ash}. Needs at least two links.
+     * {@code Ash · Silt} becomes {@code Silt · Ash}. Needs at least two links.
      *
      * @param input  the libation to act on.
      * @param limits the vessel limits the result must respect.
@@ -92,10 +92,10 @@ public final class Operations {
 
     /**
      * Purification (Natron Bed): one unit is taken from the last link and becomes the byproduct, a libation of that principle. The
-     * byproduct takes its Ka share, {@code floor(Ka Ãƒâ€” w / W)} of the unit's weight, the main chain keeps the rest. Both dissipate
+     * byproduct takes its Ka share, {@code floor(Ka × w / W)} of the unit's weight, the main chain keeps the rest. Both dissipate
      * {@value #PURIFICATION_DISSIPATION}%.
      * <p>
-     * {@code Silt Ã‚Â· AshÃ‚Â²} becomes {@code Silt Ã‚Â· Ash} and {@code Ash}. The main chain may not become empty.
+     * {@code Silt · Ash²} becomes {@code Silt · Ash} and {@code Ash}. The main chain may not become empty.
      *
      * @param input  the libation to act on.
      * @param limits the vessel limits the main chain must respect.
@@ -130,7 +130,7 @@ public final class Operations {
     }
 
     /**
-     * @return the Ka after dissipating the given percentage: {@code floor(ka Ãƒâ€” (100 Ã¢Ë†â€™ percent) / 100)}.
+     * @return the Ka after dissipating the given percentage: {@code floor(ka × (100 − percent) / 100)}.
      */
     public static int dissipateKa(int ka, int percent) {
         return (int) ((long) ka * (100 - percent) / 100);

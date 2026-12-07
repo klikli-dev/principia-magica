@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:first_principles",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_scribes_desk",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.first_principles.scribes_desk.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.first_principles.scribes_desk.description",
+  "icon": {
+    "id": "principiamagica:scribes_desk"
+  },
+  "id": "principiamagica:first_principles/scribes_desk",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.first_principles.scribes_desk.name",
+  "parents": [
+    {
+      "entry": "principiamagica:first_principles/discovering_libation"
+    }
+  ],
+  "sort_number": 7,
+  "x": 4,
+  "y": 2
+}

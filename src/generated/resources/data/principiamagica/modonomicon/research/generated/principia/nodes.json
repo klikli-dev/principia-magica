@@ -1,5 +1,11 @@
 [
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/libation_natron",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/copper_stylus",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
@@ -35,6 +41,71 @@
         "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_the_stylus/stages/wedge",
         "required_facts": [
           "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+    ],
+    "stages": [
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:scribes_desk"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.libation.natron.stage.note.title"
+          }
+        },
+        "effects": [
+          {
+            "type": "modonomicon:give_item",
+            "stack": {
+              "components": {
+                "principiamagica:unbound_decree": "principiamagica:natron"
+              },
+              "id": "principiamagica:decree_note"
+            }
+          },
+          {
+            "type": "modonomicon:grant_fact",
+            "fact": "principiamagica:decree_natron_copy"
+          }
+        ],
+        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/note",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+        ]
+      },
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:decree_note"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.libation.natron.stage.copy.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/copy",
+        "required_facts": [
+          "principiamagica:decree_natron_copy"
+        ]
+      },
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:scribes_desk"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.libation.natron.stage.decree.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree",
+        "required_facts": [
+          "principiamagica:decree_natron"
         ]
       }
     ]
@@ -164,6 +235,12 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_scribes_desk",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_discovering_libation"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_golems",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles"
@@ -207,8 +284,11 @@
   },
   {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron_sponge",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree"
+      }
     ]
   },
   {
@@ -232,8 +312,13 @@
   {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron_bed",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation",
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree"
+      }
     ]
   },
   {

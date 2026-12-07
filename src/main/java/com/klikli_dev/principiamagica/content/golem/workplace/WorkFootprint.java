@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.content.golem.workplace;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -16,7 +15,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -24,19 +22,19 @@ import java.util.Set;
  * A work area: a box on the XZ plane spanning {@code minY} to {@code maxY}.
  * <p>
  * The 8 corners of the box are the handles the stylus picks up, lifts and erases by. Each corner block belongs to one footprint only.
- * Footprints saved by older versions may still carry carved glyphs. Those are kept so the saves load, and their Y extent is derived
- * from the glyph corners. Footprints made by the stylus are plain boxes with their stored Y extent.
- * <p>
  * A <b>flat</b> footprint ({@code minY == maxY}) has no height of its own. A <b>volume</b> footprint ({@code minY < maxY}) spans
  * its corners. Both get the job's reach around their box, see {@link #zone}.
+ * <p>
+ * The dimension is empty for a footprint of a relative workplace (the imprint clipboard), which takes the dimension of the place it is
+ * pasted in, see {@code StylusActions.stampDimension}.
  *
- * @param minX  smallest X of the rectangle, inclusive
- * @param minZ  smallest Z of the rectangle, inclusive
- * @param maxX  largest X of the rectangle, inclusive
- * @param maxZ  largest Z of the rectangle, inclusive
- * @param minY  lowest Y of the box, inclusive. Derived from the corners if there are glyphs.
- * @param maxY  highest Y of the box, inclusive. Derived from the corners if there are glyphs.
- * @param glyphs legacy carved corner glyphs from older saves; empty for every footprint the stylus makes
+ * @param minX      smallest X of the rectangle, inclusive
+ * @param minZ      smallest Z of the rectangle, inclusive
+ * @param maxX      largest X of the rectangle, inclusive
+ * @param maxZ      largest Z of the rectangle, inclusive
+ * @param minY      lowest Y of the box, inclusive
+ * @param maxY      highest Y of the box, inclusive
+ * @param dimension the dimension the footprint is in, or empty for a relative footprint
  */
 public record WorkFootprint(
         int minX,
@@ -45,7 +43,6 @@ public record WorkFootprint(
         int maxZ,
         int minY,
         int maxY,
-        List<CarvedGlyph> glyphs,
         Optional<ResourceKey<Level>> dimension
 ) {
 
@@ -63,38 +60,16 @@ public record WorkFootprint(
     public static final int DEFAULT_BELOW = 0;
     public static final int DEFAULT_ABOVE = 3;
 
-    private static final Codec<WorkFootprint> CURRENT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final Codec<WorkFootprint> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.fieldOf("min_x").forGetter(WorkFootprint::minX),
             Codec.INT.fieldOf("min_z").forGetter(WorkFootprint::minZ),
             Codec.INT.fieldOf("max_x").forGetter(WorkFootprint::maxX),
             Codec.INT.fieldOf("max_z").forGetter(WorkFootprint::maxZ),
             Codec.INT.fieldOf("min_y").forGetter(WorkFootprint::minY),
             Codec.INT.fieldOf("max_y").forGetter(WorkFootprint::maxY),
-            CarvedGlyph.CODEC.listOf().optionalFieldOf("glyphs", List.of()).forGetter(WorkFootprint::glyphs),
             Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension").forGetter(WorkFootprint::dimension)
     ).apply(instance, WorkFootprint::new));
 
-    /**
-     * The format before boxes: a single ground level plus a player-defined raise. Decoding only, the getters are placeholders
-     * because {@link #CODEC} always encodes the current format. Loads as a flat footprint at ground + raise.
-     */
-    private static final Codec<WorkFootprint> LEGACY_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.INT.fieldOf("min_x").forGetter(WorkFootprint::minX),
-            Codec.INT.fieldOf("min_z").forGetter(WorkFootprint::minZ),
-            Codec.INT.fieldOf("max_x").forGetter(WorkFootprint::maxX),
-            Codec.INT.fieldOf("max_z").forGetter(WorkFootprint::maxZ),
-            Codec.INT.fieldOf("ground_y").forGetter(WorkFootprint::minY),
-            Codec.INT.optionalFieldOf("raise", 0).forGetter(WorkFootprint::maxY),
-            CarvedGlyph.CODEC.listOf().optionalFieldOf("glyphs", List.of()).forGetter(WorkFootprint::glyphs)
-    ).apply(instance, WorkFootprint::fromLegacy));
-
-    /**
-     * Reads the current format, or the legacy one if the current one is missing. Always writes the current format.
-     */
-    public static final Codec<WorkFootprint> CODEC = Codec.either(CURRENT_CODEC, LEGACY_CODEC)
-            .xmap(either -> either.map(footprint -> footprint, footprint -> footprint), Either::left);
-
-    private static final StreamCodec<ByteBuf, List<CarvedGlyph>> GLYPH_LIST_STREAM_CODEC = CarvedGlyph.STREAM_CODEC.apply(ByteBufCodecs.list());
     private static final StreamCodec<ByteBuf, Optional<ResourceKey<Level>>> DIMENSION_STREAM_CODEC = ByteBufCodecs.optional(ResourceKey.streamCodec(Registries.DIMENSION));
 
     public static final StreamCodec<ByteBuf, WorkFootprint> STREAM_CODEC = StreamCodec.of(
@@ -105,7 +80,6 @@ public record WorkFootprint(
                 ByteBufCodecs.VAR_INT.encode(buf, footprint.maxZ());
                 ByteBufCodecs.VAR_INT.encode(buf, footprint.minY());
                 ByteBufCodecs.VAR_INT.encode(buf, footprint.maxY());
-                GLYPH_LIST_STREAM_CODEC.encode(buf, footprint.glyphs());
                 DIMENSION_STREAM_CODEC.encode(buf, footprint.dimension());
             },
             buf -> new WorkFootprint(
@@ -115,52 +89,12 @@ public record WorkFootprint(
                     ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf),
-                    GLYPH_LIST_STREAM_CODEC.decode(buf),
                     DIMENSION_STREAM_CODEC.decode(buf)
             )
     );
 
-    public WorkFootprint(int minX, int minZ, int maxX, int maxZ, int minY, int maxY, List<CarvedGlyph> glyphs) {
-        this(minX, minZ, maxX, maxZ, minY, maxY, glyphs, Optional.empty());
-    }
-
-    public WorkFootprint {
-        glyphs = List.copyOf(glyphs);
-        if (!glyphs.isEmpty()) {
-            minY = glyphs.stream().mapToInt(glyph -> glyph.corner().getY()).min().getAsInt();
-            maxY = glyphs.stream().mapToInt(glyph -> glyph.corner().getY()).max().getAsInt();
-        }
-    }
-
     /**
-     * Loads the legacy format as a flat footprint at ground + raise. The glyphs are lifted onto that level, so both corners sit there.
-     */
-    private static WorkFootprint fromLegacy(int minX, int minZ, int maxX, int maxZ, int groundY, int raise, List<CarvedGlyph> glyphs) {
-        int level = groundY + raise;
-        List<CarvedGlyph> lifted = glyphs.stream()
-                .map(glyph -> glyph.withLift(level - glyph.pos().getY()))
-                .toList();
-        return new WorkFootprint(minX, minZ, maxX, maxZ, level, level, lifted, Optional.empty());
-    }
-
-    /**
-     * @return the footprint spanned by two carved glyphs. Its box spans both corners, including their lifts.
-     */
-    public static WorkFootprint of(CarvedGlyph a, CarvedGlyph b) {
-        return new WorkFootprint(
-                Math.min(a.pos().getX(), b.pos().getX()),
-                Math.min(a.pos().getZ(), b.pos().getZ()),
-                Math.max(a.pos().getX(), b.pos().getX()),
-                Math.max(a.pos().getZ(), b.pos().getZ()),
-                Math.min(a.corner().getY(), b.corner().getY()),
-                Math.max(a.corner().getY(), b.corner().getY()),
-                List.of(a, b),
-                Optional.empty()
-        );
-    }
-
-    /**
-     * A box footprint without carved glyphs, spanned between two corners.
+     * A box footprint without a dimension, spanned between two corners.
      */
     public static WorkFootprint ofBox(BlockPos a, BlockPos b) {
         return new WorkFootprint(
@@ -170,7 +104,6 @@ public record WorkFootprint(
                 Math.max(a.getZ(), b.getZ()),
                 Math.min(a.getY(), b.getY()),
                 Math.max(a.getY(), b.getY()),
-                List.of(),
                 Optional.empty()
         );
     }
@@ -180,13 +113,13 @@ public record WorkFootprint(
     }
 
     /**
-     * A default flat footprint with no glyphs, centred on the column of the anchor.
+     * A default flat footprint centred on the column of the anchor, with no dimension.
      */
     public static WorkFootprint centered(BlockPos anchor, int radius, int groundY) {
         return new WorkFootprint(
                 anchor.getX() - radius, anchor.getZ() - radius,
                 anchor.getX() + radius, anchor.getZ() + radius,
-                groundY, groundY, List.of(), Optional.empty()
+                groundY, groundY, Optional.empty()
         );
     }
 
@@ -195,7 +128,7 @@ public record WorkFootprint(
     }
 
     public WorkFootprint withDimension(ResourceKey<Level> levelDimension) {
-        return new WorkFootprint(this.minX, this.minZ, this.maxX, this.maxZ, this.minY, this.maxY, this.glyphs, Optional.of(levelDimension));
+        return new WorkFootprint(this.minX, this.minZ, this.maxX, this.maxZ, this.minY, this.maxY, Optional.of(levelDimension));
     }
 
     public int width() {
@@ -246,15 +179,13 @@ public record WorkFootprint(
     }
 
     /**
-     * Moves the whole footprint up or down. Glyphs keep their carved blocks and their lifts change, so the corners move with the box.
-     * The move is clamped to {@link #MIN_Y}..{@link #MAX_Y}.
+     * Moves the whole footprint up or down. The move is clamped to {@link #MIN_Y}..{@link #MAX_Y}.
      *
      * @return the moved footprint
      */
     public WorkFootprint moved(int delta) {
         int shift = this.clampShift(delta);
-        return new WorkFootprint(this.minX, this.minZ, this.maxX, this.maxZ, this.minY + shift, this.maxY + shift,
-                this.glyphs.stream().map(glyph -> glyph.withLift(glyph.lift() + shift)).toList(), this.dimension);
+        return new WorkFootprint(this.minX, this.minZ, this.maxX, this.maxZ, this.minY + shift, this.maxY + shift, this.dimension);
     }
 
     private int clampShift(int delta) {
@@ -314,14 +245,13 @@ public record WorkFootprint(
         int newMinY = Math.min(newMovingY, fixedY);
         int newMaxY = Math.max(newMovingY, fixedY);
 
-        return new WorkFootprint(this.minX, this.minZ, this.maxX, this.maxZ, newMinY, newMaxY, List.of(), this.dimension);
+        return new WorkFootprint(this.minX, this.minZ, this.maxX, this.maxZ, newMinY, newMaxY, this.dimension);
     }
 
     public WorkFootprint offset(int dx, int dy, int dz) {
         return new WorkFootprint(
                 this.minX + dx, this.minZ + dz, this.maxX + dx, this.maxZ + dz,
                 this.minY + dy, this.maxY + dy,
-                this.glyphs.stream().map(glyph -> glyph.offset(dx, dy, dz)).toList(),
                 this.dimension
         );
     }

@@ -14,7 +14,6 @@ import com.klikli_dev.principiamagica.content.golem.job.JobOptionValues;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingTargets;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
-import com.klikli_dev.principiamagica.content.golem.workplace.CarvedGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
@@ -105,9 +104,7 @@ public class FarmingGameTests {
         golem.setOwnerUUID(UUID.randomUUID());
         golem.setAnchor(GlobalPos.of(level.dimension(), helper.absolutePos(GOLEM_POS)));
 
-        WorkFootprint footprint = WorkFootprint.of(
-                new CarvedGlyph(helper.absolutePos(ZONE_MIN), Direction.UP),
-                new CarvedGlyph(helper.absolutePos(GROUND_MAX), Direction.UP));
+        WorkFootprint footprint = WorkFootprint.ofBox(helper.absolutePos(ZONE_MIN), helper.absolutePos(GROUND_MAX));
         golem.updateWorkplace(workplace -> workplace
                 .withFootprints(List.of(footprint))
                 .withLinks(links)
@@ -463,9 +460,7 @@ public class FarmingGameTests {
      * pads the box so the crops above the top soil layer are covered too.
      */
     public static void stackedFarmVolumeCoversEveryLayer(GameTestHelper helper) {
-        WorkFootprint volume = WorkFootprint.of(
-                new CarvedGlyph(helper.absolutePos(new BlockPos(0, 1, 0)), Direction.UP),
-                new CarvedGlyph(helper.absolutePos(new BlockPos(7, 1, 7)), Direction.UP, 6));
+        WorkFootprint volume = WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(7, 1, 7)).offset(0, 6, 0));
         Workplace workplace = Workplace.EMPTY.withFootprints(List.of(volume));
 
         for (int y : new int[]{1, 4, 7}) {

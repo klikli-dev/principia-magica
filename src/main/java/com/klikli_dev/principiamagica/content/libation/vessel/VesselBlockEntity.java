@@ -256,7 +256,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         if (this.pass.progress() > 0.0F) {
             return DrainHold.PASS_IN_PROGRESS;
         }
-        // Contents that can never be processed drain, so no state leaves the vessel stuck, e.g. from an old save
+        // Contents that can never be processed drain, so no state leaves the vessel stuck
         if (this.blocked != null && VesselProperties.isStuck(this.blocked)) {
             return null;
         }

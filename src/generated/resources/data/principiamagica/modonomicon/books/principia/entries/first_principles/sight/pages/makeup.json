@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "makeup",
+  "show_title_separator": true,
+  "sort_number": 4,
+  "text": "book.principiamagica.principia.first_principles.sight.makeup.text",
+  "title": "book.principiamagica.principia.first_principles.sight.makeup.title"
+}

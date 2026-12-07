@@ -34,6 +34,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.WABET_BASIN.get());
                 output.accept(ItemRegistry.STEEPING_JAR.get());
                 output.accept(ItemRegistry.ALEMBIC.get());
+                output.accept(ItemRegistry.SCRIBES_DESK.get());
                 output.accept(ItemRegistry.NATRON_BED.get());
                 output.accept(ItemRegistry.STORAGE_JAR.get());
                 output.accept(ItemRegistry.DREGS_JAR.get());
@@ -54,6 +55,8 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.QUICKENED_CLAY.get());
                 output.accept(ItemRegistry.NATRON.get());
                 output.accept(ItemRegistry.PITCH.get());
+                output.accept(ItemRegistry.CRUDE_KOHL.get());
+                output.accept(ItemRegistry.KOHL_MAKEUP.get());
                 output.accept(ItemRegistry.BRASS_INGOT.get());
                 output.accept(ItemRegistry.BRASS_NUGGET.get());
                 output.accept(ItemRegistry.BRASS_BLOCK.get());

@@ -17,12 +17,19 @@ import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
+import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
+import com.klikli_dev.principiamagica.content.sight.KohlMakeupItem;
+import com.klikli_dev.principiamagica.content.sight.SightEffect;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -32,6 +39,8 @@ public class ItemRegistry {
 
     private static final int WET_AXIOM_STACK_SIZE = 16;
     private static final int MATERIAL_STACK_SIZE = 64;
+    private static final int KOHL_STACK_SIZE = 16;
+    private static final float KOHL_USE_SECONDS = 1.0F;
 
     public static final DeferredItem<PrincipiaItem> PRINCIPIA = ITEMS.registerItem("principia", p -> new PrincipiaItem(p.stacksTo(1)));
 
@@ -89,6 +98,14 @@ public class ItemRegistry {
     public static final DeferredItem<NatronSpongeItem> NATRON_SPONGE = ITEMS.registerItem("natron_sponge",
             p -> new NatronSpongeItem(p.stacksTo(16)));
 
+    public static final DeferredItem<BlockItem> SCRIBES_DESK = ITEMS.registerSimpleBlockItem("scribes_desk", BlockRegistry.SCRIBES_DESK);
+
+    /**
+     * A decree note, one per decree and player. Not stackable, each note holds its own progress.
+     */
+    public static final DeferredItem<DecreeNoteItem> DECREE_NOTE = ITEMS.registerItem("decree_note",
+            p -> new DecreeNoteItem(p.stacksTo(1)));
+
     public static final DeferredItem<Item> AXIOM_TABLET = registerStackable("axiom_tablet", MATERIAL_STACK_SIZE);
 
     public static final DeferredItem<QuickenedClayItem> QUICKENED_CLAY = ITEMS.registerItem("quickened_clay", p -> new QuickenedClayItem(p.stacksTo(MATERIAL_STACK_SIZE)));
@@ -102,6 +119,27 @@ public class ItemRegistry {
      * Pitch, imbued from charcoal with bitumen.
      */
     public static final DeferredItem<Item> PITCH = registerStackable("pitch", MATERIAL_STACK_SIZE);
+
+    /**
+     * Crude kohl: charcoal and bone meal in an empty clay phial, the early Sight. Anointing the eyes takes about a second, the phial comes back.
+     */
+    public static final DeferredItem<Item> CRUDE_KOHL = ITEMS.registerItem("crude_kohl", p -> new Item(p
+            .stacksTo(KOHL_STACK_SIZE)
+            .usingConvertsTo(CLAY_PHIAL.get())
+            .component(DataComponents.CONSUMABLE, Consumable.builder()
+                    .consumeSeconds(KOHL_USE_SECONDS)
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffectRegistry.SIGHT, SightEffect.CRUDE_KOHL_DURATION_TICKS)))
+                    .build())));
+
+    /**
+     * Kohl makeup, imbued in the Imbuing Trough from a kohl core. Its potency sets how long the Sight lasts. The clay phial comes back.
+     */
+    public static final DeferredItem<KohlMakeupItem> KOHL_MAKEUP = ITEMS.registerItem("kohl_makeup", p -> new KohlMakeupItem(p
+            .stacksTo(KOHL_STACK_SIZE)
+            .usingConvertsTo(CLAY_PHIAL.get())
+            .component(DataComponents.CONSUMABLE, Consumable.builder()
+                    .consumeSeconds(KOHL_USE_SECONDS)
+                    .build())));
 
     /**
      * Brass, the yellowing of copper crystallised with gleam, loam and ash.

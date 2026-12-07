@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.item;
 
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -40,8 +41,8 @@ public class LibationSlabBlockItem extends BlockItem {
         if (water > 0) {
             adder.accept(Component.translatable("tooltip.principiamagica.slab.water", water).withStyle(ChatFormatting.GRAY));
         }
-        List<ItemStack> queued = stack.getOrDefault(DataComponentRegistry.STORED_QUEUE.get(), List.of());
-        int items = queued.stream().mapToInt(ItemStack::getCount).sum();
+        List<QueuedOffering> queued = stack.getOrDefault(DataComponentRegistry.STORED_QUEUE.get(), List.of());
+        int items = queued.stream().mapToInt(entry -> entry.stack().getCount()).sum();
         if (items > 0) {
             adder.accept(Component.translatable("tooltip.principiamagica.slab.queue", items).withStyle(ChatFormatting.GRAY));
         }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:charcoal",
+    "minecraft:bone_meal",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "!principiamagica:stored_libation": {}
+      },
+      "items": "principiamagica:clay_phial"
+    }
+  ],
+  "result": {
+    "id": "principiamagica:crude_kohl"
+  }
+}

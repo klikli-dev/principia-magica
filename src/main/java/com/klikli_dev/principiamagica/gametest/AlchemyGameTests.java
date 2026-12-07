@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
@@ -24,7 +25,6 @@ import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -34,12 +34,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.List;
@@ -384,26 +381,6 @@ public class AlchemyGameTests {
     }
 
     /**
-     * A save from before the queue had its full number of slots holds fewer stacks, with a gap at the front. It loads with the
-     * stacks moved to the front and the full queue of slots, so that the queue still takes new items behind them.
-     */
-    public static void slabLoadsOlderSaveWithFullQueue(GameTestHelper helper) {
-        LibationSlabBlockEntity slab = slabWithoutWater(helper, ORIGIN);
-        ItemStacksResourceHandler oldQueue = new ItemStacksResourceHandler(2);
-        oldQueue.set(1, ItemResource.of(new ItemStack(Items.GRAVEL)), 1);
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
-        oldQueue.serialize(output.child("items"));
-        slab.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), output.buildResult()));
-
-        helper.assertTrue(slab.getQueue().size() == 1 && slab.getQueue().get(0).is(Items.GRAVEL),
-                "The saved stack should move to the front of the queue, queue is " + slab.getQueue());
-        insertItem(helper, ORIGIN, new ItemStack(Items.COAL));
-        helper.assertTrue(slab.getQueue().size() == 2 && slab.getQueue().get(1).is(Items.COAL),
-                "The loaded queue should take a new item behind the saved one, queue is " + slab.getQueue());
-        helper.succeed();
-    }
-
-    /**
      * A creative player breaks a slab with water and a queued coal. The loot table is skipped in creative, so the slab drops its
      * item itself, and the item keeps the water and the queue.
      */
@@ -419,8 +396,8 @@ public class AlchemyGameTests {
         helper.assertTrue(stack.is(ItemRegistry.LIBATION_SLAB.get()), "The dropped item should be a libation slab, got " + stack);
         helper.assertTrue(stack.getOrDefault(DataComponentRegistry.STORED_WATER.get(), 0) > 0,
                 "The dropped slab should keep its water, got " + stack.get(DataComponentRegistry.STORED_WATER.get()));
-        List<ItemStack> queued = stack.getOrDefault(DataComponentRegistry.STORED_QUEUE.get(), List.of());
-        helper.assertTrue(queued.size() == 1 && queued.getFirst().is(Items.COAL),
+        List<QueuedOffering> queued = stack.getOrDefault(DataComponentRegistry.STORED_QUEUE.get(), List.of());
+        helper.assertTrue(queued.size() == 1 && queued.getFirst().stack().is(Items.COAL),
                 "The dropped slab should keep its queue, got " + queued);
         helper.succeed();
     }

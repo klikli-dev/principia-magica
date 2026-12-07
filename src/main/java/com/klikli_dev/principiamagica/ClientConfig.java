@@ -31,6 +31,23 @@ public class ClientConfig {
             .translation("config.principiamagica.jade_info")
             .define("jadeInfo", false);
 
+    /**
+     * Lets the scroll wheel reach the eye slot of the Sight, past slot 9 forward and before slot 1 backward. Off, the eye is only reached with
+     * its key, and the wheel keeps the nine slots of the hotbar.
+     */
+    public static final ModConfigSpec.BooleanValue SIGHT_EYE_SCROLL_SLOT = BUILDER
+            .comment("Scroll past the last hotbar slot to reach the eye slot of the Sight. Off, the eye is only reached with its key.")
+            .translation("config.principiamagica.sight_eye_scroll_slot")
+            .define("sightEyeScrollSlot", true);
+
+    /**
+     * Set once the Scribe's Desk tutorial has opened for the first time, so it opens automatically only once.
+     */
+    public static final ModConfigSpec.BooleanValue SCRIBES_DESK_TUTORIAL_SEEN = BUILDER
+            .comment("Set once the Scribe's Desk tutorial has been shown. It opens automatically the first time a desk is opened.")
+            .translation("config.principiamagica.scribes_desk_tutorial_seen")
+            .define("scribesDeskTutorialSeen", false);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ClientConfig() {

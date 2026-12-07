@@ -9,8 +9,10 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.farming.crop.CropHandler;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemMaterial;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
+import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 
@@ -27,10 +29,18 @@ public class PrincipiaMagicaRegistries {
         event.register(PRINCIPLE);
     }
 
+    /**
+     * Decrees are a datapack registry: the data lives in {@code data/<ns>/decree/*.json}, synced to clients without the hidden sequence.
+     */
+    public static void onRegisterDataPackRegistries(DataPackRegistryEvent.NewRegistry event) {
+        event.dataPackRegistry(Keys.DECREE, Decree.CODEC, Decree.NETWORK_CODEC);
+    }
+
     public static final class Keys {
         public static final ResourceKey<Registry<GolemMaterial>> GOLEM_MATERIAL = ResourceKey.createRegistryKey(PrincipiaMagica.loc("golem_material"));
         public static final ResourceKey<Registry<GolemJob>> GOLEM_JOB = ResourceKey.createRegistryKey(PrincipiaMagica.loc("golem_job"));
         public static final ResourceKey<Registry<CropHandler>> CROP_HANDLER = ResourceKey.createRegistryKey(PrincipiaMagica.loc("crop_handler"));
         public static final ResourceKey<Registry<Principle>> PRINCIPLE = ResourceKey.createRegistryKey(PrincipiaMagica.loc("principle"));
+        public static final ResourceKey<Registry<Decree>> DECREE = ResourceKey.createRegistryKey(PrincipiaMagica.loc("decree"));
     }
 }

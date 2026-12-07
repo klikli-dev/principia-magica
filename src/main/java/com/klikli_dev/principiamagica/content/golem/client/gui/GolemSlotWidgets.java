@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.Slot;
  * Decorations around the menu slots. A slot's item position is {@code slot.x} and {@code slot.y} on the screen. The slot sprites and the
  * ghost icons are drawn relative to that position.
  */
-final class GolemSlotWidgets {
+public final class GolemSlotWidgets {
 
     private GolemSlotWidgets() {
     }
@@ -29,7 +29,7 @@ final class GolemSlotWidgets {
      * @param dy vertical offset of the sprite from the item position
      * @return a widget that draws the slot sprite
      */
-    static GuiSpriteWidget background(ContentRect screen, Slot slot, GuiSprite sprite, int dx, int dy) {
+    public static GuiSpriteWidget background(ContentRect screen, Slot slot, GuiSprite sprite, int dx, int dy) {
         return new GuiSpriteWidget(screen.x() + slot.x + dx, screen.y() + slot.y + dy, sprite.width(), sprite.height(), sprite);
     }
 

@@ -8,10 +8,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -75,6 +77,12 @@ public class ShapelessRecipeProvider implements DataProvider {
         this.shapelessIngredients(consumer, ItemRegistry.NATRON_SPONGE.get(), 8, List.of(
                 Ingredient.of(ItemRegistry.QUICKENED_CLAY.get()),
                 natron, natron, natron));
+
+        // Only an empty clay phial: a filled one would be consumed with its principles, see the alembic recipe.
+        this.shapelessIngredients(consumer, ItemRegistry.CRUDE_KOHL.get(), 1, List.of(
+                Ingredient.of(Items.CHARCOAL),
+                Ingredient.of(Items.BONE_MEAL),
+                DataComponentIngredient.of(false, DataComponentPatch.builder().remove(DataComponentRegistry.STORED_LIBATION.get()).build(), ItemRegistry.CLAY_PHIAL.get())));
 
         this.shapeless(consumer, ItemRegistry.BRASS_NUGGET.get(), 9, List.of(ItemRegistry.BRASS_INGOT.get()));
         this.shapelessIngredients(consumer, PrincipiaMagica.loc("brass_ingot_from_nuggets"), ItemRegistry.BRASS_INGOT.get(), 1,
