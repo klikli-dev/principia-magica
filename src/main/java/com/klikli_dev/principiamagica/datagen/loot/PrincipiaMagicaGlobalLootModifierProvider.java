@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfile;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFindModifier;
+import com.klikli_dev.principiamagica.content.archaeology.scriptoria.BuriedScriptoria;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
@@ -34,24 +35,26 @@ import java.util.concurrent.CompletableFuture;
 public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifierProvider {
 
     /**
-     * A vanilla archaeology table that brushing draws from, with the find profile of its site.
+     * An archaeology table that brushing draws from, with the find profile of its site.
      *
-     * @param table   the path of the table in the minecraft namespace.
+     * @param table   the id of the table.
      * @param profile the find profile of the site.
      */
-    record Site(String table, FindProfile profile) {
+    record Site(Identifier table, FindProfile profile) {
     }
 
     /**
-     * The vanilla archaeology tables that brushing draws from: the desert wells and pyramids, the ocean ruins, and the trail ruins.
+     * The archaeology tables that brushing draws from: the vanilla desert wells and pyramids, the ocean ruins, and the trail ruins, and
+     * the buried scriptoria of the mod.
      */
     static final List<Site> SITES = List.of(
-            new Site("archaeology/desert_well", FindProfiles.DESERT),
-            new Site("archaeology/desert_pyramid", FindProfiles.DESERT),
-            new Site("archaeology/ocean_ruin_cold", FindProfiles.OCEAN),
-            new Site("archaeology/ocean_ruin_warm", FindProfiles.OCEAN),
-            new Site("archaeology/trail_ruins_common", FindProfiles.TRAIL),
-            new Site("archaeology/trail_ruins_rare", FindProfiles.TRAIL)
+            new Site(vanilla("archaeology/desert_well"), FindProfiles.DESERT),
+            new Site(vanilla("archaeology/desert_pyramid"), FindProfiles.DESERT),
+            new Site(vanilla("archaeology/ocean_ruin_cold"), FindProfiles.OCEAN),
+            new Site(vanilla("archaeology/ocean_ruin_warm"), FindProfiles.OCEAN),
+            new Site(vanilla("archaeology/trail_ruins_common"), FindProfiles.TRAIL),
+            new Site(vanilla("archaeology/trail_ruins_rare"), FindProfiles.TRAIL),
+            new Site(BuriedScriptoria.LOOT_TABLE.identifier(), FindProfiles.SCRIPTORIA)
     );
 
     private static final String GLOBAL_LIST_NAME = "global_loot_modifiers";
@@ -66,10 +69,16 @@ public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifie
     @Override
     protected void start() {
         for (Site site : SITES) {
-            Identifier tableId = Identifier.fromNamespaceAndPath("minecraft", site.table());
-            LootItemCondition[] conditions = new LootItemCondition[]{LootTableIdCondition.builder(tableId).build()};
+            LootItemCondition[] conditions = new LootItemCondition[]{LootTableIdCondition.builder(site.table()).build()};
             this.add(modifierName(site.table()), new RelicFindModifier(conditions, IGlobalLootModifier.DEFAULT_PRIORITY, site.profile()));
         }
+    }
+
+    /**
+     * @return the id of a vanilla table, in the minecraft namespace.
+     */
+    static Identifier vanilla(String path) {
+        return Identifier.fromNamespaceAndPath("minecraft", path);
     }
 
     /**
@@ -83,6 +92,7 @@ public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifie
         for (Site site : SITES) {
             entries.add(PrincipiaMagica.loc(modifierName(site.table())));
         }
+        // The provider's own namespace: the modifiers are named after their tables, so they never clash with the vanilla tables.
         Path list = this.output.getOutputFolder(PackOutput.Target.DATA_PACK)
                 .resolve("neoforge").resolve("loot_modifiers").resolve(GLOBAL_LIST_NAME + ".json");
         CompletableFuture<?> written = DataProvider.saveStable(cache, registries, GlobalList.CODEC, new GlobalList(false, entries), list);
@@ -92,8 +102,8 @@ public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifie
     /**
      * @return the file name of the modifier of the table: the table's path with the slash made an underscore.
      */
-    static String modifierName(String table) {
-        return "relic_find_" + table.replace('/', '_');
+    static String modifierName(Identifier table) {
+        return "relic_find_" + table.getPath().replace('/', '_');
     }
 
     /**

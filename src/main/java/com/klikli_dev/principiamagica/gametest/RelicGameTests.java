@@ -420,7 +420,7 @@ public final class RelicGameTests {
      * The loot parameters of a brushed archaeology block: the origin, the brushing player, the brush and the player's luck, as
      * {@code BrushableBlockEntity} gives them.
      */
-    private static LootParams brushParams(GameTestHelper helper, ServerPlayer player, ItemStack tool) {
+    static LootParams brushParams(GameTestHelper helper, ServerPlayer player, ItemStack tool) {
         return new LootParams.Builder(helper.getLevel())
                 .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                 .withParameter(LootContextParams.THIS_ENTITY, player)
@@ -441,7 +441,7 @@ public final class RelicGameTests {
                 .orElseThrow().value();
     }
 
-    private static void grant(ServerPlayer player, Identifier fact) {
+    static void grant(ServerPlayer player, Identifier fact) {
         ResearchServices.hooks().applyStateChange(player, () -> ResearchStateManager.get().grantFact(player, fact));
     }
 }

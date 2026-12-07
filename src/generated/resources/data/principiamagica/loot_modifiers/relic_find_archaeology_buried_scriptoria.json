@@ -1,0 +1,22 @@
+{
+  "type": "principiamagica:relic_find",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "principiamagica:archaeology/buried_scriptoria"
+    }
+  ],
+  "profile": {
+    "chance": 0.5,
+    "focus": [
+      "principiamagica:alabaster",
+      "principiamagica:stele",
+      "principiamagica:veil"
+    ],
+    "focus_boost": 1.0,
+    "type_weights": {
+      "principiamagica:complete_decree": 1.5,
+      "principiamagica:weathered_decree": 2.0
+    }
+  }
+}

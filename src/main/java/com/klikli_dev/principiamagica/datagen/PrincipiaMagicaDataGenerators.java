@@ -16,8 +16,10 @@ import com.klikli_dev.principiamagica.datagen.datamap.PrincipiaMagicaDataMapProv
 import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.datagen.lang.ENUSProvider;
+import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaArchaeologyLootSubProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaGlobalLootModifierProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaBlockLootSubProvider;
+import com.klikli_dev.principiamagica.datagen.worldgen.BuriedScriptoriaWorldgen;
 import com.klikli_dev.principiamagica.datagen.model.PrincipiaMagicaModelProvider;
 import com.klikli_dev.principiamagica.datagen.particle.PrincipiaMagicaParticleDescriptionProvider;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
@@ -30,6 +32,7 @@ import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaBlockTagsProvid
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaItemTagsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaStructureTagsProvider;
 import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.advancements.AdvancementProvider;
 import net.minecraft.data.loot.LootTableProvider;
@@ -49,7 +52,8 @@ public class PrincipiaMagicaDataGenerators {
         generator.addProvider(true, new PrincipiaMagicaItemTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaStructureTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new LootTableProvider(generator.getPackOutput(), Set.of(), List.of(
-                new LootTableProvider.SubProviderEntry(PrincipiaMagicaBlockLootSubProvider::new, LootContextParamSets.BLOCK)
+                new LootTableProvider.SubProviderEntry(PrincipiaMagicaBlockLootSubProvider::new, LootContextParamSets.BLOCK),
+                new LootTableProvider.SubProviderEntry(registries -> new PrincipiaMagicaArchaeologyLootSubProvider(), LootContextParamSets.ARCHAEOLOGY)
         ), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaSoundDefinitionsProvider(generator.getPackOutput()));
         generator.addProvider(true, new PrincipiaMagicaParticleDescriptionProvider(generator.getPackOutput()));
@@ -73,7 +77,13 @@ public class PrincipiaMagicaDataGenerators {
         generator.addProvider(true, new PrincipiaMagicaDataMapProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaGlobalLootModifierProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new DatapackBuiltinEntriesProvider(generator.getPackOutput(), event.getLookupProvider(),
-                new RegistrySetBuilder().add(PrincipiaMagicaRegistries.Keys.DECREE, PrincipiaDecrees::bootstrap),
+                new RegistrySetBuilder()
+                        .add(PrincipiaMagicaRegistries.Keys.DECREE, PrincipiaDecrees::bootstrap)
+                        // The buried scriptoria: each entry only references the entries bootstrapped before it.
+                        .add(Registries.PROCESSOR_LIST, BuriedScriptoriaWorldgen::bootstrapProcessorList)
+                        .add(Registries.TEMPLATE_POOL, BuriedScriptoriaWorldgen::bootstrapTemplatePool)
+                        .add(Registries.STRUCTURE, BuriedScriptoriaWorldgen::bootstrapStructure)
+                        .add(Registries.STRUCTURE_SET, BuriedScriptoriaWorldgen::bootstrapStructureSet),
                 Set.of(PrincipiaMagica.MODID)));
         generator.addProvider(true, new AdvancementProvider(generator.getPackOutput(), event.getLookupProvider(), List.of(
                 new PrincipiaMagicaAdvancementSubProvider()

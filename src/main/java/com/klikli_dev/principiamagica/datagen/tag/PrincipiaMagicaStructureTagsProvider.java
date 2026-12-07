@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.datagen.tag;
 
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabTarget;
+import com.klikli_dev.principiamagica.content.archaeology.scriptoria.BuriedScriptoria;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -23,8 +24,10 @@ public class PrincipiaMagicaStructureTagsProvider extends KeyTagProvider<Structu
 
     @Override
     protected void addTags(HolderLookup.Provider registries) {
+        // The scriptoria lies in the arid biomes, so it is a desert target. Only the tag changes, the scarab itself is untouched.
         this.tag(ScarabTarget.DESERT.tag())
-                .add(BuiltinStructures.DESERT_PYRAMID);
+                .add(BuiltinStructures.DESERT_PYRAMID)
+                .add(BuriedScriptoria.STRUCTURE);
 
         this.tag(ScarabTarget.OCEAN.tag())
                 .addTag(StructureTags.OCEAN_RUIN);
