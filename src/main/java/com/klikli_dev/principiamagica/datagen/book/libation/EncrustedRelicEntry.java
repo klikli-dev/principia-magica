@@ -1,0 +1,65 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.datagen.book.libation;
+
+import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
+import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
+import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
+import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
+import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
+
+/**
+ * The encrusted relics: the finds of the brush, their drying on the Drying Slab, the inscribed ostraca and the decree tablets.
+ * <p>
+ * The entry is research-gated by the Drying Slab it hangs from. The finds themselves start once the player takes up the natron decree, see
+ * {@code RelicFind#started}; the entry does not repeat that gate, because the natron note stage is already the one of the natron entry.
+ */
+public class EncrustedRelicEntry extends PrincipiaEntryProvider {
+
+    public static final String ENTRY_ID = "encrusted_relic";
+
+    public EncrustedRelicEntry(CategoryProvider parent) {
+        super(parent);
+    }
+
+    @Override
+    protected void generatePages() {
+        this.notebookPage("notebook", """
+                The brush brings up more than sherds. Some finds are crusted with silt and salt, and the crust hides what was kept in the house of the scribes: an ostracon with a reading on it, or a tablet of a decree. In the field the crust is unreadable, so it is carried home as it is.""");
+
+        this.notebookPage("drying", """
+                Lay the encrusted relic on the drying slab. In the light the crust dries and crumbles off, and what was inside is left in the output. It takes a full minute of daylight. A hopper or a pipe can feed the slab too, since the slab needs no one to know what it holds.""");
+
+        this.notebookPage("ostraca", """
+                An inscribed ostracon (lexicon) is read in the hand, and records the chain of its item in the lexicon for good. An inscribed ostracon (formula) is a carved chain. Pour it into the offering slot of the Scribe's Desk, like a clay phial: it fills the gaps its chain fits, and otherwise probes the selected gap.""");
+
+        this.notebookPage("tablets", """
+                A weathered decree tablet is the note of a decree with some of its gaps already filled. A complete decree tablet is solved: read it in the hand, and the decree is granted, as if I had solved it at the desk. The finds favour the decrees I have taken up and have not solved yet.""");
+
+        this.scribePage("scribe",
+                "The crust is the field's, and the clay under it is the house's. What the house kept is read in the light.");
+    }
+
+    @Override
+    protected String entryName() {
+        return "Encrusted Relics";
+    }
+
+    @Override
+    protected GuiSprite entryBackground() {
+        return EntryBackground.DEFAULT;
+    }
+
+    @Override
+    protected BookIconModel entryIcon() {
+        return BookIconModel.create(ItemRegistry.ENCRUSTED_RELIC.get());
+    }
+
+    @Override
+    protected String entryId() {
+        return ENTRY_ID;
+    }
+}

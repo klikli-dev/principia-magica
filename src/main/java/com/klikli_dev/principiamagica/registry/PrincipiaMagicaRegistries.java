@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.farming.crop.CropHandler;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemMaterial;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloadType;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -21,12 +22,14 @@ public class PrincipiaMagicaRegistries {
     public static final Registry<GolemJob> GOLEM_JOB = new RegistryBuilder<>(Keys.GOLEM_JOB).sync(true).create();
     public static final Registry<CropHandler> CROP_HANDLER = new RegistryBuilder<>(Keys.CROP_HANDLER).sync(true).create();
     public static final Registry<Principle> PRINCIPLE = new RegistryBuilder<>(Keys.PRINCIPLE).sync(true).create();
+    public static final Registry<RelicPayloadType<?>> RELIC_PAYLOAD_TYPE = new RegistryBuilder<>(Keys.RELIC_PAYLOAD_TYPE).sync(true).create();
 
     public static void onRegisterRegistries(NewRegistryEvent event) {
         event.register(GOLEM_MATERIAL);
         event.register(GOLEM_JOB);
         event.register(CROP_HANDLER);
         event.register(PRINCIPLE);
+        event.register(RELIC_PAYLOAD_TYPE);
     }
 
     /**
@@ -42,5 +45,6 @@ public class PrincipiaMagicaRegistries {
         public static final ResourceKey<Registry<CropHandler>> CROP_HANDLER = ResourceKey.createRegistryKey(PrincipiaMagica.loc("crop_handler"));
         public static final ResourceKey<Registry<Principle>> PRINCIPLE = ResourceKey.createRegistryKey(PrincipiaMagica.loc("principle"));
         public static final ResourceKey<Registry<Decree>> DECREE = ResourceKey.createRegistryKey(PrincipiaMagica.loc("decree"));
+        public static final ResourceKey<Registry<RelicPayloadType<?>>> RELIC_PAYLOAD_TYPE = ResourceKey.createRegistryKey(PrincipiaMagica.loc("relic_payload_type"));
     }
 }

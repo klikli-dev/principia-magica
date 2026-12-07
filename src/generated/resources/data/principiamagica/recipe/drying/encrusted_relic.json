@@ -1,0 +1,9 @@
+{
+  "type": "principiamagica:drying",
+  "ingredient": "principiamagica:encrusted_relic",
+  "result": {
+    "id": "principiamagica:encrusted_relic"
+  },
+  "time": 1200,
+  "unwrap_payload": true
+}

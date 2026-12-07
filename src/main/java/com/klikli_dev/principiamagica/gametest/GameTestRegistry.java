@@ -911,6 +911,44 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_BRUSH_STROKE_ON_PLAIN_BLOCK_DOES_NOTHING =
             TEST_FUNCTIONS.register("scribes_brush_stroke_on_plain_block_does_nothing", () -> ScribesBrushGameTests::strokeOnBlockWithoutEntityDoesNothing);
 
+    // --- Encrusted relics ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_DRIES_INTO_ITS_PAYLOAD =
+            TEST_FUNCTIONS.register("relic_dries_into_its_payload", () -> RelicGameTests::relicDriesIntoItsPayload);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_WITHOUT_PAYLOAD_DOES_NOT_DRY =
+            TEST_FUNCTIONS.register("relic_without_payload_does_not_dry", () -> RelicGameTests::relicWithoutPayloadDoesNotDry);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_OSTRACON_RECORDS_ITS_ITEM =
+            TEST_FUNCTIONS.register("lexicon_ostracon_records_its_item", () -> RelicGameTests::lexiconOstraconRecordsItsItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORMULA_OSTRACON_FILLS_A_FITTING_GAP =
+            TEST_FUNCTIONS.register("formula_ostracon_fills_a_fitting_gap", () -> RelicGameTests::formulaOstraconFillsAFittingGap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORMULA_OSTRACON_THAT_DOES_NOT_FIT_PROBES =
+            TEST_FUNCTIONS.register("formula_ostracon_that_does_not_fit_probes", () -> RelicGameTests::formulaOstraconThatDoesNotFitProbes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_PAYLOADS_ROUND_TRIP_THEIR_CODEC =
+            TEST_FUNCTIONS.register("relic_payloads_round_trip_their_codec", () -> RelicGameTests::payloadsRoundTripTheirCodec);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIND_IS_GATED_UNTIL_THE_MOD_IS_STARTED =
+            TEST_FUNCTIONS.register("find_is_gated_until_the_mod_is_started", () -> RelicGameTests::findIsGatedUntilTheModIsStarted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_DECREE_IS_CLOSED =
+            TEST_FUNCTIONS.register("solved_decree_is_closed", () -> RelicGameTests::solvedDecreeIsClosed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WEATHERED_DECREE_IS_PARTLY_FILLED =
+            TEST_FUNCTIONS.register("weathered_decree_is_partly_filled", () -> RelicGameTests::weatheredDecreeIsPartlyFilled);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUSH_FIND_REPLACES_VANILLA_LOOT_ONLY_WHEN_STARTED =
+            TEST_FUNCTIONS.register("brush_find_replaces_vanilla_loot_only_when_started", () -> RelicGameTests::brushFindReplacesVanillaLootOnlyWhenStarted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUSHED_DESERT_WELL_YIELDS_RELIC_ONLY_WHEN_STARTED =
+            TEST_FUNCTIONS.register("brushed_desert_well_yields_relic_only_when_started", () -> RelicGameTests::brushedDesertWellYieldsRelicOnlyWhenStarted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT =
+            TEST_FUNCTIONS.register("complete_decree_is_solved_and_grants_its_fact", () -> RelicGameTests::completeDecreeIsSolvedAndGrantsItsFact);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_CHARGES_WITH_PURE_GLEAM =
             TEST_FUNCTIONS.register("scarab_charges_with_pure_gleam", () -> SeekingScarabGameTests::chargesWithPureGleam);
 
@@ -1503,6 +1541,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerImbuingTests(event, environment, structure);
         registerScarabTests(event, environment, structure);
         registerScribesBrushTests(event, environment, structure);
+        registerRelicTests(event, environment, structure);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -1831,6 +1870,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SCRIBES_BRUSH_STROKES_IGNORE_BLOCK_COOLDOWN, environment, structure, 40, 0);
         registerTest(event, VANILLA_BRUSH_KEEPS_ITS_COOLDOWN, environment, structure, 40, 0);
         registerTest(event, SCRIBES_BRUSH_STROKE_ON_PLAIN_BLOCK_DOES_NOTHING, environment, structure, 40, 0);
+    }
+
+    private static void registerRelicTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, RELIC_DRIES_INTO_ITS_PAYLOAD, environment, structure, 1300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, RELIC_WITHOUT_PAYLOAD_DOES_NOT_DRY, environment, structure, 1300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LEXICON_OSTRACON_RECORDS_ITS_ITEM, environment, structure, 40, 0);
+        registerTest(event, FORMULA_OSTRACON_FILLS_A_FITTING_GAP, environment, structure, 40, 0);
+        registerTest(event, FORMULA_OSTRACON_THAT_DOES_NOT_FIT_PROBES, environment, structure, 40, 0);
+        registerTest(event, RELIC_PAYLOADS_ROUND_TRIP_THEIR_CODEC, environment, structure, 40, 0);
+        registerTest(event, FIND_IS_GATED_UNTIL_THE_MOD_IS_STARTED, environment, structure, 40, 0);
+        registerTest(event, SOLVED_DECREE_IS_CLOSED, environment, structure, 40, 0);
+        registerTest(event, WEATHERED_DECREE_IS_PARTLY_FILLED, environment, structure, 40, 0);
+        registerTest(event, COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT, environment, structure, 40, 0);
+        registerTest(event, BRUSH_FIND_REPLACES_VANILLA_LOOT_ONLY_WHEN_STARTED, environment, structure, 40, 0);
+        registerTest(event, BRUSHED_DESERT_WELL_YIELDS_RELIC_ONLY_WHEN_STARTED, environment, structure, 40, 0);
     }
 
     private static void registerScarabTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

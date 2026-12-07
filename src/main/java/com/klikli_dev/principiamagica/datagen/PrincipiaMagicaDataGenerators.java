@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.datagen.datamap.PrincipiaMagicaDataMapProv
 import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.datagen.lang.ENUSProvider;
+import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaGlobalLootModifierProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaBlockLootSubProvider;
 import com.klikli_dev.principiamagica.datagen.model.PrincipiaMagicaModelProvider;
 import com.klikli_dev.principiamagica.datagen.particle.PrincipiaMagicaParticleDescriptionProvider;
@@ -70,6 +71,7 @@ public class PrincipiaMagicaDataGenerators {
         generator.addProvider(true, new CookingRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipleRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaDataMapProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new PrincipiaMagicaGlobalLootModifierProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new DatapackBuiltinEntriesProvider(generator.getPackOutput(), event.getLookupProvider(),
                 new RegistrySetBuilder().add(PrincipiaMagicaRegistries.Keys.DECREE, PrincipiaDecrees::bootstrap),
                 Set.of(PrincipiaMagica.MODID)));

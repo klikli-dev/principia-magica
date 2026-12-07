@@ -236,6 +236,12 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_encrusted_relic",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_drying_slab"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_crystallisation",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough"

@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
 import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
@@ -91,6 +92,9 @@ public final class DeskActions {
         if (stack.is(ItemRegistry.CLAY_PHIAL.get())) {
             return ClayPhialItem.getStored(stack).isEmpty() ? Mode.IDLE_EMPTY_PHIAL : Mode.POUR;
         }
+        if (FormulaOstraconItem.chain(stack).isPresent()) {
+            return Mode.POUR;
+        }
         return Offerings.get(stack).isPresent() ? Mode.SACRIFICE : Mode.IDLE_PROFANE;
     }
 
@@ -170,12 +174,12 @@ public final class DeskActions {
             return false;
         }
         ItemStack phial = phialSlot.getItem(0);
-        Libation libation = ClayPhialItem.getStored(phial);
-        if (!phial.is(ItemRegistry.CLAY_PHIAL.get()) || libation.isEmpty()) {
+        Optional<Chain> poured = pouredChain(phial);
+        if (poured.isEmpty()) {
             return fail(player, "message.principiamagica.scribes_desk.nothing_to_pour");
         }
 
-        Chain chain = libation.chain();
+        Chain chain = poured.get();
         List<Holder<Principle>> principles = Decree.expand(chain.links());
         DecreeNoteData next = desk.get().data();
         // A fitting pour fills one place its chain fits: the one covering the selected gap, else the leftmost. The libation is spent either way.
@@ -192,8 +196,7 @@ public final class DeskActions {
             }
         }
         commit(noteSlot, desk.get(), next);
-        phial.remove(DataComponentRegistry.STORED_LIBATION.get());
-        phialSlot.setChanged();
+        spendPoured(phialSlot, phial);
         playSound(player, SoundEvents.BUCKET_EMPTY);
         player.sendOverlayMessage(Component.translatable(fitting
                 ? "message.principiamagica.scribes_desk.poured_fit"
@@ -281,6 +284,29 @@ public final class DeskActions {
             }
         }
         return new DeskView(principles.size(), revealed, fitting);
+    }
+
+    /**
+     * @return the chain a pour uses: the libation of a filled clay phial, or the chain of a formula ostracon. Empty for anything else.
+     */
+    private static Optional<Chain> pouredChain(ItemStack stack) {
+        if (stack.is(ItemRegistry.CLAY_PHIAL.get())) {
+            Libation libation = ClayPhialItem.getStored(stack);
+            return libation.isEmpty() ? Optional.empty() : Optional.of(libation.chain());
+        }
+        return FormulaOstraconItem.chain(stack);
+    }
+
+    /**
+     * A pour spends its item: a clay phial stays, empty. A formula ostracon is used up.
+     */
+    private static void spendPoured(Container slot, ItemStack stack) {
+        if (stack.is(ItemRegistry.CLAY_PHIAL.get())) {
+            stack.remove(DataComponentRegistry.STORED_LIBATION.get());
+            slot.setChanged();
+        } else {
+            slot.removeItem(0, 1);
+        }
     }
 
     private static void playSound(ServerPlayer player, SoundEvent sound) {

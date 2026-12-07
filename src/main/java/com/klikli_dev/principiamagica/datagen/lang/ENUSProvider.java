@@ -557,6 +557,14 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.golem.destroyed", "Your %s was destroyed at %s, %s, %s.");
         this.add("item.principiamagica.copper_stylus", "Copper Stylus");
         this.add("item.principiamagica.scribes_brush", "Scribe's Brush");
+        this.add("item.principiamagica.encrusted_relic", "Encrusted Relic");
+        this.add("tooltip.principiamagica.encrusted_relic", "Silt and salt crust it. It must dry in the light before it can be read.");
+        this.add("item.principiamagica.lexicon_ostracon", "Inscribed Ostracon (Lexicon)");
+        this.add("tooltip.principiamagica.lexicon_ostracon", "Read it in hand to record its chain in your lexicon.");
+        this.add("item.principiamagica.formula_ostracon", "Inscribed Ostracon (Formula)");
+        this.add("tooltip.principiamagica.formula_ostracon", "Pour it into the offering slot of a Scribe's Desk, like a clay phial.");
+        this.add("message.principiamagica.ostracon.recorded", "Recorded %s in the lexicon.");
+        this.add("message.principiamagica.ostracon.already_known", "The lexicon already holds this reading.");
         this.add("item.principiamagica.imprint_tablet", "Imprint Tablet");
         this.add("golem_role.principiamagica.supply", "Supply");
         this.add("golem_role.principiamagica.deposit", "Deposit");

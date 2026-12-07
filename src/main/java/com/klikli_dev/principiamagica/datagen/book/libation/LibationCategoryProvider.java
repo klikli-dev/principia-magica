@@ -70,6 +70,9 @@ public class LibationCategoryProvider extends CategoryProvider {
         this.layout().entry(dryingSlabEntry).at(-2, -2);
         dryingSlabEntry.withParent(imbuingTroughEntry);
 
+        var encrustedRelicEntry = this.add(new EncrustedRelicEntry(this).generate());
+        this.layout().entry(encrustedRelicEntry).at(-4, -2);
+        encrustedRelicEntry.withParent(dryingSlabEntry);
         var crystallisationEntry = this.add(new CrystallisationEntry(this).generate());
         this.layout().entry(crystallisationEntry).at(-2, 2);
         crystallisationEntry.withParent(imbuingTroughEntry);

@@ -6,6 +6,9 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.brush.ScribesBrushItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.EncrustedRelicItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.LexiconOstraconItem;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
@@ -57,6 +60,24 @@ public class ItemRegistry {
      */
     public static final DeferredItem<ScribesBrushItem> SCRIBES_BRUSH = ITEMS.registerItem("scribes_brush",
             p -> new ScribesBrushItem(p.durability(ScribesBrushItem.DURABILITY)));
+
+    /**
+     * A Principia find from excavation. Its payload is hidden until it is dried on the Drying Slab, see {@link EncrustedRelicItem}.
+     */
+    public static final DeferredItem<EncrustedRelicItem> ENCRUSTED_RELIC = ITEMS.registerItem("encrusted_relic",
+            p -> new EncrustedRelicItem(p.stacksTo(EncrustedRelicItem.STACK_SIZE)));
+
+    /**
+     * An inscribed ostracon (lexicon): read in the hand, it records the chain of its item in the lexicon.
+     */
+    public static final DeferredItem<LexiconOstraconItem> LEXICON_OSTRACON = ITEMS.registerItem("lexicon_ostracon",
+            p -> new LexiconOstraconItem(p.stacksTo(LexiconOstraconItem.STACK_SIZE)));
+
+    /**
+     * An inscribed ostracon (formula): a carved chain, poured in the offering slot of the Scribe's Desk like a clay phial.
+     */
+    public static final DeferredItem<FormulaOstraconItem> FORMULA_OSTRACON = ITEMS.registerItem("formula_ostracon",
+            p -> new FormulaOstraconItem(p.stacksTo(FormulaOstraconItem.STACK_SIZE)));
 
     public static final DeferredItem<ImprintTabletItem> IMPRINT_TABLET = ITEMS.registerItem("imprint_tablet",
             p -> new ImprintTabletItem(p.stacksTo(1)));

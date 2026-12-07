@@ -102,6 +102,12 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_drying_slab",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_drying_slab_hook",
+    "trigger_target": "principiamagica:libation/drying_slab",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation_hook",
     "trigger_target": "principiamagica:libation/crystallisation",

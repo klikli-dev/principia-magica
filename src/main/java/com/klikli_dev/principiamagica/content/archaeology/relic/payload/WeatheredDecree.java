@@ -1,0 +1,82 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.archaeology.relic.payload;
+
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloadType;
+import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
+import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
+import com.klikli_dev.principiamagica.registry.RelicPayloadTypeRegistry;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A weathered decree tablet: a decree note for an unsolved decree the player took up, with some of its gaps already filled. It is the
+ * {@link DecreeNoteItem} of the player's own gaps, so it is bound to the player, and it is solved at the desk like any note.
+ * <p>
+ * The tablet is pre-filled only: its halves are not combinable. A decree with two or more gaps gives a tablet with a third of them filled,
+ * at least one, chosen by the random source of the find, so a gap is always left open.
+ *
+ * @param data the note with the filled gaps, see {@link DecreeNoteData}.
+ */
+public record WeatheredDecree(DecreeNoteData data) implements RelicPayload {
+
+    public static final MapCodec<WeatheredDecree> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            DecreeNoteData.CODEC.fieldOf("note").forGetter(WeatheredDecree::data)
+    ).apply(instance, WeatheredDecree::new));
+
+    /**
+     * The weight of the type among the types of a find, before the lexicon breadth scales it.
+     */
+    public static final double TYPE_WEIGHT = 1.0;
+
+    @Override
+    public RelicPayloadType<?> type() {
+        return RelicPayloadTypeRegistry.WEATHERED_DECREE.get();
+    }
+
+    @Override
+    public ItemStack unwrap() {
+        return DecreeNoteItem.create(this.data);
+    }
+
+    /**
+     * One candidate per open decree with two or more gaps. A decree with more open gaps is more likely to weather into a tablet.
+     */
+    public static RelicPayloadType.Pool pool(RelicFind find) {
+        List<RelicPayloadType.Candidate> candidates = new ArrayList<>();
+        for (RelicFind.OpenDecree open : find.openDecrees()) {
+            if (open.gaps().size() < 2) {
+                continue;
+            }
+            candidates.add(new RelicPayloadType.Candidate(open.gaps().size(), random -> new WeatheredDecree(weather(open, random))));
+        }
+        return candidates.isEmpty() ? RelicPayloadType.Pool.EMPTY : new RelicPayloadType.Pool(TYPE_WEIGHT * find.breadthScale(), candidates);
+    }
+
+    /**
+     * The note of the open decree with a third of its gaps filled with their true principles, at least one. The gaps are chosen by the random
+     * source, and at least one gap stays open.
+     */
+    static DecreeNoteData weather(RelicFind.OpenDecree open, RandomSource random) {
+        List<Integer> remaining = new ArrayList<>(open.gaps());
+        int filled = Math.max(1, open.gaps().size() / 3);
+        DecreeNoteData data = open.fresh();
+        for (int pick = 0; pick < filled; pick++) {
+            int position = remaining.remove(random.nextInt(remaining.size()));
+            Holder<Principle> principle = open.principles().get(position);
+            data = data.withFilled(position, principle);
+        }
+        return data;
+    }
+}

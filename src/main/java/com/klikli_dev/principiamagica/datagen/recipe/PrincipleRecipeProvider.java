@@ -48,6 +48,10 @@ import java.util.function.BiConsumer;
  */
 public class PrincipleRecipeProvider implements DataProvider {
     private static final int DRYING_TIME = 400;
+    /**
+     * An encrusted relic takes longer than the axioms and phials, the crust is thicker. Ticks at full light.
+     */
+    private static final int RELIC_DRYING_TIME = 1200;
     private static final int IMBUING_TIME = 200;
     private static final int CRYSTALLISATION_TIME = 400;
 
@@ -99,6 +103,15 @@ public class PrincipleRecipeProvider implements DataProvider {
         this.drying(consumer, "axiom_of_harvest", ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ItemRegistry.AXIOM_OF_HARVEST.get());
         this.drying(consumer, "axiom_of_felling", ItemRegistry.WET_AXIOM_OF_FELLING.get(), ItemRegistry.AXIOM_OF_FELLING.get());
         this.drying(consumer, "clay_phial", ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ItemRegistry.CLAY_PHIAL.get());
+        this.unwrapDrying(consumer, "encrusted_relic", ItemRegistry.ENCRUSTED_RELIC.get());
+    }
+
+    /**
+     * An encrusted relic dries in the light into its hidden payload, see {@link DryingRecipe#unwrapPayload}. The result names the relic, which
+     * is the carrier: the output is the payload.
+     */
+    private void unwrapDrying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item relic) {
+        consumer.accept(PrincipiaMagica.loc("drying/" + name), new DryingRecipe(Ingredient.of(relic), new ItemStackTemplate(relic, 1), RELIC_DRYING_TIME, true));
     }
 
     private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item wet, Item result) {

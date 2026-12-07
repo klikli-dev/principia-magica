@@ -5,6 +5,9 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloads;
+import net.minecraft.resources.Identifier;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
@@ -153,5 +156,29 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ScarabData>> SCARAB_DATA = DATA_COMPONENTS.registerComponentType("scarab_data", builder -> builder
             .persistent(ScarabData.CODEC)
             .networkSynchronized(ScarabData.STREAM_CODEC)
+    );
+
+    /**
+     * The hidden payload of an encrusted relic, rolled at excavation. It is revealed when the relic is dried, see {@link RelicPayload}.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RelicPayload>> RELIC_PAYLOAD = DATA_COMPONENTS.registerComponentType("relic_payload", builder -> builder
+            .persistent(RelicPayloads.CODEC)
+            .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(RelicPayloads.CODEC))
+    );
+
+    /**
+     * The item an inscribed ostracon (lexicon) records when it is read.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> OSTRACON_ITEM = DATA_COMPONENTS.registerComponentType("ostracon_item", builder -> builder
+            .persistent(Identifier.CODEC)
+            .networkSynchronized(Identifier.STREAM_CODEC)
+    );
+
+    /**
+     * The chain an inscribed ostracon (formula) carries to the Scribe's Desk.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Chain>> OSTRACON_CHAIN = DATA_COMPONENTS.registerComponentType("ostracon_chain", builder -> builder
+            .persistent(Chain.CODEC)
+            .networkSynchronized(Chain.STREAM_CODEC)
     );
 }

@@ -33,6 +33,8 @@ import com.klikli_dev.principiamagica.registry.EntityDataSerializerRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.GolemJobRegistry;
+import com.klikli_dev.principiamagica.registry.ArchaeologyLootRegistry;
+import com.klikli_dev.principiamagica.registry.RelicPayloadTypeRegistry;
 import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
@@ -86,6 +88,8 @@ public class PrincipiaMagica {
 
         GolemMaterialRegistry.GOLEM_MATERIALS.register(modEventBus);
         GolemJobRegistry.GOLEM_JOBS.register(modEventBus);
+        RelicPayloadTypeRegistry.PAYLOAD_TYPES.register(modEventBus);
+        ArchaeologyLootRegistry.GLOBAL_LOOT_MODIFIERS.register(modEventBus);
         CropHandlerRegistry.CROP_HANDLERS.register(modEventBus);
         PrincipleRegistry.PRINCIPLES.register(modEventBus);
         CriterionTriggerRegistry.CRITERION_TRIGGERS.register(modEventBus);

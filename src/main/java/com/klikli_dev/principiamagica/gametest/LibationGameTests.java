@@ -902,7 +902,7 @@ public class LibationGameTests {
      * Places a drying slab with a glowstone above it for full light. The caller waits for the light to settle, see {@link LightSettle}, and
      * then puts the input into the slab.
      */
-    private static DryingSlabBlockEntity dryingSlabPlaced(GameTestHelper helper, BlockPos pos) {
+    static DryingSlabBlockEntity dryingSlabPlaced(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, BlockRegistry.DRYING_SLAB.get().defaultBlockState());
         helper.setBlock(pos.above(), Blocks.GLOWSTONE);
         return (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
@@ -911,12 +911,12 @@ public class LibationGameTests {
     /**
      * Puts the stack into the main hand of the player and uses the drying slab with it, the way a click does.
      */
-    private static void holdAndUse(Player player, ItemStack stack, DryingSlabBlockEntity slab) {
+    static void holdAndUse(Player player, ItemStack stack, DryingSlabBlockEntity slab) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
         slab.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
     }
 
-    private static int dryingTime(GameTestHelper helper) {
+    static int dryingTime(GameTestHelper helper) {
         DryingRecipe recipe = (DryingRecipe) helper.getLevel().getServer().getRecipeManager()
                 .byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("drying/axiom_of_harvest"))).orElseThrow().value();
         return recipe.time();
