@@ -301,7 +301,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("tooltip.principiamagica.clay_phial.hint_use", "%s container: draw or pour (up to 250 mB)");
         this.add("tooltip.principiamagica.natron_sponge.hint_pour", "%s container: pour out its libation");
         this.add("tooltip.principiamagica.libation", "Libation: %s (%s mB, %s Ka)");
-        this.add("tooltip.principiamagica.fired_sherd", "Fired %s: %s");
         this.add("tooltip.principiamagica.offering", "Principles: %s");
         this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle ×%s");
         this.add("tooltip.principiamagica.slab.water", "Water: %s mB");

@@ -23,11 +23,9 @@ import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -125,14 +123,6 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Libation>> STORED_LIBATION = DATA_COMPONENTS.registerComponentType("stored_libation", builder -> builder
             .persistent(Libation.CODEC)
             .networkSynchronized(Libation.STREAM_CODEC)
-    );
-
-    /**
-     * The pottery sherds fired into a storage jar when it was broken, front first. Restored when the item is placed, and shown in the tooltip.
-     */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<Item>>> FIRED_SHERDS = DATA_COMPONENTS.registerComponentType("fired_sherds", builder -> builder
-            .persistent(BuiltInRegistries.ITEM.byNameCodec().listOf())
-            .networkSynchronized(ByteBufCodecs.registry(Registries.ITEM).apply(ByteBufCodecs.list()))
     );
 
     /**

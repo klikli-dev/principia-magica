@@ -65,18 +65,6 @@ public class SpoutAndJarEntry extends PrincipiaEntryProvider {
 
         this.scribePage("scribe",
                 "The jar keeps what is left over, and the spout gives back what is asked. Nothing is poured out that was not first put in.");
-
-        this.page("sherds", () -> BookTextPageModel.create()
-                .withTitle(this.context().pageTitle())
-                .withText(this.context().pageText()));
-        this.pageTitle("Fired Sherds");
-        this.pageText("""
-                A pottery sherd from the field holds a chain of its own. Held in hand, I can fire one into a storage jar. The jar takes up to four, one for each side of an old decorated pot, and the sherd is spent.
-                \\
-                \\
-                Firing a sherd reads it in my lexicon, so I know its chain before I dissolve it. The fired sherds stay in the jar when it is carried, and their chains show in its tooltip.
-                """
-        );
     }
 
     @Override

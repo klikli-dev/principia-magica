@@ -4,16 +4,9 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
-import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.vessel.VesselSherds;
-import com.klikli_dev.principiamagica.registry.BlockRegistry;
-import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,12 +16,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Tests of the pottery sherds: every vanilla sherd has its own offering chain, and sherds fired into a storage jar are consumed, read
- * in the Lexicon, and capped at the capacity of the jar.
+ * Tests of the pottery sherds: every vanilla sherd has its own offering chain.
  */
 public class SherdGameTests {
-
-    private static final BlockPos JAR = new BlockPos(3, 2, 3);
 
     /**
      * The sherds of the vanilla {@code #minecraft:decorated_pot_sherds} tag.
@@ -57,53 +47,6 @@ public class SherdGameTests {
             String text = Offerings.get(sherd).orElseThrow().chain().text().getString();
             helper.assertTrue(chains.add(text), sherd + " shares its chain " + text + " with another sherd");
         }
-        helper.succeed();
-    }
-
-    public static void firingConsumesOneSherdAndReadsIt(GameTestHelper helper) {
-        helper.setBlock(JAR, BlockRegistry.STORAGE_JAR.get());
-        VesselBlockEntity vessel = (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(JAR));
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
-        ItemStack held = new ItemStack(Items.ANGLER_POTTERY_SHERD, 2);
-
-        InteractionResult result = VesselSherds.fire(helper.getLevel(), helper.absolutePos(JAR), vessel, held, player);
-
-        helper.assertTrue(result == InteractionResult.SUCCESS, "Firing a sherd into an empty jar should succeed, got " + result);
-        helper.assertTrue(vessel.firedSherds().equals(List.of(Items.ANGLER_POTTERY_SHERD)), "The jar should hold the fired angler sherd, got " + vessel.firedSherds());
-        helper.assertTrue(held.getCount() == 1, "Firing should consume one sherd, one should be left, got " + held.getCount());
-        helper.assertTrue(Lexicon.isRead(player, Items.ANGLER_POTTERY_SHERD), "Firing a sherd should read it in the lexicon of the player");
-        helper.succeed();
-    }
-
-    public static void fullJarRefusesMoreSherds(GameTestHelper helper) {
-        helper.setBlock(JAR, BlockRegistry.STORAGE_JAR.get());
-        VesselBlockEntity vessel = (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(JAR));
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
-        ItemStack held = new ItemStack(Items.HEART_POTTERY_SHERD, VesselSherds.CAPACITY + 1);
-
-        for (int i = 0; i < VesselSherds.CAPACITY; i++) {
-            InteractionResult result = VesselSherds.fire(helper.getLevel(), helper.absolutePos(JAR), vessel, held, player);
-            helper.assertTrue(result == InteractionResult.SUCCESS, "Firing sherd " + (i + 1) + " should succeed, got " + result);
-        }
-        InteractionResult result = VesselSherds.fire(helper.getLevel(), helper.absolutePos(JAR), vessel, held, player);
-
-        helper.assertTrue(result == InteractionResult.PASS, "A full jar should pass on another sherd, got " + result);
-        helper.assertTrue(vessel.firedSherds().size() == VesselSherds.CAPACITY, "A full jar should keep its capacity of sherds, got " + vessel.firedSherds().size());
-        helper.assertTrue(held.getCount() == 1, "A refused sherd should not be consumed, one should be left, got " + held.getCount());
-        helper.succeed();
-    }
-
-    public static void otherItemsAreNotFired(GameTestHelper helper) {
-        helper.setBlock(JAR, BlockRegistry.STORAGE_JAR.get());
-        VesselBlockEntity vessel = (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(JAR));
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
-        ItemStack held = new ItemStack(Items.STICK, 3);
-
-        InteractionResult result = VesselSherds.fire(helper.getLevel(), helper.absolutePos(JAR), vessel, held, player);
-
-        helper.assertTrue(result == InteractionResult.PASS, "A stick is not a sherd and should pass, got " + result);
-        helper.assertTrue(vessel.firedSherds().isEmpty(), "A stick should not be fired into the jar");
-        helper.assertTrue(held.getCount() == 3, "A stick should not be consumed, got " + held.getCount());
         helper.succeed();
     }
 }

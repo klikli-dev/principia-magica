@@ -599,15 +599,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_CHAINS_ARE_UNIQUE =
             TEST_FUNCTIONS.register("sherd_chains_are_unique", () -> SherdGameTests::sherdChainsAreUnique);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_FIRING_CONSUMES_ONE_AND_READS_IT =
-            TEST_FUNCTIONS.register("sherd_firing_consumes_one_and_reads_it", () -> SherdGameTests::firingConsumesOneSherdAndReadsIt);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_FULL_JAR_REFUSES_MORE =
-            TEST_FUNCTIONS.register("sherd_full_jar_refuses_more", () -> SherdGameTests::fullJarRefusesMoreSherds);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_OTHER_ITEMS_ARE_NOT_FIRED =
-            TEST_FUNCTIONS.register("sherd_other_items_are_not_fired", () -> SherdGameTests::otherItemsAreNotFired);
-
     // --- Lexicon ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_READ_RECORDS_TAG_EQUIVALENTS =
@@ -1591,9 +1582,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
         registerTest(event, SHERD_EVERY_SHERD_HAS_AN_OFFERING, environment, structure, 40, 0);
         registerTest(event, SHERD_CHAINS_ARE_UNIQUE, environment, structure, 40, 0);
-        registerTest(event, SHERD_FIRING_CONSUMES_ONE_AND_READS_IT, environment, structure, 40, 0);
-        registerTest(event, SHERD_FULL_JAR_REFUSES_MORE, environment, structure, 40, 0);
-        registerTest(event, SHERD_OTHER_ITEMS_ARE_NOT_FIRED, environment, structure, 40, 0);
     }
 
     private static void registerLexiconTests(RegisterGameTestsEvent event) {

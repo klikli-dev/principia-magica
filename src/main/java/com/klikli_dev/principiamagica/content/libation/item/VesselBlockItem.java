@@ -5,7 +5,6 @@
 package com.klikli_dev.principiamagica.content.libation.item;
 
 import com.klikli_dev.principiamagica.content.chain.Libation;
-import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -16,7 +15,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -35,14 +33,6 @@ public class VesselBlockItem extends BlockItem {
         if (stored != null && !stored.isEmpty()) {
             adder.accept(Component.translatable("tooltip.principiamagica.libation", stored.chain().text(), stored.volume(), stored.ka())
                     .withStyle(ChatFormatting.GRAY));
-        }
-
-        List<Item> sherds = stack.get(DataComponentRegistry.FIRED_SHERDS.get());
-        if (sherds != null) {
-            for (Item sherd : sherds) {
-                Offerings.get(sherd).ifPresent(offering -> adder.accept(Component.translatable("tooltip.principiamagica.fired_sherd", Component.translatable(sherd.getDescriptionId()), offering.chain().text())
-                        .withStyle(ChatFormatting.GRAY)));
-            }
         }
     }
 }
