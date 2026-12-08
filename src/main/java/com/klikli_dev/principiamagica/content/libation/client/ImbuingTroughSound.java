@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -27,7 +28,7 @@ import java.util.Map;
 public final class ImbuingTroughSound extends AbstractTickableSoundInstance {
 
     private static final Map<BlockPos, ImbuingTroughSound> ACTIVE = new HashMap<>();
-    private static final float VOLUME = 0.25F;
+    private static final float VOLUME = 1.0F;
     private static final int FADE_IN_TICKS = 20;
     private static final float PITCH_SWING = 0.06F;
     private static final float PITCH_PERIOD_TICKS = 24.0F;
@@ -51,15 +52,30 @@ public final class ImbuingTroughSound extends AbstractTickableSoundInstance {
 
     /**
      * Starts the loop of the trough at the position, unless a loop of that trough in this level already plays.
+     * <p>
+     * A tracked instance only counts as playing if the sound manager still has it. An instance that the engine refused to start
+     * is replaced, so a refused start does not block later attempts.
      */
     public static void ensurePlaying(ClientLevel level, BlockPos pos) {
+        SoundManager soundManager = Minecraft.getInstance().getSoundManager();
         ImbuingTroughSound active = ACTIVE.get(pos);
-        if (active != null && active.level == level && !active.isStopped()) {
+        if (active != null && active.level == level && !active.isStopped() && soundManager.isActive(active)) {
             return;
+        }
+        if (active != null) {
+            active.stop();
         }
         ImbuingTroughSound sound = new ImbuingTroughSound(level, pos);
         ACTIVE.put(pos, sound);
-        Minecraft.getInstance().getSoundManager().play(sound);
+        soundManager.play(sound);
+    }
+
+    /**
+     * The loop starts at volume zero to fade in. Vanilla drops zero-volume sounds unless they can start silently.
+     */
+    @Override
+    public boolean canStartSilent() {
+        return true;
     }
 
     @Override
