@@ -35,23 +35,6 @@ final class DeskDrawing {
     }
 
     /**
-     * Draws a one pixel outline just outside a square.
-     */
-    static void outline(GuiGraphicsExtractor graphics, int x, int y, int size, int color) {
-        outline(graphics, x, y, size, size, color);
-    }
-
-    /**
-     * Draws a one pixel outline just outside a rectangle.
-     */
-    static void outline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
-        graphics.fill(x - 1, y - 1, x + width + 1, y, color);
-        graphics.fill(x - 1, y + height, x + width + 1, y + height + 1, color);
-        graphics.fill(x - 1, y, x, y + height, color);
-        graphics.fill(x + width, y, x + width + 1, y + height, color);
-    }
-
-    /**
      * Draws the title of a lower column in its header, one pixel under the top of the header rectangle.
      */
     static void header(GuiGraphicsExtractor graphics, Font font, Rect header, Component title) {

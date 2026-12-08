@@ -20,6 +20,10 @@ final class DeskSprites {
     static final GuiSprite CARTOUCHE = named("cartouche", 22, 22);
     static final GuiSprite CARTOUCHE_GAP = named("cartouche_gap", 22, 22);
     static final GuiSprite CARTOUCHE_SELECTED = named("cartouche_selected", 22, 22);
+    /**
+     * The hint of a reading that fits the gap, drawn under the selected overlay so a gap that is both selected and hinted shows both.
+     */
+    static final GuiSprite CARTOUCHE_HINT = named("cartouche_hint", 22, 22);
     static final GuiSprite RULED_OUT = named("ruled_out", 16, 16);
     static final GuiSprite ACTION_SACRIFICE = named("action_sacrifice", 16, 16);
     static final GuiSprite ACTION_POUR = named("action_pour", 16, 16);

@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
 final class DeskDecreeRow {
 
     private static final int FLASH_COLOR = 0x66FFFFFF;
-    private static final int HINT_COLOR = 0xFF2BB6A8;
 
     private final Font font;
     private final ScribesDeskMenu menu;
@@ -90,11 +89,12 @@ final class DeskDecreeRow {
             if (this.state.isFlashing(position, now)) {
                 graphics.fill(x, y, x + size, y + size, FLASH_COLOR);
             }
+            // The hint goes under the selected overlay, which has a transparent interior and sits one pixel inside the hint's outline.
+            if (hint.contains(position) && !revealed) {
+                DeskSprites.CARTOUCHE_HINT.extractRenderState(graphics, x, y, size, size);
+            }
             if (position == this.state.selectedGap() && !revealed) {
                 DeskSprites.CARTOUCHE_SELECTED.extractRenderState(graphics, x, y, size, size);
-            }
-            if (hint.contains(position) && !revealed) {
-                DeskDrawing.outline(graphics, x, y, size, HINT_COLOR);
             }
 
             if (!revealed) {
