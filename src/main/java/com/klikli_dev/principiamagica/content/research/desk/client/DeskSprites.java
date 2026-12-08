@@ -33,6 +33,10 @@ final class DeskSprites {
     static final GuiSprite SEPARATOR_H = named("separator_h", 16, 3);
     static final GuiSprite SEPARATOR_V = named("separator_v", 3, 16);
     static final GuiSprite READINGS_ROW_FIT = named("readings_row_fit", 64, 18);
+    /**
+     * The row under the pointer, a darker {@link #READINGS_ROW_FIT}.
+     */
+    static final GuiSprite READINGS_ROW_HOVER = named("readings_row_hover", 64, 18);
     static final GuiSprite SOLVED_STAMP = named("solved_stamp", 32, 32);
     static final GuiSprite INFO_BUTTON = named("info_button", 12, 12);
     static final GuiSprite INFO_BUTTON_HOVER = named("info_button_hover", 12, 12);
