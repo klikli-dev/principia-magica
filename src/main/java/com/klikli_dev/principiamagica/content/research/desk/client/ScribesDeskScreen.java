@@ -289,9 +289,9 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
 
             Optional<Holder<Principle>> principle = view.revealed().get(position);
             if (principle.isPresent()) {
-                drawPrincipleInCartouche(graphics, principle.get(), x + 3, y + 3);
+                DeskDrawing.principleInCartouche(graphics, principle.get(), x + 3, y + 3);
             } else {
-                this.drawCentred(graphics, Component.literal("?"), y + 7, GuiStyles.TEXT_SECONDARY, x + 11);
+                DeskDrawing.centred(graphics, this.font, Component.literal("?"), y + 7, GuiStyles.TEXT_SECONDARY, x + 11);
             }
 
             if (this.isFlashing(position, now)) {
@@ -301,7 +301,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
                 DeskSprites.CARTOUCHE_SELECTED.extractRenderState(graphics, x, y, size, size);
             }
             if (hint.contains(position) && !revealed) {
-                outline(graphics, x, y, size, HINT_COLOR);
+                DeskDrawing.outline(graphics, x, y, size, HINT_COLOR);
             }
 
             if (!revealed) {
@@ -354,7 +354,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         List<DecreeNoteData.Probe> probes = this.shownProbes(data);
         if (probes.isEmpty()) {
             String key = this.selectedGap < 0 ? "gui.principiamagica.scribes_desk.select_gap_probes" : "gui.principiamagica.scribes_desk.no_probes";
-            this.drawHint(graphics, Component.translatable(key), ScribesDeskLayout.PROBE_COLUMN);
+            DeskDrawing.hint(graphics, this.font, Component.translatable(key), ScribesDeskLayout.PROBE_COLUMN);
             return;
         }
 
@@ -376,7 +376,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             this.drawSource(graphics, probe, area.x() + 1, y);
             DeskSprites.mark(probe.mark()).extractRenderState(graphics, area.x() + PROBE_MARK_X, y + 3, ScribesDeskLayout.GLYPH_SIZE,
                     ScribesDeskLayout.GLYPH_SIZE);
-            graphics.text(this.font, markLabel(probe.mark()), area.x() + PROBE_WORD_X, y + 4, GuiStyles.TEXT_PRIMARY, false);
+            graphics.text(this.font, DeskText.markLabel(probe.mark()), area.x() + PROBE_WORD_X, y + 4, GuiStyles.TEXT_PRIMARY, false);
         }
         this.probeScroll.unclip(graphics);
         this.probeScroll.drawBar(graphics, mouseX - this.leftPos, mouseY - this.topPos);
@@ -408,24 +408,13 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         int top = y + (ScribesDeskLayout.ROW_PITCH - size) / 2;
         Either<Identifier, Chain> source = probe.source();
         if (source.left().isPresent()) {
-            BuiltInRegistries.ITEM.getOptional(source.left().get()).ifPresent(item -> drawItemSmall(graphics, new ItemStack(item), left, top, size));
+            BuiltInRegistries.ITEM.getOptional(source.left().get()).ifPresent(item -> DeskDrawing.itemSmall(graphics, new ItemStack(item), left, top, size));
         } else {
             List<Link> links = source.right().orElse(Chain.EMPTY).links();
             if (!links.isEmpty()) {
-                drawPrincipleSmall(graphics, links.getFirst().principle(), left, top, size);
+                DeskDrawing.principleSmall(graphics, links.getFirst().principle(), left, top, size);
             }
         }
-    }
-
-    /**
-     * Draws an item scaled to the size, with its top left corner at the position, the same way as {@link #drawPrincipleSmall}.
-     */
-    private static void drawItemSmall(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int size) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(size / 16F, size / 16F);
-        graphics.item(stack, 0, 0);
-        graphics.pose().popMatrix();
     }
 
     /**
@@ -436,7 +425,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         if (this.selectedGap < 0) {
             // With open gaps, the column asks for one. With none left, it says the decree is complete.
             String key = data.unfilledPositions().isEmpty() ? "gui.principiamagica.scribes_desk.all_filled" : "gui.principiamagica.scribes_desk.select_gap";
-            this.drawHint(graphics, Component.translatable(key), ScribesDeskLayout.CANDIDATE_COLUMN);
+            DeskDrawing.hint(graphics, this.font, Component.translatable(key), ScribesDeskLayout.CANDIDATE_COLUMN);
             return;
         }
         DecreeNoteData.Gap gap = data.gap(this.selectedGap).orElseThrow();
@@ -488,7 +477,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
 
         List<Chain> readings = this.sortedReadings();
         if (readings.isEmpty()) {
-            this.drawHint(graphics, Component.translatable("gui.principiamagica.scribes_desk.readings_empty"), ScribesDeskLayout.READINGS_COLUMN);
+            DeskDrawing.hint(graphics, this.font, Component.translatable("gui.principiamagica.scribes_desk.readings_empty"), ScribesDeskLayout.READINGS_COLUMN);
             return;
         }
         Rect area = this.readingsScroll.area();
@@ -505,7 +494,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             List<Link> links = chain.links();
             int shown = Math.min(links.size(), ScribesDeskLayout.READING_ICON_MAX);
             for (int icon = 0; icon < shown; icon++) {
-                drawPrincipleSmall(graphics, links.get(icon).principle(), x + ScribesDeskLayout.READING_ICON_LEFT + icon * ScribesDeskLayout.READING_ICON_STEP,
+                DeskDrawing.principleSmall(graphics, links.get(icon).principle(), x + ScribesDeskLayout.READING_ICON_LEFT + icon * ScribesDeskLayout.READING_ICON_STEP,
                         y + ScribesDeskLayout.READING_ICON_TOP, ScribesDeskLayout.READING_ICON);
             }
             if (links.size() > shown) {
@@ -531,7 +520,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             DeskSprites.mark(mark).extractRenderState(graphics, x, y, ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE);
             if (isOver(mouseX - this.leftPos, mouseY - this.topPos, x, y, ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE)) {
                 graphics.setTooltipForNextFrame(this.font,
-                        List.of(markTooltip(mark), Component.translatable("tooltip.principiamagica.scribes_desk.mark_shared")),
+                        List.of(DeskText.markTooltip(mark), Component.translatable("tooltip.principiamagica.scribes_desk.mark_shared")),
                         Optional.empty(), mouseX, mouseY);
             }
             x += ScribesDeskLayout.LEGEND_STEP;
@@ -593,20 +582,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * Draws an empty-state hint of a lower column. Every hint of the lower columns comes through here, so they share the colour, the wrapping,
-     * the top left alignment and the position, see {@link ScribesDeskLayout#hintArea}. The text is clipped to the hint's area.
-     */
-    private void drawHint(GuiGraphicsExtractor graphics, Component text, Rect column) {
-        Rect area = ScribesDeskLayout.hintArea(column);
-        List<FormattedCharSequence> lines = this.font.split(text, area.width());
-        graphics.enableScissor(area.x(), area.y(), area.right(), area.bottom());
-        for (int line = 0; line < lines.size(); line++) {
-            graphics.text(this.font, lines.get(line), area.x(), area.y() + line * ScribesDeskLayout.HINT_LINE_HEIGHT, GuiStyles.TEXT_SECONDARY, false);
-        }
-        graphics.disableScissor();
-    }
-
-    /**
      * The tooltip of an open gap's cartouche: its best mark and the probes that achieved it, and a hint about what fills it. The hint shows
      * the known links around the gap and "?" for the others, and never the gap's own principle.
      */
@@ -614,11 +589,11 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         List<Component> lines = new ArrayList<>();
         Optional<Mark> best = data.bestMark(position);
         if (best.isPresent()) {
-            lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.best_mark", markLabel(best.get())));
+            lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.best_mark", DeskText.markLabel(best.get())));
             List<Component> achieved = new ArrayList<>();
             for (DecreeNoteData.Probe probe : data.probes()) {
                 if (probe.markAt(position).filter(mark -> mark == best.get()).isPresent()) {
-                    achieved.add(this.sourceName(probe));
+                    achieved.add(DeskText.sourceName(probe));
                 }
             }
             lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.achieved_by",
@@ -877,20 +852,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * The name of a probe's source: the item, or the chain of a poured libation.
-     */
-    private Component sourceName(DecreeNoteData.Probe probe) {
-        Either<Identifier, Chain> source = probe.source();
-        if (source.left().isPresent()) {
-            Identifier id = source.left().get();
-            return BuiltInRegistries.ITEM.getOptional(id)
-                    .<Component>map(item -> new ItemStack(item).getHoverName())
-                    .orElse(Component.literal(id.toString()));
-        }
-        return source.right().map(chain -> (Component) chain.text()).orElse(Component.empty());
-    }
-
-    /**
      * The item names of a chain's sources, for the readings tooltip, then what the reading fills.
      */
     private List<Component> readingTooltip(Chain chain, DeskView view, DecreeNoteData data) {
@@ -992,49 +953,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         };
     }
 
-    private static Component markTooltip(Mark mark) {
-        return Component.translatable("tooltip.principiamagica.scribes_desk.mark." + mark.getSerializedName());
-    }
-
-    /**
-     * Draws a principle icon scaled to the size, with its top left corner at the position. The pose scale keeps the icon's pixels.
-     */
-    private static void drawPrincipleSmall(GuiGraphicsExtractor graphics, Holder<Principle> principle, int x, int y, int size) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(size / (float) PrincipleRenderer.ICON_SIZE, size / (float) PrincipleRenderer.ICON_SIZE);
-        PrincipleRenderer.renderIcon(graphics, principle, 0, 0);
-        graphics.pose().popMatrix();
-    }
-
-
-    /**
-     * Draws a principle icon inside a cartouche, shifted half a pixel to the right. The principle icon art sits half a pixel left within its
-     * own 16x16 canvas, so the icon at its integer position looks off-centre. The shift compensates for the principle icon sizes, and applies
-     * to the icon draw only: the frame, the mark and the ruled-out overlay stay where they are.
-     */
-    private static void drawPrincipleInCartouche(GuiGraphicsExtractor graphics, Holder<Principle> principle, int x, int y) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(0.5F, 0.0F);
-        PrincipleRenderer.renderIcon(graphics, principle, x, y);
-        graphics.pose().popMatrix();
-    }
-
-    private static void outline(GuiGraphicsExtractor graphics, int x, int y, int size, int color) {
-        outline(graphics, x, y, size, size, color);
-    }
-
-    private static void outline(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
-        graphics.fill(x - 1, y - 1, x + width + 1, y, color);
-        graphics.fill(x - 1, y + height, x + width + 1, y + height + 1, color);
-        graphics.fill(x - 1, y, x, y + height, color);
-        graphics.fill(x + width, y, x + width + 1, y + height, color);
-    }
-
-    private void drawCentred(GuiGraphicsExtractor graphics, Component text, int y, int color, int centreX) {
-        graphics.text(this.font, text, centreX - this.font.width(text) / 2, y, color, false);
-    }
-
     private static Component joinNumbers(List<Integer> numbers) {
         StringBuilder builder = new StringBuilder();
         for (int index = 0; index < numbers.size(); index++) {
@@ -1048,13 +966,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
 
     private static boolean isOver(double x, double y, int left, int top, int width, int height) {
         return x >= left && x < left + width && y >= top && y < top + height;
-    }
-
-    /**
-     * The name of a mark, as shown beside its glyph in the legend of the tutorial and in the tooltips.
-     */
-    static Component markLabel(Mark mark) {
-        return Component.translatable("mark.principiamagica." + mark.getSerializedName());
     }
 
     private GuiSprite sprite(StyleContext style, String name) {

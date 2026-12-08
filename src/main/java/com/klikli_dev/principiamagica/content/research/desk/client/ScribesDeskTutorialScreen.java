@@ -113,7 +113,7 @@ final class ScribesDeskTutorialScreen extends Screen {
             int y = body.bottom() - 11;
             for (Mark mark : List.of(Mark.EXACT, Mark.TWIN, Mark.KIN, Mark.NONE)) {
                 DeskSprites.mark(mark).extractRenderState(graphics, x, y, ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE);
-                graphics.text(this.font, ScribesDeskScreen.markLabel(mark), x + 12, y, GuiStyles.TEXT_PRIMARY, false);
+                graphics.text(this.font, DeskText.markLabel(mark), x + 12, y, GuiStyles.TEXT_PRIMARY, false);
                 x += 68;
             }
         }
