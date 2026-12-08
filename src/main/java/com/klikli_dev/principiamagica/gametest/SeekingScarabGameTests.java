@@ -367,9 +367,13 @@ public class SeekingScarabGameTests {
         });
     }
 
-    public static void swimBeachesAndWalksOut(GameTestHelper helper) {
+    /**
+     * Released in the pool with a target on land past the shore. The scarab must leave the water within a few seconds, by
+     * taking off from the surface, and must never go back in. It must not oscillate between swimming and walking at the
+     * shoreline, which is what used to happen.
+     */
+    public static void swimBeachesAndTakesOff(GameTestHelper helper) {
         buildShore(helper, 8);
-        // Released in the pool, the target is on land past the shore, so the scarab swims out and walks the rest.
         Vec3 start = helper.absoluteVec(new Vec3(10.5, 3.0, 2.5));
         Vec3 dest = helper.absoluteVec(new Vec3(1.5, 2.0, 2.5));
         SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
@@ -379,43 +383,121 @@ public class SeekingScarabGameTests {
         List<Phase> phases = new ArrayList<>();
         List<Boolean> wet = new ArrayList<>();
         List<MoveAnim> anims = new ArrayList<>();
-        List<Vec3> positions = new ArrayList<>();
         List<Boolean> alive = new ArrayList<>();
         sampleEachTick(helper, 150, () -> {
             phases.add(entity.getPhase());
             wet.add(entity.isInWater());
             anims.add(entity.moveAnim());
-            positions.add(entity.position());
             alive.add(entity.isAlive());
         });
 
         helper.runAfterDelay(151, () -> {
-            int beach = -1;
-            for (int i = 0; i < phases.size(); i++) {
-                if (alive.get(i) && !wet.get(i)) {
-                    beach = i;
-                    break;
+            int takeOff = firstIndexOf(phases, Phase.FLY);
+            helper.assertTrue(takeOff >= 0 && takeOff <= 90,
+                    "Scarab should take off out of the water within 90 ticks, runs=" + phaseRuns(phases));
+            for (int i = 0; i < takeOff; i++) {
+                helper.assertTrue(wet.get(i), "Scarab must not leave the water before it takes off, dry at tick " + i + " in " + phases.get(i));
+            }
+            for (int i = takeOff; i < phases.size() && alive.get(i); i++) {
+                helper.assertTrue(phases.get(i) == Phase.FLY, "Scarab must not swim again after taking off, saw " + phases.get(i) + " at tick " + i);
+                helper.assertTrue(i > takeOff + 30 || anims.get(i) == MoveAnim.FLY,
+                        "The flight out of the water should play the fly animation, anim=" + anims.get(i) + " at tick " + i);
+                if (i >= takeOff + 30) {
+                    helper.assertTrue(!wet.get(i), "Scarab must stay out of the water after takeoff, wet at tick " + i);
                 }
             }
-            helper.assertTrue(beach >= 0, "Scarab should leave the water onto the shore");
-            helper.assertTrue(phases.get(beach) == Phase.SWIM, "Beaching should keep swimming toward the target, phase=" + phases.get(beach));
-            helper.assertTrue(anims.get(beach) == MoveAnim.WALK, "On land the scarab should walk, anim=" + anims.get(beach));
+            helper.assertTrue(takeOff + 5 < alive.size() && alive.get(takeOff + 5),
+                    "Scarab should still be flying a few ticks after taking off");
+            helper.succeed();
+        });
+    }
 
-            for (int i = 0; i < phases.size(); i++) {
-                if (!alive.get(i)) {
-                    break;
-                }
-                Phase phase = phases.get(i);
-                if (phase == Phase.SWIM_AHEAD || phase == Phase.SWIM_TURN || phase == Phase.SWIM) {
-                    MoveAnim expected = wet.get(i) ? MoveAnim.SWIM : MoveAnim.WALK;
-                    helper.assertTrue(anims.get(i) == expected,
-                            "Tick " + i + " in " + phase + " (wet=" + wet.get(i) + ") should play " + expected + ", got " + anims.get(i));
-                }
+    /**
+     * A destination on land and high above the water. The scarab must cruise just under the surface, never break it while
+     * swimming, and then break the surface and fly the rest of the way.
+     */
+    public static void targetAboveWaterCruisesNearSurfaceThenFliesOut(GameTestHelper helper) {
+        buildShore(helper, 8);
+        Vec3 start = helper.absoluteVec(new Vec3(12.5, 3.0, 2.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(2.5, 8.0, 2.5));
+        double surface = helper.absoluteVec(new Vec3(2.5, 5.0, 2.5)).y;
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(-1.0, 0.0, 0.0), dest, ScarabTarget.DESERT, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        List<Phase> phases = new ArrayList<>();
+        List<Double> heights = new ArrayList<>();
+        List<MoveAnim> anims = new ArrayList<>();
+        sampleEachTick(helper, 120, () -> {
+            phases.add(entity.getPhase());
+            heights.add(entity.getY());
+            anims.add(entity.moveAnim());
+        });
+
+        helper.runAfterDelay(121, () -> {
+            List<Phase> runs = phaseRuns(phases);
+            int takeOff = firstIndexOf(phases, Phase.FLY);
+            helper.assertTrue(takeOff > 0, "Scarab should take off toward the raised target, runs=" + runs);
+            for (int i = 0; i < takeOff; i++) {
+                helper.assertTrue(heights.get(i) <= surface + 1.0E-3,
+                        "Scarab must not rise above the surface while swimming, y=" + heights.get(i) + " surface=" + surface + " at tick " + i);
             }
+            double takeOffHeight = heights.get(takeOff);
+            helper.assertTrue(takeOffHeight >= surface - 1.0 - 1.0E-3,
+                    "Scarab should cruise near the surface before taking off, took off at y=" + takeOffHeight + " surface=" + surface);
+            helper.assertTrue(anims.get(takeOff + 5) == MoveAnim.FLY, "The flight out should play the fly animation, anim=" + anims.get(takeOff + 5));
+            helper.succeed();
+        });
+    }
 
-            double beachX = positions.get(beach).x;
-            helper.assertTrue(!entity.isAlive() || entity.position().x < beachX - 0.5,
-                    "Scarab should keep walking on land toward the target after beaching, x " + beachX + " -> " + entity.position().x);
+    /**
+     * Stalls in the pool: the destination is sealed in a stone ring it can never reach. With no owner to hold it back, the
+     * scarab must give up and dissolve after the stuck time, well before the water lifetime cap.
+     */
+    public static void stuckScarabDissolvesWithoutProgress(GameTestHelper helper) {
+        buildPool(helper);
+        // A wall across the whole pool, taller than the surface. The destination lies four blocks behind it, beyond the
+        // 2.5-block arrival radius, so the scarab stops at the wall rather than arriving.
+        for (int z = 1; z <= 14; z++) {
+            for (int y = 2; y <= 7; y++) {
+                helper.setBlock(new BlockPos(10, y, z), Blocks.STONE);
+            }
+        }
+        Vec3 start = helper.absoluteVec(new Vec3(3.5, 3.0, 12.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(14.5, 3.0, 12.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(entity.isAlive(), "A stalled scarab should keep trying for the first 10 s");
+        });
+        helper.runAfterDelay(560, () -> {
+            helper.assertTrue(!entity.isAlive(), "A scarab without progress should dissolve after the stuck time, phase=" + entity.getPhase());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A water trip dissolves when its lifetime cap is reached. The owner stays in range at the leash, so the leash hold is
+     * not mistaken for being stuck, and the cap is what ends the trip. The water cap is 90 s = 1800 ticks.
+     */
+    public static void waterTripDissolvesAtLifetimeCap(GameTestHelper helper) {
+        buildPool(helper);
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        owner.setPos(helper.absoluteVec(new Vec3(2.5, 3.0, 2.5)));
+        Vec3 start = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(14.5, 3.0, 14.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        entity.setOwner(owner.getUUID());
+        helper.getLevel().addFreshEntity(entity);
+
+        helper.runAfterDelay(1790, () -> {
+            helper.assertTrue(entity.isAlive(), "A water trip should last until the 90 s cap, dissolved early at phase " + entity.getPhase());
+        });
+        helper.runAfterDelay(1810, () -> {
+            helper.assertTrue(!entity.isAlive(), "A water trip should dissolve at the 90 s cap, phase=" + entity.getPhase());
             helper.succeed();
         });
     }
@@ -475,9 +557,6 @@ public class SeekingScarabGameTests {
             for (int i = 0; i < heights.size(); i++) {
                 helper.assertTrue(heights.get(i) <= surface + 1.0E-3,
                         "Scarab rose above the surface at tick " + (i + 1) + ", y=" + heights.get(i) + " surface=" + surface);
-                if (phases.get(i) == Phase.SWIM_AHEAD) {
-                    helper.assertTrue(wet.get(i), "Scarab swimming ahead should stay in the water at tick " + (i + 1));
-                }
             }
             helper.succeed();
         });

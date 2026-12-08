@@ -1070,8 +1070,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_WALK_INTO_WATER_SWIMS_AHEAD =
             TEST_FUNCTIONS.register("scarab_walk_into_water_swims_ahead", () -> SeekingScarabGameTests::walkIntoWaterSwimsAhead);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SWIM_BEACHES_AND_WALKS_OUT =
-            TEST_FUNCTIONS.register("scarab_swim_beaches_and_walks_out", () -> SeekingScarabGameTests::swimBeachesAndWalksOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SWIM_BEACHES_AND_TAKES_OFF =
+            TEST_FUNCTIONS.register("scarab_swim_beaches_and_takes_off", () -> SeekingScarabGameTests::swimBeachesAndTakesOff);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_TARGET_ABOVE_WATER_CRUISES_THEN_FLIES_OUT =
+            TEST_FUNCTIONS.register("scarab_target_above_water_cruises_then_flies_out", () -> SeekingScarabGameTests::targetAboveWaterCruisesNearSurfaceThenFliesOut);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_STUCK_DISSOLVES_WITHOUT_PROGRESS =
+            TEST_FUNCTIONS.register("scarab_stuck_dissolves_without_progress", () -> SeekingScarabGameTests::stuckScarabDissolvesWithoutProgress);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_WATER_TRIP_DISSOLVES_AT_LIFETIME_CAP =
+            TEST_FUNCTIONS.register("scarab_water_trip_dissolves_at_lifetime_cap", () -> SeekingScarabGameTests::waterTripDissolvesAtLifetimeCap);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_LAND_TURN_TO_WATER_TARGET_SWIMS =
             TEST_FUNCTIONS.register("scarab_land_turn_to_water_target_swims", () -> SeekingScarabGameTests::landTurnToWaterTargetSwims);
@@ -2043,7 +2052,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SCARAB_SWIM_DISSOLVES_ON_ARRIVAL, environment, structure, 40, 0);
         registerTest(event, SCARAB_LAUNCHED_IN_WATER_SWIMS_AHEAD_THEN_TURNS, environment, structure, 200, 0);
         registerTest(event, SCARAB_WALK_INTO_WATER_SWIMS_AHEAD, environment, structure, 120, 0);
-        registerTest(event, SCARAB_SWIM_BEACHES_AND_WALKS_OUT, environment, structure, 200, 0);
+        registerTest(event, SCARAB_SWIM_BEACHES_AND_TAKES_OFF, environment, structure, 200, 0);
+        registerTest(event, SCARAB_TARGET_ABOVE_WATER_CRUISES_THEN_FLIES_OUT, environment, structure, 160, 0);
+        registerTest(event, SCARAB_STUCK_DISSOLVES_WITHOUT_PROGRESS, environment, structure, 600, 0);
+        registerTest(event, SCARAB_WATER_TRIP_DISSOLVES_AT_LIFETIME_CAP, environment, structure, 1900, 0);
         registerTest(event, SCARAB_LAND_TURN_TO_WATER_TARGET_SWIMS, environment, structure, 100, 0);
         registerTest(event, SCARAB_SWIM_AHEAD_STAYS_BELOW_SURFACE, environment, structure, 80, 0);
     }
