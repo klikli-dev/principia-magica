@@ -1064,6 +1064,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SWIM_DISSOLVES_ON_ARRIVAL =
             TEST_FUNCTIONS.register("scarab_swim_dissolves_on_arrival", () -> SeekingScarabGameTests::swimDissolvesOnArrivalUnderwater);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_LAUNCHED_IN_WATER_SWIMS_AHEAD_THEN_TURNS =
+            TEST_FUNCTIONS.register("scarab_launched_in_water_swims_ahead_then_turns", () -> SeekingScarabGameTests::launchedInWaterSwimsAheadThenTurns);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_WALK_INTO_WATER_SWIMS_AHEAD =
+            TEST_FUNCTIONS.register("scarab_walk_into_water_swims_ahead", () -> SeekingScarabGameTests::walkIntoWaterSwimsAhead);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SWIM_BEACHES_AND_WALKS_OUT =
+            TEST_FUNCTIONS.register("scarab_swim_beaches_and_walks_out", () -> SeekingScarabGameTests::swimBeachesAndWalksOut);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_LAND_TURN_TO_WATER_TARGET_SWIMS =
+            TEST_FUNCTIONS.register("scarab_land_turn_to_water_target_swims", () -> SeekingScarabGameTests::landTurnToWaterTargetSwims);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_SWIM_AHEAD_STAYS_BELOW_SURFACE =
+            TEST_FUNCTIONS.register("scarab_swim_ahead_stays_below_surface", () -> SeekingScarabGameTests::swimAheadStaysBelowSurface);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_DREGS_JAR_SUPPORTS_VESSEL_ABOVE =
             TEST_FUNCTIONS.register("alchemy_dregs_jar_supports_vessel_above", () -> AlchemyGameTests::dregsJarSupportsVesselAbove);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALCHEMY_PROCESSED_VESSEL_REJECTS_INPUT =
@@ -2019,6 +2034,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SCARAB_FALLING_INTO_WATER_SWIMS, environment, structure, 100, 0);
         registerTest(event, SCARAB_SWIM_LEASH_HOLDS_NEAR_OWNER, environment, structure, 200, 0);
         registerTest(event, SCARAB_SWIM_DISSOLVES_ON_ARRIVAL, environment, structure, 40, 0);
+        registerTest(event, SCARAB_LAUNCHED_IN_WATER_SWIMS_AHEAD_THEN_TURNS, environment, structure, 200, 0);
+        registerTest(event, SCARAB_WALK_INTO_WATER_SWIMS_AHEAD, environment, structure, 120, 0);
+        registerTest(event, SCARAB_SWIM_BEACHES_AND_WALKS_OUT, environment, structure, 200, 0);
+        registerTest(event, SCARAB_LAND_TURN_TO_WATER_TARGET_SWIMS, environment, structure, 100, 0);
+        registerTest(event, SCARAB_SWIM_AHEAD_STAYS_BELOW_SURFACE, environment, structure, 80, 0);
     }
 
     private static void registerTest(

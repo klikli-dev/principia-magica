@@ -10,6 +10,8 @@ import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabLocator;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabTarget;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabEntity;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabEntity.MoveAnim;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabEntity.Phase;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
@@ -41,9 +43,13 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Gametests for the Seeking Scarab: pure Gleam recharging in the Imbuing Trough,
- * target cycling, visited-site tracking, safe failure when no ruin is in range, and entity flight.
+ * target cycling, visited-site tracking, safe failure when no ruin is in range, entity flight, and the
+ * underwater choreography (swim ahead, turn, swim to target) and the transitions between water and land.
  */
 public class SeekingScarabGameTests {
 
@@ -287,18 +293,267 @@ public class SeekingScarabGameTests {
         });
     }
 
+    public static void launchedInWaterSwimsAheadThenTurns(GameTestHelper helper) {
+        buildPool(helper);
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        Vec3 start = helper.absoluteVec(new Vec3(2.5, 3.0, 2.5));
+        owner.setPos(start);
+        // Released facing +X, but the target lies to the +Z side, so the scarab has to turn.
+        Vec3 dest = helper.absoluteVec(new Vec3(2.5, 3.0, 7.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        entity.setOwner(owner.getUUID());
+        helper.getLevel().addFreshEntity(entity);
+
+        List<Phase> phases = new ArrayList<>();
+        List<Vec3> positions = new ArrayList<>();
+        sampleEachTick(helper, 150, () -> {
+            phases.add(entity.getPhase());
+            positions.add(entity.position());
+        });
+
+        helper.runAfterDelay(151, () -> {
+            List<Phase> runs = phaseRuns(phases);
+            helper.assertTrue(runs.size() >= 3 && runs.get(0) == Phase.SWIM_AHEAD && runs.get(1) == Phase.SWIM_TURN && runs.get(2) == Phase.SWIM,
+                    "Underwater launch should run SWIM_AHEAD -> SWIM_TURN -> SWIM, got " + runs);
+            for (Phase phase : phases) {
+                helper.assertTrue(phase != Phase.FALL && phase != Phase.WALK && phase != Phase.SCAN && phase != Phase.TURN && phase != Phase.FLY,
+                        "Underwater launch must not enter land phases, saw " + phase);
+            }
+
+            int aheadEnd = lastIndexOf(phases, Phase.SWIM_AHEAD);
+            double awayFromOwner = positions.get(aheadEnd).distanceTo(start);
+            helper.assertTrue(awayFromOwner >= 1.2, "Scarab should swim away from its owner first, moved " + awayFromOwner);
+
+            int swimStart = firstIndexOf(phases, Phase.SWIM);
+            helper.assertTrue(swimStart >= 0, "Scarab should reach the swim toward the target");
+            Vec3 atSwimStart = positions.get(swimStart);
+            helper.assertTrue(!entity.isAlive() || entity.position().distanceTo(dest) < atSwimStart.distanceTo(dest) - 1.0,
+                    "Scarab should swim toward the target after turning, dist " + entity.position().distanceTo(dest));
+            helper.succeed();
+        });
+    }
+
+    public static void walkIntoWaterSwimsAhead(GameTestHelper helper) {
+        buildShore(helper, 8);
+        // Lands on the shore just short of the water, so the walk-ahead reaches the pool before it ends.
+        Vec3 start = helper.absoluteVec(new Vec3(6.5, 3.0, 2.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(12.5, 3.0, 2.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        List<Phase> phases = new ArrayList<>();
+        List<Boolean> wet = new ArrayList<>();
+        List<Vec3> positions = new ArrayList<>();
+        sampleEachTick(helper, 80, () -> {
+            phases.add(entity.getPhase());
+            wet.add(entity.isInWater());
+            positions.add(entity.position());
+        });
+
+        helper.runAfterDelay(81, () -> {
+            List<Phase> runs = phaseRuns(phases);
+            int walkIndex = runs.indexOf(Phase.WALK);
+            helper.assertTrue(walkIndex >= 0 && walkIndex + 1 < runs.size() && runs.get(walkIndex + 1) == Phase.SWIM_AHEAD,
+                    "Walking into the pool should continue as a swim ahead, runs=" + runs);
+            helper.assertTrue(!runs.contains(Phase.FLY), "Walk into water should not take off, runs=" + runs);
+
+            int aheadStart = firstIndexOf(phases, Phase.SWIM_AHEAD);
+            helper.assertTrue(wet.get(aheadStart), "The swim ahead should begin once the scarab is in the water");
+            helper.assertTrue(positions.get(aheadStart + 1).x > positions.get(aheadStart).x,
+                    "The scarab should keep moving east through the water after its walk-ahead became a swim");
+            helper.succeed();
+        });
+    }
+
+    public static void swimBeachesAndWalksOut(GameTestHelper helper) {
+        buildShore(helper, 8);
+        // Released in the pool, the target is on land past the shore, so the scarab swims out and walks the rest.
+        Vec3 start = helper.absoluteVec(new Vec3(10.5, 3.0, 2.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(1.5, 2.0, 2.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(-1.0, 0.0, 0.0), dest, ScarabTarget.DESERT, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        List<Phase> phases = new ArrayList<>();
+        List<Boolean> wet = new ArrayList<>();
+        List<MoveAnim> anims = new ArrayList<>();
+        List<Vec3> positions = new ArrayList<>();
+        List<Boolean> alive = new ArrayList<>();
+        sampleEachTick(helper, 150, () -> {
+            phases.add(entity.getPhase());
+            wet.add(entity.isInWater());
+            anims.add(entity.moveAnim());
+            positions.add(entity.position());
+            alive.add(entity.isAlive());
+        });
+
+        helper.runAfterDelay(151, () -> {
+            int beach = -1;
+            for (int i = 0; i < phases.size(); i++) {
+                if (alive.get(i) && !wet.get(i)) {
+                    beach = i;
+                    break;
+                }
+            }
+            helper.assertTrue(beach >= 0, "Scarab should leave the water onto the shore");
+            helper.assertTrue(phases.get(beach) == Phase.SWIM, "Beaching should keep swimming toward the target, phase=" + phases.get(beach));
+            helper.assertTrue(anims.get(beach) == MoveAnim.WALK, "On land the scarab should walk, anim=" + anims.get(beach));
+
+            for (int i = 0; i < phases.size(); i++) {
+                if (!alive.get(i)) {
+                    break;
+                }
+                Phase phase = phases.get(i);
+                if (phase == Phase.SWIM_AHEAD || phase == Phase.SWIM_TURN || phase == Phase.SWIM) {
+                    MoveAnim expected = wet.get(i) ? MoveAnim.SWIM : MoveAnim.WALK;
+                    helper.assertTrue(anims.get(i) == expected,
+                            "Tick " + i + " in " + phase + " (wet=" + wet.get(i) + ") should play " + expected + ", got " + anims.get(i));
+                }
+            }
+
+            double beachX = positions.get(beach).x;
+            helper.assertTrue(!entity.isAlive() || entity.position().x < beachX - 0.5,
+                    "Scarab should keep walking on land toward the target after beaching, x " + beachX + " -> " + entity.position().x);
+            helper.succeed();
+        });
+    }
+
+    public static void landTurnToWaterTargetSwims(GameTestHelper helper) {
+        buildShore(helper, 8);
+        // Walks out on land facing +Z, then turns toward a target in the pool.
+        Vec3 start = helper.absoluteVec(new Vec3(2.5, 3.0, 2.5));
+        Vec3 dest = helper.absoluteVec(new Vec3(10.5, 3.0, 2.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(0.0, 0.0, 1.0), dest, ScarabTarget.OCEAN, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        List<Phase> phases = new ArrayList<>();
+        List<Vec3> positions = new ArrayList<>();
+        sampleEachTick(helper, 70, () -> {
+            phases.add(entity.getPhase());
+            positions.add(entity.position());
+        });
+
+        helper.runAfterDelay(71, () -> {
+            List<Phase> runs = phaseRuns(phases);
+            helper.assertTrue(runs.contains(Phase.WALK) && runs.indexOf(Phase.TURN) > runs.indexOf(Phase.WALK),
+                    "Land launch should walk then turn, runs=" + runs);
+            helper.assertTrue(!runs.contains(Phase.SWIM_AHEAD) && !runs.contains(Phase.SWIM_TURN) && !runs.contains(Phase.SWIM_SCAN),
+                    "Land launch with a water target should not enter water-start phases, runs=" + runs);
+            int turnEnd = firstIndexOf(phases, Phase.SWIM);
+            helper.assertTrue(turnEnd >= 0, "Turning toward the water target should switch to swimming, runs=" + runs);
+            helper.assertTrue(runs.get(runs.indexOf(Phase.TURN) + 1) == Phase.SWIM, "TURN should be followed by SWIM, runs=" + runs);
+            double advanced = entity.position().x - positions.get(turnEnd).x;
+            helper.assertTrue(advanced > 0.5 || !entity.isAlive(), "Scarab should head for the water target after turning, advanced " + advanced);
+            helper.succeed();
+        });
+    }
+
+    public static void swimAheadStaysBelowSurface(GameTestHelper helper) {
+        buildPool(helper);
+        // Launched near the surface: it must not be lifted out of the water while swimming ahead.
+        Vec3 start = helper.absoluteVec(new Vec3(2.5, 4.9, 2.5));
+        double surface = helper.absoluteVec(new Vec3(2.5, 5.0, 2.5)).y;
+        Vec3 dest = helper.absoluteVec(new Vec3(2.5, 3.0, 12.5));
+        SeekingScarabEntity entity = new SeekingScarabEntity(helper.getLevel(), start.x, start.y, start.z);
+        entity.launch(start, new Vec3(1.0, 0.0, 0.0), dest, ScarabTarget.OCEAN, false);
+        helper.getLevel().addFreshEntity(entity);
+
+        List<Phase> phases = new ArrayList<>();
+        List<Boolean> wet = new ArrayList<>();
+        List<Double> heights = new ArrayList<>();
+        sampleEachTick(helper, 45, () -> {
+            phases.add(entity.getPhase());
+            wet.add(entity.isInWater());
+            heights.add(entity.getY());
+        });
+
+        helper.runAfterDelay(46, () -> {
+            helper.assertTrue(!phases.contains(Phase.FLY), "Scarab must not fly out of the water, runs=" + phaseRuns(phases));
+            for (int i = 0; i < heights.size(); i++) {
+                helper.assertTrue(heights.get(i) <= surface + 1.0E-3,
+                        "Scarab rose above the surface at tick " + (i + 1) + ", y=" + heights.get(i) + " surface=" + surface);
+                if (phases.get(i) == Phase.SWIM_AHEAD) {
+                    helper.assertTrue(wet.get(i), "Scarab swimming ahead should stay in the water at tick " + (i + 1));
+                }
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Schedules {@code sample} once per tick for the first {@code ticks} ticks. Each tick gets its own runnable, because
+     * the game test framework keys scheduled tasks by runnable identity and would otherwise keep only the last one.
+     */
+    private static void sampleEachTick(GameTestHelper helper, int ticks, Runnable sample) {
+        for (int tick = 1; tick <= ticks; tick++) {
+            helper.runAfterDelay(tick, () -> sample.run());
+        }
+    }
+
+    /** Collapses consecutive equal phases, e.g. {@code [FALL, FALL, WALK]} becomes {@code [FALL, WALK]}. */
+    private static List<Phase> phaseRuns(List<Phase> phases) {
+        List<Phase> runs = new ArrayList<>();
+        for (Phase phase : phases) {
+            if (runs.isEmpty() || runs.get(runs.size() - 1) != phase) {
+                runs.add(phase);
+            }
+        }
+        return runs;
+    }
+
+    private static int firstIndexOf(List<Phase> phases, Phase phase) {
+        return phases.indexOf(phase);
+    }
+
+    private static int lastIndexOf(List<Phase> phases, Phase phase) {
+        return phases.lastIndexOf(phase);
+    }
+
+    /**
+     * Fills a 14x14 area with a stone floor at y=1 and water at y=2..4. Columns with x below {@code shoreX} are dry land.
+     * <p>
+     * The area above is cleared, since the test template can have blocks overhead that would hide the water column.
+     * Placed water spreads into adjacent air, so the pool is walled in, and the shore gets a pressure plate at floor level
+     * (water cannot replace it, but the scarab can cross it) with stone above, so the dry strip stays dry.
+     */
+    private static void buildShore(GameTestHelper helper, int shoreX) {
+        for (int x = 1; x <= 14; x++) {
+            for (int z = 1; z <= 14; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+                for (int y = 2; y <= 7; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), x >= shoreX && y <= 4 ? Blocks.WATER : Blocks.AIR);
+                }
+            }
+        }
+        for (int x = 0; x <= 15; x++) {
+            for (int y = 2; y <= 4; y++) {
+                helper.setBlock(new BlockPos(x, y, 0), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, y, 15), Blocks.STONE);
+            }
+        }
+        for (int z = 1; z <= 14; z++) {
+            for (int y = 2; y <= 4; y++) {
+                helper.setBlock(new BlockPos(15, y, z), Blocks.STONE);
+            }
+        }
+        if (shoreX > 1) {
+            int dam = shoreX - 1;
+            for (int z = 1; z <= 14; z++) {
+                helper.setBlock(new BlockPos(dam, 2, z), Blocks.STONE_PRESSURE_PLATE);
+                helper.setBlock(new BlockPos(dam, 3, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(dam, 4, z), Blocks.STONE);
+            }
+        }
+    }
+
     /**
      * Fills a 14x14 pool with a stone seabed at y=1 and water at y=2..4 within the test area.
      */
     private static void buildPool(GameTestHelper helper) {
-        for (int x = 1; x <= 14; x++) {
-            for (int z = 1; z <= 14; z++) {
-                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
-                for (int y = 2; y <= 4; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), Blocks.WATER);
-                }
-            }
-        }
+        buildShore(helper, 1);
     }
 
     private static ImbuingTroughBlockEntity trough(GameTestHelper helper, BlockPos pos) {
