@@ -19,9 +19,7 @@
     }
   },
   "description": "book.principiamagica.principia.libation.excavation_sites.description",
-  "icon": {
-    "id": "principiamagica:scribes_brush"
-  },
+  "icon": "principiamagica:textures/gui/book/icon/excavation_sites.png",
   "id": "principiamagica:libation/excavation_sites",
   "marker_condition": {
     "type": "modonomicon:none"

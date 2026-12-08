@@ -9,7 +9,6 @@ import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
-import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 /**
  * Hints on what each excavation site tends to yield. The finds are rolled per site, see {@code FindProfiles}, so each page names the
@@ -56,7 +55,7 @@ public class ExcavationSitesEntry extends PrincipiaEntryProvider {
 
     @Override
     protected BookIconModel entryIcon() {
-        return BookIconModel.create(ItemRegistry.SCRIBES_BRUSH.get());
+        return BookIconModel.create(this.modLoc("textures/gui/book/icon/excavation_sites.png"));
     }
 
     @Override
