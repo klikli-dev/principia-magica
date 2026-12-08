@@ -216,10 +216,10 @@ public final class RelicGameTests {
     }
 
     /**
-     * A fresh player, with no decree and no chain, finds a relic with no gate. Only the ostraca have candidates: the decree tablets and the
-     * cylinder seals need an open decree, so they never turn up, and the formula ostraca still do.
+     * A fresh player, with no decree and no chain, finds a relic with no gate. The ostraca and the cylinder seals have candidates, the seals
+     * with no decree open too, so a player can stockpile them. Only the decree tablets need an open decree, so they never turn up.
      */
-    public static void freshPlayerFindsARelicOfAnOstracon(GameTestHelper helper) {
+    public static void freshPlayerFindsOstraconsAndSeals(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         FindProfile always = new FindProfile(1.0, Map.of());
         RandomSource random = RandomSource.create(7L);
@@ -228,20 +228,22 @@ public final class RelicGameTests {
         helper.assertTrue(find.openDecrees().isEmpty(), "A fresh player has no open decree");
         helper.assertTrue(WeatheredDecree.pool(find).candidates().isEmpty(), "A fresh player has no weathered tablet");
         helper.assertTrue(CompleteDecree.pool(find).candidates().isEmpty(), "A fresh player has no complete tablet");
-        helper.assertTrue(CylinderSeal.pool(find).candidates().isEmpty(), "A fresh player has no seal to probe with");
+        helper.assertTrue(!CylinderSeal.pool(find).candidates().isEmpty(), "A fresh player has seals to probe with");
         helper.assertTrue(!LexiconOstracon.pool(find).candidates().isEmpty(), "A fresh player has lexicon ostraca");
         helper.assertTrue(!FormulaOstracon.pool(find).candidates().isEmpty(), "A fresh player has formula ostraca");
 
         boolean lexicon = false;
         boolean formula = false;
+        boolean seal = false;
         for (int attempt = 0; attempt < 200; attempt++) {
             RelicPayload payload = RelicFinds.roll(player, always, random).orElseThrow();
-            helper.assertTrue(payload instanceof LexiconOstracon || payload instanceof FormulaOstracon,
-                    "A fresh player finds only ostraca, got " + payload);
+            helper.assertTrue(payload instanceof LexiconOstracon || payload instanceof FormulaOstracon || payload instanceof CylinderSeal,
+                    "A fresh player finds only ostraca and seals, got " + payload);
             lexicon |= payload instanceof LexiconOstracon;
             formula |= payload instanceof FormulaOstracon;
+            seal |= payload instanceof CylinderSeal;
         }
-        helper.assertTrue(lexicon && formula, "A fresh player finds both kinds of ostracon in 200 finds");
+        helper.assertTrue(lexicon && formula && seal, "A fresh player finds ostraca and seals in 200 finds");
         helper.succeed();
     }
 

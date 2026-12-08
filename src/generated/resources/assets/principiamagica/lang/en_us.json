@@ -523,7 +523,7 @@
   "command.principiamagica.lexicon.reset.success": "Reset the lexicon and the decrees of %s",
   "command.principiamagica.relic.give": "Gave %s an encrusted relic, holding %s",
   "command.principiamagica.relic.give_revealed": "Gave %s %s",
-  "command.principiamagica.relic.no_candidate": "%s has no candidate of %s right now: decree tablets and cylinder seals need an open decree",
+  "command.principiamagica.relic.no_candidate": "%s has no candidate of %s right now: decree tablets need an open decree",
   "command.principiamagica.relic.unknown_type": "Unknown relic type: %s",
   "command.principiamagica.seal.give": "Gave %s a cylinder seal, %s, with %s of %s charges",
   "command.principiamagica.seal.unknown_attunement": "Unknown attunement: %s",

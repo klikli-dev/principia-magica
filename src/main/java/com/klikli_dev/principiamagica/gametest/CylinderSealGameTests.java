@@ -171,9 +171,10 @@ public final class CylinderSealGameTests {
     }
 
     /**
-     * A seal is only a find while an open decree has a gap, and a family the site focuses on weighs more than the others.
+     * A seal rolls whether or not a decree is open: every attunement is a candidate, with or without open gaps. A family the site focuses on
+     * weighs more than the others.
      */
-    public static void cylinderSealPoolFollowsOpenGapsAndFocus(GameTestHelper helper) {
+    public static void cylinderSealPoolIsOpenAndFollowsFocus(GameTestHelper helper) {
         Decree decree = RelicGameTests.natron(helper);
         Identifier id = PrincipiaDecrees.NATRON.identifier();
         long seed = 1L;
@@ -182,8 +183,13 @@ public final class CylinderSealGameTests {
         RelicFind.OpenDecree withGaps = new RelicFind.OpenDecree(id, decree, seed, principles, DecreeGaps.positions(decree, seed));
         RelicFind.OpenDecree noGaps = new RelicFind.OpenDecree(id, decree, seed, principles, List.of());
 
+        RelicFind noDecree = new RelicFind(Set.of(), Set.of(), List.of(), FindProfiles.TRAIL);
+        helper.assertTrue(CylinderSeal.pool(noDecree).candidates().size() == Attunement.values().length,
+                "A seal rolls with no decree open, got " + CylinderSeal.pool(noDecree).candidates().size() + " candidates");
+
         RelicFind closed = new RelicFind(Set.of(), Set.of(), List.of(noGaps), FindProfiles.TRAIL);
-        helper.assertTrue(CylinderSeal.pool(closed).candidates().isEmpty(), "A seal needs an open gap to probe");
+        helper.assertTrue(CylinderSeal.pool(closed).candidates().size() == Attunement.values().length,
+                "A seal rolls with an open decree that has no gap, got " + CylinderSeal.pool(closed).candidates().size() + " candidates");
 
         RelicFind open = new RelicFind(Set.of(), Set.of(), List.of(withGaps), FindProfiles.TRAIL);
         RelicPayloadType.Pool pool = CylinderSeal.pool(open);

@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.RelicCommands;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloads;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CylinderSeal;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.LexiconOstracon;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.WeatheredDecree;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
@@ -45,7 +46,8 @@ public class RelicCommandGameTests {
     }
 
     /**
-     * A decree or seal type has no candidate for a player with no open decree, so the give gives nothing and leaves the inventory alone.
+     * A decree type has no candidate for a player with no open decree, so the give gives nothing and leaves the inventory alone. A seal has
+     * candidates with no decree open, so its give gives a relic.
      */
     public static void giveRelicOfAnEmptyTypeGivesNothing(GameTestHelper helper) {
         ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
@@ -54,9 +56,18 @@ public class RelicCommandGameTests {
                 "A weathered tablet needs an open decree");
         helper.assertTrue(RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.COMPLETE_DECREE.get(), random).isEmpty(),
                 "A complete tablet needs an open decree");
-        helper.assertTrue(RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.CYLINDER_SEAL.get(), random).isEmpty(),
-                "A seal needs an open decree");
         helper.assertTrue(!holds(player, ItemRegistry.ENCRUSTED_RELIC.get()), "An empty give should leave the inventory alone");
+        helper.succeed();
+    }
+
+    /**
+     * A seal needs no open decree: the give of the seal type holds a relic that unwraps into a seal.
+     */
+    public static void giveRelicOfASealNeedsNoOpenDecree(GameTestHelper helper) {
+        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.CYLINDER_SEAL.get(), RandomSource.create(2L));
+        helper.assertTrue(given.isPresent(), "A fresh player can be given an encrusted relic of a seal");
+        helper.assertTrue(RelicPayloads.of(given.get()).orElseThrow() instanceof CylinderSeal, "The relic should hold a cylinder seal");
         helper.succeed();
     }
 
@@ -115,8 +126,8 @@ public class RelicCommandGameTests {
      */
     public static void giveRevealedOfAnEmptyTypeGivesNothing(GameTestHelper helper) {
         ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
-        helper.assertTrue(RelicCommands.giveRevealed(player, RelicPayloadTypeRegistry.CYLINDER_SEAL.get(), RandomSource.create(7L)).isEmpty(),
-                "A revealed seal needs an open decree");
+        helper.assertTrue(RelicCommands.giveRevealed(player, RelicPayloadTypeRegistry.WEATHERED_DECREE.get(), RandomSource.create(7L)).isEmpty(),
+                "A revealed weathered tablet needs an open decree");
         helper.succeed();
     }
 

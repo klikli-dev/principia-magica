@@ -20,8 +20,8 @@ import java.util.List;
 
 /**
  * A cylinder seal, found in the field: a seal attuned to one family or polarity, see {@link Attunement}. It is revealed at full charges. The
- * seal is a probe of the note at the Scribe's Desk, so its candidates are the six attunements, and its weight is the value of the attunement
- * to the player's open decrees.
+ * seal is a probe of the note at the Scribe's Desk, so its candidates are the six attunements, and its weight favours the attunements the
+ * site focuses on. It needs no open decree to be found, so a player can stockpile seals.
  *
  * @param attunement the family or polarity the seal is attuned to.
  */
@@ -48,16 +48,11 @@ public record CylinderSeal(Attunement attunement) implements RelicPayload {
     }
 
     /**
-     * One candidate per attunement, and none if no open decree has a gap: a seal probes gaps, so it is worth nothing without one. A family
-     * that the profile's focus names weighs up to {@code 1 + focusBoost} times as much as the others. Polarities are not in the focus, so they
-     * keep their weight.
+     * One candidate per attunement, whether or not a decree is open: a seal can be stored and probed later, so every player may find one. A
+     * family that the profile's focus names weighs up to {@code 1 + focusBoost} times as much as the others. Polarities are not in the focus,
+     * so they keep their weight.
      */
     public static RelicPayloadType.Pool pool(RelicFind find) {
-        boolean anyGap = find.openDecrees().stream().anyMatch(open -> !open.gaps().isEmpty());
-        if (!anyGap) {
-            return RelicPayloadType.Pool.EMPTY;
-        }
-
         FindProfile profile = find.profile();
         List<RelicPayloadType.Candidate> candidates = new ArrayList<>();
         for (Attunement attunement : Attunement.values()) {

@@ -995,14 +995,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_PAYLOADS_ROUND_TRIP =
             TEST_FUNCTIONS.register("cylinder_seal_payloads_round_trip", () -> CylinderSealGameTests::cylinderSealPayloadsRoundTrip);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_POOL_FOLLOWS_GAPS_AND_FOCUS =
-            TEST_FUNCTIONS.register("cylinder_seal_pool_follows_gaps_and_focus", () -> CylinderSealGameTests::cylinderSealPoolFollowsOpenGapsAndFocus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_POOL_IS_OPEN_AND_FOLLOWS_FOCUS =
+            TEST_FUNCTIONS.register("cylinder_seal_pool_is_open_and_follows_focus", () -> CylinderSealGameTests::cylinderSealPoolIsOpenAndFollowsFocus);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_CRUMBLES_AFTER_LAST_CHARGE =
             TEST_FUNCTIONS.register("cylinder_seal_crumbles_after_last_charge", () -> CylinderSealGameTests::sealCrumblesAfterItsLastCharge);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FRESH_PLAYER_FINDS_A_RELIC_OF_AN_OSTRACON =
-            TEST_FUNCTIONS.register("fresh_player_finds_a_relic_of_an_ostracon", () -> RelicGameTests::freshPlayerFindsARelicOfAnOstracon);
+            TEST_FUNCTIONS.register("fresh_player_finds_ostraca_and_seals", () -> RelicGameTests::freshPlayerFindsOstraconsAndSeals);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EMPTY_POOLS_FALL_BACK_TO_A_LEXICON_OSTRACON =
             TEST_FUNCTIONS.register("empty_pools_fall_back_to_a_lexicon_ostracon", () -> RelicGameTests::emptyPoolsFallBackToALexiconOstracon);
@@ -1487,6 +1487,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_OF_EMPTY_TYPE_GIVES_NOTHING =
             TEST_FUNCTIONS.register("relic_give_of_empty_type_gives_nothing", () -> RelicCommandGameTests::giveRelicOfAnEmptyTypeGivesNothing);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_OF_SEAL_NEEDS_NO_OPEN_DECREE =
+            TEST_FUNCTIONS.register("relic_give_of_seal_needs_no_open_decree", () -> RelicCommandGameTests::giveRelicOfASealNeedsNoOpenDecree);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_DECREE_NEEDS_OPEN_DECREE =
             TEST_FUNCTIONS.register("relic_give_decree_needs_open_decree", () -> RelicCommandGameTests::giveRelicOfADecreeTypeNeedsAnOpenDecree);
 
@@ -1563,6 +1566,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DECREE_RESET_REWINDS_ENTRY, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_HOLDS_LEXICON_OSTRACON, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_OF_EMPTY_TYPE_GIVES_NOTHING, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_OF_SEAL_NEEDS_NO_OPEN_DECREE, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_DECREE_NEEDS_OPEN_DECREE, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_RANDOM_ALWAYS_GIVES_A_RELIC, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_DISCOVERS_THE_RELIC, commands, structure, 40, 0);
@@ -2097,7 +2101,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CYLINDER_SEAL_CRUMBLES_AFTER_LAST_CHARGE, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_SPENT_IS_REFUSED, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_PAYLOADS_ROUND_TRIP, environment, structure, 40, 0);
-        registerTest(event, CYLINDER_SEAL_POOL_FOLLOWS_GAPS_AND_FOCUS, environment, structure, 40, 0);
+        registerTest(event, CYLINDER_SEAL_POOL_IS_OPEN_AND_FOLLOWS_FOCUS, environment, structure, 40, 0);
     }
 
     private static void registerScarabTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
