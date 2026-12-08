@@ -66,11 +66,4 @@ public record DeskView(int length, List<Optional<Holder<Principle>>> revealed, L
         revealed = List.copyOf(revealed);
         fitting = List.copyOf(fitting);
     }
-
-    /**
-     * @return the fitting entry of the reading, empty if the reading does not fit any open gap.
-     */
-    public Optional<Fitting> fittingOf(Chain chain) {
-        return this.fitting.stream().filter(fit -> fit.chain().equals(chain)).findFirst();
-    }
 }

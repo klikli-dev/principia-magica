@@ -25,8 +25,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The readings column of the Scribe's Desk, on the right of the lower area: the readings the player knows that fit the decree now, fitting
- * ones first and highlighted. Hovering one outlines the open gaps it would fill, and a click reads it into the selected gap.
+ * The readings column of the Scribe's Desk, on the right of the lower area: the readings the player knows that fit the decree now. Hovering one
+ * hints the open gaps it would fill, and a click reads it into the selected gap.
  */
 final class DeskReadingsColumn {
 
@@ -54,22 +54,22 @@ final class DeskReadingsColumn {
     }
 
     /**
-     * The positions of the open gaps that the hovered reading would fill, empty if no reading is hovered or it does not fit.
+     * The positions of the open gaps that the hovered reading would fill, empty if no reading is hovered.
      */
     Set<Integer> hintGaps(DeskPointer pointer) {
         if (!this.scroll.contains(pointer.x(), pointer.y()) || !this.onReadingRow(pointer.y())) {
             return Set.of();
         }
         int index = this.scroll.indexAt(pointer.x(), pointer.y());
-        List<Chain> readings = this.readings();
+        List<DeskView.Fitting> readings = this.readings();
         if (index < 0 || index >= readings.size()) {
             return Set.of();
         }
-        return this.menu.view().fittingOf(readings.get(index)).map(fit -> Set.copyOf(fit.filledBy(this.state.selectedGap()))).orElse(Set.of());
+        return Set.copyOf(readings.get(index).filledBy(this.state.selectedGap()));
     }
 
     /**
-     * Draws the readings column: the header, then the readings, fitting ones first and highlighted.
+     * Draws the readings column: the header, then the readings.
      */
     void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, DecreeNoteData data) {
         Rect header = ScribesDeskLayout.HEADER_READINGS;
@@ -79,22 +79,20 @@ final class DeskReadingsColumn {
                     Optional.empty(), pointer.mouseX(), pointer.mouseY());
         }
 
-        List<Chain> readings = this.readings();
+        List<DeskView.Fitting> readings = this.readings();
         if (readings.isEmpty()) {
             DeskDrawing.hint(graphics, this.font, Component.translatable("gui.principiamagica.scribes_desk.readings_empty"), ScribesDeskLayout.READINGS_COLUMN);
             return;
         }
         Rect area = this.scroll.area();
-        DeskView view = this.menu.view();
 
         this.scroll.clip(graphics);
         for (int index = 0; index < readings.size(); index++) {
-            Chain chain = readings.get(index);
+            DeskView.Fitting fitting = readings.get(index);
+            Chain chain = fitting.chain();
             int x = area.x();
             int y = area.y() + this.scroll.itemPosition(index);
-            boolean fits = view.fittingOf(chain).isPresent();
-            (fits ? DeskSprites.READINGS_ROW_FIT : DeskSprites.READINGS_ROW).extractRenderState(graphics, x, y, ScribesDeskLayout.READING_ROW_WIDTH,
-                    ScribesDeskLayout.READING_ROW_HEIGHT);
+            DeskSprites.READINGS_ROW_FIT.extractRenderState(graphics, x, y, ScribesDeskLayout.READING_ROW_WIDTH, ScribesDeskLayout.READING_ROW_HEIGHT);
             List<Link> links = chain.links();
             int shown = Math.min(links.size(), ScribesDeskLayout.READING_ICON_MAX);
             for (int icon = 0; icon < shown; icon++) {
@@ -108,7 +106,7 @@ final class DeskReadingsColumn {
             }
             if (this.scroll.contains(pointer.x(), pointer.y())
                     && pointer.over(new Rect(x, y, ScribesDeskLayout.READING_ROW_WIDTH, ScribesDeskLayout.READING_ROW_HEIGHT))) {
-                graphics.setTooltipForNextFrame(this.font, this.readingTooltip(chain, view, data), Optional.empty(), pointer.mouseX(), pointer.mouseY());
+                graphics.setTooltipForNextFrame(this.font, this.readingTooltip(fitting, data), Optional.empty(), pointer.mouseX(), pointer.mouseY());
             }
         }
         this.scroll.unclip(graphics);
@@ -125,10 +123,10 @@ final class DeskReadingsColumn {
         if (!this.scroll.contains(x, y) || x >= ScribesDeskLayout.READINGS_AREA.x() + ScribesDeskLayout.READING_ROW_WIDTH || !this.onReadingRow(y)) {
             return false;
         }
-        List<Chain> readings = this.readings();
+        List<DeskView.Fitting> readings = this.readings();
         int index = this.scroll.indexAt(x, y);
-        if (index >= 0 && index < readings.size() && this.menu.view().fittingOf(readings.get(index)).isPresent()) {
-            Networking.sendToServer(MessageScribesDeskAction.read(readings.get(index), this.state.selectedGap()));
+        if (index >= 0 && index < readings.size()) {
+            Networking.sendToServer(MessageScribesDeskAction.read(readings.get(index).chain(), this.state.selectedGap()));
             return true;
         }
         return false;
@@ -146,31 +144,23 @@ final class DeskReadingsColumn {
      * The readings that fit the decree now, in the order the server listed them. A reading that does not fit cannot fit this decree later
      * either, so the list only shows the fitting ones: a used reading leaves it once its gaps are filled. The readings stay in the Lexicon.
      */
-    private List<Chain> readings() {
-        List<Chain> readings = new ArrayList<>();
-        for (DeskView.Fitting fitting : this.menu.view().fitting()) {
-            readings.add(fitting.chain());
-        }
-        return readings;
+    private List<DeskView.Fitting> readings() {
+        return this.menu.view().fitting();
     }
 
     /**
-     * The item names of a chain's sources, for the readings tooltip, then what the reading fills.
+     * The item names of a reading's sources, for the readings tooltip, then the numbers of the gaps it fills.
      */
-    private List<Component> readingTooltip(Chain chain, DeskView view, DecreeNoteData data) {
-        List<Component> lines = new ArrayList<>(ClientLexicon.sourcesOf(chain));
+    private List<Component> readingTooltip(DeskView.Fitting fitting, DecreeNoteData data) {
+        List<Component> lines = new ArrayList<>(ClientLexicon.sourcesOf(fitting.chain()));
         if (lines.isEmpty()) {
-            lines.add(chain.text());
+            lines.add(fitting.chain().text());
         }
-        // Only fitting readings are listed, so each one fills at least one open gap.
-        Optional<DeskView.Fitting> fitting = view.fittingOf(chain);
-        if (fitting.isPresent()) {
-            // A click fills one place only: the place covering the selected gap, or else the leftmost one.
-            List<Integer> numbers = fitting.get().filledBy(this.state.selectedGap()).stream()
-                    .map(position -> data.gaps().indexOf(data.gap(position).orElseThrow()) + 1).toList();
-            lines.add(Component.translatable(numbers.size() == 1 ? "tooltip.principiamagica.scribes_desk.fills_one"
-                    : "tooltip.principiamagica.scribes_desk.fills_many", joinNumbers(numbers)));
-        }
+        // A click fills one place only: the place covering the selected gap, or else the leftmost one.
+        List<Integer> numbers = fitting.filledBy(this.state.selectedGap()).stream()
+                .map(position -> data.gaps().indexOf(data.gap(position).orElseThrow()) + 1).toList();
+        lines.add(Component.translatable(numbers.size() == 1 ? "tooltip.principiamagica.scribes_desk.fills_one"
+                : "tooltip.principiamagica.scribes_desk.fills_many", joinNumbers(numbers)));
         return lines;
     }
 

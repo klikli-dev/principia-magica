@@ -32,7 +32,6 @@ final class DeskSprites {
     static final GuiSprite SLOT_OFFERING = named("slot_offering", 16, 16);
     static final GuiSprite SEPARATOR_H = named("separator_h", 16, 3);
     static final GuiSprite SEPARATOR_V = named("separator_v", 3, 16);
-    static final GuiSprite READINGS_ROW = named("readings_row", 64, 18);
     static final GuiSprite READINGS_ROW_FIT = named("readings_row_fit", 64, 18);
     static final GuiSprite SOLVED_STAMP = named("solved_stamp", 32, 32);
     static final GuiSprite INFO_BUTTON = named("info_button", 12, 12);
