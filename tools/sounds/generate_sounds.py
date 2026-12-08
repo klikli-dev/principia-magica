@@ -12,9 +12,10 @@ Usage (from the repository root):
 
     python tools/sounds/generate_sounds.py                      # imbuing_trough and cylinder_seal (the default)
     python tools/sounds/generate_sounds.py scarab               # the scarab sounds, written over the committed files
+    python tools/sounds/generate_sounds.py drying_slab          # the drying slab sounds, written only when named
     python tools/sounds/generate_sounds.py scarab --out-dir DIR  # write them elsewhere, e.g. to compare
 
-Scarab sounds are only written when named explicitly, so a plain run never overwrites the committed scarab files.
+Scarab and drying slab sounds are only written when named explicitly, so a plain run never overwrites committed files.
 
 Requires `ffmpeg` on PATH. See README.md in this directory.
 """
@@ -326,12 +327,94 @@ def scarab_fail(variant: int) -> list[float]:
 
 
 # ---------------------------------------------------------------------------
+# drying_slab: a gentle shimmer while an item dries, and a chime when it is done. Written only when named, see README.
+# ---------------------------------------------------------------------------
+
+DRYING_SHIMMER_SECONDS = 1.1
+DRYING_SHIMMER_ONSET_S = 0.085
+DRYING_SHIMMER_NOTES_HZ = ((1318.5, 1975.5, 2637.0), (1174.7, 1760.0, 2349.3))  # E major and D major, rising
+DRYING_CHIME_SECONDS = 1.6
+DRYING_CHIME_ONSET_S = 0.12
+DRYING_CHIME_NOTES_HZ = ((2093.0, 3136.0, 4186.0), (2349.3, 3520.0, 4698.6))  # C and D, rising
+
+
+def drying_slab_shimmer(variant: int) -> list[float]:
+    """
+    A soft, airy shimmer: three glassy notes of a major triad, rising in quick succession, each a sine with a faint octave that dies
+    early. A band of breathy high noise sits under them, and the whole shimmer trembles at 7 Hz, so it reads as light moving rather
+    than as a tone.
+    """
+    rng = seeded("drying_slab.shimmer", variant)
+    count = round(SAMPLE_RATE * DRYING_SHIMMER_SECONDS)
+    t_axis = time_axis(count)
+    notes = DRYING_SHIMMER_NOTES_HZ[variant - 1]
+    air = bandpass([rng.uniform(-1.0, 1.0) for _ in range(count)], 6000.0, 1.5)
+
+    out = [0.0] * count
+    for n, t in enumerate(t_axis):
+        value = 0.0
+        for index, frequency in enumerate(notes):
+            tau = t - index * DRYING_SHIMMER_ONSET_S
+            if tau < 0.0:
+                continue
+            envelope = (1.0 - math.exp(-tau * 900.0)) * math.exp(-tau * 6.5)
+            octave = 0.2 * math.sin(TWO_PI * 2.0 * frequency * tau) * math.exp(-tau * 9.0)
+            value += 0.5 * envelope * (math.sin(TWO_PI * frequency * tau) + octave)
+        tremolo = 0.85 + 0.15 * math.sin(TWO_PI * 7.0 * t)
+        air_envelope = (1.0 - math.exp(-t * 40.0)) * math.exp(-t * 3.2)
+        out[n] = value * tremolo + 0.12 * air[n] * air_envelope
+
+    taper = round(SAMPLE_RATE * 0.015)
+    for k in range(taper):
+        out[count - 1 - k] *= k / taper
+
+    return normalize_to_peak(out, TARGET_PEAK_DBFS)
+
+
+def drying_slab_chime(variant: int) -> list[float]:
+    """
+    A bright chime for a finished item: three struck glass bells in a rising arpeggio. Each bell has an inharmonic partial at 2.76x,
+    which keeps it glassy rather than bell-like, and a fourth partial that dies first. The notes overlap, so the chime rings out.
+    """
+    rng = seeded("drying_slab.chime", variant)
+    count = round(SAMPLE_RATE * DRYING_CHIME_SECONDS)
+    t_axis = time_axis(count)
+    notes = DRYING_CHIME_NOTES_HZ[variant - 1]
+    sparkle = bandpass([rng.uniform(-1.0, 1.0) for _ in range(count)], 8000.0, 2.0)
+
+    out = [0.0] * count
+    for n, t in enumerate(t_axis):
+        value = 0.0
+        for index, frequency in enumerate(notes):
+            tau = t - index * DRYING_CHIME_ONSET_S
+            if tau < 0.0:
+                continue
+            attack = 1.0 - math.exp(-tau * 2500.0)
+            bell = (math.sin(TWO_PI * frequency * tau) * math.exp(-tau * 3.2)
+                    + 0.35 * math.sin(TWO_PI * frequency * 2.76 * tau) * math.exp(-tau * 7.0)
+                    + 0.12 * math.sin(TWO_PI * frequency * 4.0 * tau) * math.exp(-tau * 14.0))
+            value += 0.4 * attack * bell
+        sparkle_envelope = math.exp(-t * 12.0)
+        out[n] = value + 0.05 * sparkle[n] * sparkle_envelope
+
+    taper = round(SAMPLE_RATE * 0.02)
+    for k in range(taper):
+        out[count - 1 - k] *= k / taper
+
+    return normalize_to_peak(out, TARGET_PEAK_DBFS)
+
+
+# ---------------------------------------------------------------------------
 # Registry of everything this script writes. Each event group maps to its output names (with {v} for the variant) and its function.
 # ---------------------------------------------------------------------------
 
 EVENTS = {
     "imbuing_trough": [("imbuing_trough/work{v}", imbuing_trough_work)],
     "cylinder_seal": [("cylinder_seal/impress{v}", cylinder_seal_impress)],
+    "drying_slab": [
+        ("drying_slab/shimmer{v}", drying_slab_shimmer),
+        ("drying_slab/chime{v}", drying_slab_chime),
+    ],
     "scarab": [
         ("scarab/switch{v}", scarab_switch),
         ("scarab/launch{v}", scarab_launch),

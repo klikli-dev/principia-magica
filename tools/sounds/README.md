@@ -14,6 +14,7 @@ Ogg Vorbis with FFmpeg. It writes into `src/main/resources/assets/principiamagic
 | `imbuing_trough` | `imbuing_trough/work{1,2}.ogg` | 3.0 s | `imbuing_trough.work`, a seamless loop, see below. |
 | `cylinder_seal` | `cylinder_seal/impress{1,2}.ogg` | 0.62 s | `cylinder_seal.impress`, a stone cylinder rolling over clay with a stone tick at the end. |
 | `scarab` | `scarab/{switch,launch,dissolve,fail}{1,2}.ogg` | 0.08 to 0.65 s | The Seeking Scarab sounds, ported from the original scarab script. |
+| `drying_slab` | `drying_slab/{shimmer,chime}{1,2}.ogg` | 1.1 s and 1.6 s | `drying_slab.shimmer` is the soft cue while an item dries. `drying_slab.dried` is the chime when it is done. |
 
 ## Usage
 
@@ -23,10 +24,12 @@ From the repository root:
 python tools/sounds/generate_sounds.py                        # imbuing_trough and cylinder_seal (the default)
 python tools/sounds/generate_sounds.py cylinder_seal          # only the named event groups
 python tools/sounds/generate_sounds.py scarab --out-dir DIR   # scarab sounds, written to DIR instead of the mod
+python tools/sounds/generate_sounds.py drying_slab             # drying slab sounds only
 ```
 
-- The default run never writes the scarab sounds. A scarab run overwrites the committed `scarab/*.ogg` files unless `--out-dir` is given,
-  so name `scarab` explicitly and check the diff before committing.
+- The default run never writes the scarab or drying slab sounds. A scarab run overwrites the committed `scarab/*.ogg` files unless
+  `--out-dir` is given, so name `scarab` explicitly and check the diff before committing. A `drying_slab` run writes only the four
+  `drying_slab` files.
 - `--out-dir` takes the directory that receives the `imbuing_trough`, `cylinder_seal`, and `scarab` folders.
 
 Requires `ffmpeg` on `PATH`. The script stops with a message if it cannot find it. The decoded audio is deterministic for a given event and
@@ -70,3 +73,14 @@ After regenerating files in the mod, run `./gradlew runData` so the sound defini
 - Roll: seeded white noise, band-passed around 2.3 to 2.6 kHz, with a soft attack and a long decay. A `|sin|` ripple at 18 to 20 Hz,
   with a random gain per cycle, gives the rhythm of the roll.
 - Tick: starts at about 0.4 s, with a stone partial and its 2.41× inharmonic overtone, decaying in about 60 ms.
+
+### Drying slab (`drying_slab.shimmer`, `drying_slab.dried`)
+
+- Shimmer: three glassy notes of a major triad (E for variant 1, D for variant 2), 85 ms apart, each a sine with a faint octave that dies
+  early. Breathy band-passed noise at 6 kHz sits under them, and the whole sound trembles at 7 Hz. It is played client-side by
+  `LibationEffects#tickDrying` about once every 4 seconds while the slab dries, and it has no subtitle.
+- Chime: three struck glass bells in a rising arpeggio (C then G then C for variant 1, D then A then D for variant 2), 120 ms apart. Each
+  bell has an inharmonic 2.76× partial and a 4× overtone that dies first. It plays on the server when an item finishes drying, which
+  includes an unwrapped relic.
+- Both are normalized to −3 dBFS like the other sounds of the mod. Measured peaks are −2.8 to −3.4 dBFS, with RMS between −17.6 and
+  −19.2 dBFS. The imbuing loop is louder (RMS about −12 dBFS), so the slab sits well below it in the mix.

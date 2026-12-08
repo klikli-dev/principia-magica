@@ -93,12 +93,18 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                 .subtitle("subtitles.principiamagica.sema_table.join")
                 .with(event(SoundEvents.AMETHYST_BLOCK_CHIME).volume(0.4F).pitch(0.9F)));
 
+        // Both variants are played by the server when an item finishes, so the chime is heard by everyone near the slab.
         add(SoundRegistry.DRYING_SLAB_DRIED, definition()
                 .subtitle("subtitles.principiamagica.drying_slab.dried")
                 .with(
-                        sound("minecraft:step/sand1").volume(0.5F).pitch(1.2F),
-                        sound("minecraft:step/sand2").volume(0.5F).pitch(1.3F),
-                        sound("minecraft:step/grass1").volume(0.4F).pitch(1.4F)));
+                        sound(PrincipiaMagica.loc("drying_slab/chime1")).volume(0.5F),
+                        sound(PrincipiaMagica.loc("drying_slab/chime2")).volume(0.5F)));
+
+        // The shimmer has no subtitle, as the slab hums quietly while it works. It is picked by chance every few seconds.
+        add(SoundRegistry.DRYING_SLAB_SHIMMER, definition()
+                .with(
+                        sound(PrincipiaMagica.loc("drying_slab/shimmer1")).volume(0.25F),
+                        sound(PrincipiaMagica.loc("drying_slab/shimmer2")).volume(0.25F)));
 
         add(SoundRegistry.PHIAL_FILL, definition()
                 .subtitle("subtitles.principiamagica.phial.fill")

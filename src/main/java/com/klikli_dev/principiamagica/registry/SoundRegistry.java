@@ -35,7 +35,14 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SEMA_TABLE_JOIN = register("sema_table.join");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEEPING_JAR_LID_CLOSE = register("steeping_jar.lid_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEEPING_JAR_LID_OPEN = register("steeping_jar.lid_open");
+    /**
+     * The chime when an item finishes drying, or a relic is unwrapped. Played by the server, see DryingSlabBlockEntity.
+     */
     public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_DRIED = register("drying_slab.dried");
+    /**
+     * The soft shimmer that comes now and then while the slab dries, see LibationEffects#tickDrying. Client-only.
+     */
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_SHIMMER = register("drying_slab.shimmer");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_PLACE_ITEM = register("drying_slab.place_item");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_TAKE_ITEM = register("drying_slab.take_item");
     public static final DeferredHolder<SoundEvent, SoundEvent> PHIAL_FILL = register("phial.fill");
