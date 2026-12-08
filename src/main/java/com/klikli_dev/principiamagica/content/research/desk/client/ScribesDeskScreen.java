@@ -15,90 +15,55 @@ import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.HorizontalAlignment;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.VerticalAlignment;
 import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
-import com.klikli_dev.principiamagica.client.principle.PrincipleRenderer;
-import com.klikli_dev.principiamagica.content.chain.Chain;
-import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
-import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
-import com.klikli_dev.principiamagica.content.libation.Offerings;
-import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
-import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
-import com.klikli_dev.principiamagica.content.research.desk.DeskActions;
 import com.klikli_dev.principiamagica.content.research.desk.DeskView;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout.Rect;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskMenu;
-import com.klikli_dev.principiamagica.network.Networking;
-import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskAction;
+import com.klikli_dev.principiamagica.content.sight.client.NoSightEye;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
-import com.mojang.datafixers.util.Either;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import com.klikli_dev.principiamagica.content.sight.client.NoSightEye;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.util.FormattedCharSequence;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * The Scribe's Desk screen, laid out like the golem GUI: an upper panel and a separate player inventory panel below it.
  * <p>
- * The upper panel has a title band, the decree row of cartouches (a scroll area), and the note, offering and action slots beside it, with
- * the legend of the mark glyphs under them. Under each open cartouche is its best mark so far.
+ * The screen composes the parts of the desk and routes the input to them, and it owns their lifecycle: the widgets of the panels, the slot
+ * frames, the info button and the tutorial. The upper panel has a title band, the decree row ({@link DeskDecreeRow}), and the note slot and
+ * the offering panel ({@link DeskOfferingPanel}) beside it. The lower area has the probe column ({@link DeskProbeColumn}, with the legend of the
+ * marks), the candidate column ({@link DeskCandidateColumn}) and the readings column ({@link DeskReadingsColumn}). Once the decree is solved, the
+ * solved panel ({@link DeskSolvedPanel}) takes the lower area instead. The selected gap and the probe tracking are in {@link DeskState}.
  * <p>
- * The lower area has three columns. The probe list on the left shows the probes of the selected gap, newest first, each with its source and
- * its mark, and the legend of the marks on its header line. The middle column is the candidate grid of the selected gap, selected by clicking its cartouche. The readings on the right are
- * highlighted when they fit, and hovering one outlines the gaps it would fill.
- * <p>
- * Everything the screen asks for goes to the server, which validates it, see {@link ScribesDeskMenu}. The screen only draws what the server
- * sent in the {@link DeskView} and what the note holds.
+ * Everything the desk asks for goes to the server, which validates it, see {@link ScribesDeskMenu}. The parts only draw what the server sent in
+ * the {@link DeskView} and what the note holds.
  */
 public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> implements GuiHost, NoSightEye {
 
-    private static final int FLASH_COLOR = 0x66FFFFFF;
-    private static final int HINT_COLOR = 0xFF2BB6A8;
-    private static final int DIM_COLOR = 0x88E3B384;
-
-    private final DeskScrollArea decreeScroll = new DeskScrollArea(ScribesDeskLayout.DECREE, true, ScribesDeskLayout.CARTOUCHE_STEP,
-            ScribesDeskLayout.DECREE_SCROLLBAR);
-    private final DeskProbeColumn probeColumn = new DeskProbeColumn(this.font, this.state);
-    private final DeskCandidateColumn candidateColumn = new DeskCandidateColumn(this.font, this.state);
-    private final DeskReadingsColumn readingsColumn = new DeskReadingsColumn(this.font, this.menu, this.state);
-
-
     /**
-     * The selected gap and the probe tracking, see {@link DeskState}.
+     * The selected gap and the probe tracking. It is declared first, because the parts below read it when they are built.
      */
     private final DeskState state = new DeskState();
 
-    /**
-     * The panel that replaces the lower columns once the decree is solved.
-     */
+    private final DeskDecreeRow decreeRow = new DeskDecreeRow(this.font, this.menu, this.state);
+    private final DeskProbeColumn probeColumn = new DeskProbeColumn(this.font, this.state);
+    private final DeskCandidateColumn candidateColumn = new DeskCandidateColumn(this.font, this.state);
+    private final DeskReadingsColumn readingsColumn = new DeskReadingsColumn(this.font, this.menu, this.state);
+    private final DeskOfferingPanel offeringPanel = new DeskOfferingPanel(this.font, this.menu, this.state);
     private final DeskSolvedPanel solvedPanel = new DeskSolvedPanel(this.font);
-
-    /**
-     * The note's ghost, the offering slot's ghost and the action button, see {@link DeskOfferingPanel}.
-     */
-    private final DeskOfferingPanel offering = new DeskOfferingPanel(this.font, this.menu, this.state);
 
     /**
      * The vanilla frame of the offering slot, kept so it can be hidden while there is no note.
@@ -190,14 +155,17 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         return this.deskMouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    /**
+     * Draws the desk's parts in order: the offering panel, then, with a known note and decree, the decree row, the separator, and the lower
+     * area, which is the solved panel or the three columns.
+     */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int mx = mouseX - this.leftPos;
-        int my = mouseY - this.topPos;
+        DeskPointer pointer = DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos);
         Optional<DecreeNoteData> data = DecreeNoteItem.data(this.menu.getSlot(0).getItem());
         Optional<Decree> decree = data.flatMap(this::decree);
 
-        this.offering.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos));
+        this.offeringPanel.draw(graphics, pointer);
 
         // Without a known note or decree, the hint is a widget, see init, and there is nothing else to draw.
         if (data.isEmpty() || decree.isEmpty()) {
@@ -208,21 +176,20 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         this.ensureSelection(data.get());
         this.updateLengths(data.get(), decree.get());
 
-        Set<Integer> hint = this.readingsColumn.hintGaps(DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos));
+        Set<Integer> hint = this.readingsColumn.hintGaps(pointer);
+        this.decreeRow.draw(graphics, pointer, data.get(), hint, this.gameTime());
 
-        this.drawDecree(graphics, data.get(), hint, mouseX, mouseY);
-
-        Rect separator = ScribesDeskLayout.SEPARATOR_H;
-        DeskSprites.SEPARATOR_H.extractRenderState(graphics, separator.x(), separator.y(), separator.width(), separator.height());
+        DeskSprites.SEPARATOR_H.extractRenderState(graphics, ScribesDeskLayout.SEPARATOR_H.x(), ScribesDeskLayout.SEPARATOR_H.y(),
+                ScribesDeskLayout.SEPARATOR_H.width(), ScribesDeskLayout.SEPARATOR_H.height());
 
         if (data.get().solved()) {
             this.solvedPanel.draw(graphics);
             return;
         }
 
-        this.probeColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get());
-        this.candidateColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get(), decree.get());
-        this.readingsColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get());
+        this.probeColumn.draw(graphics, pointer, data.get());
+        this.candidateColumn.draw(graphics, pointer, data.get(), decree.get());
+        this.readingsColumn.draw(graphics, pointer, data.get());
 
         Rect probeSeparator = ScribesDeskLayout.SEPARATOR_PROBES;
         DeskSprites.SEPARATOR_V.extractRenderState(graphics, probeSeparator.x(), probeSeparator.y(), probeSeparator.width(), probeSeparator.height());
@@ -235,124 +202,16 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      * Sets the length of every scroll area for this frame, so that hit tests and drawing agree.
      */
     private void updateLengths(DecreeNoteData data, Decree decree) {
-        DeskView view = this.menu.view();
-        this.decreeScroll.length(Math.max(0, view.length() * ScribesDeskLayout.CARTOUCHE_STEP - (ScribesDeskLayout.CARTOUCHE_STEP - ScribesDeskLayout.CARTOUCHE_SIZE)));
+        this.decreeRow.updateLength();
         this.probeColumn.updateLength(data);
         this.candidateColumn.updateLength(decree);
         this.readingsColumn.updateLength();
     }
 
     /**
-     * Draws the decree row: a cartouche per position, the revealed principle or a question mark. Under each open gap, its best mark so far.
-     * The cartouches of the gaps a hovered reading would fill are outlined.
+     * Routes a left click: a scrollbar first, then the offering panel, then the parts of the lower area in the order they are laid out. A click
+     * that no part takes goes on to the vanilla screen.
      */
-    private void drawDecree(GuiGraphicsExtractor graphics, DecreeNoteData data, Set<Integer> hint, int mouseX, int mouseY) {
-        DeskView view = this.menu.view();
-        long now = this.gameTime();
-        Rect area = this.decreeScroll.area();
-
-        this.decreeScroll.clip(graphics);
-        for (int position = 0; position < view.length(); position++) {
-            int x = area.x() + this.decreeScroll.itemPosition(position);
-            int y = ScribesDeskLayout.CARTOUCHE_Y;
-            int size = ScribesDeskLayout.CARTOUCHE_SIZE;
-            boolean revealed = view.revealed().get(position).isPresent();
-
-            // The base sprite is always drawn first. cartouche_selected is only an overlay with a transparent interior, so it goes on top.
-            GuiSprite base = revealed ? DeskSprites.CARTOUCHE : DeskSprites.CARTOUCHE_GAP;
-            base.extractRenderState(graphics, x, y, size, size);
-
-            Optional<Holder<Principle>> principle = view.revealed().get(position);
-            if (principle.isPresent()) {
-                DeskDrawing.principleInCartouche(graphics, principle.get(), x + 3, y + 3);
-            } else {
-                DeskDrawing.centred(graphics, this.font, Component.literal("?"), y + 7, GuiStyles.TEXT_SECONDARY, x + 11);
-            }
-
-            if (this.state.isFlashing(position, now)) {
-                graphics.fill(x, y, x + size, y + size, FLASH_COLOR);
-            }
-            if (position == this.state.selectedGap() && !revealed) {
-                DeskSprites.CARTOUCHE_SELECTED.extractRenderState(graphics, x, y, size, size);
-            }
-            if (hint.contains(position) && !revealed) {
-                DeskDrawing.outline(graphics, x, y, size, HINT_COLOR);
-            }
-
-            if (!revealed) {
-                this.drawGlyphBelow(graphics, data, position, x);
-            }
-        }
-        this.decreeScroll.unclip(graphics);
-        this.decreeScroll.drawBar(graphics, mouseX - this.leftPos, mouseY - this.topPos);
-
-        if (this.decreeScroll.contains(mouseX - this.leftPos, mouseY - this.topPos)) {
-            int position = this.decreeScroll.indexAt(mouseX - this.leftPos, mouseY - this.topPos);
-            if (position >= 0 && position < view.length() && data.gap(position).isPresent() && !data.gap(position).get().isFilled()) {
-                graphics.setTooltipForNextFrame(this.font, this.gapTooltip(data, position), Optional.empty(), mouseX, mouseY);
-            }
-        }
-    }
-
-    /**
-     * Draws the mark under an open gap's cartouche: the gap's best mark so far. Nothing is drawn while no probe has marked the gap.
-     */
-    private void drawGlyphBelow(GuiGraphicsExtractor graphics, DecreeNoteData data, int position, int x) {
-        if (data.gap(position).isEmpty() || data.gap(position).get().isFilled()) {
-            return;
-        }
-        int glyphX = x + (ScribesDeskLayout.CARTOUCHE_SIZE - ScribesDeskLayout.GLYPH_SIZE) / 2;
-        int glyphY = ScribesDeskLayout.GLYPH_Y;
-        data.bestMark(position).ifPresent(value -> DeskSprites.mark(value).extractRenderState(graphics, glyphX, glyphY,
-                ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE));
-    }
-
-    /**
-     * The tooltip of an open gap's cartouche: its best mark and the probes that achieved it, and a hint about what fills it. The hint shows
-     * the known links around the gap and "?" for the others, and never the gap's own principle.
-     */
-    private List<Component> gapTooltip(DecreeNoteData data, int position) {
-        List<Component> lines = new ArrayList<>();
-        Optional<Mark> best = data.bestMark(position);
-        if (best.isPresent()) {
-            lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.best_mark", DeskText.markLabel(best.get())));
-            List<Component> achieved = new ArrayList<>();
-            for (DecreeNoteData.Probe probe : data.probes()) {
-                if (probe.markAt(position).filter(mark -> mark == best.get()).isPresent()) {
-                    achieved.add(DeskText.sourceName(probe));
-                }
-            }
-            lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.achieved_by",
-                    achieved.stream().map(Component::getString).distinct().collect(Collectors.joining(", "))));
-        } else {
-            lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.no_probe_for_gap"));
-        }
-        lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.hint", this.neighbourhood(position)));
-        return lines;
-    }
-
-    /**
-     * The known links around a position, two each side: the principle name where it is revealed, "?" where it is not. The ends of the
-     * decree are marked as "(start)" and "(end)".
-     */
-    private String neighbourhood(int position) {
-        DeskView view = this.menu.view();
-        int length = view.length();
-        List<String> parts = new ArrayList<>();
-        for (int other = Math.max(0, position - 2); other <= Math.min(length - 1, position + 2); other++) {
-            Optional<Holder<Principle>> known = other == position ? Optional.empty() : view.revealed().get(other);
-            parts.add(known.map(holder -> PrincipleRenderer.displayName(holder).getString()).orElse("?"));
-        }
-        String text = String.join(" · ", parts);
-        if (position - 2 < 0) {
-            text = Component.translatable("gui.principiamagica.scribes_desk.edge_start").getString() + " " + text;
-        }
-        if (position + 2 >= length) {
-            text = text + " " + Component.translatable("gui.principiamagica.scribes_desk.edge_end").getString();
-        }
-        return text;
-    }
-
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() != 0) {
@@ -366,7 +225,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             return true;
         }
 
-        if (this.offering.click(x, y)) {
+        if (this.offeringPanel.click(x, y)) {
             return true;
         }
 
@@ -377,17 +236,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         this.ensureSelection(data.get());
         this.decree(data.get()).ifPresent(decree -> this.updateLengths(data.get(), decree));
 
-        if (this.decreeScroll.contains(x, y)) {
-            int position = this.decreeScroll.indexAt(x, y);
-            if (position >= 0 && position < this.menu.view().length() && data.get().gap(position).isPresent()
-                    && !data.get().gap(position).get().isFilled()) {
-                // A click on the selected gap deselects it. Selecting a gap brings its cartouche into view, it scrolls the least amount needed.
-                this.state.toggleGap(position);
-                if (this.state.selectedGap() >= 0) {
-                    this.decreeScroll.reveal(position * ScribesDeskLayout.CARTOUCHE_STEP, ScribesDeskLayout.CARTOUCHE_SIZE);
-                }
-                return true;
-            }
+        if (this.decreeRow.click(x, y, data.get())) {
+            return true;
         }
 
         Optional<Decree> decree = this.decree(data.get());
@@ -420,7 +270,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      * The lists of the desk, all scrolled the same way: the decree row, the probes, the candidates and the readings.
      */
     private List<DeskScrollArea> scrollAreas() {
-        return List.of(this.decreeScroll, this.probeColumn.scroll(), this.candidateColumn.scroll(), this.readingsColumn.scroll());
+        return List.of(this.decreeRow.scroll(), this.probeColumn.scroll(), this.candidateColumn.scroll(), this.readingsColumn.scroll());
     }
 
     /**
@@ -462,7 +312,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         }
         return super.mouseReleased(event);
     }
-
 
     private long gameTime() {
         return this.minecraft == null || this.minecraft.level == null ? 0L : this.minecraft.level.getGameTime();
