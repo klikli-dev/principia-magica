@@ -82,7 +82,7 @@ public final class LibationInfo {
             rows.add(libationRow(stored, stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY));
             rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.water", slab.getWater())));
             if (slab.isDissolving()) {
-                rows.add(InfoRow.plain(dissolvingLine(slab)));
+                rows.add(dissolvingRow(slab, gameTime, partialTick));
             } else if (slab.blockedReason() != null) {
                 rows.add(InfoRow.plain(blockedLine(slab.blockedReason())));
             }
@@ -281,17 +281,21 @@ public final class LibationInfo {
     }
 
     /**
-     * @return the line of the item that dissolves: its name, and the chain it dissolves into once the player has read the item.
+     * @return the row of the item that dissolves: its name, the chain it dissolves into once the player has read the item, and the
+     * dissolve progress with its bar, in the gold of the crafting bars.
      */
-    private static Component dissolvingLine(LibationSlabBlockEntity slab) {
+    private static InfoRow dissolvingRow(LibationSlabBlockEntity slab, long gameTime, float partialTick) {
+        float progress = Mth.clamp(slab.getDissolveProgress(gameTime, partialTick) / LibationSlabBlockEntity.DISSOLVE_TIME, 0.0F, 1.0F);
+        int percent = (int) (progress * 100);
         List<ItemStack> queue = slab.getQueue();
         if (queue.isEmpty()) {
-            return Component.translatable("hud.principiamagica.slab.dissolving");
+            return InfoRow.withBar(Component.translatable("hud.principiamagica.slab.dissolving", percent), progress, PROGRESS_COLOR);
         }
         ItemStack front = queue.getFirst();
-        return ClientLexicon.chainText(front.getItem())
-                .map(chain -> Component.translatable("hud.principiamagica.slab.dissolving_item", front.getHoverName(), chain))
-                .orElseGet(() -> Component.translatable("hud.principiamagica.slab.dissolving"));
+        Component text = ClientLexicon.chainText(front.getItem())
+                .map(chain -> Component.translatable("hud.principiamagica.slab.dissolving_item", front.getHoverName(), chain, percent))
+                .orElseGet(() -> Component.translatable("hud.principiamagica.slab.dissolving_unread", front.getHoverName(), percent));
+        return InfoRow.withBar(text, progress, PROGRESS_COLOR);
     }
 
     /**
