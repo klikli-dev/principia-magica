@@ -92,10 +92,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private final DeskScrollArea readingsScroll = new DeskScrollArea(ScribesDeskLayout.READINGS_AREA, false, ScribesDeskLayout.ROW_PITCH,
             ScribesDeskLayout.verticalBar(ScribesDeskLayout.READINGS_AREA));
 
-    private GuiSprite inset;
-    private GuiSprite button;
-    private GuiSprite buttonHover;
-    private GuiSprite buttonDisabled;
 
     /**
      * The selected gap and the probe tracking, see {@link DeskState}.
@@ -106,6 +102,11 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      * The panel that replaces the lower columns once the decree is solved.
      */
     private final DeskSolvedPanel solvedPanel = new DeskSolvedPanel(this.font);
+
+    /**
+     * The note's ghost, the offering slot's ghost and the action button, see {@link DeskOfferingPanel}.
+     */
+    private final DeskOfferingPanel offering = new DeskOfferingPanel(this.font, this.menu, this.state);
 
     /**
      * The vanilla frame of the offering slot, kept so it can be hidden while there is no note.
@@ -121,10 +122,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         super.init();
 
         StyleContext style = GuiStyles.context();
-        this.inset = this.sprite(style, "inset");
-        this.button = this.sprite(style, "button");
-        this.buttonHover = this.sprite(style, "button_hover");
-        this.buttonDisabled = this.sprite(style, "button_disabled");
 
         // The upper panel and the inventory panel, as in the golem GUI: two panels with a gap between them.
         this.addGuiWidget(new GuiSpriteWidget(this.leftPos, this.topPos, ScribesDeskLayout.PANEL_WIDTH, ScribesDeskLayout.PANEL_HEIGHT,
@@ -208,7 +205,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         Optional<DecreeNoteData> data = DecreeNoteItem.data(this.menu.getSlot(0).getItem());
         Optional<Decree> decree = data.flatMap(this::decree);
 
-        this.drawOffering(graphics, mx, my, mouseX, mouseY);
+        this.offering.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos));
 
         // Without a known note or decree, the hint is a widget, see init, and there is nothing else to draw.
         if (data.isEmpty() || decree.isEmpty()) {
@@ -514,43 +511,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * Draws the offering slot's ghost when it is empty, and the action button beside it: the icon of the action, with its tooltip.
-     */
-    private void drawOffering(GuiGraphicsExtractor graphics, int mx, int my, int mouseX, int mouseY) {
-        // The empty note slot shows its ghost at the item position, the same origin an item in the slot is drawn at.
-        if (this.menu.getSlot(0).getItem().isEmpty()) {
-            DeskSprites.SLOT_DECREE_GHOST.extractRenderState(graphics, ScribesDeskLayout.NOTE_X, ScribesDeskLayout.NOTE_Y, 16, 16);
-        }
-
-        // Without a note the offering slot, its ghost and the action button are not there.
-        if (!this.menu.hasNote()) {
-            return;
-        }
-
-        ItemStack offering = this.menu.offering();
-        if (offering.isEmpty()) {
-            DeskSprites.SLOT_OFFERING.extractRenderState(graphics, ScribesDeskLayout.OFFERING_X, ScribesDeskLayout.OFFERING_Y, 16, 16);
-        }
-
-        DeskActions.Mode mode = DeskActions.modeOf(offering);
-        boolean idle = isIdle(mode);
-        // A probe needs the selected gap, so the button is disabled without one, and says why. A seal probes every open gap, so it needs none.
-        boolean noGap = this.state.selectedGap() < 0 && mode != DeskActions.Mode.SEAL;
-        int x = ScribesDeskLayout.ACTION_X;
-        int y = ScribesDeskLayout.ACTION_Y;
-        int size = ScribesDeskLayout.ACTION_SIZE;
-        boolean hovered = isOver(mx, my, x, y, size, size);
-        GuiSprite background = idle || noGap ? this.buttonDisabled : hovered ? this.buttonHover : this.button;
-        background.extractRenderState(graphics, x, y, size, size);
-        icon(mode).extractRenderState(graphics, x + 2, y + 2, 16, 16);
-
-        if (hovered) {
-            Component tooltip = !idle && noGap ? Component.translatable("tooltip.principiamagica.scribes_desk.select_gap") : actionTooltip(mode, offering);
-            graphics.setTooltipForNextFrame(this.font, List.of(tooltip), Optional.empty(), mouseX, mouseY);
-        }
-    }
-
-    /**
      * The tooltip of an open gap's cartouche: its best mark and the probes that achieved it, and a hint about what fills it. The hint shows
      * the known links around the gap and "?" for the others, and never the gap's own principle.
      */
@@ -624,11 +584,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             return true;
         }
 
-        if (isOver(x, y, ScribesDeskLayout.ACTION_X, ScribesDeskLayout.ACTION_Y, ScribesDeskLayout.ACTION_SIZE, ScribesDeskLayout.ACTION_SIZE)) {
-            DeskActions.Mode mode = DeskActions.modeOf(this.menu.offering());
-            if (this.menu.hasNote() && !isIdle(mode) && (this.state.selectedGap() >= 0 || mode == DeskActions.Mode.SEAL)) {
-                Networking.sendToServer(MessageScribesDeskAction.act(this.state.selectedGap()));
-            }
+        if (this.offering.click(x, y)) {
             return true;
         }
 
@@ -868,34 +824,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private static boolean isRuledOut(DecreeNoteData.Gap gap, Holder<Principle> principle) {
         Optional<Identifier> id = principle.unwrapKey().map(key -> key.identifier());
         return id.isPresent() && gap.crossedOut().contains(id.get());
-    }
-
-    private static boolean isIdle(DeskActions.Mode mode) {
-        return mode != DeskActions.Mode.SACRIFICE && mode != DeskActions.Mode.POUR && mode != DeskActions.Mode.SEAL;
-    }
-
-    private static GuiSprite icon(DeskActions.Mode mode) {
-        return switch (mode) {
-            case SACRIFICE -> DeskSprites.ACTION_SACRIFICE;
-            case POUR -> DeskSprites.ACTION_POUR;
-            case SEAL -> DeskSprites.ACTION_SEAL;
-            default -> DeskSprites.ACTION_IDLE;
-        };
-    }
-
-    /**
-     * The tooltip of the action button: the exact consequence of the action, or why it is idle.
-     */
-    private static Component actionTooltip(DeskActions.Mode mode, ItemStack offering) {
-        return switch (mode) {
-            case SACRIFICE -> Component.translatable("tooltip.principiamagica.scribes_desk.sacrifice", offering.getHoverName());
-            case POUR -> Component.translatable("tooltip.principiamagica.scribes_desk.pour", ClayPhialItem.getStored(offering).chain().text());
-            case IDLE_EMPTY -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_empty");
-            case IDLE_PROFANE -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_profane", offering.getHoverName());
-            case IDLE_EMPTY_PHIAL -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_empty_phial");
-            case SEAL -> Component.translatable("tooltip.principiamagica.scribes_desk.seal");
-            case IDLE_SPENT_SEAL -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_spent_seal");
-        };
     }
 
     private static Component joinNumbers(List<Integer> numbers) {

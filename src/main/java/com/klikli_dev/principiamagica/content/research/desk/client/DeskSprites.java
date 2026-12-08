@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.research.desk.client;
 
+import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
@@ -66,6 +67,13 @@ final class DeskSprites {
             case KIN -> MARK_KIN;
             case NONE -> MARK_NONE;
         };
+    }
+
+    /**
+     * @return the sprite of a golem GUI sprite as the style maps it, see {@link GuiStyles}. The button sprites of the desk are the golem's.
+     */
+    static GuiSprite fromStyle(StyleContext style, String name) {
+        return style.sprite(GuiStyles.part(name), GuiStyles.sprite(name));
     }
 
     private static GuiSprite named(String name, int width, int height) {
