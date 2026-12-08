@@ -7,25 +7,25 @@ package com.klikli_dev.principiamagica.content.sight;
 import net.minecraft.core.BlockPos;
 
 /**
- * The shell of sparkles around a Sight glint: a fixed number of slots, each a point on the shell of the suspicious block, that twinkle in and out
- * and respawn at a new point when their life ends. Shared by the client, which draws the sparkles, and the GameTests, which check the placement
- * and the lifecycle.
+ * The sparkles around a Sight glint: a fixed number of slots, each a point in a small cube at the centre of the suspicious block, that twinkle in
+ * and out and respawn at a new point when their life ends. Shared by the client, which draws the sparkles, and the GameTests, which check the
+ * placement and the lifecycle.
  * <p>
- * A slot sits just outside one of the six faces of the block. Across the face its place is a gaussian around the centre of the face, clamped to the
- * block inflated by {@link #INFLATE}, so the points gather along the edges of the block and trace its silhouette, see the Thaumaturge salis effect.
- * Positions are relative to the corner of the block, so they lie in [-{@link #INFLATE}, 1 + {@link #INFLATE}] across the face.
+ * Across each axis a slot's place is uniform within {@link #CUBE_HALF_EXTENT} of the centre of the block, so the cube spans 0.3 to 0.7 of the block.
+ * Positions are relative to the corner of the block, so they lie in [{@link #CENTRE} - {@link #CUBE_HALF_EXTENT}, {@link #CENTRE} +
+ * {@link #CUBE_HALF_EXTENT}] on each axis, before the rise of {@link #RISE}, which lifts a slot over its life.
  * <p>
  * Every slot has its own life of {@link #LIFE_MIN_TICKS} to {@link #LIFE_MIN_TICKS} + {@link #LIFE_SPAN_TICKS} ticks, its own start age, and a
- * random placement that is redrawn at each respawn. The start ages are spread across the first life, so the shell never blinks in unison. All the
+ * random place that is redrawn at each respawn. The start ages are spread across the first life, so the sparkles never blink in unison. All the
  * randomness comes from a hash of the block position, the slot and its cycle, so the same block always has the same pattern, and nothing is
  * allocated per tick.
  */
-public final class SightSparkleShell {
+public final class SightSparkles {
 
     /**
      * How many sparkle slots a glint has.
      */
-    public static final int SLOT_COUNT = 12;
+    public static final int SLOT_COUNT = 5;
 
     /**
      * The shortest life of a slot, in ticks: two seconds.
@@ -38,28 +38,23 @@ public final class SightSparkleShell {
     public static final int LIFE_SPAN_TICKS = 21;
 
     /**
-     * How far the shell reaches past the block on each side, in blocks.
+     * The centre of the block on each axis, relative to the corner of the block.
      */
-    public static final double INFLATE = 0.1D;
+    public static final double CENTRE = 0.5D;
 
     /**
-     * How far a slot sits outside its face, in blocks, so it is not inside the block.
+     * How far the cube of slots reaches from the centre on each axis, in blocks. The cube spans 0.3 to 0.7 of the block.
      */
-    public static final double FACE_OFFSET = 0.01D;
+    public static final double CUBE_HALF_EXTENT = 0.2D;
 
     /**
-     * The spread of a slot across its face, as a gaussian sigma in blocks around the centre of the face.
-     */
-    public static final double SPREAD = 0.6D;
-
-    /**
-     * How far a slot drifts up over its whole life, in blocks. There is no gravity, so the drift is slight and steady.
+     * How far a slot drifts up over its whole life, in blocks. There is no gravity, so the drift is slight and steady. It is capped so a slot at the
+     * top of the cube ends just above it.
      */
     public static final float RISE = 0.05F;
 
     private static final long GAMMA = 0x9E3779B97F4A7C15L;
     private static final double UNIT_SCALE = 0x1.0p-53D;
-    private static final double CENTRE = 0.5D;
 
     private final long seed;
     private final float[] positions = new float[SLOT_COUNT * 3];
@@ -68,9 +63,9 @@ public final class SightSparkleShell {
     private final int[] cycles = new int[SLOT_COUNT];
 
     /**
-     * Creates the shell of the block at the position. Each slot starts at a point of its own, at an age spread across the first life.
+     * Creates the sparkles of the block at the position. Each slot starts at a point of its own, at an age spread across the first life.
      */
-    public SightSparkleShell(BlockPos pos) {
+    public SightSparkles(BlockPos pos) {
         this.seed = mix(pos.asLong());
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
             long key = key(this.seed, slot, 0);
@@ -81,7 +76,7 @@ public final class SightSparkleShell {
     }
 
     /**
-     * Moves every slot on by one tick. A slot whose life has ended respawns at a new point of the shell, with a new life.
+     * Moves every slot on by one tick. A slot whose life has ended respawns at a new point of the cube, with a new life.
      */
     public void tick() {
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
@@ -98,7 +93,8 @@ public final class SightSparkleShell {
     }
 
     /**
-     * @return the coordinate of the slot on the axis, relative to the corner of the block: 0 is the x, y or z of the block's minimum corner.
+     * @return the coordinate of the slot on the axis, relative to the corner of the block, before the rise: 0 is the x, y or z of the block's minimum
+     * corner.
      * @param axis 0 for x, 1 for y, 2 for z.
      */
     public float position(int slot, int axis) {
@@ -157,21 +153,12 @@ public final class SightSparkleShell {
     }
 
     /**
-     * Places a slot on the shell. One of the six faces is chosen at random, and the slot sits just outside it. Across the face its place is a
-     * gaussian around the centre, clamped to the inflated block.
+     * Places a slot in the cube. Each axis is drawn uniformly within {@link #CUBE_HALF_EXTENT} of the centre.
      */
     static void place(long key, float[] out, int offset) {
-        int face = (int) (unit(key, 3) * 6);
-        int axis = face / 2;
-        boolean positive = face % 2 == 1;
-        for (int a = 0; a < 3; a++) {
-            double value;
-            if (a == axis) {
-                value = positive ? 1.0D + FACE_OFFSET : -FACE_OFFSET;
-            } else {
-                value = clamp(CENTRE + gaussian(key, 4 + 2 * a) * SPREAD, -INFLATE, 1.0D + INFLATE);
-            }
-            out[offset + a] = (float) value;
+        for (int axis = 0; axis < 3; axis++) {
+            double value = CENTRE + (2.0D * unit(key, 3 + axis) - 1.0D) * CUBE_HALF_EXTENT;
+            out[offset + axis] = (float) value;
         }
     }
 
@@ -184,23 +171,10 @@ public final class SightSparkleShell {
     }
 
     /**
-     * @return a standard normal value, drawn with the Box-Muller transform from the two draws at the index and the next one.
-     */
-    private static double gaussian(long key, int index) {
-        double u1 = Math.max(unit(key, index), 1.0E-12D);
-        double u2 = unit(key, index + 1);
-        return Math.sqrt(-2.0D * Math.log(u1)) * Math.cos(2.0D * Math.PI * u2);
-    }
-
-    /**
      * @return a value in [0, 1) from the key and the index of the draw.
      */
     private static double unit(long key, int index) {
         return (mix(key + index * GAMMA) >>> 11) * UNIT_SCALE;
-    }
-
-    private static double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
     }
 
     /**

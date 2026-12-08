@@ -707,10 +707,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("sight_glint_tag_holds_suspicious_blocks", () -> SightGlintGameTests::glintTagHoldsSuspiciousSandAndGravel);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL =
-            TEST_FUNCTIONS.register("sight_glint_sparkle_slots_on_shell", () -> SightGlintGameTests::sparkleSlotsSitJustOutsideTheShell);
+            TEST_FUNCTIONS.register("sight_glint_sparkle_slots_in_cube", () -> SightGlintGameTests::sparkleSlotsSitInTheCube);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_DETERMINISTIC_PER_BLOCK =
-            TEST_FUNCTIONS.register("sight_glint_sparkle_deterministic_per_block", () -> SightGlintGameTests::sparkleShellIsDeterministicPerBlock);
+            TEST_FUNCTIONS.register("sight_glint_sparkle_deterministic_per_block", () -> SightGlintGameTests::sparkleSlotsAreDeterministicPerBlock);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_STAGGER_AND_LOOP =
             TEST_FUNCTIONS.register("sight_glint_sparkle_stagger_and_loop", () -> SightGlintGameTests::sparkleSlotsStaggerAndLoop);

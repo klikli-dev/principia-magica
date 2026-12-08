@@ -12,7 +12,7 @@ in vec2 texCoord0;
 
 out vec4 fragColor;
 
-// A sparkle of the Sight shell: the sprite times the tint and the alpha of the vertex. The pipeline blends additively, which adds the colour
+// A sparkle of the Sight glint: the sprite times the tint and the alpha of the vertex. The pipeline blends additively, which adds the colour
 // as it is, so the colour is premultiplied by the alpha here, and a faint sparkle adds only faintly.
 void main() {
     vec4 texel = texture(Sampler0, texCoord0);

@@ -5,7 +5,7 @@
 package com.klikli_dev.principiamagica.content.sight.client;
 
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
-import com.klikli_dev.principiamagica.content.sight.SightSparkleShell;
+import com.klikli_dev.principiamagica.content.sight.SightSparkles;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -27,7 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.SequencedMap;
 
 /**
- * Draws the sparkle shell of each Sight glint, see {@link SightSparkleShell}: a camera-facing sprite for each slot, one fixed buffer per sprite,
+ * Draws the sparkles of each Sight glint, see {@link SightSparkles}: a camera-facing sprite for each slot, one fixed buffer per sprite,
  * through the cover, see {@link SightRenderTypes}.
  * <p>
  * A slot twinkles in a triangle over its life, and swells in a sine. The fade of the glint and the distance fade set the alpha of its sprite, so a
@@ -108,7 +108,7 @@ public final class SightSparkleRenderer {
             SightGlints.Glint glint = SightGlints.frame(i);
             float alpha = glint.fade * distanceFade(glint.target, position);
             if (alpha > 0.0F) {
-                this.shell(first, second, pose, glint, position, left, up, alpha, partialTick);
+                this.sparkles(first, second, pose, glint, position, left, up, alpha, partialTick);
             }
         }
         buffers.endBatch();
@@ -129,23 +129,23 @@ public final class SightSparkleRenderer {
     }
 
     /**
-     * Draws the sparkles of one glint. The even slots use the first sprite and the odd slots the second, so the shell mixes both.
+     * Draws the sparkles of one glint. The even slots use the first sprite and the odd slots the second, so the sparkles mix both.
      */
-    private void shell(VertexConsumer first, VertexConsumer second, PoseStack.Pose pose, SightGlints.Glint glint,
-                       Vec3 camera, Vector3fc left, Vector3fc up, float alpha, float partialTick) {
+    private void sparkles(VertexConsumer first, VertexConsumer second, PoseStack.Pose pose, SightGlints.Glint glint,
+                          Vec3 camera, Vector3fc left, Vector3fc up, float alpha, float partialTick) {
         BlockPos pos = glint.target;
-        SightSparkleShell shell = glint.shell;
-        for (int slot = 0; slot < SightSparkleShell.SLOT_COUNT; slot++) {
-            float progress = shell.progress(slot, partialTick);
-            float sparkleAlpha = PEAK_ALPHA * SightSparkleShell.envelope(progress) * alpha;
+        SightSparkles sparkles = glint.sparkles;
+        for (int slot = 0; slot < SightSparkles.SLOT_COUNT; slot++) {
+            float progress = sparkles.progress(slot, partialTick);
+            float sparkleAlpha = PEAK_ALPHA * SightSparkles.envelope(progress) * alpha;
             if (sparkleAlpha <= 0.0F) {
                 continue;
             }
 
-            float halfSize = Mth.lerp(SightSparkleShell.swell(progress), BASE_HALF_SIZE, PEAK_HALF_SIZE);
-            double x = pos.getX() + shell.position(slot, 0) - camera.x;
-            double y = pos.getY() + shell.position(slot, 1) + SightSparkleShell.rise(progress) - camera.y;
-            double z = pos.getZ() + shell.position(slot, 2) - camera.z;
+            float halfSize = Mth.lerp(SightSparkles.swell(progress), BASE_HALF_SIZE, PEAK_HALF_SIZE);
+            double x = pos.getX() + sparkles.position(slot, 0) - camera.x;
+            double y = pos.getY() + sparkles.position(slot, 1) + SightSparkles.rise(progress) - camera.y;
+            double z = pos.getZ() + sparkles.position(slot, 2) - camera.z;
             int argb = ARGB.colorFromFloat(sparkleAlpha, RED, GREEN, BLUE);
             quad(slot % 2 == 0 ? first : second, pose, x, y, z, left, up, halfSize, argb);
         }

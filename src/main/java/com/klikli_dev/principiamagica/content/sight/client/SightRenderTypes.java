@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
- * The render types of the Sight glint: the sparkles of the shell, see {@link SightSparkleRenderer}. The sparkles are drawn through the cover on
+ * The render types of the Sight glint: the sparkles, see {@link SightSparkleRenderer}. The sparkles are drawn through the cover on
  * purpose, so their pipeline does not test or write depth.
  */
 public final class SightRenderTypes {
@@ -37,7 +37,7 @@ public final class SightRenderTypes {
     public static final Identifier SPARKLE_TEXTURE_1 = PrincipiaMagica.loc("textures/particle/sight_sparkle_1.png");
 
     /**
-     * Textured camera-facing sparkles. Additive, with no depth test and no depth write, so the shell shows through the cover.
+     * Textured camera-facing sparkles. Additive, with no depth test and no depth write, so the sparkles show through the cover.
      */
     public static final RenderPipeline SPARKLE_PIPELINE = RenderPipeline.builder()
             .withLocation(PrincipiaMagica.loc("pipeline/sight_sparkle"))

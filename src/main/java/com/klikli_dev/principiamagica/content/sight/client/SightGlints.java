@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.sight.client;
 import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.content.sight.SightGlintRule;
-import com.klikli_dev.principiamagica.content.sight.SightSparkleShell;
+import com.klikli_dev.principiamagica.content.sight.SightSparkles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, and the sparkle shell of each of them,
- * see {@link SightSparkleShell}. {@link SightSparkleRenderer} draws the shells, and this class ticks them.
+ * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, and the sparkles of each of them,
+ * see {@link SightSparkles}. {@link SightSparkleRenderer} draws the sparkles, and this class ticks them.
  * <p>
  * The scan is incremental and cached. Each client tick checks a budget of blocks from a cube around the player, the sweep, and keeps the
  * glints it finds. A sweep of the cube takes {@code volume / budget} ticks, so a block change is seen within one sweep, without a hook on
@@ -134,7 +134,7 @@ public final class SightGlints {
 
         fade();
         selectFrames(playerPos);
-        tickShells();
+        tickSparkles();
     }
 
     /**
@@ -232,12 +232,12 @@ public final class SightGlints {
     }
 
     /**
-     * Ticks the sparkle shell of each drawn glint, so the sparkles twinkle and respawn. Only the drawn glints tick, which keeps the work bounded by
+     * Ticks the sparkles of each drawn glint, so they twinkle and respawn. Only the drawn glints tick, which keeps the work bounded by
      * {@link #MAX_FRAMES}.
      */
-    private static void tickShells() {
+    private static void tickSparkles() {
         for (int i = 0; i < frameCount; i++) {
-            FRAMES[i].shell.tick();
+            FRAMES[i].sparkles.tick();
         }
     }
 
@@ -265,9 +265,9 @@ public final class SightGlints {
         final BlockPos target;
 
         /**
-         * The sparkle shell of the glint, see {@link SightSparkleShell}. Its pattern is a function of the block, so it is the same each time the glint is found.
+         * The sparkles of the glint, see {@link SightSparkles}. Their pattern is a function of the block, so it is the same each time the glint is found.
          */
-        final SightSparkleShell shell;
+        final SightSparkles sparkles;
 
         /**
          * 0 to 1: how far the glint has faded in. Retiring glints fade down to 0.
@@ -281,7 +281,7 @@ public final class SightGlints {
 
         Glint(BlockPos target) {
             this.target = target;
-            this.shell = new SightSparkleShell(target);
+            this.sparkles = new SightSparkles(target);
         }
     }
 }
