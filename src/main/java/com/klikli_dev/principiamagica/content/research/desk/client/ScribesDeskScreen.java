@@ -81,8 +81,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private final DeskScrollArea decreeScroll = new DeskScrollArea(ScribesDeskLayout.DECREE, true, ScribesDeskLayout.CARTOUCHE_STEP,
             ScribesDeskLayout.DECREE_SCROLLBAR);
     private final DeskProbeColumn probeColumn = new DeskProbeColumn(this.font, this.state);
-    private final DeskScrollArea candidateScroll = new DeskScrollArea(ScribesDeskLayout.CANDIDATE_AREA, false, ScribesDeskLayout.ROW_PITCH,
-            ScribesDeskLayout.verticalBar(ScribesDeskLayout.CANDIDATE_AREA));
+    private final DeskCandidateColumn candidateColumn = new DeskCandidateColumn(this.font, this.state);
     private final DeskScrollArea readingsScroll = new DeskScrollArea(ScribesDeskLayout.READINGS_AREA, false, ScribesDeskLayout.ROW_PITCH,
             ScribesDeskLayout.verticalBar(ScribesDeskLayout.READINGS_AREA));
 
@@ -223,7 +222,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         }
 
         this.probeColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get());
-        this.drawCandidateColumn(graphics, data.get(), decree.get(), mouseX, mouseY);
+        this.candidateColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get(), decree.get());
         this.drawReadingsColumn(graphics, data.get(), mouseX, mouseY);
 
         Rect probeSeparator = ScribesDeskLayout.SEPARATOR_PROBES;
@@ -240,8 +239,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         DeskView view = this.menu.view();
         this.decreeScroll.length(Math.max(0, view.length() * ScribesDeskLayout.CARTOUCHE_STEP - (ScribesDeskLayout.CARTOUCHE_STEP - ScribesDeskLayout.CARTOUCHE_SIZE)));
         this.probeColumn.updateLength(data);
-        int columns = ScribesDeskLayout.CANDIDATE_COLUMNS;
-        this.candidateScroll.length(((eligible(decree.tier()).size() + columns - 1) / columns) * ScribesDeskLayout.ROW_PITCH);
+        this.candidateColumn.updateLength(decree);
         this.readingsScroll.length(this.sortedReadings().size() * ScribesDeskLayout.ROW_PITCH);
     }
 
@@ -308,52 +306,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         int glyphY = ScribesDeskLayout.GLYPH_Y;
         data.bestMark(position).ifPresent(value -> DeskSprites.mark(value).extractRenderState(graphics, glyphX, glyphY,
                 ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE));
-    }
-
-    /**
-     * Draws the candidate column: the header with the selected gap, then the grid of eligible principles. With every gap filled, the column
-     * says so, wrapped inside its width.
-     */
-    private void drawCandidateColumn(GuiGraphicsExtractor graphics, DecreeNoteData data, Decree decree, int mouseX, int mouseY) {
-        if (this.state.selectedGap() < 0) {
-            // With open gaps, the column asks for one. With none left, it says the decree is complete.
-            String key = data.unfilledPositions().isEmpty() ? "gui.principiamagica.scribes_desk.all_filled" : "gui.principiamagica.scribes_desk.select_gap";
-            DeskDrawing.hint(graphics, this.font, Component.translatable(key), ScribesDeskLayout.CANDIDATE_COLUMN);
-            return;
-        }
-        DecreeNoteData.Gap gap = data.gap(this.state.selectedGap()).orElseThrow();
-        Rect header = ScribesDeskLayout.HEADER_CANDIDATES;
-        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.candidates"), header.x(), header.y() + 1,
-                GuiStyles.TEXT_PRIMARY, false);
-
-        if (isOver(mouseX - this.leftPos, mouseY - this.topPos, header.x(), header.y(), header.width(), header.height())) {
-            graphics.setTooltipForNextFrame(this.font, List.of(Component.translatable("tooltip.principiamagica.scribes_desk.candidates")),
-                    Optional.empty(), mouseX, mouseY);
-        }
-
-        List<Holder.Reference<Principle>> candidates = eligible(decree.tier());
-        Rect area = this.candidateScroll.area();
-        this.candidateScroll.clip(graphics);
-        for (int index = 0; index < candidates.size(); index++) {
-            Holder.Reference<Principle> candidate = candidates.get(index);
-            int x = area.x() + (index % ScribesDeskLayout.CANDIDATE_COLUMNS) * ScribesDeskLayout.CANDIDATE_STEP_X;
-            int y = area.y() + this.candidateScroll.itemPosition(index / ScribesDeskLayout.CANDIDATE_COLUMNS);
-            PrincipleRenderer.renderIcon(graphics, candidate, x, y);
-            boolean ruledOut = isRuledOut(gap, candidate);
-            if (ruledOut) {
-                DeskSprites.RULED_OUT.extractRenderState(graphics, x, y, 16, 16);
-            }
-            if (this.candidateScroll.contains(mouseX - this.leftPos, mouseY - this.topPos)
-                    && isOver(mouseX - this.leftPos, mouseY - this.topPos, x, y, 16, 16)) {
-                Component name = PrincipleRenderer.displayName(candidate);
-                Component tooltip = ruledOut
-                        ? Component.translatable("tooltip.principiamagica.scribes_desk.restore", name)
-                        : Component.translatable("tooltip.principiamagica.scribes_desk.rule_out", name);
-                graphics.setTooltipForNextFrame(this.font, List.of(tooltip), Optional.empty(), mouseX, mouseY);
-            }
-        }
-        this.candidateScroll.unclip(graphics);
-        this.candidateScroll.drawBar(graphics, mouseX - this.leftPos, mouseY - this.topPos);
     }
 
     /**
@@ -502,20 +454,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         }
 
         Optional<Decree> decree = this.decree(data.get());
-        if (decree.isPresent() && this.state.selectedGap() >= 0 && this.candidateScroll.contains(x, y)) {
-            int columns = ScribesDeskLayout.CANDIDATE_COLUMNS;
-            Rect area = this.candidateScroll.area();
-            int row = this.candidateScroll.indexAt(x, y);
-            int column = (int) (x - area.x()) / ScribesDeskLayout.CANDIDATE_STEP_X;
-            int inCell = (int) (x - area.x()) % ScribesDeskLayout.CANDIDATE_STEP_X;
-            int index = row * columns + column;
-            List<Holder.Reference<Principle>> candidates = eligible(decree.get().tier());
-            if (row >= 0 && column < columns && inCell < ScribesDeskLayout.CANDIDATE_CELL && index < candidates.size()) {
-                DecreeNoteData.Gap gap = data.get().gap(this.state.selectedGap()).orElseThrow();
-                Identifier id = candidates.get(index).unwrapKey().orElseThrow().identifier();
-                Networking.sendToServer(MessageScribesDeskAction.candidate(this.state.selectedGap(), id, !isRuledOut(gap, candidates.get(index))));
-                return true;
-            }
+        if (decree.isPresent() && this.candidateColumn.click(x, y, data.get(), decree.get())) {
+            return true;
         }
 
         if (this.readingsScroll.contains(x, y) && x < ScribesDeskLayout.READINGS_AREA.x() + ScribesDeskLayout.READING_ROW_WIDTH && this.onReadingRow(y)) {
@@ -556,7 +496,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      * The lists of the desk, all scrolled the same way: the decree row, the probes, the candidates and the readings.
      */
     private List<DeskScrollArea> scrollAreas() {
-        return List.of(this.decreeScroll, this.probeColumn.scroll(), this.candidateScroll, this.readingsScroll);
+        return List.of(this.decreeScroll, this.probeColumn.scroll(), this.candidateColumn.scroll(), this.readingsScroll);
     }
 
     /**
@@ -609,7 +549,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      */
     private void ensureSelection(DecreeNoteData data) {
         if (this.state.ensureSelection(data)) {
-            this.candidateScroll.scrollToStart();
+            this.candidateColumn.scrollToStart();
         }
     }
 
@@ -672,19 +612,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         return this.minecraft.level.registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
                 .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.DECREE, data.decree()))
                 .map(Holder.Reference::value);
-    }
-
-    private static List<Holder.Reference<Principle>> eligible(Decree.Tier tier) {
-        List<Holder.Reference<Principle>> eligible = new ArrayList<>();
-        PrincipiaMagicaRegistries.PRINCIPLE.listElements()
-                .filter(holder -> Decree.isEligible(tier, holder))
-                .forEach(eligible::add);
-        return eligible;
-    }
-
-    private static boolean isRuledOut(DecreeNoteData.Gap gap, Holder<Principle> principle) {
-        Optional<Identifier> id = principle.unwrapKey().map(key -> key.identifier());
-        return id.isPresent() && gap.crossedOut().contains(id.get());
     }
 
     private static Component joinNumbers(List<Integer> numbers) {
