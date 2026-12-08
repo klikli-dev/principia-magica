@@ -1859,6 +1859,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_SLAB_DISSOLVES_WITHOUT_SPOUT, environment, structure, 300, 0);
         registerTest(event, LIBATION_SLAB_BREAK_KEEPS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, LIBATION_SLAB_DRAINS_ONLY_THROUGH_OPEN_SPOUT, environment, structure, 600, 0);
+        registerTest(event, LIBATION_SLAB_WATER_BUCKET_TOPS_OFF, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SLAB_PIPE_WATER_INSERT_IS_EXACT, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SLAB_EMPTY_BUCKET_TAKES_FULL_WATER, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SLAB_EMPTY_BUCKET_POURS_OUT_PARTIAL_WATER, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SLAB_CREATIVE_KEEPS_BUCKETS, environment, structure, 40, 0);
+        registerTest(event, LIBATION_SLAB_EMPTYING_KEEPS_LIBATION_AND_QUEUE, environment, structure, 120, 0);
+        registerTest(event, LIBATION_SLAB_EMPTYING_DURING_DISSOLUTION_KEEPS_ITEM, environment, structure, 300, 0);
         registerTest(event, LIBATION_DRAIN_STOPS_WHEN_STORAGE_IS_EMPTY, environment, structure, 600, 0);
         registerTest(event, LIBATION_SYNC_THROTTLE_FLUSHES_AT_THE_INTERVAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT, environment, structure, 40, 0);
