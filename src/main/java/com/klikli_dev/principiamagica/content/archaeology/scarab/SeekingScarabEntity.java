@@ -26,6 +26,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -53,9 +54,12 @@ import java.util.UUID;
  * walks 1-2 blocks in the player's look direction, turns toward the nearest unvisited ruin, and flies away
  * (or dives straight down when close) leaving a slow-drifting, lingering Gleam trail.
  * <p>
- * In water, or when the destination lies in a water column (ocean ruins), the scarab swims instead: it paddles toward the
- * seabed-level goal in short bursts and is leashed to its owner, waiting when the owner falls more than
- * {@link #LEASH_RADIUS} blocks behind and returning when they fall more than {@link #LEASH_RETURN_DISTANCE} behind.
+ * Released underwater, the scarab does not drop to the floor: it swims out ahead of the owner for the same time and
+ * distance as the land walk-ahead, turns (SWIM_AHEAD, SWIM_SCAN, SWIM_TURN) and then swims toward the target.
+ * On land, it swims instead whenever it enters water, or when the destination lies in a water column (ocean ruins).
+ * The swim paddles toward the seabed-level goal in short bursts and is leashed to its owner, waiting when the owner
+ * falls more than {@link #LEASH_RADIUS} blocks behind and returning when they fall more than
+ * {@link #LEASH_RETURN_DISTANCE} behind.
  */
 public class SeekingScarabEntity extends Entity implements GeoEntity {
 
@@ -65,8 +69,17 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         SCAN,
         TURN,
         FLY,
-        /** Appended last so that saved phase ordinals stay valid. */
-        SWIM;
+        /**
+         * Swims to the target, and walks out onto land when it beaches. Together with the water phases below this was
+         * appended last, so that saved phase ordinals stay valid.
+         */
+        SWIM,
+        /** Water counterpart of {@link #WALK}: swims out ahead of the owner. */
+        SWIM_AHEAD,
+        /** Water counterpart of {@link #SCAN}: holds still in the water until the destination is known. */
+        SWIM_SCAN,
+        /** Water counterpart of {@link #TURN}: decelerates while rotating toward the destination. */
+        SWIM_TURN;
 
         public static Phase byOrdinal(int ordinal) {
             Phase[] values = values();
@@ -75,6 +88,14 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
             }
             return values[ordinal];
         }
+    }
+
+    /** Which animation the scarab plays, derived from its phase and the medium it is actually in. */
+    public enum MoveAnim {
+        IDLE,
+        WALK,
+        FLY,
+        SWIM
     }
 
     private static final EntityDataAccessor<Integer> DATA_TARGET = SynchedEntityData.defineId(SeekingScarabEntity.class, EntityDataSerializers.INT);
@@ -111,6 +132,10 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     private static final double SWIM_HOP = 1.0;
     private static final double SWIM_ARRIVE_HORIZONTAL = 2.5;
     private static final double SWIM_ARRIVE_VERTICAL = 3.0;
+    /** Gentle sink per tick while swimming away from the owner underwater, before the scarab turns. */
+    private static final double SWIM_AHEAD_SINK = 0.01;
+    /** The scarab never rises closer than this to the water surface, so it does not leap out of the water. */
+    private static final double SURFACE_MARGIN = 0.3;
     private static final int SWIM_MAX_TICKS = 20 * 60 * 6;
     private static final int OWNER_LOST_MAX_TICKS = 100;
     /** The scarab never advances further than this from its owner. */
@@ -203,7 +228,9 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.setPos(origin);
         this.entityData.set(DATA_TARGET, target.ordinal());
         this.entityData.set(DATA_CLOSE, close);
-        this.setPhase(Phase.FALL);
+        // Released underwater: skip the drop and swim out ahead of the owner, like the land walk-ahead.
+        boolean underwater = this.level().getFluidState(BlockPos.containing(origin)).is(FluidTags.WATER);
+        this.setPhase(underwater ? Phase.SWIM_AHEAD : Phase.FALL);
         this.phaseTicks = 0;
         this.noPhysics = false;
 
@@ -275,6 +302,9 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
                 case TURN -> this.tickTurn(serverLevel);
                 case FLY -> this.tickFly(prevPos);
                 case SWIM -> this.tickSwim(serverLevel, prevPos);
+                case SWIM_AHEAD -> this.tickSwimAhead(serverLevel);
+                case SWIM_SCAN -> this.tickSwimScan();
+                case SWIM_TURN -> this.tickSwimTurn(serverLevel);
             }
         } else {
             this.spawnTrailParticles(prevPos, this.position());
@@ -301,7 +331,8 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
         if (this.onGround() || this.isInWater() || this.phaseTicks >= MAX_FALL_TICKS) {
             if (this.isInWater()) {
-                this.beginSwim();
+                this.setPhase(Phase.SWIM_AHEAD);
+                this.phaseTicks = 0;
                 return;
             }
             this.setDeltaMovement(Vec3.ZERO);
@@ -319,7 +350,8 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.setXRot(0.0F);
 
         if (this.isInWater()) {
-            this.beginSwim();
+            // Walked into water: the walk-ahead carries on as a swim, keeping its progress.
+            this.setPhase(Phase.SWIM_AHEAD);
             return;
         }
 
@@ -337,7 +369,11 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
     private void tickScan() {
         this.noPhysics = false;
-        this.setDeltaMovement(Vec3.ZERO);
+        if (this.isInWater()) {
+            this.setPhase(Phase.SWIM_SCAN);
+            return;
+        }
+        this.settleOnGround();
         this.setYRot(this.lookYaw);
         this.setXRot(0.0F);
 
@@ -346,6 +382,13 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
             this.setPhase(Phase.TURN);
             this.phaseTicks = 0;
         }
+    }
+
+    /** Falls onto the floor if it is in the air, otherwise stays put. */
+    private void settleOnGround() {
+        Vec3 vel = this.onGround() ? Vec3.ZERO : new Vec3(0.0, this.getDeltaMovement().y * 0.98 - 0.055, 0.0);
+        this.move(MoverType.SELF, vel);
+        this.setDeltaMovement(vel);
     }
 
     private void stepSearch(ServerLevel serverLevel) {
@@ -424,6 +467,10 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
     private void tickTurn(ServerLevel serverLevel) {
         this.noPhysics = false;
+        if (this.isInWater()) {
+            this.setPhase(Phase.SWIM_TURN);
+            return;
+        }
         float t = Mth.clamp(this.phaseTicks / (float) TURN_TICKS, 0.0F, 1.0F);
         float smooth = t * t * (3.0F - 2.0F * t);
         float yaw = this.lookYaw + Mth.wrapDegrees(this.targetYaw - this.lookYaw) * smooth;
@@ -454,6 +501,114 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.swimReturning = false;
         this.ownerLostTicks = 0;
         this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    /**
+     * Released underwater, the scarab swims out ahead of its owner for the same time and distance as the land walk-ahead,
+     * then turns toward the destination. Leaves the water into a walk, and never rises above the surface.
+     */
+    private void tickSwimAhead(ServerLevel serverLevel) {
+        this.noPhysics = false;
+        if (this.hasDestination && this.hasArrived(serverLevel)) {
+            this.dissolve(serverLevel);
+            return;
+        }
+        if (!this.isInWater()) {
+            // Broke the surface: finish the walk-ahead on land instead of flying out of the water.
+            this.setPhase(Phase.WALK);
+            return;
+        }
+
+        Vec3 before = this.position();
+        Vec3 horiz = new Vec3(this.lookDir.x * WALK_SPEED, 0.0, this.lookDir.z * WALK_SPEED);
+        this.move(MoverType.SELF, new Vec3(horiz.x, this.swimDrift(before), horiz.z));
+        this.setDeltaMovement(this.position().subtract(before));
+        this.setYRot(this.lookYaw);
+        this.setXRot(0.0F);
+
+        if (this.phaseTicks >= WALK_TICKS || (this.horizontalCollision && this.phaseTicks >= 6)) {
+            this.setDeltaMovement(Vec3.ZERO);
+            if (this.hasDestination) {
+                this.targetYaw = yawTowards(this.position(), this.rawDestination, this.lookYaw);
+                this.setPhase(Phase.SWIM_TURN);
+            } else {
+                this.setPhase(Phase.SWIM_SCAN);
+            }
+            this.phaseTicks = 0;
+        }
+    }
+
+    /** Holds position in the water until the destination is known, like {@link #tickScan()} does on land. */
+    private void tickSwimScan() {
+        this.noPhysics = false;
+        if (!this.isInWater()) {
+            this.setPhase(Phase.SCAN);
+            return;
+        }
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setYRot(this.lookYaw);
+        this.setXRot(0.0F);
+
+        if (this.hasDestination) {
+            this.targetYaw = yawTowards(this.position(), this.rawDestination, this.lookYaw);
+            this.setPhase(Phase.SWIM_TURN);
+            this.phaseTicks = 0;
+        }
+    }
+
+    /**
+     * Water counterpart of {@link #tickTurn}: the same rotation curve, but the scarab decelerates to a stop while it turns.
+     */
+    private void tickSwimTurn(ServerLevel serverLevel) {
+        this.noPhysics = false;
+        if (this.hasDestination && this.hasArrived(serverLevel)) {
+            this.dissolve(serverLevel);
+            return;
+        }
+
+        float t = Mth.clamp(this.phaseTicks / (float) TURN_TICKS, 0.0F, 1.0F);
+        float smooth = t * t * (3.0F - 2.0F * t);
+        float yaw = this.lookYaw + Mth.wrapDegrees(this.targetYaw - this.lookYaw) * smooth;
+        this.setYRot(yaw);
+        this.setXRot(0.0F);
+
+        // Drift along the current facing, slowing down as the turn completes.
+        double rad = Math.toRadians(yaw);
+        double speed = WALK_SPEED * (1.0 - t);
+        Vec3 horiz = new Vec3(-Math.sin(rad) * speed, 0.0, Math.cos(rad) * speed);
+        Vec3 before = this.position();
+        this.move(MoverType.SELF, new Vec3(horiz.x, this.swimDrift(before), horiz.z));
+        this.setDeltaMovement(this.position().subtract(before));
+
+        if (this.phaseTicks >= TURN_TICKS) {
+            this.beginSwim();
+        }
+    }
+
+    /**
+     * Vertical velocity for the water-start phases. In water it sinks only gently and never rises above the surface.
+     * Out of the water it falls, and rests when it is on the ground.
+     */
+    private double swimDrift(Vec3 pos) {
+        if (this.onGround()) {
+            return 0.0;
+        }
+        if (!this.isInWater()) {
+            return this.getDeltaMovement().y * 0.98 - 0.055;
+        }
+        double ceiling = this.level().getHeight(Heightmap.Types.WORLD_SURFACE, Mth.floor(pos.x), Mth.floor(pos.z)) - SURFACE_MARGIN;
+        double vy = -SWIM_AHEAD_SINK + Math.sin(this.phaseTicks * 0.2) * 0.01;
+        if (pos.y + vy > ceiling) {
+            vy = ceiling - pos.y;
+        }
+        return vy;
+    }
+
+    private boolean hasArrived(ServerLevel level) {
+        Vec3 pos = this.position();
+        Vec3 goal = this.swimGoal(level);
+        return Math.hypot(goal.x - pos.x, goal.z - pos.z) <= SWIM_ARRIVE_HORIZONTAL
+                && Math.abs(goal.y - pos.y) <= SWIM_ARRIVE_VERTICAL;
     }
 
     private static boolean isWaterColumn(ServerLevel level, int x, int z) {
@@ -492,14 +647,13 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
             return;
         }
 
-        Vec3 pos = this.position();
-        Vec3 goal = this.swimGoal(serverLevel);
-        if (Math.hypot(goal.x - pos.x, goal.z - pos.z) <= SWIM_ARRIVE_HORIZONTAL
-                && Math.abs(goal.y - pos.y) <= SWIM_ARRIVE_VERTICAL) {
+        if (this.hasArrived(serverLevel)) {
             this.dissolve(serverLevel);
             return;
         }
 
+        Vec3 pos = this.position();
+        Vec3 goal = this.swimGoal(serverLevel);
         boolean wet = this.isInWater();
         Player owner = this.findOwner(serverLevel);
         Vec3 aim = goal;
@@ -911,15 +1065,28 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         }
     }
 
+    /**
+     * The animation for the current phase, chosen by the medium the scarab is actually in.
+     */
+    public MoveAnim moveAnim() {
+        return switch (this.getPhase()) {
+            case FALL, SCAN -> MoveAnim.IDLE;
+            case WALK, TURN -> MoveAnim.WALK;
+            case FLY -> MoveAnim.FLY;
+            // Paddling while in water; walking gait when the scarab wades out onto land.
+            case SWIM, SWIM_AHEAD, SWIM_TURN -> this.isInWater() ? MoveAnim.SWIM : MoveAnim.WALK;
+            case SWIM_SCAN -> this.isInWater() ? MoveAnim.SWIM : MoveAnim.IDLE;
+        };
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<SeekingScarabEntity>("move", 2, test -> {
-            RawAnimation anim = switch (test.animatable().getPhase()) {
-                case FALL, SCAN -> IDLE_ANIM;
-                case WALK, TURN -> WALK_ANIM;
+            RawAnimation anim = switch (test.animatable().moveAnim()) {
+                case IDLE -> IDLE_ANIM;
+                case WALK -> WALK_ANIM;
                 case FLY -> FLY_ANIM;
-                // Paddling while in water; walking gait when the scarab wades out onto land.
-                case SWIM -> test.animatable().isInWater() ? SWIM_ANIM : WALK_ANIM;
+                case SWIM -> SWIM_ANIM;
             };
             return test.setAndContinue(anim);
         }));
