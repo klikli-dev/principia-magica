@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.archaeology.relic;
 
+import com.klikli_dev.modonomicon.research.ResearchServices;
 import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
@@ -23,15 +24,15 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 /**
  * What a find knows about the excavating player, read once when the find is rolled. The payload types weigh their candidates from it, so
  * a payload type never reads the player itself.
  * <p>
- * The state is read on the server: the lexicon, the research facts, and the decrees, whose sequences are hidden from clients. A find is
- * only made once the player has started the mod, see {@link #started}. A solved decree is closed, so it carries no weight.
+ * The state is read on the server: the lexicon, the research facts, and the decrees, whose sequences are hidden from clients. Every player
+ * finds relics, new ones included: a fresh player has no decrees and no chains, so only the lexicon ostraca and the formula ostraca have
+ * candidates, see {@link RelicFinds}. A solved decree is closed, so it carries no weight.
  *
  * @param readItems   the item ids the player has read, see {@link Lexicon#data}.
  * @param knownChains the chains the player knows, see {@link Lexicon#knownChains}.
@@ -41,10 +42,12 @@ import java.util.Set;
 public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<OpenDecree> openDecrees, FindProfile profile) {
 
     /**
-     * The fact that marks the player as started: taking up the natron decree, which is the first note stage of the book. The value is the
-     * note fact of the natron decree, see {@code DecreeNotes#noteFact}; the content names it here, the datagen builds it from the decree.
+     * The fact that unlocks the Encrusted Relics entry of the book. The entry hangs from the Drying Slab entry, so the book requires the fact
+     * that the Drying Slab entry was viewed once. The book generates that fact from the entry's id, and it is granted when a player first
+     * finds a relic, see {@link #discover}, so a newcomer can learn what the relic is without the book's earlier entries.
      */
-    public static final Identifier STARTED_FACT = PrincipiaMagica.loc("decree_natron_note");
+    public static final Identifier DRYING_SLAB_VIEWED_FACT = Identifier.fromNamespaceAndPath(PrincipiaMagica.MODID,
+            "generated/principia/facts/entry_viewed_once/libation_drying_slab");
 
     /**
      * The number of known chains at which the lexicon breadth reaches its full effect on the decree tablets.
@@ -71,26 +74,29 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
     }
 
     /**
-     * @return true if the player started the mod: has taken up the natron decree, or has read at least one item.
+     * Tells the player that a relic is found: grants {@link #DRYING_SLAB_VIEWED_FACT}, which unlocks the Encrusted Relics entry, and syncs
+     * the research state. Does nothing if the player already has the fact.
      */
-    public static boolean started(ServerPlayer player) {
-        return ResearchStateManager.get().getStateFor(player).hasFact(STARTED_FACT) || !Lexicon.data(player).readItems().isEmpty();
+    public static void discover(ServerPlayer player) {
+        ResearchStateManager manager = ResearchStateManager.get();
+        if (manager.getStateFor(player).hasFact(DRYING_SLAB_VIEWED_FACT)) {
+            return;
+        }
+        ResearchServices.hooks().applyStateChange(player, () -> manager.grantFact(player, DRYING_SLAB_VIEWED_FACT));
+        manager.syncFor(player);
     }
 
     /**
      * @return the find context of the player at the default profile, see {@link #of(ServerPlayer, FindProfile)}.
      */
-    public static Optional<RelicFind> of(ServerPlayer player) {
+    public static RelicFind of(ServerPlayer player) {
         return of(player, FindProfile.DEFAULT);
     }
 
     /**
-     * @return the find context of the player, empty if the player has not started the mod, so that nothing is added to the loot.
+     * @return the find context of the player at the profile. Every player has one, a fresh player just has no open decrees.
      */
-    public static Optional<RelicFind> of(ServerPlayer player, FindProfile profile) {
-        if (!started(player)) {
-            return Optional.empty();
-        }
+    public static RelicFind of(ServerPlayer player, FindProfile profile) {
         var state = ResearchStateManager.get().getStateFor(player);
         List<OpenDecree> open = new ArrayList<>();
         for (var holder : player.level().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE).listElements().toList()) {
@@ -107,7 +113,7 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
             long seed = DecreeGaps.seedFor(player.getUUID(), id);
             open.add(new OpenDecree(id, decree, seed, decree.principles(), DecreeGaps.positions(decree, seed)));
         }
-        return Optional.of(new RelicFind(Set.copyOf(Lexicon.data(player).readItems()), Lexicon.knownChains(player), open, profile));
+        return new RelicFind(Set.copyOf(Lexicon.data(player).readItems()), Lexicon.knownChains(player), open, profile);
     }
 
     /**

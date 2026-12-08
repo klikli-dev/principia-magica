@@ -21,11 +21,11 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 import java.util.Optional;
 
 /**
- * The state-aware find of the brushing loot: on a brushed archaeology block, a player who started the mod may excavate an encrusted relic
- * instead of the vanilla find. The relic's payload is rolled from the player's state, see {@link RelicFinds}, at excavation.
+ * The state-aware find of the brushing loot: on a brushed archaeology block, a player may excavate an encrusted relic instead of the vanilla
+ * find. The relic's payload is rolled from the player's state, see {@link RelicFinds}, at excavation.
  * <p>
  * The modifier replaces the find of the table only when the roll hits. A brushed block gives one item, so the relic takes its place, and
- * otherwise the vanilla loot stays as it is. Nothing is added before the player started the mod, see {@link RelicFind#started}.
+ * otherwise the vanilla loot stays as it is. A found relic tells the player what it is, see {@link RelicFind#discover}.
  * <p>
  * One modifier is added per archaeology table (desert, ocean, trail), each with a {@code neoforge:loot_table_id} condition. Its
  * {@code profile} is the {@link FindProfile} inline in the JSON, so a table tunes its own chance, type weights and focus in data.
@@ -68,6 +68,7 @@ public class RelicFindModifier extends LootModifier {
         // A brushed block gives one item, so the relic takes the place of the vanilla find.
         generatedLoot.clear();
         generatedLoot.add(EncrustedRelicItem.create(payload.get()));
+        RelicFind.discover(player);
         return generatedLoot;
     }
 

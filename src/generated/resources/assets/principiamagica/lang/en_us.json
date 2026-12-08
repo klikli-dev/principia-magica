@@ -1068,7 +1068,7 @@
   "tooltip.principiamagica.decree_note.solved": "Solved: right-click to read it",
   "tooltip.principiamagica.decree_note.subject": "Decree: %s",
   "tooltip.principiamagica.decree_note.unbound": "Not begun: put it in a Scribe's Desk or right-click it to take it up",
-  "tooltip.principiamagica.encrusted_relic": "Silt and salt crust it. It must dry in the light before it can be read.",
+  "tooltip.principiamagica.encrusted_relic": "Silt and salt crust it. Dry it on a Drying Slab in the light, and the crust crumbles to show what is inside.",
   "tooltip.principiamagica.formula_ostracon": "Pour it into the offering slot of a Scribe's Desk, like a clay phial.",
   "tooltip.principiamagica.golem.material": "Material: %s",
   "tooltip.principiamagica.imbuement.modifiers": "Modifiers: %s",

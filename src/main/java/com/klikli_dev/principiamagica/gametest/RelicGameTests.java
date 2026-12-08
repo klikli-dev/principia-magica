@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloadType;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloads;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CompleteDecree;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CylinderSeal;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.WeatheredDecree;
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.LexiconOstraconItem;
@@ -215,16 +216,57 @@ public final class RelicGameTests {
     }
 
     /**
-     * Nothing is found before the player started the mod, and a find is rolled once the player has.
+     * A fresh player, with no decree and no chain, finds a relic with no gate. Only the ostraca have candidates: the decree tablets and the
+     * cylinder seals need an open decree, so they never turn up, and the formula ostraca still do.
      */
-    public static void findIsGatedUntilTheModIsStarted(GameTestHelper helper) {
+    public static void freshPlayerFindsARelicOfAnOstracon(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         FindProfile always = new FindProfile(1.0, Map.of());
         RandomSource random = RandomSource.create(7L);
 
-        helper.assertTrue(RelicFinds.roll(player, always, random).isEmpty(), "Nothing is found before the player started");
-        grant(player, RelicFind.STARTED_FACT);
-        helper.assertTrue(RelicFinds.roll(player, always, random).isPresent(), "A find is rolled once the player started");
+        RelicFind find = RelicFind.of(player);
+        helper.assertTrue(find.openDecrees().isEmpty(), "A fresh player has no open decree");
+        helper.assertTrue(WeatheredDecree.pool(find).candidates().isEmpty(), "A fresh player has no weathered tablet");
+        helper.assertTrue(CompleteDecree.pool(find).candidates().isEmpty(), "A fresh player has no complete tablet");
+        helper.assertTrue(CylinderSeal.pool(find).candidates().isEmpty(), "A fresh player has no seal to probe with");
+        helper.assertTrue(!LexiconOstracon.pool(find).candidates().isEmpty(), "A fresh player has lexicon ostraca");
+        helper.assertTrue(!FormulaOstracon.pool(find).candidates().isEmpty(), "A fresh player has formula ostraca");
+
+        boolean lexicon = false;
+        boolean formula = false;
+        for (int attempt = 0; attempt < 200; attempt++) {
+            RelicPayload payload = RelicFinds.roll(player, always, random).orElseThrow();
+            helper.assertTrue(payload instanceof LexiconOstracon || payload instanceof FormulaOstracon,
+                    "A fresh player finds only ostraca, got " + payload);
+            lexicon |= payload instanceof LexiconOstracon;
+            formula |= payload instanceof FormulaOstracon;
+        }
+        helper.assertTrue(lexicon && formula, "A fresh player finds both kinds of ostracon in 200 finds");
+        helper.succeed();
+    }
+
+    /**
+     * A find always holds a payload: with every pool empty, the find falls back to a lexicon ostracon, and the fallback names a chain.
+     */
+    public static void emptyPoolsFallBackToALexiconOstracon(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(13L);
+        RelicPayload payload = LexiconOstracon.fallback(random).orElseThrow();
+        helper.assertTrue(payload instanceof LexiconOstracon lexicon && !lexicon.item().getPath().isEmpty(),
+                "The fallback should be a lexicon ostracon of a chain, got " + payload);
+        helper.succeed();
+    }
+
+    /**
+     * A discovery grants the fact that unlocks the Encrusted Relics entry, once, and a second find does not grant it again.
+     */
+    public static void discoveryUnlocksTheEncrustedRelicsEntry(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var state = ResearchStateManager.get();
+        helper.assertTrue(!state.getStateFor(player).hasFact(RelicFind.DRYING_SLAB_VIEWED_FACT), "A new player has not discovered a relic");
+        RelicFind.discover(player);
+        helper.assertTrue(state.getStateFor(player).hasFact(RelicFind.DRYING_SLAB_VIEWED_FACT), "Finding a relic unlocks the entry");
+        RelicFind.discover(player);
+        helper.assertTrue(state.getStateFor(player).hasFact(RelicFind.DRYING_SLAB_VIEWED_FACT), "A second discovery keeps the fact");
         helper.succeed();
     }
 
@@ -233,12 +275,11 @@ public final class RelicGameTests {
      */
     public static void solvedDecreeIsClosed(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        grant(player, RelicFind.STARTED_FACT);
         grant(player, RelicFind.noteFactOf(PrincipiaResearch.DECREE_NATRON.id()));
-        helper.assertTrue(RelicFind.of(player).orElseThrow().openDecrees().size() == 1, "A taken up, unsolved decree is open");
+        helper.assertTrue(RelicFind.of(player).openDecrees().size() == 1, "A taken up, unsolved decree is open");
 
         grant(player, PrincipiaResearch.DECREE_NATRON.id());
-        helper.assertTrue(RelicFind.of(player).orElseThrow().openDecrees().isEmpty(), "A solved decree is not open");
+        helper.assertTrue(RelicFind.of(player).openDecrees().isEmpty(), "A solved decree is not open");
         helper.succeed();
     }
 
@@ -256,9 +297,8 @@ public final class RelicGameTests {
      */
     public static void weatheredDecreeIsPartlyFilled(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        grant(player, RelicFind.STARTED_FACT);
         grant(player, RelicFind.noteFactOf(PrincipiaResearch.DECREE_NATRON.id()));
-        RelicPayloadType.Pool pool = WeatheredDecree.pool(RelicFind.of(player).orElseThrow());
+        RelicPayloadType.Pool pool = WeatheredDecree.pool(RelicFind.of(player));
         helper.assertTrue(!pool.candidates().isEmpty(), "A taken up decree with gaps can weather into a tablet");
 
         WeatheredDecree tablet = (WeatheredDecree) pool.candidates().get(0).make().apply(RandomSource.create(3L));
@@ -279,9 +319,8 @@ public final class RelicGameTests {
      */
     public static void completeDecreeIsSolvedAndGrantsItsFact(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        grant(player, RelicFind.STARTED_FACT);
         grant(player, RelicFind.noteFactOf(PrincipiaResearch.DECREE_NATRON.id()));
-        RelicPayloadType.Pool pool = CompleteDecree.pool(RelicFind.of(player).orElseThrow());
+        RelicPayloadType.Pool pool = CompleteDecree.pool(RelicFind.of(player));
         helper.assertTrue(!pool.candidates().isEmpty(), "A taken up decree can give a complete tablet");
 
         ItemStack tablet = pool.candidates().get(0).make().apply(RandomSource.create(5L)).unwrap();
@@ -296,26 +335,22 @@ public final class RelicGameTests {
     }
 
     /**
-     * The find replaces the vanilla find of a brushed block only when a brush dug it, and only once the player started the mod. Before that,
-     * and for any other tool, the vanilla loot stays exactly as it is.
+     * The find replaces the vanilla find of a brushed block only when a brush dug it. For any other tool the vanilla loot stays exactly as it
+     * is, and a fresh player's brush finds relics like anyone's.
      */
-    public static void brushFindReplacesVanillaLootOnlyWhenStarted(GameTestHelper helper) {
+    public static void brushFindReplacesVanillaLoot(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         RelicFindModifier modifier = new RelicFindModifier(new LootItemCondition[0], IGlobalLootModifier.DEFAULT_PRIORITY, FindProfile.DEFAULT);
         ItemStack brush = new ItemStack(Items.BRUSH);
         ItemStack pickaxe = new ItemStack(Items.WOODEN_PICKAXE);
 
-        List<ItemStack> beforeStart = applyFind(helper, modifier, player, brush);
-        helper.assertTrue(beforeStart.size() == 1 && beforeStart.get(0).is(Items.BRICK), "Before the mod is started the vanilla loot stays, got " + beforeStart);
-
-        grant(player, RelicFind.STARTED_FACT);
         boolean found = false;
         for (int attempt = 0; attempt < 200; attempt++) {
             List<ItemStack> loot = applyFind(helper, modifier, player, brush);
             helper.assertTrue(loot.size() == 1, "A brushed block gives one item, got " + loot.size());
             found |= loot.get(0).is(ItemRegistry.ENCRUSTED_RELIC.get());
         }
-        helper.assertTrue(found, "A brush on a started player finds a relic in 200 digs");
+        helper.assertTrue(found, "A brush on a fresh player finds a relic in 200 digs");
 
         for (int attempt = 0; attempt < 20; attempt++) {
             List<ItemStack> other = applyFind(helper, modifier, player, pickaxe);
@@ -325,33 +360,26 @@ public final class RelicGameTests {
     }
 
     /**
-     * The desert well table, rolled as brushing rolls it, gives relics to a started player through the global loot modifiers, and never to a
-     * player who has not started the mod. This checks the datagen activation and the modifier together.
+     * The desert well table, rolled as brushing rolls it, gives relics to a fresh player through the global loot modifiers. This checks the
+     * datagen activation and the modifier together.
      */
-    public static void brushedDesertWellYieldsRelicOnlyWhenStarted(GameTestHelper helper) {
+    public static void brushedDesertWellYieldsRelicToAFreshPlayer(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         LootTable table = helper.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("minecraft", "archaeology/desert_well")));
         ItemStack brush = new ItemStack(Items.BRUSH);
 
-        boolean foundBeforeStart = false;
-        for (long seed = 1; seed <= 100; seed++) {
-            foundBeforeStart |= table.getRandomItems(brushParams(helper, player, brush), seed).stream().anyMatch(stack -> stack.is(ItemRegistry.ENCRUSTED_RELIC.get()));
-        }
-        helper.assertTrue(!foundBeforeStart, "Before the mod is started the desert well gives no relic");
-
-        grant(player, RelicFind.STARTED_FACT);
         boolean found = false;
         for (long seed = 1; seed <= 200; seed++) {
             found |= table.getRandomItems(brushParams(helper, player, brush), seed).stream().anyMatch(stack -> stack.is(ItemRegistry.ENCRUSTED_RELIC.get()));
         }
-        helper.assertTrue(found, "Once started, the desert well yields a relic through the loot modifier");
+        helper.assertTrue(found, "A fresh player's desert well yields a relic through the loot modifier");
         helper.succeed();
     }
 
     /**
      * The relic find modifiers reach the live loot pipeline: the server's loot modifier manager holds the modifier of every archaeology site,
-     * and the desert well table, rolled as brushing rolls it, gives relics to a started player through them.
+     * and the desert well table, rolled as brushing rolls it, gives relics to a fresh player through them.
      */
     public static void relicFindModifiersAreLoadedIntoTheLootPipeline(GameTestHelper helper) {
         LootModifierManager manager = (LootModifierManager) helper.getLevel().getServer().getServerResources().managers()
@@ -362,7 +390,6 @@ public final class RelicGameTests {
         }
 
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        grant(player, RelicFind.STARTED_FACT);
         LootTable desertWell = helper.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("minecraft", "archaeology/desert_well")));
         ItemStack brush = new ItemStack(Items.BRUSH);
@@ -370,7 +397,7 @@ public final class RelicGameTests {
         for (long seed = 1; seed <= 200; seed++) {
             found |= desertWell.getRandomItems(brushParams(helper, player, brush), seed).stream().anyMatch(stack -> stack.is(ItemRegistry.ENCRUSTED_RELIC.get()));
         }
-        helper.assertTrue(found, "Once started, the desert well yields a relic through the loot modifier");
+        helper.assertTrue(found, "The desert well yields a relic through the loot modifier");
         helper.succeed();
     }
 
@@ -416,11 +443,10 @@ public final class RelicGameTests {
     }
 
     /**
-     * The chance of a profile decides whether a started player's brush finds a relic: a zero chance never finds one, a full chance always does.
+     * The chance of a profile decides whether a brush finds a relic: a zero chance never finds one, a full chance always does.
      */
     public static void profileChanceGatesTheFind(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        grant(player, RelicFind.STARTED_FACT);
         RandomSource random = RandomSource.create(11L);
         FindProfile never = new FindProfile(0.0, Map.of());
         FindProfile always = new FindProfile(1.0, Map.of());

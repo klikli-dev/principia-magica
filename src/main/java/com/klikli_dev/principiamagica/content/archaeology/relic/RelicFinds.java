@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.archaeology.relic;
 
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.LexiconOstracon;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -18,7 +19,8 @@ import java.util.function.ToDoubleFunction;
  * Rolls the payload of an encrusted relic for a player. Two weighted choices: first the type, by its pool weight times the profile's type
  * weight, then the candidate of that type, by the candidate weight.
  * <p>
- * Nothing is rolled before the player started the mod, see {@link RelicFind#started}, and nothing is rolled if no type has a candidate.
+ * Every player can find relics. If no type has a candidate, the find falls back to a lexicon ostracon, see {@link LexiconOstracon#fallback}, so
+ * a find always holds a payload, unless the world has no chain at all.
  */
 public final class RelicFinds {
 
@@ -26,18 +28,18 @@ public final class RelicFinds {
     }
 
     /**
-     * @return a rolled payload, or empty if the find does not turn up a relic: the player has not started the mod, the profile's chance
-     * misses, or no payload is possible.
+     * @return a rolled payload, or empty if the find does not turn up a relic: the profile's chance misses, or the world has no chain to
+     * record.
      */
     public static Optional<RelicPayload> roll(ServerPlayer player, FindProfile profile, RandomSource random) {
-        Optional<RelicFind> find = RelicFind.of(player, profile);
-        if (find.isEmpty() || random.nextDouble() >= profile.chance()) {
+        if (random.nextDouble() >= profile.chance()) {
             return Optional.empty();
         }
+        RelicFind find = RelicFind.of(player, profile);
 
         List<Weighted<RelicPayloadType.Pool>> types = new ArrayList<>();
         for (RelicPayloadType<?> type : PrincipiaMagicaRegistries.RELIC_PAYLOAD_TYPE) {
-            RelicPayloadType.Pool pool = type.roller().apply(find.get());
+            RelicPayloadType.Pool pool = type.roller().apply(find);
             if (pool.weight() <= 0.0 || pool.candidates().isEmpty()) {
                 continue;
             }
@@ -48,14 +50,14 @@ public final class RelicFinds {
 
         Weighted<RelicPayloadType.Pool> type = pick(types, Weighted::weight, random);
         if (type == null) {
-            return Optional.empty();
+            return LexiconOstracon.fallback(random);
         }
         List<Weighted<RelicPayloadType.Candidate>> candidates = new ArrayList<>();
         for (RelicPayloadType.Candidate candidate : type.value().candidates()) {
             candidates.add(new Weighted<>(candidate.weight(), candidate));
         }
         Weighted<RelicPayloadType.Candidate> candidate = pick(candidates, Weighted::weight, random);
-        return candidate == null ? Optional.empty() : Optional.of(candidate.value().make().apply(random));
+        return candidate == null ? LexiconOstracon.fallback(random) : Optional.of(candidate.value().make().apply(random));
     }
 
     /**

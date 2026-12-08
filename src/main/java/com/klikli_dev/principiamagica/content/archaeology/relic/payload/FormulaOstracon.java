@@ -23,8 +23,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -52,6 +54,11 @@ public record FormulaOstracon(Chain chain) implements RelicPayload {
      */
     public static final int FIT_WEIGHT = 6;
 
+    /**
+     * The weight of every chain while no open gap is related to any chain, see {@link #pool}.
+     */
+    public static final double BASE_WEIGHT = 1.0;
+
     @Override
     public RelicPayloadType<?> type() {
         return RelicPayloadTypeRegistry.FORMULA_OSTRACON.get();
@@ -63,7 +70,9 @@ public record FormulaOstracon(Chain chain) implements RelicPayload {
     }
 
     /**
-     * One candidate per distinct offering chain that matters to the open gaps. A pool is empty if no open decree is related to any chain.
+     * One candidate per distinct offering chain. While an open gap is related to some chain, only the related chains are weighed, so a
+     * player with open decrees gets the same odds as before. Otherwise, as for a fresh player with no open gap, every chain weighs
+     * {@link #BASE_WEIGHT}, so the formula ostraca still turn up. Never empty while there is an offering.
      */
     public static RelicPayloadType.Pool pool(RelicFind find) {
         Set<Chain> chains = new LinkedHashSet<>();
@@ -71,17 +80,26 @@ public record FormulaOstracon(Chain chain) implements RelicPayload {
             Offerings.get(item).map(Offering::chain).ifPresent(chains::add);
         }
 
-        List<RelicPayloadType.Candidate> candidates = new ArrayList<>();
+        Map<Chain, Double> related = new LinkedHashMap<>();
         for (Chain chain : chains) {
             List<Holder<Principle>> principles = Decree.expand(chain.links());
             double weight = find.fitsAnyOpenGap(principles) ? FIT_WEIGHT : find.relevance(principles);
+            if (weight > 0.0) {
+                related.put(chain, weight);
+            }
+        }
+        boolean anyRelated = !related.isEmpty();
+
+        List<RelicPayloadType.Candidate> candidates = new ArrayList<>();
+        for (Chain chain : chains) {
+            double weight = anyRelated ? related.getOrDefault(chain, 0.0) : BASE_WEIGHT;
             if (weight <= 0.0) {
                 continue;
             }
             if (!find.knownChains().contains(chain)) {
                 weight *= 2.0;
             }
-            weight *= find.profile().focusScale(principles);
+            weight *= find.profile().focusScale(Decree.expand(chain.links()));
             candidates.add(new RelicPayloadType.Candidate(weight, random -> new FormulaOstracon(chain)));
         }
         return candidates.isEmpty() ? RelicPayloadType.Pool.EMPTY : new RelicPayloadType.Pool(TYPE_WEIGHT, candidates);

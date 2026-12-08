@@ -566,7 +566,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("item.principiamagica.copper_stylus", "Copper Stylus");
         this.add("item.principiamagica.scribes_brush", "Scribe's Brush");
         this.add("item.principiamagica.encrusted_relic", "Encrusted Relic");
-        this.add("tooltip.principiamagica.encrusted_relic", "Silt and salt crust it. It must dry in the light before it can be read.");
+        this.add("tooltip.principiamagica.encrusted_relic", "Silt and salt crust it. Dry it on a Drying Slab in the light, and the crust crumbles to show what is inside.");
         this.add("item.principiamagica.lexicon_ostracon", "Inscribed Ostracon (Lexicon)");
         this.add("tooltip.principiamagica.lexicon_ostracon", "Read it in hand to record its chain in your lexicon.");
         this.add("item.principiamagica.formula_ostracon", "Inscribed Ostracon (Formula)");

@@ -120,17 +120,15 @@ public final class SightPreview {
     }
 
     /**
-     * @return the principles at the open gaps of the player's decrees. Empty if the player has not started the mod, see {@link RelicFind#of}.
+     * @return the principles at the open gaps of the player's decrees. Empty if the player has no open decree, see {@link RelicFind#of}.
      */
     private static List<Holder<Principle>> openGapAnswers(ServerPlayer player, FindProfile profile) {
         List<Holder<Principle>> answers = new ArrayList<>();
-        RelicFind.of(player, profile).ifPresent(find -> {
-            for (RelicFind.OpenDecree open : find.openDecrees()) {
-                for (int gap : open.gaps()) {
-                    answers.add(open.principles().get(gap));
-                }
+        for (RelicFind.OpenDecree open : RelicFind.of(player, profile).openDecrees()) {
+            for (int gap : open.gaps()) {
+                answers.add(open.principles().get(gap));
             }
-        });
+        }
         return answers;
     }
 

@@ -992,8 +992,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_RECHARGES_AT_THE_TROUGH =
             TEST_FUNCTIONS.register("cylinder_seal_recharges_at_the_trough", () -> CylinderSealGameTests::cylinderSealRechargesAtTheTrough);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIND_IS_GATED_UNTIL_THE_MOD_IS_STARTED =
-            TEST_FUNCTIONS.register("find_is_gated_until_the_mod_is_started", () -> RelicGameTests::findIsGatedUntilTheModIsStarted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FRESH_PLAYER_FINDS_A_RELIC_OF_AN_OSTRACON =
+            TEST_FUNCTIONS.register("fresh_player_finds_a_relic_of_an_ostracon", () -> RelicGameTests::freshPlayerFindsARelicOfAnOstracon);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EMPTY_POOLS_FALL_BACK_TO_A_LEXICON_OSTRACON =
+            TEST_FUNCTIONS.register("empty_pools_fall_back_to_a_lexicon_ostracon", () -> RelicGameTests::emptyPoolsFallBackToALexiconOstracon);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISCOVERY_UNLOCKS_THE_ENCRUSTED_RELICS_ENTRY =
+            TEST_FUNCTIONS.register("discovery_unlocks_the_encrusted_relics_entry", () -> RelicGameTests::discoveryUnlocksTheEncrustedRelicsEntry);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_DECREE_IS_CLOSED =
             TEST_FUNCTIONS.register("solved_decree_is_closed", () -> RelicGameTests::solvedDecreeIsClosed);
@@ -1001,11 +1007,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WEATHERED_DECREE_IS_PARTLY_FILLED =
             TEST_FUNCTIONS.register("weathered_decree_is_partly_filled", () -> RelicGameTests::weatheredDecreeIsPartlyFilled);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUSH_FIND_REPLACES_VANILLA_LOOT_ONLY_WHEN_STARTED =
-            TEST_FUNCTIONS.register("brush_find_replaces_vanilla_loot_only_when_started", () -> RelicGameTests::brushFindReplacesVanillaLootOnlyWhenStarted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUSH_FIND_REPLACES_VANILLA_LOOT =
+            TEST_FUNCTIONS.register("brush_find_replaces_vanilla_loot", () -> RelicGameTests::brushFindReplacesVanillaLoot);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUSHED_DESERT_WELL_YIELDS_RELIC_ONLY_WHEN_STARTED =
-            TEST_FUNCTIONS.register("brushed_desert_well_yields_relic_only_when_started", () -> RelicGameTests::brushedDesertWellYieldsRelicOnlyWhenStarted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUSHED_DESERT_WELL_YIELDS_RELIC_TO_A_FRESH_PLAYER =
+            TEST_FUNCTIONS.register("brushed_desert_well_yields_relic_to_a_fresh_player", () -> RelicGameTests::brushedDesertWellYieldsRelicToAFreshPlayer);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_FIND_MODIFIERS_ARE_LOADED_INTO_THE_LOOT_PIPELINE =
             TEST_FUNCTIONS.register("relic_find_modifiers_are_loaded_into_the_loot_pipeline", () -> RelicGameTests::relicFindModifiersAreLoadedIntoTheLootPipeline);
@@ -2014,12 +2020,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, FORMULA_OSTRACON_FILLS_A_FITTING_GAP, environment, structure, 40, 0);
         registerTest(event, FORMULA_OSTRACON_THAT_DOES_NOT_FIT_PROBES, environment, structure, 40, 0);
         registerTest(event, RELIC_PAYLOADS_ROUND_TRIP_THEIR_CODEC, environment, structure, 40, 0);
-        registerTest(event, FIND_IS_GATED_UNTIL_THE_MOD_IS_STARTED, environment, structure, 40, 0);
+        registerTest(event, FRESH_PLAYER_FINDS_A_RELIC_OF_AN_OSTRACON, environment, structure, 40, 0);
+        registerTest(event, EMPTY_POOLS_FALL_BACK_TO_A_LEXICON_OSTRACON, environment, structure, 40, 0);
+        registerTest(event, DISCOVERY_UNLOCKS_THE_ENCRUSTED_RELICS_ENTRY, environment, structure, 40, 0);
         registerTest(event, SOLVED_DECREE_IS_CLOSED, environment, structure, 40, 0);
         registerTest(event, WEATHERED_DECREE_IS_PARTLY_FILLED, environment, structure, 40, 0);
         registerTest(event, COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT, environment, structure, 40, 0);
-        registerTest(event, BRUSH_FIND_REPLACES_VANILLA_LOOT_ONLY_WHEN_STARTED, environment, structure, 40, 0);
-        registerTest(event, BRUSHED_DESERT_WELL_YIELDS_RELIC_ONLY_WHEN_STARTED, environment, structure, 40, 0);
+        registerTest(event, BRUSH_FIND_REPLACES_VANILLA_LOOT, environment, structure, 40, 0);
+        registerTest(event, BRUSHED_DESERT_WELL_YIELDS_RELIC_TO_A_FRESH_PLAYER, environment, structure, 40, 0);
         registerTest(event, RELIC_FIND_MODIFIERS_ARE_LOADED_INTO_THE_LOOT_PIPELINE, environment, structure, 40, 0);
         registerTest(event, FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES, environment, structure, 40, 0);
         registerTest(event, FOCUSED_PROFILE_RAISES_THE_LEXICON_CANDIDATES, environment, structure, 40, 0);

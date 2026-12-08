@@ -22,7 +22,7 @@ import java.util.Map;
  * The focus biases the candidate chains of the ostraca: a chain whose principles are in the focus weighs up to {@code 1 + focusBoost}
  * times as much, by the share of its principles that are in the focus. A chain with no focus principle keeps its weight.
  *
- * @param chance      the chance that a brushed block yields an encrusted relic, if the player started the mod and a payload is possible.
+ * @param chance      the chance that a brushed block yields an encrusted relic. A find always holds a payload, see {@link RelicFinds}.
  * @param typeWeights a multiplier per payload type id, applied to the weight of the type. Types not listed have multiplier 1.
  * @param focus       the ids of the principles the location favours, such as {@code principiamagica:silt}.
  * @param focusBoost  how much a chain made only of focus principles outweighs a chain with none. Zero turns the focus off.

@@ -19,6 +19,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * An inscribed ostracon for the lexicon: it records the chain of one item when it is read in the hand. The payload is the item, and reading it
@@ -79,5 +81,22 @@ public record LexiconOstracon(Identifier item) implements RelicPayload {
             candidates.add(new RelicPayloadType.Candidate(weight, random -> new LexiconOstracon(item)));
         }
         return candidates.isEmpty() ? RelicPayloadType.Pool.EMPTY : new RelicPayloadType.Pool(TYPE_WEIGHT, candidates);
+    }
+
+    /**
+     * The last resort of a find, when no type has a candidate: an ostracon of a random offering item, known or not. Empty only if no item
+     * has an offering, so a world with no chains gives no relic.
+     */
+    public static Optional<RelicPayload> fallback(RandomSource random) {
+        List<Identifier> items = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (Offerings.get(item).isPresent()) {
+                items.add(BuiltInRegistries.ITEM.getKey(item));
+            }
+        }
+        if (items.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new LexiconOstracon(items.get(random.nextInt(items.size()))));
     }
 }

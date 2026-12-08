@@ -14,8 +14,8 @@ import com.klikli_dev.principiamagica.registry.ItemRegistry;
 /**
  * The encrusted relics: the finds of the brush, their drying on the Drying Slab, the inscribed ostraca and the decree tablets.
  * <p>
- * The entry is research-gated by the Drying Slab it hangs from. The finds themselves start once the player takes up the natron decree, see
- * {@code RelicFind#started}; the entry does not repeat that gate, because the natron note stage is already the one of the natron entry.
+ * The entry hangs from the Drying Slab entry, so the book requires that entry to be viewed once. A newcomer who finds a relic gets that
+ * fact at once, see {@code RelicFind#discover}, so the entry opens for them without the earlier entries.
  */
 public class EncrustedRelicEntry extends PrincipiaEntryProvider {
 

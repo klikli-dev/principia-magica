@@ -14,8 +14,8 @@ import com.klikli_dev.principiamagica.registry.ItemRegistry;
 /**
  * The cylinder seals: the limited-charge probes of the note, found in the field and recharged in the Imbuing Trough.
  * <p>
- * The entry hangs from the encrusted relics, which are the only way to find a seal. The finds are gated by the natron note, see
- * {@code RelicFind#started}, so the entry does not repeat that gate.
+ * The entry hangs from the encrusted relics, which are the only way to find a seal. A seal is found in a relic like any other payload, and
+ * needs an open decree to probe, so a newcomer finds only the ostraca at first.
  */
 public class CylinderSealsEntry extends PrincipiaEntryProvider {
 
