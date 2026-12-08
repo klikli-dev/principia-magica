@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.datagen.particle;
 
-import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.registry.ParticleTypeRegistry;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
@@ -28,9 +27,5 @@ public class PrincipiaMagicaParticleDescriptionProvider extends ParticleDescript
                 Identifier.withDefaultNamespace("generic_1"),
                 Identifier.withDefaultNamespace("generic_2"),
                 Identifier.withDefaultNamespace("generic_3"));
-        // The placeholder sparkle sprites, see textures/particle. An art pass replaces the images and keeps the names.
-        this.spriteSet(ParticleTypeRegistry.SIGHT_SPARKLE.get(),
-                PrincipiaMagica.loc("sight_sparkle_0"),
-                PrincipiaMagica.loc("sight_sparkle_1"));
     }
 }
