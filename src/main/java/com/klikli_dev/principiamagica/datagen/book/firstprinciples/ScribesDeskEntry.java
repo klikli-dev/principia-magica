@@ -57,7 +57,7 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
                 A phial poured into the desk is spent, and the phial comes back empty. If its chain fits the decree, one place it fits is filled: the one covering the selected gap, or else the leftmost. If not, the chain becomes a row of the probe table, on the selected gap.""");
 
         this.notebookPage("readings", """
-                My readings are listed beside the desk. A reading fills a gap only when its whole chain lines up with the links I already know beside that gap. Those that fit are highlighted, and a click on one fills one place it lines up with, for nothing: the place covering the selected gap, or else the leftmost. A reading that fits elsewhere stays listed, so a click again fills the next place.
+                My readings are listed beside the desk. A reading fills a gap only when its whole chain lines up with the links I already know beside that gap. Only those that fit are listed, and a click on one fills one place it lines up with, for nothing: the place covering the selected gap, or else the leftmost. A reading that fits elsewhere stays listed, so a click again fills the next place.
                 \\
                 \\
                 Cross out a candidate in a gap's grid when it cannot be right. A click on it again brings it back.""");
