@@ -25,7 +25,7 @@ import java.util.Map;
 
 /**
  * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, and the frames and sparkles drawn for
- * them. {@code SightGlintFrames} draws the frames, and this class spawns the sparkles.
+ * them. {@link SightGlintFrames} draws the frames, and this class spawns the sparkles.
  * <p>
  * The scan is incremental and cached. Each client tick checks a budget of blocks from a cube around the player, the sweep, and keeps the
  * glints it finds. A sweep of the cube takes {@code volume / budget} ticks, so a block change is seen within one sweep, without a hook on

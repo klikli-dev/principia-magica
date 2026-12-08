@@ -16,7 +16,9 @@ import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlot;
 import com.klikli_dev.principiamagica.content.sight.client.EyeReader;
+import com.klikli_dev.principiamagica.content.sight.client.SightGlintFrames;
 import com.klikli_dev.principiamagica.content.sight.client.SightGlints;
+import com.klikli_dev.principiamagica.content.sight.client.SightRenderTypes;
 import com.klikli_dev.principiamagica.content.sight.client.SightSparkleParticle;
 import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
@@ -76,6 +78,7 @@ public class PrincipiaMagicaClient {
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterSpecialModelRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterFluidModels);
         modEventBus.addListener(WorkplaceRenderTypes::onRegisterRenderPipelines);
+        modEventBus.addListener(SightRenderTypes::onRegisterRenderPipelines);
         modEventBus.addListener(EyeSlot::onRegisterKeyMappings);
         modEventBus.addListener(EyeSlotHud::onRegisterGuiLayers);
         LibationClientEffects.install(new LibationEffects());
@@ -106,6 +109,8 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(ClientSight::onClientTick);
         NeoForge.EVENT_BUS.addListener(ClientSight::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(SightGlints::onClientTick);
+        SightGlintFrames sightGlintFrames = new SightGlintFrames();
+        NeoForge.EVENT_BUS.addListener(sightGlintFrames::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(ScarabInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onClientTick);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onLoggingOut);
