@@ -36,9 +36,6 @@ public class ExcavationSitesEntry extends PrincipiaEntryProvider {
         this.notebookPage("trail", """
                 Trail ruins are the most generous site in the field, and they are loam, sap and silt. Weathered decree tablets come up most often here, and so do the formula ostraca for quickened clay, the axioms, the kudurru, and the chains of the scribe's desk.""");
 
-        this.notebookPage("scriptoria", """
-                Buried scriptoria are rare, and they lie under the sand of the desert, the badlands and the savanna. They are a scribe's room that fell in on itself. The roof is sand, so the brush opens it from above, and a weathered pillar stands on the surface over it. Inside are the scribe's desk, the shelves and a chest. The finds lean to decrees: weathered tablets and complete decrees, and the exalted alabaster, stele and veil.""");
-
         this.scribePage("scribe",
                 "The ground keeps a record of its own. Each ruin holds what its people held most, and the hand that digs learns it from the dust.");
     }

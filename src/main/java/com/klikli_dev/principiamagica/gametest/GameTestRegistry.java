@@ -1025,23 +1025,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROFILE_CHANCE_GATES_THE_FIND =
             TEST_FUNCTIONS.register("profile_chance_gates_the_find", () -> RelicGameTests::profileChanceGatesTheFind);
 
-    // --- Buried scriptoria ---
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIPTORIA_STRUCTURE_IS_REGISTERED =
-            TEST_FUNCTIONS.register("scriptoria_structure_is_registered", () -> BuriedScriptoriaGameTests::scriptoriaStructureIsRegistered);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIPTORIA_IS_A_DESERT_SCARAB_TARGET =
-            TEST_FUNCTIONS.register("scriptoria_is_a_desert_scarab_target", () -> BuriedScriptoriaGameTests::scriptoriaIsADesertScarabTarget);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIPTORIA_LOOT_YIELDS_ITS_FINDS =
-            TEST_FUNCTIONS.register("scriptoria_loot_yields_its_finds", () -> BuriedScriptoriaGameTests::scriptoriaLootYieldsItsFinds);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIPTORIA_PROFILE_FAVOURS_DECREES =
-            TEST_FUNCTIONS.register("scriptoria_profile_favours_decrees", () -> BuriedScriptoriaGameTests::scriptoriaProfileFavoursDecrees);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIPTORIA_BRUSH_YIELDS_RELIC_ONLY_WHEN_STARTED =
-            TEST_FUNCTIONS.register("scriptoria_brush_yields_relic_only_when_started", () -> BuriedScriptoriaGameTests::scriptoriaBrushYieldsRelicOnlyWhenStarted);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCARAB_CHARGES_WITH_PURE_GLEAM =
             TEST_FUNCTIONS.register("scarab_charges_with_pure_gleam", () -> SeekingScarabGameTests::chargesWithPureGleam);
 
@@ -1663,7 +1646,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerCylinderSealTests(event, environment, structure);
         registerScribesBrushTests(event, environment, structure);
         registerRelicTests(event, environment, structure);
-        registerScriptoriaTests(event, environment, structure);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -2037,14 +2019,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SCARAB_FALLING_INTO_WATER_SWIMS, environment, structure, 100, 0);
         registerTest(event, SCARAB_SWIM_LEASH_HOLDS_NEAR_OWNER, environment, structure, 200, 0);
         registerTest(event, SCARAB_SWIM_DISSOLVES_ON_ARRIVAL, environment, structure, 40, 0);
-    }
-
-    private static void registerScriptoriaTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
-        registerTest(event, SCRIPTORIA_STRUCTURE_IS_REGISTERED, environment, structure, 40, 0);
-        registerTest(event, SCRIPTORIA_IS_A_DESERT_SCARAB_TARGET, environment, structure, 40, 0);
-        registerTest(event, SCRIPTORIA_LOOT_YIELDS_ITS_FINDS, environment, structure, 40, 0);
-        registerTest(event, SCRIPTORIA_PROFILE_FAVOURS_DECREES, environment, structure, 40, 0);
-        registerTest(event, SCRIPTORIA_BRUSH_YIELDS_RELIC_ONLY_WHEN_STARTED, environment, structure, 40, 0);
     }
 
     private static void registerTest(

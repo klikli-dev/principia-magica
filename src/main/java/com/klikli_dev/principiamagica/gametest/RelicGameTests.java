@@ -22,7 +22,6 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.Formula
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.LexiconOstraconItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.FormulaOstracon;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.LexiconOstracon;
-import com.klikli_dev.principiamagica.content.archaeology.scriptoria.BuriedScriptoria;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
@@ -87,8 +86,7 @@ public final class RelicGameTests {
             PrincipiaMagica.loc("relic_find_archaeology_ocean_ruin_cold"),
             PrincipiaMagica.loc("relic_find_archaeology_ocean_ruin_warm"),
             PrincipiaMagica.loc("relic_find_archaeology_trail_ruins_common"),
-            PrincipiaMagica.loc("relic_find_archaeology_trail_ruins_rare"),
-            PrincipiaMagica.loc("relic_find_archaeology_buried_scriptoria")
+            PrincipiaMagica.loc("relic_find_archaeology_trail_ruins_rare")
     );
 
     private RelicGameTests() {
@@ -353,7 +351,7 @@ public final class RelicGameTests {
 
     /**
      * The relic find modifiers reach the live loot pipeline: the server's loot modifier manager holds the modifier of every archaeology site,
-     * and the buried scriptoria table, rolled as brushing rolls it, gives relics to a started player through them.
+     * and the desert well table, rolled as brushing rolls it, gives relics to a started player through them.
      */
     public static void relicFindModifiersAreLoadedIntoTheLootPipeline(GameTestHelper helper) {
         LootModifierManager manager = (LootModifierManager) helper.getLevel().getServer().getServerResources().managers()
@@ -365,14 +363,14 @@ public final class RelicGameTests {
 
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         grant(player, RelicFind.STARTED_FACT);
-        LootTable scriptoria = helper.getLevel().getServer().reloadableRegistries()
-                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, BuriedScriptoria.LOOT_TABLE.identifier()));
+        LootTable desertWell = helper.getLevel().getServer().reloadableRegistries()
+                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("minecraft", "archaeology/desert_well")));
         ItemStack brush = new ItemStack(Items.BRUSH);
         boolean found = false;
         for (long seed = 1; seed <= 200; seed++) {
-            found |= scriptoria.getRandomItems(brushParams(helper, player, brush), seed).stream().anyMatch(stack -> stack.is(ItemRegistry.ENCRUSTED_RELIC.get()));
+            found |= desertWell.getRandomItems(brushParams(helper, player, brush), seed).stream().anyMatch(stack -> stack.is(ItemRegistry.ENCRUSTED_RELIC.get()));
         }
-        helper.assertTrue(found, "Once started, the buried scriptoria yields a relic through the loot modifier");
+        helper.assertTrue(found, "Once started, the desert well yields a relic through the loot modifier");
         helper.succeed();
     }
 
@@ -461,7 +459,7 @@ public final class RelicGameTests {
      * The loot parameters of a brushed archaeology block: the origin, the brushing player, the brush and the player's luck, as
      * {@code BrushableBlockEntity} gives them.
      */
-    static LootParams brushParams(GameTestHelper helper, ServerPlayer player, ItemStack tool) {
+    private static LootParams brushParams(GameTestHelper helper, ServerPlayer player, ItemStack tool) {
         return new LootParams.Builder(helper.getLevel())
                 .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                 .withParameter(LootContextParams.THIS_ENTITY, player)
@@ -482,7 +480,7 @@ public final class RelicGameTests {
                 .orElseThrow().value();
     }
 
-    static void grant(ServerPlayer player, Identifier fact) {
+    private static void grant(ServerPlayer player, Identifier fact) {
         ResearchServices.hooks().applyStateChange(player, () -> ResearchStateManager.get().grantFact(player, fact));
     }
 }

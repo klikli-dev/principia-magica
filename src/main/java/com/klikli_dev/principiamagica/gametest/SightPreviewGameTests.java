@@ -6,7 +6,6 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
-import com.klikli_dev.principiamagica.content.archaeology.scriptoria.BuriedScriptoria;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.research.decree.Mark;
 import com.klikli_dev.principiamagica.content.sight.SightPreview;
@@ -90,8 +89,6 @@ public final class SightPreviewGameTests {
                 "The desert well should map to the desert profile");
         helper.assertTrue(FindProfiles.forTable(Identifier.withDefaultNamespace("archaeology/trail_ruins_rare")).equals(Optional.of(FindProfiles.TRAIL)),
                 "The rare trail ruins should map to the trail profile");
-        helper.assertTrue(FindProfiles.forTable(BuriedScriptoria.LOOT_TABLE.identifier()).equals(Optional.of(FindProfiles.SCRIPTORIA)),
-                "The buried scriptoria should map to the scriptoria profile");
         helper.assertTrue(FindProfiles.forTable(PrincipiaMagica.loc("archaeology/unknown")).isEmpty(), "A table that is not a site should map to nothing");
         helper.succeed();
     }

@@ -5,7 +5,6 @@
 package com.klikli_dev.principiamagica.content.archaeology.relic;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
-import com.klikli_dev.principiamagica.content.archaeology.scriptoria.BuriedScriptoria;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
@@ -25,8 +24,6 @@ import java.util.Optional;
  *     Cistern leads Brine, Sinew and Veil. Formula ostraca lean that way.</li>
  *     <li>Trail ruins: Loam, Sap, Silt. Golems and practical craft: Quickened Clay, Axioms (Loam, Shard, Mire cores), Kudurru and the
  *     Scribe's Desk chains. Weathered decree tablets, formula ostraca and cylinder seals (the clay of the craft) lean that way.</li>
- *     <li>Buried scriptoria: mixed and exalted principles (Alabaster, Stele, Veil). T2 and T3 decrees and predecessor lore: the weathered
- *     tablets, the complete decrees and the cylinder seals lean up. The rarest site, with the highest chance.</li>
  * </ul>
  * A table that has no profile gets {@link FindProfile#DEFAULT}.
  */
@@ -74,22 +71,6 @@ public final class FindProfiles {
             1.0);
 
     /**
-     * The buried scriptoria, the rarest site. The research focus is the decrees: weathered tablets and complete decrees weigh up, and the
-     * exalted principles of the focus (Alabaster, Stele, Veil) raise the ostraca that carry them.
-     */
-    public static final FindProfile SCRIPTORIA = new FindProfile(
-            0.5,
-            Map.of(
-                    PrincipiaMagica.loc("weathered_decree"), 2.0,
-                    PrincipiaMagica.loc("complete_decree"), 1.5,
-                    PrincipiaMagica.loc("cylinder_seal"), 2.0),
-            List.of(
-                    PrincipiaMagica.loc("alabaster"),
-                    PrincipiaMagica.loc("stele"),
-                    PrincipiaMagica.loc("veil")),
-            1.0);
-
-    /**
      * The archaeology tables that brushing draws from, each with the find profile of its site. The loot modifiers are written from this map by
      * datagen, see {@code PrincipiaMagicaGlobalLootModifierProvider}. The Sight reads it too, to lean the preview of a suspicious block toward
      * the site it lies in, see {@link #forTable}.
@@ -100,8 +81,7 @@ public final class FindProfiles {
             Identifier.withDefaultNamespace("archaeology/ocean_ruin_cold"), OCEAN,
             Identifier.withDefaultNamespace("archaeology/ocean_ruin_warm"), OCEAN,
             Identifier.withDefaultNamespace("archaeology/trail_ruins_common"), TRAIL,
-            Identifier.withDefaultNamespace("archaeology/trail_ruins_rare"), TRAIL,
-            BuriedScriptoria.LOOT_TABLE.identifier(), SCRIPTORIA);
+            Identifier.withDefaultNamespace("archaeology/trail_ruins_rare"), TRAIL);
 
     /**
      * @return the find profile of the site whose archaeology table has the id, empty for a table that is not a site.
