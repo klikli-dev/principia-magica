@@ -27,7 +27,9 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -172,6 +174,7 @@ public final class DeskActions {
         }
         int crossed = crossedOutCount(next) - before;
         if (crossed <= 0) {
+            playDud(player);
             return fail(player, "message.principiamagica.scribes_desk.seal_nothing_to_cross");
         }
 
@@ -378,6 +381,15 @@ public final class DeskActions {
 
     private static void playSound(ServerPlayer player, SoundEvent sound) {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS);
+    }
+
+    /**
+     * The dud of a seal that would rule nothing out: vanilla's dispenser fail click, sent to this player alone. The seal keeps its charge, and the
+     * action bar says why, so the click tells the player that the press did nothing.
+     */
+    private static void playDud(ServerPlayer player) {
+        player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.DISPENSER_FAIL), SoundSource.PLAYERS,
+                player.getX(), player.getY(), player.getZ(), 1.0F, 1.0F, player.level().getRandom().nextLong()));
     }
 
     private static Optional<Desk> openDesk(ServerPlayer player, Container noteSlot) {
