@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlot;
 import com.klikli_dev.principiamagica.content.sight.client.EyeReader;
 import com.klikli_dev.principiamagica.content.sight.client.SightGlints;
+import com.klikli_dev.principiamagica.content.sight.client.SightSparkleParticle;
 import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
@@ -141,6 +142,7 @@ public class PrincipiaMagicaClient {
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleTypeRegistry.PRINCIPLE_DRIP.get(), PrincipleDripParticle.Provider::new);
         event.registerSpriteSet(ParticleTypeRegistry.PRINCIPLE_SPLASH.get(), PrincipleSplashParticle.Provider::new);
+        event.registerSpriteSet(ParticleTypeRegistry.SIGHT_SPARKLE.get(), SightSparkleParticle.Provider::new);
     }
 
     public static void onRegisterSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
