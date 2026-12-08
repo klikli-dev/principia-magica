@@ -52,6 +52,13 @@ final class DeskDrawing {
     }
 
     /**
+     * Draws the title of a lower column in its header, one pixel under the top of the header rectangle.
+     */
+    static void header(GuiGraphicsExtractor graphics, Font font, Rect header, Component title) {
+        graphics.text(font, title, header.x(), header.y() + 1, GuiStyles.TEXT_PRIMARY, false);
+    }
+
+    /**
      * Draws an empty-state hint of a lower column. Every hint of the lower columns comes through here, so they share the colour, the wrapping,
      * the top left alignment and the position, see {@link ScribesDeskLayout#hintArea}. The text is clipped to the hint's area.
      */

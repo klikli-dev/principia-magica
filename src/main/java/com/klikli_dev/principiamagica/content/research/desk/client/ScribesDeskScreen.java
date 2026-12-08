@@ -75,18 +75,12 @@ import java.util.stream.Collectors;
 public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> implements GuiHost, NoSightEye {
 
     private static final int FLASH_COLOR = 0x66FFFFFF;
-    /**
-     * The x of the mark glyph and of the mark's word in a probe row, relative to the probe list's left edge.
-     */
-    private static final int PROBE_MARK_X = 18;
-    private static final int PROBE_WORD_X = 31;
     private static final int HINT_COLOR = 0xFF2BB6A8;
     private static final int DIM_COLOR = 0x88E3B384;
 
     private final DeskScrollArea decreeScroll = new DeskScrollArea(ScribesDeskLayout.DECREE, true, ScribesDeskLayout.CARTOUCHE_STEP,
             ScribesDeskLayout.DECREE_SCROLLBAR);
-    private final DeskScrollArea probeScroll = new DeskScrollArea(ScribesDeskLayout.PROBE_AREA, false, ScribesDeskLayout.ROW_PITCH,
-            ScribesDeskLayout.verticalBar(ScribesDeskLayout.PROBE_AREA));
+    private final DeskProbeColumn probeColumn = new DeskProbeColumn(this.font, this.state);
     private final DeskScrollArea candidateScroll = new DeskScrollArea(ScribesDeskLayout.CANDIDATE_AREA, false, ScribesDeskLayout.ROW_PITCH,
             ScribesDeskLayout.verticalBar(ScribesDeskLayout.CANDIDATE_AREA));
     private final DeskScrollArea readingsScroll = new DeskScrollArea(ScribesDeskLayout.READINGS_AREA, false, ScribesDeskLayout.ROW_PITCH,
@@ -228,7 +222,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             return;
         }
 
-        this.drawProbeColumn(graphics, data.get(), mouseX, mouseY);
+        this.probeColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get());
         this.drawCandidateColumn(graphics, data.get(), decree.get(), mouseX, mouseY);
         this.drawReadingsColumn(graphics, data.get(), mouseX, mouseY);
 
@@ -245,7 +239,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private void updateLengths(DecreeNoteData data, Decree decree) {
         DeskView view = this.menu.view();
         this.decreeScroll.length(Math.max(0, view.length() * ScribesDeskLayout.CARTOUCHE_STEP - (ScribesDeskLayout.CARTOUCHE_STEP - ScribesDeskLayout.CARTOUCHE_SIZE)));
-        this.probeScroll.length(this.shownProbes(data).size() * ScribesDeskLayout.ROW_PITCH);
+        this.probeColumn.updateLength(data);
         int columns = ScribesDeskLayout.CANDIDATE_COLUMNS;
         this.candidateScroll.length(((eligible(decree.tier()).size() + columns - 1) / columns) * ScribesDeskLayout.ROW_PITCH);
         this.readingsScroll.length(this.sortedReadings().size() * ScribesDeskLayout.ROW_PITCH);
@@ -314,90 +308,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         int glyphY = ScribesDeskLayout.GLYPH_Y;
         data.bestMark(position).ifPresent(value -> DeskSprites.mark(value).extractRenderState(graphics, glyphX, glyphY,
                 ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE));
-    }
-
-    /**
-     * @return the probes the list shows: the probes made on the selected gap, newest first. Without a selected gap, none.
-     */
-    private List<DecreeNoteData.Probe> shownProbes(DecreeNoteData data) {
-        return this.state.selectedGap() < 0 ? List.of() : data.probesAt(this.state.selectedGap());
-    }
-
-    /**
-     * Draws the probe list of the selected gap: its header, then one row per probe, newest first. A row is the source (the item, or the
-     * chain of a libation), the glyph of the probe's mark, and the mark's word. The row under the mouse is highlighted and has a tooltip.
-     */
-    private void drawProbeColumn(GuiGraphicsExtractor graphics, DecreeNoteData data, int mouseX, int mouseY) {
-        // The legend heads the probe column, so it is part of the probe content: it is hidden with the rest once the decree is solved.
-        this.drawLegend(graphics, mouseX, mouseY);
-
-        Rect header = ScribesDeskLayout.HEADER_PROBES;
-        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.probes"), header.x(), header.y() + 1,
-                GuiStyles.TEXT_PRIMARY, false);
-
-        List<DecreeNoteData.Probe> probes = this.shownProbes(data);
-        if (probes.isEmpty()) {
-            String key = this.state.selectedGap() < 0 ? "gui.principiamagica.scribes_desk.select_gap_probes" : "gui.principiamagica.scribes_desk.no_probes";
-            DeskDrawing.hint(graphics, this.font, Component.translatable(key), ScribesDeskLayout.PROBE_COLUMN);
-            return;
-        }
-
-        if (this.state.takeProbeFollow()) {
-            this.probeScroll.scrollToStart();
-        }
-        Rect area = this.probeScroll.area();
-        int hovered = this.probeIndexAt(mouseX - this.leftPos, mouseY - this.topPos, probes.size());
-
-        this.probeScroll.clip(graphics);
-        for (int index = 0; index < probes.size(); index++) {
-            DecreeNoteData.Probe probe = probes.get(index);
-            int y = area.y() + this.probeScroll.itemPosition(index);
-            if (index == hovered) {
-                Rect row = ScribesDeskLayout.probeRow(y);
-                graphics.fill(row.x(), row.y(), row.right(), row.bottom(), GuiStyles.ROW_HIGHLIGHT);
-            }
-            this.drawSource(graphics, probe, area.x() + 1, y);
-            DeskSprites.mark(probe.mark()).extractRenderState(graphics, area.x() + PROBE_MARK_X, y + 3, ScribesDeskLayout.GLYPH_SIZE,
-                    ScribesDeskLayout.GLYPH_SIZE);
-            graphics.text(this.font, DeskText.markLabel(probe.mark()), area.x() + PROBE_WORD_X, y + 4, GuiStyles.TEXT_PRIMARY, false);
-        }
-        this.probeScroll.unclip(graphics);
-        this.probeScroll.drawBar(graphics, mouseX - this.leftPos, mouseY - this.topPos);
-
-        if (hovered >= 0) {
-            graphics.setTooltipForNextFrame(this.font, this.probeTooltip(probes.get(hovered)), Optional.empty(), mouseX, mouseY);
-        }
-    }
-
-    /**
-     * @return the index in the shown probes of the row under the point, -1 if the point is not on a row.
-     */
-    private int probeIndexAt(double mx, double my, int count) {
-        if (!this.probeScroll.contains(mx, my)) {
-            return -1;
-        }
-        int index = this.probeScroll.indexAt(mx, my);
-        return index >= 0 && index < count ? index : -1;
-    }
-
-    /**
-     * Draws the source of a probe row in the 12 pixel icon slot: the item, or the first principle of the chain of a poured libation. Both
-     * fill the same slot at the same position. A longer chain is listed in the probe's tooltip, not drawn, since a "+N" would collide with
-     * the mark glyph that follows the slot.
-     */
-    private void drawSource(GuiGraphicsExtractor graphics, DecreeNoteData.Probe probe, int x, int y) {
-        int size = ScribesDeskLayout.PROBE_ICON;
-        int left = x + 2;
-        int top = y + (ScribesDeskLayout.ROW_PITCH - size) / 2;
-        Either<Identifier, Chain> source = probe.source();
-        if (source.left().isPresent()) {
-            BuiltInRegistries.ITEM.getOptional(source.left().get()).ifPresent(item -> DeskDrawing.itemSmall(graphics, new ItemStack(item), left, top, size));
-        } else {
-            List<Link> links = source.right().orElse(Chain.EMPTY).links();
-            if (!links.isEmpty()) {
-                DeskDrawing.principleSmall(graphics, links.getFirst().principle(), left, top, size);
-            }
-        }
     }
 
     /**
@@ -491,23 +401,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         }
         this.readingsScroll.unclip(graphics);
         this.readingsScroll.drawBar(graphics, mouseX - this.leftPos, mouseY - this.topPos);
-    }
-
-    /**
-     * Draws the legend of the mark glyphs, right aligned on the probe header line, with a tooltip on each glyph.
-     */
-    private void drawLegend(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int x = ScribesDeskLayout.LEGEND.x();
-        int y = ScribesDeskLayout.LEGEND.y();
-        for (Mark mark : Mark.values()) {
-            DeskSprites.mark(mark).extractRenderState(graphics, x, y, ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE);
-            if (isOver(mouseX - this.leftPos, mouseY - this.topPos, x, y, ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE)) {
-                graphics.setTooltipForNextFrame(this.font,
-                        List.of(DeskText.markTooltip(mark), Component.translatable("tooltip.principiamagica.scribes_desk.mark_shared")),
-                        Optional.empty(), mouseX, mouseY);
-            }
-            x += ScribesDeskLayout.LEGEND_STEP;
-        }
     }
 
     /**
@@ -642,11 +535,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private boolean deskMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         double x = mouseX - this.leftPos;
         double y = mouseY - this.topPos;
-        if (this.probeScroll.contains(x, y)) {
-            this.probeScroll.wheel(scrollY);
-            return true;
-        }
-        for (DeskScrollArea list : List.of(this.decreeScroll, this.candidateScroll, this.readingsScroll)) {
+        for (DeskScrollArea list : this.scrollAreas()) {
             if (list.contains(x, y)) {
                 list.wheel(scrollY);
                 return true;
@@ -667,7 +556,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      * The lists of the desk, all scrolled the same way: the decree row, the probes, the candidates and the readings.
      */
     private List<DeskScrollArea> scrollAreas() {
-        return List.of(this.decreeScroll, this.probeScroll, this.candidateScroll, this.readingsScroll);
+        return List.of(this.decreeScroll, this.probeColumn.scroll(), this.candidateScroll, this.readingsScroll);
     }
 
     /**
@@ -722,34 +611,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         if (this.state.ensureSelection(data)) {
             this.candidateScroll.scrollToStart();
         }
-    }
-
-    /**
-     * The principles of a probe's source, as a chain. An item's principles are its offering chain, which the player knows once the item is
-     * probed. A poured libation's are its chain.
-     */
-    private Chain probePrinciples(DecreeNoteData.Probe probe) {
-        if (probe.source().right().isPresent()) {
-            return probe.source().right().get();
-        }
-        return BuiltInRegistries.ITEM.getOptional(probe.source().left().orElseThrow())
-                .flatMap(Offerings::get)
-                .map(offering -> offering.chain())
-                .orElse(Chain.EMPTY);
-    }
-
-    /**
-     * The tooltip of a probe row, three lines. The first names the principles of the probe's source, in the chain's colours and order, as
-     * "Principles:", or as "Principle:" for a single one. The second says what the mark means for them, in the singular for a single one.
-     * The third, in grey, says that marks never say where a chain fits.
-     */
-    private List<Component> probeTooltip(DecreeNoteData.Probe probe) {
-        Chain principles = this.probePrinciples(probe);
-        boolean single = principles.links().stream().map(Link::principle).distinct().count() == 1;
-        Component heading = Component.translatable(single ? "tooltip.principiamagica.scribes_desk.probe.principle"
-                : "tooltip.principiamagica.scribes_desk.probe.principles", principles.text());
-        Component mark = Component.translatable("tooltip.principiamagica.scribes_desk.probe_mark." + probe.mark().getSerializedName() + (single ? ".one" : ".many"));
-        return List.of(heading, mark, Component.translatable("tooltip.principiamagica.scribes_desk.probe.note").withStyle(ChatFormatting.GRAY));
     }
 
     /**
