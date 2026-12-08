@@ -255,7 +255,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("tooltip.principiamagica.scribes_desk.idle_profane", "%s has no principles, so it cannot be offered");
         this.add("tooltip.principiamagica.scribes_desk.idle_empty_phial", "The phial is empty: fill it before pouring");
         this.add("tooltip.principiamagica.scribes_desk.readings", "Readings that fit this decree now. A click fills one place where the whole chain lines up with the known neighbours: the one at the selected gap if it covers it, else the leftmost. The reading stays listed while it fits elsewhere.");
-        this.add("gui.principiamagica.scribes_desk.readings_empty", "No reading fits yet. Read more items with Sight, by sacrificing, or by dissolving.");
+        this.add("gui.principiamagica.scribes_desk.readings_empty", "No fitting readings. Read more items with Sight, by sacrificing, or by dissolving.");
         this.add("tooltip.principiamagica.scribes_desk.fills_one", "Its whole chain lines up: a click fills gap %s");
         this.add("tooltip.principiamagica.scribes_desk.fills_many", "Its whole chain lines up: a click fills gaps %s");
         this.add("tooltip.principiamagica.scribes_desk.candidates", "Rule out principles the probes exclude. A none probe rules out its related principles for you. This is your scratchpad; it does not fill the gap.");
