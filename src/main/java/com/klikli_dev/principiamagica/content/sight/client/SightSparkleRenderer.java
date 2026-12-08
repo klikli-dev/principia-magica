@@ -9,9 +9,11 @@ import com.klikli_dev.principiamagica.content.sight.SightSparkleShell;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.logging.LogUtils;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -19,10 +21,14 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+
+import java.util.LinkedHashMap;
+import java.util.SequencedMap;
 
 /**
- * Draws the sparkle shell of each Sight glint, see {@link SightSparkleShell}: a camera-facing sprite for each slot, in one buffer per frame, through
- * the cover, see {@link SightRenderTypes}.
+ * Draws the sparkle shell of each Sight glint, see {@link SightSparkleShell}: a camera-facing sprite for each slot, one fixed buffer per sprite,
+ * through the cover, see {@link SightRenderTypes}.
  * <p>
  * A slot twinkles in a triangle over its life, and swells in a sine. The fade of the glint and the distance fade set the alpha of its sprite, so a
  * glint fades in and out, and the far ones thin out. The sparkles are tinted with the Sight blue, lightened toward white so their cores read as light.
@@ -30,6 +36,8 @@ import org.jspecify.annotations.Nullable;
  * Client only, and not covered by GameTests. The placement and the lifecycle are tested, see {@code SightGlintGameTests}.
  */
 public final class SightSparkleRenderer {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final int BUFFER_SIZE = 65536;
 
@@ -62,7 +70,25 @@ public final class SightSparkleRenderer {
 
     private MultiBufferSource.@Nullable BufferSource buffers;
 
+    /**
+     * Set after an unexpected error while drawing, so the sparkles stop for the rest of the session instead of crashing the game.
+     */
+    private boolean disabled;
+
     public void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentParticles event) {
+        if (this.disabled) {
+            return;
+        }
+
+        try {
+            this.render(event);
+        } catch (RuntimeException e) {
+            this.disabled = true;
+            LOGGER.error("Disabled the Sight sparkles for this session after an unexpected error while drawing them.", e);
+        }
+    }
+
+    private void render(RenderLevelStageEvent.AfterTranslucentParticles event) {
         int count = SightGlints.frameCount();
         Minecraft minecraft = Minecraft.getInstance();
         if (count == 0 || minecraft.level == null) {
@@ -75,8 +101,9 @@ public final class SightSparkleRenderer {
         Vector3fc left = camera.leftVector();
         Vector3fc up = camera.upVector();
         PoseStack.Pose pose = event.getPoseStack().last();
-        VertexConsumer first = this.buffers().getBuffer(SightRenderTypes.SPARKLE_0);
-        VertexConsumer second = this.buffers().getBuffer(SightRenderTypes.SPARKLE_1);
+        MultiBufferSource.BufferSource buffers = this.buffers();
+        VertexConsumer first = buffers.getBuffer(SightRenderTypes.SPARKLE_0);
+        VertexConsumer second = buffers.getBuffer(SightRenderTypes.SPARKLE_1);
         for (int i = 0; i < count; i++) {
             SightGlints.Glint glint = SightGlints.frame(i);
             float alpha = glint.fade * distanceFade(glint.target, position);
@@ -84,12 +111,19 @@ public final class SightSparkleRenderer {
                 this.shell(first, second, pose, glint, position, left, up, alpha, partialTick);
             }
         }
-        this.buffers().endBatch();
+        buffers.endBatch();
     }
 
+    /**
+     * Buffer source with a fixed buffer per sparkle render type. The vanilla shared buffer holds one render type at a time: requesting the
+     * second sprite ends the batch of the first, so the first consumer would no longer accept vertices.
+     */
     private MultiBufferSource.BufferSource buffers() {
         if (this.buffers == null) {
-            this.buffers = MultiBufferSource.immediate(new ByteBufferBuilder(BUFFER_SIZE));
+            SequencedMap<RenderType, ByteBufferBuilder> fixed = new LinkedHashMap<>();
+            fixed.put(SightRenderTypes.SPARKLE_0, new ByteBufferBuilder(BUFFER_SIZE));
+            fixed.put(SightRenderTypes.SPARKLE_1, new ByteBufferBuilder(BUFFER_SIZE));
+            this.buffers = MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(BUFFER_SIZE));
         }
         return this.buffers;
     }
