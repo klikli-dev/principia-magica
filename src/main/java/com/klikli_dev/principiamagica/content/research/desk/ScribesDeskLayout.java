@@ -324,10 +324,18 @@ public final class ScribesDeskLayout {
     public static final int READING_ICON_STEP = 14;
     public static final int READING_ICON_MAX = 4;
     /**
-     * The solved stamp, left of the solved text in the lower area.
+     * The solved panel fills the lower area. Its stamp is centred vertically in it, with the two text lines beside it, centred against the stamp.
+     * The text rectangle reserves two lines of the vanilla font, {@link #SOLVED_LINE_HEIGHT}, and a gap, so the drawn lines centre in it.
      */
+    public static final Rect SOLVED_AREA = new Rect(INSET, LOWER_Y, CONTENT.width(), LOWER_BOTTOM - LOWER_Y);
     public static final int STAMP_SIZE = 32;
-    public static final Rect STAMP = new Rect(INSET, LOWER_Y, STAMP_SIZE, STAMP_SIZE);
+    public static final Rect STAMP = new Rect(SOLVED_AREA.x(), SOLVED_AREA.y() + (SOLVED_AREA.height() - STAMP_SIZE) / 2, STAMP_SIZE, STAMP_SIZE);
+    public static final int SOLVED_TEXT_GAP = 8;
+    public static final int SOLVED_LINE_HEIGHT = 9;
+    public static final int SOLVED_LINE_GAP = 2;
+    public static final int SOLVED_TEXT_HEIGHT = 2 * SOLVED_LINE_HEIGHT + SOLVED_LINE_GAP;
+    public static final Rect SOLVED_TEXT = new Rect(STAMP.right() + SOLVED_TEXT_GAP, STAMP.y() + (STAMP_SIZE - SOLVED_TEXT_HEIGHT) / 2,
+            SOLVED_AREA.right() - STAMP.right() - SOLVED_TEXT_GAP, SOLVED_TEXT_HEIGHT);
 
     /**
      * The player inventory panel, centred below the upper panel. Its content inset is the same border plus padding as the upper panel, so
@@ -415,7 +423,9 @@ public final class ScribesDeskLayout {
         rects.add(TUTORIAL_PREV);
         rects.add(TUTORIAL_NEXT);
         rects.add(TUTORIAL_PAGE);
+        rects.add(SOLVED_AREA);
         rects.add(STAMP);
+        rects.add(SOLVED_TEXT);
         return rects;
     }
 

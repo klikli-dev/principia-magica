@@ -602,6 +602,22 @@ public class DeskGameTests {
                 "The legend sits on the header line, clear of the title");
         helper.assertTrue(menu.getSlot(1).x == ScribesDeskLayout.OFFERING_X && menu.getSlot(1).y == ScribesDeskLayout.OFFERING_Y,
                 "Offering slot position");
+
+        // The solved panel: the stamp is centred in the lower area, and the two lines are centred against the stamp. Odd sizes may be one
+        // pixel off, so the centres may differ by one.
+        var solvedArea = ScribesDeskLayout.SOLVED_AREA;
+        var stamp = ScribesDeskLayout.STAMP;
+        var solvedText = ScribesDeskLayout.SOLVED_TEXT;
+        helper.assertTrue(solvedArea.y() == ScribesDeskLayout.LOWER_Y && solvedArea.bottom() == ScribesDeskLayout.LOWER_BOTTOM,
+                "The solved panel fills the lower area");
+        helper.assertTrue(Math.abs((stamp.y() - solvedArea.y()) - (solvedArea.bottom() - stamp.bottom())) <= 1,
+                "The stamp is centred vertically in the lower area");
+        helper.assertTrue(Math.abs((solvedText.y() + solvedText.height() / 2) - (stamp.y() + stamp.height() / 2)) <= 1,
+                "The solved text is centred against the stamp");
+        helper.assertTrue(solvedText.height() >= 2 * ScribesDeskLayout.SOLVED_LINE_HEIGHT && solvedText.x() >= stamp.right(),
+                "The solved text has two lines and lies right of the stamp");
+        helper.assertTrue(solvedText.insideOf(solvedArea) && stamp.insideOf(solvedArea) && solvedArea.insideOf(content),
+                "The solved panel lies inside the content");
         helper.assertTrue(menu.getSlot(2).x == ScribesDeskLayout.PLAYER_INVENTORY_X && menu.getSlot(2).y == ScribesDeskLayout.PLAYER_MAIN_Y,
                 "First player inventory slot position");
         helper.assertTrue(menu.getSlot(menu.slots.size() - 1).y == ScribesDeskLayout.PLAYER_HOTBAR_Y, "Last hotbar slot position");

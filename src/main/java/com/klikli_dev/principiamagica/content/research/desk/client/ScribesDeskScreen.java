@@ -575,12 +575,21 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         }
     }
 
+    /**
+     * Draws the solved panel: the stamp centred in the lower area, and its two lines centred against the stamp. The lines are centred in
+     * their rectangle with the font's own line height, so a different font metric still centres them.
+     */
     private void drawSolved(GuiGraphicsExtractor graphics) {
         Rect stamp = ScribesDeskLayout.STAMP;
         DeskSprites.SOLVED_STAMP.extractRenderState(graphics, stamp.x(), stamp.y(), stamp.width(), stamp.height());
-        int x = stamp.right() + 8;
-        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.solved"), x, stamp.y() + 4, GuiStyles.TEXT_PRIMARY, false);
-        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.solved_hint"), x, stamp.y() + 16, GuiStyles.TEXT_SECONDARY, false);
+
+        Rect text = ScribesDeskLayout.SOLVED_TEXT;
+        int blockHeight = 2 * this.font.lineHeight + ScribesDeskLayout.SOLVED_LINE_GAP;
+        int y = text.y() + (text.height() - blockHeight) / 2;
+        int secondY = y + this.font.lineHeight + ScribesDeskLayout.SOLVED_LINE_GAP;
+        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.solved"), text.x(), y, GuiStyles.TEXT_PRIMARY, false);
+        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.solved_hint"), text.x(), secondY, GuiStyles.TEXT_SECONDARY,
+                false);
     }
 
     /**
