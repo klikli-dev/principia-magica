@@ -715,6 +715,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_EDGE_PHASE_LOOPS =
             TEST_FUNCTIONS.register("sight_glint_edge_phase_loops", () -> SightGlintGameTests::glintEdgePhaseRunsOnceAroundTheFrame);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL =
+            TEST_FUNCTIONS.register("sight_glint_sparkle_slots_on_shell", () -> SightGlintGameTests::sparkleSlotsSitJustOutsideTheShell);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_DETERMINISTIC_PER_BLOCK =
+            TEST_FUNCTIONS.register("sight_glint_sparkle_deterministic_per_block", () -> SightGlintGameTests::sparkleShellIsDeterministicPerBlock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_STAGGER_AND_LOOP =
+            TEST_FUNCTIONS.register("sight_glint_sparkle_stagger_and_loop", () -> SightGlintGameTests::sparkleSlotsStaggerAndLoop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_ENVELOPE =
+            TEST_FUNCTIONS.register("sight_glint_sparkle_envelope", () -> SightGlintGameTests::sparkleEnvelopeTwinklesInAndOut);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLAB_QUEUE_KEEPS_INSERTION_ORDER_ACROSS_OWNERS =
             TEST_FUNCTIONS.register("slab_queue_keeps_insertion_order_across_owners", () -> LexiconGameTests::queueKeepsInsertionOrderAcrossOwners);
 
@@ -1628,6 +1640,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SIGHT_GLINT_FRAME_TRACES_CUBE, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_LOOP_PHASE_IN_RANGE, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_EDGE_PHASE_LOOPS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_SPARKLE_DETERMINISTIC_PER_BLOCK, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_SPARKLE_STAGGER_AND_LOOP, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_SPARKLE_ENVELOPE, environment, structure, 40, 0);
 
         registerTest(event, SIGHT_PREVIEW_FAVOURS_FIRST_FOCUS, environment, structure, 40, 0);
         registerTest(event, SIGHT_PREVIEW_PICKS_EXACT_GAP, environment, structure, 40, 0);

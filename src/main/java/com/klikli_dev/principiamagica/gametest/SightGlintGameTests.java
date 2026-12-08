@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.sight.SightGlintFrame;
 import com.klikli_dev.principiamagica.content.sight.SightGlintRule;
+import com.klikli_dev.principiamagica.content.sight.SightSparkleShell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
@@ -25,6 +26,11 @@ public final class SightGlintGameTests {
      * The suspicious block. It stands on a stone floor one block below, and the cover is stacked above it.
      */
     private static final BlockPos ORIGIN = new BlockPos(3, 2, 3);
+
+    /**
+     * The tolerance of the float checks.
+     */
+    private static final double EPSILON = 1.0E-5D;
 
     private SightGlintGameTests() {
     }
@@ -139,6 +145,120 @@ public final class SightGlintGameTests {
                     "The phase should be continuous from edge " + edge + " to edge " + (edge + 1));
         }
         helper.succeed();
+    }
+
+    /**
+     * Every slot of the sparkle shell sits on the shell: just outside one face of the block, at the face offset, and within the inflated block
+     * across the face. Over a long run every one of the six faces is used.
+     */
+    public static void sparkleSlotsSitJustOutsideTheShell(GameTestHelper helper) {
+        SightSparkleShell shell = new SightSparkleShell(ORIGIN);
+        Set<Integer> faces = new HashSet<>();
+        for (int tick = 0; tick < 300; tick++) {
+            for (int slot = 0; slot < SightSparkleShell.SLOT_COUNT; slot++) {
+                int faceAxes = 0;
+                for (int axis = 0; axis < 3; axis++) {
+                    double value = shell.position(slot, axis);
+                    if (Math.abs(value + SightSparkleShell.FACE_OFFSET) < EPSILON || Math.abs(value - (1.0D + SightSparkleShell.FACE_OFFSET)) < EPSILON) {
+                        faceAxes++;
+                        faces.add(axis * 2 + (value > 0.5D ? 1 : 0));
+                    } else {
+                        helper.assertTrue(value >= -SightSparkleShell.INFLATE - EPSILON && value <= 1.0D + SightSparkleShell.INFLATE + EPSILON,
+                                "Slot " + slot + " should lie within the inflated block across its face, got " + value + " on axis " + axis);
+                    }
+                }
+                helper.assertTrue(faceAxes == 1, "Slot " + slot + " should sit just outside exactly one face, at tick " + tick);
+            }
+            shell.tick();
+        }
+        helper.assertTrue(faces.size() == 6, "Slots should spread over all six faces, got " + faces.size());
+        helper.succeed();
+    }
+
+    /**
+     * The same block always gets the same shell, so the pattern is stable when the player looks away and back, and a neighbouring block differs.
+     */
+    public static void sparkleShellIsDeterministicPerBlock(GameTestHelper helper) {
+        SightSparkleShell first = new SightSparkleShell(ORIGIN);
+        SightSparkleShell again = new SightSparkleShell(ORIGIN);
+        SightSparkleShell neighbour = new SightSparkleShell(ORIGIN.east());
+        boolean neighbourDiffers = false;
+        for (int tick = 0; tick < 200; tick++) {
+            for (int slot = 0; slot < SightSparkleShell.SLOT_COUNT; slot++) {
+                for (int axis = 0; axis < 3; axis++) {
+                    helper.assertTrue(first.position(slot, axis) == again.position(slot, axis),
+                            "The same block should have the same slot " + slot + " at tick " + tick);
+                    neighbourDiffers |= first.position(slot, axis) != neighbour.position(slot, axis);
+                }
+            }
+            first.tick();
+            again.tick();
+            neighbour.tick();
+        }
+        helper.assertTrue(neighbourDiffers, "A neighbouring block should not have the same shell");
+        helper.succeed();
+    }
+
+    /**
+     * The slots start at ages spread across their lives, so they do not twinkle in unison. Each life is two to three seconds, a slot respawns
+     * when its life ends, and it keeps respawning, so the shell loops. A respawned slot moves to a new point.
+     */
+    public static void sparkleSlotsStaggerAndLoop(GameTestHelper helper) {
+        SightSparkleShell shell = new SightSparkleShell(ORIGIN);
+        Set<Integer> startAges = new HashSet<>();
+        float[] startPositions = new float[SightSparkleShell.SLOT_COUNT * 3];
+        for (int slot = 0; slot < SightSparkleShell.SLOT_COUNT; slot++) {
+            startAges.add(shell.age(slot));
+            for (int axis = 0; axis < 3; axis++) {
+                startPositions[slot * 3 + axis] = shell.position(slot, axis);
+            }
+        }
+        helper.assertTrue(startAges.size() >= SightSparkleShell.SLOT_COUNT / 2,
+                "The slots should start at spread ages, got " + startAges.size() + " distinct ages");
+
+        for (int tick = 0; tick < 200; tick++) {
+            shell.tick();
+            for (int slot = 0; slot < SightSparkleShell.SLOT_COUNT; slot++) {
+                helper.assertTrue(shell.life(slot) >= SightSparkleShell.LIFE_MIN_TICKS
+                                && shell.life(slot) < SightSparkleShell.LIFE_MIN_TICKS + SightSparkleShell.LIFE_SPAN_TICKS,
+                        "A slot life should be two to three seconds, got " + shell.life(slot));
+                helper.assertTrue(shell.age(slot) >= 0 && shell.age(slot) < shell.life(slot),
+                        "A slot age should stay within its life, got " + shell.age(slot) + " of " + shell.life(slot));
+            }
+        }
+
+        int moved = 0;
+        for (int slot = 0; slot < SightSparkleShell.SLOT_COUNT; slot++) {
+            helper.assertTrue(shell.cycle(slot) >= 2, "Each slot should respawn at least twice in 200 ticks, got " + shell.cycle(slot));
+            for (int axis = 0; axis < 3; axis++) {
+                if (shell.position(slot, axis) != startPositions[slot * 3 + axis]) {
+                    moved++;
+                    break;
+                }
+            }
+        }
+        helper.assertTrue(moved >= SightSparkleShell.SLOT_COUNT / 2, "Respawned slots should move to new points, only " + moved + " moved");
+        helper.succeed();
+    }
+
+    /**
+     * A slot twinkles in a triangle over its life, from nothing to full and back, and swells in a sine. It drifts up only a little over its life.
+     */
+    public static void sparkleEnvelopeTwinklesInAndOut(GameTestHelper helper) {
+        assertNear(helper, SightSparkleShell.envelope(0.0F), 0.0F, "The envelope should start at nothing");
+        assertNear(helper, SightSparkleShell.envelope(0.25F), 0.5F, "The envelope should be half way up a quarter in");
+        assertNear(helper, SightSparkleShell.envelope(0.5F), 1.0F, "The envelope should peak half way through the life");
+        assertNear(helper, SightSparkleShell.envelope(1.0F), 0.0F, "The envelope should end at nothing");
+        assertNear(helper, SightSparkleShell.swell(0.0F), 0.0F, "The swell should start at its base");
+        assertNear(helper, SightSparkleShell.swell(0.5F), 1.0F, "The swell should peak half way through the life");
+        assertNear(helper, SightSparkleShell.swell(1.0F), 0.0F, "The swell should end at its base");
+        assertNear(helper, SightSparkleShell.rise(1.0F), SightSparkleShell.RISE, "A slot should rise its full rise over its life");
+        helper.assertTrue(SightSparkleShell.RISE <= 0.05F, "The rise should be slight, got " + SightSparkleShell.RISE);
+        helper.succeed();
+    }
+
+    private static void assertNear(GameTestHelper helper, float actual, float expected, String message) {
+        helper.assertTrue(Math.abs(actual - expected) < EPSILON, message + ", got " + actual + " instead of " + expected);
     }
 
     private static void placeSuspiciousSand(GameTestHelper helper) {
