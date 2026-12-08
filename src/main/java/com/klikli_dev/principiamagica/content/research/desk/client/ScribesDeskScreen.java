@@ -82,8 +82,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             ScribesDeskLayout.DECREE_SCROLLBAR);
     private final DeskProbeColumn probeColumn = new DeskProbeColumn(this.font, this.state);
     private final DeskCandidateColumn candidateColumn = new DeskCandidateColumn(this.font, this.state);
-    private final DeskScrollArea readingsScroll = new DeskScrollArea(ScribesDeskLayout.READINGS_AREA, false, ScribesDeskLayout.ROW_PITCH,
-            ScribesDeskLayout.verticalBar(ScribesDeskLayout.READINGS_AREA));
+    private final DeskReadingsColumn readingsColumn = new DeskReadingsColumn(this.font, this.menu, this.state);
 
 
     /**
@@ -209,7 +208,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         this.ensureSelection(data.get());
         this.updateLengths(data.get(), decree.get());
 
-        Set<Integer> hint = this.hintGaps(mx, my);
+        Set<Integer> hint = this.readingsColumn.hintGaps(DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos));
 
         this.drawDecree(graphics, data.get(), hint, mouseX, mouseY);
 
@@ -223,7 +222,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
 
         this.probeColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get());
         this.candidateColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get(), decree.get());
-        this.drawReadingsColumn(graphics, data.get(), mouseX, mouseY);
+        this.readingsColumn.draw(graphics, DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos), data.get());
 
         Rect probeSeparator = ScribesDeskLayout.SEPARATOR_PROBES;
         DeskSprites.SEPARATOR_V.extractRenderState(graphics, probeSeparator.x(), probeSeparator.y(), probeSeparator.width(), probeSeparator.height());
@@ -240,7 +239,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         this.decreeScroll.length(Math.max(0, view.length() * ScribesDeskLayout.CARTOUCHE_STEP - (ScribesDeskLayout.CARTOUCHE_STEP - ScribesDeskLayout.CARTOUCHE_SIZE)));
         this.probeColumn.updateLength(data);
         this.candidateColumn.updateLength(decree);
-        this.readingsScroll.length(this.sortedReadings().size() * ScribesDeskLayout.ROW_PITCH);
+        this.readingsColumn.updateLength();
     }
 
     /**
@@ -309,53 +308,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * Draws the readings column: the header, then the readings, fitting ones first and highlighted.
-     */
-    private void drawReadingsColumn(GuiGraphicsExtractor graphics, DecreeNoteData data, int mouseX, int mouseY) {
-        Rect header = ScribesDeskLayout.HEADER_READINGS;
-        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.readings"), header.x(), header.y() + 1,
-                GuiStyles.TEXT_PRIMARY, false);
-        if (isOver(mouseX - this.leftPos, mouseY - this.topPos, header.x(), header.y(), header.width(), header.height())) {
-            graphics.setTooltipForNextFrame(this.font, List.of(Component.translatable("tooltip.principiamagica.scribes_desk.readings")),
-                    Optional.empty(), mouseX, mouseY);
-        }
-
-        List<Chain> readings = this.sortedReadings();
-        if (readings.isEmpty()) {
-            DeskDrawing.hint(graphics, this.font, Component.translatable("gui.principiamagica.scribes_desk.readings_empty"), ScribesDeskLayout.READINGS_COLUMN);
-            return;
-        }
-        Rect area = this.readingsScroll.area();
-        DeskView view = this.menu.view();
-
-        this.readingsScroll.clip(graphics);
-        for (int index = 0; index < readings.size(); index++) {
-            Chain chain = readings.get(index);
-            int x = area.x();
-            int y = area.y() + this.readingsScroll.itemPosition(index);
-            boolean fits = view.fittingOf(chain).isPresent();
-            (fits ? DeskSprites.READINGS_ROW_FIT : DeskSprites.READINGS_ROW).extractRenderState(graphics, x, y, ScribesDeskLayout.READING_ROW_WIDTH,
-                    ScribesDeskLayout.READING_ROW_HEIGHT);
-            List<Link> links = chain.links();
-            int shown = Math.min(links.size(), ScribesDeskLayout.READING_ICON_MAX);
-            for (int icon = 0; icon < shown; icon++) {
-                DeskDrawing.principleSmall(graphics, links.get(icon).principle(), x + ScribesDeskLayout.READING_ICON_LEFT + icon * ScribesDeskLayout.READING_ICON_STEP,
-                        y + ScribesDeskLayout.READING_ICON_TOP, ScribesDeskLayout.READING_ICON);
-            }
-            if (links.size() > shown) {
-                graphics.text(this.font, "+", x + ScribesDeskLayout.READING_ICON_LEFT + shown * ScribesDeskLayout.READING_ICON_STEP,
-                        y + 3, GuiStyles.TEXT_SECONDARY, false);
-            }
-            if (this.readingsScroll.contains(mouseX - this.leftPos, mouseY - this.topPos)
-                    && isOver(mouseX - this.leftPos, mouseY - this.topPos, x, y, ScribesDeskLayout.READING_ROW_WIDTH, ScribesDeskLayout.READING_ROW_HEIGHT)) {
-                graphics.setTooltipForNextFrame(this.font, this.readingTooltip(chain, view, data), Optional.empty(), mouseX, mouseY);
-            }
-        }
-        this.readingsScroll.unclip(graphics);
-        this.readingsScroll.drawBar(graphics, mouseX - this.leftPos, mouseY - this.topPos);
-    }
-
-    /**
      * The tooltip of an open gap's cartouche: its best mark and the probes that achieved it, and a hint about what fills it. The hint shows
      * the known links around the gap and "?" for the others, and never the gap's own principle.
      */
@@ -401,21 +353,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         return text;
     }
 
-    /**
-     * The positions of the open gaps that the hovered reading would fill, empty if no reading is hovered or it does not fit.
-     */
-    private Set<Integer> hintGaps(int mx, int my) {
-        if (!this.readingsScroll.contains(mx, my) || !this.onReadingRow(my)) {
-            return Set.of();
-        }
-        int index = this.readingsScroll.indexAt(mx, my);
-        List<Chain> readings = this.sortedReadings();
-        if (index < 0 || index >= readings.size()) {
-            return Set.of();
-        }
-        return this.menu.view().fittingOf(readings.get(index)).map(fit -> Set.copyOf(fit.filledBy(this.state.selectedGap()))).orElse(Set.of());
-    }
-
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() != 0) {
@@ -458,13 +395,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             return true;
         }
 
-        if (this.readingsScroll.contains(x, y) && x < ScribesDeskLayout.READINGS_AREA.x() + ScribesDeskLayout.READING_ROW_WIDTH && this.onReadingRow(y)) {
-            List<Chain> readings = this.sortedReadings();
-            int index = this.readingsScroll.indexAt(x, y);
-            if (index >= 0 && index < readings.size() && this.menu.view().fittingOf(readings.get(index)).isPresent()) {
-                Networking.sendToServer(MessageScribesDeskAction.read(readings.get(index), this.state.selectedGap()));
-                return true;
-            }
+        if (this.readingsColumn.click(x, y)) {
+            return true;
         }
         return super.mouseClicked(event, doubleClick);
     }
@@ -485,18 +417,10 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * @return true if the screen y lies on a reading row, not in the gap between two rows. Only valid inside the readings area.
-     */
-    private boolean onReadingRow(double y) {
-        int along = (int) (y - this.readingsScroll.area().y()) + this.readingsScroll.offset();
-        return along % ScribesDeskLayout.ROW_PITCH < ScribesDeskLayout.READING_ROW_HEIGHT;
-    }
-
-    /**
      * The lists of the desk, all scrolled the same way: the decree row, the probes, the candidates and the readings.
      */
     private List<DeskScrollArea> scrollAreas() {
-        return List.of(this.decreeScroll, this.probeColumn.scroll(), this.candidateColumn.scroll(), this.readingsScroll);
+        return List.of(this.decreeScroll, this.probeColumn.scroll(), this.candidateColumn.scroll(), this.readingsColumn.scroll());
     }
 
     /**
@@ -554,39 +478,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * The item names of a chain's sources, for the readings tooltip, then what the reading fills.
-     */
-    private List<Component> readingTooltip(Chain chain, DeskView view, DecreeNoteData data) {
-        List<Component> lines = new ArrayList<>(ClientLexicon.sourcesOf(chain));
-        if (lines.isEmpty()) {
-            lines.add(chain.text());
-        }
-        // Only fitting readings are listed, so each one fills at least one open gap.
-        Optional<DeskView.Fitting> fitting = view.fittingOf(chain);
-        if (fitting.isPresent()) {
-            // A click fills one place only: the place covering the selected gap, or else the leftmost one.
-            List<Integer> numbers = fitting.get().filledBy(this.state.selectedGap()).stream()
-                    .map(position -> data.gaps().indexOf(data.gap(position).orElseThrow()) + 1).toList();
-            lines.add(Component.translatable(numbers.size() == 1 ? "tooltip.principiamagica.scribes_desk.fills_one"
-                    : "tooltip.principiamagica.scribes_desk.fills_many", joinNumbers(numbers)));
-        }
-        return lines;
-    }
-
-    /**
-     * The readings that fit the decree now, in the order the server listed them. A reading that does not fit cannot fit this decree later
-     * either, so the list only shows the fitting ones: a used reading leaves it once its gaps are filled. The readings stay in the Lexicon.
-     */
-    private List<Chain> sortedReadings() {
-        DeskView view = this.menu.view();
-        List<Chain> sorted = new ArrayList<>();
-        for (DeskView.Fitting fitting : view.fitting()) {
-            sorted.add(fitting.chain());
-        }
-        return sorted;
-    }
-
-    /**
      * The title of the desk: the decree's name with a note, the desk's own name without.
      */
     private Component deskName() {
@@ -612,21 +503,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         return this.minecraft.level.registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
                 .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.DECREE, data.decree()))
                 .map(Holder.Reference::value);
-    }
-
-    private static Component joinNumbers(List<Integer> numbers) {
-        StringBuilder builder = new StringBuilder();
-        for (int index = 0; index < numbers.size(); index++) {
-            if (index > 0) {
-                builder.append(index == numbers.size() - 1 ? " and " : ", ");
-            }
-            builder.append(numbers.get(index));
-        }
-        return Component.literal(builder.toString());
-    }
-
-    private static boolean isOver(double x, double y, int left, int top, int width, int height) {
-        return x >= left && x < left + width && y >= top && y < top + height;
     }
 
     private GuiSprite sprite(StyleContext style, String name) {
