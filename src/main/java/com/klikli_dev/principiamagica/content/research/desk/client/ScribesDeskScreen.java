@@ -54,9 +54,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -76,10 +74,6 @@ import java.util.stream.Collectors;
  */
 public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> implements GuiHost, NoSightEye {
 
-    /**
-     * How long a gap stays flashed after it received a mark, in game ticks.
-     */
-    private static final int FLASH_TICKS = 14;
     private static final int FLASH_COLOR = 0x66FFFFFF;
     /**
      * The x of the mark glyph and of the mark's word in a probe row, relative to the probe list's left edge.
@@ -104,26 +98,14 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private GuiSprite buttonDisabled;
 
     /**
-     * The position of the selected gap, -1 if none is selected.
+     * The selected gap and the probe tracking, see {@link DeskState}.
      */
-    private int selectedGap = -1;
-
-    /**
-     * True until the first note is seen: then the first open gap is selected, as the desk opens with it selected.
-     */
-    private boolean awaitingDefaultGap = true;
-
-    /**
-     * The number of probes last seen, -1 before the first frame. A new probe flashes its gap and shows at the top of the list.
-     */
-    private int seenProbes = -1;
-    private boolean probeFollow = false;
+    private final DeskState state = new DeskState();
 
     /**
      * The vanilla frame of the offering slot, kept so it can be hidden while there is no note.
      */
     private AbstractWidget offeringFrame;
-    private final Map<Integer, Long> flashUntil = new HashMap<>();
 
     public ScribesDeskScreen(ScribesDeskMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, ScribesDeskLayout.WIDTH, ScribesDeskLayout.HEIGHT);
@@ -228,7 +210,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             return;
         }
 
-        this.trackProbes(data.get());
+        this.state.trackProbes(data.get(), this.gameTime());
         this.ensureSelection(data.get());
         this.updateLengths(data.get(), decree.get());
 
@@ -294,10 +276,10 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
                 DeskDrawing.centred(graphics, this.font, Component.literal("?"), y + 7, GuiStyles.TEXT_SECONDARY, x + 11);
             }
 
-            if (this.isFlashing(position, now)) {
+            if (this.state.isFlashing(position, now)) {
                 graphics.fill(x, y, x + size, y + size, FLASH_COLOR);
             }
-            if (position == this.selectedGap && !revealed) {
+            if (position == this.state.selectedGap() && !revealed) {
                 DeskSprites.CARTOUCHE_SELECTED.extractRenderState(graphics, x, y, size, size);
             }
             if (hint.contains(position) && !revealed) {
@@ -336,7 +318,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      * @return the probes the list shows: the probes made on the selected gap, newest first. Without a selected gap, none.
      */
     private List<DecreeNoteData.Probe> shownProbes(DecreeNoteData data) {
-        return this.selectedGap < 0 ? List.of() : data.probesAt(this.selectedGap);
+        return this.state.selectedGap() < 0 ? List.of() : data.probesAt(this.state.selectedGap());
     }
 
     /**
@@ -353,14 +335,13 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
 
         List<DecreeNoteData.Probe> probes = this.shownProbes(data);
         if (probes.isEmpty()) {
-            String key = this.selectedGap < 0 ? "gui.principiamagica.scribes_desk.select_gap_probes" : "gui.principiamagica.scribes_desk.no_probes";
+            String key = this.state.selectedGap() < 0 ? "gui.principiamagica.scribes_desk.select_gap_probes" : "gui.principiamagica.scribes_desk.no_probes";
             DeskDrawing.hint(graphics, this.font, Component.translatable(key), ScribesDeskLayout.PROBE_COLUMN);
             return;
         }
 
-        if (this.probeFollow) {
+        if (this.state.takeProbeFollow()) {
             this.probeScroll.scrollToStart();
-            this.probeFollow = false;
         }
         Rect area = this.probeScroll.area();
         int hovered = this.probeIndexAt(mouseX - this.leftPos, mouseY - this.topPos, probes.size());
@@ -422,13 +403,13 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      * says so, wrapped inside its width.
      */
     private void drawCandidateColumn(GuiGraphicsExtractor graphics, DecreeNoteData data, Decree decree, int mouseX, int mouseY) {
-        if (this.selectedGap < 0) {
+        if (this.state.selectedGap() < 0) {
             // With open gaps, the column asks for one. With none left, it says the decree is complete.
             String key = data.unfilledPositions().isEmpty() ? "gui.principiamagica.scribes_desk.all_filled" : "gui.principiamagica.scribes_desk.select_gap";
             DeskDrawing.hint(graphics, this.font, Component.translatable(key), ScribesDeskLayout.CANDIDATE_COLUMN);
             return;
         }
-        DecreeNoteData.Gap gap = data.gap(this.selectedGap).orElseThrow();
+        DecreeNoteData.Gap gap = data.gap(this.state.selectedGap()).orElseThrow();
         Rect header = ScribesDeskLayout.HEADER_CANDIDATES;
         graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.candidates"), header.x(), header.y() + 1,
                 GuiStyles.TEXT_PRIMARY, false);
@@ -549,7 +530,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         DeskActions.Mode mode = DeskActions.modeOf(offering);
         boolean idle = isIdle(mode);
         // A probe needs the selected gap, so the button is disabled without one, and says why. A seal probes every open gap, so it needs none.
-        boolean noGap = this.selectedGap < 0 && mode != DeskActions.Mode.SEAL;
+        boolean noGap = this.state.selectedGap() < 0 && mode != DeskActions.Mode.SEAL;
         int x = ScribesDeskLayout.ACTION_X;
         int y = ScribesDeskLayout.ACTION_Y;
         int size = ScribesDeskLayout.ACTION_SIZE;
@@ -639,7 +620,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         if (index < 0 || index >= readings.size()) {
             return Set.of();
         }
-        return this.menu.view().fittingOf(readings.get(index)).map(fit -> Set.copyOf(fit.filledBy(this.selectedGap))).orElse(Set.of());
+        return this.menu.view().fittingOf(readings.get(index)).map(fit -> Set.copyOf(fit.filledBy(this.state.selectedGap()))).orElse(Set.of());
     }
 
     @Override
@@ -657,8 +638,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
 
         if (isOver(x, y, ScribesDeskLayout.ACTION_X, ScribesDeskLayout.ACTION_Y, ScribesDeskLayout.ACTION_SIZE, ScribesDeskLayout.ACTION_SIZE)) {
             DeskActions.Mode mode = DeskActions.modeOf(this.menu.offering());
-            if (this.menu.hasNote() && !isIdle(mode) && (this.selectedGap >= 0 || mode == DeskActions.Mode.SEAL)) {
-                Networking.sendToServer(MessageScribesDeskAction.act(this.selectedGap));
+            if (this.menu.hasNote() && !isIdle(mode) && (this.state.selectedGap() >= 0 || mode == DeskActions.Mode.SEAL)) {
+                Networking.sendToServer(MessageScribesDeskAction.act(this.state.selectedGap()));
             }
             return true;
         }
@@ -675,8 +656,8 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             if (position >= 0 && position < this.menu.view().length() && data.get().gap(position).isPresent()
                     && !data.get().gap(position).get().isFilled()) {
                 // A click on the selected gap deselects it. Selecting a gap brings its cartouche into view, it scrolls the least amount needed.
-                this.selectedGap = this.selectedGap == position ? -1 : position;
-                if (this.selectedGap >= 0) {
+                this.state.toggleGap(position);
+                if (this.state.selectedGap() >= 0) {
                     this.decreeScroll.reveal(position * ScribesDeskLayout.CARTOUCHE_STEP, ScribesDeskLayout.CARTOUCHE_SIZE);
                 }
                 return true;
@@ -684,7 +665,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         }
 
         Optional<Decree> decree = this.decree(data.get());
-        if (decree.isPresent() && this.selectedGap >= 0 && this.candidateScroll.contains(x, y)) {
+        if (decree.isPresent() && this.state.selectedGap() >= 0 && this.candidateScroll.contains(x, y)) {
             int columns = ScribesDeskLayout.CANDIDATE_COLUMNS;
             Rect area = this.candidateScroll.area();
             int row = this.candidateScroll.indexAt(x, y);
@@ -693,9 +674,9 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             int index = row * columns + column;
             List<Holder.Reference<Principle>> candidates = eligible(decree.get().tier());
             if (row >= 0 && column < columns && inCell < ScribesDeskLayout.CANDIDATE_CELL && index < candidates.size()) {
-                DecreeNoteData.Gap gap = data.get().gap(this.selectedGap).orElseThrow();
+                DecreeNoteData.Gap gap = data.get().gap(this.state.selectedGap()).orElseThrow();
                 Identifier id = candidates.get(index).unwrapKey().orElseThrow().identifier();
-                Networking.sendToServer(MessageScribesDeskAction.candidate(this.selectedGap, id, !isRuledOut(gap, candidates.get(index))));
+                Networking.sendToServer(MessageScribesDeskAction.candidate(this.state.selectedGap(), id, !isRuledOut(gap, candidates.get(index))));
                 return true;
             }
         }
@@ -704,7 +685,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             List<Chain> readings = this.sortedReadings();
             int index = this.readingsScroll.indexAt(x, y);
             if (index >= 0 && index < readings.size() && this.menu.view().fittingOf(readings.get(index)).isPresent()) {
-                Networking.sendToServer(MessageScribesDeskAction.read(readings.get(index), this.selectedGap));
+                Networking.sendToServer(MessageScribesDeskAction.read(readings.get(index), this.state.selectedGap()));
                 return true;
             }
         }
@@ -786,39 +767,15 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
 
-    /**
-     * Notices new probes: the gaps they marked flash, and the table shows its newest row. The first frame only records the count.
-     */
-    private void trackProbes(DecreeNoteData data) {
-        int count = data.probes().size();
-        long now = this.gameTime();
-        if (this.seenProbes >= 0 && count > this.seenProbes) {
-            this.probeFollow = true;
-            DecreeNoteData.Probe newest = data.probes().getLast();
-            this.flashUntil.put(newest.position(), now + FLASH_TICKS);
-        }
-        this.seenProbes = count;
-    }
-
-    private boolean isFlashing(int position, long now) {
-        return this.flashUntil.getOrDefault(position, 0L) > now;
-    }
-
     private long gameTime() {
         return this.minecraft == null || this.minecraft.level == null ? 0L : this.minecraft.level.getGameTime();
     }
 
     /**
-     * The first open gap is selected when the desk opens. After that the player decides: a click on the selected gap deselects it, and it
-     * stays deselected. A selected gap that gets filled hands the selection to the next open gap, if there is one.
+     * Keeps the selection of the desk, see {@link DeskState#ensureSelection}. The candidates start again when the selection moves on.
      */
     private void ensureSelection(DecreeNoteData data) {
-        List<Integer> open = data.unfilledPositions().stream().sorted().toList();
-        if (this.awaitingDefaultGap) {
-            this.awaitingDefaultGap = false;
-            this.selectedGap = open.isEmpty() ? -1 : open.getFirst();
-        } else if (this.selectedGap >= 0 && !open.contains(this.selectedGap)) {
-            this.selectedGap = open.isEmpty() ? -1 : open.getFirst();
+        if (this.state.ensureSelection(data)) {
             this.candidateScroll.scrollToStart();
         }
     }
@@ -863,7 +820,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         Optional<DeskView.Fitting> fitting = view.fittingOf(chain);
         if (fitting.isPresent()) {
             // A click fills one place only: the place covering the selected gap, or else the leftmost one.
-            List<Integer> numbers = fitting.get().filledBy(this.selectedGap).stream()
+            List<Integer> numbers = fitting.get().filledBy(this.state.selectedGap()).stream()
                     .map(position -> data.gaps().indexOf(data.gap(position).orElseThrow()) + 1).toList();
             lines.add(Component.translatable(numbers.size() == 1 ? "tooltip.principiamagica.scribes_desk.fills_one"
                     : "tooltip.principiamagica.scribes_desk.fills_many", joinNumbers(numbers)));
