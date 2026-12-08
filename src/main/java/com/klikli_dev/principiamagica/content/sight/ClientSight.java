@@ -67,7 +67,7 @@ public final class ClientSight {
     public static void onLost() {
         EyeSlot.reset();
         EyeScreenMode.reset();
-        SightGlints.reset();
+        SightGlints.retireAll();
         SightPreviews.reset();
     }
 }
