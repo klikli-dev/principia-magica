@@ -24,7 +24,7 @@ public class DryingSlabEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.notebookPage("notebook", """
-                Nothing dries in the dark. The drying slab takes its speed from the light above it: full daylight dries in 400 ticks, and dimmer light is slower. With no light at all, the item waits.""");
+                Nothing dries in the dark. The drying slab takes its speed from the light above it: full light dries in 400 ticks, and dimmer light is slower. Full light is daylight, or a torch set beside the slab, which gives the same speed by night. With no light at all, the item waits.""");
 
         this.recipeTab("recipe", "Drying Slab", BookCraftingRecipePageModel.create()
                 .withRecipeId1(PrincipiaMagica.loc("drying_slab")));

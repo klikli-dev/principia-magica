@@ -31,7 +31,7 @@ public class EncrustedRelicEntry extends PrincipiaEntryProvider {
                 The brush brings up more than sherds. Some finds are crusted with silt and salt, and the crust hides what was kept in the house of the scribes: an ostracon with a reading on it, or a tablet of a decree. In the field the crust is unreadable, so it is carried home as it is.""");
 
         this.notebookPage("drying", """
-                Lay the encrusted relic on the drying slab. In the light the crust dries and crumbles off, and what was inside is left in the output. It takes a full minute of daylight. A hopper or a pipe can feed the slab too, since the slab needs no one to know what it holds.""");
+                Lay the encrusted relic on the drying slab. In the light the crust dries and crumbles off, and what was inside is left in the output. It takes a full minute in full light: daylight, or a torch set beside the slab, which gives the same light. A hopper or a pipe can feed the slab too, since the slab needs no one to know what it holds.""");
 
         this.notebookPage("ostraca", """
                 An inscribed ostracon (lexicon) is read in the hand, and records the chain of its item in the lexicon for good. An inscribed ostracon (formula) is a carved chain. Pour it into the offering slot of the Scribe's Desk, like a clay phial: it fills the gaps its chain fits, and otherwise probes the selected gap.""");

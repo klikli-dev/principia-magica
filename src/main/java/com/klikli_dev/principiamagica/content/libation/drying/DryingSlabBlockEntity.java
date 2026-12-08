@@ -6,7 +6,6 @@ package com.klikli_dev.principiamagica.content.libation.drying;
 
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.RecipeCache;
@@ -51,13 +50,19 @@ import static com.klikli_dev.principiamagica.content.libation.drying.DryingSlabI
  */
 public class DryingSlabBlockEntity extends LibationBlockEntity {
 
+    /**
+     * The light at which the slab dries at full speed. A torch set beside the slab reads 12 above it, so torchlight dries as fast as daylight.
+     * Dimmer light dries in proportion to it, and no light waits, see {@link #tickDrying}.
+     */
+    public static final int DRYING_FULL_LIGHT = 12;
+
     private static final String BLOCKED_KEY = "blocked";
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final ItemStacksResourceHandler items = new ItemHandler();
     private final ResourceHandler<ItemResource> itemCapability = new DryingSlabItemHandler(this.items);
     /**
-     * The progress of the input item. Its rate is the light divided by {@link LibationFlow#FULL_LIGHT}.
+     * The progress of the input item. Its rate is the light divided by {@link #DRYING_FULL_LIGHT}, capped at full speed.
      */
     private final ProgressTracker drying = new ProgressTracker(this.sync);
     /**
@@ -116,6 +121,13 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
      */
     public @Nullable Reason blockedReason() {
         return this.blocked;
+    }
+
+    /**
+     * @return the drying rate of the light: the light over {@link #DRYING_FULL_LIGHT}, capped at full speed. Zero light dries nothing.
+     */
+    public static float rate(int light) {
+        return Math.min(Math.max(light, 0), DRYING_FULL_LIGHT) / (float) DRYING_FULL_LIGHT;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, DryingSlabBlockEntity blockEntity) {
@@ -181,6 +193,9 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
 
     /**
      * Dries the input item if a drying recipe takes it, in the light. Otherwise the input waits, with the reason.
+     * <p>
+     * The light is {@link Level#getMaxLocalRawBrightness}: the brighter of the block light and the sky light, where the sky light is already
+     * darkened by the time of day. So daylight dries, a torch beside the slab dries, and at night the sky alone dries only slowly.
      */
     private void tickDrying(Level level, BlockPos pos) {
         RecipeHolder<DryingRecipe> holder = this.dryingRecipe(level);
@@ -206,7 +221,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
         }
 
         this.setBlocked(null);
-        float rate = light / (float) LibationFlow.FULL_LIGHT;
+        float rate = rate(light);
         this.drying.advance(rate, dry.time(), () -> {
             try (Transaction transaction = Transaction.open(null)) {
                 this.items.extract(INPUT, ItemResource.of(input), 1, transaction);

@@ -27,7 +27,8 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
 /**
- * Dries an item on the Drying Slab, e.g. a wet axiom into an axiom. The time is in ticks at full light (15).
+ * Dries an item on the Drying Slab, e.g. a wet axiom into an axiom. The time is in ticks at full speed, which the slab reaches at light 12, see
+ * {@code DryingSlabBlockEntity#DRYING_FULL_LIGHT}.
  * <p>
  * An unwrapping recipe ({@link #unwrapPayload}) dries an encrusted relic: the output is the payload of the relic, see
  * {@link RelicPayload#unwrap()}. Its {@link #result} only names the carrier, the item of the relic. It matches only relics that hold a payload,

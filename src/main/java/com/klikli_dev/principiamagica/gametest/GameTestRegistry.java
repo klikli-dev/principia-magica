@@ -568,6 +568,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT =
             TEST_FUNCTIONS.register("libation_drying_slab_dries_into_output", () -> LibationGameTests::dryingSlabDriesIntoOutput);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_BY_TORCHLIGHT =
+            TEST_FUNCTIONS.register("libation_drying_slab_dries_by_torchlight", () -> LibationGameTests::dryingSlabDriesByTorchlight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_RATE_SCALES_WITH_LIGHT =
+            TEST_FUNCTIONS.register("libation_drying_rate_scales_with_light", () -> LibationGameTests::dryingRateScalesWithLightUpToTorchlight);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL =
             TEST_FUNCTIONS.register("libation_drying_slab_stalls_when_output_is_full", () -> LibationGameTests::dryingSlabStallsWhenOutputIsFull);
 
@@ -1885,6 +1891,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_SYNC_THROTTLE_FLUSHES_AT_THE_INTERVAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT, environment, structure, 40, 0);
         registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_DRIES_BY_TORCHLIGHT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LIBATION_DRYING_RATE_SCALES_WITH_LIGHT, environment, structure, 40, 0);
         registerTest(event, DRYING_CLAY_PHIAL_DRIES, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, DRYING_SLAB_HOLDS_NO_LIBATION, environment, structure, 40, 0);
         registerTest(event, TROUGH_IS_PROCESSING_ONLY_WHILE_IT_WORKS, environment, structure, 40, 0);
