@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
-import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
@@ -14,26 +13,15 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.payload.Cylinder
 import com.klikli_dev.principiamagica.content.archaeology.seal.Attunement;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
-import com.klikli_dev.principiamagica.content.chain.Chain;
-import com.klikli_dev.principiamagica.content.chain.Libation;
-import com.klikli_dev.principiamagica.content.chain.Link;
-import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
 import com.klikli_dev.principiamagica.content.research.desk.DeskActions;
 import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
-import com.klikli_dev.principiamagica.registry.BlockRegistry;
-import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
-import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -43,12 +31,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,12 +38,9 @@ import java.util.Set;
 
 /**
  * The cylinder seals: one charge probes every open gap of the note, crosses out what it rules out, is refused when it rules out nothing new,
- * and is recharged with clay Ka in the Imbuing Trough.
+ * and crumbles after its last charge.
  */
 public final class CylinderSealGameTests {
-
-    private static final BlockPos ORIGIN = new BlockPos(3, 2, 3);
-    private static final Chain CLAY = Chain.of(new Link(PrincipleRegistry.SAP, 1), new Link(PrincipleRegistry.SILT, 1));
 
     private CylinderSealGameTests() {
     }
@@ -133,7 +112,28 @@ public final class CylinderSealGameTests {
     }
 
     /**
-     * A seal without charges is refused and is shown as spent at the desk.
+     * The last charge crumbles the seal: the impression still crosses out its candidates, and the seal is gone from the slot. A seal with
+     * charges left stays in the slot.
+     */
+    public static void sealCrumblesAfterItsLastCharge(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack note = RelicGameTests.natronNote(player);
+        DecreeNoteData before = DecreeNoteItem.data(note).orElseThrow();
+
+        SimpleContainer noteSlot = new SimpleContainer(1);
+        noteSlot.setItem(0, note);
+        SimpleContainer sealSlot = new SimpleContainer(1);
+        sealSlot.setItem(0, CylinderSealItem.create(Attunement.SILT, 1));
+
+        helper.assertTrue(DeskActions.seal(player, noteSlot, sealSlot), "The last charge should probe the note");
+        helper.assertTrue(!DecreeNoteItem.data(noteSlot.getItem(0)).orElseThrow().equals(before), "The last charge should cross out candidates");
+        helper.assertTrue(sealSlot.getItem(0).isEmpty(), "A seal should crumble after its last charge, got " + sealSlot.getItem(0));
+        helper.succeed();
+    }
+
+    /**
+     * A seal without charges is refused and is shown as spent at the desk. A seal crumbles after its last charge, so this only holds for a
+     * stack with no charges left.
      */
     public static void spentSealIsRefused(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -142,7 +142,7 @@ public final class CylinderSealGameTests {
 
         SimpleContainer noteSlot = new SimpleContainer(1);
         noteSlot.setItem(0, note);
-        ItemStack spent = ItemRegistry.CYLINDER_SEAL.get().withCharges(CylinderSealItem.create(Attunement.SILT), 0);
+        ItemStack spent = CylinderSealItem.create(Attunement.SILT, 0);
         SimpleContainer sealSlot = new SimpleContainer(1);
         sealSlot.setItem(0, spent);
 
@@ -199,29 +199,6 @@ public final class CylinderSealGameTests {
     }
 
     /**
-     * A clay libation recharges a spent seal at the Imbuing Trough: each charge takes 100 Ka, the seal keeps its attunement, and it caps at the
-     * maximum.
-     */
-    public static void cylinderSealRechargesAtTheTrough(GameTestHelper helper) {
-        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
-        // 250 Ka of clay takes 2 charges at 100 Ka, leaving 50 Ka.
-        trough.libationTank().set(Libation.fromKa(CLAY, 250));
-
-        ItemStack seal = ItemRegistry.CYLINDER_SEAL.get().withCharges(CylinderSealItem.create(Attunement.DARK), 0);
-        insert(helper, ORIGIN, seal);
-
-        helper.runAfterDelay(imbuingTime(helper) + 10, () -> {
-            ItemStack output = trough.getOutput();
-            helper.assertTrue(output.is(ItemRegistry.CYLINDER_SEAL.get()), "Output should be a cylinder seal, got " + output);
-            CylinderSealData data = CylinderSealItem.data(output).orElseThrow();
-            helper.assertTrue(data.charges() == 2, "250 Ka of clay should add 2 charges, got " + data.charges());
-            helper.assertTrue(data.attunement() == Attunement.DARK, "Recharging should keep the attunement, got " + data.attunement());
-            helper.assertTrue(trough.getLibation().ka() == 50, "2 charges should leave 50 Ka, got " + trough.getLibation().ka());
-            helper.succeed();
-        });
-    }
-
-    /**
      * @return the principle with the identifier, failing the test if it is unknown.
      */
     private static Holder<Principle> principle(Identifier id) {
@@ -241,30 +218,5 @@ public final class CylinderSealGameTests {
         }
         helper.assertTrue(weights.size() == 1, "Each attunement should be one candidate, got " + weights.size() + " for " + attunement);
         return weights.get(0);
-    }
-
-    private static ImbuingTroughBlockEntity trough(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
-        BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
-        helper.assertTrue(blockEntity instanceof ImbuingTroughBlockEntity, "An imbuing trough should be at " + pos);
-        return (ImbuingTroughBlockEntity) blockEntity;
-    }
-
-    private static void insert(GameTestHelper helper, BlockPos pos, ItemStack stack) {
-        ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), Direction.UP);
-        helper.assertTrue(handler != null, "Trough should expose item capability");
-        try (Transaction tx = Transaction.open(null)) {
-            int accepted = handler.insert(ItemResource.of(stack), stack.getCount(), tx);
-            helper.assertTrue(accepted == stack.getCount(), "Trough should accept " + stack + ", accepted=" + accepted);
-            tx.commit();
-        }
-    }
-
-    private static int imbuingTime(GameTestHelper helper) {
-        Recipe<?> recipe = helper.getLevel().getServer().getRecipeManager()
-                .byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("imbuing/cylinder_seal")))
-                .orElseThrow()
-                .value();
-        return ((ImbuingRecipe) recipe).time();
     }
 }

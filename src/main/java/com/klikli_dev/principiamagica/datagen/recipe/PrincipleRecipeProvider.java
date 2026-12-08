@@ -9,7 +9,6 @@ import com.google.gson.JsonObject;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
-import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -97,7 +96,6 @@ public class PrincipleRecipeProvider implements DataProvider {
     private void buildRecipes(BiConsumer<Identifier, Recipe<?>> consumer) {
         this.dryings(consumer);
         this.imbuings(consumer);
-        this.cylinderSealRecharge(consumer);
         this.crystallisations(consumer);
     }
 
@@ -157,22 +155,6 @@ public class PrincipleRecipeProvider implements DataProvider {
                         Chain.of(link(PrincipleRegistry.GLEAM, 1)),
                         new ItemStackTemplate(ItemRegistry.SEEKING_SCARAB.get().builtInRegistryHolder(), 1, fullScarab),
                         new ImbuingRecipe.Cost.PerCharge(SeekingScarabItem.KA_PER_CHARGE),
-                        IMBUING_TIME
-                ));
-    }
-
-    /**
-     * Cylinder seals recharge with Ka at the Imbuing Trough: a libation of clay, Sap and Silt, which is the chain of a clay ball. The recipe
-     * copies the seal, so it keeps its attunement, and only its charges grow, see {@link CylinderSealItem#KA_PER_CHARGE}.
-     */
-    private void cylinderSealRecharge(BiConsumer<Identifier, Recipe<?>> consumer) {
-        Item seal = ItemRegistry.CYLINDER_SEAL.get();
-        consumer.accept(PrincipiaMagica.loc("imbuing/cylinder_seal"),
-                new ImbuingRecipe(
-                        Ingredient.of(seal),
-                        Chain.of(link(PrincipleRegistry.SAP, 1), link(PrincipleRegistry.SILT, 1)),
-                        new ItemStackTemplate(seal, 1),
-                        new ImbuingRecipe.Cost.PerCharge(CylinderSealItem.KA_PER_CHARGE),
                         IMBUING_TIME
                 ));
     }

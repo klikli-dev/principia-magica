@@ -998,8 +998,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_POOL_FOLLOWS_GAPS_AND_FOCUS =
             TEST_FUNCTIONS.register("cylinder_seal_pool_follows_gaps_and_focus", () -> CylinderSealGameTests::cylinderSealPoolFollowsOpenGapsAndFocus);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_RECHARGES_AT_THE_TROUGH =
-            TEST_FUNCTIONS.register("cylinder_seal_recharges_at_the_trough", () -> CylinderSealGameTests::cylinderSealRechargesAtTheTrough);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CYLINDER_SEAL_CRUMBLES_AFTER_LAST_CHARGE =
+            TEST_FUNCTIONS.register("cylinder_seal_crumbles_after_last_charge", () -> CylinderSealGameTests::sealCrumblesAfterItsLastCharge);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FRESH_PLAYER_FINDS_A_RELIC_OF_AN_OSTRACON =
             TEST_FUNCTIONS.register("fresh_player_finds_a_relic_of_an_ostracon", () -> RelicGameTests::freshPlayerFindsARelicOfAnOstracon);
@@ -1512,7 +1512,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("seal_command_gives_through_the_tree", () -> SealCommandGameTests::commandGivesSealThroughTheTree);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_GIVE_DEFAULTS_TO_ALL_CHARGES =
-            TEST_FUNCTIONS.register("seal_give_defaults_to_all_charges", () -> SealCommandGameTests::giveSealDefaultsToAllChargesAndAllowsNone);
+            TEST_FUNCTIONS.register("seal_give_defaults_to_all_charges", () -> SealCommandGameTests::giveSealDefaultsToAllCharges);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COMMAND_REFUSES_ZERO_CHARGES =
+            TEST_FUNCTIONS.register("seal_command_refuses_zero_charges", () -> SealCommandGameTests::commandRefusesZeroCharges);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_RESET_CLEARS_READINGS_AND_DECREES =
             TEST_FUNCTIONS.register("lexicon_reset_clears_readings_and_decrees", () -> DecreeCommandGameTests::lexiconResetClearsReadingsAndDecrees);
@@ -1567,6 +1570,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, RELIC_GIVE_REVEALED_OF_EMPTY_TYPE_GIVES_NOTHING, commands, structure, 40, 0);
         registerTest(event, SEAL_GIVE_IS_ATTUNED_WITH_ITS_CHARGES, commands, structure, 40, 0);
         registerTest(event, SEAL_GIVE_DEFAULTS_TO_ALL_CHARGES, commands, structure, 40, 0);
+        registerTest(event, SEAL_COMMAND_REFUSES_ZERO_CHARGES, commands, structure, 40, 0);
         registerTest(event, RELIC_COMMAND_GIVES_THROUGH_THE_TREE, commands, structure, 40, 0);
         registerTest(event, SEAL_COMMAND_GIVES_THROUGH_THE_TREE, commands, structure, 40, 0);
         registerTest(event, LEXICON_RESET_CLEARS_READINGS_AND_DECREES, commands, structure, 40, 0);
@@ -1727,7 +1731,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerAlchemyTests(event, environment, structure);
         registerImbuingTests(event, environment, structure);
         registerScarabTests(event, environment, structure);
-        registerCylinderSealTests(event, environment, structure);
         registerScribesBrushTests(event, environment, structure);
         registerRelicTests(event, environment, structure);
     }
@@ -2091,13 +2094,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PROFILE_CHANCE_GATES_THE_FIND, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_CROSSES_OUT_INCONSISTENT_CANDIDATES, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_REFUSES_WHEN_NOTHING_NEW_TO_CROSS, environment, structure, 40, 0);
+        registerTest(event, CYLINDER_SEAL_CRUMBLES_AFTER_LAST_CHARGE, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_SPENT_IS_REFUSED, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_PAYLOADS_ROUND_TRIP, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_POOL_FOLLOWS_GAPS_AND_FOCUS, environment, structure, 40, 0);
-    }
-
-    private static void registerCylinderSealTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
-        registerTest(event, CYLINDER_SEAL_RECHARGES_AT_THE_TROUGH, environment, structure, 300, 0);
     }
 
     private static void registerScarabTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

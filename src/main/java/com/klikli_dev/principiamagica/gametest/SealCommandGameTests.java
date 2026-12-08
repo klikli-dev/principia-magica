@@ -58,16 +58,33 @@ public class SealCommandGameTests {
     }
 
     /**
-     * A seal given with all its charges holds the maximum, and one given with none is empty but still attuned.
+     * A seal given with all its charges holds the maximum.
      */
-    public static void giveSealDefaultsToAllChargesAndAllowsNone(GameTestHelper helper) {
+    public static void giveSealDefaultsToAllCharges(GameTestHelper helper) {
         ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
         CylinderSealData full = CylinderSealItem.data(SealCommands.giveSeal(player, Attunement.SILT, CylinderSealData.MAX_CHARGES)).orElseThrow();
         helper.assertTrue(full.charges() == CylinderSealData.MAX_CHARGES, "A seal with all its charges holds the maximum, got " + full.charges());
-
-        CylinderSealData empty = CylinderSealItem.data(SealCommands.giveSeal(player, Attunement.DARK, 0)).orElseThrow();
-        helper.assertTrue(empty.charges() == 0 && empty.isSpent(), "A seal with no charges is spent, got " + empty.charges());
-        helper.assertTrue(empty.attunement() == Attunement.DARK, "An empty seal is still attuned, got " + empty.attunement());
         helper.succeed();
+    }
+
+    /**
+     * A seal crumbles after its last charge, so the command starts at one charge: zero charges is refused, and no seal is given.
+     */
+    public static void commandRefusesZeroCharges(GameTestHelper helper) {
+        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        CommandSourceStack source = player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER);
+        helper.getLevel().getServer().getCommands().performPrefixedCommand(source, "principiamagica seal give sap 0");
+        helper.assertTrue(countSeals(player) == 0, "The seal give command should refuse zero charges, but gave " + countSeals(player) + " seals");
+        helper.succeed();
+    }
+
+    private static int countSeals(ServerPlayer player) {
+        int count = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).is(ItemRegistry.CYLINDER_SEAL.get())) {
+                count++;
+            }
+        }
+        return count;
     }
 }

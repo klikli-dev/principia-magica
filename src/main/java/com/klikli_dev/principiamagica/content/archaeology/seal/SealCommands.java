@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.content.archaeology.seal;
 
-import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -26,8 +25,8 @@ import java.util.List;
 /**
  * Debug commands for cylinder seals, op level 2, under the {@code /principiamagica} root:
  * <ul>
- *     <li>{@code seal give <attunement> [<charges>] [<player>]}: gives a seal attuned to the attunement, with the charges. Without charges it
- *     has all of them, see {@link CylinderSealData#MAX_CHARGES}. The attunements are silt, gleam, sap, ash, light and dark.</li>
+ *     <li>{@code seal give <attunement> [<charges>] [<player>]}: gives a seal attuned to the attunement, with the charges, from 1 to
+ *     {@link CylinderSealData#MAX_CHARGES}. Without charges it has all of them. The attunements are silt, gleam, sap, ash, light and dark.</li>
  * </ul>
  * The command gives the seal to the player who runs it, unless a player is named.
  */
@@ -62,7 +61,7 @@ public final class SealCommands {
         return Commands.argument(ATTUNEMENT, StringArgumentType.word())
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(attunementNames(), builder))
                 .executes(context -> give(context, context.getSource().getPlayerOrException(), CylinderSealData.MAX_CHARGES))
-                .then(Commands.argument(CHARGES, IntegerArgumentType.integer(0, CylinderSealData.MAX_CHARGES))
+                .then(Commands.argument(CHARGES, IntegerArgumentType.integer(1, CylinderSealData.MAX_CHARGES))
                         .executes(context -> give(context, context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, CHARGES)))
                         .then(Commands.argument(PLAYER, EntityArgument.player())
                                 .executes(context -> give(context, EntityArgument.getPlayer(context, PLAYER),
@@ -102,7 +101,7 @@ public final class SealCommands {
      * @return a copy of the seal that was given.
      */
     public static ItemStack giveSeal(ServerPlayer player, Attunement attunement, int charges) {
-        ItemStack seal = ItemRegistry.CYLINDER_SEAL.get().withCharges(CylinderSealItem.create(attunement), charges);
+        ItemStack seal = CylinderSealItem.create(attunement, charges);
         ItemStack given = seal.copy();
         if (!player.getInventory().add(seal)) {
             player.drop(seal, false);

@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.content.archaeology.seal;
 
-import com.klikli_dev.principiamagica.content.chain.KaChargeable;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
@@ -19,16 +18,11 @@ import java.util.function.Consumer;
 
 /**
  * A cylinder seal: a limited-charge item attuned to a family or polarity. In the offering slot of the Scribe's Desk, each charge probes every
- * open gap of the note at once, see {@code DeskActions#seal}. It recharges with Ka at the Imbuing Trough, see {@link KaChargeable}.
+ * open gap of the note at once, see {@code DeskActions#seal}. The seal crumbles after its last charge, and it cannot be recharged.
  * <p>
  * Used in the hand it does nothing. The attunement and the charges are kept in {@link DataComponentRegistry#CYLINDER_SEAL_DATA}.
  */
-public class CylinderSealItem extends Item implements KaChargeable {
-
-    /**
-     * The Ka that one charge takes at the Imbuing Trough: a libation of clay, Sap and Silt, see the recharge recipe.
-     */
-    public static final int KA_PER_CHARGE = 100;
+public class CylinderSealItem extends Item {
 
     /**
      * The colour of the charge bar, a brass tone.
@@ -43,8 +37,15 @@ public class CylinderSealItem extends Item implements KaChargeable {
      * @return a seal attuned to the attunement, with all its charges.
      */
     public static ItemStack create(Attunement attunement) {
+        return create(attunement, CylinderSealData.MAX_CHARGES);
+    }
+
+    /**
+     * @return a seal attuned to the attunement, with the charges, clamped to the seal's range.
+     */
+    public static ItemStack create(Attunement attunement, int charges) {
         ItemStack stack = new ItemStack(ItemRegistry.CYLINDER_SEAL.get());
-        stack.set(DataComponentRegistry.CYLINDER_SEAL_DATA.get(), CylinderSealData.full(attunement));
+        stack.set(DataComponentRegistry.CYLINDER_SEAL_DATA.get(), new CylinderSealData(attunement, charges));
         return stack;
     }
 
@@ -55,31 +56,18 @@ public class CylinderSealItem extends Item implements KaChargeable {
         return Optional.ofNullable(stack.get(DataComponentRegistry.CYLINDER_SEAL_DATA.get()));
     }
 
-    @Override
-    public int getCharges(ItemStack stack) {
+    private static int charges(ItemStack stack) {
         return data(stack).map(CylinderSealData::charges).orElse(0);
     }
 
     @Override
-    public int getMaxCharges(ItemStack stack) {
-        return CylinderSealData.MAX_CHARGES;
-    }
-
-    @Override
-    public ItemStack withCharges(ItemStack stack, int charges) {
-        ItemStack copy = stack.copy();
-        data(copy).ifPresent(data -> copy.set(DataComponentRegistry.CYLINDER_SEAL_DATA.get(), data.withCharges(charges)));
-        return copy;
-    }
-
-    @Override
     public boolean isBarVisible(ItemStack stack) {
-        return data(stack).isPresent() && getCharges(stack) < CylinderSealData.MAX_CHARGES;
+        return data(stack).isPresent() && charges(stack) < CylinderSealData.MAX_CHARGES;
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(getCharges(stack) * 13.0F / CylinderSealData.MAX_CHARGES);
+        return Math.round(charges(stack) * 13.0F / CylinderSealData.MAX_CHARGES);
     }
 
     @Override
@@ -98,9 +86,6 @@ public class CylinderSealItem extends Item implements KaChargeable {
         adder.accept(Component.translatable("tooltip.principiamagica.cylinder_seal.charges", data.get().charges(), CylinderSealData.MAX_CHARGES)
                 .withStyle(ChatFormatting.GOLD));
         adder.accept(Component.translatable("tooltip.principiamagica.cylinder_seal.probe").withStyle(ChatFormatting.DARK_GRAY));
-        if (data.get().charges() < CylinderSealData.MAX_CHARGES) {
-            adder.accept(Component.translatable("tooltip.principiamagica.cylinder_seal.recharge", KA_PER_CHARGE)
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        }
+        adder.accept(Component.translatable("tooltip.principiamagica.cylinder_seal.crumble").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

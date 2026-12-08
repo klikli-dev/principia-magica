@@ -578,15 +578,16 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("item.principiamagica.formula_ostracon", "Inscribed Ostracon (Formula)");
         this.add("tooltip.principiamagica.formula_ostracon", "Pour it into the offering slot of a Scribe's Desk, like a clay phial.");
         this.add("tooltip.principiamagica.scribes_desk.seal", "Probe every open gap with the seal, and cross out the candidates it rules out. Costs one charge.");
-        this.add("tooltip.principiamagica.scribes_desk.idle_spent_seal", "The seal has no charges left. Recharge it in an Imbuing Trough.");
+        this.add("tooltip.principiamagica.scribes_desk.idle_spent_seal", "The seal has crumbled. It can no longer be impressed.");
         this.add("message.principiamagica.scribes_desk.sealed", "The seal crossed out %s candidates for the %s.");
+        this.add("message.principiamagica.scribes_desk.sealed_crumbled", "The seal crossed out %s candidates for the %s, and crumbled to dust.");
         this.add("message.principiamagica.scribes_desk.seal_nothing_to_cross", "The seal rules out no candidate of the open gaps. Its charge is kept.");
         this.add("message.principiamagica.scribes_desk.seal_spent", "The seal has no charges left.");
         this.add("item.principiamagica.cylinder_seal", "Cylinder Seal");
         this.add("tooltip.principiamagica.cylinder_seal.attunement", "Attuned to %s");
         this.add("tooltip.principiamagica.cylinder_seal.charges", "Charges: %s / %s");
         this.add("tooltip.principiamagica.cylinder_seal.probe", "Set it in the offering slot of a Scribe's Desk: one charge probes every open gap at once.");
-        this.add("tooltip.principiamagica.cylinder_seal.recharge", "Recharge with %s Ka of clay in an Imbuing Trough");
+        this.add("tooltip.principiamagica.cylinder_seal.crumble", "Crumbles after its last impression. It cannot be recharged.");
         this.add("attunement.principiamagica.silt", "Silt family");
         this.add("attunement.principiamagica.gleam", "Gleam family");
         this.add("attunement.principiamagica.sap", "Sap family");

@@ -84,7 +84,8 @@ public final class DeskActions {
          */
         SEAL,
         /**
-         * A cylinder seal without charges. It recharges at the Imbuing Trough.
+         * A cylinder seal without charges. A seal crumbles after its last charge, so only a stack from before that (with no charges) is ever
+         * shown as spent. It is refused, and it cannot be recharged.
          */
         IDLE_SPENT_SEAL
     }
@@ -148,7 +149,8 @@ public final class DeskActions {
      * the gap's principle, so it is crossed out. The gap's own principle always gives the same answer, so it is never crossed out.
      * <p>
      * One use spends one charge. A use that crosses out no new candidate is refused, and keeps its charge. The probe needs no selected gap,
-     * and it writes no probe row: the crossed out candidates are the record of it.
+     * and it writes no probe row: the crossed out candidates are the record of it. The last charge crumbles the seal: it is removed from the
+     * slot, with a break sound.
      *
      * @return true if the seal probed the note.
      */
@@ -174,10 +176,18 @@ public final class DeskActions {
         }
 
         commit(noteSlot, desk.get(), next);
-        stack.set(DataComponentRegistry.CYLINDER_SEAL_DATA.get(), seal.get().spendCharge());
-        sealSlot.setChanged();
+        CylinderSealData spent = seal.get().spendCharge();
+        Component attunement = seal.get().attunement().displayName();
         playSound(player, SoundRegistry.CYLINDER_SEAL_IMPRESS.get());
-        player.sendOverlayMessage(Component.translatable("message.principiamagica.scribes_desk.sealed", crossed, seal.get().attunement().displayName()));
+        if (spent.isSpent()) {
+            sealSlot.setItem(0, ItemStack.EMPTY);
+            playSound(player, SoundEvents.ITEM_BREAK.value());
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.scribes_desk.sealed_crumbled", crossed, attunement));
+        } else {
+            stack.set(DataComponentRegistry.CYLINDER_SEAL_DATA.get(), spent);
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.scribes_desk.sealed", crossed, attunement));
+        }
+        sealSlot.setChanged();
         return true;
     }
 
