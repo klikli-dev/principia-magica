@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica;
 
+import com.klikli_dev.principiamagica.content.sight.client.EyeSlotPlacement;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -39,6 +40,31 @@ public class ClientConfig {
             .comment("Scroll past the last hotbar slot to reach the eye slot of the Sight. Off, the eye is only reached with its key.")
             .translation("config.principiamagica.sight_eye_scroll_slot")
             .define("sightEyeScrollSlot", true);
+
+    /**
+     * Where the eye slot of the Sight sits on container screens. The hotbar anchors put it beside the hotbar and flip to the other side when it
+     * would leave the screen. Custom puts it at {@link #EYE_SLOT_X} and {@link #EYE_SLOT_Y}.
+     */
+    public static final ModConfigSpec.EnumValue<EyeSlotPlacement.Anchor> EYE_SLOT_ANCHOR = BUILDER
+            .comment("Where the Sight eye slot sits on container screens: beside the hotbar on the right or the left, or at a custom position.")
+            .translation("config.principiamagica.eye_slot_anchor")
+            .defineEnum("eyeSlotAnchor", EyeSlotPlacement.Anchor.HOTBAR_RIGHT);
+
+    /**
+     * Custom eye slot position, from the left edge of the container screen. Only used with the custom anchor.
+     */
+    public static final ModConfigSpec.IntValue EYE_SLOT_X = BUILDER
+            .comment("Custom Sight eye slot position: pixels from the left edge of the container screen. Only used with the custom anchor.")
+            .translation("config.principiamagica.eye_slot_x")
+            .defineInRange("eyeSlotX", -24, -1024, 1024);
+
+    /**
+     * Custom eye slot position, from the top edge of the container screen. Only used with the custom anchor.
+     */
+    public static final ModConfigSpec.IntValue EYE_SLOT_Y = BUILDER
+            .comment("Custom Sight eye slot position: pixels from the top edge of the container screen. Only used with the custom anchor.")
+            .translation("config.principiamagica.eye_slot_y")
+            .defineInRange("eyeSlotY", 0, -1024, 1024);
 
     /**
      * How far around the player the Sight scans for suspicious blocks to glint through cover. Zero turns the glint off.
