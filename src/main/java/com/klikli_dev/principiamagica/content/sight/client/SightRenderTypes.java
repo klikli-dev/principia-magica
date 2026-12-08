@@ -19,7 +19,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
- * The render type of the Sight glint frame. The frame is drawn through the cover on purpose, so its pipeline does not test or write depth.
+ * The render types of the Sight glint: the sparkles of the shell, see {@link SightSparkleRenderer}. The sparkles are drawn through the cover on
+ * purpose, so their pipeline does not test or write depth.
  */
 public final class SightRenderTypes {
 
@@ -27,15 +28,22 @@ public final class SightRenderTypes {
      * The vertex shader is the generic ribbon one of the workplace: it passes the position, the uv and the colour through.
      */
     private static final Identifier VERTEX_SHADER = PrincipiaMagica.loc("core/workplace_ribbon");
-    private static final Identifier FRAGMENT_SHADER = PrincipiaMagica.loc("core/sight_frame");
+    private static final Identifier FRAGMENT_SHADER = PrincipiaMagica.loc("core/sight_sparkle");
 
     /**
-     * Glowing camera-facing ribbons of the frame. Additive, with no depth test and no depth write, so the frame shows through the cover.
+     * The two sparkle sprites, see textures/particle. They are bound as plain textures, so they do not need the particle atlas or a particle type.
      */
-    public static final RenderPipeline FRAME_PIPELINE = RenderPipeline.builder()
-            .withLocation(PrincipiaMagica.loc("pipeline/sight_frame"))
+    public static final Identifier SPARKLE_TEXTURE_0 = PrincipiaMagica.loc("textures/particle/sight_sparkle_0.png");
+    public static final Identifier SPARKLE_TEXTURE_1 = PrincipiaMagica.loc("textures/particle/sight_sparkle_1.png");
+
+    /**
+     * Textured camera-facing sparkles. Additive, with no depth test and no depth write, so the shell shows through the cover.
+     */
+    public static final RenderPipeline SPARKLE_PIPELINE = RenderPipeline.builder()
+            .withLocation(PrincipiaMagica.loc("pipeline/sight_sparkle"))
             .withVertexShader(VERTEX_SHADER)
             .withFragmentShader(FRAGMENT_SHADER)
+            .withSampler("Sampler0")
             .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
             .withUniform("Projection", UniformType.UNIFORM_BUFFER)
             .withUniform("Fog", UniformType.UNIFORM_BUFFER)
@@ -46,17 +54,19 @@ public final class SightRenderTypes {
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .build();
 
-    public static final RenderType FRAME = create("principiamagica_sight_frame", FRAME_PIPELINE);
+    public static final RenderType SPARKLE_0 = createTextured("principiamagica_sight_sparkle_0", SPARKLE_PIPELINE, SPARKLE_TEXTURE_0);
+    public static final RenderType SPARKLE_1 = createTextured("principiamagica_sight_sparkle_1", SPARKLE_PIPELINE, SPARKLE_TEXTURE_1);
 
     private SightRenderTypes() {
     }
 
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(FRAME_PIPELINE);
+        event.registerPipeline(SPARKLE_PIPELINE);
     }
 
-    private static RenderType create(String name, RenderPipeline pipeline) {
+    private static RenderType createTextured(String name, RenderPipeline pipeline, Identifier texture) {
         RenderSetup setup = RenderSetup.builder(pipeline)
+                .withTexture("Sampler0", texture)
                 .bufferSize(RenderType.TRANSIENT_BUFFER_SIZE)
                 .createRenderSetup();
         return RenderType.create(name, setup);

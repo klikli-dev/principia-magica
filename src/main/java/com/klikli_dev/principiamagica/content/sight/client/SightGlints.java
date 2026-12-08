@@ -6,15 +6,12 @@ package com.klikli_dev.principiamagica.content.sight.client;
 
 import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
-import com.klikli_dev.principiamagica.content.sight.SightGlintFrame;
 import com.klikli_dev.principiamagica.content.sight.SightGlintRule;
-import com.klikli_dev.principiamagica.content.sight.SightSparkleOptions;
+import com.klikli_dev.principiamagica.content.sight.SightSparkleShell;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.util.ArrayList;
@@ -24,8 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, and the frames and sparkles drawn for
- * them. {@link SightGlintFrames} draws the frames, and this class spawns the sparkles.
+ * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, and the sparkle shell of each of them,
+ * see {@link SightSparkleShell}. {@link SightSparkleRenderer} draws the shells, and this class ticks them.
  * <p>
  * The scan is incremental and cached. Each client tick checks a budget of blocks from a cube around the player, the sweep, and keeps the
  * glints it finds. A sweep of the cube takes {@code volume / budget} ticks, so a block change is seen within one sweep, without a hook on
@@ -50,32 +47,6 @@ public final class SightGlints {
     static final int MAX_FRAMES = 32;
 
     /**
-     * Ticks between two sparkles of the same glint, so the sparkles are sparse.
-     */
-    private static final int SPARKLE_INTERVAL_TICKS = 20;
-
-    /**
-     * Sparkles spawned in one tick at most, over all the glints, to keep the particle count bounded.
-     */
-    private static final int MAX_SPARKLES_PER_TICK = 6;
-
-    /**
-     * A glint sparkles only once it is this bright, so no sparkles spawn while it fades.
-     */
-    private static final float SPARKLE_MIN_FADE = 0.5F;
-
-    /**
-     * How far outside the face a sparkle sits, so it is not inside the block. The block face is at 0.5 from its centre.
-     */
-    private static final double SPARKLE_FACE_OFFSET = 0.52D;
-
-    /**
-     * The sideways spread of a sparkle on its face, in blocks, and the limit of it.
-     */
-    private static final double SPARKLE_SPREAD = 0.22D;
-    private static final double SPARKLE_SPREAD_LIMIT = 0.4D;
-
-    /**
      * The glints found so far: the suspicious block to its glint.
      */
     private static final Map<BlockPos, Glint> GLINTS = new HashMap<>();
@@ -91,8 +62,6 @@ public final class SightGlints {
     private static final Glint[] FRAMES = new Glint[MAX_FRAMES];
     private static final double[] FRAME_DISTANCE_SQR = new double[MAX_FRAMES];
     private static int frameCount;
-
-    private static final RandomSource RANDOM = RandomSource.create();
 
     /**
      * The radius and the centre of the running sweep. The centre is fixed for one sweep, so that a sweep covers one box.
@@ -128,14 +97,14 @@ public final class SightGlints {
     }
 
     /**
-     * @return how many frames are drawn this tick, see {@link #frame}.
+     * @return how many glints are drawn this tick, see {@link #frame}.
      */
     static int frameCount() {
         return frameCount;
     }
 
     /**
-     * @return the frame at the index, nearest first, below {@link #frameCount()}.
+     * @return the glint at the index, nearest first, below {@link #frameCount()}.
      */
     static Glint frame(int index) {
         return FRAMES[index];
@@ -165,7 +134,7 @@ public final class SightGlints {
 
         fade();
         selectFrames(playerPos);
-        spawnSparkles(level);
+        tickShells();
     }
 
     /**
@@ -263,72 +232,13 @@ public final class SightGlints {
     }
 
     /**
-     * Spawns a sparkle on an exposed face of some of the bright frames, each once in {@link #SPARKLE_INTERVAL_TICKS}, with the phase spread over
-     * the glints. A sparkle needs an air block on the face it sits on, otherwise it would be hidden inside the block.
+     * Ticks the sparkle shell of each drawn glint, so the sparkles twinkle and respawn. Only the drawn glints tick, which keeps the work bounded by
+     * {@link #MAX_FRAMES}.
      */
-    private static void spawnSparkles(ClientLevel level) {
-        long time = level.getGameTime();
-        int spawned = 0;
-        for (int i = 0; i < frameCount && spawned < MAX_SPARKLES_PER_TICK; i++) {
-            Glint glint = FRAMES[i];
-            if (glint.retiring || glint.fade < SPARKLE_MIN_FADE
-                    || Math.floorMod(time + glint.target.hashCode(), SPARKLE_INTERVAL_TICKS) != 0) {
-                continue;
-            }
-            if (spawnSparkle(level, glint.target)) {
-                spawned++;
-            }
+    private static void tickShells() {
+        for (int i = 0; i < frameCount; i++) {
+            FRAMES[i].shell.tick();
         }
-    }
-
-    /**
-     * Spawns one sparkle on a random exposed face of the block, if it has one.
-     *
-     * @return true if a sparkle was spawned.
-     */
-    private static boolean spawnSparkle(ClientLevel level, BlockPos target) {
-        Direction[] faces = Direction.values();
-        int start = RANDOM.nextInt(faces.length);
-        for (int i = 0; i < faces.length; i++) {
-            Direction face = faces[(start + i) % faces.length];
-            if (!level.getBlockState(target.relative(face)).isAir()) {
-                continue;
-            }
-
-            double spreadU = spread();
-            double spreadV = spread();
-            double x = target.getX() + 0.5D;
-            double y = target.getY() + 0.5D;
-            double z = target.getZ() + 0.5D;
-            switch (face.getAxis()) {
-                case X -> {
-                    y += spreadU;
-                    z += spreadV;
-                }
-                case Y -> {
-                    x += spreadU;
-                    z += spreadV;
-                }
-                case Z -> {
-                    x += spreadU;
-                    y += spreadV;
-                }
-            }
-            x += face.getStepX() * SPARKLE_FACE_OFFSET;
-            y += face.getStepY() * SPARKLE_FACE_OFFSET;
-            z += face.getStepZ() * SPARKLE_FACE_OFFSET;
-            level.addParticle(SightSparkleOptions.INSTANCE, x, y, z, 0.0D, 0.0D, 0.0D);
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * @return a gaussian spread across a face, clamped so the sparkle stays on the face.
-     */
-    private static double spread() {
-        double value = RANDOM.nextGaussian() * SPARKLE_SPREAD;
-        return Math.max(-SPARKLE_SPREAD_LIMIT, Math.min(SPARKLE_SPREAD_LIMIT, value));
     }
 
     /**
@@ -355,9 +265,9 @@ public final class SightGlints {
         final BlockPos target;
 
         /**
-         * The per block offset of the frame pulse, see {@link SightGlintFrame#loopPhase}.
+         * The sparkle shell of the glint, see {@link SightSparkleShell}. Its pattern is a function of the block, so it is the same each time the glint is found.
          */
-        final float loopPhase;
+        final SightSparkleShell shell;
 
         /**
          * 0 to 1: how far the glint has faded in. Retiring glints fade down to 0.
@@ -371,7 +281,7 @@ public final class SightGlints {
 
         Glint(BlockPos target) {
             this.target = target;
-            this.loopPhase = SightGlintFrame.loopPhase(target);
+            this.shell = new SightSparkleShell(target);
         }
     }
 }

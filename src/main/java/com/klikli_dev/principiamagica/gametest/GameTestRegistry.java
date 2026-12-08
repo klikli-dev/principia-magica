@@ -706,15 +706,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_TAG_HOLDS_SUSPICIOUS_BLOCKS =
             TEST_FUNCTIONS.register("sight_glint_tag_holds_suspicious_blocks", () -> SightGlintGameTests::glintTagHoldsSuspiciousSandAndGravel);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_FRAME_TRACES_CUBE =
-            TEST_FUNCTIONS.register("sight_glint_frame_traces_cube", () -> SightGlintGameTests::glintFrameTracesTheCubeEdges);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_LOOP_PHASE_IN_RANGE =
-            TEST_FUNCTIONS.register("sight_glint_loop_phase_in_range", () -> SightGlintGameTests::glintLoopPhaseIsUnitRangeAndVariesPerBlock);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_EDGE_PHASE_LOOPS =
-            TEST_FUNCTIONS.register("sight_glint_edge_phase_loops", () -> SightGlintGameTests::glintEdgePhaseRunsOnceAroundTheFrame);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL =
             TEST_FUNCTIONS.register("sight_glint_sparkle_slots_on_shell", () -> SightGlintGameTests::sparkleSlotsSitJustOutsideTheShell);
 
@@ -1637,9 +1628,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SIGHT_GLINT_THREE_COVER_DOES_NOT_GLINT, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_PLAIN_BLOCK_NEVER_GLINTS, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_TAG_HOLDS_SUSPICIOUS_BLOCKS, environment, structure, 40, 0);
-        registerTest(event, SIGHT_GLINT_FRAME_TRACES_CUBE, environment, structure, 40, 0);
-        registerTest(event, SIGHT_GLINT_LOOP_PHASE_IN_RANGE, environment, structure, 40, 0);
-        registerTest(event, SIGHT_GLINT_EDGE_PHASE_LOOPS, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_DETERMINISTIC_PER_BLOCK, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_STAGGER_AND_LOOP, environment, structure, 40, 0);
