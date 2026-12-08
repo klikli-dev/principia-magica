@@ -52,12 +52,31 @@ public final class RelicFinds {
         if (type == null) {
             return LexiconOstracon.fallback(random);
         }
+        return pickCandidate(type.value(), random).or(() -> LexiconOstracon.fallback(random));
+    }
+
+    /**
+     * Rolls a payload of one type for the player, as a find would roll it, but only among the candidates of that type. The chance of the
+     * find does not apply, and nothing falls back. Used by the debug commands, see {@code RelicCommands}.
+     *
+     * @return the payload, or empty if the type has no candidate for the player, e.g. a decree tablet with no open decree.
+     */
+    public static Optional<RelicPayload> rollOfType(ServerPlayer player, RelicPayloadType<?> type, RandomSource random) {
+        return pickCandidate(type.roller().apply(RelicFind.of(player)), random);
+    }
+
+    /**
+     * Picks one candidate of a pool by weight and makes its payload.
+     *
+     * @return the payload, or empty if the pool has no candidate with a weight.
+     */
+    private static Optional<RelicPayload> pickCandidate(RelicPayloadType.Pool pool, RandomSource random) {
         List<Weighted<RelicPayloadType.Candidate>> candidates = new ArrayList<>();
-        for (RelicPayloadType.Candidate candidate : type.value().candidates()) {
+        for (RelicPayloadType.Candidate candidate : pool.candidates()) {
             candidates.add(new Weighted<>(candidate.weight(), candidate));
         }
         Weighted<RelicPayloadType.Candidate> candidate = pick(candidates, Weighted::weight, random);
-        return candidate == null ? LexiconOstracon.fallback(random) : Optional.of(candidate.value().make().apply(random));
+        return candidate == null ? Optional.empty() : Optional.of(candidate.value().make().apply(random));
     }
 
     /**

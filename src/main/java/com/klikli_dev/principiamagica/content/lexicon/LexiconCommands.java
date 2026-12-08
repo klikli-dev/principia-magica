@@ -5,6 +5,8 @@
 package com.klikli_dev.principiamagica.content.lexicon;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicCommands;
+import com.klikli_dev.principiamagica.content.archaeology.seal.SealCommands;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeCommands;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -30,7 +32,8 @@ import java.util.stream.Collectors;
  *     <li>{@code lexicon fill <player>}: reads every item with an offering.</li>
  *     <li>{@code lexicon reset <player>}: a full reset for the mod: clears the readings, and resets every decree, see the decree commands.</li>
  * </ul>
- * The decree commands are attached to the same root, see {@link DecreeCommands}. The commands write whatever the game mode of the player
+ * The decree, relic and seal commands are attached to the same root, see {@link DecreeCommands}, {@link RelicCommands} and
+ * {@link SealCommands}. The commands write whatever the game mode of the player
  * is, so a creative account can be given readings to test with.
  */
 public final class LexiconCommands {
@@ -65,7 +68,9 @@ public final class LexiconCommands {
                         .then(Commands.literal("reset")
                                 .then(Commands.argument(PLAYER, EntityArgument.player())
                                         .executes(LexiconCommands::reset))))
-                .then(DecreeCommands.node()));
+                .then(DecreeCommands.node())
+                .then(RelicCommands.node())
+                .then(SealCommands.node()));
     }
 
     private static int add(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

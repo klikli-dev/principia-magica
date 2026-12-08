@@ -1478,6 +1478,39 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_RESET_REWINDS_ENTRY =
             TEST_FUNCTIONS.register("decree_reset_rewinds_entry", () -> DecreeCommandGameTests::resetRevokesTheFactAndRewindsTheEntry);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_HOLDS_LEXICON_OSTRACON =
+            TEST_FUNCTIONS.register("relic_give_holds_lexicon_ostracon", () -> RelicCommandGameTests::giveRelicHoldsALexiconOstraconForAFreshPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_OF_EMPTY_TYPE_GIVES_NOTHING =
+            TEST_FUNCTIONS.register("relic_give_of_empty_type_gives_nothing", () -> RelicCommandGameTests::giveRelicOfAnEmptyTypeGivesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_DECREE_NEEDS_OPEN_DECREE =
+            TEST_FUNCTIONS.register("relic_give_decree_needs_open_decree", () -> RelicCommandGameTests::giveRelicOfADecreeTypeNeedsAnOpenDecree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_RANDOM_ALWAYS_GIVES_A_RELIC =
+            TEST_FUNCTIONS.register("relic_give_random_always_gives_a_relic", () -> RelicCommandGameTests::giveRandomAlwaysGivesARelic);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_DISCOVERS_THE_RELIC =
+            TEST_FUNCTIONS.register("relic_give_discovers_the_relic", () -> RelicCommandGameTests::giveRelicDiscoversTheRelic);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_REVEALED_GIVES_UNWRAPPED_PAYLOAD =
+            TEST_FUNCTIONS.register("relic_give_revealed_gives_unwrapped_payload", () -> RelicCommandGameTests::giveRevealedGivesTheUnwrappedPayload);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_REVEALED_OF_EMPTY_TYPE_GIVES_NOTHING =
+            TEST_FUNCTIONS.register("relic_give_revealed_of_empty_type_gives_nothing", () -> RelicCommandGameTests::giveRevealedOfAnEmptyTypeGivesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_GIVE_IS_ATTUNED_WITH_ITS_CHARGES =
+            TEST_FUNCTIONS.register("seal_give_is_attuned_with_its_charges", () -> SealCommandGameTests::giveSealIsAttunedWithItsCharges);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_COMMAND_GIVES_THROUGH_THE_TREE =
+            TEST_FUNCTIONS.register("relic_command_gives_through_the_tree", () -> RelicCommandGameTests::commandGivesRelicThroughTheTree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COMMAND_GIVES_THROUGH_THE_TREE =
+            TEST_FUNCTIONS.register("seal_command_gives_through_the_tree", () -> SealCommandGameTests::commandGivesSealThroughTheTree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_GIVE_DEFAULTS_TO_ALL_CHARGES =
+            TEST_FUNCTIONS.register("seal_give_defaults_to_all_charges", () -> SealCommandGameTests::giveSealDefaultsToAllChargesAndAllowsNone);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_RESET_CLEARS_READINGS_AND_DECREES =
             TEST_FUNCTIONS.register("lexicon_reset_clears_readings_and_decrees", () -> DecreeCommandGameTests::lexiconResetClearsReadingsAndDecrees);
 
@@ -1522,6 +1555,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DECREE_GIVE_GIVES_FRESH_UNSOLVED_NOTE, commands, structure, 40, 0);
         registerTest(event, DECREE_GIVE_RANDOM_USES_ANOTHER_SEED, commands, structure, 40, 0);
         registerTest(event, DECREE_RESET_REWINDS_ENTRY, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_HOLDS_LEXICON_OSTRACON, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_OF_EMPTY_TYPE_GIVES_NOTHING, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_DECREE_NEEDS_OPEN_DECREE, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_RANDOM_ALWAYS_GIVES_A_RELIC, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_DISCOVERS_THE_RELIC, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_REVEALED_GIVES_UNWRAPPED_PAYLOAD, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_REVEALED_OF_EMPTY_TYPE_GIVES_NOTHING, commands, structure, 40, 0);
+        registerTest(event, SEAL_GIVE_IS_ATTUNED_WITH_ITS_CHARGES, commands, structure, 40, 0);
+        registerTest(event, SEAL_GIVE_DEFAULTS_TO_ALL_CHARGES, commands, structure, 40, 0);
+        registerTest(event, RELIC_COMMAND_GIVES_THROUGH_THE_TREE, commands, structure, 40, 0);
+        registerTest(event, SEAL_COMMAND_GIVES_THROUGH_THE_TREE, commands, structure, 40, 0);
         registerTest(event, LEXICON_RESET_CLEARS_READINGS_AND_DECREES, commands, structure, 40, 0);
     }
 
