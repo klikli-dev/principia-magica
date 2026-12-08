@@ -25,6 +25,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -59,7 +60,12 @@ import java.util.UUID;
  * On land, it swims instead whenever it enters water, or when the destination lies in a water column (ocean ruins).
  * The swim paddles toward the seabed-level goal in short bursts and is leashed to its owner, waiting when the owner
  * falls more than {@link #LEASH_RADIUS} blocks behind and returning when they fall more than
- * {@link #LEASH_RETURN_DISTANCE} behind.
+ * {@link #LEASH_RETURN_DISTANCE} behind. A destination on land or above the water is cruised toward just under the
+ * surface, and the scarab breaks the surface and flies the rest of the way.
+ * <p>
+ * Every phase is subject to the lifetime cap ({@link #LAND_LIFETIME_TICKS} or {@link #WATER_LIFETIME_TICKS}), the owner
+ * going missing, and the stuck check. Phase changes are one-way: a water phase never returns to a land phase, and flight
+ * is terminal, so the scarab cannot flip between swimming and walking at a shoreline.
  */
 public class SeekingScarabEntity extends Entity implements GeoEntity {
 
@@ -136,8 +142,21 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     private static final double SWIM_AHEAD_SINK = 0.01;
     /** The scarab never rises closer than this to the water surface, so it does not leap out of the water. */
     private static final double SURFACE_MARGIN = 0.3;
-    private static final int SWIM_MAX_TICKS = 20 * 60 * 6;
+    /**
+     * Total lifetime of a trip, counted from launch, after which the scarab dissolves. A land trip (fall, walk, turn and
+     * flight) takes about 10 s, so 60 s leaves room for a slow search. A trip that has been in water gets 90 s, which covers
+     * a long swim across a lake and the flight out.
+     */
+    private static final int LAND_LIFETIME_TICKS = 20 * 60;
+    private static final int WATER_LIFETIME_TICKS = 20 * 90;
     private static final int OWNER_LOST_MAX_TICKS = 100;
+    /** Ticks without getting {@link #STUCK_PROGRESS} blocks closer to the destination before the scarab gives up. */
+    private static final int STUCK_TICKS = 20 * 10;
+    private static final double STUCK_PROGRESS = 1.0;
+    /** Depth below the surface at which the scarab cruises toward a destination on land or above the water. */
+    private static final double CRUISE_DEPTH = 0.75;
+    /** Within this depth of the surface, a scarab bound for land or above the water breaks the surface and flies. */
+    private static final double SURFACE_EXIT_DEPTH = 1.0;
     /** The scarab never advances further than this from its owner. */
     private static final double LEASH_RADIUS = 8.0;
     /** Beyond this distance the scarab turns back toward its owner until it is within {@link #LEASH_RADIUS} again. */
@@ -182,6 +201,16 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
     private boolean swimReturning;
     private int ownerLostTicks;
+    /** Ticks since launch, counted against the lifetime cap of the trip. */
+    private int lifeTicks;
+    /** Whether the trip has been in water. Water trips get the longer lifetime cap. */
+    private boolean waterTrip;
+    /** Set while swimming when the leash holds the scarab back. Read by the stuck check on the next tick. */
+    private boolean leashHolding;
+    /** Closest horizontal distance to the destination so far, or -1 before the first check. */
+    private double bestDistance = -1.0;
+    /** Ticks since the scarab last got {@link #STUCK_PROGRESS} blocks closer to the destination. */
+    private int stuckTicks;
     /** Client only: ticks until the owner's out-of-sight halo may flare again. */
     private int haloCooldown;
 
@@ -230,6 +259,10 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.entityData.set(DATA_CLOSE, close);
         // Released underwater: skip the drop and swim out ahead of the owner, like the land walk-ahead.
         boolean underwater = this.level().getFluidState(BlockPos.containing(origin)).is(FluidTags.WATER);
+        this.lifeTicks = 0;
+        this.bestDistance = -1.0;
+        this.stuckTicks = 0;
+        this.waterTrip = underwater;
         this.setPhase(underwater ? Phase.SWIM_AHEAD : Phase.FALL);
         this.phaseTicks = 0;
         this.noPhysics = false;
@@ -271,6 +304,16 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
 
     private void setPhase(Phase phase) {
         this.entityData.set(DATA_PHASE, phase.ordinal());
+        if (isWaterPhase(phase)) {
+            this.waterTrip = true;
+        }
+    }
+
+    private static boolean isWaterPhase(Phase phase) {
+        return switch (phase) {
+            case SWIM, SWIM_AHEAD, SWIM_SCAN, SWIM_TURN -> true;
+            default -> false;
+        };
     }
 
     @Override
@@ -294,6 +337,10 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
                 }
             }
             this.syncOwnerId(serverLevel);
+            this.lifeTicks++;
+            if (this.checkDespawn(serverLevel)) {
+                return;
+            }
             this.phaseTicks++;
             switch (this.getPhase()) {
                 case FALL -> this.tickFall();
@@ -513,12 +560,7 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
             this.dissolve(serverLevel);
             return;
         }
-        if (!this.isInWater()) {
-            // Broke the surface: finish the walk-ahead on land instead of flying out of the water.
-            this.setPhase(Phase.WALK);
-            return;
-        }
-
+        // Water phases never hand back to a land phase: at the shore the walk-ahead keeps going on foot, so the phase cannot flip-flop.
         Vec3 before = this.position();
         Vec3 horiz = new Vec3(this.lookDir.x * WALK_SPEED, 0.0, this.lookDir.z * WALK_SPEED);
         this.move(MoverType.SELF, new Vec3(horiz.x, this.swimDrift(before), horiz.z));
@@ -541,11 +583,12 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     /** Holds position in the water until the destination is known, like {@link #tickScan()} does on land. */
     private void tickSwimScan() {
         this.noPhysics = false;
-        if (!this.isInWater()) {
-            this.setPhase(Phase.SCAN);
-            return;
+        // Holds still in the water, or settles on the floor if it has beached, but stays in this phase.
+        if (this.isInWater()) {
+            this.setDeltaMovement(Vec3.ZERO);
+        } else {
+            this.settleOnGround();
         }
-        this.setDeltaMovement(Vec3.ZERO);
         this.setYRot(this.lookYaw);
         this.setXRot(0.0F);
 
@@ -624,7 +667,7 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         Vec3 dest = this.rawDestination;
         int x = Mth.floor(dest.x);
         int z = Mth.floor(dest.z);
-        if (!isWaterColumn(level, x, z)) {
+        if (!this.destinationUnderwater(level)) {
             return dest;
         }
         int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
@@ -637,34 +680,34 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
     }
 
     /**
-     * Buoyant swimming toward the goal in paddling bursts, leashed to the owner. Also walks when out of the water, so the
-     * scarab can leave a pool or wade to an underwater ruin from the shore.
+     * Buoyant swimming toward the goal in paddling bursts, leashed to the owner. A destination on land or above the water
+     * makes the scarab take off once it is at the surface or has beached. An underwater destination keeps swimming, and
+     * walks when it is out of the water, so it can wade to an underwater ruin from the shore.
      */
     private void tickSwim(ServerLevel serverLevel, Vec3 prevPos) {
         this.noPhysics = false;
-        if (this.phaseTicks >= SWIM_MAX_TICKS) {
-            this.dissolve(serverLevel);
-            return;
-        }
-
         if (this.hasArrived(serverLevel)) {
             this.dissolve(serverLevel);
             return;
         }
 
         Vec3 pos = this.position();
-        Vec3 goal = this.swimGoal(serverLevel);
         boolean wet = this.isInWater();
+        boolean underwater = this.destinationUnderwater(serverLevel);
+        double surface = waterSurfaceAt(serverLevel, Mth.floor(pos.x), Mth.floor(pos.z));
+        // A destination on land, or above the water, is never swum to. Once the scarab is at the surface, or has beached,
+        // it takes off and flies the rest of the way. NaN means the column under the scarab is dry, i.e. the shore.
+        boolean atSurface = Double.isNaN(surface) || pos.y >= surface - SURFACE_EXIT_DEPTH;
+        if (!underwater && (!wet || atSurface)) {
+            this.takeOff(serverLevel);
+            return;
+        }
+
+        Vec3 goal = this.swimGoal(serverLevel);
         Player owner = this.findOwner(serverLevel);
         Vec3 aim = goal;
         boolean hold = false;
-        if (owner == null) {
-            if (this.ownerUuid != null && ++this.ownerLostTicks >= OWNER_LOST_MAX_TICKS) {
-                this.dissolve(serverLevel);
-                return;
-            }
-        } else {
-            this.ownerLostTicks = 0;
+        if (owner != null) {
             Vec3 ownerPos = owner.position();
             double dist = pos.distanceTo(ownerPos);
             if (dist > LEASH_RETURN_DISTANCE) {
@@ -692,14 +735,31 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
             horiz = Vec3.ZERO;
             hold = true;
         }
+        // Read by the stuck check on the next tick: a leash hold is not a lack of progress.
+        this.leashHolding = hold || this.swimReturning;
 
         double vy;
         if (wet) {
-            double targetY = hold ? pos.y : goal.y;
+            // Underwater destinations keep the seabed goal, others are cruised just under the surface.
+            double targetY;
+            if (hold) {
+                targetY = pos.y;
+            } else if (underwater || Double.isNaN(surface)) {
+                targetY = goal.y;
+            } else {
+                targetY = surface - CRUISE_DEPTH;
+            }
             vy = Mth.clamp((targetY - pos.y) * 0.06, -SWIM_MAX_VERTICAL, SWIM_MAX_VERTICAL);
             vy += Math.sin(this.phaseTicks * 0.2) * 0.01;
             if (cycle == 0 && !hold) {
                 vy += 0.03;
+            }
+            // Never rises above the surface while swimming: leaving the water is the takeoff's job.
+            if (!Double.isNaN(surface)) {
+                double ceiling = surface - SURFACE_MARGIN;
+                if (pos.y + vy > ceiling) {
+                    vy = ceiling - pos.y;
+                }
             }
         } else if (this.onGround()) {
             vy = 0.0;
@@ -716,6 +776,90 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         Vec3 moved = this.position().subtract(prevPos);
         this.setDeltaMovement(moved);
         this.updateRotationFromVelocity(moved);
+    }
+
+    /**
+     * Breaks the surface with a small splash and flies the rest of the way, the same flight a land launch makes. Flight is
+     * terminal, so the scarab never returns to the water from here.
+     */
+    private void takeOff(ServerLevel serverLevel) {
+        serverLevel.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY(), this.getZ(), 14, 0.3, 0.05, 0.3, 0.05);
+        serverLevel.sendParticles(ParticleTypes.BUBBLE, this.getX(), this.getY(), this.getZ(), 6, 0.2, 0.02, 0.2, 0.02);
+        serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
+                SoundEvents.PLAYER_SPLASH, SoundSource.NEUTRAL, 0.6F, 1.1F);
+        this.beginFlight();
+    }
+
+    /**
+     * Checks that apply to every phase, before the phase ticks run: the total lifetime cap, the owner going missing, and
+     * the stuck check. Returns true if the scarab was removed.
+     */
+    private boolean checkDespawn(ServerLevel serverLevel) {
+        if (this.lifeTicks >= this.lifetimeCap()) {
+            this.abandon(serverLevel);
+            return true;
+        }
+
+        if (this.ownerUuid != null && this.findOwner(serverLevel) == null) {
+            if (++this.ownerLostTicks >= OWNER_LOST_MAX_TICKS) {
+                this.abandon(serverLevel);
+                return true;
+            }
+        } else {
+            this.ownerLostTicks = 0;
+        }
+
+        // Stuck: no progress toward the destination for a while. The leash holds the scarab back on purpose, so that does
+        // not count, and the flight is time-limited by itself.
+        boolean holding = this.leashHolding;
+        this.leashHolding = false;
+        if (this.hasDestination && this.getPhase() != Phase.FLY && !holding) {
+            double dist = Math.hypot(this.rawDestination.x - this.getX(), this.rawDestination.z - this.getZ());
+            if (this.bestDistance < 0.0 || dist <= this.bestDistance - STUCK_PROGRESS) {
+                this.bestDistance = dist;
+                this.stuckTicks = 0;
+            } else if (++this.stuckTicks >= STUCK_TICKS) {
+                this.dissolve(serverLevel);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int lifetimeCap() {
+        return this.waterTrip ? WATER_LIFETIME_TICKS : LAND_LIFETIME_TICKS;
+    }
+
+    /**
+     * Gives up on the trip. A trip still searching has not found anything, so it fails and refunds the charge to an online
+     * owner. A trip with a destination dissolves and keeps its charge, as the trip was launched and paid for.
+     */
+    private void abandon(ServerLevel serverLevel) {
+        if (this.hasDestination) {
+            this.dissolve(serverLevel);
+        } else {
+            this.failAndDiscard(serverLevel);
+        }
+    }
+
+    /**
+     * True if the destination is in a water column and more than {@link #SURFACE_EXIT_DEPTH} below its surface. Only these keep
+     * the seabed goal. Anything else, on land or above the water, is cruised toward and flown to.
+     */
+    private boolean destinationUnderwater(ServerLevel level) {
+        int x = Mth.floor(this.rawDestination.x);
+        int z = Mth.floor(this.rawDestination.z);
+        if (!isWaterColumn(level, x, z)) {
+            return false;
+        }
+        double surface = waterSurfaceAt(level, x, z);
+        return !Double.isNaN(surface) && this.rawDestination.y < surface - SURFACE_EXIT_DEPTH;
+    }
+
+    /** The water surface above a column, or NaN when the column has no water at its top. */
+    private static double waterSurfaceAt(ServerLevel level, int x, int z) {
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        return level.getFluidState(new BlockPos(x, top - 1, z)).is(FluidTags.WATER) ? top : Double.NaN;
     }
 
     private void dissolve(ServerLevel serverLevel) {
@@ -1022,6 +1166,10 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         this.flightMaxTicks = input.getIntOr("FlightMaxTicks", FAR_FLIGHT_TICKS);
         this.flightStartPos = new Vec3(input.getDoubleOr("StartX", this.getX()), input.getDoubleOr("StartY", this.getY()), input.getDoubleOr("StartZ", this.getZ()));
         this.flightTargetPos = new Vec3(input.getDoubleOr("TargetX", this.getX()), input.getDoubleOr("TargetY", this.getY()), input.getDoubleOr("TargetZ", this.getZ()));
+        this.lifeTicks = input.getIntOr("LifeTicks", 0);
+        this.waterTrip = input.getBooleanOr("WaterTrip", false);
+        this.bestDistance = input.getDoubleOr("BestDistance", -1.0);
+        this.stuckTicks = input.getIntOr("StuckTicks", 0);
         this.ownerUuid = parseUuid(input.getStringOr("Owner", ""));
         this.noPhysics = this.getPhase() == Phase.FLY;
     }
@@ -1060,6 +1208,10 @@ public class SeekingScarabEntity extends Entity implements GeoEntity {
         output.putDouble("TargetX", this.flightTargetPos.x);
         output.putDouble("TargetY", this.flightTargetPos.y);
         output.putDouble("TargetZ", this.flightTargetPos.z);
+        output.putInt("LifeTicks", this.lifeTicks);
+        output.putBoolean("WaterTrip", this.waterTrip);
+        output.putDouble("BestDistance", this.bestDistance);
+        output.putInt("StuckTicks", this.stuckTicks);
         if (this.ownerUuid != null) {
             output.putString("Owner", this.ownerUuid.toString());
         }
