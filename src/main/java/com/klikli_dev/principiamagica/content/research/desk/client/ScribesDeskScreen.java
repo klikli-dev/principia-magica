@@ -103,6 +103,11 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private final DeskState state = new DeskState();
 
     /**
+     * The panel that replaces the lower columns once the decree is solved.
+     */
+    private final DeskSolvedPanel solvedPanel = new DeskSolvedPanel(this.font);
+
+    /**
      * The vanilla frame of the offering slot, kept so it can be hidden while there is no note.
      */
     private AbstractWidget offeringFrame;
@@ -222,7 +227,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         DeskSprites.SEPARATOR_H.extractRenderState(graphics, separator.x(), separator.y(), separator.width(), separator.height());
 
         if (data.get().solved()) {
-            this.drawSolved(graphics);
+            this.solvedPanel.draw(graphics);
             return;
         }
 
@@ -543,23 +548,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             Component tooltip = !idle && noGap ? Component.translatable("tooltip.principiamagica.scribes_desk.select_gap") : actionTooltip(mode, offering);
             graphics.setTooltipForNextFrame(this.font, List.of(tooltip), Optional.empty(), mouseX, mouseY);
         }
-    }
-
-    /**
-     * Draws the solved panel: the stamp centred in the lower area, and its two lines centred against the stamp. The lines are centred in
-     * their rectangle with the font's own line height, so a different font metric still centres them.
-     */
-    private void drawSolved(GuiGraphicsExtractor graphics) {
-        Rect stamp = ScribesDeskLayout.STAMP;
-        DeskSprites.SOLVED_STAMP.extractRenderState(graphics, stamp.x(), stamp.y(), stamp.width(), stamp.height());
-
-        Rect text = ScribesDeskLayout.SOLVED_TEXT;
-        int blockHeight = 2 * this.font.lineHeight + ScribesDeskLayout.SOLVED_LINE_GAP;
-        int y = text.y() + (text.height() - blockHeight) / 2;
-        int secondY = y + this.font.lineHeight + ScribesDeskLayout.SOLVED_LINE_GAP;
-        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.solved"), text.x(), y, GuiStyles.TEXT_PRIMARY, false);
-        graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.solved_hint"), text.x(), secondY, GuiStyles.TEXT_SECONDARY,
-                false);
     }
 
     /**
