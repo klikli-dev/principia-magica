@@ -295,7 +295,8 @@ public final class ScribesDeskLayout {
     public static final Rect SEPARATOR_READINGS = new Rect(220, LOWER_Y, 2, LOWER_BOTTOM - LOWER_Y);
 
     /**
-     * The legend of the mark glyphs: four glyphs under the note, offering and action slots, on the glyph row of the decree.
+     * The legend of the mark glyphs: four glyphs, right aligned on the probe header line, in the probe column. Like the rest of the probe
+     * content, it is only drawn while the decree is open.
      */
     public static final int LEGEND_STEP = 12;
     public static final Rect LEGEND = new Rect(PROBE_COLUMN.x() + contentWidth(PROBE_COLUMN) - (3 * LEGEND_STEP + GLYPH_SIZE),

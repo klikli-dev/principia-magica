@@ -68,7 +68,7 @@ import java.util.stream.Collectors;
  * the legend of the mark glyphs under them. Under each open cartouche is its best mark so far.
  * <p>
  * The lower area has three columns. The probe list on the left shows the probes of the selected gap, newest first, each with its source and
- * its mark. The middle column is the candidate grid of the selected gap, selected by clicking its cartouche. The readings on the right are
+ * its mark, and the legend of the marks on its header line. The middle column is the candidate grid of the selected gap, selected by clicking its cartouche. The readings on the right are
  * highlighted when they fit, and hovering one outlines the gaps it would fill.
  * <p>
  * Everything the screen asks for goes to the server, which validates it, see {@link ScribesDeskMenu}. The screen only draws what the server
@@ -222,10 +222,6 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         Optional<Decree> decree = data.flatMap(this::decree);
 
         this.drawOffering(graphics, mx, my, mouseX, mouseY);
-        // The legend explains the marks of a note, so it only shows with one.
-        if (data.isPresent()) {
-            this.drawLegend(graphics, mouseX, mouseY);
-        }
 
         // Without a known note or decree, the hint is a widget, see init, and there is nothing else to draw.
         if (data.isEmpty() || decree.isEmpty()) {
@@ -348,6 +344,9 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      * chain of a libation), the glyph of the probe's mark, and the mark's word. The row under the mouse is highlighted and has a tooltip.
      */
     private void drawProbeColumn(GuiGraphicsExtractor graphics, DecreeNoteData data, int mouseX, int mouseY) {
+        // The legend heads the probe column, so it is part of the probe content: it is hidden with the rest once the decree is solved.
+        this.drawLegend(graphics, mouseX, mouseY);
+
         Rect header = ScribesDeskLayout.HEADER_PROBES;
         graphics.text(this.font, Component.translatable("gui.principiamagica.scribes_desk.probes"), header.x(), header.y() + 1,
                 GuiStyles.TEXT_PRIMARY, false);
@@ -523,7 +522,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * Draws the legend of the mark glyphs under the note, offering and action slots, with a tooltip on each.
+     * Draws the legend of the mark glyphs, right aligned on the probe header line, with a tooltip on each glyph.
      */
     private void drawLegend(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int x = ScribesDeskLayout.LEGEND.x();
