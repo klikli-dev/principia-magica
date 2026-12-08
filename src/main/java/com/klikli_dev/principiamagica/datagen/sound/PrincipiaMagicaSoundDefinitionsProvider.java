@@ -14,7 +14,9 @@ import net.neoforged.neoforge.common.data.SoundDefinition.SoundType;
 import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 
 /**
- * Sounds are composed from vanilla sound files with pitch and volume variation, since there are no recorded sounds yet.
+ * Most sounds are composed from vanilla sound files with pitch and volume variation. The Imbuing Trough loop and the cylinder seal impression
+ * are synthesized, and their .ogg files are written by tools/sounds/generate_sounds.py. The Seeking Scarab sounds are synthesized too, but
+ * their generator is not in the repository, so they are only kept as .ogg files.
  */
 public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsProvider {
 
@@ -55,10 +57,12 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                         sound("minecraft:block/amethyst/shimmer").volume(0.3F).pitch(1.5F)));
 
         // A loop without subtitle: it plays while the trough works, and the pitch and volume follow the work on the client.
+        // Both variants are static (not streamed), which is the default, so the loop wraps sample-accurately. A variant is picked once per
+        // loop instance, so the loop never changes its waveform while it plays.
         add(SoundRegistry.IMBUING_TROUGH_WORK, definition()
                 .with(
-                        sound("minecraft:block/bubble_column/upwards_ambient2").volume(0.6F).pitch(1.0F),
-                        sound("minecraft:block/bubble_column/upwards_ambient3").volume(0.6F).pitch(1.1F)));
+                        sound(PrincipiaMagica.loc("imbuing_trough/work1")).volume(0.4F),
+                        sound(PrincipiaMagica.loc("imbuing_trough/work2")).volume(0.4F)));
 
         add(SoundRegistry.VESSEL_TAP_OPEN, definition()
                 .subtitle("subtitles.principiamagica.vessel.tap_open")
@@ -302,6 +306,13 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                 .with(
                         sound(PrincipiaMagica.loc("scarab/fail1")).volume(0.8F),
                         sound(PrincipiaMagica.loc("scarab/fail2")).volume(0.8F)));
+
+        // Cylinder Seal
+        add(SoundRegistry.CYLINDER_SEAL_IMPRESS, definition()
+                .subtitle("subtitles.principiamagica.cylinder_seal.impress")
+                .with(
+                        sound(PrincipiaMagica.loc("cylinder_seal/impress1")).volume(0.7F),
+                        sound(PrincipiaMagica.loc("cylinder_seal/impress2")).volume(0.7F)));
     }
 
     private static SoundDefinition.Sound event(SoundEvent sound) {

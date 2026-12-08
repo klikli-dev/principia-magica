@@ -146,6 +146,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("subtitles.principiamagica.imprint_tablet.copy", "Workplace copied");
         this.add("subtitles.principiamagica.imprint_tablet.paste", "Workplace imprinted");
         this.add("subtitles.principiamagica.imprint_tablet.clear", "Imprint cleared");
+        this.add("subtitles.principiamagica.cylinder_seal.impress", "Seal impressed");
         this.add("subtitles.principiamagica.golem.wood.place", "Golem placed");
         this.add("subtitles.principiamagica.golem.wood.pick_up", "Golem picked up");
 

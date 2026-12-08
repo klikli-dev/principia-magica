@@ -78,6 +78,8 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_DISSOLVE = register("seeking_scarab.dissolve");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_FAIL = register("seeking_scarab.fail");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYLINDER_SEAL_IMPRESS = register("cylinder_seal.impress");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, SoundEvent::createVariableRangeEvent);
     }

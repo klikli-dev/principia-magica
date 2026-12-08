@@ -24,6 +24,7 @@ import com.klikli_dev.principiamagica.content.research.decree.SequenceFit;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
+import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -175,7 +176,7 @@ public final class DeskActions {
         commit(noteSlot, desk.get(), next);
         stack.set(DataComponentRegistry.CYLINDER_SEAL_DATA.get(), seal.get().spendCharge());
         sealSlot.setChanged();
-        playSound(player, SoundEvents.BRUSH_GENERIC);
+        playSound(player, SoundRegistry.CYLINDER_SEAL_IMPRESS.get());
         player.sendOverlayMessage(Component.translatable("message.principiamagica.scribes_desk.sealed", crossed, seal.get().attunement().displayName()));
         return true;
     }

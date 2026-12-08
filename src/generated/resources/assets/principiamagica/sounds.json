@@ -1,4 +1,17 @@
 {
+  "cylinder_seal.impress": {
+    "sounds": [
+      {
+        "name": "principiamagica:cylinder_seal/impress1",
+        "volume": 0.7
+      },
+      {
+        "name": "principiamagica:cylinder_seal/impress2",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.cylinder_seal.impress"
+  },
   "drying_slab.dried": {
     "sounds": [
       {
@@ -207,13 +220,12 @@
   "imbuing_trough.work": {
     "sounds": [
       {
-        "name": "block/bubble_column/upwards_ambient2",
-        "volume": 0.6
+        "name": "principiamagica:imbuing_trough/work1",
+        "volume": 0.4
       },
       {
-        "name": "block/bubble_column/upwards_ambient3",
-        "pitch": 1.1,
-        "volume": 0.6
+        "name": "principiamagica:imbuing_trough/work2",
+        "volume": 0.4
       }
     ]
   },
