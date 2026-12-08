@@ -93,6 +93,7 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(EyeSlot::onKeyInput);
         NeoForge.EVENT_BUS.addListener(EyeSlot::onClientTick);
         NeoForge.EVENT_BUS.addListener(EyeReader::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EyeScreenMode::onForeground);
         NeoForge.EVENT_BUS.addListener(EyeScreenMode::onRender);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EyeScreenMode::onMouseButtonPressed);
         NeoForge.EVENT_BUS.addListener(EyeScreenMode::onMouseButtonReleased);
