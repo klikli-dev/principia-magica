@@ -6,15 +6,20 @@
 Synthesizes the procedural sound effects of Principia Magica and encodes them to Ogg Vorbis.
 
 Stdlib-only DSP at 44100 Hz, 16-bit mono, then FFmpeg (libvorbis) for the encoding. Every event has one function, and every
-function is deterministic: the noise is seeded, so rerunning the script yields the same sounds.
+function is deterministic: the noise is seeded per event and variant, so rerunning the script yields the same sounds.
 
 Usage (from the repository root):
 
-    python tools/sounds/generate_sounds.py
+    python tools/sounds/generate_sounds.py                      # imbuing_trough and cylinder_seal (the default)
+    python tools/sounds/generate_sounds.py scarab               # the scarab sounds, written over the committed files
+    python tools/sounds/generate_sounds.py scarab --out-dir DIR  # write them elsewhere, e.g. to compare
+
+Scarab sounds are only written when named explicitly, so a plain run never overwrites the committed scarab files.
 
 Requires `ffmpeg` on PATH. See README.md in this directory.
 """
 
+import argparse
 import math
 import random
 import shutil
@@ -80,14 +85,20 @@ def normalize_to_peak(samples: list[float], peak_dbfs: float) -> list[float]:
     return [s * gain for s in samples]
 
 
-def to_ogg(samples: list[float], output: Path) -> None:
-    """Writes a temporary 16-bit mono WAV, encodes it to Ogg Vorbis with FFmpeg, and deletes the WAV."""
+def to_ogg(samples: list[float], output: Path, truncate: bool = False) -> None:
+    """
+    Writes a temporary 16-bit mono WAV, encodes it to Ogg Vorbis with FFmpeg, and deletes the WAV.
+
+    Samples are rounded to 16 bit, or truncated toward zero when `truncate` is set, which is what the scarab sounds were originally
+    written with. The difference is at most one step, but the Vorbis encoder amplifies it, so the scarab path keeps the original.
+    """
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
         raise SystemExit("ffmpeg was not found on PATH. Install FFmpeg and rerun this script.")
 
     clipped = [max(-1.0, min(1.0, s)) for s in samples]
-    frames = struct.pack("<%dh" % len(clipped), *[round(s * 32767) for s in clipped])
+    quantize = int if truncate else round
+    frames = struct.pack("<%dh" % len(clipped), *[quantize(s * 32767) for s in clipped])
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -102,7 +113,7 @@ def to_ogg(samples: list[float], output: Path) -> None:
              "-c:a", "libvorbis", "-q:a", "5", "-ar", "44100", "-ac", "1", str(output)],
             check=True,
         )
-    print(f"wrote {output.relative_to(REPO_ROOT)} ({len(samples) / SAMPLE_RATE:.3f} s)")
+    print(f"wrote {output} ({len(samples) / SAMPLE_RATE:.3f} s)")
 
 
 # ---------------------------------------------------------------------------
@@ -238,18 +249,114 @@ def cylinder_seal_impress(variant: int) -> list[float]:
 
 
 # ---------------------------------------------------------------------------
-# Registry of everything this script writes
+# Scarab (Seeking Scarab). Ported from gen_scarab_assets.py. The DSP and the quantization are unchanged, with these deviations:
+# - each event and variant has its own seed. The original drew all noise from one global seed of 42, so its noise depended on the
+#   order of the calls. Per-event seeds let a single event be regenerated on its own, but its noise (switch and fail only) differs from
+#   the committed files;
+# - no peak normalization: the original levels are the raw amplitudes, and the committed files keep them.
 # ---------------------------------------------------------------------------
 
-def main() -> int:
-    jobs = []
-    for variant in range(1, VARIANT_COUNT + 1):
-        jobs.append((SOUNDS_DIR / "imbuing_trough" / f"work{variant}.ogg", imbuing_trough_work(variant)))
-    for variant in range(1, VARIANT_COUNT + 1):
-        jobs.append((SOUNDS_DIR / "cylinder_seal" / f"impress{variant}.ogg", cylinder_seal_impress(variant)))
+def scarab_switch(variant: int) -> list[float]:
+    rng = seeded("scarab.switch", variant)
+    sr = SAMPLE_RATE
+    dur = 0.085
+    n = int(sr * dur)
+    f0 = 1950.0 if variant == 1 else 2120.0
+    samples = []
+    for t in time_axis(n):
+        env = math.exp(-t * 55.0)
+        click = math.sin(2 * math.pi * f0 * t) * 0.55 + math.sin(2 * math.pi * f0 * 2.41 * t) * 0.35
+        snap = (rng.uniform(-1, 1) * math.exp(-t * 180.0)) * 0.3
+        samples.append((click * env + snap) * 0.75)
+    return samples
 
-    for output, samples in jobs:
-        to_ogg(samples, output)
+
+def scarab_launch(variant: int) -> list[float]:
+    sr = SAMPLE_RATE
+    dur = 0.55
+    n = int(sr * dur)
+    base_f = 587.33 if variant == 1 else 622.25
+    samples = []
+    for t in time_axis(n):
+        # Metallic snap at t=0
+        snap = math.sin(2 * math.pi * 1800 * t) * math.exp(-t * 90.0) * 0.35
+        # Brief insectoid wing-buzz (0.04..0.28s)
+        buzz_env = math.sin(math.pi * max(0.0, min(1.0, (t - 0.03) / 0.25))) if 0.03 <= t <= 0.28 else 0.0
+        buzz = (math.sin(2 * math.pi * 165 * t) + 0.5 * math.sin(2 * math.pi * 330 * t)) * buzz_env * 0.28
+        # Rising golden Gleam chime
+        chime_env = math.exp(-max(0.0, t - 0.06) * 5.2) * (1.0 - math.exp(-t * 40.0))
+        glide = base_f * (1.0 + 0.25 * min(1.0, t / 0.3))
+        chime = (math.sin(2 * math.pi * glide * t) * 0.55 + math.sin(2 * math.pi * glide * 1.5 * t) * 0.3) * chime_env
+        samples.append((snap + buzz + chime) * 0.75)
+    return samples
+
+
+def scarab_dissolve(variant: int) -> list[float]:
+    sr = SAMPLE_RATE
+    dur = 0.65
+    n = int(sr * dur)
+    f1 = 880.0 if variant == 1 else 932.33
+    f2 = f1 * 1.498
+    samples = []
+    for t in time_axis(n):
+        env = math.exp(-t * 5.8) * (1.0 - math.exp(-t * 60.0))
+        tone = (
+            math.sin(2 * math.pi * f1 * t) * 0.5
+            + math.sin(2 * math.pi * f2 * t) * 0.32
+            + math.sin(2 * math.pi * f1 * 2.0 * t) * 0.18
+        )
+        samples.append(tone * env * 0.7)
+    return samples
+
+
+def scarab_fail(variant: int) -> list[float]:
+    rng = seeded("scarab.fail", variant)
+    sr = SAMPLE_RATE
+    dur = 0.18
+    n = int(sr * dur)
+    f0 = 320.0 if variant == 1 else 290.0
+    samples = []
+    for t in time_axis(n):
+        env1 = math.exp(-t * 45.0)
+        env2 = math.exp(-max(0.0, t - 0.07) * 45.0) if t >= 0.07 else 0.0
+        thud = math.sin(2 * math.pi * f0 * t) * (env1 * 0.45 + env2 * 0.3)
+        dust = rng.uniform(-1, 1) * math.exp(-t * 25.0) * 0.18
+        samples.append((thud + dust) * 0.75)
+    return samples
+
+
+# ---------------------------------------------------------------------------
+# Registry of everything this script writes. Each event group maps to its output names (with {v} for the variant) and its function.
+# ---------------------------------------------------------------------------
+
+EVENTS = {
+    "imbuing_trough": [("imbuing_trough/work{v}", imbuing_trough_work)],
+    "cylinder_seal": [("cylinder_seal/impress{v}", cylinder_seal_impress)],
+    "scarab": [
+        ("scarab/switch{v}", scarab_switch),
+        ("scarab/launch{v}", scarab_launch),
+        ("scarab/dissolve{v}", scarab_dissolve),
+        ("scarab/fail{v}", scarab_fail),
+    ],
+}
+
+DEFAULT_EVENTS = ("imbuing_trough", "cylinder_seal")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Synthesize the procedural sounds of Principia Magica.")
+    parser.add_argument("events", nargs="*", choices=sorted(EVENTS), metavar="EVENT",
+                        help="event groups to generate: " + ", ".join(sorted(EVENTS)) + ". Default: " + " ".join(DEFAULT_EVENTS) + ".")
+    parser.add_argument("--out-dir", type=Path, default=SOUNDS_DIR,
+                        help="directory that receives the sounds folders (default: the mod's sounds directory).")
+    args = parser.parse_args(argv)
+
+    groups = args.events or list(DEFAULT_EVENTS)
+    for group in groups:
+        truncate = group == "scarab"
+        for name, function in EVENTS[group]:
+            for variant in range(1, VARIANT_COUNT + 1):
+                to_ogg(function(variant), args.out_dir / (name.format(v=variant) + ".ogg"), truncate=truncate)
     return 0
 
 
