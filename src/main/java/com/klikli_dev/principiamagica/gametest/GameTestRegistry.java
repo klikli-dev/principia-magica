@@ -595,8 +595,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL =
             TEST_FUNCTIONS.register("libation_clay_phial_fires_into_phial", () -> LibationGameTests::clayPhialFiresIntoPhial);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT =
-            TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_eight", () -> LibationGameTests::natronSpongeRecipeProducesEight);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_ONE =
+            TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_one", () -> LibationGameTests::natronSpongeRecipeProducesOne);
 
     // --- Sherds ---
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_EVERY_SHERD_HAS_AN_OFFERING =
@@ -1962,7 +1962,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_CLAY_PHIAL_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
         registerTest(event, LIBATION_ALEMBIC_RECIPE_TAKES_ONLY_EMPTY_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL, environment, structure, 40, 0);
-        registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_EIGHT, environment, structure, 40, 0);
+        registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_ONE, environment, structure, 40, 0);
     }
 
     private static void registerAlchemyTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

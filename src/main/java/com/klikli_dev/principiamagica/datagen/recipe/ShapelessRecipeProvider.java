@@ -74,7 +74,7 @@ public class ShapelessRecipeProvider implements DataProvider {
         this.shapeless(consumer, ItemRegistry.AXIOM_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), ItemRegistry.QUICKENED_CLAY.get()));
 
         Ingredient natron = Ingredient.of(ItemRegistry.NATRON.get());
-        this.shapelessIngredients(consumer, ItemRegistry.NATRON_SPONGE.get(), 8, List.of(
+        this.shapelessIngredients(consumer, ItemRegistry.NATRON_SPONGE.get(), 1, List.of(
                 Ingredient.of(ItemRegistry.QUICKENED_CLAY.get()),
                 natron, natron, natron));
 

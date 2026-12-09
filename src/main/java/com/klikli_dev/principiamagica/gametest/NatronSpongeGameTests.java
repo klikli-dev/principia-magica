@@ -64,7 +64,7 @@ public class NatronSpongeGameTests {
         helper.setBlock(ORIGIN, BlockRegistry.STORAGE_JAR.get().defaultBlockState());
         VesselBlockEntity jar = vessel(helper, ORIGIN);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get(), 4);
+        ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get());
 
         helper.runAfterDelay(2, () -> {
             for (int use = 1; use <= 3; use++) {
@@ -73,8 +73,8 @@ public class NatronSpongeGameTests {
                 helper.assertTrue(result == InteractionResult.SUCCESS, "Use " + use + " should pour out the jar, got " + result);
                 helper.assertTrue(jar.libationTank().isEmpty(), "Use " + use + " should empty the jar, holds " + jar.libationTank().libation());
             }
-            helper.assertTrue(sponge.getCount() == 4 && sponge.getDamageValue() == 0,
-                    "Three uses should leave the stack whole, it is " + sponge);
+            helper.assertTrue(sponge.getCount() == 1 && sponge.getDamageValue() == 0,
+                    "Three uses should leave the sponge whole, it is " + sponge);
             helper.succeed();
         });
     }

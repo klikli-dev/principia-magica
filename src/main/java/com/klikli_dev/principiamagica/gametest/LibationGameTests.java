@@ -1075,9 +1075,9 @@ public class LibationGameTests {
     }
 
     /**
-     * Crafting one quickened clay with three natron yields eight natron sponges.
+     * Crafting one quickened clay with three natron yields one natron sponge.
      */
-    public static void natronSpongeRecipeProducesEight(GameTestHelper helper) {
+    public static void natronSpongeRecipeProducesOne(GameTestHelper helper) {
         CraftingInput input = CraftingInput.of(2, 2, List.of(
                 new ItemStack(ItemRegistry.QUICKENED_CLAY.get()),
                 new ItemStack(ItemRegistry.NATRON.get()),
@@ -1088,8 +1088,8 @@ public class LibationGameTests {
                 .getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
         helper.assertTrue(recipe.isPresent(), "Natron sponge crafting recipe should match 1 quickened clay + 3 natron");
         ItemStack output = recipe.get().value().assemble(input);
-        helper.assertTrue(output.is(ItemRegistry.NATRON_SPONGE.get()) && output.getCount() == 8,
-                "Expected 8 natron sponges, got " + output);
+        helper.assertTrue(output.is(ItemRegistry.NATRON_SPONGE.get()) && output.getCount() == 1,
+                "Expected 1 natron sponge, got " + output);
         helper.succeed();
     }
 

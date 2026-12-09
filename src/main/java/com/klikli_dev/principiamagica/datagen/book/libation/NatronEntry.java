@@ -26,7 +26,7 @@ public class NatronEntry extends PrincipiaEntryProvider {
                 Natron is the salt of purification, the one the embalmers counted by the measure. The river's sand gives it up in the trough: sand in a libation of Silt · Ash · Gleam, under the light, makes one natron.""");
 
         this.notebookPage("uses", """
-                Natron is an ingredient in the Wabet Basin and the Natron Bed, and in the Natron Sponge. Three of it, pressed into quickened clay, make eight sponges.""");
+                Natron is an ingredient in the Wabet Basin and the Natron Bed, and in the Natron Sponge. Three of it, pressed into quickened clay, make a sponge.""");
 
         // The first stage is buying a note of the natron decree for a clay ball, the second is solving it, see decreeStages.
         // The natron decree is solved at the Scribe's Desk. Until then the natron, and the entries below it, stay closed.

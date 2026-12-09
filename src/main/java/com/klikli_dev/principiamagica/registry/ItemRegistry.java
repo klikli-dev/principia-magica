@@ -133,7 +133,7 @@ public class ItemRegistry {
     public static final DeferredItem<Item> CLAY_PHIAL_LABELED_ICON = ITEMS.registerItem("clay_phial_labeled_icon", Item::new);
 
     public static final DeferredItem<NatronSpongeItem> NATRON_SPONGE = ITEMS.registerItem("natron_sponge",
-            p -> new NatronSpongeItem(p.stacksTo(16)));
+            p -> new NatronSpongeItem(p.stacksTo(1)));
 
     public static final DeferredItem<BlockItem> SCRIBES_DESK = ITEMS.registerSimpleBlockItem("scribes_desk", BlockRegistry.SCRIBES_DESK);
 
