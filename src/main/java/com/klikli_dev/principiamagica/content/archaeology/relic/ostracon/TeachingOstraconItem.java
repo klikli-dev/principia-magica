@@ -81,12 +81,12 @@ public class TeachingOstraconItem extends Item {
                 if (!player.isCreative()) {
                     stack.shrink(1);
                 }
-                serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.ostracon.recorded", target.get().getName(new ItemStack(target.get()))));
+                serverPlayer.sendOverlayMessage(Readings.newReadingMessage(target.get(), "message.principiamagica.ostracon.teaches", "message.principiamagica.ostracon.teaches_kin"));
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS);
                 return InteractionResult.SUCCESS;
             }
             case ALREADY_KNOWN -> {
-                serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.ostracon.already_known"));
+                serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.ostracon.already_read"));
                 return InteractionResult.FAIL;
             }
             case PROFANE -> {

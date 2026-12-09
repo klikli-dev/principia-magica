@@ -210,7 +210,8 @@ public final class DeskActions {
         if (item.isEmpty()) {
             return fail(player, "message.principiamagica.scribes_desk.nothing_to_sacrifice");
         }
-        if (Readings.read(player, item) == Readings.ReadResult.PROFANE) {
+        Readings.ReadResult result = Readings.read(player, item);
+        if (result == Readings.ReadResult.PROFANE) {
             return fail(player, "hud.principiamagica.nothing_to_read");
         }
         Optional<Offering> offering = Offerings.get(item);
@@ -227,7 +228,12 @@ public final class DeskActions {
         commit(noteSlot, desk.get(), next);
         sacrificeSlot.removeItem(0, 1);
         playSound(player, SoundEvents.BOOK_PAGE_TURN);
-        player.sendOverlayMessage(Component.translatable("message.principiamagica.scribes_desk.sacrificed", item.getHoverName()));
+        if (result == Readings.ReadResult.NEW) {
+            player.sendOverlayMessage(Readings.newReadingMessage(item.getItem(), "message.principiamagica.scribes_desk.sacrificed_read",
+                    "message.principiamagica.scribes_desk.sacrificed_read_kin"));
+        } else {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.scribes_desk.sacrificed", item.getHoverName()));
+        }
         return true;
     }
 

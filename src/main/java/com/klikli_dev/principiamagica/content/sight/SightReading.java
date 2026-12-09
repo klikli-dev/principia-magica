@@ -60,6 +60,7 @@ public final class SightReading {
         if (result == ReadResult.NEW) {
             player.playSound(SoundEvents.BOOK_PAGE_TURN, NEW_READING_VOLUME, 1.0F);
         }
+        Readings.announceNewReading(player, stack.get().getItem(), result);
         return Optional.of(result);
     }
 

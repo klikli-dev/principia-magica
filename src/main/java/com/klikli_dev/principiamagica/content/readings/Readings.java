@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncReadings;
 import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -108,7 +109,37 @@ public final class Readings {
     }
 
     /**
-     * Sends the whole readings to the player, which replaces what the client knows. Used on login, respawn and a change of dimension.
+     * @return the formatted chain of the item, for server messages that report a new reading: the chain itself, with no unknown-principle
+     * hiding, unlike the client display of {@code ClientReadings#chainText}.
+     */
+    public static Optional<Component> chainText(Item item) {
+        return Offerings.get(item).map(offering -> offering.chain().text());
+    }
+
+    /**
+     * Builds the message that reports a new reading of the item: its name and its formatted chain. The kin text is used when the item has
+     * equivalents, so one reading recorded more than the item itself.
+     *
+     * @param key    the translation key for an item without equivalents, with two arguments: the item, then the chain.
+     * @param kinKey the translation key when the item also read its kin.
+     * @return the message.
+     */
+    public static Component newReadingMessage(Item item, String key, String kinKey) {
+        Component chain = chainText(item).orElse(Component.empty());
+        return Component.translatable(equivalentItemIds(item).size() > 1 ? kinKey : key, item.getName(new ItemStack(item)), chain);
+    }
+
+    /**
+     * Tells the player in the action bar that the item was read now, naming it and showing its chain. Does nothing unless the result is new.
+     */
+    public static void announceNewReading(ServerPlayer player, Item item, ReadResult result) {
+        if (result == ReadResult.NEW) {
+            player.sendOverlayMessage(newReadingMessage(item, "message.principiamagica.readings.read", "message.principiamagica.readings.read_kin"));
+        }
+    }
+
+    /**
+     * Sends all the readings to the player, which replaces what the client knows. Used on login, respawn and a change of dimension.
      */
     public static void syncFull(ServerPlayer player) {
         Networking.sendTo(player, new MessageSyncReadings(true, List.copyOf(data(player).readItems())));
@@ -219,7 +250,8 @@ public final class Readings {
         }
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
         if (player != null) {
-            read(player, event.getStack());
+            ItemStack stack = event.getStack();
+            announceNewReading(player, stack.getItem(), read(player, stack));
         }
     }
 
