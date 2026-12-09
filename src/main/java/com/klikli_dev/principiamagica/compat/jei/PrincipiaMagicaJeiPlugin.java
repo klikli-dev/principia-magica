@@ -26,7 +26,6 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -74,41 +73,6 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         registration.addRecipes(JeiRecipeTypes.DRYING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.DRYING.get())));
         registration.addRecipes(JeiRecipeTypes.IMBUING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.IMBUING.get())));
         registration.addRecipes(JeiRecipeTypes.CRYSTALLISATION, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.CRYSTALLISATION.get())));
-        registerVesselInfo(registration);
-    }
-
-    /**
-     * The operations of the vessels are rules, not recipes, so they are shown as info on the vessel items.
-     */
-    private static void registerVesselInfo(IRecipeRegistration registration) {
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.WABET_BASIN.get()),
-                Component.translatable("jei.principiamagica.info.wabet_basin"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.STEEPING_JAR.get()),
-                Component.translatable("jei.principiamagica.info.steeping_jar"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.ALEMBIC.get()),
-                Component.translatable("jei.principiamagica.info.alembic"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.NATRON_BED.get()),
-                Component.translatable("jei.principiamagica.info.natron_bed"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.STORAGE_JAR.get()),
-                Component.translatable("jei.principiamagica.info.storage_jar"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.DREGS_JAR.get()),
-                Component.translatable("jei.principiamagica.info.dregs_jar"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.NEMSET_JAR.get()),
-                Component.translatable("jei.principiamagica.info.nemset_jar"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.LOTUS_VASE.get()),
-                Component.translatable("jei.principiamagica.info.lotus_vase"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.PAPYRUS_VASE.get()),
-                Component.translatable("jei.principiamagica.info.papyrus_vase"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.SEMA_TABLE.get()),
-                Component.translatable("jei.principiamagica.info.sema_table"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.LIBATION_CHANNEL.get()),
-                Component.translatable("jei.principiamagica.info.libation_channel"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.LIBATION_LIFT.get()),
-                Component.translatable("jei.principiamagica.info.libation_lift"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.LIBATION_SPOUT.get()),
-                Component.translatable("jei.principiamagica.info.libation_spout"));
-        registration.addItemStackInfo(new ItemStack(ItemRegistry.LIBATION_RISER.get()),
-                Component.translatable("jei.principiamagica.info.libation_riser"));
     }
 
     /**
