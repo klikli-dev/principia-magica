@@ -157,17 +157,28 @@ public final class LibationInfo {
     }
 
     /**
-     * @return the rows of the drying slab: the drying progress of its input, or the reason it waits. The slab holds no libation.
+     * @return the rows of the drying slab: its input, the drying progress of the input or the reason it waits, its result, and the hints of
+     * what a right-click does. The slab holds no libation. An empty slab and a finished result both get rows, so the slab always shows
+     * something under the crosshair.
      */
     public static List<InfoRow> dryingRows(DryingSlabBlockEntity drying, long gameTime, float partialTick) {
         List<InfoRow> rows = new ArrayList<>();
-        Optional<DryingRecipe> recipe = drying.getInput().isEmpty() ? Optional.empty() : LibationRecipes.drying(drying.getInput());
+        ItemStack input = drying.getInput();
+        ItemStack output = drying.getOutput();
+        if (!input.isEmpty()) {
+            rows.add(InfoRow.withItem(input, Component.translatable("hud.principiamagica.drying.input", input.getHoverName())));
+        }
+        Optional<DryingRecipe> recipe = input.isEmpty() ? Optional.empty() : LibationRecipes.drying(input);
         if (recipe.isPresent()) {
             rows.add(progressRow("hud.principiamagica.drying", drying.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
         }
         if (drying.blockedReason() != null) {
             rows.add(InfoRow.plain(blockedLine(drying.blockedReason())));
         }
+        if (!output.isEmpty()) {
+            rows.add(InfoRow.withItem(output, Component.translatable("hud.principiamagica.drying.result", output.getHoverName()), READY_COLOR));
+        }
+        rows.addAll(dryingHintRows(input, output));
         return rows;
     }
 
@@ -312,6 +323,24 @@ public final class LibationInfo {
             hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.slab.hint.take_water", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         } else if (water > 0) {
             hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.slab.hint.pour_out", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        return hints;
+    }
+
+    /**
+     * The hints of the drying slab, for a right-click with an empty hand or with an item to dry. They follow the interaction of the slab,
+     * as the trough hints do: an empty hand takes the result first, and only when there is none it takes the input, which cancels the
+     * drying. An item to dry goes into the input, only while the input is empty.
+     */
+    private static List<InfoRow> dryingHintRows(ItemStack input, ItemStack output) {
+        List<InfoRow> hints = new ArrayList<>();
+        if (!output.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.drying.hint.take_result", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        } else if (!input.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.drying.hint.take_input", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        if (input.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.drying.hint.put_in", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         }
         return hints;
     }
