@@ -6,7 +6,8 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
-import com.klikli_dev.principiamagica.content.lexicon.LexiconData;
+import com.klikli_dev.principiamagica.content.readings.Readings;
+import com.klikli_dev.principiamagica.content.readings.ReadingsData;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -16,12 +17,12 @@ public class AttachmentTypeRegistry {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, PrincipiaMagica.MODID);
 
     /**
-     * What the player knows of the principles: the items read and the decrees granted. Kept on death. Synced by the lexicon messages, not
-     * automatically, see the lexicon service.
+     * What the player knows of the principles: the items read and the decrees granted. Kept on death. Synced by the readings messages, not
+     * automatically, see the readings service, {@link Readings}.
      */
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LexiconData>> LEXICON = ATTACHMENT_TYPES.register("lexicon",
-            () -> AttachmentType.builder(() -> LexiconData.EMPTY)
-                    .serialize(LexiconData.CODEC)
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ReadingsData>> READINGS = ATTACHMENT_TYPES.register("readings",
+            () -> AttachmentType.builder(() -> ReadingsData.EMPTY)
+                    .serialize(ReadingsData.CODEC)
                     .copyOnDeath()
                     .build());
 

@@ -8,7 +8,7 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
-import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
+import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -28,7 +28,7 @@ public final class PrincipleTooltips {
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         // What an item dissolves into: its chain once the player has read it, otherwise only the number of links
-        ClientLexicon.chainText(stack.getItem()).ifPresent(chain ->
+        ClientReadings.chainText(stack.getItem()).ifPresent(chain ->
                 event.getToolTip().add(Component.translatable("tooltip.principiamagica.offering", chain)));
         TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
         if (display.shows(DataComponentRegistry.IMBUEMENT.get())) {

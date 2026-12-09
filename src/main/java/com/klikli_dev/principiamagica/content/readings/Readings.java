@@ -2,14 +2,14 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.lexicon;
+package com.klikli_dev.principiamagica.content.readings;
 
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.slab.OfferingDissolvedEvent;
 import com.klikli_dev.principiamagica.network.Networking;
-import com.klikli_dev.principiamagica.network.messages.MessageSyncLexicon;
+import com.klikli_dev.principiamagica.network.messages.MessageSyncReadings;
 import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -32,11 +32,11 @@ import java.util.UUID;
  * <p>
  * Reading an item records the item and every item whose offering is identical to its offering, the same chain and tier, so one scan reads
  * the whole tag: reading one log reads every log. Profane items have no offering and cannot be read. Creative players record nothing, they
- * see every chain on the client, see the lexicon client cache.
+ * see every chain on the client, see the client readings cache.
  */
-public final class Lexicon {
+public final class Readings {
 
-    private Lexicon() {
+    private Readings() {
     }
 
     /**
@@ -58,10 +58,10 @@ public final class Lexicon {
     }
 
     /**
-     * @return the lexicon of the player.
+     * @return the readings of the player.
      */
-    public static LexiconData data(Player player) {
-        return player.getData(AttachmentTypeRegistry.LEXICON.get());
+    public static ReadingsData data(Player player) {
+        return player.getData(AttachmentTypeRegistry.READINGS.get());
     }
 
     /**
@@ -86,7 +86,7 @@ public final class Lexicon {
      * Reads the item of the stack for the player. A profane item is refused. Creative players record nothing, and get
      * {@link ReadResult#ALREADY_KNOWN} since they see everything.
      *
-     * @return the outcome of the reading. The lexicon is changed only for {@link ReadResult#NEW}.
+     * @return the outcome of the reading. The readings are changed only for {@link ReadResult#NEW}.
      */
     public static ReadResult read(ServerPlayer player, ItemStack stack) {
         if (Offerings.get(stack).isEmpty()) {
@@ -97,28 +97,28 @@ public final class Lexicon {
         }
 
         Item item = stack.getItem();
-        LexiconData data = data(player);
+        ReadingsData data = data(player);
         if (data.isRead(itemId(item))) {
             return ReadResult.ALREADY_KNOWN;
         }
         Set<Identifier> equivalents = equivalentItemIds(item);
-        player.setData(AttachmentTypeRegistry.LEXICON.get(), data.withRead(equivalents));
+        player.setData(AttachmentTypeRegistry.READINGS.get(), data.withRead(equivalents));
         syncAdded(player, equivalents);
         return ReadResult.NEW;
     }
 
     /**
-     * Sends the whole lexicon to the player, which replaces what the client knows. Used on login, respawn and a change of dimension.
+     * Sends the whole readings to the player, which replaces what the client knows. Used on login, respawn and a change of dimension.
      */
     public static void syncFull(ServerPlayer player) {
-        Networking.sendTo(player, new MessageSyncLexicon(true, List.copyOf(data(player).readItems())));
+        Networking.sendTo(player, new MessageSyncReadings(true, List.copyOf(data(player).readItems())));
     }
 
     /**
      * Sends the items that were read now, as a delta.
      */
     private static void syncAdded(ServerPlayer player, Collection<Identifier> items) {
-        Networking.sendTo(player, new MessageSyncLexicon(false, List.copyOf(items)));
+        Networking.sendTo(player, new MessageSyncReadings(false, List.copyOf(items)));
     }
 
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
@@ -159,27 +159,27 @@ public final class Lexicon {
     /**
      * Debug: records the item and its equivalents, whatever the game mode of the player.
      *
-     * @return true if the lexicon changed.
+     * @return true if the readings changed.
      */
     public static boolean add(ServerPlayer player, Item item) {
         if (Offerings.get(item).isEmpty()) {
             return false;
         }
-        LexiconData data = data(player);
-        LexiconData next = data.withRead(equivalentItemIds(item));
-        player.setData(AttachmentTypeRegistry.LEXICON.get(), next);
+        ReadingsData data = data(player);
+        ReadingsData next = data.withRead(equivalentItemIds(item));
+        player.setData(AttachmentTypeRegistry.READINGS.get(), next);
         return !next.equals(data);
     }
 
     /**
      * Debug: removes the reading of the item only, its equivalents stay read.
      *
-     * @return true if the lexicon changed.
+     * @return true if the readings changed.
      */
     public static boolean remove(ServerPlayer player, Item item) {
-        LexiconData data = data(player);
-        LexiconData next = data.withoutRead(itemId(item));
-        player.setData(AttachmentTypeRegistry.LEXICON.get(), next);
+        ReadingsData data = data(player);
+        ReadingsData next = data.withoutRead(itemId(item));
+        player.setData(AttachmentTypeRegistry.READINGS.get(), next);
         return !next.equals(data);
     }
 
@@ -187,7 +187,7 @@ public final class Lexicon {
      * Debug: removes every reading.
      */
     public static void clear(ServerPlayer player) {
-        player.setData(AttachmentTypeRegistry.LEXICON.get(), data(player).withoutReadItems());
+        player.setData(AttachmentTypeRegistry.READINGS.get(), data(player).withoutReadItems());
     }
 
     /**
@@ -202,9 +202,9 @@ public final class Lexicon {
                 offerable.add(itemId(item));
             }
         }
-        LexiconData data = data(player);
-        LexiconData next = data.withRead(offerable);
-        player.setData(AttachmentTypeRegistry.LEXICON.get(), next);
+        ReadingsData data = data(player);
+        ReadingsData next = data.withRead(offerable);
+        player.setData(AttachmentTypeRegistry.READINGS.get(), next);
         return next.readItems().size() - data.readItems().size();
     }
 

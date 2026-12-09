@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.research.desk.client;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
-import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
+import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
 import com.klikli_dev.principiamagica.content.research.desk.DeskView;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
@@ -151,7 +151,7 @@ final class DeskReadingsColumn {
 
     /**
      * The readings that fit the decree now, in the order the server listed them. A reading that does not fit cannot fit this decree later
-     * either, so the list only shows the fitting ones: a used reading leaves it once its gaps are filled. The readings stay in the Lexicon.
+     * either, so the list only shows the fitting ones: a used reading leaves it once its gaps are filled. The readings stay in the player's readings.
      */
     private List<DeskView.Fitting> readings() {
         return this.menu.view().fitting();
@@ -161,7 +161,7 @@ final class DeskReadingsColumn {
      * The item names of a reading's sources, for the readings tooltip, then the numbers of the gaps it fills.
      */
     private List<Component> readingTooltip(DeskView.Fitting fitting, DecreeNoteData data) {
-        List<Component> lines = new ArrayList<>(ClientLexicon.sourcesOf(fitting.chain()));
+        List<Component> lines = new ArrayList<>(ClientReadings.sourcesOf(fitting.chain()));
         if (lines.isEmpty()) {
             lines.add(fitting.chain().text());
         }

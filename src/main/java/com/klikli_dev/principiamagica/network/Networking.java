@@ -19,7 +19,7 @@ import com.klikli_dev.principiamagica.network.messages.MessageSightPreviewReques
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead;
 import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskAction;
 import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskView;
-import com.klikli_dev.principiamagica.network.messages.MessageSyncLexicon;
+import com.klikli_dev.principiamagica.network.messages.MessageSyncReadings;
 import com.klikli_dev.principiamagica.network.messages.MessageTargetLink;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +34,7 @@ public class Networking {
 
         //to client
         registrar.playToClient(MessageSyncGolemWorkplace.TYPE, MessageSyncGolemWorkplace.STREAM_CODEC, MessageHandler::handle);
-        registrar.playToClient(MessageSyncLexicon.TYPE, MessageSyncLexicon.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageSyncReadings.TYPE, MessageSyncReadings.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageScribesDeskView.TYPE, MessageScribesDeskView.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageScarabFeedback.TYPE, MessageScarabFeedback.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSightPreview.TYPE, MessageSightPreview.STREAM_CODEC, MessageHandler::handle);

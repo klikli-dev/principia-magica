@@ -36,11 +36,11 @@ public class RelicCommandGameTests {
      * A give of an ostracon type reaches a fresh player: the relic goes into the inventory and holds the payload of the type.
      */
     public static void giveRelicHoldsALexiconOstraconForAFreshPlayer(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.LEXICON_OSTRACON.get(), RandomSource.create(1L));
-        helper.assertTrue(given.isPresent(), "A fresh player can be given a lexicon relic");
+        helper.assertTrue(given.isPresent(), "A fresh player can be given a readings relic");
         helper.assertTrue(given.get().is(ItemRegistry.ENCRUSTED_RELIC.get()), "The give makes an encrusted relic, got " + given.get());
-        helper.assertTrue(RelicPayloads.of(given.get()).orElseThrow() instanceof LexiconOstracon, "The relic should hold a lexicon ostracon");
+        helper.assertTrue(RelicPayloads.of(given.get()).orElseThrow() instanceof LexiconOstracon, "The relic should hold a readings ostracon");
         helper.assertTrue(holds(player, ItemRegistry.ENCRUSTED_RELIC.get()), "The relic should be in the inventory");
         helper.succeed();
     }
@@ -50,7 +50,7 @@ public class RelicCommandGameTests {
      * candidates with no decree open, so its give gives a relic.
      */
     public static void giveRelicOfAnEmptyTypeGivesNothing(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         RandomSource random = RandomSource.create(2L);
         helper.assertTrue(RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.WEATHERED_DECREE.get(), random).isEmpty(),
                 "A weathered tablet needs an open decree");
@@ -64,7 +64,7 @@ public class RelicCommandGameTests {
      * A seal needs no open decree: the give of the seal type holds a relic that unwraps into a seal.
      */
     public static void giveRelicOfASealNeedsNoOpenDecree(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.CYLINDER_SEAL.get(), RandomSource.create(2L));
         helper.assertTrue(given.isPresent(), "A fresh player can be given an encrusted relic of a seal");
         helper.assertTrue(RelicPayloads.of(given.get()).orElseThrow() instanceof CylinderSeal, "The relic should hold a cylinder seal");
@@ -75,7 +75,7 @@ public class RelicCommandGameTests {
      * Once the player has an open decree, the decree tablet type has candidates, and the give holds a weathered tablet.
      */
     public static void giveRelicOfADecreeTypeNeedsAnOpenDecree(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         grant(player, RelicFind.noteFactOf(PrincipiaResearch.DECREE_NATRON.id()));
         Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.WEATHERED_DECREE.get(), RandomSource.create(3L));
         helper.assertTrue(given.isPresent(), "A taken up decree gives a weathered tablet");
@@ -88,7 +88,7 @@ public class RelicCommandGameTests {
      * A random give rolls any type, as a find does, so a fresh player always gets a relic from it.
      */
     public static void giveRandomAlwaysGivesARelic(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         RandomSource random = RandomSource.create(4L);
         for (int attempt = 0; attempt < 20; attempt++) {
             helper.assertTrue(RelicCommands.giveRelic(player, null, random).isPresent(), "A random give always gives a relic");
@@ -100,7 +100,7 @@ public class RelicCommandGameTests {
      * A give is a find, so it grants the fact that unlocks the Encrusted Relics entry.
      */
     public static void giveRelicDiscoversTheRelic(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         helper.assertTrue(!ResearchServices.state().getStateFor(player).hasFact(RelicFind.DRYING_SLAB_VIEWED_FACT),
                 "A new player has not found a relic");
         RelicCommands.giveRelic(player, null, RandomSource.create(5L));
@@ -110,12 +110,12 @@ public class RelicCommandGameTests {
     }
 
     /**
-     * The give_revealed gives the unwrapped payload: a lexicon ostracon, not a relic.
+     * The give_revealed gives the unwrapped payload: a readings ostracon, not a relic.
      */
     public static void giveRevealedGivesTheUnwrappedPayload(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Optional<ItemStack> given = RelicCommands.giveRevealed(player, RelicPayloadTypeRegistry.LEXICON_OSTRACON.get(), RandomSource.create(6L));
-        helper.assertTrue(given.isPresent(), "A fresh player can be given a revealed lexicon ostracon");
+        helper.assertTrue(given.isPresent(), "A fresh player can be given a revealed readings ostracon");
         helper.assertTrue(given.get().is(ItemRegistry.LEXICON_OSTRACON.get()), "A revealed relic is the ostracon itself, got " + given.get());
         helper.assertTrue(holds(player, ItemRegistry.LEXICON_OSTRACON.get()), "The ostracon should be in the inventory");
         helper.succeed();
@@ -125,7 +125,7 @@ public class RelicCommandGameTests {
      * A revealed give of a type with no candidate gives nothing, as the relic give does.
      */
     public static void giveRevealedOfAnEmptyTypeGivesNothing(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         helper.assertTrue(RelicCommands.giveRevealed(player, RelicPayloadTypeRegistry.WEATHERED_DECREE.get(), RandomSource.create(7L)).isEmpty(),
                 "A revealed weathered tablet needs an open decree");
         helper.succeed();
@@ -136,7 +136,7 @@ public class RelicCommandGameTests {
      * A type that does not exist gives nothing.
      */
     public static void commandGivesRelicThroughTheTree(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         CommandSourceStack source = player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER);
         helper.getLevel().getServer().getCommands().performPrefixedCommand(source, "principiamagica relic give lexicon_ostracon");
         helper.assertTrue(holds(player, ItemRegistry.ENCRUSTED_RELIC.get()), "The relic give command should give the relic to the runner");

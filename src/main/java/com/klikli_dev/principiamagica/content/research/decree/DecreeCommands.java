@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.research.decree;
 
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
+import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -34,7 +34,7 @@ import java.util.Optional;
  *     <li>{@code decree reset <player> [<decree>]}: rewinds the decree's book entry to its note stage, so a note can be bought again, and takes
  *     the decree's fact back, which locks the book entries that require it. Without a decree, every decree is reset.</li>
  * </ul>
- * The decree argument suggests the decrees of the datapack registry. The tree is attached to the root by the lexicon commands.
+ * The decree argument suggests the decrees of the datapack registry. The tree is attached to the root by the readings commands.
  */
 public final class DecreeCommands {
 
@@ -132,7 +132,7 @@ public final class DecreeCommands {
     }
 
     /**
-     * Takes every decree fact back, and rewinds the book stages that hand out the notes. Used by the full lexicon reset.
+     * Takes every decree fact back, and rewinds the book stages that hand out the notes. Used by the full readings reset.
      */
     public static void resetAllDecrees(ServerPlayer player) {
         for (Holder.Reference<Decree> decree : player.level().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE).listElements().toList()) {

@@ -34,7 +34,7 @@ public class EncrustedRelicEntry extends PrincipiaEntryProvider {
                 Lay the encrusted relic on the drying slab. In the light the crust dries and crumbles off, and what was inside is left in the output. It takes a full minute in full light: daylight, or a torch set beside the slab, which gives the same light. A hopper or a pipe can feed the slab too, since the slab needs no one to know what it holds.""");
 
         this.notebookPage("ostraca", """
-                An inscribed ostracon (lexicon) is read in the hand, and records the chain of its item in the lexicon for good. An inscribed ostracon (formula) is a carved chain. Pour it into the offering slot of the Scribe's Desk, like a clay phial: it fills the gaps its chain fits, and otherwise probes the selected gap.""");
+                An inscribed ostracon (readings) is read in the hand, and records the chain of its item in the readings for good. An inscribed ostracon (formula) is a carved chain. Pour it into the offering slot of the Scribe's Desk, like a clay phial: it fills the gaps its chain fits, and otherwise probes the selected gap.""");
 
         this.notebookPage("tablets", """
                 A weathered decree tablet is the note of a decree with some of its gaps already filled. A complete decree tablet is solved: read it in the hand, and the decree is granted, as if I had solved it at the desk. The finds favour the decrees I have taken up and have not solved yet.""");

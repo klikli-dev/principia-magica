@@ -10,7 +10,7 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
+import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
@@ -117,7 +117,7 @@ public class DeskGameTests {
      * A sacrifice probes the selected gap only: one row, on that gap, with the best mark of the sand for it. The other gaps stay as they were.
      */
     public static void sacrificeProbesTheSelectedGap(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         DecreeNoteData before = freshNote(helper, player);
         SimpleContainer desk = deskWith(before);
@@ -127,13 +127,13 @@ public class DeskGameTests {
 
         helper.assertTrue(DeskActions.sacrifice(player, desk, sacrifice, gap), "Sand is sacrificed");
         helper.assertTrue(sacrifice.getItem(0).getCount() == 1, "Exactly one sand is consumed");
-        helper.assertTrue(Lexicon.isRead(player, Items.SAND), "The sand is read by the sacrifice");
+        helper.assertTrue(Readings.isRead(player, Items.SAND), "The sand is read by the sacrifice");
 
         List<Link> sand = Offerings.get(Items.SAND).orElseThrow().chain().links();
         DecreeNoteData data = dataOf(desk);
         helper.assertTrue(data.probes().size() == 1, "One sacrifice is one row of the probe table");
         var row = data.probes().getFirst();
-        helper.assertTrue(row.source().left().orElseThrow().equals(Lexicon.itemId(Items.SAND)), "The row is keyed by the item");
+        helper.assertTrue(row.source().left().orElseThrow().equals(Readings.itemId(Items.SAND)), "The row is keyed by the item");
         helper.assertTrue(row.position() == gap, "The row is made on the selected gap");
         var expected = Marks.best(Decree.expand(sand), decree.principles().get(gap));
         helper.assertTrue(row.mark() == expected, "The gap takes the best mark of the sand, expected " + expected + ", got " + row.mark());
@@ -147,7 +147,7 @@ public class DeskGameTests {
      * sacrifice is refused and nothing is consumed or logged.
      */
     public static void probeNeedsAnOpenSelectedGap(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         DecreeNoteData open = freshNote(helper, player);
         int gap = firstGap(open);
@@ -169,7 +169,7 @@ public class DeskGameTests {
      * own principle shares none with the probe, so it stays. A crossed cell can still be restored by hand.
      */
     public static void noneProbeRulesOutRelatedCandidates(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         DecreeNoteData before = everyEligibleGap(decree);
         SimpleContainer desk = deskWith(before);
@@ -214,7 +214,7 @@ public class DeskGameTests {
      * A probe that shares a primal with its gap, an exact, twin or kin mark, rules out nothing.
      */
     public static void relatedProbeRulesOutNothing(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         DecreeNoteData before = everyEligibleGap(decree);
         SimpleContainer desk = deskWith(before);
@@ -269,7 +269,7 @@ public class DeskGameTests {
      * The one offering slot: a filled phial pours, any other item with principles is sacrificed, and anything else is idle and refused.
      */
     public static void offeringActionIsDecidedByItsContents(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Chain dirt = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.SAP, 1));
         ItemStack filled = ClayPhialItem.createFilled(dirt, 250);
         ItemStack empty = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
@@ -300,7 +300,7 @@ public class DeskGameTests {
     }
 
     public static void sacrificeRefusesProfaneItems(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         DecreeNoteData before = freshNote(helper, player);
         SimpleContainer desk = deskWith(before);
         SimpleContainer sacrifice = new SimpleContainer(1);
@@ -313,7 +313,7 @@ public class DeskGameTests {
     }
 
     public static void pourFillsOnFitOrHintsByChain(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         DecreeNoteData before = freshNote(helper, player);
         SimpleContainer desk = deskWith(before);
@@ -349,7 +349,7 @@ public class DeskGameTests {
     }
 
     public static void readingFillsOnlyKnownFittingChains(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         Chain dirt = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.SAP, 1));
         DecreeNoteData before = freshNote(helper, player);
@@ -358,7 +358,7 @@ public class DeskGameTests {
         helper.assertTrue(!DeskActions.read(player, desk, dirt, -1), "A reading the player does not know is refused");
         helper.assertTrue(dataOf(desk).equals(before), "A refused reading changes nothing");
 
-        Lexicon.add(player, Items.DIRT);
+        Readings.add(player, Items.DIRT);
         Set<Integer> expectedFills = clickFills(dirt, decree, before, -1);
         boolean used = DeskActions.read(player, desk, dirt, -1);
         helper.assertTrue(used == !expectedFills.isEmpty(), "A known reading is used exactly when it fits");
@@ -373,7 +373,7 @@ public class DeskGameTests {
     }
 
     public static void candidatesMustBeEligibleAndUnfilled(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         DecreeNoteData before = freshNote(helper, player);
         SimpleContainer desk = deskWith(before);
         int gap = before.unfilledPositions().iterator().next();
@@ -390,7 +390,7 @@ public class DeskGameTests {
     }
 
     public static void viewNeverRevealsOpenGaps(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         ItemStack note = DecreeNoteItem.create(freshNote(helper, player));
         DeskView view = DeskActions.view(player, note);
@@ -415,7 +415,7 @@ public class DeskGameTests {
      * inside the upper content with room for at least four rows. The menu slots are where the layout puts them.
      */
     public static void deskLayoutFitsAndAlignsSlots(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         ScribesDeskMenu menu = new ScribesDeskMenu(0, player.getInventory(), BlockPos.ZERO);
         helper.assertTrue(ScribesDeskLayout.WIDTH <= 320 && ScribesDeskLayout.HEIGHT <= 270,
                 "The desk must fit 320x270 scaled pixels, got " + ScribesDeskLayout.WIDTH + "x" + ScribesDeskLayout.HEIGHT);
@@ -630,7 +630,7 @@ public class DeskGameTests {
         helper.succeed();
     }
     public static void solvedNoteReadGrantsTheFact(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         DecreeNoteData open = freshNote(helper, player);
         helper.assertTrue(DecreeProgression.read(player, open) == DecreeProgression.ReadResult.NOT_SOLVED, "An unsolved note grants nothing");
@@ -650,7 +650,7 @@ public class DeskGameTests {
      * in the hand is a success for a solved note, and a failure for an open one, so the hand's use always reports something.
      */
     public static void solvedNoteReadTwiceReportsTheKnownFact(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         DecreeNoteData open = freshNote(helper, player);
         DecreeNoteData solved = solvedNote(decree, open);
@@ -686,7 +686,7 @@ public class DeskGameTests {
      * checked against the side written out here, so the offset convention is pinned.
      */
     public static void scribesDeskPlacesBothHalvesForEveryFacing(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             helper.assertTrue(placeDesk(helper, player, DESK, facing), "The desk is placed facing " + facing);
             Direction side = switch (facing) {
@@ -715,7 +715,7 @@ public class DeskGameTests {
      * The desk is refused when its offering side is not replaceable: nothing is placed, and the blocker stays.
      */
     public static void scribesDeskRefusesPlacementWhenOfferingSideIsBlocked(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         BlockPos offering = DESK.east();
         helper.setBlock(offering, Blocks.STONE);
         helper.assertTrue(!placeDesk(helper, player, DESK, Direction.NORTH), "A desk is refused when its other half is blocked");
@@ -750,7 +750,7 @@ public class DeskGameTests {
      * half's, and the menu of that position holds the note. The menu is built without sending it, the test client cannot take the screen.
      */
     public static void offeringHalfOpensTheScribeMenu(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Direction facing = Direction.NORTH;
         helper.assertTrue(placeDesk(helper, player, DESK, facing), "The desk is placed");
         ScribesDeskBlockEntity desk = helper.getBlockEntity(DESK, ScribesDeskBlockEntity.class);
@@ -813,7 +813,7 @@ public class DeskGameTests {
      * halves are gone, and the drops are one desk item and the note. In creative the note and the item do not drop.
      */
     private static void breakDeskAndCheckDrops(GameTestHelper helper, boolean breakOffering, boolean creative) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         player.getAbilities().instabuild = creative;
         Direction facing = Direction.SOUTH;
         BlockPos offering = DESK.relative(facing.getClockWise());

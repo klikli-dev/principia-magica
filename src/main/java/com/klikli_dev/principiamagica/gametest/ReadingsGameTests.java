@@ -7,9 +7,9 @@ package com.klikli_dev.principiamagica.gametest;
 import com.google.gson.JsonElement;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon.ReadResult;
-import com.klikli_dev.principiamagica.content.lexicon.LexiconData;
+import com.klikli_dev.principiamagica.content.readings.Readings;
+import com.klikli_dev.principiamagica.content.readings.Readings.ReadResult;
+import com.klikli_dev.principiamagica.content.readings.ReadingsData;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
@@ -38,60 +38,60 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Tests of the lexicon: reading, tag-equivalent reading, profane items, creative players, the saved data, and the owner of a hand-placed
+ * Tests of the readings: reading, tag-equivalent reading, profane items, creative players, the saved data, and the owner of a hand-placed
  * offering that dissolves in a slab.
  */
-public class LexiconGameTests {
+public class ReadingsGameTests {
 
     private static final BlockPos SLAB = new BlockPos(3, 2, 3);
 
     public static void readRecordsTagEquivalents(GameTestHelper helper) {
         ServerPlayer player = survivalPlayer(helper);
         helper.assertTrue(!player.isCreative(), "The test player should be in survival");
-        helper.assertTrue(Lexicon.read(player, new ItemStack(Items.OAK_LOG)) == ReadResult.NEW, "Reading an oak log should be a new reading");
-        helper.assertTrue(Lexicon.isRead(player, Items.SPRUCE_LOG), "Reading an oak log should also read the spruce log, which has the same offering");
-        helper.assertTrue(Lexicon.read(player, new ItemStack(Items.OAK_LOG)) == ReadResult.ALREADY_KNOWN, "A second reading should be known already");
+        helper.assertTrue(Readings.read(player, new ItemStack(Items.OAK_LOG)) == ReadResult.NEW, "Reading an oak log should be a new reading");
+        helper.assertTrue(Readings.isRead(player, Items.SPRUCE_LOG), "Reading an oak log should also read the spruce log, which has the same offering");
+        helper.assertTrue(Readings.read(player, new ItemStack(Items.OAK_LOG)) == ReadResult.ALREADY_KNOWN, "A second reading should be known already");
         helper.succeed();
     }
 
     public static void equivalentsNeedTheSameOffering(GameTestHelper helper) {
-        Set<Identifier> gravel = Lexicon.equivalentItemIds(Items.GRAVEL);
-        helper.assertTrue(gravel.contains(Lexicon.itemId(Items.GRAVEL)), "Gravel should be among its own equivalents");
-        helper.assertTrue(!gravel.contains(Lexicon.itemId(Items.SAND)), "Sand has another offering, so it should not be read with gravel");
-        helper.assertTrue(Lexicon.equivalentItemIds(Items.STONE).isEmpty(), "A profane item has no equivalents");
+        Set<Identifier> gravel = Readings.equivalentItemIds(Items.GRAVEL);
+        helper.assertTrue(gravel.contains(Readings.itemId(Items.GRAVEL)), "Gravel should be among its own equivalents");
+        helper.assertTrue(!gravel.contains(Readings.itemId(Items.SAND)), "Sand has another offering, so it should not be read with gravel");
+        helper.assertTrue(Readings.equivalentItemIds(Items.STONE).isEmpty(), "A profane item has no equivalents");
         helper.succeed();
     }
 
     public static void readRefusesProfane(GameTestHelper helper) {
         ServerPlayer player = survivalPlayer(helper);
-        helper.assertTrue(Lexicon.read(player, new ItemStack(Items.STONE)) == ReadResult.PROFANE, "Stone has no offering, so it should be profane");
-        helper.assertTrue(Lexicon.data(player).readItems().isEmpty(), "A profane reading should record nothing");
+        helper.assertTrue(Readings.read(player, new ItemStack(Items.STONE)) == ReadResult.PROFANE, "Stone has no offering, so it should be profane");
+        helper.assertTrue(Readings.data(player).readItems().isEmpty(), "A profane reading should record nothing");
         helper.succeed();
     }
 
     public static void creativeRecordsNothing(GameTestHelper helper) {
         ServerPlayer creative = helper.makeMockServerPlayerInLevel();
         helper.assertTrue(creative.isCreative(), "The mock player should be in creative mode");
-        helper.assertTrue(Lexicon.read(creative, new ItemStack(Items.OAK_LOG)) == ReadResult.ALREADY_KNOWN, "Creative players see everything, so the reading is already known");
-        helper.assertTrue(Lexicon.data(creative).readItems().isEmpty(), "Creative players should record nothing");
+        helper.assertTrue(Readings.read(creative, new ItemStack(Items.OAK_LOG)) == ReadResult.ALREADY_KNOWN, "Creative players see everything, so the reading is already known");
+        helper.assertTrue(Readings.data(creative).readItems().isEmpty(), "Creative players should record nothing");
         helper.succeed();
     }
 
     public static void knownChainsFollowReadings(GameTestHelper helper) {
         ServerPlayer player = survivalPlayer(helper);
-        helper.assertTrue(Lexicon.knownChains(player).isEmpty(), "A new player should know no chains");
-        Lexicon.read(player, new ItemStack(Items.OAK_LOG));
+        helper.assertTrue(Readings.knownChains(player).isEmpty(), "A new player should know no chains");
+        Readings.read(player, new ItemStack(Items.OAK_LOG));
         Chain logs = Offerings.get(Items.OAK_LOG).orElseThrow().chain();
-        helper.assertTrue(Lexicon.knownChains(player).contains(logs), "Reading an oak log should make its chain known");
+        helper.assertTrue(Readings.knownChains(player).contains(logs), "Reading an oak log should make its chain known");
         helper.succeed();
     }
 
-    public static void lexiconDataRoundTrips(GameTestHelper helper) {
-        LexiconData data = LexiconData.EMPTY
-                .withRead(List.of(Lexicon.itemId(Items.GRAVEL), Lexicon.itemId(Items.SAND)));
-        JsonElement json = LexiconData.CODEC.codec().encodeStart(JsonOps.INSTANCE, data).getOrThrow();
-        LexiconData loaded = LexiconData.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow();
-        helper.assertTrue(loaded.equals(data), "The lexicon should survive a save, it was " + data + " and loaded as " + loaded);
+    public static void readingsDataRoundTrips(GameTestHelper helper) {
+        ReadingsData data = ReadingsData.EMPTY
+                .withRead(List.of(Readings.itemId(Items.GRAVEL), Readings.itemId(Items.SAND)));
+        JsonElement json = ReadingsData.CODEC.codec().encodeStart(JsonOps.INSTANCE, data).getOrThrow();
+        ReadingsData loaded = ReadingsData.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow();
+        helper.assertTrue(loaded.equals(data), "The readings should survive a save, it was " + data + " and loaded as " + loaded);
         helper.succeed();
     }
 
@@ -108,11 +108,11 @@ public class LexiconGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, gravel);
         slab.useItemOn(gravel, player, InteractionHand.MAIN_HAND);
         helper.assertTrue(!slab.getQueue().isEmpty(), "The hand should put the gravel on the slab");
-        helper.assertTrue(!Lexicon.isRead(player, Items.GRAVEL), "Nothing should be read before the gravel dissolves");
+        helper.assertTrue(!Readings.isRead(player, Items.GRAVEL), "Nothing should be read before the gravel dissolves");
 
         helper.runAfterDelay(LibationSlabBlockEntity.DISSOLVE_TIME + 20, () -> {
             helper.assertTrue(slab.getQueue().isEmpty(), "The gravel should have dissolved");
-            helper.assertTrue(Lexicon.isRead(player, Items.GRAVEL), "A hand-placed offering should be read by its owner once it dissolves");
+            helper.assertTrue(Readings.isRead(player, Items.GRAVEL), "A hand-placed offering should be read by its owner once it dissolves");
             helper.succeed();
         });
     }
@@ -129,7 +129,7 @@ public class LexiconGameTests {
         ContainerGameTests.insertItem(helper, SLAB, new ItemStack(Items.GRAVEL));
         helper.runAfterDelay(LibationSlabBlockEntity.DISSOLVE_TIME + 20, () -> {
             helper.assertTrue(slab.getQueue().isEmpty(), "The gravel should have dissolved");
-            helper.assertTrue(Lexicon.data(player).readItems().isEmpty(), "A hopper-fed offering should record no reading");
+            helper.assertTrue(Readings.data(player).readItems().isEmpty(), "A hopper-fed offering should record no reading");
             helper.succeed();
         });
     }
@@ -209,7 +209,7 @@ public class LexiconGameTests {
      * player is placed in the player list, so that the owner of an offering can be found.
      */
     static ServerPlayer survivalPlayer(GameTestHelper helper) {
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "lexicon-test-player"), false);
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "readings-test-player"), false);
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
             @Override
             public GameType gameMode() {

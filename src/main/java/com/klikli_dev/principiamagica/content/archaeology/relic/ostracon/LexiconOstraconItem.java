@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.archaeology.relic.ostracon;
 
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
+import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * An inscribed ostracon (lexicon): read it in the hand to record the chain of its item in the lexicon, see {@link Lexicon#read}. A recorded
+ * An inscribed ostracon (readings): read it in the hand to record the chain of its item in the readings, see {@link Readings#read}. A recorded
  * chain is a permanent free reading at the Scribe's Desk. The ostracon is used up when the chain is new; a known chain is refused and the
  * ostracon is kept.
  * <p>
@@ -75,7 +75,7 @@ public class LexiconOstraconItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        Lexicon.ReadResult result = Lexicon.read(serverPlayer, new ItemStack(target.get()));
+        Readings.ReadResult result = Readings.read(serverPlayer, new ItemStack(target.get()));
         switch (result) {
             case NEW -> {
                 if (!player.isCreative()) {

@@ -30,8 +30,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * An inscribed ostracon for the lexicon: it records the chain of one item when it is read in the hand. The payload is the item, and reading it
- * records the item with its equivalents, see {@code Lexicon#read}.
+ * An inscribed ostracon for the readings: it records the chain of one item when it is read in the hand. The payload is the item, and reading it
+ * records the item with its equivalents, see {@code Readings#read}.
  * <p>
  * Only chains the player does not know yet are candidates. A candidate weighs 1, plus the mark its chain gives the open gaps of the player's
  * decrees, so a chain that fits the gaps the player is missing is more likely.

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.lexicon;
+package com.klikli_dev.principiamagica.content.readings;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -14,22 +14,22 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What a player knows of the principles: the items the player has read. Attached to the player as the {@code principiamagica:lexicon}
+ * What a player knows of the principles: the items the player has read. Attached to the player as the {@code principiamagica:readings}
  * attachment.
  * <p>
  * Immutable: the with-methods return a new record. The sets are copied on construction.
  *
  * @param readItems the item ids the player has read. Reading an item also records every item with the identical offering.
  */
-public record LexiconData(Set<Identifier> readItems) {
+public record ReadingsData(Set<Identifier> readItems) {
 
-    public static final LexiconData EMPTY = new LexiconData(Set.of());
+    public static final ReadingsData EMPTY = new ReadingsData(Set.of());
 
-    public static final MapCodec<LexiconData> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    public static final MapCodec<ReadingsData> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Identifier.CODEC.listOf().optionalFieldOf("read_items", List.of()).forGetter(data -> List.copyOf(data.readItems()))
-    ).apply(instance, readItems -> new LexiconData(Set.copyOf(readItems))));
+    ).apply(instance, readItems -> new ReadingsData(Set.copyOf(readItems))));
 
-    public LexiconData {
+    public ReadingsData {
         readItems = Set.copyOf(readItems);
     }
 
@@ -43,31 +43,31 @@ public record LexiconData(Set<Identifier> readItems) {
     /**
      * @return the data with the items added to the read items. The same data if they were all read already.
      */
-    public LexiconData withRead(Collection<Identifier> items) {
+    public ReadingsData withRead(Collection<Identifier> items) {
         if (this.readItems.containsAll(items)) {
             return this;
         }
         Set<Identifier> read = new HashSet<>(this.readItems);
         read.addAll(items);
-        return new LexiconData(read);
+        return new ReadingsData(read);
     }
 
     /**
      * @return the data with the item removed from the read items.
      */
-    public LexiconData withoutRead(Identifier item) {
+    public ReadingsData withoutRead(Identifier item) {
         if (!this.readItems.contains(item)) {
             return this;
         }
         Set<Identifier> read = new HashSet<>(this.readItems);
         read.remove(item);
-        return new LexiconData(read);
+        return new ReadingsData(read);
     }
 
     /**
      * @return the data without any read items.
      */
-    public LexiconData withoutReadItems() {
-        return new LexiconData(Set.of());
+    public ReadingsData withoutReadItems() {
+        return new ReadingsData(Set.of());
     }
 }

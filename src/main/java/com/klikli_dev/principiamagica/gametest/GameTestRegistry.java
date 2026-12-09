@@ -605,31 +605,31 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_CHAINS_ARE_UNIQUE =
             TEST_FUNCTIONS.register("sherd_chains_are_unique", () -> SherdGameTests::sherdChainsAreUnique);
 
-    // --- Lexicon ---
+    // --- Readings ---
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_READ_RECORDS_TAG_EQUIVALENTS =
-            TEST_FUNCTIONS.register("lexicon_read_records_tag_equivalents", () -> LexiconGameTests::readRecordsTagEquivalents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_READ_RECORDS_TAG_EQUIVALENTS =
+            TEST_FUNCTIONS.register("readings_read_records_tag_equivalents", () -> ReadingsGameTests::readRecordsTagEquivalents);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_EQUIVALENTS_NEED_THE_SAME_OFFERING =
-            TEST_FUNCTIONS.register("lexicon_equivalents_need_the_same_offering", () -> LexiconGameTests::equivalentsNeedTheSameOffering);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_EQUIVALENTS_NEED_THE_SAME_OFFERING =
+            TEST_FUNCTIONS.register("readings_equivalents_need_the_same_offering", () -> ReadingsGameTests::equivalentsNeedTheSameOffering);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_READ_REFUSES_PROFANE =
-            TEST_FUNCTIONS.register("lexicon_read_refuses_profane", () -> LexiconGameTests::readRefusesProfane);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_READ_REFUSES_PROFANE =
+            TEST_FUNCTIONS.register("readings_read_refuses_profane", () -> ReadingsGameTests::readRefusesProfane);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_CREATIVE_RECORDS_NOTHING =
-            TEST_FUNCTIONS.register("lexicon_creative_records_nothing", () -> LexiconGameTests::creativeRecordsNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_CREATIVE_RECORDS_NOTHING =
+            TEST_FUNCTIONS.register("readings_creative_records_nothing", () -> ReadingsGameTests::creativeRecordsNothing);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_KNOWN_CHAINS_FOLLOW_READINGS =
-            TEST_FUNCTIONS.register("lexicon_known_chains_follow_readings", () -> LexiconGameTests::knownChainsFollowReadings);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_KNOWN_CHAINS_FOLLOW_READINGS =
+            TEST_FUNCTIONS.register("readings_known_chains_follow_readings", () -> ReadingsGameTests::knownChainsFollowReadings);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_DATA_ROUND_TRIPS =
-            TEST_FUNCTIONS.register("lexicon_data_round_trips", () -> LexiconGameTests::lexiconDataRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_DATA_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("readings_data_round_trips", () -> ReadingsGameTests::readingsDataRoundTrips);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_HAND_PLACED_DISSOLVE_READS_FOR_OWNER =
-            TEST_FUNCTIONS.register("lexicon_hand_placed_dissolve_reads_for_owner", () -> LexiconGameTests::handPlacedDissolveReadsForOwner);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_HAND_PLACED_DISSOLVE_READS_FOR_OWNER =
+            TEST_FUNCTIONS.register("readings_hand_placed_dissolve_reads_for_owner", () -> ReadingsGameTests::handPlacedDissolveReadsForOwner);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_HOPPER_FED_DISSOLVE_READS_NOTHING =
-            TEST_FUNCTIONS.register("lexicon_hopper_fed_dissolve_reads_nothing", () -> LexiconGameTests::hopperFedDissolveReadsNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_HOPPER_FED_DISSOLVE_READS_NOTHING =
+            TEST_FUNCTIONS.register("readings_hopper_fed_dissolve_reads_nothing", () -> ReadingsGameTests::hopperFedDissolveReadsNothing);
 
     // --- Sight ---
 
@@ -719,7 +719,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("sight_glint_sparkle_envelope", () -> SightGlintGameTests::sparkleEnvelopeTwinklesInAndOut);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLAB_QUEUE_KEEPS_INSERTION_ORDER_ACROSS_OWNERS =
-            TEST_FUNCTIONS.register("slab_queue_keeps_insertion_order_across_owners", () -> LexiconGameTests::queueKeepsInsertionOrderAcrossOwners);
+            TEST_FUNCTIONS.register("slab_queue_keeps_insertion_order_across_owners", () -> ReadingsGameTests::queueKeepsInsertionOrderAcrossOwners);
 
     // --- Alchemy ---
 
@@ -972,7 +972,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("relic_without_payload_does_not_dry", () -> RelicGameTests::relicWithoutPayloadDoesNotDry);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_OSTRACON_RECORDS_ITS_ITEM =
-            TEST_FUNCTIONS.register("lexicon_ostracon_records_its_item", () -> RelicGameTests::lexiconOstraconRecordsItsItem);
+            TEST_FUNCTIONS.register("lexicon_ostracon_records_its_item", () -> RelicGameTests::readingsOstraconRecordsItsItem);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORMULA_OSTRACON_FILLS_A_FITTING_GAP =
             TEST_FUNCTIONS.register("formula_ostracon_fills_a_fitting_gap", () -> RelicGameTests::formulaOstraconFillsAFittingGap);
@@ -1031,8 +1031,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES =
             TEST_FUNCTIONS.register("focus_scales_chains_by_their_focus_principles", () -> RelicGameTests::focusScalesChainsByTheirFocusPrinciples);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUSED_PROFILE_RAISES_THE_LEXICON_CANDIDATES =
-            TEST_FUNCTIONS.register("focused_profile_raises_the_lexicon_candidates", () -> RelicGameTests::focusedProfileRaisesTheLexiconCandidates);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUSED_PROFILE_RAISES_THE_READINGS_CANDIDATES =
+            TEST_FUNCTIONS.register("focused_profile_raises_the_readings_candidates", () -> RelicGameTests::focusedProfileRaisesTheReadingsCandidates);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIND_PROFILES_ROUND_TRIP_THEIR_CODEC =
             TEST_FUNCTIONS.register("find_profiles_round_trip_their_codec", () -> RelicGameTests::findProfilesRoundTripTheirCodec);
@@ -1520,14 +1520,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COMMAND_REFUSES_ZERO_CHARGES =
             TEST_FUNCTIONS.register("seal_command_refuses_zero_charges", () -> SealCommandGameTests::commandRefusesZeroCharges);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_RESET_CLEARS_READINGS_AND_DECREES =
-            TEST_FUNCTIONS.register("lexicon_reset_clears_readings_and_decrees", () -> DecreeCommandGameTests::lexiconResetClearsReadingsAndDecrees);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_RESET_CLEARS_READINGS_AND_DECREES =
+            TEST_FUNCTIONS.register("readings_reset_clears_readings_and_decrees", () -> DecreeCommandGameTests::readingsResetClearsReadingsAndDecrees);
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerProgressionTests(event);
         registerChainTests(event);
-        registerLexiconTests(event);
+        registerReadingsTests(event);
         registerSherdTests(event);
         registerSightTests(event);
         registerDecreeTests(event);
@@ -1577,7 +1577,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_COMMAND_REFUSES_ZERO_CHARGES, commands, structure, 40, 0);
         registerTest(event, RELIC_COMMAND_GIVES_THROUGH_THE_TREE, commands, structure, 40, 0);
         registerTest(event, SEAL_COMMAND_GIVES_THROUGH_THE_TREE, commands, structure, 40, 0);
-        registerTest(event, LEXICON_RESET_CLEARS_READINGS_AND_DECREES, commands, structure, 40, 0);
+        registerTest(event, READINGS_RESET_CLEARS_READINGS_AND_DECREES, commands, structure, 40, 0);
     }
 
     private static void registerDecreeTests(RegisterGameTestsEvent event) {
@@ -1659,18 +1659,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SHERD_CHAINS_ARE_UNIQUE, environment, structure, 40, 0);
     }
 
-    private static void registerLexiconTests(RegisterGameTestsEvent event) {
-        var environment = event.registerEnvironment(PrincipiaMagica.loc("lexicon"));
+    private static void registerReadingsTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("readings"));
         var structure = PrincipiaMagica.loc("golem_test");
 
-        registerTest(event, LEXICON_READ_RECORDS_TAG_EQUIVALENTS, environment, structure, 40, 0);
-        registerTest(event, LEXICON_EQUIVALENTS_NEED_THE_SAME_OFFERING, environment, structure, 40, 0);
-        registerTest(event, LEXICON_READ_REFUSES_PROFANE, environment, structure, 40, 0);
-        registerTest(event, LEXICON_CREATIVE_RECORDS_NOTHING, environment, structure, 40, 0);
-        registerTest(event, LEXICON_KNOWN_CHAINS_FOLLOW_READINGS, environment, structure, 40, 0);
-        registerTest(event, LEXICON_DATA_ROUND_TRIPS, environment, structure, 40, 0);
-        registerTest(event, LEXICON_HAND_PLACED_DISSOLVE_READS_FOR_OWNER, environment, structure, 200, 0);
-        registerTest(event, LEXICON_HOPPER_FED_DISSOLVE_READS_NOTHING, environment, structure, 200, 0);
+        registerTest(event, READINGS_READ_RECORDS_TAG_EQUIVALENTS, environment, structure, 40, 0);
+        registerTest(event, READINGS_EQUIVALENTS_NEED_THE_SAME_OFFERING, environment, structure, 40, 0);
+        registerTest(event, READINGS_READ_REFUSES_PROFANE, environment, structure, 40, 0);
+        registerTest(event, READINGS_CREATIVE_RECORDS_NOTHING, environment, structure, 40, 0);
+        registerTest(event, READINGS_KNOWN_CHAINS_FOLLOW_READINGS, environment, structure, 40, 0);
+        registerTest(event, READINGS_DATA_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, READINGS_HAND_PLACED_DISSOLVE_READS_FOR_OWNER, environment, structure, 200, 0);
+        registerTest(event, READINGS_HOPPER_FED_DISSOLVE_READS_NOTHING, environment, structure, 200, 0);
         registerTest(event, SLAB_QUEUE_KEEPS_INSERTION_ORDER_ACROSS_OWNERS, environment, structure, 600, 0);
     }
 
@@ -2093,7 +2093,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, BRUSHED_DESERT_WELL_YIELDS_RELIC_TO_A_FRESH_PLAYER, environment, structure, 40, 0);
         registerTest(event, RELIC_FIND_MODIFIERS_ARE_LOADED_INTO_THE_LOOT_PIPELINE, environment, structure, 40, 0);
         registerTest(event, FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES, environment, structure, 40, 0);
-        registerTest(event, FOCUSED_PROFILE_RAISES_THE_LEXICON_CANDIDATES, environment, structure, 40, 0);
+        registerTest(event, FOCUSED_PROFILE_RAISES_THE_READINGS_CANDIDATES, environment, structure, 40, 0);
         registerTest(event, FIND_PROFILES_ROUND_TRIP_THEIR_CODEC, environment, structure, 40, 0);
         registerTest(event, PROFILE_CHANCE_GATES_THE_FIND, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_CROSSES_OUT_INCONSISTENT_CANDIDATES, environment, structure, 40, 0);

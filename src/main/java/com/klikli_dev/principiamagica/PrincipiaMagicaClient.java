@@ -12,7 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceC
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.research.desk.client.ScribesDeskScreen;
-import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
+import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlot;
 import com.klikli_dev.principiamagica.content.sight.client.EyeReader;
@@ -105,7 +105,7 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(ClientRecipes::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientGolemWorkplaceCache::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientGolemWorkplaceCache::onEntityLeaveLevel);
-        NeoForge.EVENT_BUS.addListener(ClientLexicon::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(ClientReadings::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientSight::onClientTick);
         NeoForge.EVENT_BUS.addListener(ClientSight::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(SightGlints::onClientTick);

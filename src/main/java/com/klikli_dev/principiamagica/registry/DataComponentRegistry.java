@@ -158,7 +158,7 @@ public class DataComponentRegistry {
     );
 
     /**
-     * The item an inscribed ostracon (lexicon) records when it is read.
+     * The item an inscribed ostracon (readings) records when it is read.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> OSTRACON_ITEM = DATA_COMPONENTS.registerComponentType("ostracon_item", builder -> builder
             .persistent(Identifier.CODEC)

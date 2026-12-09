@@ -27,7 +27,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
-import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
+import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -303,7 +303,7 @@ public final class LibationInfo {
             return InfoRow.withBar(Component.translatable("hud.principiamagica.slab.dissolving", percent), progress, PROGRESS_COLOR);
         }
         ItemStack front = queue.getFirst();
-        Component text = ClientLexicon.chainText(front.getItem())
+        Component text = ClientReadings.chainText(front.getItem())
                 .map(chain -> Component.translatable("hud.principiamagica.slab.dissolving_item", front.getHoverName(), chain, percent))
                 .orElseGet(() -> Component.translatable("hud.principiamagica.slab.dissolving_unread", front.getHoverName(), percent));
         return InfoRow.withBar(text, progress, PROGRESS_COLOR);

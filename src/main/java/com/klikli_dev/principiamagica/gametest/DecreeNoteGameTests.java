@@ -183,7 +183,7 @@ public final class DecreeNoteGameTests {
      * Using an unbound note in hand binds it to the player: its seed and its gaps are the player's, and the note is no longer unbound.
      */
     public static void unboundNoteBindsOnFirstUse(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         ItemStack note = DecreeNoteItem.unboundTemplate(NATRON_ID).create();
         player.setItemInHand(InteractionHand.MAIN_HAND, note);
 
@@ -203,7 +203,7 @@ public final class DecreeNoteGameTests {
      * A bound note keeps its seed when it is bound again, and an unbound note of a decree this world does not know stays unbound.
      */
     public static void bindIsOnceAndNeedsAKnownDecree(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         ItemStack note = DecreeNoteItem.unboundTemplate(NATRON_ID).create();
         helper.assertTrue(DecreeNoteItem.bind(note, player), "The first bind binds the note");
         DecreeNoteData bound = DecreeNoteItem.data(note).orElseThrow();
@@ -303,7 +303,7 @@ public final class DecreeNoteGameTests {
      * waives the costs for such a player, so the abilities are set to survival here.
      */
     private static ServerPlayer payingPlayer(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         player.getAbilities().instabuild = false;
         return player;
     }

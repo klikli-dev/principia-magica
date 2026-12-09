@@ -97,7 +97,7 @@ public final class SightPreviewGameTests {
      * A player without the Sight is refused the preview, so nothing is leaked.
      */
     public static void previewIsRefusedWithoutSight(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         placeDesertSand(helper, player);
         helper.assertTrue(SightPreview.read(player, helper.absolutePos(ORIGIN)).isEmpty(), "A player without the Sight should get no preview");
         helper.succeed();
@@ -107,7 +107,7 @@ public final class SightPreviewGameTests {
      * With the Sight, a suspicious block of the desert well leans toward the focus of the desert: silt, with no mark while the player has no gap.
      */
     public static void previewLeansTowardTheSiteWithSight(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         player.addEffect(new MobEffectInstance(MobEffectRegistry.SIGHT, 200));
         placeDesertSand(helper, player);
 
@@ -122,7 +122,7 @@ public final class SightPreviewGameTests {
      * A suspicious block out of reach is refused, and a block that is not suspicious gives nothing.
      */
     public static void previewRefusesFarAndPlainBlocks(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         player.addEffect(new MobEffectInstance(MobEffectRegistry.SIGHT, 200));
         placeDesertSand(helper, player);
         player.setPos(helper.absolutePos(ORIGIN).getX() + 40.5D, helper.absolutePos(ORIGIN).getY(), helper.absolutePos(ORIGIN).getZ() + 0.5D);

@@ -8,7 +8,7 @@ import com.klikli_dev.modonomicon.research.ResearchServices;
 import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
+import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
@@ -30,12 +30,12 @@ import java.util.Set;
  * What a find knows about the excavating player, read once when the find is rolled. The payload types weigh their candidates from it, so
  * a payload type never reads the player itself.
  * <p>
- * The state is read on the server: the lexicon, the research facts, and the decrees, whose sequences are hidden from clients. Every player
- * finds relics, new ones included: a fresh player has no decrees and no chains, so only the lexicon ostraca and the formula ostraca have
+ * The state is read on the server: the readings, the research facts, and the decrees, whose sequences are hidden from clients. Every player
+ * finds relics, new ones included: a fresh player has no decrees and no chains, so only the readings ostraca and the formula ostraca have
  * candidates, see {@link RelicFinds}. A solved decree is closed, so it carries no weight.
  *
- * @param readItems   the item ids the player has read, see {@link Lexicon#data}.
- * @param knownChains the chains the player knows, see {@link Lexicon#knownChains}.
+ * @param readItems   the item ids the player has read, see {@link Readings#data}.
+ * @param knownChains the chains the player knows, see {@link Readings#knownChains}.
  * @param openDecrees the decrees the player took up and has not solved yet, see {@link OpenDecree}.
  * @param profile     the profile of the location the find is rolled at. The payload types weigh their chains by its focus.
  */
@@ -50,7 +50,7 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
             "generated/principia/facts/entry_viewed_once/libation_drying_slab");
 
     /**
-     * The number of known chains at which the lexicon breadth reaches its full effect on the decree tablets.
+     * The number of known chains at which the breadth of the readings reaches its full effect on the decree tablets.
      */
     public static final int BREADTH_FULL = 20;
 
@@ -113,7 +113,7 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
             long seed = DecreeGaps.seedFor(player.getUUID(), id);
             open.add(new OpenDecree(id, decree, seed, decree.principles(), DecreeGaps.positions(decree, seed)));
         }
-        return new RelicFind(Set.copyOf(Lexicon.data(player).readItems()), Lexicon.knownChains(player), open, profile);
+        return new RelicFind(Set.copyOf(Readings.data(player).readItems()), Readings.knownChains(player), open, profile);
     }
 
     /**
@@ -124,7 +124,7 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
     }
 
     /**
-     * @return how much the lexicon breadth scales the weight of the decree tablets: from 1, up to 2 at {@link #BREADTH_FULL} known chains.
+     * @return how much the breadth of the readings scales the weight of the decree tablets: from 1, up to 2 at {@link #BREADTH_FULL} known chains.
      */
     public double breadthScale() {
         return 1.0 + Math.min(this.knownChains.size(), BREADTH_FULL) / (double) BREADTH_FULL;

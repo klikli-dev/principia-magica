@@ -13,7 +13,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.Formula
 import com.klikli_dev.principiamagica.content.archaeology.seal.Attunement;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
+import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
@@ -210,7 +210,7 @@ public final class DeskActions {
         if (item.isEmpty()) {
             return fail(player, "message.principiamagica.scribes_desk.nothing_to_sacrifice");
         }
-        if (Lexicon.read(player, item) == Lexicon.ReadResult.PROFANE) {
+        if (Readings.read(player, item) == Readings.ReadResult.PROFANE) {
             return fail(player, "hud.principiamagica.nothing_to_read");
         }
         Optional<Offering> offering = Offerings.get(item);
@@ -220,7 +220,7 @@ public final class DeskActions {
 
         List<Holder<Principle>> principles = Decree.expand(offering.get().chain().links());
         Mark mark = Marks.best(principles, desk.get().principles().get(gap));
-        DecreeNoteData next = desk.get().data().withProbe(Either.left(Lexicon.itemId(item.getItem())), gap, mark);
+        DecreeNoteData next = desk.get().data().withProbe(Either.left(Readings.itemId(item.getItem())), gap, mark);
         if (mark == Mark.NONE) {
             next = ruleOutRelated(next, desk.get(), gap, principles);
         }
@@ -276,7 +276,7 @@ public final class DeskActions {
 
     /**
      * Uses a reading of the player to fill one place the reading fits: the place covering the selected gap, else the leftmost. The reading
-     * must be known to the player, see {@link Lexicon#knownChains}. A reading that fits elsewhere stays usable for the next click.
+     * must be known to the player, see {@link Readings#knownChains}. A reading that fits elsewhere stays usable for the next click.
      *
      * @param preferredGap the selected gap, or -1 for none.
      * @return true if the reading was used.
@@ -286,7 +286,7 @@ public final class DeskActions {
         if (desk.isEmpty()) {
             return false;
         }
-        if (!Lexicon.knownChains(player).contains(chain)) {
+        if (!Readings.knownChains(player).contains(chain)) {
             return fail(player, "message.principiamagica.scribes_desk.unknown_reading");
         }
         List<SequenceFit.Fit> fits = SequenceFit.fits(Decree.expand(chain.links()), desk.get().principles(), desk.get().data().unfilledPositions());
@@ -346,7 +346,7 @@ public final class DeskActions {
 
         List<DeskView.Fitting> fitting = new ArrayList<>();
         if (!unfilled.isEmpty()) {
-            for (Chain chain : Lexicon.knownChains(player)) {
+            for (Chain chain : Readings.knownChains(player)) {
                 List<SequenceFit.Fit> fits = SequenceFit.fits(Decree.expand(chain.links()), principles, unfilled);
                 if (!fits.isEmpty()) {
                     fitting.add(new DeskView.Fitting(chain, SequenceFit.placementsOf(fits)));

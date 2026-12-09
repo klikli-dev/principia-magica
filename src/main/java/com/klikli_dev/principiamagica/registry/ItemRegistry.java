@@ -69,7 +69,7 @@ public class ItemRegistry {
             p -> new EncrustedRelicItem(p.stacksTo(EncrustedRelicItem.STACK_SIZE)));
 
     /**
-     * An inscribed ostracon (lexicon): read in the hand, it records the chain of its item in the lexicon.
+     * An inscribed ostracon (readings): read in the hand, it records the chain of its item in the readings.
      */
     public static final DeferredItem<LexiconOstraconItem> LEXICON_OSTRACON = ITEMS.registerItem("lexicon_ostracon",
             p -> new LexiconOstraconItem(p.stacksTo(LexiconOstraconItem.STACK_SIZE)));

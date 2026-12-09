@@ -24,7 +24,7 @@ import java.util.List;
  * {@code DecreeProgression#read}, the same as a note solved at the desk. The rare jackpot of the finds.
  * <p>
  * The candidates are the open decrees: a decree the player took up and has not solved. The weight of the type is small and grows with the
- * lexicon breadth, see {@link RelicFind#breadthScale}.
+ * breadth of the readings, see {@link RelicFind#breadthScale}.
  *
  * @param data the solved note.
  */
@@ -35,7 +35,7 @@ public record CompleteDecree(DecreeNoteData data) implements RelicPayload {
     ).apply(instance, CompleteDecree::new));
 
     /**
-     * The weight of the type among the types of a find, before the lexicon breadth scales it. Rare by design.
+     * The weight of the type among the types of a find, before the breadth of the readings scales it. Rare by design.
      */
     public static final double TYPE_WEIGHT = 0.25;
 

@@ -19,7 +19,7 @@ import java.util.function.ToDoubleFunction;
  * Rolls the payload of an encrusted relic for a player. Two weighted choices: first the type, by its pool weight times the profile's type
  * weight, then the candidate of that type, by the candidate weight.
  * <p>
- * Every player can find relics. If no type has a candidate, the find falls back to a lexicon ostracon, see {@link LexiconOstracon#fallback}, so
+ * Every player can find relics. If no type has a candidate, the find falls back to a readings ostracon, see {@link LexiconOstracon#fallback}, so
  * a find always holds a payload, unless the world has no chain at all.
  */
 public final class RelicFinds {

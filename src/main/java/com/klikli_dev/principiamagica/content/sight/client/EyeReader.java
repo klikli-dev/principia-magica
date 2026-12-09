@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.sight.client;
 
-import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
+import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.sight.SightGlintRule;
 import com.klikli_dev.principiamagica.content.sight.SightTargets;
@@ -61,14 +61,14 @@ public final class EyeReader {
         if (stack.isEmpty()) {
             return nothingToRead();
         }
-        return ClientLexicon.chainText(stack.getItem()).orElseGet(EyeReader::nothingToRead);
+        return ClientReadings.chainText(stack.getItem()).orElseGet(EyeReader::nothingToRead);
     }
 
     /**
      * @return true if the stack is readable and not known yet, so that holding the gaze on it is needed.
      */
     public static boolean needsReading(ItemStack stack) {
-        return !stack.isEmpty() && Offerings.get(stack).isPresent() && !ClientLexicon.knows(stack.getItem());
+        return !stack.isEmpty() && Offerings.get(stack).isPresent() && !ClientReadings.knows(stack.getItem());
     }
 
     public static Component nothingToRead() {

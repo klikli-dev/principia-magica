@@ -8,8 +8,8 @@ import com.klikli_dev.modonomicon.research.ResearchServices;
 import com.klikli_dev.modonomicon.research.data.ResearchData;
 import com.klikli_dev.modonomicon.research.data.ResearchDataManager;
 import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
-import com.klikli_dev.principiamagica.content.lexicon.LexiconCommands;
+import com.klikli_dev.principiamagica.content.readings.Readings;
+import com.klikli_dev.principiamagica.content.readings.ReadingsCommands;
 import com.klikli_dev.principiamagica.content.research.decree.Decree;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeCommands;
 import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The decree debug commands: the give and the reset, and the full lexicon reset. The commands' logic is called directly.
+ * The decree debug commands: the give and the reset, and the full readings reset. The commands' logic is called directly.
  */
 public class DecreeCommandGameTests {
 
@@ -71,7 +71,7 @@ public class DecreeCommandGameTests {
     }
 
     public static void giveGivesAFreshUnsolvedNote(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         long seed = DecreeGaps.seedFor(player.getUUID(), NATRON_ID);
         DecreeCommands.giveNote(player, decree, NATRON_ID, seed);
@@ -87,7 +87,7 @@ public class DecreeCommandGameTests {
     }
 
     public static void giveRandomUsesAnotherSeed(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
         long normal = DecreeGaps.seedFor(player.getUUID(), NATRON_ID);
         long random = normal ^ 0x5DEECE66DL;
@@ -102,7 +102,7 @@ public class DecreeCommandGameTests {
      * so a note can be bought again.
      */
     public static void resetRevokesTheFactAndRewindsTheEntry(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Decree decree = natron(helper);
 
         List<Identifier> gated = nodesGatedBy(PrincipiaResearch.DECREE_NATRON.id());
@@ -163,19 +163,19 @@ public class DecreeCommandGameTests {
         throw new IllegalStateException("No stage requires " + fact);
     }
 
-    public static void lexiconResetClearsReadingsAndDecrees(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
-        Lexicon.add(player, Items.SAND);
-        helper.assertTrue(Lexicon.isRead(player, Items.SAND), "The sand is read before the reset");
+    public static void readingsResetClearsReadingsAndDecrees(GameTestHelper helper) {
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
+        Readings.add(player, Items.SAND);
+        helper.assertTrue(Readings.isRead(player, Items.SAND), "The sand is read before the reset");
         ResearchStateManager.get().grantFact(player, PrincipiaResearch.DECREE_NATRON.id());
         helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.DECREE_NATRON.id()),
                 "The fact is held before the reset");
 
-        LexiconCommands.resetFully(player);
+        ReadingsCommands.resetFully(player);
 
-        helper.assertTrue(!Lexicon.isRead(player, Items.SAND), "The lexicon reset clears the readings");
+        helper.assertTrue(!Readings.isRead(player, Items.SAND), "The readings reset clears the readings");
         helper.assertTrue(!ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.DECREE_NATRON.id()),
-                "The lexicon reset leaves no decree fact");
+                "The readings reset leaves no decree fact");
         helper.succeed();
     }
 }

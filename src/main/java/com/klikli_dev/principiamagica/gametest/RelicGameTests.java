@@ -25,7 +25,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.payload.FormulaO
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.LexiconOstracon;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
+import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
@@ -94,7 +94,7 @@ public final class RelicGameTests {
     }
 
     /**
-     * A relic with a lexicon payload dries in the light into the ostracon that carries the payload, and the slab holds the ostracon.
+     * A relic with a readings payload dries in the light into the ostracon that carries the payload, and the slab holds the ostracon.
      */
     public static void relicDriesIntoItsPayload(GameTestHelper helper) {
         int time = relicDryingTime(helper);
@@ -106,7 +106,7 @@ public final class RelicGameTests {
             LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), relic, be);
             helper.runAfterDelay(time + 10, () -> {
                 helper.assertTrue(be.getOutput().is(ItemRegistry.LEXICON_OSTRACON.get()),
-                        "The relic should dry into the lexicon ostracon, output is " + be.getOutput());
+                        "The relic should dry into the readings ostracon, output is " + be.getOutput());
                 helper.assertTrue(LexiconOstraconItem.item(be.getOutput()).filter(SAND_ID::equals).isPresent(),
                         "The ostracon should carry the sand, output is " + be.getOutput());
                 helper.succeed();
@@ -133,19 +133,19 @@ public final class RelicGameTests {
     }
 
     /**
-     * Reading a lexicon ostracon records its item and uses it up. Reading one of a chain the lexicon already holds is refused, and the
+     * Reading a readings ostracon records its item and uses it up. Reading one of a chain the readings already holds is refused, and the
      * ostracon is kept.
      */
-    public static void lexiconOstraconRecordsItsItem(GameTestHelper helper) {
+    public static void readingsOstraconRecordsItsItem(GameTestHelper helper) {
         // A mock player is creative, and creative players record nothing, so the reader is a survival player.
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         ItemStack ostracon = LexiconOstraconItem.create(SAND_ID);
         player.setItemInHand(InteractionHand.MAIN_HAND, ostracon);
 
         InteractionResult result = ostracon.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(result == InteractionResult.SUCCESS, "Reading a new ostracon should succeed, got " + result);
-        helper.assertTrue(Lexicon.isRead(player, Items.SAND),
-                "The lexicon should hold the sand after the reading");
+        helper.assertTrue(Readings.isRead(player, Items.SAND),
+                "The readings should hold the sand after the reading");
         helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(), "A new reading uses the ostracon up");
 
         ItemStack again = LexiconOstraconItem.create(SAND_ID);
@@ -229,32 +229,32 @@ public final class RelicGameTests {
         helper.assertTrue(WeatheredDecree.pool(find).candidates().isEmpty(), "A fresh player has no weathered tablet");
         helper.assertTrue(CompleteDecree.pool(find).candidates().isEmpty(), "A fresh player has no complete tablet");
         helper.assertTrue(!CylinderSeal.pool(find).candidates().isEmpty(), "A fresh player has seals to probe with");
-        helper.assertTrue(!LexiconOstracon.pool(find).candidates().isEmpty(), "A fresh player has lexicon ostraca");
+        helper.assertTrue(!LexiconOstracon.pool(find).candidates().isEmpty(), "A fresh player has readings ostraca");
         helper.assertTrue(!FormulaOstracon.pool(find).candidates().isEmpty(), "A fresh player has formula ostraca");
 
-        boolean lexicon = false;
+        boolean readings = false;
         boolean formula = false;
         boolean seal = false;
         for (int attempt = 0; attempt < 200; attempt++) {
             RelicPayload payload = RelicFinds.roll(player, always, random).orElseThrow();
             helper.assertTrue(payload instanceof LexiconOstracon || payload instanceof FormulaOstracon || payload instanceof CylinderSeal,
                     "A fresh player finds only ostraca and seals, got " + payload);
-            lexicon |= payload instanceof LexiconOstracon;
+            readings |= payload instanceof LexiconOstracon;
             formula |= payload instanceof FormulaOstracon;
             seal |= payload instanceof CylinderSeal;
         }
-        helper.assertTrue(lexicon && formula && seal, "A fresh player finds ostraca and seals in 200 finds");
+        helper.assertTrue(readings && formula && seal, "A fresh player finds ostraca and seals in 200 finds");
         helper.succeed();
     }
 
     /**
-     * A find always holds a payload: with every pool empty, the find falls back to a lexicon ostracon, and the fallback names a chain.
+     * A find always holds a payload: with every pool empty, the find falls back to a readings ostracon, and the fallback names a chain.
      */
     public static void emptyPoolsFallBackToALexiconOstracon(GameTestHelper helper) {
         RandomSource random = RandomSource.create(13L);
         RelicPayload payload = LexiconOstracon.fallback(random).orElseThrow();
-        helper.assertTrue(payload instanceof LexiconOstracon lexicon && !lexicon.item().getPath().isEmpty(),
-                "The fallback should be a lexicon ostracon of a chain, got " + payload);
+        helper.assertTrue(payload instanceof LexiconOstracon readings && !readings.item().getPath().isEmpty(),
+                "The fallback should be a readings ostracon of a chain, got " + payload);
         helper.succeed();
     }
 
@@ -421,9 +421,9 @@ public final class RelicGameTests {
     }
 
     /**
-     * The desert focus raises the lexicon candidates over the default profile, since the desert focus shares its principles with most chains.
+     * The desert focus raises the readings candidates over the default profile, since the desert focus shares its principles with most chains.
      */
-    public static void focusedProfileRaisesTheLexiconCandidates(GameTestHelper helper) {
+    public static void focusedProfileRaisesTheReadingsCandidates(GameTestHelper helper) {
         RelicFind desert = new RelicFind(Set.of(), Set.of(), List.of(), FindProfiles.DESERT);
         RelicFind plain = new RelicFind(Set.of(), Set.of(), List.of(), FindProfile.DEFAULT);
         double focused = totalWeight(LexiconOstracon.pool(desert));

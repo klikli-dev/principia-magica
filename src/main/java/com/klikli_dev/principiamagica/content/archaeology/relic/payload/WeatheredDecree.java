@@ -36,7 +36,7 @@ public record WeatheredDecree(DecreeNoteData data) implements RelicPayload {
     ).apply(instance, WeatheredDecree::new));
 
     /**
-     * The weight of the type among the types of a find, before the lexicon breadth scales it.
+     * The weight of the type among the types of a find, before the breadth of the readings scales it.
      */
     public static final double TYPE_WEIGHT = 1.0;
 
