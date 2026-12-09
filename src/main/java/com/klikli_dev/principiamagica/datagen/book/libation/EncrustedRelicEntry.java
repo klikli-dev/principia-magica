@@ -37,7 +37,7 @@ public class EncrustedRelicEntry extends PrincipiaEntryProvider {
                 A teaching ostracon is a scribe's exercise, read in the hand: I learn the principles of the thing it teaches, and they are mine for good. A formula ostracon is a carved chain. Pour it into the offering slot of the Scribe's Desk, like a clay phial: it fills the gaps its chain fits, and otherwise probes the selected gap.""");
 
         this.notebookPage("tablets", """
-                A weathered seshta tablet is the note of a seshta with some of its gaps already filled. A complete seshta tablet is solved: read it in the hand, and the seshta is granted, as if I had solved it at the desk. The finds favour the seshta I have taken up and have not solved yet.""");
+                A Weathered Seshta Tablet is the papyrus of a seshta with some of its gaps already filled. A Complete Seshta Tablet is revealed: read it in the hand, and the seshta is granted, as if I had revealed it at the desk. The finds favour the unrevealed seshta I have taken up.""");
 
         this.scribePage("scribe",
                 "The crust is the field's, and the clay under it is the house's. What the house kept is read in the light.");

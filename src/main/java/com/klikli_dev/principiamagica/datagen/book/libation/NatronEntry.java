@@ -28,14 +28,14 @@ public class NatronEntry extends PrincipiaEntryProvider {
         this.notebookPage("uses", """
                 Natron is an ingredient in the Wabet Basin and the Natron Bed, and in the Natron Sponge. Three of it, pressed into quickened clay, make a sponge.""");
 
-        // The first stage is buying a note of the natron seshta for a sugar cane, the second is solving it, see seshtaStages.
-        // The natron seshta is solved at the Scribe's Desk. Until then the natron, and the entries below it, stay closed.
-        this.seshtaStages("natron", PrincipiaResearch.SESHTA_NATRON);
+        // The first stage is buying a papyrus of the Seshta of Natron for a sugar cane, the second is solving it, see seshtaStages.
+        // The Seshta of Natron is solved at the Scribe's Desk. Until then the natron, and the entries below it, stay closed.
+        this.seshtaStages("Natron", PrincipiaResearch.SESHTA_NATRON);
 
-        this.notebookPage("note", """
-                The book sells the desk's seshta of natron once I have read this entry, a blank note for a sugar cane. The note has no gaps yet. It takes its gaps from me the first time I use it, at the Scribe's Desk or in hand.
+        this.notebookPage("papyrus", """
+                The book sells the Seshta of Natron once I have read this entry, a blank papyrus for a sugar cane. The papyrus has no gaps yet. It takes its gaps from me the first time I use it, at the Scribe's Desk or in hand.
 
-                If I lose a note, the book sells me another for a sugar cane. Each note has the seshta's gaps, but the probes and the ruled-out candidates live on the note they were made on.""");
+                If I lose a papyrus, the book sells me another for a sugar cane. Each papyrus has the seshta's gaps, but the probes and the ruled-out candidates live on the papyrus they were made on.""");
 
         this.scribePage("scribe",
                 "Natron dries what is wet and keeps what is dry. It was counted out by the measure for the house of the dead.");

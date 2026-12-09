@@ -57,18 +57,18 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
      * </ol>
      * The papyrus fact and its action are declared in the research data, see {@code PrincipiaResearch}.
      *
-     * @param seshtaName the name of the seshta in the titles, e.g. {@code natron}.
-     * @param seshtaFact the fact granted when the seshta is solved and read.
+     * @param seshtaName the subject of the seshta in the titles, e.g. {@code Natron}.
+     * @param seshtaFact the fact granted when the seshta is revealed and read.
      */
     protected void seshtaStages(String seshtaName, ResearchFactRef seshtaFact) {
         this.stage("papyrus", s -> s
                 .fact(SeshtaPapyrus.papyrusFact(seshtaFact))
-                .title("Get a papyrus of the " + seshtaName + " seshta")
+                .title("Get a papyrus of the Seshta of " + seshtaName)
                 .icon(ItemRegistry.SESHTA_PAPYRUS.get()));
 
         this.stage("seshta", s -> s
                 .fact(seshtaFact)
-                .title("Solve the " + seshtaName + " seshta")
+                .title("Solve the Seshta of " + seshtaName)
                 .icon(ItemRegistry.SCRIBES_DESK.get()));
     }
 

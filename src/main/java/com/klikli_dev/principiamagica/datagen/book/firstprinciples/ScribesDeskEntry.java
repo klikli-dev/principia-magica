@@ -24,13 +24,13 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.notebookPage("notebook", """
-                The river gives me notes that are never whole. Each is a seshta: the line of principles that some substance is made of, the readings of its items joined by the principles of the processes between them. Holes have been punched in it where the words were lost. The scribe's desk is where I fill them.""");
+                The river gives me papyruses that are never whole. Each is a seshta: the line of principles that some substance is made of, the readings of its items joined by the principles of the processes between them. Holes have been punched in it where the knowledge was lost. The scribe's desk is where I fill them.""");
 
         this.recipeTab("recipe", "Scribe's Desk", BookCraftingRecipePageModel.create()
                 .withRecipeId1(PrincipiaMagica.loc("scribes_desk")));
 
         this.notebookPage("seshta", """
-                The books sell a note: the natron entry sells the natron seshta's note for a sugar cane once it has been read. A note has no gaps until it is first used, at this desk or in hand, and then its gaps are its own. A lost note is sold again in the book for a sugar cane. The holes in a seshta are its **gaps**. A gap has a principle, and only the desk knows which one.""");
+                **Seshta** is the lector priests' word for a secret, a mystery: the hidden things kept in the House of Life, guarded by the masters of secrets. Each seshta in this book is a chain of principles with gaps lost. The book sells its papyrus for a sugar cane: the natron entry sells the papyrus of the Seshta of Natron once it has been read. A papyrus has no gaps until it is first used, at this desk or in hand, and then its gaps are its own. A lost papyrus is sold again in the book for a sugar cane. The holes in a seshta are its **gaps**. A gap has a principle, and only the desk knows which one. Fill every gap, and the seshta is revealed.""");
 
         this.notebookPage("marks", """
                 I learn a gap by probing it. Select the gap first, a probe is spent on that gap alone. Each probe is a row in my probe table, and the table shows the probes of the selected gap, newest first. Every row holds one **mark**:
@@ -63,10 +63,10 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
                 Cross out a candidate in a gap's grid when it cannot be right. A click on it again brings it back.""");
 
         this.notebookPage("solved", """
-                When every gap is filled, the note is solved. Right-click it in hand to read it. The reading opens what the seshta was for, and the note stays with me as the record. Reading it again changes nothing, and the note says so.""");
+                When every gap is filled, the seshta is revealed. Right-click the papyrus in hand to read it. The reading opens what the seshta was for, and the papyrus stays with me as the record. Reading it again changes nothing, and the papyrus says so.""");
 
         this.scribePage("scribe",
-                "Sit with the note and the pen. The gaps are the words that were forgotten, and they answer to what is poured into the desk, and not to what is wished.");
+                "Sit with the papyrus and the pen. The gaps are the words that were forgotten, and they answer to what is poured into the desk, and not to what is wished.");
     }
 
     @Override
