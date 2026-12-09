@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.readings.Readings;
@@ -87,11 +88,26 @@ public class ReadingsGameTests {
     }
 
     public static void readingsDataRoundTrips(GameTestHelper helper) {
+        Chain sand = Offerings.get(Items.SAND).orElseThrow().chain();
         ReadingsData data = ReadingsData.EMPTY
-                .withRead(List.of(Readings.itemId(Items.GRAVEL), Readings.itemId(Items.SAND)));
+                .withRead(List.of(Readings.itemId(Items.GRAVEL), Readings.itemId(Items.SAND)))
+                .withSpent(List.of(sand));
         JsonElement json = ReadingsData.CODEC.codec().encodeStart(JsonOps.INSTANCE, data).getOrThrow();
         ReadingsData loaded = ReadingsData.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow();
         helper.assertTrue(loaded.equals(data), "The readings should survive a save, it was " + data + " and loaded as " + loaded);
+        helper.assertTrue(loaded.isSpent(sand), "A spent chain should survive a save");
+        helper.succeed();
+    }
+
+    /**
+     * Data saved before spent chains existed has no spent field: it loads with none spent, and the read items stay.
+     */
+    public static void readingsDataWithoutSpentChainsLoads(GameTestHelper helper) {
+        JsonElement old = JsonParser.parseString(
+                "{\"read_items\":[\"" + Readings.itemId(Items.SAND) + "\"]}");
+        ReadingsData loaded = ReadingsData.CODEC.codec().parse(JsonOps.INSTANCE, old).getOrThrow();
+        helper.assertTrue(loaded.isRead(Readings.itemId(Items.SAND)), "The read items of old data should load");
+        helper.assertTrue(loaded.spentChains().isEmpty(), "Old data should have no spent chains");
         helper.succeed();
     }
 

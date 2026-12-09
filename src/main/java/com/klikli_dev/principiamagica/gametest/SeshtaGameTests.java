@@ -209,14 +209,14 @@ public class SeshtaGameTests {
     }
 
     /**
-     * A click fills one placement: the one covering the selected gap, else the leftmost. A chain that fits at several places keeps all of
-     * them as placements, so the desk can show which one a click fills.
+     * A click fills one placement: only the one covering the selected gap. Without a selected gap, or with a gap no placement covers,
+     * nothing is chosen. A chain that fits at several places keeps all of them as placements, so the desk can show which one a click fills.
      */
     public static void fitChoosesOnePlacement(GameTestHelper helper) {
         List<List<Integer>> placements = List.of(List.of(0), List.of(2), List.of(4));
         helper.assertTrue(SequenceFit.choose(placements, 2) == 1, "The placement covering the selected gap wins");
-        helper.assertTrue(SequenceFit.choose(placements, -1) == 0, "Without a selected gap the leftmost placement wins");
-        helper.assertTrue(SequenceFit.choose(placements, 9) == 0, "A selected gap no placement covers falls back to the leftmost");
+        helper.assertTrue(SequenceFit.choose(placements, -1) == -1, "Without a selected gap nothing is chosen");
+        helper.assertTrue(SequenceFit.choose(placements, 9) == -1, "A selected gap no placement covers chooses nothing");
         helper.assertTrue(SequenceFit.choose(List.of(), 2) == -1, "No placement chooses nothing");
         helper.assertTrue(SequenceFit.choose(List.of(List.of(1, 2), List.of(2)), 2) == 0, "The first placement covering the gap wins");
 
@@ -225,7 +225,7 @@ public class SeshtaGameTests {
         var fits = SequenceFit.fits(List.of(PrincipleRegistry.ASH), sequence, Set.of(0, 2, 4));
         helper.assertTrue(fits.size() == 3, "A single ash fits at three places, got " + fits.size());
         helper.assertTrue(SequenceFit.choose(SequenceFit.placementsOf(fits), 4) == 2, "A click on the gap at four fills the place at four");
-        helper.assertTrue(SequenceFit.choose(SequenceFit.placementsOf(fits), -1) == 0, "A click without a gap fills the leftmost place");
+        helper.assertTrue(SequenceFit.choose(SequenceFit.placementsOf(fits), -1) == -1, "A click without a gap fills nothing");
         helper.succeed();
     }
 

@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.network.messages;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.network.Message;
 import net.minecraft.client.Minecraft;
@@ -19,12 +20,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Sends the items a player has read to the client, see {@link ClientReadings}.
+ * Sends the items a player has read, and the reading chains the player has spent, to the client, see {@link ClientReadings}.
  *
- * @param replace true for a full sync, which replaces the client's items. False for a delta, which adds the items to the ones the client knows.
- * @param items   the item ids.
+ * @param replace      true for a full sync, which replaces the client's items and spent chains. False for a delta, which adds the items
+ *                     and spent chains to the ones the client knows.
+ * @param items        the item ids.
+ * @param spentChains  the chains of the spent readings.
  */
-public record MessageSyncReadings(boolean replace, List<Identifier> items) implements Message {
+public record MessageSyncReadings(boolean replace, List<Identifier> items, List<Chain> spentChains) implements Message {
 
     public static final Type<MessageSyncReadings> TYPE = new Type<>(PrincipiaMagica.loc("sync_readings"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageSyncReadings> STREAM_CODEC = StreamCodec.composite(
@@ -32,8 +35,15 @@ public record MessageSyncReadings(boolean replace, List<Identifier> items) imple
             MessageSyncReadings::replace,
             Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()),
             MessageSyncReadings::items,
+            Chain.STREAM_CODEC.apply(ByteBufCodecs.list()),
+            MessageSyncReadings::spentChains,
             MessageSyncReadings::new
     );
+
+    public MessageSyncReadings {
+        items = List.copyOf(items);
+        spentChains = List.copyOf(spentChains);
+    }
 
     @Override
     public void onClientReceived(Minecraft minecraft, Player player) {

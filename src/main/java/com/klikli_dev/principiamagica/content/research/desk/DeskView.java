@@ -22,12 +22,13 @@ import java.util.Optional;
  *
  * @param length   the length of the seshta sequence, in expanded positions.
  * @param revealed one entry per position: the principle if it is known or filled, empty for an unfilled gap.
- * @param fitting  the readings of the player that fit the seshta and fill at least one open gap.
+ * @param fitting  the unspent readings of the player that fit the seshta and fill at least one open gap.
  */
 public record DeskView(int length, List<Optional<Holder<Principle>>> revealed, List<Fitting> fitting) {
 
     /**
-     * A reading of the player that fits the seshta. A click fills one of its placements, see {@link SequenceFit#choose}.
+     * A reading of the player that fits the seshta somewhere. A click fills one of its placements, only the one covering the selected gap,
+     * see {@link SequenceFit#choose}.
      *
      * @param chain      the reading.
      * @param placements the open gaps of each place the reading fits, in offset order, each sorted.
@@ -45,7 +46,19 @@ public record DeskView(int length, List<Optional<Holder<Principle>>> revealed, L
         }
 
         /**
-         * @return the gaps the click fills: those of the placement that covers the preferred gap, else of the leftmost placement.
+         * @return true if a placement of the reading covers the gap, so a click on the selected gap may fill it.
+         */
+        public boolean fillsAt(int gap) {
+            for (List<Integer> placement : this.placements) {
+                if (placement.contains(gap)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * @return the gaps the click fills: those of the placement that covers the preferred gap, empty if none does.
          */
         public List<Integer> filledBy(int preferredGap) {
             int index = SequenceFit.choose(this.placements, preferredGap);

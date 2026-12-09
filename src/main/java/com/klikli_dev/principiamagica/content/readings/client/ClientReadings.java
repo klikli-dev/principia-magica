@@ -24,26 +24,44 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Client copy of the items the player has read, kept in sync by {@link MessageSyncReadings}. Only the ids are kept here: the offerings come
- * from the synced offerings data map, so the client needs nothing else to decide what to show.
+ * Client copy of the items the player has read and of the reading chains the player has spent, kept in sync by
+ * {@link MessageSyncReadings}. Only the ids are kept here: the offerings come from the synced offerings data map, so the client needs
+ * nothing else to decide what to show.
  * <p>
  * Creative players see every chain, for display only: the server records nothing for them.
  */
 public final class ClientReadings {
 
     private static final Set<Identifier> READ = ConcurrentHashMap.newKeySet();
+    private static final Set<Chain> SPENT = ConcurrentHashMap.newKeySet();
 
     private ClientReadings() {
     }
 
     /**
-     * Applies a sync: a full sync replaces the items, a delta adds them.
+     * Applies a sync: a full sync replaces the items and the spent chains, a delta adds them.
      */
     public static void accept(MessageSyncReadings message) {
         if (message.replace()) {
             READ.clear();
+            SPENT.clear();
         }
         READ.addAll(message.items());
+        SPENT.addAll(message.spentChains());
+    }
+
+    /**
+     * @return true if the chain is a spent reading, used up at a desk.
+     */
+    public static boolean isSpent(Chain chain) {
+        return SPENT.contains(chain);
+    }
+
+    /**
+     * @return the chains of the spent readings, each chain once.
+     */
+    public static List<Chain> spentChains() {
+        return List.copyOf(SPENT);
     }
 
     /**
@@ -73,6 +91,7 @@ public final class ClientReadings {
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         READ.clear();
+        SPENT.clear();
     }
 
     /**

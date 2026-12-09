@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.google.gson.JsonElement;
 import com.klikli_dev.modonomicon.research.ResearchServices;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
@@ -11,6 +12,8 @@ import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.readings.Readings;
+import com.klikli_dev.principiamagica.content.readings.ReadingsData;
+import com.mojang.serialization.JsonOps;
 import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaGaps;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
@@ -236,7 +239,7 @@ public class DeskGameTests {
     }
 
     /**
-     * @return the gaps one click fills with the chain: the placement covering the preferred gap, else the leftmost. Empty if it does not fit.
+     * @return the gaps one click fills with the chain: the placement covering the preferred gap. Empty if none covers it, or it does not fit.
      */
     private static Set<Integer> clickFills(Chain chain, Seshta seshta, SeshtaPapyrusData papyrus, int preferredGap) {
         List<SequenceFit.Fit> fits = SequenceFit.fits(Seshta.expand(chain.links()), seshta.principles(), papyrus.unfilledPositions());
@@ -348,6 +351,161 @@ public class DeskGameTests {
         helper.succeed();
     }
 
+    /**
+     * A pour fills only at the selected gap: poured on a gap its chain does not cover, it probes that gap and is spent, even though the
+     * chain fits elsewhere. Poured on a covered gap, it fills that placement.
+     */
+    public static void pourFillsOnlyAtTheSelectedGap(GameTestHelper helper) {
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData before = everyEligibleGap(seshta);
+        Chain dirt = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.SAP, 1));
+        List<SequenceFit.Fit> fits = SequenceFit.fits(Seshta.expand(dirt.links()), seshta.principles(), before.unfilledPositions());
+        helper.assertTrue(!fits.isEmpty(), "The dirt chain fits the natron seshta somewhere");
+        Set<Integer> covered = new HashSet<>();
+        for (SequenceFit.Fit fit : fits) {
+            covered.addAll(fit.fills());
+        }
+        int coveredGap = fits.getFirst().fills().iterator().next();
+        int uncoveredGap = -1;
+        for (int gap : before.unfilledPositions()) {
+            if (!covered.contains(gap)) {
+                uncoveredGap = gap;
+                break;
+            }
+        }
+        helper.assertTrue(uncoveredGap >= 0, "Some open gap is not covered by the dirt chain");
+        SimpleContainer desk = deskWith(before);
+        SimpleContainer phial = new SimpleContainer(1);
+        phial.setItem(0, ClayPhialItem.createFilled(dirt, 250));
+
+        helper.assertTrue(DeskActions.pour(player, desk, phial, uncoveredGap), "A pour off its fit still pours, as a probe");
+        helper.assertTrue(ClayPhialItem.isEmpty(phial.getItem(0)), "The off-fit pour spends the phial");
+        SeshtaPapyrusData probed = dataOf(desk);
+        helper.assertTrue(probed.probes().size() == 1 && probed.probes().getFirst().position() == uncoveredGap
+                        && probed.probes().getFirst().source().right().orElseThrow().equals(dirt),
+                "The off-fit pour probes the selected gap by its chain");
+        helper.assertTrue(probed.unfilledPositions().equals(before.unfilledPositions()), "The off-fit pour fills nothing, not even where it fits");
+
+        phial.setItem(0, ClayPhialItem.createFilled(dirt, 250));
+        Set<Integer> expectedFills = clickFills(dirt, seshta, before, coveredGap);
+        helper.assertTrue(DeskActions.pour(player, desk, phial, coveredGap), "A pour on a covered gap pours");
+        helper.assertTrue(ClayPhialItem.isEmpty(phial.getItem(0)), "The fitting pour spends the phial");
+        SeshtaPapyrusData filled = dataOf(desk);
+        Set<Integer> filledGaps = new HashSet<>();
+        for (int gap : filled.gapPositions()) {
+            if (filled.gap(gap).orElseThrow().isFilled()) {
+                filledGaps.add(gap);
+            }
+        }
+        helper.assertTrue(filledGaps.equals(expectedFills), "Exactly the placement at the selected gap is filled, expected " + expectedFills + ", got " + filledGaps);
+        helper.succeed();
+    }
+
+    /**
+     * Pouring the same chain on a gap it already probed, without a fit there, is refused: the phial stays filled and no row is logged.
+     */
+    public static void repeatPourRefusedWithoutSpending(GameTestHelper helper) {
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData before = everyEligibleGap(seshta);
+        Chain dirt = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.SAP, 1));
+        Set<Integer> covered = new HashSet<>();
+        for (SequenceFit.Fit fit : SequenceFit.fits(Seshta.expand(dirt.links()), seshta.principles(), before.unfilledPositions())) {
+            covered.addAll(fit.fills());
+        }
+        int gap = -1;
+        for (int candidate : before.unfilledPositions()) {
+            if (!covered.contains(candidate)) {
+                gap = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(gap >= 0, "Some open gap is not covered by the dirt chain");
+        SimpleContainer desk = deskWith(before);
+        SimpleContainer phial = new SimpleContainer(1);
+        phial.setItem(0, ClayPhialItem.createFilled(dirt, 250));
+        helper.assertTrue(DeskActions.pour(player, desk, phial, gap), "The first pour probes the gap");
+        helper.assertTrue(ClayPhialItem.isEmpty(phial.getItem(0)), "The first pour spends the phial");
+        SeshtaPapyrusData afterFirst = dataOf(desk);
+
+        phial.setItem(0, ClayPhialItem.createFilled(dirt, 250));
+        helper.assertTrue(!DeskActions.pour(player, desk, phial, gap), "The same chain on the same gap is refused");
+        helper.assertTrue(!ClayPhialItem.isEmpty(phial.getItem(0)), "A refused pour does not spend the phial");
+        helper.assertTrue(dataOf(desk).equals(afterFirst), "A refused pour logs nothing");
+        helper.succeed();
+    }
+
+    /**
+     * Sacrificing an item whose principles already probed the selected gap is refused without consuming: the same item again, an item with
+     * the identical offering chain, and a poured chain with the same principles. The same principles on another gap are fine.
+     */
+    public static void repeatSacrificeRefusedWithoutConsuming(GameTestHelper helper) {
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData before = freshPapyrus(helper, player);
+        SimpleContainer desk = deskWith(before);
+        int gap = firstGap(before);
+        SimpleContainer sacrifice = new SimpleContainer(1);
+        sacrifice.setItem(0, new ItemStack(Items.SAND, 2));
+
+        helper.assertTrue(DeskActions.sacrifice(player, desk, sacrifice, gap), "Sand is sacrificed on the gap");
+        helper.assertTrue(sacrifice.getItem(0).getCount() == 1, "Exactly one sand is consumed");
+        SeshtaPapyrusData afterFirst = dataOf(desk);
+        helper.assertTrue(!DeskActions.sacrifice(player, desk, sacrifice, gap), "The same sand on the same gap is refused");
+        helper.assertTrue(sacrifice.getItem(0).getCount() == 1, "A refused repeat consumes nothing");
+        helper.assertTrue(dataOf(desk).equals(afterFirst), "A refused repeat logs nothing");
+
+        int otherGap = -1;
+        for (int candidate : before.unfilledPositions()) {
+            if (candidate != gap) {
+                otherGap = candidate;
+                break;
+            }
+        }
+        sacrifice.setItem(0, new ItemStack(Items.SAND, 1));
+        helper.assertTrue(DeskActions.sacrifice(player, desk, sacrifice, otherGap), "The same sand on another gap is sacrificed");
+        helper.assertTrue(dataOf(desk).probes().size() == 2, "The other gap gets its own row");
+
+        // An item with the identical offering chain: every log dissolves the same way.
+        SeshtaPapyrusData logPapyrus = freshPapyrus(helper, player);
+        SimpleContainer logDesk = deskWith(logPapyrus);
+        int logGap = firstGap(logPapyrus);
+        sacrifice.setItem(0, new ItemStack(Items.OAK_LOG, 2));
+        helper.assertTrue(DeskActions.sacrifice(player, logDesk, sacrifice, logGap), "An oak log is sacrificed on the gap");
+        sacrifice.setItem(0, new ItemStack(Items.SPRUCE_LOG, 2));
+        helper.assertTrue(!DeskActions.sacrifice(player, logDesk, sacrifice, logGap),
+                "A spruce log, with the identical chain, is refused on the same gap");
+        helper.assertTrue(sacrifice.getItem(0).getCount() == 2, "A refused equivalent consumes nothing");
+        helper.assertTrue(dataOf(logDesk).probes().size() == 1, "A refused equivalent logs nothing");
+
+        // A poured chain with the principles a sacrifice already probed on the gap is a repeat too, off its fit.
+        Chain sand = Offerings.get(Items.SAND).orElseThrow().chain();
+        Set<Integer> sandCovered = new HashSet<>();
+        for (SequenceFit.Fit fit : SequenceFit.fits(Seshta.expand(sand.links()), seshta.principles(), before.unfilledPositions())) {
+            sandCovered.addAll(fit.fills());
+        }
+        int pourGap = -1;
+        for (int candidate : before.unfilledPositions()) {
+            if (!sandCovered.contains(candidate)) {
+                pourGap = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(pourGap >= 0, "Some open gap is not covered by the sand chain");
+        SeshtaPapyrusData pourPapyrus = freshPapyrus(helper, player);
+        SimpleContainer pourDesk = deskWith(pourPapyrus);
+        sacrifice.setItem(0, new ItemStack(Items.SAND, 1));
+        helper.assertTrue(DeskActions.sacrifice(player, pourDesk, sacrifice, pourGap), "Sand probes the gap by sacrifice");
+        SimpleContainer phial = new SimpleContainer(1);
+        phial.setItem(0, ClayPhialItem.createFilled(sand, 250));
+        helper.assertTrue(!DeskActions.pour(player, pourDesk, phial, pourGap),
+                "Pouring the same principles on the sacrificed gap is refused");
+        helper.assertTrue(!ClayPhialItem.isEmpty(phial.getItem(0)), "A refused cross repeat does not spend the phial");
+        helper.assertTrue(dataOf(pourDesk).probes().size() == 1, "A refused cross repeat logs nothing");
+        helper.succeed();
+    }
+
     public static void readingFillsOnlyKnownFittingChains(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Seshta seshta = natron(helper);
@@ -357,18 +515,59 @@ public class DeskGameTests {
 
         helper.assertTrue(!DeskActions.read(player, desk, dirt, -1), "A reading the player does not know is refused");
         helper.assertTrue(dataOf(desk).equals(before), "A refused reading changes nothing");
+        helper.assertTrue(!Readings.isSpent(player, dirt), "An unknown reading is not spent");
 
         Readings.add(player, Items.DIRT);
-        Set<Integer> expectedFills = clickFills(dirt, seshta, before, -1);
-        boolean used = DeskActions.read(player, desk, dirt, -1);
-        helper.assertTrue(used == !expectedFills.isEmpty(), "A known reading is used exactly when it fits");
-        if (used) {
-            for (int gap : expectedFills) {
-                helper.assertTrue(dataOf(desk).gap(gap).orElseThrow().isFilled(), "The placement the click fills is filled");
-            }
-            long filled = dataOf(desk).gaps().stream().filter(SeshtaPapyrusData.Gap::isFilled).count();
-            helper.assertTrue(filled == expectedFills.size(), "One click fills exactly one placement, got " + filled + " gaps");
+        List<SequenceFit.Fit> fits = SequenceFit.fits(Seshta.expand(dirt.links()), seshta.principles(), before.unfilledPositions());
+        helper.assertTrue(!fits.isEmpty(), "The dirt chain fits the natron seshta somewhere");
+        Set<Integer> covered = new HashSet<>();
+        for (SequenceFit.Fit fit : fits) {
+            covered.addAll(fit.fills());
         }
+        int coveredGap = fits.getFirst().fills().iterator().next();
+        int uncoveredGap = -1;
+        for (int gap : before.unfilledPositions()) {
+            if (!covered.contains(gap)) {
+                uncoveredGap = gap;
+                break;
+            }
+        }
+        helper.assertTrue(uncoveredGap >= 0, "Some open gap is not covered by the dirt chain");
+
+        helper.assertTrue(!DeskActions.read(player, desk, dirt, -1), "A known reading without a selected gap is refused");
+        helper.assertTrue(dataOf(desk).equals(before), "A reading without a selected gap changes nothing");
+        helper.assertTrue(!Readings.isSpent(player, dirt), "A reading refused for want of a gap is not spent");
+
+        helper.assertTrue(!DeskActions.read(player, desk, dirt, uncoveredGap),
+                "A known reading that does not cover the selected gap is refused");
+        helper.assertTrue(dataOf(desk).equals(before), "A reading at the wrong gap changes nothing");
+        helper.assertTrue(!Readings.isSpent(player, dirt), "A reading refused at the wrong gap is not spent");
+
+        Set<Integer> expectedFills = clickFills(dirt, seshta, before, coveredGap);
+        helper.assertTrue(!expectedFills.isEmpty(), "The covered gap has a placement");
+        helper.assertTrue(DeskActions.read(player, desk, dirt, coveredGap), "A known reading covering the selected gap is used");
+        for (int gap : expectedFills) {
+            helper.assertTrue(dataOf(desk).gap(gap).orElseThrow().isFilled(), "The placement the click fills is filled");
+        }
+        long filled = dataOf(desk).gaps().stream().filter(SeshtaPapyrusData.Gap::isFilled).count();
+        helper.assertTrue(filled == expectedFills.size(), "One click fills exactly one placement, got " + filled + " gaps");
+        helper.assertTrue(Readings.isSpent(player, dirt), "A used reading is spent");
+
+        // Spent for good: another papyrus, another click, the same refusal, and no listing in its view.
+        SeshtaPapyrusData second = freshPapyrus(helper, player);
+        SimpleContainer secondDesk = deskWith(second);
+        helper.assertTrue(!DeskActions.read(player, secondDesk, dirt, coveredGap), "A spent reading is refused on another papyrus");
+        helper.assertTrue(dataOf(secondDesk).equals(second), "A spent reading changes nothing");
+        DeskView view = DeskActions.view(player, SeshtaPapyrusItem.create(second));
+        helper.assertTrue(view.fitting().stream().noneMatch(fitting -> fitting.chain().equals(dirt)),
+                "A spent reading is not listed in the desk");
+
+        // Reading the item again does not un-spend it, and the spent chain survives a save.
+        Readings.read(player, new ItemStack(Items.DIRT));
+        helper.assertTrue(Readings.isSpent(player, dirt), "Re-reading the item does not un-spend its chain");
+        JsonElement json = ReadingsData.CODEC.codec().encodeStart(JsonOps.INSTANCE, Readings.data(player)).getOrThrow();
+        ReadingsData loaded = ReadingsData.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow();
+        helper.assertTrue(loaded.isSpent(dirt), "A spent chain survives a save");
         helper.succeed();
     }
 

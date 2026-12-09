@@ -68,7 +68,7 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
 
         this.stage("seshta", s -> s
                 .fact(seshtaFact)
-                .title("Solve the Seshta of " + seshtaName)
+                .title("Reveal the Seshta of " + seshtaName)
                 .icon(ItemRegistry.SCRIBES_DESK.get()));
     }
 

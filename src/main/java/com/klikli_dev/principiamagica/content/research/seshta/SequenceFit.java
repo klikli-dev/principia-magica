@@ -71,13 +71,13 @@ public final class SequenceFit {
     }
 
     /**
-     * Chooses the one placement a click fills, so a reading fills one place and never all of them. The placement that covers the preferred
-     * gap wins, the selected gap for example. Otherwise the leftmost placement, the first in offset order. The server and the desk screen both
-     * call this, so the highlight shows the placement the click fills.
+     * Chooses the one placement a click fills, so a reading fills one place and never all of them. Only the placement that covers the
+     * preferred gap, the selected gap, may be chosen: with no preferred gap, or a gap no placement covers, nothing is chosen. The server
+     * and the desk screen both call this, so the highlight shows the placement the click fills.
      *
      * @param placements   the gaps of each placement, see {@link #placementsOf}.
      * @param preferredGap the gap the player selected, or -1 for none.
-     * @return the index of the chosen placement, -1 if there is none.
+     * @return the index of the chosen placement, -1 if no placement covers the preferred gap.
      */
     public static int choose(List<List<Integer>> placements, int preferredGap) {
         for (int index = 0; index < placements.size(); index++) {
@@ -85,7 +85,7 @@ public final class SequenceFit {
                 return index;
             }
         }
-        return placements.isEmpty() ? -1 : 0;
+        return -1;
     }
 
     /**

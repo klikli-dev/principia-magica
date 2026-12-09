@@ -166,7 +166,7 @@ final class DeskProbeColumn {
         Component heading = Component.translatable(single ? "tooltip.principiamagica.scribes_desk.probe.principle"
                 : "tooltip.principiamagica.scribes_desk.probe.principles", principles.text());
         Component mark = Component.translatable("tooltip.principiamagica.scribes_desk.probe_mark." + probe.mark().getSerializedName() + (single ? ".one" : ".many"));
-        return List.of(heading, mark, Component.translatable("tooltip.principiamagica.scribes_desk.probe.papyrus").withStyle(ChatFormatting.GRAY));
+        return List.of(heading, mark, Component.translatable("tooltip.principiamagica.scribes_desk.probe.note").withStyle(ChatFormatting.GRAY));
     }
 
     /**

@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.principle.Principles;
 import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
@@ -53,7 +54,9 @@ import java.util.TreeSet;
  * <p>
  * The offering slot takes one action, decided by what the slot holds, see {@link #modeOf}. Both the sacrifice and the pour need the gap the
  * player selected, and it must be open: the probe is spent on that gap alone. A sacrifice never fills a gap, it marks the selected gap with
- * the best mark its principles give. A pour fills the gaps its chain fits. Without a fit, it is a probe of the selected gap, keyed by the chain.
+ * the best mark its principles give. A pour fills only the place its chain fits that covers the selected gap. Without such a fit, it is a
+ * probe of the selected gap, keyed by the chain. A reading click likewise fills only at the selected gap, and spends the reading for good.
+ * Probing a gap with principles it was already probed with is refused, and consumes nothing.
  */
 public final class DeskActions {
 
@@ -196,7 +199,9 @@ public final class DeskActions {
 
     /**
      * Sacrifices one item of the slot to the desk. The probe is made on the selected gap: it takes the best mark over the principles of the
-     * item's reading for that gap, and the reading is recorded if it was unread. Profane items are refused and not consumed.
+     * item's reading for that gap, and the reading is recorded if it was unread. Profane items are refused and not consumed. An item whose
+     * principles already probed this gap, the same item or one with the identical offering chain, is refused too: the mark would be the
+     * same, so nothing is consumed and nothing is recorded.
      *
      * @param gap the position of the selected gap, which must be open. Only this gap is probed.
      * @return true if the item was sacrificed.
@@ -210,12 +215,15 @@ public final class DeskActions {
         if (item.isEmpty()) {
             return fail(player, "message.principiamagica.scribes_desk.nothing_to_sacrifice");
         }
-        Readings.ReadResult result = Readings.read(player, item);
-        if (result == Readings.ReadResult.PROFANE) {
-            return fail(player, "hud.principiamagica.nothing_to_read");
-        }
         Optional<Offering> offering = Offerings.get(item);
         if (offering.isEmpty()) {
+            return fail(player, "hud.principiamagica.nothing_to_read");
+        }
+        if (alreadyProbed(desk.get().data(), gap, Readings.itemId(item.getItem()), offering.get().chain())) {
+            return refuse(player, "message.principiamagica.scribes_desk.already_tried", item.getHoverName());
+        }
+        Readings.ReadResult result = Readings.read(player, item);
+        if (result == Readings.ReadResult.PROFANE) {
             return fail(player, "hud.principiamagica.nothing_to_read");
         }
 
@@ -238,8 +246,10 @@ public final class DeskActions {
     }
 
     /**
-     * Pours the libation of the phial into the desk. The libation is consumed and the phial stays, empty. On a fit, the gaps the fit covers
-     * are filled. Otherwise the probe is made on the selected gap: it takes the best mark of the chain for that gap, keyed by the chain.
+     * Pours the libation of the phial into the desk. The libation is consumed and the phial stays, empty. On a fit at the selected gap, the
+     * gaps the fit covers are filled. Otherwise the probe is made on the selected gap: it takes the best mark of the chain for that gap,
+     * keyed by the chain. A chain that fits only elsewhere probes the selected gap like any non-fitting chain, and it is spent either way:
+     * a chain that already probed this gap is refused and not spent, because the mark would be the same.
      *
      * @param gap the position of the selected gap, which must be open, see {@link #sacrifice}.
      * @return true if the libation was poured.
@@ -258,12 +268,14 @@ public final class DeskActions {
         Chain chain = poured.get();
         List<Holder<Principle>> principles = Seshta.expand(chain.links());
         SeshtaPapyrusData next = desk.get().data();
-        // A fitting pour fills one place its chain fits: the one covering the selected gap, else the leftmost. The libation is spent either way.
+        // Only a fit covering the selected gap fills: the one place the pour may fill. The libation is spent on a fill and on a probe alike.
         List<SequenceFit.Fit> fits = SequenceFit.fits(principles, desk.get().principles(), desk.get().data().unfilledPositions());
-        boolean fitting = !fits.isEmpty();
+        int chosen = SequenceFit.choose(SequenceFit.placementsOf(fits), gap);
+        boolean fitting = chosen >= 0;
         if (fitting) {
-            int chosen = SequenceFit.choose(SequenceFit.placementsOf(fits), gap);
             next = fillAll(next, desk.get(), fits.get(chosen).fills());
+        } else if (alreadyProbed(desk.get().data(), gap, null, chain)) {
+            return refuse(player, "message.principiamagica.scribes_desk.already_tried_chain");
         } else {
             Mark mark = Marks.best(principles, desk.get().principles().get(gap));
             next = next.withProbe(Either.right(chain), gap, mark);
@@ -281,8 +293,9 @@ public final class DeskActions {
     }
 
     /**
-     * Uses a reading of the player to fill one place the reading fits: the place covering the selected gap, else the leftmost. The reading
-     * must be known to the player, see {@link Readings#knownChains}. A reading that fits elsewhere stays usable for the next click.
+     * Uses a reading of the player to fill the one place the reading fits that covers the selected gap. The reading must be known to the
+     * player, see {@link Readings#knownChains}, and not spent yet: a reading is usable once in total, see {@link Readings#spend}. Without a
+     * selected gap, or with none of its fits covering it, the click is refused and the reading stays unspent.
      *
      * @param preferredGap the selected gap, or -1 for none.
      * @return true if the reading was used.
@@ -295,12 +308,18 @@ public final class DeskActions {
         if (!Readings.knownChains(player).contains(chain)) {
             return fail(player, "message.principiamagica.scribes_desk.unknown_reading");
         }
+        if (Readings.isSpent(player, chain)) {
+            return refuse(player, "message.principiamagica.scribes_desk.reading_spent");
+        }
         List<SequenceFit.Fit> fits = SequenceFit.fits(Seshta.expand(chain.links()), desk.get().principles(), desk.get().data().unfilledPositions());
         int chosen = SequenceFit.choose(SequenceFit.placementsOf(fits), preferredGap);
         if (chosen < 0) {
-            return fail(player, "message.principiamagica.scribes_desk.no_fit");
+            return refuse(player, fits.isEmpty()
+                    ? "message.principiamagica.scribes_desk.no_fit"
+                    : "message.principiamagica.scribes_desk.select_gap_reading");
         }
         commit(papyrusSlot, desk.get(), fillAll(desk.get().data(), desk.get(), fits.get(chosen).fills()));
+        Readings.spend(player, chain);
         playSound(player, SoundEvents.BOOK_PAGE_TURN);
         return true;
     }
@@ -352,7 +371,11 @@ public final class DeskActions {
 
         List<DeskView.Fitting> fitting = new ArrayList<>();
         if (!unfilled.isEmpty()) {
+            Set<Chain> spent = Readings.spentChains(player);
             for (Chain chain : Readings.knownChains(player)) {
+                if (spent.contains(chain)) {
+                    continue;
+                }
                 List<SequenceFit.Fit> fits = SequenceFit.fits(Seshta.expand(chain.links()), principles, unfilled);
                 if (!fits.isEmpty()) {
                     fitting.add(new DeskView.Fitting(chain, SequenceFit.placementsOf(fits)));
@@ -363,9 +386,73 @@ public final class DeskActions {
     }
 
     /**
-     * @return the chain a pour uses: the libation of a filled clay phial, or the chain of a formula ostracon. Empty for anything else.
+     * @return true if the gap was already probed with the identical principles: a probe row made on this gap whose source is the item, an
+     *         item with the identical offering chain, or the identical poured chain. Such a probe would give the same mark as the row
+     *         already there, so {@link #sacrifice} and {@link #pour} refuse it and consume nothing. Shared with the client, so the action
+     *         button can say so before the click: the server stays authoritative.
+     * @param itemId the id of the sacrificed item, or null for a poured chain.
+     * @param chain  the chain of the item or the pour.
      */
-    private static Optional<Chain> pouredChain(ItemStack stack) {
+    public static boolean alreadyProbed(SeshtaPapyrusData data, int gap, Identifier itemId, Chain chain) {
+        for (SeshtaPapyrusData.Probe probe : data.probes()) {
+            if (probe.position() != gap) {
+                continue;
+            }
+            Either<Identifier, Chain> source = probe.source();
+            if (source.left().isPresent()) {
+                Identifier id = source.left().get();
+                if (id.equals(itemId)) {
+                    return true;
+                }
+                Optional<Chain> existing = BuiltInRegistries.ITEM.getOptional(id)
+                        .flatMap(Offerings::get)
+                        .map(Offering::chain);
+                if (existing.isPresent() && samePrinciples(existing.get(), chain)) {
+                    return true;
+                }
+            } else if (source.right().isPresent() && samePrinciples(source.right().get(), chain)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return true if a pour of this chain already probed the gap. Such a pour filled nothing there, and fits only shrink as gaps fill, so
+     *         the chain still does not fit covering the gap: the client may safely disable a pour button for it, see
+     *         {@link DeskActions#alreadyProbed} for the fuller check the server makes.
+     */
+    public static boolean alreadyPouredOn(SeshtaPapyrusData data, int gap, Chain chain) {
+        for (SeshtaPapyrusData.Probe probe : data.probes()) {
+            if (probe.position() == gap && probe.source().right().isPresent() && samePrinciples(probe.source().right().get(), chain)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return true if the expanded principles of the two chains are the same, link for link.
+     */
+    private static boolean samePrinciples(Chain a, Chain b) {
+        List<Holder<Principle>> first = Seshta.expand(a.links());
+        List<Holder<Principle>> second = Seshta.expand(b.links());
+        if (first.size() != second.size()) {
+            return false;
+        }
+        for (int index = 0; index < first.size(); index++) {
+            if (!Principles.isSame(first.get(index), second.get(index))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * @return the chain a pour uses: the libation of a filled clay phial, or the chain of a formula ostracon. Empty for anything else. Shared
+     *         with the client, so the pour tooltip names the same chain the server pours.
+     */
+    public static Optional<Chain> pouredChain(ItemStack stack) {
         if (stack.is(ItemRegistry.CLAY_PHIAL.get())) {
             Libation libation = ClayPhialItem.getStored(stack);
             return libation.isEmpty() ? Optional.empty() : Optional.of(libation.chain());
@@ -495,8 +582,16 @@ public final class DeskActions {
         }
     }
 
-    private static boolean fail(ServerPlayer player, String key) {
-        player.sendOverlayMessage(Component.translatable(key));
+    /**
+     * A refusal the click must feel: the dud of {@link #playDud}, and the action bar says why, while nothing is consumed or changed.
+     */
+    private static boolean refuse(ServerPlayer player, String key, Object... arguments) {
+        playDud(player);
+        return fail(player, key, arguments);
+    }
+
+    private static boolean fail(ServerPlayer player, String key, Object... arguments) {
+        player.sendOverlayMessage(Component.translatable(key, arguments));
         return false;
     }
 }

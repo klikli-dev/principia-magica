@@ -183,7 +183,8 @@ public record SeshtaPapyrusData(Identifier seshta, long seed, List<Gap> gaps, Li
     }
 
     /**
-     * @return the probes made on the gap, newest first. The probe table keeps every probe, so the same item can be sacrificed twice.
+     * @return the probes made on the gap, newest first. The probe table keeps every probe; the desk refuses a repeat of the same
+     *         principles on the same gap, so each set of principles appears once per gap.
      */
     public List<Probe> probesAt(int position) {
         List<Probe> probes = new ArrayList<>();

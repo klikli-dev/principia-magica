@@ -8,6 +8,8 @@ import com.klikli_dev.modonomicon.research.ResearchServices;
 import com.klikli_dev.modonomicon.research.data.ResearchData;
 import com.klikli_dev.modonomicon.research.data.ResearchDataManager;
 import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.readings.ReadingsCommands;
 import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
@@ -167,6 +169,9 @@ public class SeshtaCommandGameTests {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Readings.add(player, Items.SAND);
         helper.assertTrue(Readings.isRead(player, Items.SAND), "The sand is read before the reset");
+        Chain sand = Offerings.get(Items.SAND).orElseThrow().chain();
+        helper.assertTrue(Readings.spend(player, sand), "The sand reading is spent before the reset");
+        helper.assertTrue(Readings.isSpent(player, sand), "The sand reading is spent");
         ResearchStateManager.get().grantFact(player, PrincipiaResearch.SESHTA_NATRON.id());
         helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.SESHTA_NATRON.id()),
                 "The fact is held before the reset");
@@ -174,6 +179,7 @@ public class SeshtaCommandGameTests {
         ReadingsCommands.resetFully(player);
 
         helper.assertTrue(!Readings.isRead(player, Items.SAND), "The readings reset clears the readings");
+        helper.assertTrue(!Readings.isSpent(player, sand), "The readings reset clears the spent readings too");
         helper.assertTrue(!ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.SESHTA_NATRON.id()),
                 "The readings reset leaves no seshta fact");
         helper.succeed();

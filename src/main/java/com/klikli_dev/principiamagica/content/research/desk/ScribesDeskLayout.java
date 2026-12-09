@@ -95,7 +95,7 @@ public final class ScribesDeskLayout {
     /**
      * The tutorial layer, see ScribesDeskTutorialScreen, covers the content of the upper panel. Its frame is a nine-slice with a border of 6 pixels, and the text sits 4
      * pixels inside the border, so the text is 10 pixels from the edge. The body holds the heading and the wrapped text, the glyph row on the
-     * reading page sits at its bottom. The buttons and the page indicator sit in a row at the bottom.
+     * marks page sits at its bottom. The buttons and the page indicator sit in a row at the bottom.
      */
     public static final int TUTORIAL_TEXT_INSET = 10;
     public static final Rect TUTORIAL_FRAME = CONTENT;

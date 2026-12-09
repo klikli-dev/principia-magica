@@ -7,14 +7,18 @@ package com.klikli_dev.principiamagica.content.research.desk.client;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
-import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.research.desk.DeskActions;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout.Rect;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskMenu;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskAction;
 import net.minecraft.client.gui.Font;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -73,13 +77,16 @@ final class DeskOfferingPanel {
         boolean idle = isIdle(mode);
         // A probe needs the selected gap, so the button is disabled without one, and says why. A seal probes every open gap, so it needs none.
         boolean noGap = this.state.selectedGap() < 0 && mode != DeskActions.Mode.SEAL;
+        // A repeat probe is refused on the server and consumes nothing, so the button shows disabled and says so here too.
+        boolean repeat = !idle && !noGap && this.alreadyProbed(offering, mode);
         boolean hovered = pointer.over(ACTION);
-        GuiSprite background = idle || noGap ? this.buttonDisabled : hovered ? this.buttonHover : this.button;
+        GuiSprite background = idle || noGap || repeat ? this.buttonDisabled : hovered ? this.buttonHover : this.button;
         background.extractRenderState(graphics, ACTION.x(), ACTION.y(), ACTION.width(), ACTION.height());
         icon(mode).extractRenderState(graphics, ACTION.x() + 2, ACTION.y() + 2, 16, 16);
 
         if (hovered) {
-            Component tooltip = !idle && noGap ? Component.translatable("tooltip.principiamagica.scribes_desk.select_gap") : actionTooltip(mode, offering);
+            Component tooltip = repeat ? repeatTooltip(mode, offering)
+                    : !idle && noGap ? Component.translatable("tooltip.principiamagica.scribes_desk.select_gap") : actionTooltip(mode, offering);
             graphics.setTooltipForNextFrame(this.font, List.of(tooltip), Optional.empty(), pointer.mouseX(), pointer.mouseY());
         }
     }
@@ -94,10 +101,43 @@ final class DeskOfferingPanel {
             return false;
         }
         DeskActions.Mode mode = DeskActions.modeOf(this.menu.offering());
-        if (this.menu.hasPapyrus() && !isIdle(mode) && (this.state.selectedGap() >= 0 || mode == DeskActions.Mode.SEAL)) {
+        if (this.menu.hasPapyrus() && !isIdle(mode) && (this.state.selectedGap() >= 0 || mode == DeskActions.Mode.SEAL)
+                && !this.alreadyProbed(this.menu.offering(), mode)) {
             Networking.sendToServer(MessageScribesDeskAction.act(this.state.selectedGap()));
         }
         return true;
+    }
+
+    /**
+     * @return true if the offering would only repeat a probe already made on the selected gap, see {@link DeskActions#alreadyProbed}. The
+     *         client computes it to disable the button; the server refuses the repeat either way.
+     */
+    private boolean alreadyProbed(ItemStack offering, DeskActions.Mode mode) {
+        int gap = this.state.selectedGap();
+        if (gap < 0) {
+            return false;
+        }
+        Optional<SeshtaPapyrusData> data = SeshtaPapyrusItem.data(this.menu.getSlot(0).getItem());
+        if (data.isEmpty()) {
+            return false;
+        }
+        return switch (mode) {
+            case SACRIFICE -> Offerings.get(offering)
+                    .map(principle -> DeskActions.alreadyProbed(data.get(), gap, BuiltInRegistries.ITEM.getKey(offering.getItem()), principle.chain()))
+                    .orElse(false);
+            // A pour that fits at the gap fills it, even over a sacrifice probe of the same principles, and the client cannot see the fit:
+            // it only disables a pour a pour already probed. The server refuses the rest, see DeskActions.alreadyProbed.
+            case POUR -> DeskActions.pouredChain(offering)
+                    .map(chain -> DeskActions.alreadyPouredOn(data.get(), gap, chain))
+                    .orElse(false);
+            default -> false;
+        };
+    }
+
+    private static Component repeatTooltip(DeskActions.Mode mode, ItemStack offering) {
+        return mode == DeskActions.Mode.POUR
+                ? Component.translatable("tooltip.principiamagica.scribes_desk.already_tried_chain")
+                : Component.translatable("tooltip.principiamagica.scribes_desk.already_tried", offering.getHoverName());
     }
 
     private static boolean isIdle(DeskActions.Mode mode) {
@@ -119,7 +159,8 @@ final class DeskOfferingPanel {
     private static Component actionTooltip(DeskActions.Mode mode, ItemStack offering) {
         return switch (mode) {
             case SACRIFICE -> Component.translatable("tooltip.principiamagica.scribes_desk.sacrifice", offering.getHoverName());
-            case POUR -> Component.translatable("tooltip.principiamagica.scribes_desk.pour", ClayPhialItem.getStored(offering).chain().text());
+            case POUR -> Component.translatable("tooltip.principiamagica.scribes_desk.pour",
+                    DeskActions.pouredChain(offering).map(Chain::text).orElse(Chain.EMPTY.text()));
             case IDLE_EMPTY -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_empty");
             case IDLE_PROFANE -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_profane", offering.getHoverName());
             case IDLE_EMPTY_PHIAL -> Component.translatable("tooltip.principiamagica.scribes_desk.idle_empty_phial");

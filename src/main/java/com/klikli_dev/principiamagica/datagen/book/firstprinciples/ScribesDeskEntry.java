@@ -48,22 +48,22 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
                 A mark is about the whole item: one of its principles is exact, twin, kin, or none relates to the answer. It says nothing about where a chain fits. A **none** mark also rules out, for that gap, every principle that shares a primal with the probe. I can restore one by hand.""");
 
         this.notebookPage("sacrifice", """
-                Select an open gap, put an item in the offering slot and press the action button. The item is consumed, and it never fills a gap. It becomes a new row in the probe table, on the selected gap, with the best mark its principles give that gap. Its reading is mine from then on, if I had not read it before. Profane things hold nothing for the desk and are refused.
+                Select an open gap, put an item in the offering slot and press the action button. The item is consumed, and it never fills a gap. It becomes a new row in the probe table, on the selected gap, with the best mark its principles give that gap. Its reading is mine from then on, if I had not read it before. Profane things hold nothing for the desk and are refused. Trying the same principles on the same gap again is refused, and nothing is consumed: the mark would be the same.
                 \\
                 \\
                 Click the selected gap again to deselect it. Without a selected gap, the desk cannot be probed.""");
 
         this.notebookPage("pour", """
-                A phial poured into the desk is spent, and the phial comes back empty. If its chain fits the seshta, one place it fits is filled: the one covering the selected gap, or else the leftmost. If not, the chain becomes a row of the probe table, on the selected gap.""");
+                A phial poured into the desk is spent, and the phial comes back empty. If its chain fills the selected gap, that place is filled. If it fits only elsewhere, or not at all, the chain becomes a row of the probe table, on the selected gap, and the phial is still spent. Pouring the same chain on the same gap again is refused, and the phial stays full.""");
 
         this.notebookPage("readings", """
-                My readings are listed beside the desk. A reading fills a gap only when its whole chain lines up with the links I already know beside that gap. Only those that fit are listed, and a click on one fills one place it lines up with, for nothing: the place covering the selected gap, or else the leftmost. A reading that fits elsewhere stays listed, so a click again fills the next place.
+                My readings are listed beside the desk. A reading fills a gap only when its whole chain lines up with the links I already know beside that gap. Only those that fit somewhere are listed, the ones that fit at the selected gap first. A click on one fills the place covering the selected gap, for nothing, and the reading is used up for good: it leaves the list, on every papyrus. One that fits only elsewhere is dimmed and cannot be clicked until one of its gaps is selected.
                 \\
                 \\
                 Cross out a candidate in a gap's grid when it cannot be right. A click on it again brings it back.""");
 
         this.notebookPage("solved", """
-                When every gap is filled, the seshta is revealed. Right-click the papyrus in hand to read it. The reading opens what the seshta was for, and the papyrus stays with me as the record. Reading it again changes nothing, and the papyrus says so.""");
+                When every gap is filled, the seshta is revealed. Right-click it in hand to read it. The reading opens what the seshta was for, and it stays with me as the record. Reading it again changes nothing, and it says so.""");
 
         this.scribePage("scribe",
                 "Sit with the papyrus and the pen. The gaps are the words that were forgotten, and they answer to what is poured into the desk, and not to what is wished.");

@@ -625,6 +625,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_DATA_ROUND_TRIPS =
             TEST_FUNCTIONS.register("readings_data_round_trips", () -> ReadingsGameTests::readingsDataRoundTrips);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_DATA_WITHOUT_SPENT_LOADS =
+            TEST_FUNCTIONS.register("readings_data_without_spent_loads", () -> ReadingsGameTests::readingsDataWithoutSpentChainsLoads);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_HAND_PLACED_DISSOLVE_READS_FOR_OWNER =
             TEST_FUNCTIONS.register("readings_hand_placed_dissolve_reads_for_owner", () -> ReadingsGameTests::handPlacedDissolveReadsForOwner);
 
@@ -1435,6 +1438,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READING_FILLS_ONLY_KNOWN_FITTING_CHAINS =
             TEST_FUNCTIONS.register("reading_fills_only_known_fitting_chains", () -> DeskGameTests::readingFillsOnlyKnownFittingChains);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> POUR_FILLS_ONLY_AT_THE_SELECTED_GAP =
+            TEST_FUNCTIONS.register("pour_fills_only_at_the_selected_gap", () -> DeskGameTests::pourFillsOnlyAtTheSelectedGap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REPEAT_POUR_REFUSED_WITHOUT_SPENDING =
+            TEST_FUNCTIONS.register("repeat_pour_refused_without_spending", () -> DeskGameTests::repeatPourRefusedWithoutSpending);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REPEAT_SACRIFICE_REFUSED_WITHOUT_CONSUMING =
+            TEST_FUNCTIONS.register("repeat_sacrifice_refused_without_consuming", () -> DeskGameTests::repeatSacrificeRefusedWithoutConsuming);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANDIDATES_MUST_BE_ELIGIBLE_AND_UNFILLED =
             TEST_FUNCTIONS.register("candidates_must_be_eligible_and_unfilled", () -> DeskGameTests::candidatesMustBeEligibleAndUnfilled);
 
@@ -1547,6 +1559,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, OFFERING_ACTION_IS_DECIDED_BY_ITS_CONTENTS, environment, structure, 40, 0);
         registerTest(event, POUR_FILLS_ON_FIT_OR_HINTS_BY_CHAIN, environment, structure, 40, 0);
         registerTest(event, READING_FILLS_ONLY_KNOWN_FITTING_CHAINS, environment, structure, 40, 0);
+        registerTest(event, POUR_FILLS_ONLY_AT_THE_SELECTED_GAP, environment, structure, 40, 0);
+        registerTest(event, REPEAT_POUR_REFUSED_WITHOUT_SPENDING, environment, structure, 40, 0);
+        registerTest(event, REPEAT_SACRIFICE_REFUSED_WITHOUT_CONSUMING, environment, structure, 40, 0);
         registerTest(event, CANDIDATES_MUST_BE_ELIGIBLE_AND_UNFILLED, environment, structure, 40, 0);
         registerTest(event, VIEW_NEVER_REVEALS_OPEN_GAPS, environment, structure, 40, 0);
         registerTest(event, SOLVED_PAPYRUS_READ_GRANTS_THE_FACT, environment, structure, 40, 0);
@@ -1669,6 +1684,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, READINGS_CREATIVE_RECORDS_NOTHING, environment, structure, 40, 0);
         registerTest(event, READINGS_KNOWN_CHAINS_FOLLOW_READINGS, environment, structure, 40, 0);
         registerTest(event, READINGS_DATA_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, READINGS_DATA_WITHOUT_SPENT_LOADS, environment, structure, 40, 0);
         registerTest(event, READINGS_HAND_PLACED_DISSOLVE_READS_FOR_OWNER, environment, structure, 200, 0);
         registerTest(event, READINGS_HOPPER_FED_DISSOLVE_READS_NOTHING, environment, structure, 200, 0);
         registerTest(event, SLAB_QUEUE_KEEPS_INSERTION_ORDER_ACROSS_OWNERS, environment, structure, 600, 0);

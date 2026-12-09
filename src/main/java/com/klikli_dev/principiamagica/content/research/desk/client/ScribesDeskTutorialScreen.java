@@ -19,6 +19,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 
@@ -28,16 +29,23 @@ import java.util.List;
  * close button and on a right click. The arrows turn the pages.
  * <p>
  * The layer covers the content of the desk's upper panel. {@code originX} and {@code originY} are the desk's screen position, and the
- * layout rectangles are relative to it, see {@link ScribesDeskLayout}.
+ * layout rectangles are relative to it, see {@link ScribesDeskLayout}. A page whose text is longer than the body scrolls in it, see
+ * {@link #drawBody}: the marks page needs more lines than fit above its glyph row.
  */
 final class ScribesDeskTutorialScreen extends Screen {
 
-    static final int PAGES = 5;
+    static final int PAGES = 11;
 
     /**
-     * The page that shows the four mark glyphs, under its body text.
+     * The page that shows the four mark glyphs, under its body text: the fifth page, "Marks".
      */
-    private static final int READING_PAGE = 2;
+    private static final int MARKS_PAGE = 4;
+    /**
+     * The height reserved at the bottom of the body on the marks page: the glyph row sits this far above the body's bottom edge, so
+     * {@link ScribesDeskLayout#GLYPH_SIZE} pixels of glyphs and two pixels to spare below them.
+     */
+    private static final int MARKS_GLYPH_RESERVE = ScribesDeskLayout.GLYPH_SIZE + 2;
+    private static final int LINE_HEIGHT = WrappedTextWidget.LINE_HEIGHT;
     private static final int BACKDROP = 0xE0000000;
 
     private final int originX;
@@ -45,6 +53,9 @@ final class ScribesDeskTutorialScreen extends Screen {
     private int page = 0;
     private DeskButton previous;
     private DeskButton next;
+    private DeskScrollArea bodyScroll;
+    private List<FormattedCharSequence> bodyLines = List.of();
+    private int bodyLinesPage = -1;
 
     ScribesDeskTutorialScreen(int originX, int originY) {
         super(Component.translatable("tooltip.principiamagica.scribes_desk.tutorial"));
@@ -67,10 +78,8 @@ final class ScribesDeskTutorialScreen extends Screen {
                 .withAlignment(HorizontalAlignment.CENTER, VerticalAlignment.MIDDLE)
                 .withMaxLines(1));
 
-        Rect body = this.onScreen(ScribesDeskLayout.TUTORIAL_BODY);
-        this.addRenderableWidget(new WrappedTextWidget(body.x(), body.y(), body.width(), this::body)
-                .withColor(GuiStyles.TEXT_SECONDARY)
-                .withMaxLines(body.height() / WrappedTextWidget.LINE_HEIGHT));
+        // The body text is drawn in extractRenderState, not by a WrappedTextWidget: a wrapped text widget cuts a page that needs more
+        // lines than fit with an ellipsis, while a page here scrolls instead, see drawBody.
 
         GuiSprite button = sprite(style, "button");
         GuiSprite buttonHover = sprite(style, "button_hover");
@@ -106,11 +115,13 @@ final class ScribesDeskTutorialScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        // The reading page shows the four glyphs, so the words of the page have a picture to match.
-        if (this.page == READING_PAGE) {
+        this.drawBody(graphics, mouseX, mouseY);
+
+        // The marks page shows the four glyphs, so the words of the page have a picture to match.
+        if (this.page == MARKS_PAGE) {
             Rect body = this.onScreen(ScribesDeskLayout.TUTORIAL_BODY);
             int x = body.x();
-            int y = body.bottom() - 11;
+            int y = body.bottom() - MARKS_GLYPH_RESERVE;
             for (Mark mark : List.of(Mark.EXACT, Mark.TWIN, Mark.KIN, Mark.NONE)) {
                 DeskSprites.mark(mark).extractRenderState(graphics, x, y, ScribesDeskLayout.GLYPH_SIZE, ScribesDeskLayout.GLYPH_SIZE);
                 graphics.text(this.font, DeskText.markLabel(mark), x + 12, y, GuiStyles.TEXT_PRIMARY, false);
@@ -120,10 +131,65 @@ final class ScribesDeskTutorialScreen extends Screen {
     }
 
     /**
+     * Draws the body text of the page, clipped to the part of the body that shows text and scrolled by the wheel or its scrollbar. The
+     * text wraps at the body width minus the scrollbar's reserve, and {@code Font.split} honours the line breaks in the text, see
+     * {@link #textViewport} for how many whole lines show. A page that fits has no scrollbar and draws as it always did.
+     */
+    private void drawBody(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        this.updateBodyScroll();
+        if (this.bodyScroll == null) {
+            return;
+        }
+        Rect viewport = this.bodyScroll.area();
+        this.bodyScroll.clip(graphics);
+        for (int line = 0; line < this.bodyLines.size(); line++) {
+            graphics.text(this.font, this.bodyLines.get(line), viewport.x(),
+                    viewport.y() - this.bodyScroll.offset() + line * LINE_HEIGHT, GuiStyles.TEXT_SECONDARY, false);
+        }
+        this.bodyScroll.unclip(graphics);
+        this.bodyScroll.drawBar(graphics, mouseX, mouseY);
+    }
+
+    /**
+     * The rectangle the body text shows in: the whole body, or the body without the glyph row's reserve on the marks page, shrunk to a
+     * whole number of lines so no line is cut in half at its bottom edge.
+     */
+    private Rect textViewport(Rect body) {
+        int available = this.page == MARKS_PAGE ? body.height() - MARKS_GLYPH_RESERVE : body.height();
+        int lines = Math.max(1, available / LINE_HEIGHT);
+        return new Rect(body.x(), body.y(), body.width(), lines * LINE_HEIGHT);
+    }
+
+    /**
+     * Rewraps the page's text when the page changes and tells the scroll area its length, so hit tests, the scrollbar and drawing agree.
+     * The scroll area is rebuilt when its viewport moves, as it does between the marks page and the others, which starts it at the top.
+     */
+    private void updateBodyScroll() {
+        if (this.font == null) {
+            return;
+        }
+        Rect body = this.onScreen(ScribesDeskLayout.TUTORIAL_BODY);
+        Rect viewport = this.textViewport(body);
+        if (this.bodyScroll == null || !this.bodyScroll.area().equals(viewport)) {
+            this.bodyScroll = new DeskScrollArea(viewport, false, LINE_HEIGHT, ScribesDeskLayout.verticalBar(viewport));
+            this.bodyLinesPage = -1;
+        }
+        if (this.bodyLinesPage != this.page) {
+            this.bodyLines = this.font.split(this.body(), body.width() - ScribesDeskLayout.BAR_RESERVE);
+            this.bodyLinesPage = this.page;
+        }
+        this.bodyScroll.length(this.bodyLines.size() * LINE_HEIGHT);
+    }
+
+    /**
      * The layer is modal: a click that no button takes is swallowed, so nothing under the layer reacts. A right click closes the layer.
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        this.updateBodyScroll();
+        if (event.button() == 0 && this.bodyScroll != null && this.bodyScroll.press(event.x(), event.y())) {
+            return true;
+        }
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
@@ -131,6 +197,40 @@ final class ScribesDeskTutorialScreen extends Screen {
             this.onClose();
         }
         return true;
+    }
+
+    /**
+     * The wheel scrolls the page's text. The layer is modal, so the wheel is swallowed everywhere: the desk underneath must not scroll
+     * its lists while the tutorial is open.
+     */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        this.updateBodyScroll();
+        if (this.bodyScroll != null) {
+            this.bodyScroll.wheel(scrollY);
+        }
+        return true;
+    }
+
+    /**
+     * A drag moves the body text's scrollbar while its thumb is held, as on the desk's lists.
+     */
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        this.updateBodyScroll();
+        if (this.bodyScroll == null) {
+            return super.mouseDragged(event, dragX, dragY);
+        }
+        this.bodyScroll.drag(event.x(), event.y());
+        return this.bodyScroll.dragging() || super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (this.bodyScroll != null) {
+            this.bodyScroll.release();
+        }
+        return super.mouseReleased(event);
     }
 
     /**
@@ -143,12 +243,23 @@ final class ScribesDeskTutorialScreen extends Screen {
 
     private void previousPage() {
         this.page--;
+        this.startOfPage();
         this.updateNavigation();
     }
 
     private void nextPage() {
         this.page++;
+        this.startOfPage();
         this.updateNavigation();
+    }
+
+    /**
+     * Every page starts at its top: the text is scrolled back to the start, and the new page's text is wrapped on the next draw.
+     */
+    private void startOfPage() {
+        if (this.bodyScroll != null) {
+            this.bodyScroll.scrollToStart();
+        }
     }
 
     /**

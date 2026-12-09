@@ -25,10 +25,18 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The readings column of the Scribe's Desk, on the right of the lower area: the readings the player knows that fit the seshta now. Hovering one
- * hints the open gaps it would fill, and a click reads it into the selected gap.
+ * The readings column of the Scribe's Desk, on the right of the lower area: the unspent readings the player knows that fit the seshta
+ * somewhere. Readings that fit at the selected gap come first, are drawn normal and are clickable: a click reads one into the selected gap
+ * and spends it. Readings that fit only elsewhere are dimmed and not clickable, their tooltip names the gaps they fit at. Hovering a
+ * clickable reading hints the open gaps it would fill.
  */
 final class DeskReadingsColumn {
+
+    /**
+     * The dim over a reading that fits only elsewhere: a translucent shade over its row and icons, so it reads as unusable at the selected
+     * gap without a sprite of its own.
+     */
+    private static final int DIMMED = 0x80000000;
 
     private final Font font;
     private final ScribesDeskMenu menu;
@@ -54,7 +62,8 @@ final class DeskReadingsColumn {
     }
 
     /**
-     * The positions of the open gaps that the hovered reading would fill, empty if no reading is hovered.
+     * The positions of the open gaps that the hovered reading would fill, empty if no reading is hovered, or the hovered reading fits only
+     * elsewhere and a click would fill nothing.
      */
     Set<Integer> hintGaps(DeskPointer pointer) {
         int index = this.hoveredIndex(pointer);
@@ -86,10 +95,11 @@ final class DeskReadingsColumn {
         this.scroll.clip(graphics);
         for (int index = 0; index < readings.size(); index++) {
             DeskView.Fitting fitting = readings.get(index);
+            boolean usable = fitting.fillsAt(this.state.selectedGap());
             Chain chain = fitting.chain();
             int x = area.x();
             int y = area.y() + this.scroll.itemPosition(index);
-            (index == hovered ? DeskSprites.READINGS_ROW_HOVER : DeskSprites.READINGS_ROW_FIT).extractRenderState(graphics, x, y,
+            (usable && index == hovered ? DeskSprites.READINGS_ROW_HOVER : DeskSprites.READINGS_ROW_FIT).extractRenderState(graphics, x, y,
                     ScribesDeskLayout.READING_ROW_WIDTH, ScribesDeskLayout.READING_ROW_HEIGHT);
             List<Link> links = chain.links();
             int shown = Math.min(links.size(), ScribesDeskLayout.READING_ICON_MAX);
@@ -100,7 +110,10 @@ final class DeskReadingsColumn {
             }
             if (links.size() > shown) {
                 graphics.text(this.font, "+", x + ScribesDeskLayout.READING_ICON_LEFT + shown * ScribesDeskLayout.READING_ICON_STEP,
-                        y + 3, GuiStyles.TEXT_SECONDARY, false);
+                        y + 3, usable ? GuiStyles.TEXT_SECONDARY : GuiStyles.TEXT_DISABLED, false);
+            }
+            if (!usable) {
+                graphics.fill(x, y, x + ScribesDeskLayout.READING_ROW_WIDTH, y + ScribesDeskLayout.READING_ROW_HEIGHT, DIMMED);
             }
             if (index == hovered) {
                 graphics.setTooltipForNextFrame(this.font, this.readingTooltip(fitting, data), Optional.empty(), pointer.mouseX(), pointer.mouseY());
@@ -111,10 +124,11 @@ final class DeskReadingsColumn {
     }
 
     /**
-     * A click on a fitting reading reads it into the selected gap, on the server. The click must be on the row itself, not in the gap between
-     * two rows, and the reading must fit the seshta now.
+     * A click on a reading that fits at the selected gap reads it into that gap, on the server. The click must be on the row itself, not in
+     * the gap between two rows. A dimmed reading, one that fits only elsewhere, takes the click and does nothing: it is not usable until
+     * one of its gaps is selected.
      *
-     * @return true if the click reads a reading, false if it does not, so the click goes on.
+     * @return true if the click reads a reading or lands on a dimmed one, false if it does not, so the click goes on.
      */
     boolean click(double x, double y) {
         if (!this.scroll.contains(x, y) || x >= ScribesDeskLayout.READINGS_AREA.x() + ScribesDeskLayout.READING_ROW_WIDTH || !this.onReadingRow(y)) {
@@ -123,7 +137,10 @@ final class DeskReadingsColumn {
         List<DeskView.Fitting> readings = this.readings();
         int index = this.scroll.indexAt(x, y);
         if (index >= 0 && index < readings.size()) {
-            Networking.sendToServer(MessageScribesDeskAction.read(readings.get(index).chain(), this.state.selectedGap()));
+            DeskView.Fitting fitting = readings.get(index);
+            if (fitting.fillsAt(this.state.selectedGap())) {
+                Networking.sendToServer(MessageScribesDeskAction.read(fitting.chain(), this.state.selectedGap()));
+            }
             return true;
         }
         return false;
@@ -150,26 +167,41 @@ final class DeskReadingsColumn {
     }
 
     /**
-     * The readings that fit the seshta now, in the order the server listed them. A reading that does not fit cannot fit this seshta later
-     * either, so the list only shows the fitting ones: a used reading leaves it once its gaps are filled. The readings stay in the player's readings.
+     * The readings that fit the seshta now, as the server listed them, with the ones that fit at the selected gap first: a click can only
+     * use those, so they lead the list. The sort is stable, so the server's order is kept within each group. A spent reading is never
+     * listed, and a reading is spent by the papyrus that used it, once, for every papyrus.
      */
     private List<DeskView.Fitting> readings() {
-        return this.menu.view().fitting();
+        int selected = this.state.selectedGap();
+        List<DeskView.Fitting> readings = new ArrayList<>(this.menu.view().fitting());
+        readings.sort((a, b) -> Boolean.compare(b.fillsAt(selected), a.fillsAt(selected)));
+        return readings;
     }
 
     /**
-     * The item names of a reading's sources, for the readings tooltip, then the numbers of the gaps it fills.
+     * The item names of a reading's sources, for the readings tooltip, then what a click does with it: the gaps it fills at the selected
+     * gap, or, for a reading that fits only elsewhere, the gaps it fits at instead.
      */
     private List<Component> readingTooltip(DeskView.Fitting fitting, SeshtaPapyrusData data) {
         List<Component> lines = new ArrayList<>(ClientReadings.sourcesOf(fitting.chain()));
         if (lines.isEmpty()) {
             lines.add(fitting.chain().text());
         }
-        // A click fills one place only: the place covering the selected gap, or else the leftmost one.
-        List<Integer> numbers = fitting.filledBy(this.state.selectedGap()).stream()
-                .map(position -> data.gaps().indexOf(data.gap(position).orElseThrow()) + 1).toList();
-        lines.add(Component.translatable(numbers.size() == 1 ? "tooltip.principiamagica.scribes_desk.fills_one"
-                : "tooltip.principiamagica.scribes_desk.fills_many", joinNumbers(numbers)));
+        List<Integer> filled = fitting.filledBy(this.state.selectedGap());
+        if (!filled.isEmpty()) {
+            // A click fills one place only: the place covering the selected gap.
+            List<Integer> numbers = filled.stream()
+                    .map(position -> data.gaps().indexOf(data.gap(position).orElseThrow()) + 1).toList();
+            lines.add(Component.translatable(numbers.size() == 1 ? "tooltip.principiamagica.scribes_desk.fills_one"
+                    : "tooltip.principiamagica.scribes_desk.fills_many", joinNumbers(numbers)));
+        } else {
+            List<Integer> numbers = fitting.placements().stream()
+                    .flatMap(List::stream)
+                    .distinct()
+                    .sorted()
+                    .map(position -> data.gaps().indexOf(data.gap(position).orElseThrow()) + 1).toList();
+            lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.fits_elsewhere", joinNumbers(numbers)));
+        }
         return lines;
     }
 

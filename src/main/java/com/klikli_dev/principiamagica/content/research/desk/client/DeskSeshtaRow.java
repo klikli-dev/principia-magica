@@ -59,7 +59,8 @@ final class DeskSeshtaRow {
     }
 
     /**
-     * Draws the seshta row. The cartouches of the gaps a hovered reading would fill are outlined. A gap under the mouse has its tooltip.
+     * Draws the seshta row. The cartouches of the gaps a hovered reading would fill are outlined: only readings that fit at the selected
+     * gap hint, a dimmed reading that fits only elsewhere outlines nothing. A gap under the mouse has its tooltip.
      *
      * @param hint the open gaps the hovered reading would fill
      * @param now  the game time, for the flashing gaps

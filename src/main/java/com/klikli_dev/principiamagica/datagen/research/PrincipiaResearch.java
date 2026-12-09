@@ -48,8 +48,8 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
                 "Hold a fired axiom and right-click the golem with it.");
 
         this.research().fact(SESHTA_NATRON);
-        this.factDisplay(SESHTA_NATRON, ItemRegistry.NATRON.get(), "Solve the Seshta of Natron",
-                "Fill every gap of the Seshta of Natron at a Scribe's Desk, then read the papyrus.");
+        this.factDisplay(SESHTA_NATRON, ItemRegistry.NATRON.get(), "Reveal the Seshta of Natron",
+                "Fill every gap of the Seshta of Natron at a Scribe's Desk, then read it.");
 
         // The papyrus fact completes the first stage of the natron entry. Its action gives a papyrus for a sugar cane and grants the fact, see SeshtaPapyrus.
         ResearchFactRef papyrusFact = SeshtaPapyrus.papyrusFact(SESHTA_NATRON);

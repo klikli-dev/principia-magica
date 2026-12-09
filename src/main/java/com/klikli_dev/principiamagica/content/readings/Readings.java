@@ -32,8 +32,9 @@ import java.util.UUID;
  * Server-side knowledge of the principles: which items a player has read.
  * <p>
  * Reading an item records the item and every item whose offering is identical to its offering, the same chain and tier, so one scan reads
- * the whole tag: reading one log reads every log. Profane items have no offering and cannot be read. Creative players record nothing, they
- * see every chain on the client, see the client readings cache.
+ * the whole tag: reading one log reads every log. Profane items have no offering and cannot be read. A reading used at a Scribe's Desk is
+ * spent once, for good, see {@link #spend}. Creative players record nothing, they see every chain on the client, see the client readings
+ * cache.
  */
 public final class Readings {
 
@@ -73,7 +74,8 @@ public final class Readings {
     }
 
     /**
-     * @return the chains of the read items, each chain once. Items that are read but no longer have an offering are left out.
+     * @return the chains of the read items, each chain once. Items that are read but no longer have an offering are left out. A spent
+     *         chain is still known, it is only no longer usable at a desk, so callers that offer readings filter it out themselves.
      */
     public static Set<Chain> knownChains(Player player) {
         Set<Chain> chains = new LinkedHashSet<>();
@@ -81,6 +83,40 @@ public final class Readings {
             itemById(id).flatMap(Offerings::get).ifPresent(offering -> chains.add(offering.chain()));
         }
         return chains;
+    }
+
+    /**
+     * @return the chains of the readings the player has spent at a desk. They stay known, and are never usable again.
+     */
+    public static Set<Chain> spentChains(Player player) {
+        return data(player).spentChains();
+    }
+
+    /**
+     * @return true if the chain is a spent reading of the player.
+     */
+    public static boolean isSpent(Player player, Chain chain) {
+        return data(player).isSpent(chain);
+    }
+
+    /**
+     * Spends a reading of the player: its chain is recorded as spent, for every papyrus, forever. Reading an item with the same chain
+     * again does not un-spend it. Creative players record nothing, like readings.
+     *
+     * @return true if the chain was spent now.
+     */
+    public static boolean spend(ServerPlayer player, Chain chain) {
+        if (player.isCreative()) {
+            return false;
+        }
+        ReadingsData data = data(player);
+        ReadingsData next = data.withSpent(List.of(chain));
+        if (next.equals(data)) {
+            return false;
+        }
+        player.setData(AttachmentTypeRegistry.READINGS.get(), next);
+        syncSpent(player, List.of(chain));
+        return true;
     }
 
     /**
@@ -139,17 +175,26 @@ public final class Readings {
     }
 
     /**
-     * Sends all the readings to the player, which replaces what the client knows. Used on login, respawn and a change of dimension.
+     * Sends all the readings and spent chains to the player, which replaces what the client knows. Used on login, respawn and a change of
+     * dimension.
      */
     public static void syncFull(ServerPlayer player) {
-        Networking.sendTo(player, new MessageSyncReadings(true, List.copyOf(data(player).readItems())));
+        ReadingsData data = data(player);
+        Networking.sendTo(player, new MessageSyncReadings(true, List.copyOf(data.readItems()), List.copyOf(data.spentChains())));
     }
 
     /**
      * Sends the items that were read now, as a delta.
      */
     private static void syncAdded(ServerPlayer player, Collection<Identifier> items) {
-        Networking.sendTo(player, new MessageSyncReadings(false, List.copyOf(items)));
+        Networking.sendTo(player, new MessageSyncReadings(false, List.copyOf(items), List.of()));
+    }
+
+    /**
+     * Sends the chains that were spent now, as a delta.
+     */
+    private static void syncSpent(ServerPlayer player, Collection<Chain> chains) {
+        Networking.sendTo(player, new MessageSyncReadings(false, List.of(), List.copyOf(chains)));
     }
 
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
@@ -215,7 +260,8 @@ public final class Readings {
     }
 
     /**
-     * Debug: removes every reading.
+     * Debug: removes every reading, and every spent chain with them. The {@code readings clear} and {@code readings reset} commands both
+     * go through here, so a reset-readings command always clears the spent readings too.
      */
     public static void clear(ServerPlayer player) {
         player.setData(AttachmentTypeRegistry.READINGS.get(), data(player).withoutReadItems());
