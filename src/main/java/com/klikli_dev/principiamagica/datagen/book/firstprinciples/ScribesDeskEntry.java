@@ -48,7 +48,7 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
                 A mark is about the whole item: one of its principles is exact, twin, kin, or none relates to the answer. It says nothing about where a chain fits. A **none** mark also rules out, for that gap, every principle that shares a primal with the probe. I can restore one by hand.""");
 
         this.notebookPage("sacrifice", """
-                Select an open gap, put an item in the offering slot and press the action button. The item is consumed, and it never fills a gap. It becomes a new row in the probe table, on the selected gap, with the best mark its principles give that gap. Its reading is written in my readings, if I had not read it before. Profane things hold nothing for the desk and are refused.
+                Select an open gap, put an item in the offering slot and press the action button. The item is consumed, and it never fills a gap. It becomes a new row in the probe table, on the selected gap, with the best mark its principles give that gap. Its reading is mine from then on, if I had not read it before. Profane things hold nothing for the desk and are refused.
                 \\
                 \\
                 Click the selected gap again to deselect it. Without a selected gap, the desk cannot be probed.""");
