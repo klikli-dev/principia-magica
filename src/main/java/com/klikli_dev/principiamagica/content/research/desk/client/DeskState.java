@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.research.desk.client;
 
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 
 import java.util.HashMap;
 import java.util.List;
@@ -27,7 +27,7 @@ final class DeskState {
     private int selectedGap = -1;
 
     /**
-     * True until the first note is seen: then the first open gap is selected, as the desk opens with it selected.
+     * True until the first papyrus is seen: then the first open gap is selected, as the desk opens with it selected.
      */
     private boolean awaitingDefaultGap = true;
 
@@ -56,11 +56,11 @@ final class DeskState {
     /**
      * Notices new probes: the gaps they marked flash, and the probe list follows its newest row. The first frame only records the count.
      */
-    void trackProbes(DecreeNoteData data, long now) {
+    void trackProbes(SeshtaPapyrusData data, long now) {
         int count = data.probes().size();
         if (this.seenProbes >= 0 && count > this.seenProbes) {
             this.probeFollow = true;
-            DecreeNoteData.Probe newest = data.probes().getLast();
+            SeshtaPapyrusData.Probe newest = data.probes().getLast();
             this.flashUntil.put(newest.position(), now + FLASH_TICKS);
         }
         this.seenProbes = count;
@@ -85,7 +85,7 @@ final class DeskState {
      *
      * @return true if the selection moved on from a filled gap, so the candidates of the new gap should show from their start.
      */
-    boolean ensureSelection(DecreeNoteData data) {
+    boolean ensureSelection(SeshtaPapyrusData data) {
         List<Integer> open = data.unfilledPositions().stream().sorted().toList();
         if (this.awaitingDefaultGap) {
             this.awaitingDefaultGap = false;

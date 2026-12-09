@@ -75,7 +75,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.AXIOM_TABLET.get(), ItemModelUtils.plainModel(axiomTabletModel));
         itemModels.generateFlatItem(ItemRegistry.QUICKENED_CLAY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ItemRegistry.DECREE_NOTE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.SESHTA_PAPYRUS.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.PITCH.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.CRUDE_KOHL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.KOHL_MAKEUP.get(), ModelTemplates.FLAT_ITEM);

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.research.decree;
+package com.klikli_dev.principiamagica.content.research.seshta;
 
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -24,42 +24,42 @@ import java.util.TreeSet;
 import java.util.function.UnaryOperator;
 
 /**
- * The state of a decree note, stored in the {@code principiamagica:decree_note} data component. Immutable: the with-methods return a copy.
+ * The state of a seshta papyrus, stored in the {@code principiamagica:seshta_papyrus} data component. Immutable: the with-methods return a copy.
  * <p>
- * A note is bound to its seed, which decided its gaps. Each gap keeps the candidates the player ruled out and, once filled, its principle.
- * The probes are one table for the whole note, in the order they were made: each probe is a row with its source (the item, or the chain of
+ * A papyrus is bound to its seed, which decided its gaps. Each gap keeps the candidates the player ruled out and, once filled, its principle.
+ * The probes are one table for the whole papyrus, in the order they were made: each probe is a row with its source (the item, or the chain of
  * a poured libation), the gap it was made on, and the mark it gave for that gap. A probe never records the principle of a gap, only the
  * mark. Only filled gaps store their principle, since they are revealed.
  *
- * @param decree the id of the decree in the {@code principiamagica:decree} registry.
- * @param seed   the seed the gaps were picked with, see {@link DecreeGaps#seedFor}.
+ * @param seshta the id of the seshta in the {@code principiamagica:seshta} registry.
+ * @param seed   the seed the gaps were picked with, see {@link SeshtaGaps#seedFor}.
  * @param gaps   one entry per gap, in position order.
  * @param probes the probe table, oldest first.
  * @param solved true once every gap is filled. Derived from the gaps.
  */
-public record DecreeNoteData(Identifier decree, long seed, List<Gap> gaps, List<Probe> probes, boolean solved) {
+public record SeshtaPapyrusData(Identifier seshta, long seed, List<Gap> gaps, List<Probe> probes, boolean solved) {
 
-    public static final Codec<DecreeNoteData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Identifier.CODEC.fieldOf("decree").forGetter(DecreeNoteData::decree),
-            Codec.LONG.fieldOf("seed").forGetter(DecreeNoteData::seed),
-            Gap.CODEC.listOf().fieldOf("gaps").forGetter(DecreeNoteData::gaps),
-            Probe.CODEC.listOf().optionalFieldOf("probes", List.of()).forGetter(DecreeNoteData::probes),
-            Codec.BOOL.optionalFieldOf("solved", false).forGetter(DecreeNoteData::solved)
-    ).apply(instance, DecreeNoteData::new));
+    public static final Codec<SeshtaPapyrusData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Identifier.CODEC.fieldOf("seshta").forGetter(SeshtaPapyrusData::seshta),
+            Codec.LONG.fieldOf("seed").forGetter(SeshtaPapyrusData::seed),
+            Gap.CODEC.listOf().fieldOf("gaps").forGetter(SeshtaPapyrusData::gaps),
+            Probe.CODEC.listOf().optionalFieldOf("probes", List.of()).forGetter(SeshtaPapyrusData::probes),
+            Codec.BOOL.optionalFieldOf("solved", false).forGetter(SeshtaPapyrusData::solved)
+    ).apply(instance, SeshtaPapyrusData::new));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, DecreeNoteData> STREAM_CODEC = StreamCodec.composite(
-            Identifier.STREAM_CODEC.cast(), DecreeNoteData::decree,
-            ByteBufCodecs.VAR_LONG, DecreeNoteData::seed,
-            Gap.STREAM_CODEC.apply(ByteBufCodecs.list()), DecreeNoteData::gaps,
-            Probe.STREAM_CODEC.apply(ByteBufCodecs.list()), DecreeNoteData::probes,
-            ByteBufCodecs.BOOL, DecreeNoteData::solved,
-            DecreeNoteData::new
+    public static final StreamCodec<RegistryFriendlyByteBuf, SeshtaPapyrusData> STREAM_CODEC = StreamCodec.composite(
+            Identifier.STREAM_CODEC.cast(), SeshtaPapyrusData::seshta,
+            ByteBufCodecs.VAR_LONG, SeshtaPapyrusData::seed,
+            Gap.STREAM_CODEC.apply(ByteBufCodecs.list()), SeshtaPapyrusData::gaps,
+            Probe.STREAM_CODEC.apply(ByteBufCodecs.list()), SeshtaPapyrusData::probes,
+            ByteBufCodecs.BOOL, SeshtaPapyrusData::solved,
+            SeshtaPapyrusData::new
     );
 
     /**
      * What the player learnt about one gap.
      *
-     * @param position   the position of the gap in the expanded sequence of the decree.
+     * @param position   the position of the gap in the expanded sequence of the seshta.
      * @param filled     the principle of the gap once it is filled, empty before.
      * @param crossedOut the principles the player ruled out as candidates for this gap.
      */
@@ -118,25 +118,25 @@ public record DecreeNoteData(Identifier decree, long seed, List<Gap> gaps, List<
         }
     }
 
-    public DecreeNoteData {
+    public SeshtaPapyrusData {
         gaps = List.copyOf(gaps);
         probes = List.copyOf(probes);
         solved = gaps.stream().allMatch(Gap::isFilled);
     }
 
     /**
-     * @return a note for a decree, with its gaps at the positions, nothing filled and no probes.
+     * @return a papyrus for a seshta, with its gaps at the positions, nothing filled and no probes.
      */
-    public static DecreeNoteData fresh(Identifier decree, long seed, List<Integer> positions) {
+    public static SeshtaPapyrusData fresh(Identifier seshta, long seed, List<Integer> positions) {
         List<Gap> gaps = new ArrayList<>(positions.size());
         for (int position : positions) {
             gaps.add(new Gap(position, Optional.empty(), List.of()));
         }
-        return new DecreeNoteData(decree, seed, gaps, List.of(), false);
+        return new SeshtaPapyrusData(seshta, seed, gaps, List.of(), false);
     }
 
     /**
-     * @return the gap at the position, if the position is a gap of the note.
+     * @return the gap at the position, if the position is a gap of the papyrus.
      */
     public Optional<Gap> gap(int position) {
         return this.gaps.stream().filter(gap -> gap.position() == position).findFirst();
@@ -196,18 +196,18 @@ public record DecreeNoteData(Identifier decree, long seed, List<Gap> gaps, List<
     }
 
     /**
-     * @return the note with a probe appended to the table, made on the gap with the mark.
+     * @return the papyrus with a probe appended to the table, made on the gap with the mark.
      */
-    public DecreeNoteData withProbe(Either<Identifier, Chain> source, int position, Mark mark) {
+    public SeshtaPapyrusData withProbe(Either<Identifier, Chain> source, int position, Mark mark) {
         List<Probe> next = new ArrayList<>(this.probes);
         next.add(new Probe(source, position, mark));
-        return new DecreeNoteData(this.decree, this.seed, this.gaps, next, this.solved);
+        return new SeshtaPapyrusData(this.seshta, this.seed, this.gaps, next, this.solved);
     }
 
     /**
-     * @return the note with the gap filled with the principle. Filling a gap twice changes nothing.
+     * @return the papyrus with the gap filled with the principle. Filling a gap twice changes nothing.
      */
-    public DecreeNoteData withFilled(int position, Holder<Principle> principle) {
+    public SeshtaPapyrusData withFilled(int position, Holder<Principle> principle) {
         return this.mapGap(position, gap -> {
             if (gap.isFilled()) {
                 return gap;
@@ -217,9 +217,9 @@ public record DecreeNoteData(Identifier decree, long seed, List<Gap> gaps, List<
     }
 
     /**
-     * @return the note with the principle crossed out as a candidate of the gap, or with the crossing out undone.
+     * @return the papyrus with the principle crossed out as a candidate of the gap, or with the crossing out undone.
      */
-    public DecreeNoteData withCandidate(int position, Identifier principle, boolean crossedOut) {
+    public SeshtaPapyrusData withCandidate(int position, Identifier principle, boolean crossedOut) {
         return this.mapGap(position, gap -> {
             List<Identifier> crossed = new ArrayList<>(gap.crossedOut());
             if (crossedOut) {
@@ -233,7 +233,7 @@ public record DecreeNoteData(Identifier decree, long seed, List<Gap> gaps, List<
         });
     }
 
-    private DecreeNoteData mapGap(int position, UnaryOperator<Gap> mapper) {
+    private SeshtaPapyrusData mapGap(int position, UnaryOperator<Gap> mapper) {
         List<Gap> mapped = new ArrayList<>(this.gaps.size());
         boolean changed = false;
         for (Gap gap : this.gaps) {
@@ -245,6 +245,6 @@ public record DecreeNoteData(Identifier decree, long seed, List<Gap> gaps, List<
                 mapped.add(gap);
             }
         }
-        return changed ? new DecreeNoteData(this.decree, this.seed, mapped, this.probes, this.solved) : this;
+        return changed ? new SeshtaPapyrusData(this.seshta, this.seed, mapped, this.probes, this.solved) : this;
     }
 }

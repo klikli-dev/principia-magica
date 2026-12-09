@@ -24,13 +24,13 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.notebookPage("notebook", """
-                The river gives me notes that are never whole. Each is a decree: the line of principles that some substance is made of, the readings of its items joined by the principles of the processes between them. Holes have been punched in it where the words were lost. The scribe's desk is where I fill them.""");
+                The river gives me notes that are never whole. Each is a seshta: the line of principles that some substance is made of, the readings of its items joined by the principles of the processes between them. Holes have been punched in it where the words were lost. The scribe's desk is where I fill them.""");
 
         this.recipeTab("recipe", "Scribe's Desk", BookCraftingRecipePageModel.create()
                 .withRecipeId1(PrincipiaMagica.loc("scribes_desk")));
 
-        this.notebookPage("decree", """
-                The books sell a note: the natron entry sells the natron decree's note for a clay ball once it has been read. A note has no gaps until it is first used, at this desk or in hand, and then its gaps are its own. A lost note is sold again in the book for a clay ball. The holes in a decree are its **gaps**. A gap has a principle, and only the desk knows which one.""");
+        this.notebookPage("seshta", """
+                The books sell a note: the natron entry sells the natron seshta's note for a clay ball once it has been read. A note has no gaps until it is first used, at this desk or in hand, and then its gaps are its own. A lost note is sold again in the book for a clay ball. The holes in a seshta are its **gaps**. A gap has a principle, and only the desk knows which one.""");
 
         this.notebookPage("marks", """
                 I learn a gap by probing it. Select the gap first, a probe is spent on that gap alone. Each probe is a row in my probe table, and the table shows the probes of the selected gap, newest first. Every row holds one **mark**:
@@ -54,7 +54,7 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
                 Click the selected gap again to deselect it. Without a selected gap, the desk cannot be probed.""");
 
         this.notebookPage("pour", """
-                A phial poured into the desk is spent, and the phial comes back empty. If its chain fits the decree, one place it fits is filled: the one covering the selected gap, or else the leftmost. If not, the chain becomes a row of the probe table, on the selected gap.""");
+                A phial poured into the desk is spent, and the phial comes back empty. If its chain fits the seshta, one place it fits is filled: the one covering the selected gap, or else the leftmost. If not, the chain becomes a row of the probe table, on the selected gap.""");
 
         this.notebookPage("readings", """
                 My readings are listed beside the desk. A reading fills a gap only when its whole chain lines up with the links I already know beside that gap. Only those that fit are listed, and a click on one fills one place it lines up with, for nothing: the place covering the selected gap, or else the leftmost. A reading that fits elsewhere stays listed, so a click again fills the next place.
@@ -63,7 +63,7 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
                 Cross out a candidate in a gap's grid when it cannot be right. A click on it again brings it back.""");
 
         this.notebookPage("solved", """
-                When every gap is filled, the note is solved. Right-click it in hand to read it. The reading opens what the decree was for, and the note stays with me as the record. Reading it again changes nothing, and the note says so.""");
+                When every gap is filled, the note is solved. Right-click it in hand to read it. The reading opens what the seshta was for, and the note stays with me as the record. Reading it again changes nothing, and the note says so.""");
 
         this.scribePage("scribe",
                 "Sit with the note and the pen. The gaps are the words that were forgotten, and they answer to what is poured into the desk, and not to what is wished.");

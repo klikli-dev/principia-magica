@@ -24,7 +24,7 @@ import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.sight.KohlMakeupItem;
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
 import net.minecraft.core.component.DataComponentPatch;
@@ -81,7 +81,7 @@ public class ItemRegistry {
             p -> new FormulaOstraconItem(p.stacksTo(FormulaOstraconItem.STACK_SIZE)));
 
     /**
-     * A cylinder seal: a limited-charge item attuned to a family or polarity, which probes the open gaps of a note at the Scribe's Desk.
+     * A cylinder seal: a limited-charge item attuned to a family or polarity, which probes the open gaps of a papyrus at the Scribe's Desk.
      */
     public static final DeferredItem<CylinderSealItem> CYLINDER_SEAL = ITEMS.registerItem("cylinder_seal",
             p -> new CylinderSealItem(p.stacksTo(1)));
@@ -138,10 +138,10 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> SCRIBES_DESK = ITEMS.registerSimpleBlockItem("scribes_desk", BlockRegistry.SCRIBES_DESK);
 
     /**
-     * A decree note, one per decree and player. Not stackable, each note holds its own progress.
+     * A seshta papyrus, one per seshta and player. Not stackable, each papyrus holds its own progress.
      */
-    public static final DeferredItem<DecreeNoteItem> DECREE_NOTE = ITEMS.registerItem("decree_note",
-            p -> new DecreeNoteItem(p.stacksTo(1)));
+    public static final DeferredItem<SeshtaPapyrusItem> SESHTA_PAPYRUS = ITEMS.registerItem("seshta_papyrus",
+            p -> new SeshtaPapyrusItem(p.stacksTo(1)));
 
     public static final DeferredItem<Item> AXIOM_TABLET = registerStackable("axiom_tablet", MATERIAL_STACK_SIZE);
 

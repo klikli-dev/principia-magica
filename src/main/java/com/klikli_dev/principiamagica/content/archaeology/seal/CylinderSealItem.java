@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 
 /**
  * A cylinder seal: a limited-charge item attuned to a family or polarity. In the offering slot of the Scribe's Desk, each charge probes every
- * open gap of the note at once, see {@code DeskActions#seal}. The seal crumbles after its last charge, and it cannot be recharged.
+ * open gap of the papyrus at once, see {@code DeskActions#seal}. The seal crumbles after its last charge, and it cannot be recharged.
  * <p>
  * Used in the hand it does nothing. The attunement and the charges are kept in {@link DataComponentRegistry#CYLINDER_SEAL_DATA}.
  */

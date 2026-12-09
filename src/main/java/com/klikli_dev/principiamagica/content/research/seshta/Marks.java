@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.research.decree;
+package com.klikli_dev.principiamagica.content.research.seshta;
 
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.Principles;

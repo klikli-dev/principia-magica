@@ -8,8 +8,8 @@ import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout.Rect;
 import com.mojang.datafixers.util.Either;
@@ -54,19 +54,19 @@ final class DeskProbeColumn {
     /**
      * Sets the length of the probe list for this frame, so that hit tests and drawing agree.
      */
-    void updateLength(DecreeNoteData data) {
+    void updateLength(SeshtaPapyrusData data) {
         this.scroll.length(this.shown(data).size() * ScribesDeskLayout.ROW_PITCH);
     }
 
     /**
-     * Draws the probe column: the legend, the header, then one row per probe, newest first. The column is only drawn with an open decree, so
-     * the legend hides with the rest once the decree is solved.
+     * Draws the probe column: the legend, the header, then one row per probe, newest first. The column is only drawn with an open seshta, so
+     * the legend hides with the rest once the seshta is solved.
      */
-    void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, DecreeNoteData data) {
+    void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, SeshtaPapyrusData data) {
         this.drawLegend(graphics, pointer);
         DeskDrawing.header(graphics, this.font, ScribesDeskLayout.HEADER_PROBES, Component.translatable("gui.principiamagica.scribes_desk.probes"));
 
-        List<DecreeNoteData.Probe> probes = this.shown(data);
+        List<SeshtaPapyrusData.Probe> probes = this.shown(data);
         if (probes.isEmpty()) {
             String key = this.state.selectedGap() < 0 ? "gui.principiamagica.scribes_desk.select_gap_probes" : "gui.principiamagica.scribes_desk.no_probes";
             DeskDrawing.hint(graphics, this.font, Component.translatable(key), ScribesDeskLayout.PROBE_COLUMN);
@@ -81,7 +81,7 @@ final class DeskProbeColumn {
 
         this.scroll.clip(graphics);
         for (int index = 0; index < probes.size(); index++) {
-            DecreeNoteData.Probe probe = probes.get(index);
+            SeshtaPapyrusData.Probe probe = probes.get(index);
             int y = area.y() + this.scroll.itemPosition(index);
             if (index == hovered) {
                 Rect row = ScribesDeskLayout.probeRow(y);
@@ -120,7 +120,7 @@ final class DeskProbeColumn {
     /**
      * @return the probes the list shows: the probes made on the selected gap, newest first. Without a selected gap, none.
      */
-    private List<DecreeNoteData.Probe> shown(DecreeNoteData data) {
+    private List<SeshtaPapyrusData.Probe> shown(SeshtaPapyrusData data) {
         return this.state.selectedGap() < 0 ? List.of() : data.probesAt(this.state.selectedGap());
     }
 
@@ -140,7 +140,7 @@ final class DeskProbeColumn {
      * fill the same slot at the same position. A longer chain is listed in the probe's tooltip, not drawn, since a "+N" would collide with
      * the mark glyph that follows the slot.
      */
-    private void drawSource(GuiGraphicsExtractor graphics, DecreeNoteData.Probe probe, int x, int y) {
+    private void drawSource(GuiGraphicsExtractor graphics, SeshtaPapyrusData.Probe probe, int x, int y) {
         int size = ScribesDeskLayout.PROBE_ICON;
         int left = x + 2;
         int top = y + (ScribesDeskLayout.ROW_PITCH - size) / 2;
@@ -160,20 +160,20 @@ final class DeskProbeColumn {
      * "Principles:", or as "Principle:" for a single one. The second says what the mark means for them, in the singular for a single one.
      * The third, in grey, says that marks never say where a chain fits.
      */
-    private List<Component> probeTooltip(DecreeNoteData.Probe probe) {
+    private List<Component> probeTooltip(SeshtaPapyrusData.Probe probe) {
         Chain principles = this.probePrinciples(probe);
         boolean single = principles.links().stream().map(Link::principle).distinct().count() == 1;
         Component heading = Component.translatable(single ? "tooltip.principiamagica.scribes_desk.probe.principle"
                 : "tooltip.principiamagica.scribes_desk.probe.principles", principles.text());
         Component mark = Component.translatable("tooltip.principiamagica.scribes_desk.probe_mark." + probe.mark().getSerializedName() + (single ? ".one" : ".many"));
-        return List.of(heading, mark, Component.translatable("tooltip.principiamagica.scribes_desk.probe.note").withStyle(ChatFormatting.GRAY));
+        return List.of(heading, mark, Component.translatable("tooltip.principiamagica.scribes_desk.probe.papyrus").withStyle(ChatFormatting.GRAY));
     }
 
     /**
      * The principles of a probe's source, as a chain. An item's principles are its offering chain, which the player knows once the item is
      * probed. A poured libation's are its chain.
      */
-    private Chain probePrinciples(DecreeNoteData.Probe probe) {
+    private Chain probePrinciples(SeshtaPapyrusData.Probe probe) {
         if (probe.source().right().isPresent()) {
             return probe.source().right().get();
         }

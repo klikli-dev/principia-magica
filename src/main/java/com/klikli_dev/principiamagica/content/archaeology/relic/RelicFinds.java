@@ -59,7 +59,7 @@ public final class RelicFinds {
      * Rolls a payload of one type for the player, as a find would roll it, but only among the candidates of that type. The chance of the
      * find does not apply, and nothing falls back. Used by the debug commands, see {@code RelicCommands}.
      *
-     * @return the payload, or empty if the type has no candidate for the player, e.g. a decree tablet with no open decree.
+     * @return the payload, or empty if the type has no candidate for the player, e.g. a seshta tablet with no open seshta.
      */
     public static Optional<RelicPayload> rollOfType(ServerPlayer player, RelicPayloadType<?> type, RandomSource random) {
         return pickCandidate(type.roller().apply(RelicFind.of(player)), random);

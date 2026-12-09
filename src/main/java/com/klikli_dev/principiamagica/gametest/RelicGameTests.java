@@ -16,9 +16,9 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFinds;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloadType;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloads;
-import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CompleteDecree;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CompleteSeshta;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CylinderSeal;
-import com.klikli_dev.principiamagica.content.archaeology.relic.payload.WeatheredDecree;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.WeatheredSeshta;
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.TeachingOstraconItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.FormulaOstracon;
@@ -30,11 +30,11 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.research.desk.DeskActions;
-import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
+import com.klikli_dev.principiamagica.datagen.seshta.PrincipiaSeshta;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
@@ -162,17 +162,17 @@ public final class RelicGameTests {
      */
     public static void formulaOstraconFillsAFittingGap(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        ItemStack note = natronNote(player);
-        int gap = DecreeNoteItem.data(note).orElseThrow().unfilledPositions().iterator().next();
+        ItemStack papyrus = natronPapyrus(player);
+        int gap = SeshtaPapyrusItem.data(papyrus).orElseThrow().unfilledPositions().iterator().next();
         Holder<Principle> answer = natron(helper).principles().get(gap);
 
-        SimpleContainer noteSlot = new SimpleContainer(1);
-        noteSlot.setItem(0, note);
+        SimpleContainer papyrusSlot = new SimpleContainer(1);
+        papyrusSlot.setItem(0, papyrus);
         SimpleContainer offering = new SimpleContainer(1);
         offering.setItem(0, FormulaOstraconItem.create(Chain.of(new Link(answer, 1))));
 
-        helper.assertTrue(DeskActions.pour(player, noteSlot, offering, gap), "A formula ostracon should pour at the desk");
-        DecreeNoteData after = DecreeNoteItem.data(noteSlot.getItem(0)).orElseThrow();
+        helper.assertTrue(DeskActions.pour(player, papyrusSlot, offering, gap), "A formula ostracon should pour at the desk");
+        SeshtaPapyrusData after = SeshtaPapyrusItem.data(papyrusSlot.getItem(0)).orElseThrow();
         helper.assertTrue(after.gap(gap).orElseThrow().isFilled(), "The fitting formula should fill its gap");
         helper.assertTrue(offering.getItem(0).isEmpty(), "A formula ostracon is used up by the pour");
         helper.succeed();
@@ -183,17 +183,17 @@ public final class RelicGameTests {
      */
     public static void formulaOstraconThatDoesNotFitProbes(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        ItemStack note = natronNote(player);
-        int gap = DecreeNoteItem.data(note).orElseThrow().unfilledPositions().iterator().next();
+        ItemStack papyrus = natronPapyrus(player);
+        int gap = SeshtaPapyrusItem.data(papyrus).orElseThrow().unfilledPositions().iterator().next();
 
-        SimpleContainer noteSlot = new SimpleContainer(1);
-        noteSlot.setItem(0, note);
+        SimpleContainer papyrusSlot = new SimpleContainer(1);
+        papyrusSlot.setItem(0, papyrus);
         SimpleContainer offering = new SimpleContainer(1);
         Holder<Principle> gleam = PrincipleRegistry.GLEAM;
         offering.setItem(0, FormulaOstraconItem.create(Chain.of(new Link(gleam, 1), new Link(gleam, 1))));
 
-        helper.assertTrue(DeskActions.pour(player, noteSlot, offering, gap), "A non-fitting formula still pours as a probe");
-        DecreeNoteData after = DecreeNoteItem.data(noteSlot.getItem(0)).orElseThrow();
+        helper.assertTrue(DeskActions.pour(player, papyrusSlot, offering, gap), "A non-fitting formula still pours as a probe");
+        SeshtaPapyrusData after = SeshtaPapyrusItem.data(papyrusSlot.getItem(0)).orElseThrow();
         helper.assertTrue(!after.gap(gap).orElseThrow().isFilled(), "A probe does not fill the gap");
         helper.assertTrue(after.probes().size() == 1, "The pour makes one probe, got " + after.probes().size());
         helper.succeed();
@@ -216,8 +216,8 @@ public final class RelicGameTests {
     }
 
     /**
-     * A fresh player, with no decree and no chain, finds a relic with no gate. The ostraca and the cylinder seals have candidates, the seals
-     * with no decree open too, so a player can stockpile them. Only the decree tablets need an open decree, so they never turn up.
+     * A fresh player, with no seshta and no chain, finds a relic with no gate. The ostraca and the cylinder seals have candidates, the seals
+     * with no seshta open too, so a player can stockpile them. Only the seshta tablets need an open seshta, so they never turn up.
      */
     public static void freshPlayerFindsOstraconsAndSeals(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -225,9 +225,9 @@ public final class RelicGameTests {
         RandomSource random = RandomSource.create(7L);
 
         RelicFind find = RelicFind.of(player);
-        helper.assertTrue(find.openDecrees().isEmpty(), "A fresh player has no open decree");
-        helper.assertTrue(WeatheredDecree.pool(find).candidates().isEmpty(), "A fresh player has no weathered tablet");
-        helper.assertTrue(CompleteDecree.pool(find).candidates().isEmpty(), "A fresh player has no complete tablet");
+        helper.assertTrue(find.openSeshtas().isEmpty(), "A fresh player has no open seshta");
+        helper.assertTrue(WeatheredSeshta.pool(find).candidates().isEmpty(), "A fresh player has no weathered tablet");
+        helper.assertTrue(CompleteSeshta.pool(find).candidates().isEmpty(), "A fresh player has no complete tablet");
         helper.assertTrue(!CylinderSeal.pool(find).candidates().isEmpty(), "A fresh player has seals to probe with");
         helper.assertTrue(!TeachingOstracon.pool(find).candidates().isEmpty(), "A fresh player has teaching ostraca");
         helper.assertTrue(!FormulaOstracon.pool(find).candidates().isEmpty(), "A fresh player has formula ostraca");
@@ -273,15 +273,15 @@ public final class RelicGameTests {
     }
 
     /**
-     * A solved decree is closed: it is not an open decree of the find, so its note and tablets carry no weight.
+     * A solved seshta is closed: it is not an open seshta of the find, so its papyrus and tablets carry no weight.
      */
-    public static void solvedDecreeIsClosed(GameTestHelper helper) {
+    public static void solvedSeshtaIsClosed(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        grant(player, RelicFind.noteFactOf(PrincipiaResearch.DECREE_NATRON.id()));
-        helper.assertTrue(RelicFind.of(player).openDecrees().size() == 1, "A taken up, unsolved decree is open");
+        grant(player, RelicFind.papyrusFactOf(PrincipiaResearch.SESHTA_NATRON.id()));
+        helper.assertTrue(RelicFind.of(player).openSeshtas().size() == 1, "A taken up, unsolved seshta is open");
 
-        grant(player, PrincipiaResearch.DECREE_NATRON.id());
-        helper.assertTrue(RelicFind.of(player).openDecrees().isEmpty(), "A solved decree is not open");
+        grant(player, PrincipiaResearch.SESHTA_NATRON.id());
+        helper.assertTrue(RelicFind.of(player).openSeshtas().isEmpty(), "A solved seshta is not open");
         helper.succeed();
     }
 
@@ -295,21 +295,21 @@ public final class RelicGameTests {
     }
 
     /**
-     * A weathered tablet of a taken up decree has a third of its gaps filled, at least one, with their true principles, and is not solved.
+     * A weathered tablet of a taken up seshta has a third of its gaps filled, at least one, with their true principles, and is not solved.
      */
-    public static void weatheredDecreeIsPartlyFilled(GameTestHelper helper) {
+    public static void weatheredSeshtaIsPartlyFilled(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        grant(player, RelicFind.noteFactOf(PrincipiaResearch.DECREE_NATRON.id()));
-        RelicPayloadType.Pool pool = WeatheredDecree.pool(RelicFind.of(player));
-        helper.assertTrue(!pool.candidates().isEmpty(), "A taken up decree with gaps can weather into a tablet");
+        grant(player, RelicFind.papyrusFactOf(PrincipiaResearch.SESHTA_NATRON.id()));
+        RelicPayloadType.Pool pool = WeatheredSeshta.pool(RelicFind.of(player));
+        helper.assertTrue(!pool.candidates().isEmpty(), "A taken up seshta with gaps can weather into a tablet");
 
-        WeatheredDecree tablet = (WeatheredDecree) pool.candidates().get(0).make().apply(RandomSource.create(3L));
-        DecreeNoteData data = tablet.data();
-        Decree natron = natron(helper);
-        long filled = data.gaps().stream().filter(DecreeNoteData.Gap::isFilled).count();
+        WeatheredSeshta tablet = (WeatheredSeshta) pool.candidates().get(0).make().apply(RandomSource.create(3L));
+        SeshtaPapyrusData data = tablet.data();
+        Seshta natron = natron(helper);
+        long filled = data.gaps().stream().filter(SeshtaPapyrusData.Gap::isFilled).count();
         helper.assertTrue(filled >= 1, "A weathered tablet has at least one gap filled, got " + filled);
         helper.assertTrue(!data.solved(), "A weathered tablet is not solved");
-        for (DecreeNoteData.Gap gap : data.gaps()) {
+        for (SeshtaPapyrusData.Gap gap : data.gaps()) {
             gap.filled().ifPresent(principle -> helper.assertTrue(principle.equals(natron.principles().get(gap.position())),
                     "A filled gap holds its true principle, position " + gap.position()));
         }
@@ -317,22 +317,22 @@ public final class RelicGameTests {
     }
 
     /**
-     * A complete tablet is solved, and reading it in the hand grants the decree's fact, as a note solved at the desk does.
+     * A complete tablet is solved, and reading it in the hand grants the seshta's fact, as a papyrus solved at the desk does.
      */
-    public static void completeDecreeIsSolvedAndGrantsItsFact(GameTestHelper helper) {
+    public static void completeSeshtaIsSolvedAndGrantsItsFact(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        grant(player, RelicFind.noteFactOf(PrincipiaResearch.DECREE_NATRON.id()));
-        RelicPayloadType.Pool pool = CompleteDecree.pool(RelicFind.of(player));
-        helper.assertTrue(!pool.candidates().isEmpty(), "A taken up decree can give a complete tablet");
+        grant(player, RelicFind.papyrusFactOf(PrincipiaResearch.SESHTA_NATRON.id()));
+        RelicPayloadType.Pool pool = CompleteSeshta.pool(RelicFind.of(player));
+        helper.assertTrue(!pool.candidates().isEmpty(), "A taken up seshta can give a complete tablet");
 
         ItemStack tablet = pool.candidates().get(0).make().apply(RandomSource.create(5L)).unwrap();
-        helper.assertTrue(DecreeNoteItem.data(tablet).orElseThrow().solved(), "A complete tablet is solved");
+        helper.assertTrue(SeshtaPapyrusItem.data(tablet).orElseThrow().solved(), "A complete tablet is solved");
 
         player.setItemInHand(InteractionHand.MAIN_HAND, tablet);
         InteractionResult result = tablet.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(result == InteractionResult.SUCCESS, "Reading a complete tablet should succeed, got " + result);
-        helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.DECREE_NATRON.id()),
-                "Reading the complete tablet grants the decree's fact");
+        helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.SESHTA_NATRON.id()),
+                "Reading the complete tablet grants the seshta's fact");
         helper.succeed();
     }
 
@@ -496,15 +496,15 @@ public final class RelicGameTests {
                 .create(LootContextParamSets.ARCHAEOLOGY);
     }
 
-    static ItemStack natronNote(ServerPlayer player) {
-        ItemStack note = DecreeNoteItem.unboundTemplate(PrincipiaDecrees.NATRON.identifier()).create();
-        DecreeNoteItem.bind(note, player);
-        return note;
+    static ItemStack natronPapyrus(ServerPlayer player) {
+        ItemStack papyrus = SeshtaPapyrusItem.unboundTemplate(PrincipiaSeshta.NATRON.identifier()).create();
+        SeshtaPapyrusItem.bind(papyrus, player);
+        return papyrus;
     }
 
-    static Decree natron(GameTestHelper helper) {
-        return helper.getLevel().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
-                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.DECREE, PrincipiaDecrees.NATRON.identifier()))
+    static Seshta natron(GameTestHelper helper) {
+        return helper.getLevel().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.SESHTA)
+                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.SESHTA, PrincipiaSeshta.NATRON.identifier()))
                 .orElseThrow().value();
     }
 

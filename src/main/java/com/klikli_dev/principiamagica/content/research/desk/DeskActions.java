@@ -15,12 +15,12 @@ import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
-import com.klikli_dev.principiamagica.content.research.decree.Marks;
-import com.klikli_dev.principiamagica.content.research.decree.SequenceFit;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.Marks;
+import com.klikli_dev.principiamagica.content.research.seshta.SequenceFit;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
@@ -49,7 +49,7 @@ import java.util.TreeSet;
 
 /**
  * The server side of the Scribe's Desk. Every action is validated here, the client only asks for it. Nothing a client sends is trusted:
- * the readings must be known to the player, the candidates must be eligible for the decree, and gaps are filled from the decree itself.
+ * the readings must be known to the player, the candidates must be eligible for the seshta, and gaps are filled from the seshta itself.
  * <p>
  * The offering slot takes one action, decided by what the slot holds, see {@link #modeOf}. Both the sacrifice and the pour need the gap the
  * player selected, and it must be open: the probe is spent on that gap alone. A sacrifice never fills a gap, it marks the selected gap with
@@ -82,7 +82,7 @@ public final class DeskActions {
          */
         IDLE_EMPTY_PHIAL,
         /**
-         * A cylinder seal with charges: one charge probes every open gap of the note, see {@link #seal}. It needs no selected gap.
+         * A cylinder seal with charges: one charge probes every open gap of the papyrus, see {@link #seal}. It needs no selected gap.
          */
         SEAL,
         /**
@@ -118,12 +118,12 @@ public final class DeskActions {
     }
 
     /**
-     * A note in the note slot, with the decree it is for.
+     * A papyrus in the papyrus slot, with the seshta it is for.
      */
-    private record Desk(ItemStack note, DecreeNoteData data, Decree decree) {
+    private record Desk(ItemStack papyrus, SeshtaPapyrusData data, Seshta seshta) {
 
         List<Holder<Principle>> principles() {
-            return this.decree.principles();
+            return this.seshta.principles();
         }
     }
 
@@ -133,20 +133,20 @@ public final class DeskActions {
      * @param gap the selected gap the action is made on, see {@link #sacrifice}.
      * @return true if the action was done.
      */
-    public static boolean act(ServerPlayer player, Container noteSlot, Container offeringSlot, int gap) {
+    public static boolean act(ServerPlayer player, Container papyrusSlot, Container offeringSlot, int gap) {
         return switch (modeOf(offeringSlot.getItem(0))) {
-            case POUR -> pour(player, noteSlot, offeringSlot, gap);
-            case SACRIFICE -> sacrifice(player, noteSlot, offeringSlot, gap);
+            case POUR -> pour(player, papyrusSlot, offeringSlot, gap);
+            case SACRIFICE -> sacrifice(player, papyrusSlot, offeringSlot, gap);
             case IDLE_EMPTY -> fail(player, "message.principiamagica.scribes_desk.nothing_to_sacrifice");
             case IDLE_PROFANE -> fail(player, "hud.principiamagica.nothing_to_read");
             case IDLE_EMPTY_PHIAL -> fail(player, "message.principiamagica.scribes_desk.nothing_to_pour");
-            case SEAL -> seal(player, noteSlot, offeringSlot);
+            case SEAL -> seal(player, papyrusSlot, offeringSlot);
             case IDLE_SPENT_SEAL -> fail(player, "message.principiamagica.scribes_desk.seal_spent");
         };
     }
 
     /**
-     * Probes every open gap of the note at once with the cylinder seal in the slot. For each open gap, the seal answers whether the gap's
+     * Probes every open gap of the papyrus at once with the cylinder seal in the slot. For each open gap, the seal answers whether the gap's
      * principle is in its attunement, see {@link Attunement#holds}. Every eligible candidate of the gap that gives the other answer cannot be
      * the gap's principle, so it is crossed out. The gap's own principle always gives the same answer, so it is never crossed out.
      * <p>
@@ -154,10 +154,10 @@ public final class DeskActions {
      * and it writes no probe row: the crossed out candidates are the record of it. The last charge crumbles the seal: it is removed from the
      * slot, with a break sound.
      *
-     * @return true if the seal probed the note.
+     * @return true if the seal probed the papyrus.
      */
-    public static boolean seal(ServerPlayer player, Container noteSlot, Container sealSlot) {
-        Optional<Desk> desk = openDesk(player, noteSlot);
+    public static boolean seal(ServerPlayer player, Container papyrusSlot, Container sealSlot) {
+        Optional<Desk> desk = openDesk(player, papyrusSlot);
         if (desk.isEmpty()) {
             return false;
         }
@@ -168,7 +168,7 @@ public final class DeskActions {
         }
 
         int before = crossedOutCount(desk.get().data());
-        DecreeNoteData next = desk.get().data();
+        SeshtaPapyrusData next = desk.get().data();
         for (int position : desk.get().data().unfilledPositions()) {
             next = ruleOutInconsistent(next, desk.get(), position, seal.get().attunement());
         }
@@ -178,7 +178,7 @@ public final class DeskActions {
             return fail(player, "message.principiamagica.scribes_desk.seal_nothing_to_cross");
         }
 
-        commit(noteSlot, desk.get(), next);
+        commit(papyrusSlot, desk.get(), next);
         CylinderSealData spent = seal.get().spendCharge();
         Component attunement = seal.get().attunement().displayName();
         playSound(player, SoundRegistry.CYLINDER_SEAL_IMPRESS.get());
@@ -201,8 +201,8 @@ public final class DeskActions {
      * @param gap the position of the selected gap, which must be open. Only this gap is probed.
      * @return true if the item was sacrificed.
      */
-    public static boolean sacrifice(ServerPlayer player, Container noteSlot, Container sacrificeSlot, int gap) {
-        Optional<Desk> desk = openDesk(player, noteSlot);
+    public static boolean sacrifice(ServerPlayer player, Container papyrusSlot, Container sacrificeSlot, int gap) {
+        Optional<Desk> desk = openDesk(player, papyrusSlot);
         if (desk.isEmpty() || !selectOpenGap(player, desk.get(), gap)) {
             return false;
         }
@@ -219,13 +219,13 @@ public final class DeskActions {
             return fail(player, "hud.principiamagica.nothing_to_read");
         }
 
-        List<Holder<Principle>> principles = Decree.expand(offering.get().chain().links());
+        List<Holder<Principle>> principles = Seshta.expand(offering.get().chain().links());
         Mark mark = Marks.best(principles, desk.get().principles().get(gap));
-        DecreeNoteData next = desk.get().data().withProbe(Either.left(Readings.itemId(item.getItem())), gap, mark);
+        SeshtaPapyrusData next = desk.get().data().withProbe(Either.left(Readings.itemId(item.getItem())), gap, mark);
         if (mark == Mark.NONE) {
             next = ruleOutRelated(next, desk.get(), gap, principles);
         }
-        commit(noteSlot, desk.get(), next);
+        commit(papyrusSlot, desk.get(), next);
         sacrificeSlot.removeItem(0, 1);
         playSound(player, SoundEvents.BOOK_PAGE_TURN);
         if (result == Readings.ReadResult.NEW) {
@@ -244,8 +244,8 @@ public final class DeskActions {
      * @param gap the position of the selected gap, which must be open, see {@link #sacrifice}.
      * @return true if the libation was poured.
      */
-    public static boolean pour(ServerPlayer player, Container noteSlot, Container phialSlot, int gap) {
-        Optional<Desk> desk = openDesk(player, noteSlot);
+    public static boolean pour(ServerPlayer player, Container papyrusSlot, Container phialSlot, int gap) {
+        Optional<Desk> desk = openDesk(player, papyrusSlot);
         if (desk.isEmpty() || !selectOpenGap(player, desk.get(), gap)) {
             return false;
         }
@@ -256,8 +256,8 @@ public final class DeskActions {
         }
 
         Chain chain = poured.get();
-        List<Holder<Principle>> principles = Decree.expand(chain.links());
-        DecreeNoteData next = desk.get().data();
+        List<Holder<Principle>> principles = Seshta.expand(chain.links());
+        SeshtaPapyrusData next = desk.get().data();
         // A fitting pour fills one place its chain fits: the one covering the selected gap, else the leftmost. The libation is spent either way.
         List<SequenceFit.Fit> fits = SequenceFit.fits(principles, desk.get().principles(), desk.get().data().unfilledPositions());
         boolean fitting = !fits.isEmpty();
@@ -271,7 +271,7 @@ public final class DeskActions {
                 next = ruleOutRelated(next, desk.get(), gap, principles);
             }
         }
-        commit(noteSlot, desk.get(), next);
+        commit(papyrusSlot, desk.get(), next);
         spendPoured(phialSlot, phial);
         playSound(player, SoundEvents.BUCKET_EMPTY);
         player.sendOverlayMessage(Component.translatable(fitting
@@ -287,61 +287,61 @@ public final class DeskActions {
      * @param preferredGap the selected gap, or -1 for none.
      * @return true if the reading was used.
      */
-    public static boolean read(ServerPlayer player, Container noteSlot, Chain chain, int preferredGap) {
-        Optional<Desk> desk = openDesk(player, noteSlot);
+    public static boolean read(ServerPlayer player, Container papyrusSlot, Chain chain, int preferredGap) {
+        Optional<Desk> desk = openDesk(player, papyrusSlot);
         if (desk.isEmpty()) {
             return false;
         }
         if (!Readings.knownChains(player).contains(chain)) {
             return fail(player, "message.principiamagica.scribes_desk.unknown_reading");
         }
-        List<SequenceFit.Fit> fits = SequenceFit.fits(Decree.expand(chain.links()), desk.get().principles(), desk.get().data().unfilledPositions());
+        List<SequenceFit.Fit> fits = SequenceFit.fits(Seshta.expand(chain.links()), desk.get().principles(), desk.get().data().unfilledPositions());
         int chosen = SequenceFit.choose(SequenceFit.placementsOf(fits), preferredGap);
         if (chosen < 0) {
             return fail(player, "message.principiamagica.scribes_desk.no_fit");
         }
-        commit(noteSlot, desk.get(), fillAll(desk.get().data(), desk.get(), fits.get(chosen).fills()));
+        commit(papyrusSlot, desk.get(), fillAll(desk.get().data(), desk.get(), fits.get(chosen).fills()));
         playSound(player, SoundEvents.BOOK_PAGE_TURN);
         return true;
     }
 
     /**
-     * Crosses a principle out as a candidate of an unfilled gap, or undoes that. Only eligible principles of the decree's tier can be
+     * Crosses a principle out as a candidate of an unfilled gap, or undoes that. Only eligible principles of the seshta's tier can be
      * candidates.
      *
      * @return true if the candidate changed.
      */
-    public static boolean toggleCandidate(ServerPlayer player, Container noteSlot, int gap, Identifier principle, boolean crossedOut) {
-        Optional<Desk> desk = openDesk(player, noteSlot);
+    public static boolean toggleCandidate(ServerPlayer player, Container papyrusSlot, int gap, Identifier principle, boolean crossedOut) {
+        Optional<Desk> desk = openDesk(player, papyrusSlot);
         if (desk.isEmpty()) {
             return false;
         }
-        Optional<DecreeNoteData.Gap> target = desk.get().data().gap(gap);
+        Optional<SeshtaPapyrusData.Gap> target = desk.get().data().gap(gap);
         if (target.isEmpty() || target.get().isFilled()) {
             return fail(player, "message.principiamagica.scribes_desk.not_a_candidate");
         }
         Optional<Holder.Reference<Principle>> holder = PrincipiaMagicaRegistries.PRINCIPLE.get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.PRINCIPLE, principle));
-        if (holder.isEmpty() || !Decree.isEligible(desk.get().decree().tier(), holder.get())) {
+        if (holder.isEmpty() || !Seshta.isEligible(desk.get().seshta().tier(), holder.get())) {
             return fail(player, "message.principiamagica.scribes_desk.not_a_candidate");
         }
-        commit(noteSlot, desk.get(), desk.get().data().withCandidate(gap, principle, crossedOut));
+        commit(papyrusSlot, desk.get(), desk.get().data().withCandidate(gap, principle, crossedOut));
         return true;
     }
 
     /**
-     * @return what the menu may show of the note in the note slot: the revealed principles, and the readings of the player that fit, with
+     * @return what the menu may show of the papyrus in the papyrus slot: the revealed principles, and the readings of the player that fit, with
      * the open gaps they fill.
      */
-    public static DeskView view(ServerPlayer player, ItemStack note) {
-        Optional<DecreeNoteData> data = DecreeNoteItem.data(note);
+    public static DeskView view(ServerPlayer player, ItemStack papyrus) {
+        Optional<SeshtaPapyrusData> data = SeshtaPapyrusItem.data(papyrus);
         if (data.isEmpty()) {
             return DeskView.EMPTY;
         }
-        Optional<Holder.Reference<Decree>> decree = decreeOf(player, data.get());
-        if (decree.isEmpty()) {
+        Optional<Holder.Reference<Seshta>> seshta = seshtaOf(player, data.get());
+        if (seshta.isEmpty()) {
             return DeskView.EMPTY;
         }
-        List<Holder<Principle>> principles = decree.get().value().principles();
+        List<Holder<Principle>> principles = seshta.get().value().principles();
         Set<Integer> unfilled = data.get().unfilledPositions();
 
         List<Optional<Holder<Principle>>> revealed = new ArrayList<>(principles.size());
@@ -353,7 +353,7 @@ public final class DeskActions {
         List<DeskView.Fitting> fitting = new ArrayList<>();
         if (!unfilled.isEmpty()) {
             for (Chain chain : Readings.knownChains(player)) {
-                List<SequenceFit.Fit> fits = SequenceFit.fits(Decree.expand(chain.links()), principles, unfilled);
+                List<SequenceFit.Fit> fits = SequenceFit.fits(Seshta.expand(chain.links()), principles, unfilled);
                 if (!fits.isEmpty()) {
                     fitting.add(new DeskView.Fitting(chain, SequenceFit.placementsOf(fits)));
                 }
@@ -398,27 +398,27 @@ public final class DeskActions {
                 player.getX(), player.getY(), player.getZ(), 1.0F, 1.0F, player.level().getRandom().nextLong()));
     }
 
-    private static Optional<Desk> openDesk(ServerPlayer player, Container noteSlot) {
-        ItemStack note = noteSlot.getItem(0);
-        Optional<DecreeNoteData> data = DecreeNoteItem.data(note);
+    private static Optional<Desk> openDesk(ServerPlayer player, Container papyrusSlot) {
+        ItemStack papyrus = papyrusSlot.getItem(0);
+        Optional<SeshtaPapyrusData> data = SeshtaPapyrusItem.data(papyrus);
         if (data.isEmpty()) {
-            fail(player, "message.principiamagica.scribes_desk.no_note");
+            fail(player, "message.principiamagica.scribes_desk.no_papyrus");
             return Optional.empty();
         }
         if (data.get().solved()) {
             fail(player, "message.principiamagica.scribes_desk.solved");
             return Optional.empty();
         }
-        Optional<Holder.Reference<Decree>> decree = decreeOf(player, data.get());
-        if (decree.isEmpty()) {
+        Optional<Holder.Reference<Seshta>> seshta = seshtaOf(player, data.get());
+        if (seshta.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new Desk(note, data.get(), decree.get().value()));
+        return Optional.of(new Desk(papyrus, data.get(), seshta.get().value()));
     }
 
-    private static Optional<Holder.Reference<Decree>> decreeOf(ServerPlayer player, DecreeNoteData data) {
-        return player.level().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
-                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.DECREE, data.decree()));
+    private static Optional<Holder.Reference<Seshta>> seshtaOf(ServerPlayer player, SeshtaPapyrusData data) {
+        return player.level().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.SESHTA)
+                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.SESHTA, data.seshta()));
     }
 
     /**
@@ -426,14 +426,14 @@ public final class DeskActions {
      * shares a primal with the probe. Those candidates are crossed out for the gap, in the same action. The gap's own principle shares no
      * primal with the probe, so it is never crossed out. The player can still restore a cell by hand.
      */
-    private static DecreeNoteData ruleOutRelated(DecreeNoteData data, Desk desk, int gap, List<Holder<Principle>> probePrinciples) {
+    private static SeshtaPapyrusData ruleOutRelated(SeshtaPapyrusData data, Desk desk, int gap, List<Holder<Principle>> probePrinciples) {
         Set<Identifier> probePrimals = new HashSet<>();
         for (Holder<Principle> probe : probePrinciples) {
             probePrimals.addAll(Marks.primals(probe));
         }
-        DecreeNoteData next = data;
+        SeshtaPapyrusData next = data;
         for (Holder.Reference<Principle> candidate : PrincipiaMagicaRegistries.PRINCIPLE.listElements().toList()) {
-            if (!Decree.isEligible(desk.decree().tier(), candidate) || Collections.disjoint(Marks.primals(candidate), probePrimals)) {
+            if (!Seshta.isEligible(desk.seshta().tier(), candidate) || Collections.disjoint(Marks.primals(candidate), probePrimals)) {
                 continue;
             }
             next = next.withCandidate(gap, candidate.unwrapKey().orElseThrow().identifier(), true);
@@ -444,11 +444,11 @@ public final class DeskActions {
     /**
      * Crosses out the eligible candidates of the gap whose answer to the attunement differs from the gap's own answer, see {@link #seal}.
      */
-    private static DecreeNoteData ruleOutInconsistent(DecreeNoteData data, Desk desk, int gap, Attunement attunement) {
+    private static SeshtaPapyrusData ruleOutInconsistent(SeshtaPapyrusData data, Desk desk, int gap, Attunement attunement) {
         boolean answer = attunement.holds(desk.principles().get(gap));
-        DecreeNoteData next = data;
+        SeshtaPapyrusData next = data;
         for (Holder.Reference<Principle> candidate : PrincipiaMagicaRegistries.PRINCIPLE.listElements().toList()) {
-            if (!Decree.isEligible(desk.decree().tier(), candidate) || attunement.holds(candidate) == answer) {
+            if (!Seshta.isEligible(desk.seshta().tier(), candidate) || attunement.holds(candidate) == answer) {
                 continue;
             }
             next = next.withCandidate(gap, candidate.unwrapKey().orElseThrow().identifier(), true);
@@ -457,11 +457,11 @@ public final class DeskActions {
     }
 
     /**
-     * @return the number of candidates crossed out over all the gaps of the note.
+     * @return the number of candidates crossed out over all the gaps of the papyrus.
      */
-    private static int crossedOutCount(DecreeNoteData data) {
+    private static int crossedOutCount(SeshtaPapyrusData data) {
         int count = 0;
-        for (DecreeNoteData.Gap gap : data.gaps()) {
+        for (SeshtaPapyrusData.Gap gap : data.gaps()) {
             count += gap.crossedOut().size();
         }
         return count;
@@ -478,20 +478,20 @@ public final class DeskActions {
     }
 
     /**
-     * Fills the positions with the principles of the decree. The sequence is the truth, so a fit fills the right principle.
+     * Fills the positions with the principles of the seshta. The sequence is the truth, so a fit fills the right principle.
      */
-    private static DecreeNoteData fillAll(DecreeNoteData data, Desk desk, Set<Integer> positions) {
-        DecreeNoteData next = data;
+    private static SeshtaPapyrusData fillAll(SeshtaPapyrusData data, Desk desk, Set<Integer> positions) {
+        SeshtaPapyrusData next = data;
         for (int position : positions) {
             next = next.withFilled(position, desk.principles().get(position));
         }
         return next;
     }
 
-    private static void commit(Container noteSlot, Desk desk, DecreeNoteData next) {
+    private static void commit(Container papyrusSlot, Desk desk, SeshtaPapyrusData next) {
         if (!next.equals(desk.data())) {
-            desk.note().set(DataComponentRegistry.DECREE_NOTE.get(), next);
-            noteSlot.setChanged();
+            desk.papyrus().set(DataComponentRegistry.SESHTA_PAPYRUS.get(), next);
+            papyrusSlot.setChanged();
         }
     }
 

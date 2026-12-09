@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.research.decree;
+package com.klikli_dev.principiamagica.content.research.seshta;
 
 import com.klikli_dev.modonomicon.bookstate.BookVisualStateManager;
 import com.klikli_dev.modonomicon.research.ResearchServices;
@@ -30,23 +30,23 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Reads a solved decree note, and takes the grant back for debugging. The decree's fact is granted to the player, which unlocks the book
+ * Reads a solved seshta papyrus, and takes the grant back for debugging. The seshta's fact is granted to the player, which unlocks the book
  * entry that requires it.
  * <p>
- * The fact is granted directly, not through a research hook. A hook per decree would have to be written in code, so a new decree in the
- * datapack would need a code change too. The fact in the decree data is the single source of the grant.
+ * The fact is granted directly, not through a research hook. A hook per seshta would have to be written in code, so a new seshta in the
+ * datapack would need a code change too. The fact in the seshta data is the single source of the grant.
  */
-public final class DecreeProgression {
+public final class SeshtaProgression {
 
-    private DecreeProgression() {
+    private SeshtaProgression() {
     }
 
     /**
-     * What reading a note did, so the player always learns the outcome, see {@link DecreeNoteItem}.
+     * What reading a papyrus did, so the player always learns the outcome, see {@link SeshtaPapyrusItem}.
      */
     public enum ReadResult {
         /**
-         * The decree's fact was granted now.
+         * The seshta's fact was granted now.
          */
         GRANTED,
         /**
@@ -54,32 +54,32 @@ public final class DecreeProgression {
          */
         ALREADY_KNOWN,
         /**
-         * The note has open gaps. Nothing is granted.
+         * The papyrus has open gaps. Nothing is granted.
          */
         NOT_SOLVED,
         /**
-         * The note names a decree that does not exist in this world. Nothing is granted.
+         * The papyrus names a seshta that does not exist in this world. Nothing is granted.
          */
-        UNKNOWN_DECREE
+        UNKNOWN_SESHTA
     }
 
     /**
-     * Grants the fact of the solved decree of the note, and syncs the research state to the player. The fact is checked before it is
+     * Grants the fact of the solved seshta of the papyrus, and syncs the research state to the player. The fact is checked before it is
      * granted, so an earlier read is reported as {@link ReadResult#ALREADY_KNOWN}, not as a silent no-op.
      *
      * @return what the read did.
      */
-    public static ReadResult read(ServerPlayer player, DecreeNoteData data) {
+    public static ReadResult read(ServerPlayer player, SeshtaPapyrusData data) {
         if (!data.solved()) {
             return ReadResult.NOT_SOLVED;
         }
-        Optional<Holder.Reference<Decree>> decree = player.level().registryAccess()
-                .lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
-                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.DECREE, data.decree()));
-        if (decree.isEmpty()) {
-            return ReadResult.UNKNOWN_DECREE;
+        Optional<Holder.Reference<Seshta>> seshta = player.level().registryAccess()
+                .lookupOrThrow(PrincipiaMagicaRegistries.Keys.SESHTA)
+                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.SESHTA, data.seshta()));
+        if (seshta.isEmpty()) {
+            return ReadResult.UNKNOWN_SESHTA;
         }
-        Identifier fact = decree.get().value().fact();
+        Identifier fact = seshta.get().value().fact();
         ReadResult result = ResearchServices.state().getStateFor(player).hasFact(fact) ? ReadResult.ALREADY_KNOWN : ReadResult.GRANTED;
         if (result == ReadResult.GRANTED) {
             ResearchServices.hooks().applyStateChange(player, () -> ResearchStateManager.get().grantFact(player, fact));
@@ -138,19 +138,19 @@ public final class DecreeProgression {
     }
 
     /**
-     * Lets the book sell the decree's note again. The note fact is taken back, and the stage that completes on it becomes the current stage
-     * again, so the player is back at the note stage and can buy another note. The research state is re-evaluated, so the entry it is read
+     * Lets the book sell the seshta's papyrus again. The papyrus fact is taken back, and the stage that completes on it becomes the current stage
+     * again, so the player is back at the papyrus stage and can buy another papyrus. The research state is re-evaluated, so the entry it is read
      * from is open at that stage.
      * <p>
-     * Call this before {@link #revoke} of the decree's fact: the note stage is rewound while the decree's fact is still held, so no stage
+     * Call this before {@link #revoke} of the seshta's fact: the papyrus stage is rewound while the seshta's fact is still held, so no stage
      * completes on the way.
      */
-    public static void resetNoteStages(ServerPlayer player, Identifier decree) {
+    public static void resetPapyrusStages(ServerPlayer player, Identifier seshta) {
         ResearchStateManager manager = ResearchStateManager.get();
         PlayerResearchState state = manager.getStateFor(player);
         ResearchServices.hooks().applyStateChange(player, () -> {
             for (ResearchData.NodeStageRule rule : ResearchDataManager.get().data().stageRulesByLocation().values()) {
-                if (!givesNote(rule, decree)) {
+                if (!givesPapyrus(rule, seshta)) {
                     continue;
                 }
                 for (Identifier fact : rule.requiredFactIds()) {
@@ -167,23 +167,23 @@ public final class DecreeProgression {
     }
 
     /**
-     * @return true if the stage completes on a fact whose action gives a note of the decree, see {@link DecreeNotes}.
+     * @return true if the stage completes on a fact whose action gives a papyrus of the seshta, see {@link SeshtaPapyrus}.
      */
-    public static boolean givesNote(ResearchData.NodeStageRule rule, Identifier decree) {
+    public static boolean givesPapyrus(ResearchData.NodeStageRule rule, Identifier seshta) {
         for (Identifier fact : rule.requiredFactIds()) {
             Optional<ResearchAction> action = ResearchActions.actionFor(fact);
-            if (action.isPresent() && effectsGiveNote(action.get().effects(), decree)) {
+            if (action.isPresent() && effectsGivePapyrus(action.get().effects(), seshta)) {
                 return true;
             }
         }
         return false;
     }
 
-    private static boolean effectsGiveNote(List<ResearchEffect> effects, Identifier decree) {
+    private static boolean effectsGivePapyrus(List<ResearchEffect> effects, Identifier seshta) {
         for (ResearchEffect effect : effects) {
             if (effect instanceof GiveItemEffect give) {
                 for (Map.Entry<DataComponentType<?>, Optional<?>> entry : give.stack().components().entrySet()) {
-                    if (entry.getKey() == DataComponentRegistry.UNBOUND_DECREE.get() && entry.getValue().filter(decree::equals).isPresent()) {
+                    if (entry.getKey() == DataComponentRegistry.UNBOUND_SESHTA.get() && entry.getValue().filter(seshta::equals).isPresent()) {
                         return true;
                     }
                 }

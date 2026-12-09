@@ -12,7 +12,7 @@ import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.HorizontalAlignment;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.VerticalAlignment;
 import com.klikli_dev.codedefinedgui.api.widget.WrappedTextWidget;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout.Rect;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

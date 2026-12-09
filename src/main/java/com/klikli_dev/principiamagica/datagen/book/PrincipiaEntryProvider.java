@@ -10,7 +10,7 @@ import com.klikli_dev.modonomicon.api.datagen.book.BookEntryTabModel;
 import com.klikli_dev.modonomicon.api.datagen.book.page.BookPageModel;
 import com.klikli_dev.modonomicon.api.datagen.book.page.BookTextPageModel;
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchFactRef;
-import com.klikli_dev.principiamagica.datagen.decree.DecreeNotes;
+import com.klikli_dev.principiamagica.datagen.seshta.SeshtaPapyrus;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 /**
@@ -49,26 +49,26 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
     }
 
     /**
-     * Adds the research stages of a decree's entry, in order:
+     * Adds the research stages of a seshta's entry, in order:
      * <ol>
-     *     <li>{@code note}: completes on the note fact. The fact's repeatable action gives an unbound note of the decree for clay balls
-     *     and grants the fact, see {@link DecreeNotes}. The action is available once the entry is read, and stays available afterwards.</li>
-     *     <li>{@code decree}: the entry's pages stay closed until the decree's fact is granted.</li>
+     *     <li>{@code papyrus}: completes on the papyrus fact. The fact's repeatable action gives an unbound papyrus of the seshta for clay balls
+     *     and grants the fact, see {@link SeshtaPapyrus}. The action is available once the entry is read, and stays available afterwards.</li>
+     *     <li>{@code seshta}: the entry's pages stay closed until the seshta's fact is granted.</li>
      * </ol>
-     * The note fact and its action are declared in the research data, see {@code PrincipiaResearch}.
+     * The papyrus fact and its action are declared in the research data, see {@code PrincipiaResearch}.
      *
-     * @param decreeName the name of the decree in the titles, e.g. {@code natron}.
-     * @param decreeFact the fact granted when the decree is solved and read.
+     * @param seshtaName the name of the seshta in the titles, e.g. {@code natron}.
+     * @param seshtaFact the fact granted when the seshta is solved and read.
      */
-    protected void decreeStages(String decreeName, ResearchFactRef decreeFact) {
-        this.stage("note", s -> s
-                .fact(DecreeNotes.noteFact(decreeFact))
-                .title("Get a note of the " + decreeName + " decree")
-                .icon(ItemRegistry.DECREE_NOTE.get()));
+    protected void seshtaStages(String seshtaName, ResearchFactRef seshtaFact) {
+        this.stage("papyrus", s -> s
+                .fact(SeshtaPapyrus.papyrusFact(seshtaFact))
+                .title("Get a papyrus of the " + seshtaName + " seshta")
+                .icon(ItemRegistry.SESHTA_PAPYRUS.get()));
 
-        this.stage("decree", s -> s
-                .fact(decreeFact)
-                .title("Solve the " + decreeName + " decree")
+        this.stage("seshta", s -> s
+                .fact(seshtaFact)
+                .title("Solve the " + seshtaName + " seshta")
                 .icon(ItemRegistry.SCRIBES_DESK.get()));
     }
 

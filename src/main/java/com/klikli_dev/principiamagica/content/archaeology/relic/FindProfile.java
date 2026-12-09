@@ -5,7 +5,7 @@
 package com.klikli_dev.principiamagica.content.archaeology.relic;
 
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
@@ -65,7 +65,7 @@ public record FindProfile(double chance, Map<Identifier, Double> typeWeights, Li
 
     /**
      * @return the multiplier of a chain's weight from the focus: 1 if the chain has no focus principle, up to {@code 1 + focusBoost} if all
-     * of its principles are in the focus. The principles are the expanded chain, see {@link Decree#expand}.
+     * of its principles are in the focus. The principles are the expanded chain, see {@link Seshta#expand}.
      */
     public double focusScale(List<Holder<Principle>> principles) {
         if (this.focus.isEmpty() || this.focusBoost <= 0.0 || principles.isEmpty()) {

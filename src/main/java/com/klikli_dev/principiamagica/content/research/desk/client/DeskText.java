@@ -5,8 +5,8 @@
 package com.klikli_dev.principiamagica.content.research.desk.client;
 
 import com.klikli_dev.principiamagica.content.chain.Chain;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -38,7 +38,7 @@ final class DeskText {
     /**
      * The name of a probe's source: the item, or the chain of a poured libation.
      */
-    static Component sourceName(DecreeNoteData.Probe probe) {
+    static Component sourceName(SeshtaPapyrusData.Probe probe) {
         Either<Identifier, Chain> source = probe.source();
         if (source.left().isPresent()) {
             Identifier id = source.left().get();

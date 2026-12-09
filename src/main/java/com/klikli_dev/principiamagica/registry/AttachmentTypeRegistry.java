@@ -17,7 +17,7 @@ public class AttachmentTypeRegistry {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, PrincipiaMagica.MODID);
 
     /**
-     * What the player knows of the principles: the items read and the decrees granted. Kept on death. Synced by the readings messages, not
+     * What the player knows of the principles: the items read and the seshta granted. Kept on death. Synced by the readings messages, not
      * automatically, see the readings service, {@link Readings}.
      */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ReadingsData>> READINGS = ATTACHMENT_TYPES.register("readings",

@@ -70,7 +70,7 @@ public class FirstPrinciplesCategoryProvider extends CategoryProvider {
         this.layout().entry(settlingEntry).at(6, 0);
         settlingEntry.withParent(principlesEntry);
 
-        // The desk is for the decree notes the books hand out, so it follows discovering the libation.
+        // The desk is for the seshta papyruses the books hand out, so it follows discovering the libation.
         var scribesDeskEntry = this.add(new ScribesDeskEntry(this).generate());
         this.layout().entry(scribesDeskEntry).at(4, 2);
         scribesDeskEntry.withParent(discoveringLibationEntry);

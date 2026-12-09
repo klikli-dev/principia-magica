@@ -20,7 +20,7 @@ import java.util.List;
  * {@link #cornerRects}. {@link #contentRects} and {@link #inventoryRects} list the
  * rectangles, and a GameTest checks each lies inside its inset.
  * <p>
- * The lists that can overflow are scroll areas, see {@link #scrollAreas}: the decree row, the probe log, the candidate grid and the readings.
+ * The lists that can overflow are scroll areas, see {@link #scrollAreas}: the seshta row, the probe log, the candidate grid and the readings.
  * Each is clipped to its area and has a scrollbar in the same look.
  * <p>
  * Slot coordinates are item positions, the 18x18 slot frames are drawn one pixel before them, see {@code GolemSlotWidgets}.
@@ -133,8 +133,8 @@ public final class ScribesDeskLayout {
     }
 
     /**
-     * The decree row is a horizontal scroll area: cartouches of 22 pixels, one every 24 pixels, with the mark glyph 9 pixels below each.
-     * Nine cartouches fit, a longer decree scrolls.
+     * The seshta row is a horizontal scroll area: cartouches of 22 pixels, one every 24 pixels, with the mark glyph 9 pixels below each.
+     * Nine cartouches fit, a longer seshta scrolls.
      */
     public static final int CARTOUCHE_SIZE = 22;
     public static final int CARTOUCHE_STEP = 24;
@@ -142,29 +142,29 @@ public final class ScribesDeskLayout {
     public static final int GLYPH_SIZE = 9;
     public static final int GLYPH_Y = CARTOUCHE_Y + CARTOUCHE_SIZE + 2;
     /**
-     * The note's frame, 22 pixels, at the left of the decree row. The note is the subject of the decree, so it has its own frame, not a slot
+     * The papyrus's frame, 22 pixels, at the left of the seshta row. The papyrus is the subject of the seshta, so it has its own frame, not a slot
      * of the offering kind. The cartouches start 4 pixels right of it and end before the offering slot.
      */
-    public static final Rect DECREE_NOTE = new Rect(INSET, CARTOUCHE_Y, 22, 22);
-    public static final Rect DECREE = new Rect(DECREE_NOTE.right() + 4, CARTOUCHE_Y, 224, GLYPH_Y + GLYPH_SIZE - CARTOUCHE_Y);
+    public static final Rect SESHTA_PAPYRUS = new Rect(INSET, CARTOUCHE_Y, 22, 22);
+    public static final Rect SESHTA = new Rect(SESHTA_PAPYRUS.right() + 4, CARTOUCHE_Y, 224, GLYPH_Y + GLYPH_SIZE - CARTOUCHE_Y);
 
     /**
-     * The hint of an empty note slot: beside the slot, on the note's row, and as tall as the slot, so a one or two line block centres on it.
+     * The hint of an empty papyrus slot: beside the slot, on the papyrus's row, and as tall as the slot, so a one or two line block centres on it.
      */
-    public static final Rect NOTE_HINT = new Rect(DECREE.x(), DECREE_NOTE.y(), DECREE.width(), DECREE_NOTE.height());
-    public static final Rect DECREE_SCROLLBAR = new Rect(INSET, DECREE.bottom() + 1, DECREE.width(), 2);
+    public static final Rect PAPYRUS_HINT = new Rect(SESHTA.x(), SESHTA_PAPYRUS.y(), SESHTA.width(), SESHTA_PAPYRUS.height());
+    public static final Rect SESHTA_SCROLLBAR = new Rect(INSET, SESHTA.bottom() + 1, SESHTA.width(), 2);
 
     /**
-     * The horizontal separator between the decree row and the lower area.
+     * The horizontal separator between the seshta row and the lower area.
      */
-    public static final Rect SEPARATOR_H = new Rect(INSET, DECREE_SCROLLBAR.bottom() + 2, CONTENT.width(), 3);
+    public static final Rect SEPARATOR_H = new Rect(INSET, SESHTA_SCROLLBAR.bottom() + 2, CONTENT.width(), 3);
 
     /**
-     * The note slot sits inside {@link #DECREE_NOTE}, 3 pixels in, so its item is inside the frame. The offering slot and the action button stay
-     * at the top right, right of the decree row. Slots are item positions, the button is 20x20.
+     * The papyrus slot sits inside {@link #SESHTA_PAPYRUS}, 3 pixels in, so its item is inside the frame. The offering slot and the action button stay
+     * at the top right, right of the seshta row. Slots are item positions, the button is 20x20.
      */
-    public static final int NOTE_X = DECREE_NOTE.x() + 3;
-    public static final int NOTE_Y = DECREE_NOTE.y() + 3;
+    public static final int PAPYRUS_X = SESHTA_PAPYRUS.x() + 3;
+    public static final int PAPYRUS_Y = SESHTA_PAPYRUS.y() + 3;
     public static final int OFFERING_X = 268;
     public static final int OFFERING_Y = 30;
     public static final int ACTION_X = 288;
@@ -296,7 +296,7 @@ public final class ScribesDeskLayout {
 
     /**
      * The legend of the mark glyphs: four glyphs, right aligned on the probe header line, in the probe column. Like the rest of the probe
-     * content, it is only drawn while the decree is open.
+     * content, it is only drawn while the seshta is open.
      */
     public static final int LEGEND_STEP = 12;
     public static final Rect LEGEND = new Rect(PROBE_COLUMN.x() + contentWidth(PROBE_COLUMN) - (3 * LEGEND_STEP + GLYPH_SIZE),
@@ -360,7 +360,7 @@ public final class ScribesDeskLayout {
 
     public static final LayoutSpec LAYOUT = LayoutSpec.create(root -> {
         root.group("main", main -> {
-            main.node("note").at(NOTE_X, NOTE_Y).size(SLOT_SIZE, SLOT_SIZE);
+            main.node("papyrus").at(PAPYRUS_X, PAPYRUS_Y).size(SLOT_SIZE, SLOT_SIZE);
             main.node("offering").at(OFFERING_X, OFFERING_Y).size(SLOT_SIZE, SLOT_SIZE);
         });
 
@@ -389,10 +389,10 @@ public final class ScribesDeskLayout {
     }
 
     /**
-     * @return the cartouche of the decree position, in the unscrolled decree row.
+     * @return the cartouche of the seshta position, in the unscrolled seshta row.
      */
     public static Rect cartouche(int position) {
-        return new Rect(DECREE.x() + position * CARTOUCHE_STEP, CARTOUCHE_Y, CARTOUCHE_SIZE, CARTOUCHE_SIZE);
+        return new Rect(SESHTA.x() + position * CARTOUCHE_STEP, CARTOUCHE_Y, CARTOUCHE_SIZE, CARTOUCHE_SIZE);
     }
 
     /**
@@ -401,9 +401,9 @@ public final class ScribesDeskLayout {
     public static List<Rect> contentRects() {
         List<Rect> rects = new ArrayList<>();
         rects.add(TITLE);
-        rects.add(DECREE);
-        rects.add(DECREE_SCROLLBAR);
-        rects.add(DECREE_NOTE);
+        rects.add(SESHTA);
+        rects.add(SESHTA_SCROLLBAR);
+        rects.add(SESHTA_PAPYRUS);
         rects.add(new Rect(OFFERING_X - 1, OFFERING_Y - 1, SLOT_SIZE, SLOT_SIZE));
         rects.add(new Rect(ACTION_X, ACTION_Y, ACTION_SIZE, ACTION_SIZE));
         rects.add(LEGEND);
@@ -419,7 +419,7 @@ public final class ScribesDeskLayout {
         rects.add(TUTORIAL_FRAME);
         rects.add(TUTORIAL_TITLE);
         rects.add(TUTORIAL_BODY);
-        rects.add(NOTE_HINT);
+        rects.add(PAPYRUS_HINT);
         rects.add(TUTORIAL_PREV);
         rects.add(TUTORIAL_NEXT);
         rects.add(TUTORIAL_PAGE);
@@ -448,7 +448,7 @@ public final class ScribesDeskLayout {
      * @return the scroll areas of the upper panel: each one is clipped to its rectangle, and its scrollbar lies inside the content.
      */
     public static List<Rect> scrollAreas() {
-        return List.of(DECREE, PROBE_AREA, CANDIDATE_AREA, READINGS_AREA);
+        return List.of(SESHTA, PROBE_AREA, CANDIDATE_AREA, READINGS_AREA);
     }
     /**
      * @return the rectangles of the inventory panel's content: the main grid and the hotbar, each slot frame included.

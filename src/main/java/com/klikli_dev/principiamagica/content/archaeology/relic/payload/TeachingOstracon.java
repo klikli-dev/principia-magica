@@ -12,7 +12,7 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
 import com.klikli_dev.principiamagica.registry.RelicPayloadTypeRegistry;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -34,7 +34,7 @@ import java.util.Optional;
  * records the item with its equivalents, see {@code Readings#read}.
  * <p>
  * Only chains the player does not know yet are candidates. A candidate weighs 1, plus the mark its chain gives the open gaps of the player's
- * decrees, so a chain that fits the gaps the player is missing is more likely.
+ * seshta, so a chain that fits the gaps the player is missing is more likely.
  *
  * @param item the id of the item whose chain the ostracon records.
  */
@@ -76,7 +76,7 @@ public record TeachingOstracon(Identifier item) implements RelicPayload {
         List<RelicPayloadType.Candidate> candidates = new ArrayList<>(unknown.size());
         for (var entry : unknown.entrySet()) {
             Identifier item = entry.getValue();
-            List<Holder<Principle>> principles = Decree.expand(entry.getKey().links());
+            List<Holder<Principle>> principles = Seshta.expand(entry.getKey().links());
             double weight = (1.0 + find.relevance(principles)) * find.profile().focusScale(principles);
             candidates.add(new RelicPayloadType.Candidate(weight, random -> new TeachingOstracon(item)));
         }

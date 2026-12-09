@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.readings;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicCommands;
 import com.klikli_dev.principiamagica.content.archaeology.seal.SealCommands;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeCommands;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaCommands;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -30,9 +30,9 @@ import java.util.stream.Collectors;
  *     <li>{@code readings clear <player>}: removes every reading.</li>
  *     <li>{@code readings list <player>}: lists the read items.</li>
  *     <li>{@code readings fill <player>}: reads every item with an offering.</li>
- *     <li>{@code readings reset <player>}: a full reset for the mod: clears the readings, and resets every decree, see the decree commands.</li>
+ *     <li>{@code readings reset <player>}: a full reset for the mod: clears the readings, and resets every seshta, see the seshta commands.</li>
  * </ul>
- * The decree, relic and seal commands are attached to the same root, see {@link DecreeCommands}, {@link RelicCommands} and
+ * The seshta, relic and seal commands are attached to the same root, see {@link SeshtaCommands}, {@link RelicCommands} and
  * {@link SealCommands}. The commands write whatever the game mode of the player
  * is, so a creative account can be given readings to test with.
  */
@@ -68,7 +68,7 @@ public final class ReadingsCommands {
                         .then(Commands.literal("reset")
                                 .then(Commands.argument(PLAYER, EntityArgument.player())
                                         .executes(ReadingsCommands::reset))))
-                .then(DecreeCommands.node())
+                .then(SeshtaCommands.node())
                 .then(RelicCommands.node())
                 .then(SealCommands.node()));
     }
@@ -124,7 +124,7 @@ public final class ReadingsCommands {
     }
 
     /**
-     * Clears the readings and resets every decree: its research fact, and the book stage that hands out its note. The readings are then as they were before any decree.
+     * Clears the readings and resets every seshta: its research fact, and the book stage that hands out its papyrus. The readings are then as they were before any seshta.
      */
     private static int reset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(context, PLAYER);
@@ -134,11 +134,11 @@ public final class ReadingsCommands {
     }
 
     /**
-     * The full reset of the mod's player knowledge: the readings, and the research facts of every decree with the book stages that hand out their notes.
+     * The full reset of the mod's player knowledge: the readings, and the research facts of every seshta with the book stages that hand out their papyruses.
      */
     public static void resetFully(ServerPlayer player) {
         Readings.clear(player);
-        DecreeCommands.resetAllDecrees(player);
+        SeshtaCommands.resetAllSeshtas(player);
         Readings.syncFull(player);
     }
 }

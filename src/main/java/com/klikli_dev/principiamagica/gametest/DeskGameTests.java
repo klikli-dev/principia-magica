@@ -11,14 +11,14 @@ import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.readings.Readings;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeProgression;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
-import com.klikli_dev.principiamagica.content.research.decree.Marks;
-import com.klikli_dev.principiamagica.content.research.decree.SequenceFit;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaGaps;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaProgression;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.Marks;
+import com.klikli_dev.principiamagica.content.research.seshta.SequenceFit;
 import com.klikli_dev.principiamagica.content.research.desk.DeskActions;
 import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.DeskView;
@@ -27,7 +27,7 @@ import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlockEnti
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskMenu;
 import com.klikli_dev.principiamagica.content.research.desk.ScrollMath;
-import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
+import com.klikli_dev.principiamagica.datagen.seshta.PrincipiaSeshta;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -64,52 +64,52 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The Scribe's Desk on the server, with the natron decree from the datapack. The tests check the outcome against the decree itself, so
+ * The Scribe's Desk on the server, with the natron seshta from the datapack. The tests check the outcome against the seshta itself, so
  * they hold for every seed the gaps can get.
  */
 public class DeskGameTests {
 
-    private static final Identifier NATRON_ID = PrincipiaDecrees.NATRON.identifier();
+    private static final Identifier NATRON_ID = PrincipiaSeshta.NATRON.identifier();
 
     /**
      * The scribe half of the desks the placement tests build. Its offering half lies beside it, see {@link ScribesDeskBlock}.
      */
     private static final BlockPos DESK = new BlockPos(3, 2, 3);
 
-    private static Decree natron(GameTestHelper helper) {
-        return helper.getLevel().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
-                .get(PrincipiaDecrees.NATRON).orElseThrow().value();
+    private static Seshta natron(GameTestHelper helper) {
+        return helper.getLevel().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.SESHTA)
+                .get(PrincipiaSeshta.NATRON).orElseThrow().value();
     }
 
     /**
-     * @return a fresh natron note for the player, with its gaps picked from the player's seed.
+     * @return a fresh natron papyrus for the player, with its gaps picked from the player's seed.
      */
-    private static DecreeNoteData freshNote(GameTestHelper helper, ServerPlayer player) {
-        long seed = DecreeGaps.seedFor(player.getUUID(), NATRON_ID);
-        return DecreeNoteData.fresh(NATRON_ID, seed, DecreeGaps.positions(natron(helper), seed));
+    private static SeshtaPapyrusData freshPapyrus(GameTestHelper helper, ServerPlayer player) {
+        long seed = SeshtaGaps.seedFor(player.getUUID(), NATRON_ID);
+        return SeshtaPapyrusData.fresh(NATRON_ID, seed, SeshtaGaps.positions(natron(helper), seed));
     }
 
     /**
-     * @return a desk container holding the note, and the note data it was created with.
+     * @return a desk container holding the papyrus, and the papyrus data it was created with.
      */
-    private static SimpleContainer deskWith(DecreeNoteData data) {
+    private static SimpleContainer deskWith(SeshtaPapyrusData data) {
         SimpleContainer desk = new SimpleContainer(1);
-        desk.setItem(0, DecreeNoteItem.create(data));
+        desk.setItem(0, SeshtaPapyrusItem.create(data));
         return desk;
     }
 
-    private static DecreeNoteData dataOf(SimpleContainer desk) {
-        return DecreeNoteItem.data(desk.getItem(0)).orElseThrow();
+    private static SeshtaPapyrusData dataOf(SimpleContainer desk) {
+        return SeshtaPapyrusItem.data(desk.getItem(0)).orElseThrow();
     }
 
-    public static void natronDecreeIsRegistered(GameTestHelper helper) {
-        Decree decree = natron(helper);
-        helper.assertTrue(decree.subject().equals(PrincipiaMagica.loc("libation/natron")), "Subject is the natron entry");
-        helper.assertTrue(decree.fact().equals(PrincipiaResearch.DECREE_NATRON.id()), "Fact is the natron decree fact");
-        helper.assertTrue(decree.tier() == Decree.Tier.T1, "Natron is a T1 decree");
-        helper.assertTrue(decree.principles().size() == 6, "Natron has 6 links, got " + decree.principles().size());
-        helper.assertTrue(decree.gaps() == 5, "Natron has the tier's default gaps: five of its six positions, one anchor stays visible");
-        helper.assertTrue(decree.linking().equals(List.of(3)), "Natron links at the sap of the water");
+    public static void natronSeshtaIsRegistered(GameTestHelper helper) {
+        Seshta seshta = natron(helper);
+        helper.assertTrue(seshta.subject().equals(PrincipiaMagica.loc("libation/natron")), "Subject is the natron entry");
+        helper.assertTrue(seshta.fact().equals(PrincipiaResearch.SESHTA_NATRON.id()), "Fact is the natron seshta fact");
+        helper.assertTrue(seshta.tier() == Seshta.Tier.T1, "Natron is a T1 seshta");
+        helper.assertTrue(seshta.principles().size() == 6, "Natron has 6 links, got " + seshta.principles().size());
+        helper.assertTrue(seshta.gaps() == 5, "Natron has the tier's default gaps: five of its six positions, one anchor stays visible");
+        helper.assertTrue(seshta.linking().equals(List.of(3)), "Natron links at the sap of the water");
         helper.succeed();
     }
 
@@ -118,8 +118,8 @@ public class DeskGameTests {
      */
     public static void sacrificeProbesTheSelectedGap(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
-        DecreeNoteData before = freshNote(helper, player);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData before = freshPapyrus(helper, player);
         SimpleContainer desk = deskWith(before);
         SimpleContainer sacrifice = new SimpleContainer(1);
         sacrifice.setItem(0, new ItemStack(Items.SAND, 2));
@@ -130,15 +130,15 @@ public class DeskGameTests {
         helper.assertTrue(Readings.isRead(player, Items.SAND), "The sand is read by the sacrifice");
 
         List<Link> sand = Offerings.get(Items.SAND).orElseThrow().chain().links();
-        DecreeNoteData data = dataOf(desk);
+        SeshtaPapyrusData data = dataOf(desk);
         helper.assertTrue(data.probes().size() == 1, "One sacrifice is one row of the probe table");
         var row = data.probes().getFirst();
         helper.assertTrue(row.source().left().orElseThrow().equals(Readings.itemId(Items.SAND)), "The row is keyed by the item");
         helper.assertTrue(row.position() == gap, "The row is made on the selected gap");
-        var expected = Marks.best(Decree.expand(sand), decree.principles().get(gap));
+        var expected = Marks.best(Seshta.expand(sand), seshta.principles().get(gap));
         helper.assertTrue(row.mark() == expected, "The gap takes the best mark of the sand, expected " + expected + ", got " + row.mark());
         helper.assertTrue(data.unfilledPositions().equals(before.unfilledPositions()), "A sacrifice fills no gap");
-        helper.assertTrue(!data.solved(), "A sacrifice never solves the note");
+        helper.assertTrue(!data.solved(), "A sacrifice never solves the papyrus");
         helper.succeed();
     }
 
@@ -148,10 +148,10 @@ public class DeskGameTests {
      */
     public static void probeNeedsAnOpenSelectedGap(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
-        DecreeNoteData open = freshNote(helper, player);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData open = freshPapyrus(helper, player);
         int gap = firstGap(open);
-        DecreeNoteData partlyFilled = open.withFilled(gap, decree.principles().get(gap));
+        SeshtaPapyrusData partlyFilled = open.withFilled(gap, seshta.principles().get(gap));
         SimpleContainer desk = deskWith(partlyFilled);
         SimpleContainer sacrifice = new SimpleContainer(1);
         sacrifice.setItem(0, new ItemStack(Items.SAND, 2));
@@ -170,13 +170,13 @@ public class DeskGameTests {
      */
     public static void noneProbeRulesOutRelatedCandidates(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
-        DecreeNoteData before = everyEligibleGap(decree);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData before = everyEligibleGap(seshta);
         SimpleContainer desk = deskWith(before);
-        var sand = Decree.expand(Offerings.get(Items.SAND).orElseThrow().chain().links());
+        var sand = Seshta.expand(Offerings.get(Items.SAND).orElseThrow().chain().links());
         int gap = -1;
         for (int candidate : before.unfilledPositions()) {
-            if (Marks.best(sand, decree.principles().get(candidate)) == Mark.NONE) {
+            if (Marks.best(sand, seshta.principles().get(candidate)) == Mark.NONE) {
                 gap = candidate;
                 break;
             }
@@ -193,7 +193,7 @@ public class DeskGameTests {
         }
         Set<Identifier> expected = new HashSet<>();
         for (var candidate : PrincipiaMagicaRegistries.PRINCIPLE.listElements().toList()) {
-            if (Decree.isEligible(decree.tier(), candidate) && !Collections.disjoint(Marks.primals(candidate), sandPrimals)) {
+            if (Seshta.isEligible(seshta.tier(), candidate) && !Collections.disjoint(Marks.primals(candidate), sandPrimals)) {
                 expected.add(candidate.unwrapKey().orElseThrow().identifier());
             }
         }
@@ -201,7 +201,7 @@ public class DeskGameTests {
         Set<Identifier> crossed = new HashSet<>(dataOf(desk).gap(gap).orElseThrow().crossedOut());
         helper.assertTrue(crossed.equals(expected), "A none probe crosses out exactly the related candidates, expected " + expected + ", got " + crossed);
 
-        Identifier gapPrinciple = decree.principles().get(gap).unwrapKey().orElseThrow().identifier();
+        Identifier gapPrinciple = seshta.principles().get(gap).unwrapKey().orElseThrow().identifier();
         helper.assertTrue(!crossed.contains(gapPrinciple), "The gap's own principle is never crossed out");
 
         Identifier restored = expected.iterator().next();
@@ -215,13 +215,13 @@ public class DeskGameTests {
      */
     public static void relatedProbeRulesOutNothing(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
-        DecreeNoteData before = everyEligibleGap(decree);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData before = everyEligibleGap(seshta);
         SimpleContainer desk = deskWith(before);
-        var sand = Decree.expand(Offerings.get(Items.SAND).orElseThrow().chain().links());
+        var sand = Seshta.expand(Offerings.get(Items.SAND).orElseThrow().chain().links());
         int gap = -1;
         for (int candidate : before.unfilledPositions()) {
-            if (Marks.best(sand, decree.principles().get(candidate)) != Mark.NONE) {
+            if (Marks.best(sand, seshta.principles().get(candidate)) != Mark.NONE) {
                 gap = candidate;
                 break;
             }
@@ -238,30 +238,30 @@ public class DeskGameTests {
     /**
      * @return the gaps one click fills with the chain: the placement covering the preferred gap, else the leftmost. Empty if it does not fit.
      */
-    private static Set<Integer> clickFills(Chain chain, Decree decree, DecreeNoteData note, int preferredGap) {
-        List<SequenceFit.Fit> fits = SequenceFit.fits(Decree.expand(chain.links()), decree.principles(), note.unfilledPositions());
+    private static Set<Integer> clickFills(Chain chain, Seshta seshta, SeshtaPapyrusData papyrus, int preferredGap) {
+        List<SequenceFit.Fit> fits = SequenceFit.fits(Seshta.expand(chain.links()), seshta.principles(), papyrus.unfilledPositions());
         int chosen = SequenceFit.choose(SequenceFit.placementsOf(fits), preferredGap);
         return chosen < 0 ? Set.of() : fits.get(chosen).fills();
     }
 
     /**
-     * A fresh note of the natron decree with a gap at every position that can be a gap. The gap positions of a seeded note depend on the
-     * player, so the tests that look for a gap with a given mark use this note instead.
+     * A fresh papyrus of the natron seshta with a gap at every position that can be a gap. The gap positions of a seeded papyrus depend on the
+     * player, so the tests that look for a gap with a given mark use this papyrus instead.
      */
-    private static DecreeNoteData everyEligibleGap(Decree decree) {
+    private static SeshtaPapyrusData everyEligibleGap(Seshta seshta) {
         List<Integer> positions = new ArrayList<>();
-        for (int position = 0; position < decree.principles().size(); position++) {
-            if (Decree.isEligible(decree.tier(), decree.principles().get(position))) {
+        for (int position = 0; position < seshta.principles().size(); position++) {
+            if (Seshta.isEligible(seshta.tier(), seshta.principles().get(position))) {
                 positions.add(position);
             }
         }
-        return DecreeNoteData.fresh(NATRON_ID, 7L, positions);
+        return SeshtaPapyrusData.fresh(NATRON_ID, 7L, positions);
     }
 
     /**
-     * @return the first open gap of the note, the one the tests select.
+     * @return the first open gap of the papyrus, the one the tests select.
      */
-    private static int firstGap(DecreeNoteData data) {
+    private static int firstGap(SeshtaPapyrusData data) {
         return data.unfilledPositions().iterator().next();
     }
 
@@ -279,19 +279,19 @@ public class DeskGameTests {
         helper.assertTrue(DeskActions.modeOf(new ItemStack(Items.DIAMOND)) == DeskActions.Mode.IDLE_PROFANE, "A profane item is idle");
         helper.assertTrue(DeskActions.modeOf(ItemStack.EMPTY) == DeskActions.Mode.IDLE_EMPTY, "An empty slot is idle");
 
-        DecreeNoteData note = freshNote(helper, player);
-        SimpleContainer desk = deskWith(note);
-        int gap = firstGap(note);
+        SeshtaPapyrusData papyrus = freshPapyrus(helper, player);
+        SimpleContainer desk = deskWith(papyrus);
+        int gap = firstGap(papyrus);
         SimpleContainer offering = new SimpleContainer(1);
         offering.setItem(0, new ItemStack(Items.SAND, 2));
         helper.assertTrue(DeskActions.act(player, desk, offering, gap), "The sand is sacrificed by the one action");
         helper.assertTrue(offering.getItem(0).getCount() == 1, "The sacrifice consumes one sand");
 
         offering.setItem(0, ClayPhialItem.createFilled(dirt, 250));
-        DecreeNoteData beforePour = dataOf(desk);
+        SeshtaPapyrusData beforePour = dataOf(desk);
         helper.assertTrue(DeskActions.act(player, desk, offering, gap), "The filled phial is poured by the one action");
         helper.assertTrue(ClayPhialItem.isEmpty(offering.getItem(0)), "The pour leaves an empty phial");
-        helper.assertTrue(!dataOf(desk).equals(beforePour) || beforePour.unfilledPositions().isEmpty(), "The pour changes the note");
+        helper.assertTrue(!dataOf(desk).equals(beforePour) || beforePour.unfilledPositions().isEmpty(), "The pour changes the papyrus");
 
         offering.setItem(0, new ItemStack(Items.DIAMOND));
         helper.assertTrue(!DeskActions.act(player, desk, offering, gap), "An idle offering does nothing");
@@ -301,7 +301,7 @@ public class DeskGameTests {
 
     public static void sacrificeRefusesProfaneItems(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        DecreeNoteData before = freshNote(helper, player);
+        SeshtaPapyrusData before = freshPapyrus(helper, player);
         SimpleContainer desk = deskWith(before);
         SimpleContainer sacrifice = new SimpleContainer(1);
         sacrifice.setItem(0, new ItemStack(Items.DIAMOND, 1));
@@ -314,19 +314,19 @@ public class DeskGameTests {
 
     public static void pourFillsOnFitOrHintsByChain(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
-        DecreeNoteData before = freshNote(helper, player);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData before = freshPapyrus(helper, player);
         SimpleContainer desk = deskWith(before);
         Chain dirt = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.SAP, 1));
         SimpleContainer phial = new SimpleContainer(1);
         phial.setItem(0, ClayPhialItem.createFilled(dirt, 250));
 
-        Set<Integer> expectedFills = clickFills(dirt, decree, before, firstGap(before));
+        Set<Integer> expectedFills = clickFills(dirt, seshta, before, firstGap(before));
         helper.assertTrue(DeskActions.pour(player, desk, phial, firstGap(before)), "A filled phial is poured");
         helper.assertTrue(ClayPhialItem.isEmpty(phial.getItem(0)) && phial.getItem(0).is(ItemRegistry.CLAY_PHIAL.get()),
                 "The phial is spent and stays as an empty phial");
 
-        DecreeNoteData after = dataOf(desk);
+        SeshtaPapyrusData after = dataOf(desk);
         if (!expectedFills.isEmpty()) {
             helper.assertTrue(after.gapPositions().containsAll(expectedFills), "Fitting gaps exist");
             Set<Integer> filled = new HashSet<>();
@@ -337,8 +337,8 @@ public class DeskGameTests {
             }
             helper.assertTrue(filled.equals(expectedFills), "Exactly the fitting gaps are filled, expected " + expectedFills + ", got " + filled);
             for (int gap : filled) {
-                helper.assertTrue(after.gap(gap).orElseThrow().filled().orElseThrow().equals(decree.principles().get(gap)),
-                        "A filled gap holds the decree principle");
+                helper.assertTrue(after.gap(gap).orElseThrow().filled().orElseThrow().equals(seshta.principles().get(gap)),
+                        "A filled gap holds the seshta principle");
             }
         } else {
             helper.assertTrue(after.probes().size() == 1 && after.probes().getFirst().source().right().isPresent()
@@ -350,23 +350,23 @@ public class DeskGameTests {
 
     public static void readingFillsOnlyKnownFittingChains(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
+        Seshta seshta = natron(helper);
         Chain dirt = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.SAP, 1));
-        DecreeNoteData before = freshNote(helper, player);
+        SeshtaPapyrusData before = freshPapyrus(helper, player);
         SimpleContainer desk = deskWith(before);
 
         helper.assertTrue(!DeskActions.read(player, desk, dirt, -1), "A reading the player does not know is refused");
         helper.assertTrue(dataOf(desk).equals(before), "A refused reading changes nothing");
 
         Readings.add(player, Items.DIRT);
-        Set<Integer> expectedFills = clickFills(dirt, decree, before, -1);
+        Set<Integer> expectedFills = clickFills(dirt, seshta, before, -1);
         boolean used = DeskActions.read(player, desk, dirt, -1);
         helper.assertTrue(used == !expectedFills.isEmpty(), "A known reading is used exactly when it fits");
         if (used) {
             for (int gap : expectedFills) {
                 helper.assertTrue(dataOf(desk).gap(gap).orElseThrow().isFilled(), "The placement the click fills is filled");
             }
-            long filled = dataOf(desk).gaps().stream().filter(DecreeNoteData.Gap::isFilled).count();
+            long filled = dataOf(desk).gaps().stream().filter(SeshtaPapyrusData.Gap::isFilled).count();
             helper.assertTrue(filled == expectedFills.size(), "One click fills exactly one placement, got " + filled + " gaps");
         }
         helper.succeed();
@@ -374,7 +374,7 @@ public class DeskGameTests {
 
     public static void candidatesMustBeEligibleAndUnfilled(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        DecreeNoteData before = freshNote(helper, player);
+        SeshtaPapyrusData before = freshPapyrus(helper, player);
         SimpleContainer desk = deskWith(before);
         int gap = before.unfilledPositions().iterator().next();
         Identifier silt = PrincipiaMagica.loc("silt");
@@ -391,18 +391,18 @@ public class DeskGameTests {
 
     public static void viewNeverRevealsOpenGaps(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
-        ItemStack note = DecreeNoteItem.create(freshNote(helper, player));
-        DeskView view = DeskActions.view(player, note);
-        Set<Integer> open = DecreeNoteItem.data(note).orElseThrow().unfilledPositions();
+        Seshta seshta = natron(helper);
+        ItemStack papyrus = SeshtaPapyrusItem.create(freshPapyrus(helper, player));
+        DeskView view = DeskActions.view(player, papyrus);
+        Set<Integer> open = SeshtaPapyrusItem.data(papyrus).orElseThrow().unfilledPositions();
 
-        helper.assertTrue(view.length() == decree.principles().size(), "The view has the decree's length");
+        helper.assertTrue(view.length() == seshta.principles().size(), "The view has the seshta's length");
         for (int position = 0; position < view.length(); position++) {
             if (open.contains(position)) {
                 helper.assertTrue(view.revealed().get(position).isEmpty(), "An open gap is hidden at " + position);
             } else {
                 helper.assertTrue(view.revealed().get(position).isPresent()
-                                && view.revealed().get(position).get().equals(decree.principles().get(position)),
+                                && view.revealed().get(position).get().equals(seshta.principles().get(position)),
                         "A known position shows its principle at " + position);
             }
         }
@@ -435,9 +435,9 @@ public class DeskGameTests {
         for (var area : ScribesDeskLayout.scrollAreas()) {
             helper.assertTrue(area.insideOf(content), "Scroll area " + area + " lies outside the content inset " + content);
             helper.assertTrue(area.height() >= 4 * ScribesDeskLayout.ROW_PITCH || area.width() >= 4 * ScribesDeskLayout.CARTOUCHE_STEP
-                    || area == ScribesDeskLayout.DECREE, "Scroll area " + area + " shows at least four rows");
+                    || area == ScribesDeskLayout.SESHTA, "Scroll area " + area + " shows at least four rows");
         }
-        helper.assertTrue(ScribesDeskLayout.DECREE_SCROLLBAR.insideOf(content), "The decree scrollbar lies inside the content inset");
+        helper.assertTrue(ScribesDeskLayout.SESHTA_SCROLLBAR.insideOf(content), "The seshta scrollbar lies inside the content inset");
 
         // The lower columns never overlap, so the text and the grids of one column cannot run into the next.
         var columns = ScribesDeskLayout.columns();
@@ -490,11 +490,11 @@ public class DeskGameTests {
         helper.assertTrue(!ScribesDeskLayout.contains(next, next.x() - 1, next.y() + 1), "A point left of a button misses it");
         helper.assertTrue(!ScribesDeskLayout.contains(next, next.right(), next.y()), "The right edge lies outside a button");
 
-        // The hint of an empty note slot lies beside the slot, as tall as the slot's frame, so its one or two lines centre on it.
-        var hint = ScribesDeskLayout.NOTE_HINT;
-        helper.assertTrue(hint.insideOf(content) && hint.x() >= ScribesDeskLayout.DECREE_NOTE.right(), "The note hint lies beside the note frame");
-        helper.assertTrue(hint.y() == ScribesDeskLayout.DECREE_NOTE.y() && hint.height() == ScribesDeskLayout.DECREE_NOTE.height(),
-                "The note hint is as tall as the note frame, so it centres on it");
+        // The hint of an empty papyrus slot lies beside the slot, as tall as the slot's frame, so its one or two lines centre on it.
+        var hint = ScribesDeskLayout.PAPYRUS_HINT;
+        helper.assertTrue(hint.insideOf(content) && hint.x() >= ScribesDeskLayout.SESHTA_PAPYRUS.right(), "The papyrus hint lies beside the papyrus frame");
+        helper.assertTrue(hint.y() == ScribesDeskLayout.SESHTA_PAPYRUS.y() && hint.height() == ScribesDeskLayout.SESHTA_PAPYRUS.height(),
+                "The papyrus hint is as tall as the papyrus frame, so it centres on it");
         // A row's frame is drawn inside the row, and the row inside the rows' scissor: the first and the last visible rows, and rows at any
         // scroll position, all keep the frame.
         var rows = ScribesDeskLayout.PROBE_AREA;
@@ -574,7 +574,7 @@ public class DeskGameTests {
             helper.assertTrue(rect.insideOf(inventory), "Inventory slot frame " + rect + " lies outside the inventory inset " + inventory);
         }
 
-        helper.assertTrue(menu.getSlot(0).x == ScribesDeskLayout.NOTE_X && menu.getSlot(0).y == ScribesDeskLayout.NOTE_Y, "Note slot position");
+        helper.assertTrue(menu.getSlot(0).x == ScribesDeskLayout.PAPYRUS_X && menu.getSlot(0).y == ScribesDeskLayout.PAPYRUS_Y, "Papyrus slot position");
 
         // Every vertical list keeps its scrollbar out of its content: the content ends a bar and a gap before the list's right edge.
         var probeArea = ScribesDeskLayout.PROBE_AREA;
@@ -585,14 +585,14 @@ public class DeskGameTests {
         helper.assertTrue(gridRight <= ScribesDeskLayout.CANDIDATE_AREA.right() - ScribesDeskLayout.BAR_RESERVE,
                 "Candidate cells leave room for the candidates scrollbar");
 
-        // The note has its own frame at the left of the decree row, its item and ghost inside the frame, and the decree row clears the
+        // The papyrus has its own frame at the left of the seshta row, its item and ghost inside the frame, and the seshta row clears the
         // offering slot.
-        var note = ScribesDeskLayout.DECREE_NOTE;
-        helper.assertTrue(note.insideOf(content), "The note frame lies inside the content inset");
-        helper.assertTrue(ScribesDeskLayout.NOTE_X >= note.x() && ScribesDeskLayout.NOTE_X + 16 <= note.right()
-                && ScribesDeskLayout.NOTE_Y >= note.y() && ScribesDeskLayout.NOTE_Y + 16 <= note.bottom(), "The note item and its ghost lie inside the frame");
-        helper.assertTrue(ScribesDeskLayout.DECREE.x() >= note.right() && ScribesDeskLayout.DECREE.right() <= ScribesDeskLayout.OFFERING_X - 4,
-                "The decree row lies between the note frame and the offering slot");
+        var papyrus = ScribesDeskLayout.SESHTA_PAPYRUS;
+        helper.assertTrue(papyrus.insideOf(content), "The papyrus frame lies inside the content inset");
+        helper.assertTrue(ScribesDeskLayout.PAPYRUS_X >= papyrus.x() && ScribesDeskLayout.PAPYRUS_X + 16 <= papyrus.right()
+                && ScribesDeskLayout.PAPYRUS_Y >= papyrus.y() && ScribesDeskLayout.PAPYRUS_Y + 16 <= papyrus.bottom(), "The papyrus item and its ghost lie inside the frame");
+        helper.assertTrue(ScribesDeskLayout.SESHTA.x() >= papyrus.right() && ScribesDeskLayout.SESHTA.right() <= ScribesDeskLayout.OFFERING_X - 4,
+                "The seshta row lies between the papyrus frame and the offering slot");
 
         // The legend sits on the probe header line, right aligned, and clears the header title.
         var legend = ScribesDeskLayout.LEGEND;
@@ -622,61 +622,61 @@ public class DeskGameTests {
                 "First player inventory slot position");
         helper.assertTrue(menu.getSlot(menu.slots.size() - 1).y == ScribesDeskLayout.PLAYER_HOTBAR_Y, "Last hotbar slot position");
         helper.assertTrue(menu.slots.size() == 2 + ScribesDeskLayout.PLAYER_MAIN_ROWS * ScribesDeskLayout.PLAYER_COLUMNS + ScribesDeskLayout.PLAYER_COLUMNS,
-                "The menu has the note, the offering slot and the player inventory");
+                "The menu has the papyrus, the offering slot and the player inventory");
         for (int index = 0; index < 2; index++) {
             var slot = menu.getSlot(index);
             helper.assertTrue(ScribesDeskLayout.slotFrame(slot.x, slot.y).insideOf(content), "Slot " + index + " frame lies inside the upper inset");
         }
         helper.succeed();
     }
-    public static void solvedNoteReadGrantsTheFact(GameTestHelper helper) {
+    public static void solvedPapyrusReadGrantsTheFact(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
-        DecreeNoteData open = freshNote(helper, player);
-        helper.assertTrue(DecreeProgression.read(player, open) == DecreeProgression.ReadResult.NOT_SOLVED, "An unsolved note grants nothing");
-        helper.assertTrue(!ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.DECREE_NATRON.id()),
-                "The fact stays closed for an open note");
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData open = freshPapyrus(helper, player);
+        helper.assertTrue(SeshtaProgression.read(player, open) == SeshtaProgression.ReadResult.NOT_SOLVED, "An unsolved papyrus grants nothing");
+        helper.assertTrue(!ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.SESHTA_NATRON.id()),
+                "The fact stays closed for an open papyrus");
 
-        DecreeNoteData solved = solvedNote(decree, open);
-        helper.assertTrue(solved.solved(), "Filling every gap solves the note");
-        helper.assertTrue(DecreeProgression.read(player, solved) == DecreeProgression.ReadResult.GRANTED, "A solved note is read");
-        helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.DECREE_NATRON.id()),
-                "Reading the natron note grants the natron fact");
+        SeshtaPapyrusData solved = solvedPapyrus(seshta, open);
+        helper.assertTrue(solved.solved(), "Filling every gap solves the papyrus");
+        helper.assertTrue(SeshtaProgression.read(player, solved) == SeshtaProgression.ReadResult.GRANTED, "A solved papyrus is read");
+        helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.SESHTA_NATRON.id()),
+                "Reading the natron papyrus grants the natron fact");
         helper.succeed();
     }
 
     /**
-     * Reading a solved note twice. The first read grants the fact, the second says it is known, and nothing is granted twice. Using the note
-     * in the hand is a success for a solved note, and a failure for an open one, so the hand's use always reports something.
+     * Reading a solved papyrus twice. The first read grants the fact, the second says it is known, and nothing is granted twice. Using the papyrus
+     * in the hand is a success for a solved papyrus, and a failure for an open one, so the hand's use always reports something.
      */
-    public static void solvedNoteReadTwiceReportsTheKnownFact(GameTestHelper helper) {
+    public static void solvedPapyrusReadTwiceReportsTheKnownFact(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Decree decree = natron(helper);
-        DecreeNoteData open = freshNote(helper, player);
-        DecreeNoteData solved = solvedNote(decree, open);
+        Seshta seshta = natron(helper);
+        SeshtaPapyrusData open = freshPapyrus(helper, player);
+        SeshtaPapyrusData solved = solvedPapyrus(seshta, open);
 
-        helper.assertTrue(DecreeProgression.read(player, solved) == DecreeProgression.ReadResult.GRANTED, "The first read grants the fact");
-        helper.assertTrue(DecreeProgression.read(player, solved) == DecreeProgression.ReadResult.ALREADY_KNOWN,
+        helper.assertTrue(SeshtaProgression.read(player, solved) == SeshtaProgression.ReadResult.GRANTED, "The first read grants the fact");
+        helper.assertTrue(SeshtaProgression.read(player, solved) == SeshtaProgression.ReadResult.ALREADY_KNOWN,
                 "The second read reports that the fact is known");
-        helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.DECREE_NATRON.id()),
+        helper.assertTrue(ResearchServices.state().getStateFor(player).hasFact(PrincipiaResearch.SESHTA_NATRON.id()),
                 "The fact stays granted after the second read");
 
-        player.setItemInHand(InteractionHand.MAIN_HAND, DecreeNoteItem.create(solved));
-        helper.assertTrue(ItemRegistry.DECREE_NOTE.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS,
-                "Using a solved note in the hand succeeds, again");
-        player.setItemInHand(InteractionHand.MAIN_HAND, DecreeNoteItem.create(open));
-        helper.assertTrue(ItemRegistry.DECREE_NOTE.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND) == InteractionResult.FAIL,
-                "Using an open note in the hand fails");
+        player.setItemInHand(InteractionHand.MAIN_HAND, SeshtaPapyrusItem.create(solved));
+        helper.assertTrue(ItemRegistry.SESHTA_PAPYRUS.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS,
+                "Using a solved papyrus in the hand succeeds, again");
+        player.setItemInHand(InteractionHand.MAIN_HAND, SeshtaPapyrusItem.create(open));
+        helper.assertTrue(ItemRegistry.SESHTA_PAPYRUS.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND) == InteractionResult.FAIL,
+                "Using an open papyrus in the hand fails");
         helper.succeed();
     }
 
     /**
-     * @return the note with every gap of the open note filled with the decree's principle.
+     * @return the papyrus with every gap of the open papyrus filled with the seshta's principle.
      */
-    private static DecreeNoteData solvedNote(Decree decree, DecreeNoteData open) {
-        DecreeNoteData solved = open;
+    private static SeshtaPapyrusData solvedPapyrus(Seshta seshta, SeshtaPapyrusData open) {
+        SeshtaPapyrusData solved = open;
         for (int gap : open.unfilledPositions()) {
-            solved = solved.withFilled(gap, decree.principles().get(gap));
+            solved = solved.withFilled(gap, seshta.principles().get(gap));
         }
         return solved;
     }
@@ -725,36 +725,36 @@ public class DeskGameTests {
     }
 
     /**
-     * Breaking the offering half removes the scribe half too, and drops exactly one desk item and the note of the scribe half.
+     * Breaking the offering half removes the scribe half too, and drops exactly one desk item and the papyrus of the scribe half.
      */
-    public static void breakingOfferingHalfDropsOneDeskAndTheNote(GameTestHelper helper) {
+    public static void breakingOfferingHalfDropsOneDeskAndThePapyrus(GameTestHelper helper) {
         breakDeskAndCheckDrops(helper, true, false);
     }
 
     /**
-     * Breaking the scribe half removes the offering half too, and drops exactly one desk item and the note.
+     * Breaking the scribe half removes the offering half too, and drops exactly one desk item and the papyrus.
      */
-    public static void breakingScribeHalfDropsOneDeskAndTheNote(GameTestHelper helper) {
+    public static void breakingScribeHalfDropsOneDeskAndThePapyrus(GameTestHelper helper) {
         breakDeskAndCheckDrops(helper, false, false);
     }
 
     /**
-     * Creative breaks drop nothing: no desk item, and no note.
+     * Creative breaks drop nothing: no desk item, and no papyrus.
      */
     public static void creativeBreakDropsNothing(GameTestHelper helper) {
         breakDeskAndCheckDrops(helper, true, true);
     }
 
     /**
-     * Using the offering half opens the menu of the scribe half, which holds the note: the offering half's scribe position is the scribe
-     * half's, and the menu of that position holds the note. The menu is built without sending it, the test client cannot take the screen.
+     * Using the offering half opens the menu of the scribe half, which holds the papyrus: the offering half's scribe position is the scribe
+     * half's, and the menu of that position holds the papyrus. The menu is built without sending it, the test client cannot take the screen.
      */
     public static void offeringHalfOpensTheScribeMenu(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Direction facing = Direction.NORTH;
         helper.assertTrue(placeDesk(helper, player, DESK, facing), "The desk is placed");
         ScribesDeskBlockEntity desk = helper.getBlockEntity(DESK, ScribesDeskBlockEntity.class);
-        desk.setItem(0, DecreeNoteItem.create(freshNote(helper, player)));
+        desk.setItem(0, SeshtaPapyrusItem.create(freshPapyrus(helper, player)));
 
         BlockPos offering = helper.absolutePos(DESK.relative(facing.getClockWise()));
         BlockPos scribe = ScribesDeskBlock.scribePos(offering, helper.getLevel().getBlockState(offering));
@@ -764,7 +764,7 @@ public class DeskGameTests {
         player.setPos(Vec3.atCenterOf(helper.absolutePos(DESK)));
         AbstractContainerMenu menu = ScribesDeskBlock.menuProvider(scribe).createMenu(0, player.getInventory(), player);
         helper.assertTrue(menu instanceof ScribesDeskMenu, "The desk menu is a ScribesDeskMenu");
-        helper.assertTrue(((ScribesDeskMenu) menu).hasNote(), "The menu holds the scribe half's note");
+        helper.assertTrue(((ScribesDeskMenu) menu).hasPapyrus(), "The menu holds the scribe half's papyrus");
         helper.assertTrue(((ScribesDeskMenu) menu).stillValid(player), "The menu is valid for the player at the desk");
         helper.succeed();
     }
@@ -809,8 +809,8 @@ public class DeskGameTests {
     }
 
     /**
-     * Places a desk with a note, breaks one half with the survival player's game mode, the way a click does, and checks what is left: both
-     * halves are gone, and the drops are one desk item and the note. In creative the note and the item do not drop.
+     * Places a desk with a papyrus, breaks one half with the survival player's game mode, the way a click does, and checks what is left: both
+     * halves are gone, and the drops are one desk item and the papyrus. In creative the papyrus and the item do not drop.
      */
     private static void breakDeskAndCheckDrops(GameTestHelper helper, boolean breakOffering, boolean creative) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
@@ -818,27 +818,27 @@ public class DeskGameTests {
         Direction facing = Direction.SOUTH;
         BlockPos offering = DESK.relative(facing.getClockWise());
         helper.assertTrue(placeDesk(helper, player, DESK, facing), "The desk is placed");
-        DecreeNoteData note = freshNote(helper, player);
-        helper.getBlockEntity(DESK, ScribesDeskBlockEntity.class).setItem(0, DecreeNoteItem.create(note));
+        SeshtaPapyrusData papyrus = freshPapyrus(helper, player);
+        helper.getBlockEntity(DESK, ScribesDeskBlockEntity.class).setItem(0, SeshtaPapyrusItem.create(papyrus));
 
         player.gameMode.destroyBlock(helper.absolutePos(breakOffering ? offering : DESK));
 
         helper.assertTrue(helper.getBlockState(DESK).isAir() && helper.getBlockState(offering).isAir(), "Breaking one half removes both");
         int desks = 0;
-        int notes = 0;
+        int papyruses = 0;
         for (ItemEntity entity : itemsNear(helper, DESK)) {
             ItemStack stack = entity.getItem();
             if (stack.is(ItemRegistry.SCRIBES_DESK.get())) {
                 desks += stack.getCount();
-            } else if (stack.is(ItemRegistry.DECREE_NOTE.get())) {
-                notes++;
-                helper.assertTrue(DecreeNoteItem.data(stack).orElseThrow().equals(note), "The dropped note is the note of the desk");
+            } else if (stack.is(ItemRegistry.SESHTA_PAPYRUS.get())) {
+                papyruses++;
+                helper.assertTrue(SeshtaPapyrusItem.data(stack).orElseThrow().equals(papyrus), "The dropped papyrus is the papyrus of the desk");
             }
         }
         int expectedDesks = creative ? 0 : 1;
-        int expectedNotes = creative ? 0 : 1;
+        int expectedPapyruses = creative ? 0 : 1;
         helper.assertTrue(desks == expectedDesks, "Expected " + expectedDesks + " desk item(s) dropped, got " + desks);
-        helper.assertTrue(notes == expectedNotes, "Expected " + expectedNotes + " note(s) dropped, got " + notes);
+        helper.assertTrue(papyruses == expectedPapyruses, "Expected " + expectedPapyruses + " papyrus(s) dropped, got " + papyruses);
         helper.succeed();
     }
 

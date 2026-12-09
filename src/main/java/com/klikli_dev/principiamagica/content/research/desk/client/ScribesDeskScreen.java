@@ -16,9 +16,9 @@ import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.VerticalAlignment;
 import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.research.desk.DeskView;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout.Rect;
@@ -43,13 +43,13 @@ import java.util.Set;
  * The Scribe's Desk screen, laid out like the golem GUI: an upper panel and a separate player inventory panel below it.
  * <p>
  * The screen composes the parts of the desk and routes the input to them, and it owns their lifecycle: the widgets of the panels, the slot
- * frames, the info button and the tutorial. The upper panel has a title band, the decree row ({@link DeskDecreeRow}), and the note slot and
+ * frames, the info button and the tutorial. The upper panel has a title band, the seshta row ({@link DeskSeshtaRow}), and the papyrus slot and
  * the offering panel ({@link DeskOfferingPanel}) beside it. The lower area has the probe column ({@link DeskProbeColumn}, with the legend of the
- * marks), the candidate column ({@link DeskCandidateColumn}) and the readings column ({@link DeskReadingsColumn}). Once the decree is solved, the
+ * marks), the candidate column ({@link DeskCandidateColumn}) and the readings column ({@link DeskReadingsColumn}). Once the seshta is solved, the
  * solved panel ({@link DeskSolvedPanel}) takes the lower area instead. The selected gap and the probe tracking are in {@link DeskState}.
  * <p>
  * Everything the desk asks for goes to the server, which validates it, see {@link ScribesDeskMenu}. The parts only draw what the server sent in
- * the {@link DeskView} and what the note holds.
+ * the {@link DeskView} and what the papyrus holds.
  */
 public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> implements GuiHost, NoSightEye {
 
@@ -58,7 +58,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
      */
     private final DeskState state = new DeskState();
 
-    private final DeskDecreeRow decreeRow = new DeskDecreeRow(this.font, this.menu, this.state);
+    private final DeskSeshtaRow seshtaRow = new DeskSeshtaRow(this.font, this.menu, this.state);
     private final DeskProbeColumn probeColumn = new DeskProbeColumn(this.font, this.state);
     private final DeskCandidateColumn candidateColumn = new DeskCandidateColumn(this.font, this.state);
     private final DeskReadingsColumn readingsColumn = new DeskReadingsColumn(this.font, this.menu, this.state);
@@ -66,7 +66,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     private final DeskSolvedPanel solvedPanel = new DeskSolvedPanel(this.font);
 
     /**
-     * The vanilla frame of the offering slot, kept so it can be hidden while there is no note.
+     * The vanilla frame of the offering slot, kept so it can be hidden while there is no papyrus.
      */
     private AbstractWidget offeringFrame;
 
@@ -87,7 +87,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         this.addGuiWidget(new GuiSpriteWidget(this.leftPos + inventory.x(), this.topPos + inventory.y(), inventory.width(), inventory.height(),
                 style.sprite(BuiltinGuiParts.PLAYER_INVENTORY_BACKGROUND, GuiStyles.sprite("inventory_panel"))));
 
-        // The title band: the decree's name, or the desk's, centred on the band like the golem's name on its cartouche.
+        // The title band: the seshta's name, or the desk's, centred on the band like the golem's name on its cartouche.
         Rect title = ScribesDeskLayout.TITLE;
         this.addGuiWidget(new LabelWidget(this.leftPos + title.x(), this.topPos + title.y(), title.width(), title.height(), this::deskName)
                 .withStyle(style)
@@ -96,24 +96,24 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
                 .withAlignment(HorizontalAlignment.CENTER, VerticalAlignment.MIDDLE)
                 .withMaxLines(1));
 
-        // The hint of an empty note slot, beside the note's frame and centred on it, so the text sits in the middle of the frame. It is empty
-        // while there is a note.
-        Rect hint = ScribesDeskLayout.NOTE_HINT;
-        this.addGuiWidget(new LabelWidget(this.leftPos + hint.x(), this.topPos + hint.y(), hint.width(), hint.height(), this::noteHint)
+        // The hint of an empty papyrus slot, beside the papyrus's frame and centred on it, so the text sits in the middle of the frame. It is empty
+        // while there is a papyrus.
+        Rect hint = ScribesDeskLayout.PAPYRUS_HINT;
+        this.addGuiWidget(new LabelWidget(this.leftPos + hint.x(), this.topPos + hint.y(), hint.width(), hint.height(), this::papyrusHint)
                 .withStyle(style)
                 .withAlignment(HorizontalAlignment.LEFT, VerticalAlignment.MIDDLE));
 
         // Slot frames for every menu slot, with the golem helper: the frame sprite is drawn one pixel before the item position.
         ContentRect screen = new ContentRect(this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
         GuiSprite slot = style.sprite(BuiltinGuiParts.PLAYER_SLOT, GuiStyles.sprite("slot"));
-        // The note has its own frame, drawn as a widget so the item is drawn over it. Slot 0 is the note, the others get the vanilla frame.
-        Rect note = ScribesDeskLayout.DECREE_NOTE;
-        this.addGuiWidget(new GuiSpriteWidget(this.leftPos + note.x(), this.topPos + note.y(), note.width(), note.height(),
-                DeskSprites.SLOT_DECREE));
+        // The papyrus has its own frame, drawn as a widget so the item is drawn over it. Slot 0 is the papyrus, the others get the vanilla frame.
+        Rect papyrus = ScribesDeskLayout.SESHTA_PAPYRUS;
+        this.addGuiWidget(new GuiSpriteWidget(this.leftPos + papyrus.x(), this.topPos + papyrus.y(), papyrus.width(), papyrus.height(),
+                DeskSprites.SLOT_SESHTA));
         for (int index = 1; index < this.menu.slots.size(); index++) {
             AbstractWidget frame = this.addGuiWidget(GolemSlotWidgets.background(screen, this.menu.getSlot(index), slot, -1, -1));
             if (index == 1) {
-                // Slot 1 is the offering slot, its frame follows the note, see extractRenderState.
+                // Slot 1 is the offering slot, its frame follows the papyrus, see extractRenderState.
                 this.offeringFrame = frame;
             }
         }
@@ -140,12 +140,12 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * Draws the screen. The offering frame is only there with a note, like the offering slot itself.
+     * Draws the screen. The offering frame is only there with a papyrus, like the offering slot itself.
      */
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (this.offeringFrame != null) {
-            this.offeringFrame.visible = this.menu.hasNote();
+            this.offeringFrame.visible = this.menu.hasPapyrus();
         }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
@@ -156,28 +156,28 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * Draws the desk's parts in order: the offering panel, then, with a known note and decree, the decree row, the separator, and the lower
+     * Draws the desk's parts in order: the offering panel, then, with a known papyrus and seshta, the seshta row, the separator, and the lower
      * area, which is the solved panel or the three columns.
      */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         DeskPointer pointer = DeskPointer.of(mouseX, mouseY, this.leftPos, this.topPos);
-        Optional<DecreeNoteData> data = DecreeNoteItem.data(this.menu.getSlot(0).getItem());
-        Optional<Decree> decree = data.flatMap(this::decree);
+        Optional<SeshtaPapyrusData> data = SeshtaPapyrusItem.data(this.menu.getSlot(0).getItem());
+        Optional<Seshta> seshta = data.flatMap(this::seshta);
 
         this.offeringPanel.draw(graphics, pointer);
 
-        // Without a known note or decree, the hint is a widget, see init, and there is nothing else to draw.
-        if (data.isEmpty() || decree.isEmpty()) {
+        // Without a known papyrus or seshta, the hint is a widget, see init, and there is nothing else to draw.
+        if (data.isEmpty() || seshta.isEmpty()) {
             return;
         }
 
         this.state.trackProbes(data.get(), this.gameTime());
         this.ensureSelection(data.get());
-        this.updateLengths(data.get(), decree.get());
+        this.updateLengths(data.get(), seshta.get());
 
         Set<Integer> hint = this.readingsColumn.hintGaps(pointer);
-        this.decreeRow.draw(graphics, pointer, data.get(), hint, this.gameTime());
+        this.seshtaRow.draw(graphics, pointer, data.get(), hint, this.gameTime());
 
         DeskSprites.SEPARATOR_H.extractRenderState(graphics, ScribesDeskLayout.SEPARATOR_H.x(), ScribesDeskLayout.SEPARATOR_H.y(),
                 ScribesDeskLayout.SEPARATOR_H.width(), ScribesDeskLayout.SEPARATOR_H.height());
@@ -188,7 +188,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
         }
 
         this.probeColumn.draw(graphics, pointer, data.get());
-        this.candidateColumn.draw(graphics, pointer, data.get(), decree.get());
+        this.candidateColumn.draw(graphics, pointer, data.get(), seshta.get());
         this.readingsColumn.draw(graphics, pointer, data.get());
 
         Rect probeSeparator = ScribesDeskLayout.SEPARATOR_PROBES;
@@ -201,10 +201,10 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     /**
      * Sets the length of every scroll area for this frame, so that hit tests and drawing agree.
      */
-    private void updateLengths(DecreeNoteData data, Decree decree) {
-        this.decreeRow.updateLength();
+    private void updateLengths(SeshtaPapyrusData data, Seshta seshta) {
+        this.seshtaRow.updateLength();
         this.probeColumn.updateLength(data);
-        this.candidateColumn.updateLength(decree);
+        this.candidateColumn.updateLength(seshta);
         this.readingsColumn.updateLength();
     }
 
@@ -229,19 +229,19 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
             return true;
         }
 
-        Optional<DecreeNoteData> data = DecreeNoteItem.data(this.menu.getSlot(0).getItem());
+        Optional<SeshtaPapyrusData> data = SeshtaPapyrusItem.data(this.menu.getSlot(0).getItem());
         if (data.isEmpty() || data.get().solved()) {
             return super.mouseClicked(event, doubleClick);
         }
         this.ensureSelection(data.get());
-        this.decree(data.get()).ifPresent(decree -> this.updateLengths(data.get(), decree));
+        this.seshta(data.get()).ifPresent(seshta -> this.updateLengths(data.get(), seshta));
 
-        if (this.decreeRow.click(x, y, data.get())) {
+        if (this.seshtaRow.click(x, y, data.get())) {
             return true;
         }
 
-        Optional<Decree> decree = this.decree(data.get());
-        if (decree.isPresent() && this.candidateColumn.click(x, y, data.get(), decree.get())) {
+        Optional<Seshta> seshta = this.seshta(data.get());
+        if (seshta.isPresent() && this.candidateColumn.click(x, y, data.get(), seshta.get())) {
             return true;
         }
 
@@ -252,7 +252,7 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * The mouse wheel scrolls the list under the cursor, if there is one: the decree row, the probes, the candidates or the readings.
+     * The mouse wheel scrolls the list under the cursor, if there is one: the seshta row, the probes, the candidates or the readings.
      */
     private boolean deskMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         double x = mouseX - this.leftPos;
@@ -267,19 +267,19 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     }
 
     /**
-     * The lists of the desk, all scrolled the same way: the decree row, the probes, the candidates and the readings.
+     * The lists of the desk, all scrolled the same way: the seshta row, the probes, the candidates and the readings.
      */
     private List<DeskScrollArea> scrollAreas() {
-        return List.of(this.decreeRow.scroll(), this.probeColumn.scroll(), this.candidateColumn.scroll(), this.readingsColumn.scroll());
+        return List.of(this.seshtaRow.scroll(), this.probeColumn.scroll(), this.candidateColumn.scroll(), this.readingsColumn.scroll());
     }
 
     /**
-     * Presses a scrollbar of a list that overflows: grabs its thumb or pages it. Only with a note, since only then are the lists drawn.
+     * Presses a scrollbar of a list that overflows: grabs its thumb or pages it. Only with a papyrus, since only then are the lists drawn.
      *
      * @return true if a scrollbar took the press.
      */
     private boolean pressScrollBar(double x, double y) {
-        if (DecreeNoteItem.data(this.menu.getSlot(0).getItem()).isEmpty()) {
+        if (SeshtaPapyrusItem.data(this.menu.getSlot(0).getItem()).isEmpty()) {
             return false;
         }
         for (DeskScrollArea list : this.scrollAreas()) {
@@ -320,37 +320,37 @@ public class ScribesDeskScreen extends AbstractContainerScreen<ScribesDeskMenu> 
     /**
      * Keeps the selection of the desk, see {@link DeskState#ensureSelection}. The candidates start again when the selection moves on.
      */
-    private void ensureSelection(DecreeNoteData data) {
+    private void ensureSelection(SeshtaPapyrusData data) {
         if (this.state.ensureSelection(data)) {
             this.candidateColumn.scrollToStart();
         }
     }
 
     /**
-     * The title of the desk: the decree's name with a note, the desk's own name without.
+     * The title of the desk: the seshta's name with a papyrus, the desk's own name without.
      */
     private Component deskName() {
-        Optional<DecreeNoteData> data = DecreeNoteItem.data(this.menu.getSlot(0).getItem());
+        Optional<SeshtaPapyrusData> data = SeshtaPapyrusItem.data(this.menu.getSlot(0).getItem());
         return data.isPresent()
-                ? Component.translatable(Util.makeDescriptionId("decree", data.get().decree()))
+                ? Component.translatable(Util.makeDescriptionId("seshta", data.get().seshta()))
                 : Component.translatable("block.principiamagica.scribes_desk");
     }
 
     /**
-     * The hint of the empty note slot: shown while there is no note, or the note's decree is unknown. Empty otherwise.
+     * The hint of the empty papyrus slot: shown while there is no papyrus, or the papyrus's seshta is unknown. Empty otherwise.
      */
-    private Component noteHint() {
-        Optional<DecreeNoteData> data = DecreeNoteItem.data(this.menu.getSlot(0).getItem());
-        boolean empty = data.isEmpty() || this.decree(data.get()).isEmpty();
-        return empty ? Component.translatable("gui.principiamagica.scribes_desk.no_note") : Component.empty();
+    private Component papyrusHint() {
+        Optional<SeshtaPapyrusData> data = SeshtaPapyrusItem.data(this.menu.getSlot(0).getItem());
+        boolean empty = data.isEmpty() || this.seshta(data.get()).isEmpty();
+        return empty ? Component.translatable("gui.principiamagica.scribes_desk.no_papyrus") : Component.empty();
     }
 
-    private Optional<Decree> decree(DecreeNoteData data) {
+    private Optional<Seshta> seshta(SeshtaPapyrusData data) {
         if (this.minecraft == null || this.minecraft.level == null) {
             return Optional.empty();
         }
-        return this.minecraft.level.registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE)
-                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.DECREE, data.decree()))
+        return this.minecraft.level.registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.SESHTA)
+                .get(ResourceKey.create(PrincipiaMagicaRegistries.Keys.SESHTA, data.seshta()))
                 .map(Holder.Reference::value);
     }
 

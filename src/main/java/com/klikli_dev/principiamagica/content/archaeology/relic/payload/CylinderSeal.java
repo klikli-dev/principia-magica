@@ -20,8 +20,8 @@ import java.util.List;
 
 /**
  * A cylinder seal, found in the field: a seal attuned to one family or polarity, see {@link Attunement}. It is revealed at full charges. The
- * seal is a probe of the note at the Scribe's Desk, so its candidates are the six attunements, and its weight favours the attunements the
- * site focuses on. It needs no open decree to be found, so a player can stockpile seals.
+ * seal is a probe of the papyrus at the Scribe's Desk, so its candidates are the six attunements, and its weight favours the attunements the
+ * site focuses on. It needs no open seshta to be found, so a player can stockpile seals.
  *
  * @param attunement the family or polarity the seal is attuned to.
  */
@@ -32,7 +32,7 @@ public record CylinderSeal(Attunement attunement) implements RelicPayload {
     ).apply(instance, CylinderSeal::new));
 
     /**
-     * The weight of the type among the types of a find. A seal is rarer than an ostracon: a seal is a whole probe of the note, so it is the
+     * The weight of the type among the types of a find. A seal is rarer than an ostracon: a seal is a whole probe of the papyrus, so it is the
      * find to wait for. The site profiles raise it where the seals belong, see {@link FindProfile#typeWeights}.
      */
     public static final double TYPE_WEIGHT = 0.5;
@@ -48,7 +48,7 @@ public record CylinderSeal(Attunement attunement) implements RelicPayload {
     }
 
     /**
-     * One candidate per attunement, whether or not a decree is open: a seal can be stored and probed later, so every player may find one. A
+     * One candidate per attunement, whether or not a seshta is open: a seal can be stored and probed later, so every player may find one. A
      * family that the profile's focus names weighs up to {@code 1 + focusBoost} times as much as the others. Polarities are not in the focus,
      * so they keep their weight.
      */

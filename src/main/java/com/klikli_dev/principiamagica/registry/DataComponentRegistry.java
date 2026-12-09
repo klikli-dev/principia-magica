@@ -19,7 +19,7 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
@@ -59,18 +59,18 @@ public class DataComponentRegistry {
     );
 
     /**
-     * Progress of a decree note: its gaps, what is filled, the probe log and the crossed out candidates.
+     * Progress of a seshta papyrus: its gaps, what is filled, the probe log and the crossed out candidates.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DecreeNoteData>> DECREE_NOTE = DATA_COMPONENTS.registerComponentType("decree_note", builder -> builder
-            .persistent(DecreeNoteData.CODEC)
-            .networkSynchronized(DecreeNoteData.STREAM_CODEC)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SeshtaPapyrusData>> SESHTA_PAPYRUS = DATA_COMPONENTS.registerComponentType("seshta_papyrus", builder -> builder
+            .persistent(SeshtaPapyrusData.CODEC)
+            .networkSynchronized(SeshtaPapyrusData.STREAM_CODEC)
     );
 
     /**
-     * The decree of a note that was handed out by the book and is not bound to a player yet. Such a note has no {@link #DECREE_NOTE} data:
-     * its gaps depend on the player who binds it, see {@code DecreeNoteItem#bind}.
+     * The seshta of a papyrus that was handed out by the book and is not bound to a player yet. Such a papyrus has no {@link #SESHTA_PAPYRUS} data:
+     * its gaps depend on the player who binds it, see {@code SeshtaPapyrusItem#bind}.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> UNBOUND_DECREE = DATA_COMPONENTS.registerComponentType("unbound_decree", builder -> builder
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> UNBOUND_SESHTA = DATA_COMPONENTS.registerComponentType("unbound_seshta", builder -> builder
             .persistent(Identifier.CODEC)
             .networkSynchronized(Identifier.STREAM_CODEC)
     );

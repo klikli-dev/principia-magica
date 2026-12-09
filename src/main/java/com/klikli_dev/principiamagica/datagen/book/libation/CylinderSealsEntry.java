@@ -16,7 +16,7 @@ import com.klikli_dev.principiamagica.registry.ItemRegistry;
  * recharged.
  * <p>
  * The entry hangs from the encrusted relics, which are the only way to find a seal. A seal is found in a relic like any other payload, and
- * it probes the note at the Scribe's Desk whether or not a decree is open.
+ * it probes the note at the Scribe's Desk whether or not a seshta is open.
  */
 public class CylinderSealsEntry extends PrincipiaEntryProvider {
 

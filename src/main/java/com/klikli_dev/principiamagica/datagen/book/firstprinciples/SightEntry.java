@@ -47,7 +47,7 @@ public class SightEntry extends PrincipiaEntryProvider {
                 While the sight lasts, an eye opens beside the hotbar, as a tenth slot. Scroll past the ninth slot, or press the eye key, to select it, then hold the eye on a thing for a moment to read it. In the inventory screens, an eye slot beside the hotbar row turns the cursor into an eye, and hovering a stack reads it. Clicking anywhere leaves the eye.""");
 
         this.notebookPage("excavation", """
-                While the sight lasts, the ground tells me what it hides. Suspicious sand and gravel show a faint gleam through a block or two of earth, so I can find the buried finds before I dig. Hold the eye on the suspicious ground, and it says what the find leans toward: the principle of its site, and whether that principle answers a gap in the decree I am working on.""");
+                While the sight lasts, the ground tells me what it hides. Suspicious sand and gravel show a faint gleam through a block or two of earth, so I can find the buried finds before I dig. Hold the eye on the suspicious ground, and it says what the find leans toward: the principle of its site, and whether that principle answers a gap in the seshta I am working on.""");
 
         this.scribePage("scribe",
                 "Let the eyes be painted with the black of the far lands, and the hidden things shall be seen. Who goes forth without it goes forth blind.");

@@ -8,8 +8,8 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfile;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
-import com.klikli_dev.principiamagica.content.research.decree.Marks;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.Marks;
 import com.klikli_dev.principiamagica.registry.MobEffectRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import io.netty.buffer.ByteBuf;
@@ -30,7 +30,7 @@ import java.util.Optional;
 
 /**
  * The Sight's preview of a suspicious block, before it is brushed: what the find leans toward. The lean is the principle of the site's focus that
- * best answers an open gap of the player's decrees, and the {@link Mark} of that answer. With no open gap, it is the first principle of the focus,
+ * best answers an open gap of the player's seshta, and the {@link Mark} of that answer. With no open gap, it is the first principle of the focus,
  * with no mark.
  * <p>
  * The loot of a block is rolled only when it is brushed, so the preview does not roll it. It reads the site the block lies in, from its loot table,
@@ -91,7 +91,7 @@ public final class SightPreview {
      * earlier principle of the focus.
      *
      * @param focus   the principles of the site focus, in the order of the profile.
-     * @param answers the principles at the open gaps of the player's decrees. Empty if the player has no open gap.
+     * @param answers the principles at the open gaps of the player's seshta. Empty if the player has no open gap.
      * @return the lean, or empty if the focus is empty.
      */
     public static Optional<Lean> lean(List<Holder<Principle>> focus, List<Holder<Principle>> answers) {
@@ -120,11 +120,11 @@ public final class SightPreview {
     }
 
     /**
-     * @return the principles at the open gaps of the player's decrees. Empty if the player has no open decree, see {@link RelicFind#of}.
+     * @return the principles at the open gaps of the player's seshta. Empty if the player has no open seshta, see {@link RelicFind#of}.
      */
     private static List<Holder<Principle>> openGapAnswers(ServerPlayer player, FindProfile profile) {
         List<Holder<Principle>> answers = new ArrayList<>();
-        for (RelicFind.OpenDecree open : RelicFind.of(player, profile).openDecrees()) {
+        for (RelicFind.OpenSeshta open : RelicFind.of(player, profile).openSeshtas()) {
             for (int gap : open.gaps()) {
                 answers.add(open.principles().get(gap));
             }

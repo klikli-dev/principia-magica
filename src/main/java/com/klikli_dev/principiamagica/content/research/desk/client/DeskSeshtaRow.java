@@ -7,8 +7,8 @@ package com.klikli_dev.principiamagica.content.research.desk.client;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
 import com.klikli_dev.principiamagica.content.research.desk.DeskView;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout.Rect;
@@ -26,21 +26,21 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The decree row of the Scribe's Desk: a cartouche per position of the decree, the revealed principle or a question mark. Under each open gap
- * is its best mark so far. The row scrolls sideways when the decree is longer than the row. A click on an open gap selects it, see
+ * The seshta row of the Scribe's Desk: a cartouche per position of the seshta, the revealed principle or a question mark. Under each open gap
+ * is its best mark so far. The row scrolls sideways when the seshta is longer than the row. A click on an open gap selects it, see
  * {@link DeskState}, and its tooltip says what the gap is and what could fill it.
  */
-final class DeskDecreeRow {
+final class DeskSeshtaRow {
 
     private static final int FLASH_COLOR = 0x66FFFFFF;
 
     private final Font font;
     private final ScribesDeskMenu menu;
     private final DeskState state;
-    private final DeskScrollArea scroll = new DeskScrollArea(ScribesDeskLayout.DECREE, true, ScribesDeskLayout.CARTOUCHE_STEP,
-            ScribesDeskLayout.DECREE_SCROLLBAR);
+    private final DeskScrollArea scroll = new DeskScrollArea(ScribesDeskLayout.SESHTA, true, ScribesDeskLayout.CARTOUCHE_STEP,
+            ScribesDeskLayout.SESHTA_SCROLLBAR);
 
-    DeskDecreeRow(Font font, ScribesDeskMenu menu, DeskState state) {
+    DeskSeshtaRow(Font font, ScribesDeskMenu menu, DeskState state) {
         this.font = font;
         this.menu = menu;
         this.state = state;
@@ -51,7 +51,7 @@ final class DeskDecreeRow {
     }
 
     /**
-     * Sets the length of the decree row for this frame: one cartouche step per position, the last cartouche ends the row.
+     * Sets the length of the seshta row for this frame: one cartouche step per position, the last cartouche ends the row.
      */
     void updateLength() {
         DeskView view = this.menu.view();
@@ -59,12 +59,12 @@ final class DeskDecreeRow {
     }
 
     /**
-     * Draws the decree row. The cartouches of the gaps a hovered reading would fill are outlined. A gap under the mouse has its tooltip.
+     * Draws the seshta row. The cartouches of the gaps a hovered reading would fill are outlined. A gap under the mouse has its tooltip.
      *
      * @param hint the open gaps the hovered reading would fill
      * @param now  the game time, for the flashing gaps
      */
-    void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, DecreeNoteData data, Set<Integer> hint, long now) {
+    void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, SeshtaPapyrusData data, Set<Integer> hint, long now) {
         DeskView view = this.menu.view();
         Rect area = this.scroll.area();
 
@@ -118,7 +118,7 @@ final class DeskDecreeRow {
      *
      * @return true if the click is on an open gap, false if it is not, so the click goes on to the other columns.
      */
-    boolean click(double x, double y, DecreeNoteData data) {
+    boolean click(double x, double y, SeshtaPapyrusData data) {
         if (!this.scroll.contains(x, y)) {
             return false;
         }
@@ -136,7 +136,7 @@ final class DeskDecreeRow {
     /**
      * Draws the mark under an open gap's cartouche: the gap's best mark so far. Nothing is drawn while no probe has marked the gap.
      */
-    private void drawGlyphBelow(GuiGraphicsExtractor graphics, DecreeNoteData data, int position, int x) {
+    private void drawGlyphBelow(GuiGraphicsExtractor graphics, SeshtaPapyrusData data, int position, int x) {
         if (data.gap(position).isEmpty() || data.gap(position).get().isFilled()) {
             return;
         }
@@ -150,13 +150,13 @@ final class DeskDecreeRow {
      * The tooltip of an open gap's cartouche: its best mark and the probes that achieved it, and a hint about what fills it. The hint shows
      * the known links around the gap and "?" for the others, and never the gap's own principle.
      */
-    private List<Component> gapTooltip(DecreeNoteData data, int position) {
+    private List<Component> gapTooltip(SeshtaPapyrusData data, int position) {
         List<Component> lines = new ArrayList<>();
         Optional<Mark> best = data.bestMark(position);
         if (best.isPresent()) {
             lines.add(Component.translatable("tooltip.principiamagica.scribes_desk.best_mark", DeskText.markLabel(best.get())));
             List<Component> achieved = new ArrayList<>();
-            for (DecreeNoteData.Probe probe : data.probes()) {
+            for (SeshtaPapyrusData.Probe probe : data.probes()) {
                 if (probe.markAt(position).filter(mark -> mark == best.get()).isPresent()) {
                     achieved.add(DeskText.sourceName(probe));
                 }
@@ -172,7 +172,7 @@ final class DeskDecreeRow {
 
     /**
      * The known links around a position, two each side: the principle name where it is revealed, "?" where it is not. The ends of the
-     * decree are marked as "(start)" and "(end)".
+     * seshta are marked as "(start)" and "(end)".
      */
     private String neighbourhood(int position) {
         DeskView view = this.menu.view();

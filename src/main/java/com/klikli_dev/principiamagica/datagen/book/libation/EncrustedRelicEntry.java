@@ -12,7 +12,7 @@ import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 /**
- * The encrusted relics: the finds of the brush, their drying on the Drying Slab, the inscribed ostraca and the decree tablets.
+ * The encrusted relics: the finds of the brush, their drying on the Drying Slab, the inscribed ostraca and the seshta tablets.
  * <p>
  * The entry hangs from the Drying Slab entry, so the book requires that entry to be viewed once. A newcomer who finds a relic gets that
  * fact at once, see {@code RelicFind#discover}, so the entry opens for them without the earlier entries.
@@ -28,7 +28,7 @@ public class EncrustedRelicEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.notebookPage("notebook", """
-                The brush brings up more than sherds. Some finds are crusted with silt and salt, and the crust hides what was kept in the house of the scribes: an ostracon with a reading on it, or a tablet of a decree. In the field the crust is unreadable, so it is carried home as it is.""");
+                The brush brings up more than sherds. Some finds are crusted with silt and salt, and the crust hides what was kept in the house of the scribes: an ostracon with a reading on it, or a tablet of a seshta. In the field the crust is unreadable, so it is carried home as it is.""");
 
         this.notebookPage("drying", """
                 Lay the encrusted relic on the drying slab. In the light the crust dries and crumbles off, and what was inside is left in the output. It takes a full minute in full light: daylight, or a torch set beside the slab, which gives the same light. A hopper or a pipe can feed the slab too, since the slab needs no one to know what it holds.""");
@@ -37,7 +37,7 @@ public class EncrustedRelicEntry extends PrincipiaEntryProvider {
                 A teaching ostracon is a scribe's exercise, read in the hand: I learn the principles of the thing it teaches, and they are mine for good. A formula ostracon is a carved chain. Pour it into the offering slot of the Scribe's Desk, like a clay phial: it fills the gaps its chain fits, and otherwise probes the selected gap.""");
 
         this.notebookPage("tablets", """
-                A weathered decree tablet is the note of a decree with some of its gaps already filled. A complete decree tablet is solved: read it in the hand, and the decree is granted, as if I had solved it at the desk. The finds favour the decrees I have taken up and have not solved yet.""");
+                A weathered seshta tablet is the note of a seshta with some of its gaps already filled. A complete seshta tablet is solved: read it in the hand, and the seshta is granted, as if I had solved it at the desk. The finds favour the seshta I have taken up and have not solved yet.""");
 
         this.scribePage("scribe",
                 "The crust is the field's, and the clay under it is the house's. What the house kept is read in the light.");

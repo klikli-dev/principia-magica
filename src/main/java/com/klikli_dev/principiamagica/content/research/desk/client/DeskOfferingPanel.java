@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The offering panel of the Scribe's Desk: the ghost of the note slot while it is empty, the offering slot's ghost, and the action button beside
+ * The offering panel of the Scribe's Desk: the ghost of the papyrus slot while it is empty, the offering slot's ghost, and the action button beside
  * the offering slot. The button shows the action the offering decides on, see {@link DeskActions}, with the exact consequence as its tooltip,
  * or why it is idle. A click on the button sends the action to the server.
  */
@@ -50,17 +50,17 @@ final class DeskOfferingPanel {
     }
 
     /**
-     * Draws the note's ghost while the note slot is empty, and with a note, the offering slot's ghost and the action button, with its tooltip.
-     * The offering slot is only there with a note, like the offering frame, see the screen.
+     * Draws the papyrus's ghost while the papyrus slot is empty, and with a papyrus, the offering slot's ghost and the action button, with its tooltip.
+     * The offering slot is only there with a papyrus, like the offering frame, see the screen.
      */
     void draw(GuiGraphicsExtractor graphics, DeskPointer pointer) {
-        // The empty note slot shows its ghost at the item position, the same origin an item in the slot is drawn at.
+        // The empty papyrus slot shows its ghost at the item position, the same origin an item in the slot is drawn at.
         if (this.menu.getSlot(0).getItem().isEmpty()) {
-            DeskSprites.SLOT_DECREE_GHOST.extractRenderState(graphics, ScribesDeskLayout.NOTE_X, ScribesDeskLayout.NOTE_Y, 16, 16);
+            DeskSprites.SLOT_SESHTA_GHOST.extractRenderState(graphics, ScribesDeskLayout.PAPYRUS_X, ScribesDeskLayout.PAPYRUS_Y, 16, 16);
         }
 
-        // Without a note the offering slot, its ghost and the action button are not there.
-        if (!this.menu.hasNote()) {
+        // Without a papyrus the offering slot, its ghost and the action button are not there.
+        if (!this.menu.hasPapyrus()) {
             return;
         }
 
@@ -94,7 +94,7 @@ final class DeskOfferingPanel {
             return false;
         }
         DeskActions.Mode mode = DeskActions.modeOf(this.menu.offering());
-        if (this.menu.hasNote() && !isIdle(mode) && (this.state.selectedGap() >= 0 || mode == DeskActions.Mode.SEAL)) {
+        if (this.menu.hasPapyrus() && !isIdle(mode) && (this.state.selectedGap() >= 0 || mode == DeskActions.Mode.SEAL)) {
             Networking.sendToServer(MessageScribesDeskAction.act(this.state.selectedGap()));
         }
         return true;

@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
 import com.klikli_dev.principiamagica.content.sight.SightPreview;
 import com.klikli_dev.principiamagica.content.sight.SightPreview.Lean;
 import com.klikli_dev.principiamagica.registry.MobEffectRegistry;

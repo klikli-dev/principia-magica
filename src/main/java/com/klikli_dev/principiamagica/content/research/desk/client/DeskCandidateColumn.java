@@ -6,8 +6,8 @@ package com.klikli_dev.principiamagica.content.research.desk.client;
 
 import com.klikli_dev.principiamagica.client.principle.PrincipleRenderer;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout.Rect;
 import com.klikli_dev.principiamagica.network.Networking;
@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The candidate column of the Scribe's Desk, in the middle of the lower area: the grid of the principles the decree's tier allows, for the
+ * The candidate column of the Scribe's Desk, in the middle of the lower area: the grid of the principles the seshta's tier allows, for the
  * selected gap. A click on a candidate rules it out, or restores it. Ruled out candidates are crossed.
  */
 final class DeskCandidateColumn {
@@ -46,9 +46,9 @@ final class DeskCandidateColumn {
     /**
      * Sets the length of the candidate grid for this frame, so that hit tests and drawing agree.
      */
-    void updateLength(Decree decree) {
+    void updateLength(Seshta seshta) {
         int columns = ScribesDeskLayout.CANDIDATE_COLUMNS;
-        this.scroll.length(((eligible(decree.tier()).size() + columns - 1) / columns) * ScribesDeskLayout.ROW_PITCH);
+        this.scroll.length(((eligible(seshta.tier()).size() + columns - 1) / columns) * ScribesDeskLayout.ROW_PITCH);
     }
 
     /**
@@ -62,14 +62,14 @@ final class DeskCandidateColumn {
      * Draws the candidate column: the header with the selected gap, then the grid of eligible principles. With every gap filled, the column
      * says so, wrapped inside its width.
      */
-    void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, DecreeNoteData data, Decree decree) {
+    void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, SeshtaPapyrusData data, Seshta seshta) {
         if (this.state.selectedGap() < 0) {
-            // With open gaps, the column asks for one. With none left, it says the decree is complete.
+            // With open gaps, the column asks for one. With none left, it says the seshta is complete.
             String key = data.unfilledPositions().isEmpty() ? "gui.principiamagica.scribes_desk.all_filled" : "gui.principiamagica.scribes_desk.select_gap";
             DeskDrawing.hint(graphics, this.font, Component.translatable(key), ScribesDeskLayout.CANDIDATE_COLUMN);
             return;
         }
-        DecreeNoteData.Gap gap = data.gap(this.state.selectedGap()).orElseThrow();
+        SeshtaPapyrusData.Gap gap = data.gap(this.state.selectedGap()).orElseThrow();
         Rect header = ScribesDeskLayout.HEADER_CANDIDATES;
         DeskDrawing.header(graphics, this.font, header, Component.translatable("gui.principiamagica.scribes_desk.candidates"));
 
@@ -78,7 +78,7 @@ final class DeskCandidateColumn {
                     Optional.empty(), pointer.mouseX(), pointer.mouseY());
         }
 
-        List<Holder.Reference<Principle>> candidates = eligible(decree.tier());
+        List<Holder.Reference<Principle>> candidates = eligible(seshta.tier());
         Rect area = this.scroll.area();
         this.scroll.clip(graphics);
         for (int index = 0; index < candidates.size(); index++) {
@@ -107,7 +107,7 @@ final class DeskCandidateColumn {
      *
      * @return true if the click is on a candidate cell, false if it is not, so the click goes on to the other columns.
      */
-    boolean click(double x, double y, DecreeNoteData data, Decree decree) {
+    boolean click(double x, double y, SeshtaPapyrusData data, Seshta seshta) {
         int gapPosition = this.state.selectedGap();
         if (gapPosition < 0 || !this.scroll.contains(x, y)) {
             return false;
@@ -118,9 +118,9 @@ final class DeskCandidateColumn {
         int column = (int) (x - area.x()) / ScribesDeskLayout.CANDIDATE_STEP_X;
         int inCell = (int) (x - area.x()) % ScribesDeskLayout.CANDIDATE_STEP_X;
         int index = row * columns + column;
-        List<Holder.Reference<Principle>> candidates = eligible(decree.tier());
+        List<Holder.Reference<Principle>> candidates = eligible(seshta.tier());
         if (row >= 0 && column < columns && inCell < ScribesDeskLayout.CANDIDATE_CELL && index < candidates.size()) {
-            DecreeNoteData.Gap gap = data.gap(gapPosition).orElseThrow();
+            SeshtaPapyrusData.Gap gap = data.gap(gapPosition).orElseThrow();
             Identifier id = candidates.get(index).unwrapKey().orElseThrow().identifier();
             Networking.sendToServer(MessageScribesDeskAction.candidate(gapPosition, id, !isRuledOut(gap, candidates.get(index))));
             return true;
@@ -128,15 +128,15 @@ final class DeskCandidateColumn {
         return false;
     }
 
-    private static List<Holder.Reference<Principle>> eligible(Decree.Tier tier) {
+    private static List<Holder.Reference<Principle>> eligible(Seshta.Tier tier) {
         List<Holder.Reference<Principle>> eligible = new ArrayList<>();
         PrincipiaMagicaRegistries.PRINCIPLE.listElements()
-                .filter(holder -> Decree.isEligible(tier, holder))
+                .filter(holder -> Seshta.isEligible(tier, holder))
                 .forEach(eligible::add);
         return eligible;
     }
 
-    private static boolean isRuledOut(DecreeNoteData.Gap gap, Holder<Principle> principle) {
+    private static boolean isRuledOut(SeshtaPapyrusData.Gap gap, Holder<Principle> principle) {
         Optional<Identifier> id = principle.unwrapKey().map(key -> key.identifier());
         return id.isPresent() && gap.crossedOut().contains(id.get());
     }

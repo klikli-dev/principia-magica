@@ -39,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 /**
- * The Scribe's Desk: where decree notes are solved. It is two blocks wide, like a bed. The scribe half is the one that was placed, and it
+ * The Scribe's Desk: where seshta papyruses are solved. It is two blocks wide, like a bed. The scribe half is the one that was placed, and it
  * holds the {@link ScribesDeskBlockEntity}. The offering half lies beside it, on the side the facing turns clockwise, and both halves open
  * the same menu. The desk faces the player who placed it.
  * <p>
@@ -155,8 +155,8 @@ public class ScribesDeskBlock extends BaseEntityBlock {
 
     /**
      * Breaking either half removes both. The loot is in the scribe half only, so it drops one desk item: when the offering half is broken
-     * the scribe half's loot is dropped here, and the scribe half is removed without a second drop. The note drops with the scribe half's
-     * block entity. In creative nothing drops: the note is cleared first.
+     * the scribe half's loot is dropped here, and the scribe half is removed without a second drop. The papyrus drops with the scribe half's
+     * block entity. In creative nothing drops: the papyrus is cleared first.
      */
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
@@ -190,7 +190,7 @@ public class ScribesDeskBlock extends BaseEntityBlock {
     }
 
     /**
-     * @return the menu of the desk whose scribe half is at the given position. Its note is the scribe half's block entity.
+     * @return the menu of the desk whose scribe half is at the given position. Its papyrus is the scribe half's block entity.
      */
     public static MenuProvider menuProvider(BlockPos scribePos) {
         return new SimpleMenuProvider((containerId, inventory, menuPlayer) -> new ScribesDeskMenu(containerId, inventory, scribePos),
@@ -198,7 +198,7 @@ public class ScribesDeskBlock extends BaseEntityBlock {
     }
 
     /**
-     * Either half opens the menu of the scribe half, which holds the note.
+     * Either half opens the menu of the scribe half, which holds the papyrus.
      */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {

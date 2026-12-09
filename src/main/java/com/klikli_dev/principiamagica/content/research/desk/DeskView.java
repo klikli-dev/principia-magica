@@ -6,7 +6,7 @@ package com.klikli_dev.principiamagica.content.research.desk;
 
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.SequenceFit;
+import com.klikli_dev.principiamagica.content.research.seshta.SequenceFit;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -17,17 +17,17 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * What the Scribe's Desk menu shows that the client cannot work out itself. The decree sequence is hidden from clients, so the server
+ * What the Scribe's Desk menu shows that the client cannot work out itself. The seshta sequence is hidden from clients, so the server
  * sends the principles it may show, and which of the player's readings fit and where.
  *
- * @param length   the length of the decree sequence, in expanded positions.
+ * @param length   the length of the seshta sequence, in expanded positions.
  * @param revealed one entry per position: the principle if it is known or filled, empty for an unfilled gap.
- * @param fitting  the readings of the player that fit the decree and fill at least one open gap.
+ * @param fitting  the readings of the player that fit the seshta and fill at least one open gap.
  */
 public record DeskView(int length, List<Optional<Holder<Principle>>> revealed, List<Fitting> fitting) {
 
     /**
-     * A reading of the player that fits the decree. A click fills one of its placements, see {@link SequenceFit#choose}.
+     * A reading of the player that fits the seshta. A click fills one of its placements, see {@link SequenceFit#choose}.
      *
      * @param chain      the reading.
      * @param placements the open gaps of each place the reading fits, in offset order, each sorted.

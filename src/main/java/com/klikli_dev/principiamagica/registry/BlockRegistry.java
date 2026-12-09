@@ -107,7 +107,7 @@ public class BlockRegistry {
                     .noOcclusion());
 
     /**
-     * Where decree notes are solved, see {@link ScribesDeskBlock}.
+     * Where seshta papyruses are solved, see {@link ScribesDeskBlock}.
      */
     public static final DeferredBlock<ScribesDeskBlock> SCRIBES_DESK = BLOCKS.registerBlock("scribes_desk", ScribesDeskBlock::new,
             () -> BlockBehaviour.Properties.of()

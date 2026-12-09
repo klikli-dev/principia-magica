@@ -34,7 +34,7 @@ public class ExcavationSitesEntry extends PrincipiaEntryProvider {
                 Ocean ruins are soaked in sap, silt, mire and bitumen. Their finds lean to formula ostraca for the dark unions: the steeping jar, the alembic and the natron bed. The rarer ones carry the cistern leads, brine, sinew and veil.""");
 
         this.notebookPage("trail", """
-                Trail ruins are the most generous site in the field, and they are loam, sap and silt. Weathered decree tablets come up most often here, and so do the formula ostraca for quickened clay, the axioms, the kudurru, and the chains of the scribe's desk.""");
+                Trail ruins are the most generous site in the field, and they are loam, sap and silt. Weathered seshta tablets come up most often here, and so do the formula ostraca for quickened clay, the axioms, the kudurru, and the chains of the scribe's desk.""");
 
         this.scribePage("scribe",
                 "The ground keeps a record of its own. Each ruin holds what its people held most, and the hand that digs learns it from the dust.");

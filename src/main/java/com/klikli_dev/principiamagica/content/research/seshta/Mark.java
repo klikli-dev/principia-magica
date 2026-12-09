@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.research.decree;
+package com.klikli_dev.principiamagica.content.research.seshta;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;

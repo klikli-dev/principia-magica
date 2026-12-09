@@ -15,7 +15,7 @@ import java.util.Optional;
  * The find profiles of the archaeology sites. The datagen writes each one inline into the loot modifier of its table, see
  * {@code PrincipiaMagicaGlobalLootModifierProvider}, so a datapack can tune a site by editing its modifier JSON.
  * <p>
- * Each site has a principle focus and a research focus, from the design notes. The principle focus is the list of principles in the
+ * Each site has a principle focus and a research focus, from the design papyruses. The principle focus is the list of principles in the
  * profile. The research focus is the payload types that lean toward the readings the site is known for, in the type weights.
  * <ul>
  *     <li>Desert wells and pyramids: Silt, Ash, Gleam. Libation and purification: Natron, Wabet Basin, Drying Slab, Glaze and Shard
@@ -23,7 +23,7 @@ import java.util.Optional;
  *     <li>Warm and cold ocean ruins: Sap, Silt, Mire, Bitumen. Dissolution and dark union: Steeping Jar, Alembic, Natron Bed, and the T2
  *     Cistern leads Brine, Sinew and Veil. Formula ostraca lean that way.</li>
  *     <li>Trail ruins: Loam, Sap, Silt. Golems and practical craft: Quickened Clay, Axioms (Loam, Shard, Mire cores), Kudurru and the
- *     Scribe's Desk chains. Weathered decree tablets, formula ostraca and cylinder seals (the clay of the craft) lean that way.</li>
+ *     Scribe's Desk chains. Weathered seshta tablets, formula ostraca and cylinder seals (the clay of the craft) lean that way.</li>
  * </ul>
  * A table that has no profile gets {@link FindProfile#DEFAULT}.
  */
@@ -59,7 +59,7 @@ public final class FindProfiles {
     public static final FindProfile TRAIL = new FindProfile(
             0.4,
             Map.of(
-                    PrincipiaMagica.loc("weathered_decree"), 1.5,
+                    PrincipiaMagica.loc("weathered_seshta"), 1.5,
                     PrincipiaMagica.loc("formula_ostracon"), 1.25,
                     PrincipiaMagica.loc("cylinder_seal"), 1.25),
             List.of(

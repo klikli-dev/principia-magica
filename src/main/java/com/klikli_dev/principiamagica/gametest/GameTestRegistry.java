@@ -1010,11 +1010,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISCOVERY_UNLOCKS_THE_ENCRUSTED_RELICS_ENTRY =
             TEST_FUNCTIONS.register("discovery_unlocks_the_encrusted_relics_entry", () -> RelicGameTests::discoveryUnlocksTheEncrustedRelicsEntry);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_DECREE_IS_CLOSED =
-            TEST_FUNCTIONS.register("solved_decree_is_closed", () -> RelicGameTests::solvedDecreeIsClosed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_SESHTA_IS_CLOSED =
+            TEST_FUNCTIONS.register("solved_seshta_is_closed", () -> RelicGameTests::solvedSeshtaIsClosed);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WEATHERED_DECREE_IS_PARTLY_FILLED =
-            TEST_FUNCTIONS.register("weathered_decree_is_partly_filled", () -> RelicGameTests::weatheredDecreeIsPartlyFilled);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WEATHERED_SESHTA_IS_PARTLY_FILLED =
+            TEST_FUNCTIONS.register("weathered_seshta_is_partly_filled", () -> RelicGameTests::weatheredSeshtaIsPartlyFilled);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BRUSH_FIND_REPLACES_VANILLA_LOOT =
             TEST_FUNCTIONS.register("brush_find_replaces_vanilla_loot", () -> RelicGameTests::brushFindReplacesVanillaLoot);
@@ -1025,8 +1025,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_FIND_MODIFIERS_ARE_LOADED_INTO_THE_LOOT_PIPELINE =
             TEST_FUNCTIONS.register("relic_find_modifiers_are_loaded_into_the_loot_pipeline", () -> RelicGameTests::relicFindModifiersAreLoadedIntoTheLootPipeline);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT =
-            TEST_FUNCTIONS.register("complete_decree_is_solved_and_grants_its_fact", () -> RelicGameTests::completeDecreeIsSolvedAndGrantsItsFact);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COMPLETE_SESHTA_IS_SOLVED_AND_GRANTS_ITS_FACT =
+            TEST_FUNCTIONS.register("complete_seshta_is_solved_and_grants_its_fact", () -> RelicGameTests::completeSeshtaIsSolvedAndGrantsItsFact);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES =
             TEST_FUNCTIONS.register("focus_scales_chains_by_their_focus_principles", () -> RelicGameTests::focusScalesChainsByTheirFocusPrinciples);
@@ -1317,98 +1317,98 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
 
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_FILL_THE_COUNT =
-            TEST_FUNCTIONS.register("decree_gaps_fill_the_count", () -> DecreeGameTests::decreeGapsFillTheCountOnEligiblePositions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_GAPS_FILL_THE_COUNT =
+            TEST_FUNCTIONS.register("seshta_gaps_fill_the_count", () -> SeshtaGameTests::seshtaGapsFillTheCountOnEligiblePositions);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_ARE_DETERMINISTIC =
-            TEST_FUNCTIONS.register("decree_gaps_are_deterministic", () -> DecreeGameTests::decreeGapsAreDeterministicPerSeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_GAPS_ARE_DETERMINISTIC =
+            TEST_FUNCTIONS.register("seshta_gaps_are_deterministic", () -> SeshtaGameTests::seshtaGapsAreDeterministicPerSeed);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_FAVOUR_LINKING =
-            TEST_FUNCTIONS.register("decree_gaps_favour_linking", () -> DecreeGameTests::decreeGapsFavourLinkingPositions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_GAPS_FAVOUR_LINKING =
+            TEST_FUNCTIONS.register("seshta_gaps_favour_linking", () -> SeshtaGameTests::seshtaGapsFavourLinkingPositions);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_SKIP_EXALTED =
-            TEST_FUNCTIONS.register("decree_gaps_skip_exalted", () -> DecreeGameTests::decreeGapsSkipExaltedAtT1);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_GAPS_SKIP_EXALTED =
+            TEST_FUNCTIONS.register("seshta_gaps_skip_exalted", () -> SeshtaGameTests::seshtaGapsSkipExaltedAtT1);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GAPS_AVOID_SHARED_ANSWERS =
-            TEST_FUNCTIONS.register("decree_gaps_avoid_shared_answers", () -> DecreeGameTests::decreeGapsAvoidSharedAnswers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_GAPS_AVOID_SHARED_ANSWERS =
+            TEST_FUNCTIONS.register("seshta_gaps_avoid_shared_answers", () -> SeshtaGameTests::seshtaGapsAvoidSharedAnswers);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_SEED_PER_PLAYER =
-            TEST_FUNCTIONS.register("decree_seed_per_player", () -> DecreeGameTests::decreeSeedDiffersPerPlayer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_SEED_PER_PLAYER =
+            TEST_FUNCTIONS.register("seshta_seed_per_player", () -> SeshtaGameTests::seshtaSeedDiffersPerPlayer);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_NETWORK_CODEC_KNOWN_PACK =
-            TEST_FUNCTIONS.register("decree_network_codec_known_pack", () -> DecreeGameTests::networkCodecDecodesKnownPackWithoutGaps);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_NETWORK_CODEC_KNOWN_PACK =
+            TEST_FUNCTIONS.register("seshta_network_codec_known_pack", () -> SeshtaGameTests::networkCodecDecodesKnownPackWithoutGaps);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_MARKS_EXACT_TWIN_KIN_NONE =
-            TEST_FUNCTIONS.register("decree_marks_exact_twin_kin_none", () -> DecreeGameTests::marksExactTwinKinNone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_MARKS_EXACT_TWIN_KIN_NONE =
+            TEST_FUNCTIONS.register("seshta_marks_exact_twin_kin_none", () -> SeshtaGameTests::marksExactTwinKinNone);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_MARKS_BEST =
-            TEST_FUNCTIONS.register("decree_marks_best", () -> DecreeGameTests::marksBestIsStrongestOverProbes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_MARKS_BEST =
+            TEST_FUNCTIONS.register("seshta_marks_best", () -> SeshtaGameTests::marksBestIsStrongestOverProbes);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_SINGLE_LINK =
-            TEST_FUNCTIONS.register("decree_fit_single_link", () -> DecreeGameTests::fitSingleLinkFillsItsAnswer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_FIT_SINGLE_LINK =
+            TEST_FUNCTIONS.register("seshta_fit_single_link", () -> SeshtaGameTests::fitSingleLinkFillsItsAnswer);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_NEEDS_UNFILLED_GAP =
-            TEST_FUNCTIONS.register("decree_fit_needs_unfilled_gap", () -> DecreeGameTests::fitNeedsAnUnfilledGap);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_FIT_NEEDS_UNFILLED_GAP =
+            TEST_FUNCTIONS.register("seshta_fit_needs_unfilled_gap", () -> SeshtaGameTests::fitNeedsAnUnfilledGap);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_INSIDE =
-            TEST_FUNCTIONS.register("decree_fit_inside", () -> DecreeGameTests::fitMustLieInsideTheDecree);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_FIT_INSIDE =
+            TEST_FUNCTIONS.register("seshta_fit_inside", () -> SeshtaGameTests::fitMustLieInsideTheSeshta);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_ALL_PLACEMENTS =
-            TEST_FUNCTIONS.register("decree_fit_all_placements", () -> DecreeGameTests::fitEnumeratesEveryPlacement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_FIT_ALL_PLACEMENTS =
+            TEST_FUNCTIONS.register("seshta_fit_all_placements", () -> SeshtaGameTests::fitEnumeratesEveryPlacement);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_MULTIPLICITY =
-            TEST_FUNCTIONS.register("decree_fit_multiplicity", () -> DecreeGameTests::fitMultiplicityCountsConsecutiveLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_FIT_MULTIPLICITY =
+            TEST_FUNCTIONS.register("seshta_fit_multiplicity", () -> SeshtaGameTests::fitMultiplicityCountsConsecutiveLinks);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_REJECTS_MISMATCH =
-            TEST_FUNCTIONS.register("decree_fit_rejects_mismatch", () -> DecreeGameTests::fitRejectsMismatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_FIT_REJECTS_MISMATCH =
+            TEST_FUNCTIONS.register("seshta_fit_rejects_mismatch", () -> SeshtaGameTests::fitRejectsMismatch);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_FIT_CHOOSES_ONE_PLACEMENT =
-            TEST_FUNCTIONS.register("decree_fit_chooses_one_placement", () -> DecreeGameTests::fitChoosesOnePlacement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_FIT_CHOOSES_ONE_PLACEMENT =
+            TEST_FUNCTIONS.register("seshta_fit_chooses_one_placement", () -> SeshtaGameTests::fitChoosesOnePlacement);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_VALIDATION =
-            TEST_FUNCTIONS.register("decree_validation", () -> DecreeGameTests::decreeValidationRejectsImpossibleDecrees);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_VALIDATION =
+            TEST_FUNCTIONS.register("seshta_validation", () -> SeshtaGameTests::seshtaValidationRejectsImpossibleSeshtas);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_DEFAULT_GAPS =
-            TEST_FUNCTIONS.register("decree_default_gaps", () -> DecreeGameTests::decreeDefaultGapsHideEveryPositionButTheAnchors);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_DEFAULT_GAPS =
+            TEST_FUNCTIONS.register("seshta_default_gaps", () -> SeshtaGameTests::seshtaDefaultGapsHideEveryPositionButTheAnchors);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_DEFAULT_ANCHORS =
-            TEST_FUNCTIONS.register("decree_default_anchors", () -> DecreeGameTests::decreeDefaultAnchorsAreMostlyNonLinking);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_DEFAULT_ANCHORS =
+            TEST_FUNCTIONS.register("seshta_default_anchors", () -> SeshtaGameTests::seshtaDefaultAnchorsAreMostlyNonLinking);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_NEEDS_THE_ENTRY_READ =
-            TEST_FUNCTIONS.register("note_needs_the_entry_read", () -> DecreeNoteGameTests::noteNeedsTheEntryRead);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_NEEDS_THE_ENTRY_READ =
+            TEST_FUNCTIONS.register("note_needs_the_entry_read", () -> SeshtaPapyrusGameTests::papyrusNeedsTheEntryRead);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_COSTS_ONE_CLAY_BALL =
-            TEST_FUNCTIONS.register("note_costs_one_clay_ball", () -> DecreeNoteGameTests::noteCostsOneClayBallAndGivesOneUnboundNote);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_COSTS_ONE_CLAY_BALL =
+            TEST_FUNCTIONS.register("note_costs_one_clay_ball", () -> SeshtaPapyrusGameTests::papyrusCostsOneClayBallAndGivesOneUnboundPapyrus);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_FAILS_WITHOUT_CLAY =
-            TEST_FUNCTIONS.register("note_fails_without_a_clay_ball", () -> DecreeNoteGameTests::noteFailsWithoutAClayBall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_FAILS_WITHOUT_CLAY =
+            TEST_FUNCTIONS.register("note_fails_without_a_clay_ball", () -> SeshtaPapyrusGameTests::papyrusFailsWithoutAClayBall);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_IS_REPEATABLE =
-            TEST_FUNCTIONS.register("note_is_repeatable_for_each_clay_ball", () -> DecreeNoteGameTests::noteIsRepeatableForEveryClayBall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_IS_REPEATABLE =
+            TEST_FUNCTIONS.register("note_is_repeatable_for_each_clay_ball", () -> SeshtaPapyrusGameTests::papyrusIsRepeatableForEveryClayBall);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_DOES_NOT_SOLVE_THE_DECREE =
-            TEST_FUNCTIONS.register("note_does_not_solve_the_decree", () -> DecreeNoteGameTests::noteDoesNotSolveTheDecree);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_DOES_NOT_SOLVE_THE_SESHTA =
+            TEST_FUNCTIONS.register("note_does_not_solve_the_seshta", () -> SeshtaPapyrusGameTests::papyrusDoesNotSolveTheSeshta);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVING_COMPLETES_THE_DECREE_STAGE =
-            TEST_FUNCTIONS.register("solving_completes_the_decree_stage", () -> DecreeNoteGameTests::solvingCompletesTheDecreeStage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVING_COMPLETES_THE_SESHTA_STAGE =
+            TEST_FUNCTIONS.register("solving_completes_the_seshta_stage", () -> SeshtaPapyrusGameTests::solvingCompletesTheSeshtaStage);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RESET_RETURNS_TO_THE_NOTE_STAGE =
-            TEST_FUNCTIONS.register("reset_returns_to_the_note_stage", () -> DecreeNoteGameTests::resetReturnsToTheNoteStage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RESET_RETURNS_TO_THE_PAPYRUS_STAGE =
+            TEST_FUNCTIONS.register("reset_returns_to_the_papyrus_stage", () -> SeshtaPapyrusGameTests::resetReturnsToThePapyrusStage);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_BINDS_ON_FIRST_USE =
-            TEST_FUNCTIONS.register("note_binds_on_first_use", () -> DecreeNoteGameTests::unboundNoteBindsOnFirstUse);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_BINDS_ON_FIRST_USE =
+            TEST_FUNCTIONS.register("note_binds_on_first_use", () -> SeshtaPapyrusGameTests::unboundPapyrusBindsOnFirstUse);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTE_BIND_IS_ONCE =
-            TEST_FUNCTIONS.register("note_bind_is_once", () -> DecreeNoteGameTests::bindIsOnceAndNeedsAKnownDecree);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_BIND_IS_ONCE =
+            TEST_FUNCTIONS.register("note_bind_is_once", () -> SeshtaPapyrusGameTests::bindIsOnceAndNeedsAKnownSeshta);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_NOTE_FILLS_AND_SOLVES =
-            TEST_FUNCTIONS.register("decree_note_fills_and_solves", () -> DecreeGameTests::decreeNoteFillsAndSolves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_PAPYRUS_FILLS_AND_SOLVES =
+            TEST_FUNCTIONS.register("seshta_papyrus_fills_and_solves", () -> SeshtaGameTests::seshtaPapyrusFillsAndSolves);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_NOTE_KEEPS_EVERY_PROBE_ROW =
-            TEST_FUNCTIONS.register("decree_note_keeps_every_probe_row", () -> DecreeGameTests::decreeNoteKeepsEveryProbeRowWithItsGap);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_PAPYRUS_KEEPS_EVERY_PROBE_ROW =
+            TEST_FUNCTIONS.register("seshta_papyrus_keeps_every_probe_row", () -> SeshtaGameTests::seshtaPapyrusKeepsEveryProbeRowWithItsGap);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NATRON_DECREE_IS_REGISTERED =
-            TEST_FUNCTIONS.register("natron_decree_is_registered", () -> DeskGameTests::natronDecreeIsRegistered);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NATRON_SESHTA_IS_REGISTERED =
+            TEST_FUNCTIONS.register("natron_seshta_is_registered", () -> DeskGameTests::natronSeshtaIsRegistered);
 
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SACRIFICE_PROBES_THE_SELECTED_GAP =
@@ -1441,11 +1441,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEW_NEVER_REVEALS_OPEN_GAPS =
             TEST_FUNCTIONS.register("view_never_reveals_open_gaps", () -> DeskGameTests::viewNeverRevealsOpenGaps);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_NOTE_READ_GRANTS_THE_FACT =
-            TEST_FUNCTIONS.register("solved_note_read_grants_the_fact", () -> DeskGameTests::solvedNoteReadGrantsTheFact);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_PAPYRUS_READ_GRANTS_THE_FACT =
+            TEST_FUNCTIONS.register("solved_papyrus_read_grants_the_fact", () -> DeskGameTests::solvedPapyrusReadGrantsTheFact);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_NOTE_READ_TWICE_REPORTS_THE_KNOWN_FACT =
-            TEST_FUNCTIONS.register("solved_note_read_twice_reports_the_known_fact", () -> DeskGameTests::solvedNoteReadTwiceReportsTheKnownFact);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SOLVED_PAPYRUS_READ_TWICE_REPORTS_THE_KNOWN_FACT =
+            TEST_FUNCTIONS.register("solved_papyrus_read_twice_reports_the_known_fact", () -> DeskGameTests::solvedPapyrusReadTwiceReportsTheKnownFact);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_LAYOUT_FITS_AND_ALIGNS_SLOTS =
             TEST_FUNCTIONS.register("desk_layout_fits_and_aligns_slots", () -> DeskGameTests::deskLayoutFitsAndAlignsSlots);
@@ -1457,11 +1457,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_DESK_REFUSES_BLOCKED_OFFERING_SIDE =
             TEST_FUNCTIONS.register("scribes_desk_refuses_blocked_offering_side", () -> DeskGameTests::scribesDeskRefusesPlacementWhenOfferingSideIsBlocked);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BREAKING_OFFERING_HALF_DROPS_ONE_DESK_AND_NOTE =
-            TEST_FUNCTIONS.register("breaking_offering_half_drops_one_desk_and_note", () -> DeskGameTests::breakingOfferingHalfDropsOneDeskAndTheNote);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BREAKING_OFFERING_HALF_DROPS_ONE_DESK_AND_PAPYRUS =
+            TEST_FUNCTIONS.register("breaking_offering_half_drops_one_desk_and_papyrus", () -> DeskGameTests::breakingOfferingHalfDropsOneDeskAndThePapyrus);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BREAKING_SCRIBE_HALF_DROPS_ONE_DESK_AND_NOTE =
-            TEST_FUNCTIONS.register("breaking_scribe_half_drops_one_desk_and_note", () -> DeskGameTests::breakingScribeHalfDropsOneDeskAndTheNote);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BREAKING_SCRIBE_HALF_DROPS_ONE_DESK_AND_PAPYRUS =
+            TEST_FUNCTIONS.register("breaking_scribe_half_drops_one_desk_and_papyrus", () -> DeskGameTests::breakingScribeHalfDropsOneDeskAndThePapyrus);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CREATIVE_BREAK_DROPS_NOTHING =
             TEST_FUNCTIONS.register("creative_break_drops_nothing", () -> DeskGameTests::creativeBreakDropsNothing);
@@ -1472,14 +1472,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SCRIBES_DESK_IS_QUICK_WITH_AXE_AND_PICKAXE =
             TEST_FUNCTIONS.register("scribes_desk_is_quick_with_axe_and_pickaxe", () -> DeskGameTests::scribesDeskIsQuickWithAxeAndPickaxe);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GIVE_GIVES_FRESH_UNSOLVED_NOTE =
-            TEST_FUNCTIONS.register("decree_give_gives_fresh_unsolved_note", () -> DecreeCommandGameTests::giveGivesAFreshUnsolvedNote);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_GIVE_GIVES_FRESH_UNSOLVED_PAPYRUS =
+            TEST_FUNCTIONS.register("seshta_give_gives_fresh_unsolved_papyrus", () -> SeshtaCommandGameTests::giveGivesAFreshUnsolvedPapyrus);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_GIVE_RANDOM_USES_ANOTHER_SEED =
-            TEST_FUNCTIONS.register("decree_give_random_uses_another_seed", () -> DecreeCommandGameTests::giveRandomUsesAnotherSeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_GIVE_RANDOM_USES_ANOTHER_SEED =
+            TEST_FUNCTIONS.register("seshta_give_random_uses_another_seed", () -> SeshtaCommandGameTests::giveRandomUsesAnotherSeed);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_RESET_REWINDS_ENTRY =
-            TEST_FUNCTIONS.register("decree_reset_rewinds_entry", () -> DecreeCommandGameTests::resetRevokesTheFactAndRewindsTheEntry);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_RESET_REWINDS_ENTRY =
+            TEST_FUNCTIONS.register("seshta_reset_rewinds_entry", () -> SeshtaCommandGameTests::resetRevokesTheFactAndRewindsTheEntry);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_HOLDS_TEACHING_OSTRACON =
             TEST_FUNCTIONS.register("relic_give_holds_teaching_ostracon", () -> RelicCommandGameTests::giveRelicHoldsATeachingOstraconForAFreshPlayer);
@@ -1487,11 +1487,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_OF_EMPTY_TYPE_GIVES_NOTHING =
             TEST_FUNCTIONS.register("relic_give_of_empty_type_gives_nothing", () -> RelicCommandGameTests::giveRelicOfAnEmptyTypeGivesNothing);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_OF_SEAL_NEEDS_NO_OPEN_DECREE =
-            TEST_FUNCTIONS.register("relic_give_of_seal_needs_no_open_decree", () -> RelicCommandGameTests::giveRelicOfASealNeedsNoOpenDecree);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_OF_SEAL_NEEDS_NO_OPEN_SESHTA =
+            TEST_FUNCTIONS.register("relic_give_of_seal_needs_no_open_seshta", () -> RelicCommandGameTests::giveRelicOfASealNeedsNoOpenSeshta);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_DECREE_NEEDS_OPEN_DECREE =
-            TEST_FUNCTIONS.register("relic_give_decree_needs_open_decree", () -> RelicCommandGameTests::giveRelicOfADecreeTypeNeedsAnOpenDecree);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_SESHTA_NEEDS_OPEN_SESHTA =
+            TEST_FUNCTIONS.register("relic_give_seshta_needs_open_seshta", () -> RelicCommandGameTests::giveRelicOfASeshtaTypeNeedsAnOpenSeshta);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_RANDOM_ALWAYS_GIVES_A_RELIC =
             TEST_FUNCTIONS.register("relic_give_random_always_gives_a_relic", () -> RelicCommandGameTests::giveRandomAlwaysGivesARelic);
@@ -1520,8 +1520,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COMMAND_REFUSES_ZERO_CHARGES =
             TEST_FUNCTIONS.register("seal_command_refuses_zero_charges", () -> SealCommandGameTests::commandRefusesZeroCharges);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_RESET_CLEARS_READINGS_AND_DECREES =
-            TEST_FUNCTIONS.register("readings_reset_clears_readings_and_decrees", () -> DecreeCommandGameTests::readingsResetClearsReadingsAndDecrees);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_RESET_CLEARS_READINGS_AND_SESHTAS =
+            TEST_FUNCTIONS.register("readings_reset_clears_readings_and_seshta", () -> SeshtaCommandGameTests::readingsResetClearsReadingsAndSeshtas);
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
@@ -1530,7 +1530,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerReadingsTests(event);
         registerSherdTests(event);
         registerSightTests(event);
-        registerDecreeTests(event);
+        registerSeshtaTests(event);
         registerDeskTests(event);
     }
 
@@ -1538,7 +1538,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var environment = event.registerEnvironment(PrincipiaMagica.loc("desk"));
         var structure = PrincipiaMagica.loc("golem_test");
 
-        registerTest(event, NATRON_DECREE_IS_REGISTERED, environment, structure, 40, 0);
+        registerTest(event, NATRON_SESHTA_IS_REGISTERED, environment, structure, 40, 0);
         registerTest(event, SACRIFICE_PROBES_THE_SELECTED_GAP, environment, structure, 40, 0);
         registerTest(event, PROBE_NEEDS_AN_OPEN_SELECTED_GAP, environment, structure, 40, 0);
         registerTest(event, NONE_PROBE_RULES_OUT_RELATED_CANDIDATES, environment, structure, 40, 0);
@@ -1549,25 +1549,25 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, READING_FILLS_ONLY_KNOWN_FITTING_CHAINS, environment, structure, 40, 0);
         registerTest(event, CANDIDATES_MUST_BE_ELIGIBLE_AND_UNFILLED, environment, structure, 40, 0);
         registerTest(event, VIEW_NEVER_REVEALS_OPEN_GAPS, environment, structure, 40, 0);
-        registerTest(event, SOLVED_NOTE_READ_GRANTS_THE_FACT, environment, structure, 40, 0);
-        registerTest(event, SOLVED_NOTE_READ_TWICE_REPORTS_THE_KNOWN_FACT, environment, structure, 40, 0);
+        registerTest(event, SOLVED_PAPYRUS_READ_GRANTS_THE_FACT, environment, structure, 40, 0);
+        registerTest(event, SOLVED_PAPYRUS_READ_TWICE_REPORTS_THE_KNOWN_FACT, environment, structure, 40, 0);
         registerTest(event, DESK_LAYOUT_FITS_AND_ALIGNS_SLOTS, environment, structure, 40, 0);
         registerTest(event, SCRIBES_DESK_PLACES_BOTH_HALVES_FOR_EVERY_FACING, environment, structure, 40, 0);
         registerTest(event, SCRIBES_DESK_REFUSES_BLOCKED_OFFERING_SIDE, environment, structure, 40, 0);
-        registerTest(event, BREAKING_OFFERING_HALF_DROPS_ONE_DESK_AND_NOTE, environment, structure, 40, 0);
-        registerTest(event, BREAKING_SCRIBE_HALF_DROPS_ONE_DESK_AND_NOTE, environment, structure, 40, 0);
+        registerTest(event, BREAKING_OFFERING_HALF_DROPS_ONE_DESK_AND_PAPYRUS, environment, structure, 40, 0);
+        registerTest(event, BREAKING_SCRIBE_HALF_DROPS_ONE_DESK_AND_PAPYRUS, environment, structure, 40, 0);
         registerTest(event, CREATIVE_BREAK_DROPS_NOTHING, environment, structure, 40, 0);
         registerTest(event, OFFERING_HALF_OPENS_THE_SCRIBE_MENU, environment, structure, 40, 0);
         registerTest(event, SCRIBES_DESK_IS_QUICK_WITH_AXE_AND_PICKAXE, environment, structure, 40, 0);
 
-        var commands = event.registerEnvironment(PrincipiaMagica.loc("decree_commands"));
-        registerTest(event, DECREE_GIVE_GIVES_FRESH_UNSOLVED_NOTE, commands, structure, 40, 0);
-        registerTest(event, DECREE_GIVE_RANDOM_USES_ANOTHER_SEED, commands, structure, 40, 0);
-        registerTest(event, DECREE_RESET_REWINDS_ENTRY, commands, structure, 40, 0);
+        var commands = event.registerEnvironment(PrincipiaMagica.loc("seshta_commands"));
+        registerTest(event, SESHTA_GIVE_GIVES_FRESH_UNSOLVED_PAPYRUS, commands, structure, 40, 0);
+        registerTest(event, SESHTA_GIVE_RANDOM_USES_ANOTHER_SEED, commands, structure, 40, 0);
+        registerTest(event, SESHTA_RESET_REWINDS_ENTRY, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_HOLDS_TEACHING_OSTRACON, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_OF_EMPTY_TYPE_GIVES_NOTHING, commands, structure, 40, 0);
-        registerTest(event, RELIC_GIVE_OF_SEAL_NEEDS_NO_OPEN_DECREE, commands, structure, 40, 0);
-        registerTest(event, RELIC_GIVE_DECREE_NEEDS_OPEN_DECREE, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_OF_SEAL_NEEDS_NO_OPEN_SESHTA, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_SESHTA_NEEDS_OPEN_SESHTA, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_RANDOM_ALWAYS_GIVES_A_RELIC, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_DISCOVERS_THE_RELIC, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_REVEALED_GIVES_UNWRAPPED_PAYLOAD, commands, structure, 40, 0);
@@ -1577,43 +1577,43 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_COMMAND_REFUSES_ZERO_CHARGES, commands, structure, 40, 0);
         registerTest(event, RELIC_COMMAND_GIVES_THROUGH_THE_TREE, commands, structure, 40, 0);
         registerTest(event, SEAL_COMMAND_GIVES_THROUGH_THE_TREE, commands, structure, 40, 0);
-        registerTest(event, READINGS_RESET_CLEARS_READINGS_AND_DECREES, commands, structure, 40, 0);
+        registerTest(event, READINGS_RESET_CLEARS_READINGS_AND_SESHTAS, commands, structure, 40, 0);
     }
 
-    private static void registerDecreeTests(RegisterGameTestsEvent event) {
-        var environment = event.registerEnvironment(PrincipiaMagica.loc("decree"));
+    private static void registerSeshtaTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("seshta"));
         var structure = PrincipiaMagica.loc("golem_test");
 
-        registerTest(event, DECREE_GAPS_FILL_THE_COUNT, environment, structure, 40, 0);
-        registerTest(event, DECREE_GAPS_ARE_DETERMINISTIC, environment, structure, 40, 0);
-        registerTest(event, DECREE_GAPS_FAVOUR_LINKING, environment, structure, 40, 0);
-        registerTest(event, DECREE_GAPS_SKIP_EXALTED, environment, structure, 40, 0);
-        registerTest(event, DECREE_SEED_PER_PLAYER, environment, structure, 40, 0);
-        registerTest(event, DECREE_NETWORK_CODEC_KNOWN_PACK, environment, structure, 40, 0);
-        registerTest(event, DECREE_GAPS_AVOID_SHARED_ANSWERS, environment, structure, 40, 0);
-        registerTest(event, DECREE_MARKS_EXACT_TWIN_KIN_NONE, environment, structure, 40, 0);
-        registerTest(event, DECREE_MARKS_BEST, environment, structure, 40, 0);
-        registerTest(event, DECREE_FIT_SINGLE_LINK, environment, structure, 40, 0);
-        registerTest(event, DECREE_FIT_NEEDS_UNFILLED_GAP, environment, structure, 40, 0);
-        registerTest(event, DECREE_FIT_INSIDE, environment, structure, 40, 0);
-        registerTest(event, DECREE_FIT_ALL_PLACEMENTS, environment, structure, 40, 0);
-        registerTest(event, DECREE_FIT_MULTIPLICITY, environment, structure, 40, 0);
-        registerTest(event, DECREE_FIT_REJECTS_MISMATCH, environment, structure, 40, 0);
-        registerTest(event, DECREE_FIT_CHOOSES_ONE_PLACEMENT, environment, structure, 40, 0);
-        registerTest(event, DECREE_VALIDATION, environment, structure, 40, 0);
-        registerTest(event, DECREE_DEFAULT_GAPS, environment, structure, 40, 0);
-        registerTest(event, DECREE_DEFAULT_ANCHORS, environment, structure, 40, 0);
-        registerTest(event, NOTE_NEEDS_THE_ENTRY_READ, environment, structure, 40, 0);
-        registerTest(event, NOTE_COSTS_ONE_CLAY_BALL, environment, structure, 40, 0);
-        registerTest(event, NOTE_FAILS_WITHOUT_CLAY, environment, structure, 40, 0);
-        registerTest(event, NOTE_IS_REPEATABLE, environment, structure, 40, 0);
-        registerTest(event, NOTE_DOES_NOT_SOLVE_THE_DECREE, environment, structure, 40, 0);
-        registerTest(event, SOLVING_COMPLETES_THE_DECREE_STAGE, environment, structure, 40, 0);
-        registerTest(event, RESET_RETURNS_TO_THE_NOTE_STAGE, environment, structure, 40, 0);
-        registerTest(event, NOTE_BINDS_ON_FIRST_USE, environment, structure, 40, 0);
-        registerTest(event, NOTE_BIND_IS_ONCE, environment, structure, 40, 0);
-        registerTest(event, DECREE_NOTE_FILLS_AND_SOLVES, environment, structure, 40, 0);
-        registerTest(event, DECREE_NOTE_KEEPS_EVERY_PROBE_ROW, environment, structure, 40, 0);
+        registerTest(event, SESHTA_GAPS_FILL_THE_COUNT, environment, structure, 40, 0);
+        registerTest(event, SESHTA_GAPS_ARE_DETERMINISTIC, environment, structure, 40, 0);
+        registerTest(event, SESHTA_GAPS_FAVOUR_LINKING, environment, structure, 40, 0);
+        registerTest(event, SESHTA_GAPS_SKIP_EXALTED, environment, structure, 40, 0);
+        registerTest(event, SESHTA_SEED_PER_PLAYER, environment, structure, 40, 0);
+        registerTest(event, SESHTA_NETWORK_CODEC_KNOWN_PACK, environment, structure, 40, 0);
+        registerTest(event, SESHTA_GAPS_AVOID_SHARED_ANSWERS, environment, structure, 40, 0);
+        registerTest(event, SESHTA_MARKS_EXACT_TWIN_KIN_NONE, environment, structure, 40, 0);
+        registerTest(event, SESHTA_MARKS_BEST, environment, structure, 40, 0);
+        registerTest(event, SESHTA_FIT_SINGLE_LINK, environment, structure, 40, 0);
+        registerTest(event, SESHTA_FIT_NEEDS_UNFILLED_GAP, environment, structure, 40, 0);
+        registerTest(event, SESHTA_FIT_INSIDE, environment, structure, 40, 0);
+        registerTest(event, SESHTA_FIT_ALL_PLACEMENTS, environment, structure, 40, 0);
+        registerTest(event, SESHTA_FIT_MULTIPLICITY, environment, structure, 40, 0);
+        registerTest(event, SESHTA_FIT_REJECTS_MISMATCH, environment, structure, 40, 0);
+        registerTest(event, SESHTA_FIT_CHOOSES_ONE_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, SESHTA_VALIDATION, environment, structure, 40, 0);
+        registerTest(event, SESHTA_DEFAULT_GAPS, environment, structure, 40, 0);
+        registerTest(event, SESHTA_DEFAULT_ANCHORS, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_NEEDS_THE_ENTRY_READ, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_COSTS_ONE_CLAY_BALL, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_FAILS_WITHOUT_CLAY, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_IS_REPEATABLE, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_DOES_NOT_SOLVE_THE_SESHTA, environment, structure, 40, 0);
+        registerTest(event, SOLVING_COMPLETES_THE_SESHTA_STAGE, environment, structure, 40, 0);
+        registerTest(event, RESET_RETURNS_TO_THE_PAPYRUS_STAGE, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_BINDS_ON_FIRST_USE, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_BIND_IS_ONCE, environment, structure, 40, 0);
+        registerTest(event, SESHTA_PAPYRUS_FILLS_AND_SOLVES, environment, structure, 40, 0);
+        registerTest(event, SESHTA_PAPYRUS_KEEPS_EVERY_PROBE_ROW, environment, structure, 40, 0);
     }
 
     private static void registerSightTests(RegisterGameTestsEvent event) {
@@ -2086,9 +2086,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, FRESH_PLAYER_FINDS_A_RELIC_OF_AN_OSTRACON, environment, structure, 40, 0);
         registerTest(event, EMPTY_POOLS_FALL_BACK_TO_A_TEACHING_OSTRACON, environment, structure, 40, 0);
         registerTest(event, DISCOVERY_UNLOCKS_THE_ENCRUSTED_RELICS_ENTRY, environment, structure, 40, 0);
-        registerTest(event, SOLVED_DECREE_IS_CLOSED, environment, structure, 40, 0);
-        registerTest(event, WEATHERED_DECREE_IS_PARTLY_FILLED, environment, structure, 40, 0);
-        registerTest(event, COMPLETE_DECREE_IS_SOLVED_AND_GRANTS_ITS_FACT, environment, structure, 40, 0);
+        registerTest(event, SOLVED_SESHTA_IS_CLOSED, environment, structure, 40, 0);
+        registerTest(event, WEATHERED_SESHTA_IS_PARTLY_FILLED, environment, structure, 40, 0);
+        registerTest(event, COMPLETE_SESHTA_IS_SOLVED_AND_GRANTS_ITS_FACT, environment, structure, 40, 0);
         registerTest(event, BRUSH_FIND_REPLACES_VANILLA_LOOT, environment, structure, 40, 0);
         registerTest(event, BRUSHED_DESERT_WELL_YIELDS_RELIC_TO_A_FRESH_PLAYER, environment, structure, 40, 0);
         registerTest(event, RELIC_FIND_MODIFIERS_ARE_LOADED_INTO_THE_LOOT_PIPELINE, environment, structure, 40, 0);

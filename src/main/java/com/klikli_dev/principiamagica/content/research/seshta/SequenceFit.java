@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.research.decree;
+package com.klikli_dev.principiamagica.content.research.seshta;
 
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.Principles;
@@ -14,10 +14,10 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Tests a chain against a decree sequence. The system checks every offset, the player does not aim.
+ * Tests a chain against a seshta sequence. The system checks every offset, the player does not aim.
  * <p>
- * A placement fits if every principle of the chain equals the decree principle at that position. Known positions and gaps are compared
- * against the same truth, so every fit is correct. A placement must lie fully inside the decree and cover at least one unfilled gap.
+ * A placement fits if every principle of the chain equals the seshta principle at that position. Known positions and gaps are compared
+ * against the same truth, so every fit is correct. A placement must lie fully inside the seshta and cover at least one unfilled gap.
  */
 public final class SequenceFit {
 
@@ -27,7 +27,7 @@ public final class SequenceFit {
     /**
      * A fitting placement.
      *
-     * @param offset the position of the first principle of the chain in the decree.
+     * @param offset the position of the first principle of the chain in the seshta.
      * @param fills  the unfilled gap positions the placement covers. These are filled by it.
      */
     public record Fit(int offset, Set<Integer> fills) {

@@ -8,7 +8,7 @@ import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.klikli_dev.principiamagica.content.research.desk.DeskView;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskLayout.Rect;
@@ -25,7 +25,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The readings column of the Scribe's Desk, on the right of the lower area: the readings the player knows that fit the decree now. Hovering one
+ * The readings column of the Scribe's Desk, on the right of the lower area: the readings the player knows that fit the seshta now. Hovering one
  * hints the open gaps it would fill, and a click reads it into the selected gap.
  */
 final class DeskReadingsColumn {
@@ -67,7 +67,7 @@ final class DeskReadingsColumn {
     /**
      * Draws the readings column: the header, then the readings. The hovered reading is drawn with its hover look.
      */
-    void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, DecreeNoteData data) {
+    void draw(GuiGraphicsExtractor graphics, DeskPointer pointer, SeshtaPapyrusData data) {
         Rect header = ScribesDeskLayout.HEADER_READINGS;
         DeskDrawing.header(graphics, this.font, header, Component.translatable("gui.principiamagica.scribes_desk.readings"));
         if (pointer.over(header)) {
@@ -112,7 +112,7 @@ final class DeskReadingsColumn {
 
     /**
      * A click on a fitting reading reads it into the selected gap, on the server. The click must be on the row itself, not in the gap between
-     * two rows, and the reading must fit the decree now.
+     * two rows, and the reading must fit the seshta now.
      *
      * @return true if the click reads a reading, false if it does not, so the click goes on.
      */
@@ -150,7 +150,7 @@ final class DeskReadingsColumn {
     }
 
     /**
-     * The readings that fit the decree now, in the order the server listed them. A reading that does not fit cannot fit this decree later
+     * The readings that fit the seshta now, in the order the server listed them. A reading that does not fit cannot fit this seshta later
      * either, so the list only shows the fitting ones: a used reading leaves it once its gaps are filled. The readings stay in the player's readings.
      */
     private List<DeskView.Fitting> readings() {
@@ -160,7 +160,7 @@ final class DeskReadingsColumn {
     /**
      * The item names of a reading's sources, for the readings tooltip, then the numbers of the gaps it fills.
      */
-    private List<Component> readingTooltip(DeskView.Fitting fitting, DecreeNoteData data) {
+    private List<Component> readingTooltip(DeskView.Fitting fitting, SeshtaPapyrusData data) {
         List<Component> lines = new ArrayList<>(ClientReadings.sourcesOf(fitting.chain()));
         if (lines.isEmpty()) {
             lines.add(fitting.chain().text());

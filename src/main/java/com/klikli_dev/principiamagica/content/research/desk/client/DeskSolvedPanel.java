@@ -12,8 +12,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /**
- * The solved panel of the Scribe's Desk: the stamp, and two lines beside it that say the note is solved and how to read it. It takes the
- * lower area when the decree is solved, in place of the probe, candidate and readings columns. It has no input.
+ * The solved panel of the Scribe's Desk: the stamp, and two lines beside it that say the papyrus is solved and how to read it. It takes the
+ * lower area when the seshta is solved, in place of the probe, candidate and readings columns. It has no input.
  */
 final class DeskSolvedPanel {
 

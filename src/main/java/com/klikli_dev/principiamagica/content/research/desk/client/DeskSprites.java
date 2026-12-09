@@ -8,7 +8,7 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
 
 /**
  * The sprites of the Scribe's Desk, in {@code textures/gui/sprites/scribes_desk/}. The nine-slice and tiling of the bands is set by their
@@ -46,11 +46,11 @@ final class DeskSprites {
     static final GuiSprite CLOSE_BUTTON = named("close_button", 12, 12);
     static final GuiSprite CLOSE_BUTTON_HOVER = named("close_button_hover", 12, 12);
     /**
-     * The note's frame, 22x22, with the 18x18 slot frame at 2 pixels in. The ghost is drawn while the slot is empty, at the item position, the
+     * The papyrus's frame, 22x22, with the 18x18 slot frame at 2 pixels in. The ghost is drawn while the slot is empty, at the item position, the
      * same origin as an item in the slot.
      */
-    static final GuiSprite SLOT_DECREE = named("slot_decree", 22, 22);
-    static final GuiSprite SLOT_DECREE_GHOST = named("slot_decree_ghost", 16, 16);
+    static final GuiSprite SLOT_SESHTA = named("slot_seshta", 22, 22);
+    static final GuiSprite SLOT_SESHTA_GHOST = named("slot_seshta_ghost", 16, 16);
     /**
      * The tutorial frame, a nine-slice with a border of 6, see its {@code .png.mcmeta}. It is stretched to the frame at any size.
      */

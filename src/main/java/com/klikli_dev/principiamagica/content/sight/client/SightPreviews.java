@@ -5,7 +5,7 @@
 package com.klikli_dev.principiamagica.content.sight.client;
 
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
 import com.klikli_dev.principiamagica.content.sight.SightPreview.Lean;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSightPreviewRequest;

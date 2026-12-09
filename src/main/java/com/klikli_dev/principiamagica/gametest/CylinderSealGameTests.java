@@ -14,12 +14,12 @@ import com.klikli_dev.principiamagica.content.archaeology.seal.Attunement;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaGaps;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.research.desk.DeskActions;
-import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
+import com.klikli_dev.principiamagica.datagen.seshta.PrincipiaSeshta;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The cylinder seals: one charge probes every open gap of the note, crosses out what it rules out, is refused when it rules out nothing new,
+ * The cylinder seals: one charge probes every open gap of the papyrus, crosses out what it rules out, is refused when it rules out nothing new,
  * and crumbles after its last charge.
  */
 public final class CylinderSealGameTests {
@@ -51,21 +51,21 @@ public final class CylinderSealGameTests {
      */
     public static void sealCrossesOutInconsistentCandidates(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        ItemStack note = RelicGameTests.natronNote(player);
-        DecreeNoteData before = DecreeNoteItem.data(note).orElseThrow();
-        Decree decree = RelicGameTests.natron(helper);
+        ItemStack papyrus = RelicGameTests.natronPapyrus(player);
+        SeshtaPapyrusData before = SeshtaPapyrusItem.data(papyrus).orElseThrow();
+        Seshta seshta = RelicGameTests.natron(helper);
 
-        SimpleContainer noteSlot = new SimpleContainer(1);
-        noteSlot.setItem(0, note);
+        SimpleContainer papyrusSlot = new SimpleContainer(1);
+        papyrusSlot.setItem(0, papyrus);
         SimpleContainer sealSlot = new SimpleContainer(1);
         sealSlot.setItem(0, CylinderSealItem.create(Attunement.SILT));
 
-        helper.assertTrue(DeskActions.seal(player, noteSlot, sealSlot), "A seal with charges should probe the note");
-        DecreeNoteData after = DecreeNoteItem.data(noteSlot.getItem(0)).orElseThrow();
+        helper.assertTrue(DeskActions.seal(player, papyrusSlot, sealSlot), "A seal with charges should probe the papyrus");
+        SeshtaPapyrusData after = SeshtaPapyrusItem.data(papyrusSlot.getItem(0)).orElseThrow();
 
         int crossed = 0;
         for (int gap : before.unfilledPositions()) {
-            Holder<Principle> own = decree.principles().get(gap);
+            Holder<Principle> own = seshta.principles().get(gap);
             boolean answer = Attunement.SILT.holds(own);
             List<Identifier> crossedOut = after.gap(gap).orElseThrow().crossedOut();
             helper.assertTrue(!crossedOut.contains(own.unwrapKey().orElseThrow().identifier()),
@@ -76,36 +76,36 @@ public final class CylinderSealGameTests {
                 crossed++;
             }
             for (Holder.Reference<Principle> candidate : PrincipiaMagicaRegistries.PRINCIPLE.listElements().toList()) {
-                if (!Decree.isEligible(decree.tier(), candidate) || Attunement.SILT.holds(candidate) == answer) {
+                if (!Seshta.isEligible(seshta.tier(), candidate) || Attunement.SILT.holds(candidate) == answer) {
                     continue;
                 }
                 Identifier id = candidate.unwrapKey().orElseThrow().identifier();
                 helper.assertTrue(crossedOut.contains(id), "The seal should cross out " + id + " at gap " + gap);
             }
         }
-        helper.assertTrue(crossed > 0, "A seal should rule out some candidate of the natron note");
+        helper.assertTrue(crossed > 0, "A seal should rule out some candidate of the natron papyrus");
         helper.assertTrue(CylinderSealItem.data(sealSlot.getItem(0)).orElseThrow().charges() == CylinderSealData.MAX_CHARGES - 1,
                 "One probe should spend one charge");
         helper.succeed();
     }
 
     /**
-     * A seal that rules out nothing new is refused, and keeps its charge and the note unchanged.
+     * A seal that rules out nothing new is refused, and keeps its charge and the papyrus unchanged.
      */
     public static void sealRefusesWhenNothingNewToCross(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        ItemStack note = RelicGameTests.natronNote(player);
+        ItemStack papyrus = RelicGameTests.natronPapyrus(player);
 
-        SimpleContainer noteSlot = new SimpleContainer(1);
-        noteSlot.setItem(0, note);
+        SimpleContainer papyrusSlot = new SimpleContainer(1);
+        papyrusSlot.setItem(0, papyrus);
         SimpleContainer sealSlot = new SimpleContainer(1);
         sealSlot.setItem(0, CylinderSealItem.create(Attunement.SILT));
 
-        helper.assertTrue(DeskActions.seal(player, noteSlot, sealSlot), "The first probe should cross out candidates");
-        DecreeNoteData afterFirst = DecreeNoteItem.data(noteSlot.getItem(0)).orElseThrow();
+        helper.assertTrue(DeskActions.seal(player, papyrusSlot, sealSlot), "The first probe should cross out candidates");
+        SeshtaPapyrusData afterFirst = SeshtaPapyrusItem.data(papyrusSlot.getItem(0)).orElseThrow();
 
-        helper.assertTrue(!DeskActions.seal(player, noteSlot, sealSlot), "A second probe with the same attunement rules out nothing new");
-        helper.assertTrue(DecreeNoteItem.data(noteSlot.getItem(0)).orElseThrow().equals(afterFirst), "A refused probe leaves the note alone");
+        helper.assertTrue(!DeskActions.seal(player, papyrusSlot, sealSlot), "A second probe with the same attunement rules out nothing new");
+        helper.assertTrue(SeshtaPapyrusItem.data(papyrusSlot.getItem(0)).orElseThrow().equals(afterFirst), "A refused probe leaves the papyrus alone");
         helper.assertTrue(CylinderSealItem.data(sealSlot.getItem(0)).orElseThrow().charges() == CylinderSealData.MAX_CHARGES - 1,
                 "A refused probe keeps its charge");
         helper.succeed();
@@ -117,16 +117,16 @@ public final class CylinderSealGameTests {
      */
     public static void sealCrumblesAfterItsLastCharge(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        ItemStack note = RelicGameTests.natronNote(player);
-        DecreeNoteData before = DecreeNoteItem.data(note).orElseThrow();
+        ItemStack papyrus = RelicGameTests.natronPapyrus(player);
+        SeshtaPapyrusData before = SeshtaPapyrusItem.data(papyrus).orElseThrow();
 
-        SimpleContainer noteSlot = new SimpleContainer(1);
-        noteSlot.setItem(0, note);
+        SimpleContainer papyrusSlot = new SimpleContainer(1);
+        papyrusSlot.setItem(0, papyrus);
         SimpleContainer sealSlot = new SimpleContainer(1);
         sealSlot.setItem(0, CylinderSealItem.create(Attunement.SILT, 1));
 
-        helper.assertTrue(DeskActions.seal(player, noteSlot, sealSlot), "The last charge should probe the note");
-        helper.assertTrue(!DecreeNoteItem.data(noteSlot.getItem(0)).orElseThrow().equals(before), "The last charge should cross out candidates");
+        helper.assertTrue(DeskActions.seal(player, papyrusSlot, sealSlot), "The last charge should probe the papyrus");
+        helper.assertTrue(!SeshtaPapyrusItem.data(papyrusSlot.getItem(0)).orElseThrow().equals(before), "The last charge should cross out candidates");
         helper.assertTrue(sealSlot.getItem(0).isEmpty(), "A seal should crumble after its last charge, got " + sealSlot.getItem(0));
         helper.succeed();
     }
@@ -137,18 +137,18 @@ public final class CylinderSealGameTests {
      */
     public static void spentSealIsRefused(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        ItemStack note = RelicGameTests.natronNote(player);
-        DecreeNoteData before = DecreeNoteItem.data(note).orElseThrow();
+        ItemStack papyrus = RelicGameTests.natronPapyrus(player);
+        SeshtaPapyrusData before = SeshtaPapyrusItem.data(papyrus).orElseThrow();
 
-        SimpleContainer noteSlot = new SimpleContainer(1);
-        noteSlot.setItem(0, note);
+        SimpleContainer papyrusSlot = new SimpleContainer(1);
+        papyrusSlot.setItem(0, papyrus);
         ItemStack spent = CylinderSealItem.create(Attunement.SILT, 0);
         SimpleContainer sealSlot = new SimpleContainer(1);
         sealSlot.setItem(0, spent);
 
         helper.assertTrue(DeskActions.modeOf(spent) == DeskActions.Mode.IDLE_SPENT_SEAL, "A spent seal should be shown as spent");
-        helper.assertTrue(!DeskActions.seal(player, noteSlot, sealSlot), "A spent seal should be refused");
-        helper.assertTrue(DecreeNoteItem.data(noteSlot.getItem(0)).orElseThrow().equals(before), "A refused seal leaves the note alone");
+        helper.assertTrue(!DeskActions.seal(player, papyrusSlot, sealSlot), "A spent seal should be refused");
+        helper.assertTrue(SeshtaPapyrusItem.data(papyrusSlot.getItem(0)).orElseThrow().equals(before), "A refused seal leaves the papyrus alone");
         helper.succeed();
     }
 
@@ -171,25 +171,25 @@ public final class CylinderSealGameTests {
     }
 
     /**
-     * A seal rolls whether or not a decree is open: every attunement is a candidate, with or without open gaps. A family the site focuses on
+     * A seal rolls whether or not a seshta is open: every attunement is a candidate, with or without open gaps. A family the site focuses on
      * weighs more than the others.
      */
     public static void cylinderSealPoolIsOpenAndFollowsFocus(GameTestHelper helper) {
-        Decree decree = RelicGameTests.natron(helper);
-        Identifier id = PrincipiaDecrees.NATRON.identifier();
+        Seshta seshta = RelicGameTests.natron(helper);
+        Identifier id = PrincipiaSeshta.NATRON.identifier();
         long seed = 1L;
-        List<Holder<Principle>> principles = decree.principles();
+        List<Holder<Principle>> principles = seshta.principles();
 
-        RelicFind.OpenDecree withGaps = new RelicFind.OpenDecree(id, decree, seed, principles, DecreeGaps.positions(decree, seed));
-        RelicFind.OpenDecree noGaps = new RelicFind.OpenDecree(id, decree, seed, principles, List.of());
+        RelicFind.OpenSeshta withGaps = new RelicFind.OpenSeshta(id, seshta, seed, principles, SeshtaGaps.positions(seshta, seed));
+        RelicFind.OpenSeshta noGaps = new RelicFind.OpenSeshta(id, seshta, seed, principles, List.of());
 
-        RelicFind noDecree = new RelicFind(Set.of(), Set.of(), List.of(), FindProfiles.TRAIL);
-        helper.assertTrue(CylinderSeal.pool(noDecree).candidates().size() == Attunement.values().length,
-                "A seal rolls with no decree open, got " + CylinderSeal.pool(noDecree).candidates().size() + " candidates");
+        RelicFind noSeshta = new RelicFind(Set.of(), Set.of(), List.of(), FindProfiles.TRAIL);
+        helper.assertTrue(CylinderSeal.pool(noSeshta).candidates().size() == Attunement.values().length,
+                "A seal rolls with no seshta open, got " + CylinderSeal.pool(noSeshta).candidates().size() + " candidates");
 
         RelicFind closed = new RelicFind(Set.of(), Set.of(), List.of(noGaps), FindProfiles.TRAIL);
         helper.assertTrue(CylinderSeal.pool(closed).candidates().size() == Attunement.values().length,
-                "A seal rolls with an open decree that has no gap, got " + CylinderSeal.pool(closed).candidates().size() + " candidates");
+                "A seal rolls with an open seshta that has no gap, got " + CylinderSeal.pool(closed).candidates().size() + " candidates");
 
         RelicFind open = new RelicFind(Set.of(), Set.of(), List.of(withGaps), FindProfiles.TRAIL);
         RelicPayloadType.Pool pool = CylinderSeal.pool(open);

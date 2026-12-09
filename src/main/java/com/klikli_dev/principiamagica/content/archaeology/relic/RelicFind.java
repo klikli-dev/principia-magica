@@ -10,12 +10,12 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Decree;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeGaps;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
-import com.klikli_dev.principiamagica.content.research.decree.Mark;
-import com.klikli_dev.principiamagica.content.research.decree.Marks;
-import com.klikli_dev.principiamagica.content.research.decree.SequenceFit;
+import com.klikli_dev.principiamagica.content.research.seshta.Seshta;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaGaps;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.research.seshta.Mark;
+import com.klikli_dev.principiamagica.content.research.seshta.Marks;
+import com.klikli_dev.principiamagica.content.research.seshta.SequenceFit;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -30,16 +30,16 @@ import java.util.Set;
  * What a find knows about the excavating player, read once when the find is rolled. The payload types weigh their candidates from it, so
  * a payload type never reads the player itself.
  * <p>
- * The state is read on the server: the readings, the research facts, and the decrees, whose sequences are hidden from clients. Every player
- * finds relics, new ones included: a fresh player has no decrees and no chains, so only the teaching ostraca and the formula ostraca have
- * candidates, see {@link RelicFinds}. A solved decree is closed, so it carries no weight.
+ * The state is read on the server: the readings, the research facts, and the seshta, whose sequences are hidden from clients. Every player
+ * finds relics, new ones included: a fresh player has no seshta and no chains, so only the teaching ostraca and the formula ostraca have
+ * candidates, see {@link RelicFinds}. A solved seshta is closed, so it carries no weight.
  *
  * @param readItems   the item ids the player has read, see {@link Readings#data}.
  * @param knownChains the chains the player knows, see {@link Readings#knownChains}.
- * @param openDecrees the decrees the player took up and has not solved yet, see {@link OpenDecree}.
+ * @param openSeshtas the seshta the player took up and has not solved yet, see {@link OpenSeshta}.
  * @param profile     the profile of the location the find is rolled at. The payload types weigh their chains by its focus.
  */
-public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<OpenDecree> openDecrees, FindProfile profile) {
+public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<OpenSeshta> openSeshtas, FindProfile profile) {
 
     /**
      * The fact that unlocks the Encrusted Relics entry of the book. The entry hangs from the Drying Slab entry, so the book requires the fact
@@ -50,26 +50,26 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
             "generated/principia/facts/entry_viewed_once/libation_drying_slab");
 
     /**
-     * The number of known chains at which the breadth of the readings reaches its full effect on the decree tablets.
+     * The number of known chains at which the breadth of the readings reaches its full effect on the seshta tablets.
      */
     public static final int BREADTH_FULL = 20;
 
     /**
-     * An unsolved decree the player took up, with the gaps the player has for it.
+     * An unsolved seshta the player took up, with the gaps the player has for it.
      *
-     * @param id         the id of the decree.
-     * @param decree     the decree, with its hidden sequence. Only the server has it.
-     * @param seed       the seed of the player's gaps, see {@link DecreeGaps#seedFor}.
-     * @param principles the expanded sequence of the decree.
+     * @param id         the id of the seshta.
+     * @param seshta     the seshta, with its hidden sequence. Only the server has it.
+     * @param seed       the seed of the player's gaps, see {@link SeshtaGaps#seedFor}.
+     * @param principles the expanded sequence of the seshta.
      * @param gaps       the positions of the player's gaps. Nothing is filled yet.
      */
-    public record OpenDecree(Identifier id, Decree decree, long seed, List<Holder<Principle>> principles, List<Integer> gaps) {
+    public record OpenSeshta(Identifier id, Seshta seshta, long seed, List<Holder<Principle>> principles, List<Integer> gaps) {
 
         /**
-         * @return a note of the decree for the player, with its gaps and nothing filled.
+         * @return a papyrus of the seshta for the player, with its gaps and nothing filled.
          */
-        public DecreeNoteData fresh() {
-            return DecreeNoteData.fresh(this.id, this.seed, this.gaps);
+        public SeshtaPapyrusData fresh() {
+            return SeshtaPapyrusData.fresh(this.id, this.seed, this.gaps);
         }
     }
 
@@ -94,49 +94,49 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
     }
 
     /**
-     * @return the find context of the player at the profile. Every player has one, a fresh player just has no open decrees.
+     * @return the find context of the player at the profile. Every player has one, a fresh player just has no open seshta.
      */
     public static RelicFind of(ServerPlayer player, FindProfile profile) {
         var state = ResearchStateManager.get().getStateFor(player);
-        List<OpenDecree> open = new ArrayList<>();
-        for (var holder : player.level().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.DECREE).listElements().toList()) {
-            Decree decree = holder.value();
-            // A solved decree is closed: its note and its tablets are worth nothing more.
-            if (state.hasFact(decree.fact())) {
+        List<OpenSeshta> open = new ArrayList<>();
+        for (var holder : player.level().registryAccess().lookupOrThrow(PrincipiaMagicaRegistries.Keys.SESHTA).listElements().toList()) {
+            Seshta seshta = holder.value();
+            // A solved seshta is closed: its papyrus and its tablets are worth nothing more.
+            if (state.hasFact(seshta.fact())) {
                 continue;
             }
-            // Only the decrees the player took up count as open, see the note stage of the book.
-            if (!state.hasFact(noteFactOf(decree.fact()))) {
+            // Only the seshta the player took up count as open, see the papyrus stage of the book.
+            if (!state.hasFact(papyrusFactOf(seshta.fact()))) {
                 continue;
             }
             Identifier id = holder.key().identifier();
-            long seed = DecreeGaps.seedFor(player.getUUID(), id);
-            open.add(new OpenDecree(id, decree, seed, decree.principles(), DecreeGaps.positions(decree, seed)));
+            long seed = SeshtaGaps.seedFor(player.getUUID(), id);
+            open.add(new OpenSeshta(id, seshta, seed, seshta.principles(), SeshtaGaps.positions(seshta, seed)));
         }
         return new RelicFind(Set.copyOf(Readings.data(player).readItems()), Readings.knownChains(player), open, profile);
     }
 
     /**
-     * @return the note fact of a decree fact: the fact with the suffix {@code _note}, as the datagen names it.
+     * @return the papyrus fact of a seshta fact: the fact with the suffix {@code _papyrus}, as the datagen names it.
      */
-    public static Identifier noteFactOf(Identifier decreeFact) {
-        return Identifier.fromNamespaceAndPath(decreeFact.getNamespace(), decreeFact.getPath() + "_note");
+    public static Identifier papyrusFactOf(Identifier seshtaFact) {
+        return Identifier.fromNamespaceAndPath(seshtaFact.getNamespace(), seshtaFact.getPath() + "_papyrus");
     }
 
     /**
-     * @return how much the breadth of the readings scales the weight of the decree tablets: from 1, up to 2 at {@link #BREADTH_FULL} known chains.
+     * @return how much the breadth of the readings scales the weight of the seshta tablets: from 1, up to 2 at {@link #BREADTH_FULL} known chains.
      */
     public double breadthScale() {
         return 1.0 + Math.min(this.knownChains.size(), BREADTH_FULL) / (double) BREADTH_FULL;
     }
 
     /**
-     * @return the strongest mark weight the chain has on any open gap of any open decree, see {@link #markWeight}. Zero if no open gap is
+     * @return the strongest mark weight the chain has on any open gap of any open seshta, see {@link #markWeight}. Zero if no open gap is
      * related to the chain.
      */
     public int relevance(List<Holder<Principle>> chain) {
         int best = 0;
-        for (OpenDecree open : this.openDecrees) {
+        for (OpenSeshta open : this.openSeshtas) {
             for (int position : open.gaps()) {
                 best = Math.max(best, markWeight(Marks.best(chain, open.principles().get(position))));
             }
@@ -145,10 +145,10 @@ public record RelicFind(Set<Identifier> readItems, Set<Chain> knownChains, List<
     }
 
     /**
-     * @return true if the chain fits one of the open decrees: it lies over the gaps of the decree and covers at least one of them.
+     * @return true if the chain fits one of the open seshta: it lies over the gaps of the seshta and covers at least one of them.
      */
     public boolean fitsAnyOpenGap(List<Holder<Principle>> chain) {
-        for (OpenDecree open : this.openDecrees) {
+        for (OpenSeshta open : this.openSeshtas) {
             if (!SequenceFit.fits(chain, open.principles(), new HashSet<>(open.gaps())).isEmpty()) {
                 return true;
             }

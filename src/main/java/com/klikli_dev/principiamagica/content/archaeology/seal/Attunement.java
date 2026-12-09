@@ -6,7 +6,7 @@ package com.klikli_dev.principiamagica.content.archaeology.seal;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.research.decree.Marks;
+import com.klikli_dev.principiamagica.content.research.seshta.Marks;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;

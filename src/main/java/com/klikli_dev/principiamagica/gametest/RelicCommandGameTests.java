@@ -12,7 +12,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloads;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CylinderSeal;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.TeachingOstracon;
-import com.klikli_dev.principiamagica.content.archaeology.relic.payload.WeatheredDecree;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.WeatheredSeshta;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.RelicPayloadTypeRegistry;
@@ -46,24 +46,24 @@ public class RelicCommandGameTests {
     }
 
     /**
-     * A decree type has no candidate for a player with no open decree, so the give gives nothing and leaves the inventory alone. A seal has
-     * candidates with no decree open, so its give gives a relic.
+     * A seshta type has no candidate for a player with no open seshta, so the give gives nothing and leaves the inventory alone. A seal has
+     * candidates with no seshta open, so its give gives a relic.
      */
     public static void giveRelicOfAnEmptyTypeGivesNothing(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         RandomSource random = RandomSource.create(2L);
-        helper.assertTrue(RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.WEATHERED_DECREE.get(), random).isEmpty(),
-                "A weathered tablet needs an open decree");
-        helper.assertTrue(RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.COMPLETE_DECREE.get(), random).isEmpty(),
-                "A complete tablet needs an open decree");
+        helper.assertTrue(RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.WEATHERED_SESHTA.get(), random).isEmpty(),
+                "A weathered tablet needs an open seshta");
+        helper.assertTrue(RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.COMPLETE_SESHTA.get(), random).isEmpty(),
+                "A complete tablet needs an open seshta");
         helper.assertTrue(!holds(player, ItemRegistry.ENCRUSTED_RELIC.get()), "An empty give should leave the inventory alone");
         helper.succeed();
     }
 
     /**
-     * A seal needs no open decree: the give of the seal type holds a relic that unwraps into a seal.
+     * A seal needs no open seshta: the give of the seal type holds a relic that unwraps into a seal.
      */
-    public static void giveRelicOfASealNeedsNoOpenDecree(GameTestHelper helper) {
+    public static void giveRelicOfASealNeedsNoOpenSeshta(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.CYLINDER_SEAL.get(), RandomSource.create(2L));
         helper.assertTrue(given.isPresent(), "A fresh player can be given an encrusted relic of a seal");
@@ -72,15 +72,15 @@ public class RelicCommandGameTests {
     }
 
     /**
-     * Once the player has an open decree, the decree tablet type has candidates, and the give holds a weathered tablet.
+     * Once the player has an open seshta, the seshta tablet type has candidates, and the give holds a weathered tablet.
      */
-    public static void giveRelicOfADecreeTypeNeedsAnOpenDecree(GameTestHelper helper) {
+    public static void giveRelicOfASeshtaTypeNeedsAnOpenSeshta(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        grant(player, RelicFind.noteFactOf(PrincipiaResearch.DECREE_NATRON.id()));
-        Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.WEATHERED_DECREE.get(), RandomSource.create(3L));
-        helper.assertTrue(given.isPresent(), "A taken up decree gives a weathered tablet");
+        grant(player, RelicFind.papyrusFactOf(PrincipiaResearch.SESHTA_NATRON.id()));
+        Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.WEATHERED_SESHTA.get(), RandomSource.create(3L));
+        helper.assertTrue(given.isPresent(), "A taken up seshta gives a weathered tablet");
         RelicPayload payload = RelicPayloads.of(given.get()).orElseThrow();
-        helper.assertTrue(payload instanceof WeatheredDecree, "The relic should hold a weathered tablet, got " + payload);
+        helper.assertTrue(payload instanceof WeatheredSeshta, "The relic should hold a weathered tablet, got " + payload);
         helper.succeed();
     }
 
@@ -126,8 +126,8 @@ public class RelicCommandGameTests {
      */
     public static void giveRevealedOfAnEmptyTypeGivesNothing(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        helper.assertTrue(RelicCommands.giveRevealed(player, RelicPayloadTypeRegistry.WEATHERED_DECREE.get(), RandomSource.create(7L)).isEmpty(),
-                "A revealed weathered tablet needs an open decree");
+        helper.assertTrue(RelicCommands.giveRevealed(player, RelicPayloadTypeRegistry.WEATHERED_SESHTA.get(), RandomSource.create(7L)).isEmpty(),
+                "A revealed weathered tablet needs an open seshta");
         helper.succeed();
     }
 
