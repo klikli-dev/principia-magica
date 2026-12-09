@@ -148,7 +148,7 @@ public class ItemRegistry {
     public static final DeferredItem<QuickenedClayItem> QUICKENED_CLAY = ITEMS.registerItem("quickened_clay", p -> new QuickenedClayItem(p.stacksTo(MATERIAL_STACK_SIZE)));
 
     /**
-     * Natron, crystallised from sand. Natron is the base of the Natron Sponge and the Natron Bed's dregs.
+     * Natron, crystallised from sand. Crafting ingredient for the Wabet Basin, Natron Bed, Natron Sponge and Seeking Scarab.
      */
     public static final DeferredItem<Item> NATRON = registerStackable("natron", MATERIAL_STACK_SIZE);
 
