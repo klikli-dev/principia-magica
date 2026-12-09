@@ -31,7 +31,7 @@ import java.util.Set;
  * a payload type never reads the player itself.
  * <p>
  * The state is read on the server: the readings, the research facts, and the decrees, whose sequences are hidden from clients. Every player
- * finds relics, new ones included: a fresh player has no decrees and no chains, so only the readings ostraca and the formula ostraca have
+ * finds relics, new ones included: a fresh player has no decrees and no chains, so only the teaching ostraca and the formula ostraca have
  * candidates, see {@link RelicFinds}. A solved decree is closed, so it carries no weight.
  *
  * @param readItems   the item ids the player has read, see {@link Readings#data}.

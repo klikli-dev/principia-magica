@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.archaeology.relic.payload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloadType;
-import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.LexiconOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.TeachingOstraconItem;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * An inscribed ostracon for the readings: it records the chain of one item when it is read in the hand. The payload is the item, and reading it
+ * A teaching ostracon: it teaches the chain of one item when it is read in the hand. The payload is the item, and reading it
  * records the item with its equivalents, see {@code Readings#read}.
  * <p>
  * Only chains the player does not know yet are candidates. A candidate weighs 1, plus the mark its chain gives the open gaps of the player's
@@ -38,11 +38,11 @@ import java.util.Optional;
  *
  * @param item the id of the item whose chain the ostracon records.
  */
-public record LexiconOstracon(Identifier item) implements RelicPayload {
+public record TeachingOstracon(Identifier item) implements RelicPayload {
 
-    public static final MapCodec<LexiconOstracon> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Identifier.CODEC.fieldOf("item").forGetter(LexiconOstracon::item)
-    ).apply(instance, LexiconOstracon::new));
+    public static final MapCodec<TeachingOstracon> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Identifier.CODEC.fieldOf("item").forGetter(TeachingOstracon::item)
+    ).apply(instance, TeachingOstracon::new));
 
     /**
      * The weight of the type among the types of a find.
@@ -51,12 +51,12 @@ public record LexiconOstracon(Identifier item) implements RelicPayload {
 
     @Override
     public RelicPayloadType<?> type() {
-        return RelicPayloadTypeRegistry.LEXICON_OSTRACON.get();
+        return RelicPayloadTypeRegistry.TEACHING_OSTRACON.get();
     }
 
     @Override
     public ItemStack unwrap() {
-        return LexiconOstraconItem.create(this.item);
+        return TeachingOstraconItem.create(this.item);
     }
 
     /**
@@ -78,7 +78,7 @@ public record LexiconOstracon(Identifier item) implements RelicPayload {
             Identifier item = entry.getValue();
             List<Holder<Principle>> principles = Decree.expand(entry.getKey().links());
             double weight = (1.0 + find.relevance(principles)) * find.profile().focusScale(principles);
-            candidates.add(new RelicPayloadType.Candidate(weight, random -> new LexiconOstracon(item)));
+            candidates.add(new RelicPayloadType.Candidate(weight, random -> new TeachingOstracon(item)));
         }
         return candidates.isEmpty() ? RelicPayloadType.Pool.EMPTY : new RelicPayloadType.Pool(TYPE_WEIGHT, candidates);
     }
@@ -97,6 +97,6 @@ public record LexiconOstracon(Identifier item) implements RelicPayload {
         if (items.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new LexiconOstracon(items.get(random.nextInt(items.size()))));
+        return Optional.of(new TeachingOstracon(items.get(random.nextInt(items.size()))));
     }
 }

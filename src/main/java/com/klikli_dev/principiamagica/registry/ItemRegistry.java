@@ -8,7 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.brush.ScribesBrushItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.EncrustedRelicItem;
 import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
-import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.LexiconOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.TeachingOstraconItem;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
@@ -69,13 +69,13 @@ public class ItemRegistry {
             p -> new EncrustedRelicItem(p.stacksTo(EncrustedRelicItem.STACK_SIZE)));
 
     /**
-     * An inscribed ostracon (readings): read in the hand, it records the chain of its item in the readings.
+     * A teaching ostracon: read in the hand, it teaches the chain of its item.
      */
-    public static final DeferredItem<LexiconOstraconItem> LEXICON_OSTRACON = ITEMS.registerItem("lexicon_ostracon",
-            p -> new LexiconOstraconItem(p.stacksTo(LexiconOstraconItem.STACK_SIZE)));
+    public static final DeferredItem<TeachingOstraconItem> TEACHING_OSTRACON = ITEMS.registerItem("teaching_ostracon",
+            p -> new TeachingOstraconItem(p.stacksTo(TeachingOstraconItem.STACK_SIZE)));
 
     /**
-     * An inscribed ostracon (formula): a carved chain, poured in the offering slot of the Scribe's Desk like a clay phial.
+     * A formula ostracon: a carved chain, poured in the offering slot of the Scribe's Desk like a clay phial.
      */
     public static final DeferredItem<FormulaOstraconItem> FORMULA_OSTRACON = ITEMS.registerItem("formula_ostracon",
             p -> new FormulaOstraconItem(p.stacksTo(FormulaOstraconItem.STACK_SIZE)));

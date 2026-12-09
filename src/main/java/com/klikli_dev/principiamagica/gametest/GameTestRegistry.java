@@ -971,8 +971,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_WITHOUT_PAYLOAD_DOES_NOT_DRY =
             TEST_FUNCTIONS.register("relic_without_payload_does_not_dry", () -> RelicGameTests::relicWithoutPayloadDoesNotDry);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEXICON_OSTRACON_RECORDS_ITS_ITEM =
-            TEST_FUNCTIONS.register("lexicon_ostracon_records_its_item", () -> RelicGameTests::readingsOstraconRecordsItsItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TEACHING_OSTRACON_RECORDS_ITS_ITEM =
+            TEST_FUNCTIONS.register("teaching_ostracon_records_its_item", () -> RelicGameTests::teachingOstraconRecordsItsItem);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORMULA_OSTRACON_FILLS_A_FITTING_GAP =
             TEST_FUNCTIONS.register("formula_ostracon_fills_a_fitting_gap", () -> RelicGameTests::formulaOstraconFillsAFittingGap);
@@ -1004,8 +1004,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FRESH_PLAYER_FINDS_A_RELIC_OF_AN_OSTRACON =
             TEST_FUNCTIONS.register("fresh_player_finds_ostraca_and_seals", () -> RelicGameTests::freshPlayerFindsOstraconsAndSeals);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EMPTY_POOLS_FALL_BACK_TO_A_LEXICON_OSTRACON =
-            TEST_FUNCTIONS.register("empty_pools_fall_back_to_a_lexicon_ostracon", () -> RelicGameTests::emptyPoolsFallBackToALexiconOstracon);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EMPTY_POOLS_FALL_BACK_TO_A_TEACHING_OSTRACON =
+            TEST_FUNCTIONS.register("empty_pools_fall_back_to_a_teaching_ostracon", () -> RelicGameTests::emptyPoolsFallBackToATeachingOstracon);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISCOVERY_UNLOCKS_THE_ENCRUSTED_RELICS_ENTRY =
             TEST_FUNCTIONS.register("discovery_unlocks_the_encrusted_relics_entry", () -> RelicGameTests::discoveryUnlocksTheEncrustedRelicsEntry);
@@ -1031,8 +1031,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES =
             TEST_FUNCTIONS.register("focus_scales_chains_by_their_focus_principles", () -> RelicGameTests::focusScalesChainsByTheirFocusPrinciples);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUSED_PROFILE_RAISES_THE_READINGS_CANDIDATES =
-            TEST_FUNCTIONS.register("focused_profile_raises_the_readings_candidates", () -> RelicGameTests::focusedProfileRaisesTheReadingsCandidates);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FOCUSED_PROFILE_RAISES_THE_TEACHING_CANDIDATES =
+            TEST_FUNCTIONS.register("focused_profile_raises_the_teaching_candidates", () -> RelicGameTests::focusedProfileRaisesTheTeachingCandidates);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIND_PROFILES_ROUND_TRIP_THEIR_CODEC =
             TEST_FUNCTIONS.register("find_profiles_round_trip_their_codec", () -> RelicGameTests::findProfilesRoundTripTheirCodec);
@@ -1481,8 +1481,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECREE_RESET_REWINDS_ENTRY =
             TEST_FUNCTIONS.register("decree_reset_rewinds_entry", () -> DecreeCommandGameTests::resetRevokesTheFactAndRewindsTheEntry);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_HOLDS_LEXICON_OSTRACON =
-            TEST_FUNCTIONS.register("relic_give_holds_lexicon_ostracon", () -> RelicCommandGameTests::giveRelicHoldsALexiconOstraconForAFreshPlayer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_HOLDS_TEACHING_OSTRACON =
+            TEST_FUNCTIONS.register("relic_give_holds_teaching_ostracon", () -> RelicCommandGameTests::giveRelicHoldsATeachingOstraconForAFreshPlayer);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELIC_GIVE_OF_EMPTY_TYPE_GIVES_NOTHING =
             TEST_FUNCTIONS.register("relic_give_of_empty_type_gives_nothing", () -> RelicCommandGameTests::giveRelicOfAnEmptyTypeGivesNothing);
@@ -1564,7 +1564,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DECREE_GIVE_GIVES_FRESH_UNSOLVED_NOTE, commands, structure, 40, 0);
         registerTest(event, DECREE_GIVE_RANDOM_USES_ANOTHER_SEED, commands, structure, 40, 0);
         registerTest(event, DECREE_RESET_REWINDS_ENTRY, commands, structure, 40, 0);
-        registerTest(event, RELIC_GIVE_HOLDS_LEXICON_OSTRACON, commands, structure, 40, 0);
+        registerTest(event, RELIC_GIVE_HOLDS_TEACHING_OSTRACON, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_OF_EMPTY_TYPE_GIVES_NOTHING, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_OF_SEAL_NEEDS_NO_OPEN_DECREE, commands, structure, 40, 0);
         registerTest(event, RELIC_GIVE_DECREE_NEEDS_OPEN_DECREE, commands, structure, 40, 0);
@@ -2079,12 +2079,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     private static void registerRelicTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, RELIC_DRIES_INTO_ITS_PAYLOAD, environment, structure, 1300 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, RELIC_WITHOUT_PAYLOAD_DOES_NOT_DRY, environment, structure, 1300 + LightSettle.MAX_WAIT_TICKS, 0);
-        registerTest(event, LEXICON_OSTRACON_RECORDS_ITS_ITEM, environment, structure, 40, 0);
+        registerTest(event, TEACHING_OSTRACON_RECORDS_ITS_ITEM, environment, structure, 40, 0);
         registerTest(event, FORMULA_OSTRACON_FILLS_A_FITTING_GAP, environment, structure, 40, 0);
         registerTest(event, FORMULA_OSTRACON_THAT_DOES_NOT_FIT_PROBES, environment, structure, 40, 0);
         registerTest(event, RELIC_PAYLOADS_ROUND_TRIP_THEIR_CODEC, environment, structure, 40, 0);
         registerTest(event, FRESH_PLAYER_FINDS_A_RELIC_OF_AN_OSTRACON, environment, structure, 40, 0);
-        registerTest(event, EMPTY_POOLS_FALL_BACK_TO_A_LEXICON_OSTRACON, environment, structure, 40, 0);
+        registerTest(event, EMPTY_POOLS_FALL_BACK_TO_A_TEACHING_OSTRACON, environment, structure, 40, 0);
         registerTest(event, DISCOVERY_UNLOCKS_THE_ENCRUSTED_RELICS_ENTRY, environment, structure, 40, 0);
         registerTest(event, SOLVED_DECREE_IS_CLOSED, environment, structure, 40, 0);
         registerTest(event, WEATHERED_DECREE_IS_PARTLY_FILLED, environment, structure, 40, 0);
@@ -2093,7 +2093,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, BRUSHED_DESERT_WELL_YIELDS_RELIC_TO_A_FRESH_PLAYER, environment, structure, 40, 0);
         registerTest(event, RELIC_FIND_MODIFIERS_ARE_LOADED_INTO_THE_LOOT_PIPELINE, environment, structure, 40, 0);
         registerTest(event, FOCUS_SCALES_CHAINS_BY_THEIR_FOCUS_PRINCIPLES, environment, structure, 40, 0);
-        registerTest(event, FOCUSED_PROFILE_RAISES_THE_READINGS_CANDIDATES, environment, structure, 40, 0);
+        registerTest(event, FOCUSED_PROFILE_RAISES_THE_TEACHING_CANDIDATES, environment, structure, 40, 0);
         registerTest(event, FIND_PROFILES_ROUND_TRIP_THEIR_CODEC, environment, structure, 40, 0);
         registerTest(event, PROFILE_CHANCE_GATES_THE_FIND, environment, structure, 40, 0);
         registerTest(event, CYLINDER_SEAL_CROSSES_OUT_INCONSISTENT_CANDIDATES, environment, structure, 40, 0);

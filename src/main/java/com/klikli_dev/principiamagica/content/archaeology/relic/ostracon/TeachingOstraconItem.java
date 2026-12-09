@@ -27,17 +27,17 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * An inscribed ostracon (readings): read it in the hand to record the chain of its item in the readings, see {@link Readings#read}. A recorded
+ * A teaching ostracon: a scribe's exercise. Read it in the hand to learn the chain of its item, see {@link Readings#read}. A learned
  * chain is a permanent free reading at the Scribe's Desk. The ostracon is used up when the chain is new; a known chain is refused and the
  * ostracon is kept.
  * <p>
  * The tooltip does not name the item, the reading reveals it.
  */
-public class LexiconOstraconItem extends Item {
+public class TeachingOstraconItem extends Item {
 
     public static final int STACK_SIZE = 16;
 
-    public LexiconOstraconItem(Properties properties) {
+    public TeachingOstraconItem(Properties properties) {
         super(properties);
     }
 
@@ -45,7 +45,7 @@ public class LexiconOstraconItem extends Item {
      * @return an ostracon that records the item with the id when read.
      */
     public static ItemStack create(Identifier item) {
-        ItemStack stack = new ItemStack(ItemRegistry.LEXICON_OSTRACON.get());
+        ItemStack stack = new ItemStack(ItemRegistry.TEACHING_OSTRACON.get());
         stack.set(DataComponentRegistry.OSTRACON_ITEM.get(), item);
         return stack;
     }
@@ -99,6 +99,6 @@ public class LexiconOstraconItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
-        adder.accept(Component.translatable("tooltip.principiamagica.lexicon_ostracon").withStyle(ChatFormatting.GRAY));
+        adder.accept(Component.translatable("tooltip.principiamagica.teaching_ostracon").withStyle(ChatFormatting.GRAY));
     }
 }

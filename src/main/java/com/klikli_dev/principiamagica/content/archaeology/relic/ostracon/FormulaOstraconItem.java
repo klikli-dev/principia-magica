@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * An inscribed ostracon (formula): a single-use carved chain. At the Scribe's Desk it is poured in the offering slot, like a clay phial: it
+ * A formula ostracon: a single-use carved chain. At the Scribe's Desk it is poured in the offering slot, like a clay phial: it
  * fills the gaps its chain fits, or probes the selected gap otherwise. The pour uses it up, see {@code DeskActions}.
  * <p>
  * Used in the hand it does nothing. The chain is kept in {@link DataComponentRegistry#OSTRACON_CHAIN}, and the tooltip does not show it.

@@ -35,7 +35,7 @@ import java.util.function.Supplier;
  *     but only among the candidates of the type.</li>
  *     <li>{@code relic give_revealed <type> [<player>]}: gives the payload itself, unwrapped, as a dried relic does.</li>
  * </ul>
- * The types are {@code lexicon_ostracon}, {@code formula_ostracon}, {@code weathered_decree}, {@code complete_decree}, {@code cylinder_seal}
+ * The types are {@code teaching_ostracon}, {@code formula_ostracon}, {@code weathered_decree}, {@code complete_decree}, {@code cylinder_seal}
  * and {@code random}, which rolls any type as a find does. A type with no candidate for the player, e.g. a decree tablet with no open
  * decree, gives nothing and says so. Giving a relic counts as finding one, see {@link RelicFind#discover}.
  */
@@ -53,7 +53,7 @@ public final class RelicCommands {
     private static final Map<String, Supplier<RelicPayloadType<?>>> TYPES = new LinkedHashMap<>();
 
     static {
-        TYPES.put("lexicon_ostracon", RelicPayloadTypeRegistry.LEXICON_OSTRACON::get);
+        TYPES.put("teaching_ostracon", RelicPayloadTypeRegistry.TEACHING_OSTRACON::get);
         TYPES.put("formula_ostracon", RelicPayloadTypeRegistry.FORMULA_OSTRACON::get);
         TYPES.put("weathered_decree", RelicPayloadTypeRegistry.WEATHERED_DECREE::get);
         TYPES.put("complete_decree", RelicPayloadTypeRegistry.COMPLETE_DECREE::get);

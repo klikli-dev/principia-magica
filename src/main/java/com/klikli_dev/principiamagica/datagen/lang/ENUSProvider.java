@@ -584,9 +584,9 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("item.principiamagica.scribes_brush", "Scribe's Brush");
         this.add("item.principiamagica.encrusted_relic", "Encrusted Relic");
         this.add("tooltip.principiamagica.encrusted_relic", "Silt and salt crust it. Dry it on a Drying Slab in the light, and the crust crumbles to show what is inside.");
-        this.add("item.principiamagica.lexicon_ostracon", "Inscribed Ostracon (Readings)");
-        this.add("tooltip.principiamagica.lexicon_ostracon", "Read it in hand to record its chain in your readings.");
-        this.add("item.principiamagica.formula_ostracon", "Inscribed Ostracon (Formula)");
+        this.add("item.principiamagica.teaching_ostracon", "Teaching Ostracon");
+        this.add("tooltip.principiamagica.teaching_ostracon", "A scribe's exercise. Read it in hand to learn the principles it teaches.");
+        this.add("item.principiamagica.formula_ostracon", "Formula Ostracon");
         this.add("tooltip.principiamagica.formula_ostracon", "Pour it into the offering slot of a Scribe's Desk, like a clay phial.");
         this.add("tooltip.principiamagica.scribes_desk.seal", "Probe every open gap with the seal, and cross out the candidates it rules out. Costs one charge.");
         this.add("tooltip.principiamagica.scribes_desk.idle_spent_seal", "The seal has crumbled. It can no longer be impressed.");

@@ -11,7 +11,7 @@ import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFind;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
 import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloads;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.CylinderSeal;
-import com.klikli_dev.principiamagica.content.archaeology.relic.payload.LexiconOstracon;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.TeachingOstracon;
 import com.klikli_dev.principiamagica.content.archaeology.relic.payload.WeatheredDecree;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -35,12 +35,12 @@ public class RelicCommandGameTests {
     /**
      * A give of an ostracon type reaches a fresh player: the relic goes into the inventory and holds the payload of the type.
      */
-    public static void giveRelicHoldsALexiconOstraconForAFreshPlayer(GameTestHelper helper) {
+    public static void giveRelicHoldsATeachingOstraconForAFreshPlayer(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.LEXICON_OSTRACON.get(), RandomSource.create(1L));
-        helper.assertTrue(given.isPresent(), "A fresh player can be given a readings relic");
+        Optional<ItemStack> given = RelicCommands.giveRelic(player, RelicPayloadTypeRegistry.TEACHING_OSTRACON.get(), RandomSource.create(1L));
+        helper.assertTrue(given.isPresent(), "A fresh player can be given a teaching relic");
         helper.assertTrue(given.get().is(ItemRegistry.ENCRUSTED_RELIC.get()), "The give makes an encrusted relic, got " + given.get());
-        helper.assertTrue(RelicPayloads.of(given.get()).orElseThrow() instanceof LexiconOstracon, "The relic should hold a readings ostracon");
+        helper.assertTrue(RelicPayloads.of(given.get()).orElseThrow() instanceof TeachingOstracon, "The relic should hold a teaching ostracon");
         helper.assertTrue(holds(player, ItemRegistry.ENCRUSTED_RELIC.get()), "The relic should be in the inventory");
         helper.succeed();
     }
@@ -110,14 +110,14 @@ public class RelicCommandGameTests {
     }
 
     /**
-     * The give_revealed gives the unwrapped payload: a readings ostracon, not a relic.
+     * The give_revealed gives the unwrapped payload: a teaching ostracon, not a relic.
      */
     public static void giveRevealedGivesTheUnwrappedPayload(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
-        Optional<ItemStack> given = RelicCommands.giveRevealed(player, RelicPayloadTypeRegistry.LEXICON_OSTRACON.get(), RandomSource.create(6L));
-        helper.assertTrue(given.isPresent(), "A fresh player can be given a revealed readings ostracon");
-        helper.assertTrue(given.get().is(ItemRegistry.LEXICON_OSTRACON.get()), "A revealed relic is the ostracon itself, got " + given.get());
-        helper.assertTrue(holds(player, ItemRegistry.LEXICON_OSTRACON.get()), "The ostracon should be in the inventory");
+        Optional<ItemStack> given = RelicCommands.giveRevealed(player, RelicPayloadTypeRegistry.TEACHING_OSTRACON.get(), RandomSource.create(6L));
+        helper.assertTrue(given.isPresent(), "A fresh player can be given a revealed teaching ostracon");
+        helper.assertTrue(given.get().is(ItemRegistry.TEACHING_OSTRACON.get()), "A revealed relic is the ostracon itself, got " + given.get());
+        helper.assertTrue(holds(player, ItemRegistry.TEACHING_OSTRACON.get()), "The ostracon should be in the inventory");
         helper.succeed();
     }
 
@@ -138,12 +138,12 @@ public class RelicCommandGameTests {
     public static void commandGivesRelicThroughTheTree(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         CommandSourceStack source = player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER);
-        helper.getLevel().getServer().getCommands().performPrefixedCommand(source, "principiamagica relic give lexicon_ostracon");
+        helper.getLevel().getServer().getCommands().performPrefixedCommand(source, "principiamagica relic give teaching_ostracon");
         helper.assertTrue(holds(player, ItemRegistry.ENCRUSTED_RELIC.get()), "The relic give command should give the relic to the runner");
 
         player.getInventory().clearContent();
         helper.getLevel().getServer().getCommands().performPrefixedCommand(source, "principiamagica relic give_revealed nonsense");
-        helper.assertTrue(!holds(player, ItemRegistry.LEXICON_OSTRACON.get()), "An unknown type should give nothing");
+        helper.assertTrue(!holds(player, ItemRegistry.TEACHING_OSTRACON.get()), "An unknown type should give nothing");
         helper.succeed();
     }
 

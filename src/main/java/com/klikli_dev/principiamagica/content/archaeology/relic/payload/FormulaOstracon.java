@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * An inscribed ostracon for the Scribe's Desk: a single-use carved chain. At the desk it is poured like a clay phial, see {@code DeskActions}:
+ * A formula ostracon for the Scribe's Desk: a single-use carved chain. At the desk it is poured like a clay phial, see {@code DeskActions}:
  * it fills the gaps its chain fits, or probes the selected gap otherwise.
  * <p>
  * The candidates are the chains of the offering items. A chain that fits an open gap of one of the player's decrees weighs 6, a chain
