@@ -3,7 +3,7 @@
   "condition": {
     "type": "modonomicon:research_stage_completed",
     "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
-    "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree"
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta"
   },
   "id": "scribe",
   "show_title_separator": true,

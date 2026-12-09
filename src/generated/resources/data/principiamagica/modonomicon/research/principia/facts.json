@@ -32,17 +32,17 @@
   {
     "display": {
       "description": {
-        "translate": "research_fact.principiamagica.decree_natron.description"
+        "translate": "research_fact.principiamagica.seshta_natron.description"
       },
       "group": "modonomicon:knowledge",
       "icon": {
         "id": "principiamagica:natron"
       },
       "title": {
-        "translate": "research_fact.principiamagica.decree_natron"
+        "translate": "research_fact.principiamagica.seshta_natron"
       }
     },
-    "id": "principiamagica:decree_natron"
+    "id": "principiamagica:seshta_natron"
   },
   {
     "display": {
@@ -51,7 +51,7 @@
           {
             "type": "modonomicon:item",
             "item": {
-              "id": "minecraft:clay_ball"
+              "id": "minecraft:sugar_cane"
             }
           }
         ],
@@ -60,9 +60,9 @@
             "type": "modonomicon:give_item",
             "stack": {
               "components": {
-                "principiamagica:unbound_decree": "principiamagica:natron"
+                "principiamagica:unbound_seshta": "principiamagica:natron"
               },
-              "id": "principiamagica:decree_note"
+              "id": "principiamagica:seshta_papyrus"
             }
           }
         ],
@@ -71,12 +71,12 @@
       },
       "group": "modonomicon:knowledge",
       "icon": {
-        "id": "principiamagica:decree_note"
+        "id": "principiamagica:seshta_papyrus"
       },
       "title": {
-        "translate": "research_fact.principiamagica.decree_natron_note"
+        "translate": "research_fact.principiamagica.seshta_natron_papyrus"
       }
     },
-    "id": "principiamagica:decree_natron_note"
+    "id": "principiamagica:seshta_natron_papyrus"
   }
 ]

@@ -48,15 +48,15 @@
       {
         "display": {
           "icon": {
-            "id": "principiamagica:decree_note"
+            "id": "principiamagica:seshta_papyrus"
           },
           "title": {
-            "translate": "book.principiamagica.principia.libation.natron.stage.note.title"
+            "translate": "book.principiamagica.principia.libation.natron.stage.papyrus.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/note",
+        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/papyrus",
         "required_facts": [
-          "principiamagica:decree_natron_note"
+          "principiamagica:seshta_natron_papyrus"
         ]
       },
       {
@@ -65,12 +65,12 @@
             "id": "principiamagica:scribes_desk"
           },
           "title": {
-            "translate": "book.principiamagica.principia.libation.natron.stage.decree.title"
+            "translate": "book.principiamagica.principia.libation.natron.stage.seshta.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree",
+        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta",
         "required_facts": [
-          "principiamagica:decree_natron"
+          "principiamagica:seshta_natron"
         ]
       }
     ]
@@ -270,7 +270,7 @@
     "required_stages": [
       {
         "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree"
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta"
       }
     ]
   },
@@ -300,7 +300,7 @@
     "required_stages": [
       {
         "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree"
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta"
       }
     ]
   },

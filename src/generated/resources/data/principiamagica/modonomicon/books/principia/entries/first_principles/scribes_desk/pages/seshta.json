@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "seshta",
+  "show_title_separator": true,
+  "sort_number": 1,
+  "text": "book.principiamagica.principia.first_principles.scribes_desk.seshta.text",
+  "title": "book.principiamagica.principia.first_principles.scribes_desk.seshta.title"
+}
