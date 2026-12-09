@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:libation",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_scribes_brush",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.libation.scribes_brush.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.libation.scribes_brush.description",
+  "icon": {
+    "id": "principiamagica:scribes_brush"
+  },
+  "id": "principiamagica:libation/scribes_brush",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.libation.scribes_brush.name",
+  "parents": [
+    {
+      "entry": "principiamagica:libation/brass"
+    }
+  ],
+  "sort_number": 19,
+  "x": 6,
+  "y": 6
+}

@@ -61,7 +61,13 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     @Override
     protected void registerModels(@NotNull BlockModelGenerators blockModels, @NotNull ItemModelGenerators itemModels) {
         GolemItemModels.register(itemModels);
+        ScarabItemModels.register(itemModels);
         itemModels.generateFlatItem(ItemRegistry.COPPER_STYLUS.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.SCRIBES_BRUSH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.ENCRUSTED_RELIC.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.TEACHING_OSTRACON.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.FORMULA_OSTRACON.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.CYLINDER_SEAL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.IMPRINT_TABLET.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.PRINCIPIA.get(), ModelTemplates.FLAT_ITEM);
         Identifier axiomTabletModel = ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(ItemRegistry.AXIOM_TABLET.get()),
@@ -69,7 +75,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.AXIOM_TABLET.get(), ItemModelUtils.plainModel(axiomTabletModel));
         itemModels.generateFlatItem(ItemRegistry.QUICKENED_CLAY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ItemRegistry.DECREE_NOTE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.SESHTA_PAPYRUS.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.PITCH.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.CRUDE_KOHL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.KOHL_MAKEUP.get(), ModelTemplates.FLAT_ITEM);

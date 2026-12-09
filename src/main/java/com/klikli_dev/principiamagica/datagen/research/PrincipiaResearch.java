@@ -10,8 +10,8 @@ import com.klikli_dev.modonomicon.api.datagen.research.ResearchFactRef;
 import com.klikli_dev.modonomicon.api.datagen.research.SingleResearchSubProvider;
 import com.klikli_dev.modonomicon.research.data.ResearchGroups;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
-import com.klikli_dev.principiamagica.datagen.decree.DecreeCopies;
-import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
+import com.klikli_dev.principiamagica.datagen.seshta.SeshtaPapyrus;
+import com.klikli_dev.principiamagica.datagen.seshta.PrincipiaSeshta;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.ResearchTriggerTypeRegistry;
 import net.minecraft.resources.Identifier;
@@ -25,9 +25,9 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
     public static final ResearchFactRef GOLEM_GIVEN_AXIOM = factRef("golem_given_axiom");
 
     /**
-     * Granted by reading the solved natron decree note, see {@code DecreeProgression}. The fact is not hooked, so it is declared directly.
+     * Granted by reading the solved natron seshta papyrus, see {@code SeshtaProgression}. The fact is not hooked, so it is declared directly.
      */
-    public static final ResearchFactRef DECREE_NATRON = factRef("decree_natron");
+    public static final ResearchFactRef SESHTA_NATRON = factRef("seshta_natron");
 
     public PrincipiaResearch() {
         super("principia", PrincipiaMagica.MODID);
@@ -47,15 +47,15 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
         this.factDisplay(golemGivenAxiomFact, ItemRegistry.AXIOM_OF_HARVEST.get(), "Give a golem an axiom",
                 "Hold a fired axiom and right-click the golem with it.");
 
-        this.research().fact(DECREE_NATRON);
-        this.factDisplay(DECREE_NATRON, ItemRegistry.NATRON.get(), "Solve the natron decree",
-                "Fill every gap of the natron decree at a Scribe's Desk, then read the note.");
+        this.research().fact(SESHTA_NATRON);
+        this.factDisplay(SESHTA_NATRON, ItemRegistry.NATRON.get(), "Solve the Seshta of Natron",
+                "Fill every gap of the Seshta of Natron at a Scribe's Desk, then read the papyrus.");
 
-        // The copy fact is granted by the natron note stage. Its action gives a copy of the note for a clay ball, see DecreeCopies.
-        ResearchFactRef copyFact = DecreeCopies.copyFact(DECREE_NATRON);
-        this.research().fact(copyFact);
-        this.factDisplay(copyFact, ItemRegistry.DECREE_NOTE.get(), "Request a copy of the natron decree",
-                "A blank copy of the natron decree's note, for one clay ball.", DecreeCopies.copyAction(PrincipiaDecrees.NATRON));
+        // The papyrus fact completes the first stage of the natron entry. Its action gives a papyrus for a sugar cane and grants the fact, see SeshtaPapyrus.
+        ResearchFactRef papyrusFact = SeshtaPapyrus.papyrusFact(SESHTA_NATRON);
+        this.research().fact(papyrusFact);
+        this.factDisplay(papyrusFact, ItemRegistry.SESHTA_PAPYRUS.get(), "Get a papyrus of the Seshta of Natron",
+                null, SeshtaPapyrus.papyrusAction(PrincipiaSeshta.NATRON));
     }
 
     /**

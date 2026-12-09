@@ -7,18 +7,22 @@ package com.klikli_dev.principiamagica.datagen.recipe;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -44,6 +48,10 @@ import java.util.function.BiConsumer;
  */
 public class PrincipleRecipeProvider implements DataProvider {
     private static final int DRYING_TIME = 400;
+    /**
+     * An encrusted relic takes longer than the axioms and phials, the crust is thicker. Ticks at full light.
+     */
+    private static final int RELIC_DRYING_TIME = 1200;
     private static final int IMBUING_TIME = 200;
     private static final int CRYSTALLISATION_TIME = 400;
 
@@ -95,6 +103,15 @@ public class PrincipleRecipeProvider implements DataProvider {
         this.drying(consumer, "axiom_of_harvest", ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ItemRegistry.AXIOM_OF_HARVEST.get());
         this.drying(consumer, "axiom_of_felling", ItemRegistry.WET_AXIOM_OF_FELLING.get(), ItemRegistry.AXIOM_OF_FELLING.get());
         this.drying(consumer, "clay_phial", ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ItemRegistry.CLAY_PHIAL.get());
+        this.unwrapDrying(consumer, "encrusted_relic", ItemRegistry.ENCRUSTED_RELIC.get());
+    }
+
+    /**
+     * An encrusted relic dries in the light into its hidden payload, see {@link DryingRecipe#unwrapPayload}. The result names the relic, which
+     * is the carrier: the output is the payload.
+     */
+    private void unwrapDrying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item relic) {
+        consumer.accept(PrincipiaMagica.loc("drying/" + name), new DryingRecipe(Ingredient.of(relic), new ItemStackTemplate(relic, 1), RELIC_DRYING_TIME, true));
     }
 
     private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item wet, Item result) {
@@ -127,6 +144,19 @@ public class PrincipleRecipeProvider implements DataProvider {
                 Chain.of(link(PrincipleRegistry.KOHL, 1)),
                 new ImbuingRecipe.Cost.PerPotency(KOHL_POTENCY_KA, KOHL_MAX_POTENCY),
                 ItemRegistry.KOHL_MAKEUP.get());
+
+        // Seeking Scarab recharges with pure Gleam at the Imbuing Trough.
+        DataComponentPatch fullScarab = DataComponentPatch.builder()
+                .set(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.FULL)
+                .build();
+        consumer.accept(PrincipiaMagica.loc("imbuing/seeking_scarab"),
+                new ImbuingRecipe(
+                        Ingredient.of(ItemRegistry.SEEKING_SCARAB.get()),
+                        Chain.of(link(PrincipleRegistry.GLEAM, 1)),
+                        new ItemStackTemplate(ItemRegistry.SEEKING_SCARAB.get().builtInRegistryHolder(), 1, fullScarab),
+                        new ImbuingRecipe.Cost.PerCharge(SeekingScarabItem.KA_PER_CHARGE),
+                        IMBUING_TIME
+                ));
     }
 
     private void imbuing(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item input, Chain core, ImbuingRecipe.Cost cost, Item result) {

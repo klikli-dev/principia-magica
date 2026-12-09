@@ -1,11 +1,5 @@
 [
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/libation_natron",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
-    ]
-  },
-  {
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/copper_stylus",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
@@ -54,44 +48,15 @@
       {
         "display": {
           "icon": {
-            "id": "principiamagica:scribes_desk"
+            "id": "principiamagica:seshta_papyrus"
           },
           "title": {
-            "translate": "book.principiamagica.principia.libation.natron.stage.note.title"
+            "translate": "book.principiamagica.principia.libation.natron.stage.papyrus.title"
           }
         },
-        "effects": [
-          {
-            "type": "modonomicon:give_item",
-            "stack": {
-              "components": {
-                "principiamagica:unbound_decree": "principiamagica:natron"
-              },
-              "id": "principiamagica:decree_note"
-            }
-          },
-          {
-            "type": "modonomicon:grant_fact",
-            "fact": "principiamagica:decree_natron_copy"
-          }
-        ],
-        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/note",
+        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/papyrus",
         "required_facts": [
-          "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
-        ]
-      },
-      {
-        "display": {
-          "icon": {
-            "id": "principiamagica:decree_note"
-          },
-          "title": {
-            "translate": "book.principiamagica.principia.libation.natron.stage.copy.title"
-          }
-        },
-        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/copy",
-        "required_facts": [
-          "principiamagica:decree_natron_copy"
+          "principiamagica:seshta_natron_papyrus"
         ]
       },
       {
@@ -100,12 +65,12 @@
             "id": "principiamagica:scribes_desk"
           },
           "title": {
-            "translate": "book.principiamagica.principia.libation.natron.stage.decree.title"
+            "translate": "book.principiamagica.principia.libation.natron.stage.seshta.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree",
+        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta",
         "required_facts": [
-          "principiamagica:decree_natron"
+          "principiamagica:seshta_natron"
         ]
       }
     ]
@@ -271,6 +236,24 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_encrusted_relic",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_drying_slab"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_cylinder_seals",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_encrusted_relic"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_excavation_sites",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_encrusted_relic"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_crystallisation",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough"
@@ -287,7 +270,7 @@
     "required_stages": [
       {
         "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree"
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta"
       }
     ]
   },
@@ -317,7 +300,7 @@
     "required_stages": [
       {
         "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/decree"
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta"
       }
     ]
   },
@@ -345,6 +328,12 @@
       "principiamagica:generated/principia/facts/entry_viewed_once/libation_metal_refining",
       "principiamagica:generated/principia/facts/entry_viewed_once/libation_wabet_basin",
       "principiamagica:generated/principia/facts/entry_viewed_once/libation_sema_table"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_scribes_brush",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/libation_brass"
     ]
   },
   {

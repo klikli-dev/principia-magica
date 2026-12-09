@@ -21,44 +21,44 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * The block entity of a {@link ScribesDeskBlock}. It lives on the scribe half only, and holds the decree note being solved, in its single slot.
+ * The block entity of a {@link ScribesDeskBlock}. It lives on the scribe half only, and holds the seshta papyrus being solved, in its single slot.
  * <p>
  * The sacrifice and phial slots of the desk menu are not stored here: they belong to the menu, and their items go back to the player when
  * the menu closes.
  */
 public class ScribesDeskBlockEntity extends BlockEntity implements Container {
 
-    private static final String NOTE_KEY = "note";
+    private static final String PAPYRUS_KEY = "papyrus";
 
-    private ItemStack note = ItemStack.EMPTY;
+    private ItemStack papyrus = ItemStack.EMPTY;
 
     public ScribesDeskBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.SCRIBES_DESK.get(), pos, state);
     }
 
     /**
-     * @return the note in the slot, empty if there is none.
+     * @return the papyrus in the slot, empty if there is none.
      */
-    public ItemStack getNote() {
-        return this.note;
+    public ItemStack getPapyrus() {
+        return this.papyrus;
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.note = input.read(NOTE_KEY, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        this.papyrus = input.read(PAPYRUS_KEY, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (!this.note.isEmpty()) {
-            output.store(NOTE_KEY, ItemStack.OPTIONAL_CODEC, this.note);
+        if (!this.papyrus.isEmpty()) {
+            output.store(PAPYRUS_KEY, ItemStack.OPTIONAL_CODEC, this.papyrus);
         }
     }
 
     /**
-     * The note is dropped when the desk is broken, like the contents of any container.
+     * The papyrus is dropped when the desk is broken, like the contents of any container.
      */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
@@ -85,20 +85,20 @@ public class ScribesDeskBlockEntity extends BlockEntity implements Container {
 
     @Override
     public boolean isEmpty() {
-        return this.note.isEmpty();
+        return this.papyrus.isEmpty();
     }
 
     @Override
     public ItemStack getItem(int slot) {
-        return slot == 0 ? this.note : ItemStack.EMPTY;
+        return slot == 0 ? this.papyrus : ItemStack.EMPTY;
     }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        if (slot != 0 || this.note.isEmpty()) {
+        if (slot != 0 || this.papyrus.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        ItemStack taken = this.note.split(amount);
+        ItemStack taken = this.papyrus.split(amount);
         this.setChanged();
         return taken;
     }
@@ -108,15 +108,15 @@ public class ScribesDeskBlockEntity extends BlockEntity implements Container {
         if (slot != 0) {
             return ItemStack.EMPTY;
         }
-        ItemStack taken = this.note;
-        this.note = ItemStack.EMPTY;
+        ItemStack taken = this.papyrus;
+        this.papyrus = ItemStack.EMPTY;
         return taken;
     }
 
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (slot == 0) {
-            this.note = stack;
+            this.papyrus = stack;
             this.setChanged();
         }
     }
@@ -133,6 +133,6 @@ public class ScribesDeskBlockEntity extends BlockEntity implements Container {
 
     @Override
     public void clearContent() {
-        this.note = ItemStack.EMPTY;
+        this.papyrus = ItemStack.EMPTY;
     }
 }

@@ -112,7 +112,8 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     }
 
     /**
-     * The golem screen is one composition with the tab rail on its left. JEI's recipe overlays must not cover any of it.
+     * The golem screen is one composition with the tab rail on its left. JEI's recipe overlays must not cover any of it. The eye slot of the Sight
+     * is drawn on the container screens, so JEI's item list keeps off it too.
      */
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
@@ -122,6 +123,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
                 return List.of(new Rect2i(screen.leftPos(), screen.topPos(), GolemMenuLayout.WIDTH, GolemMenuLayout.HEIGHT));
             }
         });
+        registration.addGlobalGuiHandler(new EyeSlotGuiHandler());
     }
 
     @Override

@@ -14,7 +14,9 @@ import net.neoforged.neoforge.common.data.SoundDefinition.SoundType;
 import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 
 /**
- * Sounds are composed from vanilla sound files with pitch and volume variation, since there are no recorded sounds yet.
+ * Most sounds are composed from vanilla sound files with pitch and volume variation. The Imbuing Trough loop and the cylinder seal impression
+ * are synthesized, and their .ogg files are written by tools/sounds/generate_sounds.py. The Seeking Scarab sounds are synthesized too, but
+ * their generator is not in the repository, so they are only kept as .ogg files.
  */
 public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsProvider {
 
@@ -54,6 +56,14 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                         sound("minecraft:block/brewing_stand/brew2").volume(0.5F).pitch(1.1F),
                         sound("minecraft:block/amethyst/shimmer").volume(0.3F).pitch(1.5F)));
 
+        // A loop without subtitle: it plays while the trough works, and the pitch and volume follow the work on the client.
+        // Both variants are static (not streamed), which is the default, so the loop wraps sample-accurately. A variant is picked once per
+        // loop instance, so the loop never changes its waveform while it plays.
+        add(SoundRegistry.IMBUING_TROUGH_WORK, definition()
+                .with(
+                        sound(PrincipiaMagica.loc("imbuing_trough/work1")).volume(0.4F),
+                        sound(PrincipiaMagica.loc("imbuing_trough/work2")).volume(0.4F)));
+
         add(SoundRegistry.VESSEL_TAP_OPEN, definition()
                 .subtitle("subtitles.principiamagica.vessel.tap_open")
                 .with(
@@ -83,12 +93,18 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                 .subtitle("subtitles.principiamagica.sema_table.join")
                 .with(event(SoundEvents.AMETHYST_BLOCK_CHIME).volume(0.4F).pitch(0.9F)));
 
+        // Both variants are played by the server when an item finishes, so the chime is heard by everyone near the slab.
         add(SoundRegistry.DRYING_SLAB_DRIED, definition()
                 .subtitle("subtitles.principiamagica.drying_slab.dried")
                 .with(
-                        sound("minecraft:step/sand1").volume(0.5F).pitch(1.2F),
-                        sound("minecraft:step/sand2").volume(0.5F).pitch(1.3F),
-                        sound("minecraft:step/grass1").volume(0.4F).pitch(1.4F)));
+                        sound(PrincipiaMagica.loc("drying_slab/chime1")).volume(0.5F),
+                        sound(PrincipiaMagica.loc("drying_slab/chime2")).volume(0.5F)));
+
+        // The shimmer has no subtitle, as the slab hums quietly while it works. It is picked by chance every few seconds.
+        add(SoundRegistry.DRYING_SLAB_SHIMMER, definition()
+                .with(
+                        sound(PrincipiaMagica.loc("drying_slab/shimmer1")).volume(0.25F),
+                        sound(PrincipiaMagica.loc("drying_slab/shimmer2")).volume(0.25F)));
 
         add(SoundRegistry.PHIAL_FILL, definition()
                 .subtitle("subtitles.principiamagica.phial.fill")
@@ -271,6 +287,38 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
         add(SoundRegistry.GOLEM_WOOD_PICK_UP, definition()
                 .subtitle("subtitles.principiamagica.golem.wood.pick_up")
                 .with(event(SoundEvents.WOOD_PLACE).volume(0.8F).pitch(1.25F)));
+
+        // Seeking Scarab
+        add(SoundRegistry.SCARAB_SWITCH, definition()
+                .subtitle("subtitles.principiamagica.seeking_scarab.switch")
+                .with(
+                        sound(PrincipiaMagica.loc("scarab/switch1")).volume(0.8F),
+                        sound(PrincipiaMagica.loc("scarab/switch2")).volume(0.8F)));
+
+        add(SoundRegistry.SCARAB_LAUNCH, definition()
+                .subtitle("subtitles.principiamagica.seeking_scarab.launch")
+                .with(
+                        sound(PrincipiaMagica.loc("scarab/launch1")).volume(0.85F),
+                        sound(PrincipiaMagica.loc("scarab/launch2")).volume(0.85F)));
+
+        add(SoundRegistry.SCARAB_DISSOLVE, definition()
+                .subtitle("subtitles.principiamagica.seeking_scarab.dissolve")
+                .with(
+                        sound(PrincipiaMagica.loc("scarab/dissolve1")).volume(0.75F),
+                        sound(PrincipiaMagica.loc("scarab/dissolve2")).volume(0.75F)));
+
+        add(SoundRegistry.SCARAB_FAIL, definition()
+                .subtitle("subtitles.principiamagica.seeking_scarab.fail")
+                .with(
+                        sound(PrincipiaMagica.loc("scarab/fail1")).volume(0.8F),
+                        sound(PrincipiaMagica.loc("scarab/fail2")).volume(0.8F)));
+
+        // Cylinder Seal
+        add(SoundRegistry.CYLINDER_SEAL_IMPRESS, definition()
+                .subtitle("subtitles.principiamagica.cylinder_seal.impress")
+                .with(
+                        sound(PrincipiaMagica.loc("cylinder_seal/impress1")).volume(0.7F),
+                        sound(PrincipiaMagica.loc("cylinder_seal/impress2")).volume(0.7F)));
     }
 
     private static SoundDefinition.Sound event(SoundEvent sound) {

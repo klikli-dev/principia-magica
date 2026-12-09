@@ -1,0 +1,23 @@
+{
+  "type": "principiamagica:relic_find",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:archaeology/desert_well"
+    }
+  ],
+  "profile": {
+    "chance": 0.35,
+    "focus": [
+      "principiamagica:silt",
+      "principiamagica:ash",
+      "principiamagica:gleam",
+      "principiamagica:shard",
+      "principiamagica:glaze"
+    ],
+    "focus_boost": 1.0,
+    "type_weights": {
+      "principiamagica:formula_ostracon": 1.5
+    }
+  }
+}

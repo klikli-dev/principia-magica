@@ -308,7 +308,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         }
 
         ImbuingRecipe recipe = holder.value();
-        Outcome<ImbuingRecipe.Plan> outcome = recipe.plan(libation);
+        Outcome<ImbuingRecipe.Plan> outcome = recipe.plan(input, libation);
         if (!(outcome instanceof Outcome.Ok<ImbuingRecipe.Plan> ok)) {
             this.process.stop();
             this.setStatus(reasonOf(outcome), 0);
@@ -337,7 +337,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     private void completeImbuing(Level level, BlockPos pos, ImbuingRecipe recipe) {
         ItemStack input = this.getInput();
         Libation libation = this.tank.libation();
-        if (!(recipe.plan(libation) instanceof Outcome.Ok<ImbuingRecipe.Plan> ok)) {
+        if (!(recipe.plan(input, libation) instanceof Outcome.Ok<ImbuingRecipe.Plan> ok)) {
             return;
         }
         ItemStack result = recipe.assemble(new ImbuingInput(input, libation));

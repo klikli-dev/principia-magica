@@ -4,8 +4,8 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon.ReadResult;
+import com.klikli_dev.principiamagica.content.readings.Readings;
+import com.klikli_dev.principiamagica.content.readings.Readings.ReadResult;
 import com.klikli_dev.principiamagica.content.sight.SightReading;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead.Target.BlockTarget;
@@ -25,7 +25,7 @@ import java.util.Optional;
 
 /**
  * Tests of the server side of a sight reading: the Sight effect, the reach, the slots of the open menu, and the message that carries a reading.
- * The players are survival players, see {@link LexiconGameTests#survivalPlayer}.
+ * The players are survival players, see {@link ReadingsGameTests#survivalPlayer}.
  */
 public class SightGameTests {
 
@@ -40,11 +40,11 @@ public class SightGameTests {
     private static final BlockPos NEAR = new BlockPos(2, 2, 2);
 
     public static void readNeedsSight(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         player.getInventory().setItem(0, new ItemStack(Items.OAK_LOG));
         Optional<ReadResult> result = SightReading.read(player, slotTarget(player, HOTBAR_SLOT));
         helper.assertTrue(result.isEmpty(), "A player without the Sight should be refused, got " + result);
-        helper.assertTrue(!Lexicon.isRead(player, Items.OAK_LOG), "A refused reading should record nothing");
+        helper.assertTrue(!Readings.isRead(player, Items.OAK_LOG), "A refused reading should record nothing");
         helper.succeed();
     }
 
@@ -52,7 +52,7 @@ public class SightGameTests {
         ServerPlayer player = withSight(helper);
         player.getInventory().setItem(0, new ItemStack(Items.OAK_LOG));
         assertRead(helper, SightReading.read(player, slotTarget(player, HOTBAR_SLOT)), ReadResult.NEW, "A log in the open menu should be read");
-        helper.assertTrue(Lexicon.isRead(player, Items.OAK_LOG), "Reading the log in the open menu should record it");
+        helper.assertTrue(Readings.isRead(player, Items.OAK_LOG), "Reading the log in the open menu should record it");
         helper.succeed();
     }
 
@@ -61,7 +61,7 @@ public class SightGameTests {
         player.getInventory().setItem(0, new ItemStack(Items.OAK_LOG));
         SlotTarget wrong = new SlotTarget(player.containerMenu.containerId + 1, HOTBAR_SLOT);
         helper.assertTrue(SightReading.read(player, wrong).isEmpty(), "A slot of a menu that is not open should be refused");
-        helper.assertTrue(!Lexicon.isRead(player, Items.OAK_LOG), "A refused reading should record nothing");
+        helper.assertTrue(!Readings.isRead(player, Items.OAK_LOG), "A refused reading should record nothing");
         helper.succeed();
     }
 
@@ -76,7 +76,7 @@ public class SightGameTests {
         ServerPlayer player = withSight(helper);
         player.getInventory().setItem(0, new ItemStack(Items.STONE));
         assertRead(helper, SightReading.read(player, slotTarget(player, HOTBAR_SLOT)), ReadResult.PROFANE, "Stone has no offering, so it is profane");
-        helper.assertTrue(Lexicon.data(player).readItems().isEmpty(), "A profane reading should record nothing");
+        helper.assertTrue(Readings.data(player).readItems().isEmpty(), "A profane reading should record nothing");
         helper.succeed();
     }
 
@@ -86,7 +86,7 @@ public class SightGameTests {
         standNear(helper, player, NEAR);
         BlockPos pos = helper.absolutePos(NEAR);
         assertRead(helper, SightReading.read(player, new BlockTarget(pos)), ReadResult.NEW, "A gravel block within reach should be read");
-        helper.assertTrue(Lexicon.isRead(player, Items.GRAVEL), "Reading the gravel block should record gravel");
+        helper.assertTrue(Readings.isRead(player, Items.GRAVEL), "Reading the gravel block should record gravel");
         helper.succeed();
     }
 
@@ -96,7 +96,7 @@ public class SightGameTests {
         standFar(helper, player, NEAR);
         BlockPos pos = helper.absolutePos(NEAR);
         helper.assertTrue(SightReading.read(player, new BlockTarget(pos)).isEmpty(), "A block out of reach should be refused");
-        helper.assertTrue(!Lexicon.isRead(player, Items.GRAVEL), "A refused reading should record nothing");
+        helper.assertTrue(!Readings.isRead(player, Items.GRAVEL), "A refused reading should record nothing");
         helper.succeed();
     }
 
@@ -105,7 +105,7 @@ public class SightGameTests {
         ItemEntity item = dropGravel(helper);
         standNear(helper, player, NEAR);
         assertRead(helper, SightReading.read(player, new EntityTarget(item.getId())), ReadResult.NEW, "An item entity within reach should be read");
-        helper.assertTrue(Lexicon.isRead(player, Items.GRAVEL), "Reading the item entity should record its item");
+        helper.assertTrue(Readings.isRead(player, Items.GRAVEL), "Reading the item entity should record its item");
         helper.succeed();
     }
 
@@ -114,7 +114,7 @@ public class SightGameTests {
         ItemEntity item = dropGravel(helper);
         standFar(helper, player, NEAR);
         helper.assertTrue(SightReading.read(player, new EntityTarget(item.getId())).isEmpty(), "An entity out of reach should be refused");
-        helper.assertTrue(!Lexicon.isRead(player, Items.GRAVEL), "A refused reading should record nothing");
+        helper.assertTrue(!Readings.isRead(player, Items.GRAVEL), "A refused reading should record nothing");
         helper.succeed();
     }
 
@@ -122,7 +122,7 @@ public class SightGameTests {
         ServerPlayer player = withSight(helper);
         player.getInventory().setItem(0, new ItemStack(Items.OAK_LOG));
         new MessageSightRead(slotTarget(player, HOTBAR_SLOT)).onServerReceived(helper.getLevel().getServer(), player);
-        helper.assertTrue(Lexicon.isRead(player, Items.OAK_LOG), "The sight read message should read the slot the server resolves");
+        helper.assertTrue(Readings.isRead(player, Items.OAK_LOG), "The sight read message should read the slot the server resolves");
         helper.succeed();
     }
 
@@ -130,7 +130,7 @@ public class SightGameTests {
      * A survival player with the Sight, with the inventory menu open.
      */
     private static ServerPlayer withSight(GameTestHelper helper) {
-        ServerPlayer player = LexiconGameTests.survivalPlayer(helper);
+        ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         player.addEffect(new MobEffectInstance(MobEffectRegistry.SIGHT, 200));
         return player;
     }

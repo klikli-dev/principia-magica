@@ -1,0 +1,28 @@
+{
+  "fact": "principiamagica:seshta_natron",
+  "linking": [
+    3
+  ],
+  "sequence": [
+    {
+      "principle": "principiamagica:silt"
+    },
+    {
+      "principle": "principiamagica:ash"
+    },
+    {
+      "principle": "principiamagica:gleam"
+    },
+    {
+      "principle": "principiamagica:sap"
+    },
+    {
+      "principle": "principiamagica:silt"
+    },
+    {
+      "principle": "principiamagica:sap"
+    }
+  ],
+  "subject": "principiamagica:libation/natron",
+  "tier": "t1"
+}

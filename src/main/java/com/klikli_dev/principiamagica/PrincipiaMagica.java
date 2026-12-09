@@ -5,10 +5,11 @@
 package com.klikli_dev.principiamagica;
 
 import com.klikli_dev.principiamagica.datagen.PrincipiaMagicaDataGenerators;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
-import com.klikli_dev.principiamagica.content.lexicon.LexiconCommands;
+import com.klikli_dev.principiamagica.content.readings.Readings;
+import com.klikli_dev.principiamagica.content.readings.ReadingsCommands;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
@@ -32,6 +33,8 @@ import com.klikli_dev.principiamagica.registry.EntityDataSerializerRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.GolemJobRegistry;
+import com.klikli_dev.principiamagica.registry.ArchaeologyLootRegistry;
+import com.klikli_dev.principiamagica.registry.RelicPayloadTypeRegistry;
 import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
@@ -85,6 +88,8 @@ public class PrincipiaMagica {
 
         GolemMaterialRegistry.GOLEM_MATERIALS.register(modEventBus);
         GolemJobRegistry.GOLEM_JOBS.register(modEventBus);
+        RelicPayloadTypeRegistry.PAYLOAD_TYPES.register(modEventBus);
+        ArchaeologyLootRegistry.GLOBAL_LOOT_MODIFIERS.register(modEventBus);
         CropHandlerRegistry.CROP_HANDLERS.register(modEventBus);
         PrincipleRegistry.PRINCIPLES.register(modEventBus);
         CriterionTriggerRegistry.CRITERION_TRIGGERS.register(modEventBus);
@@ -98,11 +103,12 @@ public class PrincipiaMagica {
         modEventBus.addListener(Networking::register);
         NeoForge.EVENT_BUS.addListener(PrincipiaMagica::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
-        NeoForge.EVENT_BUS.addListener(Lexicon::onOfferingDissolved);
-        NeoForge.EVENT_BUS.addListener(Lexicon::onPlayerLoggedIn);
-        NeoForge.EVENT_BUS.addListener(Lexicon::onPlayerRespawn);
-        NeoForge.EVENT_BUS.addListener(Lexicon::onPlayerChangedDimension);
-        NeoForge.EVENT_BUS.addListener(LexiconCommands::onRegisterCommands);
+        NeoForge.EVENT_BUS.addListener(ScarabVisitedSites::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(Readings::onOfferingDissolved);
+        NeoForge.EVENT_BUS.addListener(Readings::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(Readings::onPlayerRespawn);
+        NeoForge.EVENT_BUS.addListener(Readings::onPlayerChangedDimension);
+        NeoForge.EVENT_BUS.addListener(ReadingsCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(RecipeTypeRegistry::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onServerStarted);

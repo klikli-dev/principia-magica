@@ -5,6 +5,13 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.brush.ScribesBrushItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.EncrustedRelicItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.TeachingOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
@@ -17,7 +24,7 @@ import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteItem;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.sight.KohlMakeupItem;
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
 import net.minecraft.core.component.DataComponentPatch;
@@ -48,6 +55,36 @@ public class ItemRegistry {
 
     public static final DeferredItem<StylusItem> COPPER_STYLUS = ITEMS.registerItem("copper_stylus",
             p -> new StylusItem(p.stacksTo(1).craftRemainder(selfTemplate("copper_stylus"))));
+
+    /**
+     * Scribe's brush, a brass brush that excavates about three times as fast as the vanilla brush. The vanilla brush keeps working.
+     */
+    public static final DeferredItem<ScribesBrushItem> SCRIBES_BRUSH = ITEMS.registerItem("scribes_brush",
+            p -> new ScribesBrushItem(p.durability(ScribesBrushItem.DURABILITY)));
+
+    /**
+     * A Principia find from excavation. Its payload is hidden until it is dried on the Drying Slab, see {@link EncrustedRelicItem}.
+     */
+    public static final DeferredItem<EncrustedRelicItem> ENCRUSTED_RELIC = ITEMS.registerItem("encrusted_relic",
+            p -> new EncrustedRelicItem(p.stacksTo(EncrustedRelicItem.STACK_SIZE)));
+
+    /**
+     * A teaching ostracon: read in the hand, it teaches the chain of its item.
+     */
+    public static final DeferredItem<TeachingOstraconItem> TEACHING_OSTRACON = ITEMS.registerItem("teaching_ostracon",
+            p -> new TeachingOstraconItem(p.stacksTo(TeachingOstraconItem.STACK_SIZE)));
+
+    /**
+     * A formula ostracon: a carved chain, poured in the offering slot of the Scribe's Desk like a clay phial.
+     */
+    public static final DeferredItem<FormulaOstraconItem> FORMULA_OSTRACON = ITEMS.registerItem("formula_ostracon",
+            p -> new FormulaOstraconItem(p.stacksTo(FormulaOstraconItem.STACK_SIZE)));
+
+    /**
+     * A cylinder seal: a limited-charge item attuned to a family or polarity, which probes the open gaps of a papyrus at the Scribe's Desk.
+     */
+    public static final DeferredItem<CylinderSealItem> CYLINDER_SEAL = ITEMS.registerItem("cylinder_seal",
+            p -> new CylinderSealItem(p.stacksTo(1)));
 
     public static final DeferredItem<ImprintTabletItem> IMPRINT_TABLET = ITEMS.registerItem("imprint_tablet",
             p -> new ImprintTabletItem(p.stacksTo(1)));
@@ -96,15 +133,15 @@ public class ItemRegistry {
     public static final DeferredItem<Item> CLAY_PHIAL_LABELED_ICON = ITEMS.registerItem("clay_phial_labeled_icon", Item::new);
 
     public static final DeferredItem<NatronSpongeItem> NATRON_SPONGE = ITEMS.registerItem("natron_sponge",
-            p -> new NatronSpongeItem(p.stacksTo(16)));
+            p -> new NatronSpongeItem(p.stacksTo(1)));
 
     public static final DeferredItem<BlockItem> SCRIBES_DESK = ITEMS.registerSimpleBlockItem("scribes_desk", BlockRegistry.SCRIBES_DESK);
 
     /**
-     * A decree note, one per decree and player. Not stackable, each note holds its own progress.
+     * A seshta papyrus, one per seshta and player. Not stackable, each papyrus holds its own progress.
      */
-    public static final DeferredItem<DecreeNoteItem> DECREE_NOTE = ITEMS.registerItem("decree_note",
-            p -> new DecreeNoteItem(p.stacksTo(1)));
+    public static final DeferredItem<SeshtaPapyrusItem> SESHTA_PAPYRUS = ITEMS.registerItem("seshta_papyrus",
+            p -> new SeshtaPapyrusItem(p.stacksTo(1)));
 
     public static final DeferredItem<Item> AXIOM_TABLET = registerStackable("axiom_tablet", MATERIAL_STACK_SIZE);
 
@@ -163,6 +200,9 @@ public class ItemRegistry {
     public static final DeferredItem<AxiomItem> AXIOM_OF_HARVEST = ITEMS.registerItem("axiom_of_harvest", p -> new AxiomItem(p.stacksTo(1), FarmingJob.KEY));
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_FELLING = ITEMS.registerItem("axiom_of_felling", p -> new AxiomItem(p.stacksTo(1), LumberjackJob.KEY));
+
+    public static final DeferredItem<SeekingScarabItem> SEEKING_SCARAB = ITEMS.registerItem("seeking_scarab",
+            p -> new SeekingScarabItem(p.stacksTo(1).component(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.EMPTY)));
 
     /**
      * A plain item with the given maximum stack size.

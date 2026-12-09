@@ -4,6 +4,23 @@
   "custom_book_item": "principiamagica:principia",
   "default_allow_page_split": false,
   "default_auto_scale": true,
+  "default_scholarship_tooltip": [
+    {
+      "type": "modonomicon:title"
+    },
+    {
+      "type": "modonomicon:status"
+    },
+    {
+      "type": "modonomicon:action_effects"
+    },
+    {
+      "type": "modonomicon:costs"
+    },
+    {
+      "type": "modonomicon:grant_hint"
+    }
+  ],
   "description": "",
   "display_mode": "node",
   "font": "modonomicon:default",

@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /**
  * Posted on the NeoForge event bus when an item finishes dissolving in a {@link LibationSlabBlockEntity}. The item has been joined into the
- * slab's tank by then. The lexicon reads the item, decrees grant their notes on the first one.
+ * slab's tank by then. The readings service reads the item, seshta grant their papyruses on the first one.
  * <p>
  * The owner is the player who put the item on the slab by hand. Items fed by a hopper or a pipe have no owner, so they are null.
  */

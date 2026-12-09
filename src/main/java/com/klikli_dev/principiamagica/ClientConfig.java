@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica;
 
+import com.klikli_dev.principiamagica.content.sight.client.EyeSlotPlacement;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -39,6 +40,55 @@ public class ClientConfig {
             .comment("Scroll past the last hotbar slot to reach the eye slot of the Sight. Off, the eye is only reached with its key.")
             .translation("config.principiamagica.sight_eye_scroll_slot")
             .define("sightEyeScrollSlot", true);
+
+    /**
+     * Where the eye slot of the Sight sits on container screens. The hotbar anchors put it beside the hotbar and flip to the other side when it
+     * would leave the screen. Custom puts it at {@link #EYE_SLOT_X} and {@link #EYE_SLOT_Y}.
+     */
+    public static final ModConfigSpec.EnumValue<EyeSlotPlacement.Anchor> EYE_SLOT_ANCHOR = BUILDER
+            .comment("Where the Sight eye slot sits on container screens: beside the hotbar on the right or the left, or at a custom position.")
+            .translation("config.principiamagica.eye_slot_anchor")
+            .defineEnum("eyeSlotAnchor", EyeSlotPlacement.Anchor.HOTBAR_RIGHT);
+
+    /**
+     * Custom eye slot position, from the left edge of the container screen. Only used with the custom anchor.
+     */
+    public static final ModConfigSpec.IntValue EYE_SLOT_X = BUILDER
+            .comment("Custom Sight eye slot position: pixels from the left edge of the container screen. Only used with the custom anchor.")
+            .translation("config.principiamagica.eye_slot_x")
+            .defineInRange("eyeSlotX", -24, -1024, 1024);
+
+    /**
+     * Custom eye slot position, from the top edge of the container screen. Only used with the custom anchor.
+     */
+    public static final ModConfigSpec.IntValue EYE_SLOT_Y = BUILDER
+            .comment("Custom Sight eye slot position: pixels from the top edge of the container screen. Only used with the custom anchor.")
+            .translation("config.principiamagica.eye_slot_y")
+            .defineInRange("eyeSlotY", 0, -1024, 1024);
+
+    /**
+     * How far around the player the Sight scans for suspicious blocks to glint through cover. Zero turns the glint off.
+     */
+    public static final ModConfigSpec.IntValue SIGHT_GLINT_RADIUS = BUILDER
+            .comment("Blocks around the player that the Sight scans for suspicious blocks to glint through cover. Zero turns the glint off.")
+            .translation("config.principiamagica.sight_glint_radius")
+            .defineInRange("sightGlintRadius", 8, 0, 16);
+
+    /**
+     * Blocks the glint scan checks each tick. Higher finds glints sooner, and costs more in each tick.
+     */
+    public static final ModConfigSpec.IntValue SIGHT_GLINT_BUDGET = BUILDER
+            .comment("Blocks the Sight checks each tick when it scans for glints. A higher budget finds them sooner, and costs more each tick.")
+            .translation("config.principiamagica.sight_glint_budget")
+            .defineInRange("sightGlintBudget", 256, 32, 4096);
+
+    /**
+     * Shows a brief ring of glints around the Seeking Scarab while its owner cannot see it, for example behind a wall. Only the owner sees it.
+     */
+    public static final ModConfigSpec.BooleanValue SCARAB_LINE_OF_SIGHT_HALO = BUILDER
+            .comment("Show a brief ring of glints around the Seeking Scarab while you cannot see it, for example behind a wall. Only its owner sees it.")
+            .translation("config.principiamagica.scarab_line_of_sight_halo")
+            .define("scarabLineOfSightHalo", true);
 
     /**
      * Set once the Scribe's Desk tutorial has opened for the first time, so it opens automatically only once.

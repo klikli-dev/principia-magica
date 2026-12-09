@@ -5,14 +5,20 @@
 package com.klikli_dev.principiamagica;
 
 import com.klikli_dev.principiamagica.client.hud.CrosshairHud;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabClientState;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabEntityRenderer;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabInput;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.research.desk.client.ScribesDeskScreen;
-import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
+import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlot;
 import com.klikli_dev.principiamagica.content.sight.client.EyeReader;
+import com.klikli_dev.principiamagica.content.sight.client.SightGlints;
+import com.klikli_dev.principiamagica.content.sight.client.SightRenderTypes;
+import com.klikli_dev.principiamagica.content.sight.client.SightSparkleRenderer;
 import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
@@ -71,6 +77,7 @@ public class PrincipiaMagicaClient {
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterSpecialModelRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterFluidModels);
         modEventBus.addListener(WorkplaceRenderTypes::onRegisterRenderPipelines);
+        modEventBus.addListener(SightRenderTypes::onRegisterRenderPipelines);
         modEventBus.addListener(EyeSlot::onRegisterKeyMappings);
         modEventBus.addListener(EyeSlotHud::onRegisterGuiLayers);
         LibationClientEffects.install(new LibationEffects());
@@ -86,6 +93,7 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(EyeSlot::onKeyInput);
         NeoForge.EVENT_BUS.addListener(EyeSlot::onClientTick);
         NeoForge.EVENT_BUS.addListener(EyeReader::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EyeScreenMode::onForeground);
         NeoForge.EVENT_BUS.addListener(EyeScreenMode::onRender);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EyeScreenMode::onMouseButtonPressed);
         NeoForge.EVENT_BUS.addListener(EyeScreenMode::onMouseButtonReleased);
@@ -97,14 +105,21 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(ClientRecipes::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientGolemWorkplaceCache::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientGolemWorkplaceCache::onEntityLeaveLevel);
-        NeoForge.EVENT_BUS.addListener(ClientLexicon::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(ClientReadings::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientSight::onClientTick);
         NeoForge.EVENT_BUS.addListener(ClientSight::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(SightGlints::onClientTick);
+        SightSparkleRenderer sightSparkleRenderer = new SightSparkleRenderer();
+        NeoForge.EVENT_BUS.addListener(sightSparkleRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(ScarabInput::onMouseScrolling);
+        NeoForge.EVENT_BUS.addListener(ScarabClientState::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ScarabClientState::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(PrincipleTooltips::onItemTooltip);
     }
 
     public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EntityTypeRegistry.GOLEM.get(), GolemRenderer::new);
+        event.registerEntityRenderer(EntityTypeRegistry.SEEKING_SCARAB.get(), ScarabEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SLAB.get(), LibationSlabRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SPOUT.get(), LibationSpoutRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DRYING_SLAB.get(), DryingSlabRenderer::new);

@@ -24,6 +24,10 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_IMBUE = register("imbuing_trough.imbue");
     public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_PLACE_ITEM = register("imbuing_trough.place_item");
     public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_TAKE_ITEM = register("imbuing_trough.take_item");
+    /**
+     * The loop that plays while the trough imbues, see ImbuingTroughSound.
+     */
+    public static final DeferredHolder<SoundEvent, SoundEvent> IMBUING_TROUGH_WORK = register("imbuing_trough.work");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_TAP_OPEN = register("vessel.tap_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_TAP_CLOSE = register("vessel.tap_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> VESSEL_CURE = register("vessel.cure");
@@ -31,7 +35,14 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SEMA_TABLE_JOIN = register("sema_table.join");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEEPING_JAR_LID_CLOSE = register("steeping_jar.lid_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEEPING_JAR_LID_OPEN = register("steeping_jar.lid_open");
+    /**
+     * The chime when an item finishes drying, or a relic is unwrapped. Played by the server, see DryingSlabBlockEntity.
+     */
     public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_DRIED = register("drying_slab.dried");
+    /**
+     * The soft shimmer that comes now and then while the slab dries, see LibationEffects#tickDrying. Client-only.
+     */
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_SHIMMER = register("drying_slab.shimmer");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_PLACE_ITEM = register("drying_slab.place_item");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRYING_SLAB_TAKE_ITEM = register("drying_slab.take_item");
     public static final DeferredHolder<SoundEvent, SoundEvent> PHIAL_FILL = register("phial.fill");
@@ -68,6 +79,13 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_BOTH = register("stylus.link_both");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_UNLINK = register("stylus.unlink");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_FAIL = register("stylus.fail");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_SWITCH = register("seeking_scarab.switch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_LAUNCH = register("seeking_scarab.launch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_DISSOLVE = register("seeking_scarab.dissolve");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCARAB_FAIL = register("seeking_scarab.fail");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYLINDER_SEAL_IMPRESS = register("cylinder_seal.impress");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, SoundEvent::createVariableRangeEvent);

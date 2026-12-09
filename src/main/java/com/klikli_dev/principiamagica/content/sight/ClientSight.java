@@ -6,6 +6,8 @@ package com.klikli_dev.principiamagica.content.sight;
 
 import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlot;
+import com.klikli_dev.principiamagica.content.sight.client.SightGlints;
+import com.klikli_dev.principiamagica.content.sight.client.SightPreviews;
 import com.klikli_dev.principiamagica.registry.MobEffectRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -48,6 +50,8 @@ public final class ClientSight {
         active = false;
         EyeSlot.reset();
         EyeScreenMode.reset();
+        SightGlints.reset();
+        SightPreviews.reset();
     }
 
     /**
@@ -63,5 +67,7 @@ public final class ClientSight {
     public static void onLost() {
         EyeSlot.reset();
         EyeScreenMode.reset();
+        SightGlints.retireAll();
+        SightPreviews.reset();
     }
 }

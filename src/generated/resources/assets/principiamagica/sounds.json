@@ -1,20 +1,26 @@
 {
+  "cylinder_seal.impress": {
+    "sounds": [
+      {
+        "name": "principiamagica:cylinder_seal/impress1",
+        "volume": 0.7
+      },
+      {
+        "name": "principiamagica:cylinder_seal/impress2",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.cylinder_seal.impress"
+  },
   "drying_slab.dried": {
     "sounds": [
       {
-        "name": "step/sand1",
-        "pitch": 1.2,
+        "name": "principiamagica:drying_slab/chime1",
         "volume": 0.5
       },
       {
-        "name": "step/sand2",
-        "pitch": 1.3,
+        "name": "principiamagica:drying_slab/chime2",
         "volume": 0.5
-      },
-      {
-        "name": "step/grass1",
-        "pitch": 1.4,
-        "volume": 0.4
       }
     ],
     "subtitle": "subtitles.principiamagica.drying_slab.dried"
@@ -28,6 +34,18 @@
       }
     ],
     "subtitle": "subtitles.principiamagica.drying_slab.place_item"
+  },
+  "drying_slab.shimmer": {
+    "sounds": [
+      {
+        "name": "principiamagica:drying_slab/shimmer1",
+        "volume": 0.25
+      },
+      {
+        "name": "principiamagica:drying_slab/shimmer2",
+        "volume": 0.25
+      }
+    ]
   },
   "drying_slab.take_item": {
     "sounds": [
@@ -203,6 +221,18 @@
       }
     ],
     "subtitle": "subtitles.principiamagica.imbuing_trough.take_item"
+  },
+  "imbuing_trough.work": {
+    "sounds": [
+      {
+        "name": "principiamagica:imbuing_trough/work1",
+        "volume": 0.4
+      },
+      {
+        "name": "principiamagica:imbuing_trough/work2",
+        "volume": 0.4
+      }
+    ]
   },
   "imprint_tablet.clear": {
     "sounds": [
@@ -417,6 +447,58 @@
       }
     ],
     "subtitle": "subtitles.principiamagica.phial.fill"
+  },
+  "seeking_scarab.dissolve": {
+    "sounds": [
+      {
+        "name": "principiamagica:scarab/dissolve1",
+        "volume": 0.75
+      },
+      {
+        "name": "principiamagica:scarab/dissolve2",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.seeking_scarab.dissolve"
+  },
+  "seeking_scarab.fail": {
+    "sounds": [
+      {
+        "name": "principiamagica:scarab/fail1",
+        "volume": 0.8
+      },
+      {
+        "name": "principiamagica:scarab/fail2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.seeking_scarab.fail"
+  },
+  "seeking_scarab.launch": {
+    "sounds": [
+      {
+        "name": "principiamagica:scarab/launch1",
+        "volume": 0.85
+      },
+      {
+        "name": "principiamagica:scarab/launch2",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.seeking_scarab.launch"
+  },
+  "seeking_scarab.switch": {
+    "sounds": [
+      {
+        "name": "principiamagica:scarab/switch1",
+        "volume": 0.8
+      },
+      {
+        "name": "principiamagica:scarab/switch2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.seeking_scarab.switch"
   },
   "sema_table.join": {
     "sounds": [

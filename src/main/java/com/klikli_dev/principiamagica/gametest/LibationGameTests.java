@@ -372,6 +372,55 @@ public class LibationGameTests {
     }
 
     /**
+     * A torch beside the slab, under a roof, is the only light there is. It reads 12 above the slab, which is full speed, so the slab dries
+     * in the full time, as it does in daylight.
+     */
+    public static void dryingSlabDriesByTorchlight(GameTestHelper helper) {
+        int time = dryingTime(helper);
+        BlockPos slab = new BlockPos(3, 2, 3);
+        cage(helper, new BlockPos(2, 1, 2), new BlockPos(5, 4, 5));
+        helper.setBlock(slab, BlockRegistry.DRYING_SLAB.get().defaultBlockState());
+        helper.setBlock(slab.east(), Blocks.TORCH);
+        DryingSlabBlockEntity be = (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(slab));
+
+        LightSettle.then(helper, slab.above(), 12, () -> {
+            holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
+            helper.runAfterDelay(time + 10, () -> {
+                helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()),
+                        "A torch beside the slab should dry the item in full time, output is " + be.getOutput());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * The drying rate is the light over 12, capped at full speed: a torch's 12 and daylight's 15 both dry at full speed, dimmer light is
+     * proportionally slower, and no light waits.
+     */
+    public static void dryingRateScalesWithLightUpToTorchlight(GameTestHelper helper) {
+        helper.assertTrue(DryingSlabBlockEntity.rate(0) == 0.0F, "No light dries nothing");
+        helper.assertTrue(DryingSlabBlockEntity.rate(6) == 0.5F, "Half the full light is half the speed, got " + DryingSlabBlockEntity.rate(6));
+        helper.assertTrue(DryingSlabBlockEntity.rate(12) == 1.0F, "A torch beside the slab dries at full speed, got " + DryingSlabBlockEntity.rate(12));
+        helper.assertTrue(DryingSlabBlockEntity.rate(15) == 1.0F, "Daylight dries at full speed, got " + DryingSlabBlockEntity.rate(15));
+        helper.succeed();
+    }
+
+    /**
+     * Walls the box in with stone, a floor and a roof, and clears its inside, so no sky light reaches the slab.
+     */
+    static void cage(GameTestHelper helper, BlockPos min, BlockPos max) {
+        for (int x = min.getX(); x <= max.getX(); x++) {
+            for (int y = min.getY(); y <= max.getY(); y++) {
+                for (int z = min.getZ(); z <= max.getZ(); z++) {
+                    boolean shell = x == min.getX() || x == max.getX() || y == min.getY() || y == max.getY()
+                            || z == min.getZ() || z == max.getZ();
+                    helper.setBlock(new BlockPos(x, y, z), (shell ? Blocks.STONE : Blocks.AIR).defaultBlockState());
+                }
+            }
+        }
+    }
+
+    /**
      * Axioms stack to one, so once the output holds an axiom the next dried item cannot merge into it. The slab then stalls
      * and keeps the next item in its input.
      */
@@ -902,7 +951,7 @@ public class LibationGameTests {
      * Places a drying slab with a glowstone above it for full light. The caller waits for the light to settle, see {@link LightSettle}, and
      * then puts the input into the slab.
      */
-    private static DryingSlabBlockEntity dryingSlabPlaced(GameTestHelper helper, BlockPos pos) {
+    static DryingSlabBlockEntity dryingSlabPlaced(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, BlockRegistry.DRYING_SLAB.get().defaultBlockState());
         helper.setBlock(pos.above(), Blocks.GLOWSTONE);
         return (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
@@ -911,12 +960,12 @@ public class LibationGameTests {
     /**
      * Puts the stack into the main hand of the player and uses the drying slab with it, the way a click does.
      */
-    private static void holdAndUse(Player player, ItemStack stack, DryingSlabBlockEntity slab) {
+    static void holdAndUse(Player player, ItemStack stack, DryingSlabBlockEntity slab) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
         slab.useItemOn(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
     }
 
-    private static int dryingTime(GameTestHelper helper) {
+    static int dryingTime(GameTestHelper helper) {
         DryingRecipe recipe = (DryingRecipe) helper.getLevel().getServer().getRecipeManager()
                 .byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("drying/axiom_of_harvest"))).orElseThrow().value();
         return recipe.time();
@@ -1026,9 +1075,9 @@ public class LibationGameTests {
     }
 
     /**
-     * Crafting one quickened clay with three natron yields eight natron sponges.
+     * Crafting one quickened clay with three natron yields one natron sponge.
      */
-    public static void natronSpongeRecipeProducesEight(GameTestHelper helper) {
+    public static void natronSpongeRecipeProducesOne(GameTestHelper helper) {
         CraftingInput input = CraftingInput.of(2, 2, List.of(
                 new ItemStack(ItemRegistry.QUICKENED_CLAY.get()),
                 new ItemStack(ItemRegistry.NATRON.get()),
@@ -1039,8 +1088,8 @@ public class LibationGameTests {
                 .getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
         helper.assertTrue(recipe.isPresent(), "Natron sponge crafting recipe should match 1 quickened clay + 3 natron");
         ItemStack output = recipe.get().value().assemble(input);
-        helper.assertTrue(output.is(ItemRegistry.NATRON_SPONGE.get()) && output.getCount() == 8,
-                "Expected 8 natron sponges, got " + output);
+        helper.assertTrue(output.is(ItemRegistry.NATRON_SPONGE.get()) && output.getCount() == 1,
+                "Expected 1 natron sponge, got " + output);
         helper.succeed();
     }
 

@@ -4,8 +4,8 @@
 
 package com.klikli_dev.principiamagica.content.sight;
 
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon;
-import com.klikli_dev.principiamagica.content.lexicon.Lexicon.ReadResult;
+import com.klikli_dev.principiamagica.content.readings.Readings;
+import com.klikli_dev.principiamagica.content.readings.Readings.ReadResult;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead.Target;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead.Target.BlockTarget;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead.Target.EntityTarget;
@@ -24,7 +24,7 @@ import java.util.Optional;
 /**
  * The server side of a sight reading. The client names a target, and this class checks it: the player must have the Sight, the target must be
  * within reach, and a slot must belong to the menu the player has open. The item is then resolved here, from the world or the menu, and read by
- * the lexicon. The client's item is never trusted.
+ * the readings. The client's item is never trusted.
  */
 public final class SightReading {
 
@@ -44,7 +44,7 @@ public final class SightReading {
     /**
      * Reads the target for the player.
      *
-     * @return empty if the reading was refused, a refused reading changes nothing. Otherwise the outcome of the lexicon reading.
+     * @return empty if the reading was refused, a refused reading changes nothing. Otherwise the outcome of the readings reading.
      */
     public static Optional<ReadResult> read(ServerPlayer player, Target target) {
         if (!player.hasEffect(MobEffectRegistry.SIGHT)) {
@@ -56,10 +56,11 @@ public final class SightReading {
             return Optional.empty();
         }
 
-        ReadResult result = Lexicon.read(player, stack.get());
+        ReadResult result = Readings.read(player, stack.get());
         if (result == ReadResult.NEW) {
             player.playSound(SoundEvents.BOOK_PAGE_TURN, NEW_READING_VOLUME, 1.0F);
         }
+        Readings.announceNewReading(player, stack.get().getItem(), result);
         return Optional.of(result);
     }
 

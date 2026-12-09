@@ -80,6 +80,40 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
         offerings.add(Items.COPPER_INGOT.builtInRegistryHolder(), offering(ValueTier.REFINED, link(sap, 1), link(silt, 1), link(ash, 1)), false);
         offerings.add(Items.GOLD_INGOT.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
         offerings.add(Items.BLAZE_ROD.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(glaze, 1), link(ash, 1)), false);
+
+        // Pottery sherds (the #minecraft:decorated_pot_sherds tag). Each one holds a compound natively, which makes it a shortcut
+        // for the Principle it is made of. Every sherd has its own chain, and none of them uses an Exalted principle (T2).
+        Holder<Principle> loam = PrincipleRegistry.LOAM;
+        Holder<Principle> shard = PrincipleRegistry.SHARD;
+        Holder<Principle> myrrh = PrincipleRegistry.MYRRH;
+        Holder<Principle> mire = PrincipleRegistry.MIRE;
+        Holder<Principle> bitumen = PrincipleRegistry.BITUMEN;
+        Holder<Principle> unguent = PrincipleRegistry.UNGUENT;
+        Holder<Principle> kohl = PrincipleRegistry.KOHL;
+
+        offerings.add(Items.ANGLER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(gleam, 1), link(mire, 1)), false);
+        offerings.add(Items.ARCHER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(kohl, 1)), false);
+        offerings.add(Items.ARMS_UP_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(myrrh, 1), link(gleam, 1)), false);
+        offerings.add(Items.BLADE_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(shard, 1), link(ash, 1)), false);
+        offerings.add(Items.BREWER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(unguent, 1), link(sap, 1)), false);
+        offerings.add(Items.BURN_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(bitumen, 1), link(ash, 1)), false);
+        offerings.add(Items.DANGER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(kohl, 1), link(ash, 1), link(kohl, 1)), false);
+        offerings.add(Items.EXPLORER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(loam, 1), link(gleam, 1)), false);
+        offerings.add(Items.FLOW_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(unguent, 1), link(mire, 1)), false);
+        offerings.add(Items.FRIEND_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(sap, 1), link(myrrh, 1)), false);
+        offerings.add(Items.GUSTER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(gleam, 2), link(glaze, 1)), false);
+        offerings.add(Items.HEART_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(sap, 2), link(glaze, 1)), false);
+        offerings.add(Items.HEARTBREAK_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(loam, 1), link(ash, 1)), false);
+        offerings.add(Items.HOWL_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(ash, 2), link(gleam, 1)), false);
+        offerings.add(Items.MINER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(silt, 2), link(bitumen, 1)), false);
+        offerings.add(Items.MOURNER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(mire, 1), link(bitumen, 1)), false);
+        offerings.add(Items.PLENTY_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(loam, 2)), false);
+        offerings.add(Items.PRIZE_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(glaze, 1), link(gleam, 1), link(glaze, 1)), false);
+        offerings.add(Items.SCRAPE_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(shard, 2)), false);
+        offerings.add(Items.SHEAF_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(loam, 1), link(sap, 1)), false);
+        offerings.add(Items.SHELTER_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(silt, 2), link(shard, 1)), false);
+        offerings.add(Items.SKULL_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.REFINED, link(shard, 1), link(ash, 2)), false);
+        offerings.add(Items.SNORT_POTTERY_SHERD.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(myrrh, 1)), false);
     }
 
     private static Link link(Holder<Principle> principle, int multiplicity) {

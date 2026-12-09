@@ -72,6 +72,8 @@ public class ImbuingCategory extends AbstractRecipeCategory<RecipeHolder<Imbuing
             case ImbuingRecipe.Cost.PerPotency perPotency ->
                     Component.translatable("jei.principiamagica.imbuing.cost_per_potency", perPotency.kaPerLevel(),
                             Imbuement.roman(Math.min(perPotency.maxPotency(), Imbuing.T1_MAX_POTENCY)));
+            case ImbuingRecipe.Cost.PerCharge perCharge ->
+                    Component.translatable("jei.principiamagica.imbuing.cost_per_charge", perCharge.kaPerCharge());
         };
     }
 }

@@ -53,6 +53,50 @@
       ],
       "tier": "common"
     },
+    "minecraft:angler_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        },
+        {
+          "principle": "principiamagica:mire"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:archer_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:kohl"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:arms_up_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:myrrh"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:blade_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:shard"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "refined"
+    },
     "minecraft:blaze_rod": {
       "chain": [
         {
@@ -75,6 +119,28 @@
         }
       ],
       "tier": "basic"
+    },
+    "minecraft:brewer_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:unguent"
+        },
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:burn_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:bitumen"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "refined"
     },
     "minecraft:carrot": {
       "chain": [
@@ -155,6 +221,20 @@
       ],
       "tier": "refined"
     },
+    "minecraft:danger_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:kohl"
+        },
+        {
+          "principle": "principiamagica:ash"
+        },
+        {
+          "principle": "principiamagica:kohl"
+        }
+      ],
+      "tier": "refined"
+    },
     "minecraft:dirt": {
       "chain": [
         {
@@ -165,6 +245,17 @@
         }
       ],
       "tier": "common"
+    },
+    "minecraft:explorer_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:loam"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "basic"
     },
     "minecraft:feather": {
       "chain": [
@@ -184,6 +275,28 @@
         },
         {
           "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:flow_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:unguent"
+        },
+        {
+          "principle": "principiamagica:mire"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:friend_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:myrrh"
         }
       ],
       "tier": "basic"
@@ -252,6 +365,53 @@
       ],
       "tier": "common"
     },
+    "minecraft:guster_pottery_sherd": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:gleam"
+        },
+        {
+          "principle": "principiamagica:glaze"
+        }
+      ],
+      "tier": "refined"
+    },
+    "minecraft:heart_pottery_sherd": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:glaze"
+        }
+      ],
+      "tier": "refined"
+    },
+    "minecraft:heartbreak_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:loam"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:howl_pottery_sherd": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:ash"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "basic"
+    },
     "minecraft:iron_ingot": {
       "chain": [
         {
@@ -263,6 +423,52 @@
       ],
       "tier": "refined"
     },
+    "minecraft:miner_pottery_sherd": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:bitumen"
+        }
+      ],
+      "tier": "refined"
+    },
+    "minecraft:mourner_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:mire"
+        },
+        {
+          "principle": "principiamagica:bitumen"
+        }
+      ],
+      "tier": "refined"
+    },
+    "minecraft:plenty_pottery_sherd": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:loam"
+        }
+      ],
+      "tier": "precious"
+    },
+    "minecraft:prize_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:glaze"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        },
+        {
+          "principle": "principiamagica:glaze"
+        }
+      ],
+      "tier": "precious"
+    },
     "minecraft:rotten_flesh": {
       "chain": [
         {
@@ -273,6 +479,61 @@
         }
       ],
       "tier": "common"
+    },
+    "minecraft:scrape_pottery_sherd": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:shard"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:sheaf_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:loam"
+        },
+        {
+          "principle": "principiamagica:sap"
+        }
+      ],
+      "tier": "basic"
+    },
+    "minecraft:shelter_pottery_sherd": {
+      "chain": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:shard"
+        }
+      ],
+      "tier": "refined"
+    },
+    "minecraft:skull_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:shard"
+        },
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "refined"
+    },
+    "minecraft:snort_pottery_sherd": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:myrrh"
+        }
+      ],
+      "tier": "basic"
     },
     "minecraft:stick": {
       "chain": [

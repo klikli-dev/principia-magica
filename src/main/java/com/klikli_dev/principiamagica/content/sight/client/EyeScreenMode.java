@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -42,27 +41,7 @@ public final class EyeScreenMode {
      */
     private static final Identifier EYE_SLOT = PrincipiaMagica.loc("sight/eye_slot");
     private static final Identifier SELECTION = Identifier.withDefaultNamespace("hud/hotbar_selection");
-    private static final int FRAME_SIZE = 22;
-    private static final int INTERIOR_OFFSET = 3;
-
-    /**
-     * The container indices of the first and the last hotbar slot of the player's inventory.
-     */
-    private static final int HOTBAR_FIRST = 0;
-    private static final int HOTBAR_LAST = 8;
     private static final int HOVER_COLOR = 0x80FFFFFF;
-
-    /**
-     * Where the eye frame goes from the item of the hotbar slot it sits beside: 26 pixels right of the rightmost slot, and 32 left of the first
-     * slot. Both leave the same 7 pixel gap to the edge of the hotbar as the eye in the world.
-     */
-    private static final int BESIDE_RIGHT = 26;
-    private static final int BESIDE_LEFT = 32;
-
-    /**
-     * Without a hotbar in the menu, the eye goes beside the top left of the GUI.
-     */
-    private static final int FALLBACK_GAP = 2;
 
     private static final int LEFT_BUTTON = 0;
 
@@ -98,55 +77,17 @@ public final class EyeScreenMode {
      * @return true if the screen gets the eye slot: a container screen that is not the creative inventory and does not opt out with
      * {@link NoSightEye}, while the Sight lasts.
      */
-    private static boolean hasEye(Screen screen) {
+    public static boolean hasEye(Screen screen) {
         return ClientSight.isActive()
                 && screen instanceof AbstractContainerScreen<?>
                 && !(screen instanceof CreativeModeInventoryScreen)
                 && !(screen instanceof NoSightEye);
     }
 
-    /**
-     * The top left corner of the eye frame, in screen coordinates.
-     */
-    private record Place(int x, int y) {
-    }
-
-    /**
-     * The eye sits beside the hotbar row of the menu: the slots of the player's inventory with container index 0 to 8. It is aligned with the row,
-     * right of its rightmost slot. If the right side would leave the screen, it goes left of the first slot. Without a hotbar in the menu it goes
-     * beside the top left of the GUI.
-     */
-    private static Place place(AbstractContainerScreen<?> screen) {
-        Slot first = null;
-        Slot last = null;
-        Player player = Minecraft.getInstance().player;
-        if (player != null) {
-            AbstractContainerMenu menu = screen.getMenu();
-            for (Slot slot : menu.slots) {
-                if (slot.container == player.getInventory()) {
-                    if (slot.getContainerSlot() == HOTBAR_FIRST) {
-                        first = slot;
-                    } else if (slot.getContainerSlot() == HOTBAR_LAST) {
-                        last = slot;
-                    }
-                }
-            }
-        }
-        if (first == null || last == null) {
-            return new Place(screen.leftPos - FALLBACK_GAP - FRAME_SIZE, screen.topPos);
-        }
-
-        int x = screen.leftPos + last.x + BESIDE_RIGHT;
-        if (x + FRAME_SIZE > screen.width) {
-            x = screen.leftPos + first.x - BESIDE_LEFT;
-        }
-        x = Math.clamp(x, 0, screen.width - FRAME_SIZE);
-        return new Place(x, screen.topPos + last.y - INTERIOR_OFFSET);
-    }
-
     private static boolean isOverButton(AbstractContainerScreen<?> screen, int mouseX, int mouseY) {
-        Place place = place(screen);
-        return mouseX >= place.x() && mouseX < place.x() + FRAME_SIZE && mouseY >= place.y() && mouseY < place.y() + FRAME_SIZE;
+        EyeSlotPlacement.Place place = EyeSlotPlacement.place(screen);
+        int size = EyeSlotPlacement.FRAME_SIZE;
+        return mouseX >= place.x() && mouseX < place.x() + size && mouseY >= place.y() && mouseY < place.y() + size;
     }
 
     /**
@@ -161,14 +102,16 @@ public final class EyeScreenMode {
 
         AbstractContainerScreen<?> container = (AbstractContainerScreen<?>) screen;
         GuiGraphicsExtractor graphics = event.getGuiGraphics();
-        Place place = place(container);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EYE_SLOT, place.x(), place.y(), FRAME_SIZE, FRAME_SIZE);
+        EyeSlotPlacement.Place place = EyeSlotPlacement.place(container);
+        int size = EyeSlotPlacement.FRAME_SIZE;
+        int interior = EyeSlotPlacement.INTERIOR_OFFSET;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EYE_SLOT, place.x(), place.y(), size, size);
         if (isOverButton(container, event.getMouseX(), event.getMouseY())) {
             // The hover of a vanilla slot: a translucent white over the 16 pixel interior
-            graphics.fill(RenderPipelines.GUI, place.x() + INTERIOR_OFFSET, place.y() + INTERIOR_OFFSET, place.x() + INTERIOR_OFFSET + 16, place.y() + INTERIOR_OFFSET + 16, HOVER_COLOR);
+            graphics.fill(RenderPipelines.GUI, place.x() + interior, place.y() + interior, place.x() + interior + 16, place.y() + interior + 16, HOVER_COLOR);
         }
         if (active) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTION, place.x() - 1, place.y() - 1, 24, 23);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTION, place.x() - 1, place.y() - 1, size + 2, size + 1);
         }
     }
 

@@ -8,9 +8,7 @@ import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
-import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
-import com.klikli_dev.principiamagica.datagen.decree.PrincipiaDecrees;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
@@ -28,16 +26,16 @@ public class NatronEntry extends PrincipiaEntryProvider {
                 Natron is the salt of purification, the one the embalmers counted by the measure. The river's sand gives it up in the trough: sand in a libation of Silt · Ash · Gleam, under the light, makes one natron.""");
 
         this.notebookPage("uses", """
-                Natron is an ingredient in the Wabet Basin and the Natron Bed, and in the Natron Sponge. Three of it, pressed into quickened clay, make eight sponges.""");
+                Natron is an ingredient in the Wabet Basin and the Natron Bed, and in the Natron Sponge. Three of it, pressed into quickened clay, make a sponge.""");
 
-        // Reading this entry hands out the natron decree's note, and the stages give the copies, see decreeStages.
-        // The natron decree is solved at the Scribe's Desk. Until then the natron, and the entries below it, stay closed.
-        this.decreeStages("natron", PrincipiaMagica.loc("libation/natron"), PrincipiaDecrees.NATRON, PrincipiaResearch.DECREE_NATRON);
+        // The first stage is buying a papyrus of the Seshta of Natron for a sugar cane, the second is solving it, see seshtaStages.
+        // The Seshta of Natron is solved at the Scribe's Desk. Until then the natron, and the entries below it, stay closed.
+        this.seshtaStages("Natron", PrincipiaResearch.SESHTA_NATRON);
 
-        this.notebookPage("note", """
-                The desk's decree of natron is given to me with this entry: the book hands me the note once I have read it. The note has no gaps yet. It takes its gaps from me the first time I use it, at the Scribe's Desk or in hand.
+        this.notebookPage("papyrus", """
+                The book sells the Seshta of Natron once I have read this entry, a blank papyrus for a sugar cane. The papyrus has no gaps yet. It takes its gaps from me the first time I use it, at the Scribe's Desk or in hand.
 
-                If I lose the note, the book gives me another for a clay ball. The copy is blank, and its gaps are the same as the first note's, but the probes and the ruled-out candidates live on each note.""");
+                If I lose a papyrus, the book sells me another for a sugar cane. Each papyrus has the seshta's gaps, but the probes and the ruled-out candidates live on the papyrus they were made on.""");
 
         this.scribePage("scribe",
                 "Natron dries what is wet and keeps what is dry. It was counted out by the measure for the house of the dead.");

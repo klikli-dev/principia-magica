@@ -59,6 +59,10 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     private static final double MOTE_DRIFT = 0.004;
     private static final double MOTE_RISE = 0.02;
     private static final float STEAM_CHANCE = 0.06F;
+    /**
+     * The chance per client tick that a drying slab plays its shimmer: about one every 4 seconds at 20 ticks per second.
+     */
+    private static final float SHIMMER_CHANCE = 1.0F / 80.0F;
     private static final float FIREBOX_CRACKLE_CHANCE = 0.05F;
     private static final float FIREBOX_SMOKE_CHANCE = 0.3F;
 
@@ -142,6 +146,10 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         }
     }
 
+    /**
+     * While the slab dries its item in the light, steam rises from the item now and then, and a soft shimmer comes every few seconds. The
+     * shimmer waits while the slab is blocked, so it sounds only while the item is really drying.
+     */
     @Override
     public void tickDrying(Level level, BlockPos pos, BlockState state, DryingSlabBlockEntity drying) {
         if (!(level instanceof ClientLevel clientLevel) || level.getMaxLocalRawBrightness(pos.above()) <= 0) {
@@ -150,7 +158,13 @@ public final class LibationEffects implements LibationClientEffects.Handler {
 
         RandomSource random = level.getRandom();
         ItemStack input = drying.getInput();
-        if (input.isEmpty() || random.nextFloat() >= STEAM_CHANCE || LibationRecipes.drying(input).isEmpty()) {
+        if (input.isEmpty() || LibationRecipes.drying(input).isEmpty()) {
+            return;
+        }
+        if (drying.blockedReason() == null && random.nextFloat() < SHIMMER_CHANCE) {
+            clientLevel.playLocalSound(pos, SoundRegistry.DRYING_SLAB_SHIMMER.get(), SoundSource.BLOCKS, 1.0F, 0.9F + 0.2F * random.nextFloat(), false);
+        }
+        if (random.nextFloat() >= STEAM_CHANCE) {
             return;
         }
         Vec3 at = LibationGeometry.toWorld(pos, Direction.NORTH, LibationGeometry.DRYING_ITEM_CENTER, LibationGeometry.DRYING_SURFACE_Y + 1.0F, LibationGeometry.DRYING_ITEM_CENTER);
@@ -221,6 +235,7 @@ public final class LibationEffects implements LibationClientEffects.Handler {
         if (!(level instanceof ClientLevel clientLevel) || !trough.isProcessing()) {
             return;
         }
+        ImbuingTroughSound.ensurePlaying(clientLevel, pos);
         if (level.getRandom().nextFloat() < MOTE_CHANCE) {
             spawnMote(clientLevel, pos, ChainColors.colorAt(trough.getLibation().chain(), ChainColors.currentTime()), trough.getLibation().volume());
         }

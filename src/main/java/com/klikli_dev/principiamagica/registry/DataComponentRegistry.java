@@ -5,6 +5,11 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayload;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicPayloads;
+import net.minecraft.resources.Identifier;
+import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
@@ -14,7 +19,7 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
-import com.klikli_dev.principiamagica.content.research.decree.DecreeNoteData;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
@@ -54,18 +59,18 @@ public class DataComponentRegistry {
     );
 
     /**
-     * Progress of a decree note: its gaps, what is filled, the probe log and the crossed out candidates.
+     * Progress of a seshta papyrus: its gaps, what is filled, the probe log and the crossed out candidates.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DecreeNoteData>> DECREE_NOTE = DATA_COMPONENTS.registerComponentType("decree_note", builder -> builder
-            .persistent(DecreeNoteData.CODEC)
-            .networkSynchronized(DecreeNoteData.STREAM_CODEC)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SeshtaPapyrusData>> SESHTA_PAPYRUS = DATA_COMPONENTS.registerComponentType("seshta_papyrus", builder -> builder
+            .persistent(SeshtaPapyrusData.CODEC)
+            .networkSynchronized(SeshtaPapyrusData.STREAM_CODEC)
     );
 
     /**
-     * The decree of a note that was handed out by the book and is not bound to a player yet. Such a note has no {@link #DECREE_NOTE} data:
-     * its gaps depend on the player who binds it, see {@code DecreeNoteItem#bind}.
+     * The seshta of a papyrus that was handed out by the book and is not bound to a player yet. Such a papyrus has no {@link #SESHTA_PAPYRUS} data:
+     * its gaps depend on the player who binds it, see {@code SeshtaPapyrusItem#bind}.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> UNBOUND_DECREE = DATA_COMPONENTS.registerComponentType("unbound_decree", builder -> builder
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> UNBOUND_SESHTA = DATA_COMPONENTS.registerComponentType("unbound_seshta", builder -> builder
             .persistent(Identifier.CODEC)
             .networkSynchronized(Identifier.STREAM_CODEC)
     );
@@ -134,5 +139,45 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<QueuedOffering>>> STORED_QUEUE = DATA_COMPONENTS.registerComponentType("stored_queue", builder -> builder
             .persistent(QueuedOffering.CODEC.listOf())
             .networkSynchronized(QueuedOffering.STREAM_CODEC.apply(ByteBufCodecs.list()))
+    );
+
+    /**
+     * Target site type and remaining Gleam charges of a Seeking Scarab.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ScarabData>> SCARAB_DATA = DATA_COMPONENTS.registerComponentType("scarab_data", builder -> builder
+            .persistent(ScarabData.CODEC)
+            .networkSynchronized(ScarabData.STREAM_CODEC)
+    );
+
+    /**
+     * The hidden payload of an encrusted relic, rolled at excavation. It is revealed when the relic is dried, see {@link RelicPayload}.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RelicPayload>> RELIC_PAYLOAD = DATA_COMPONENTS.registerComponentType("relic_payload", builder -> builder
+            .persistent(RelicPayloads.CODEC)
+            .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(RelicPayloads.CODEC))
+    );
+
+    /**
+     * The item a teaching ostracon records when it is read.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> OSTRACON_ITEM = DATA_COMPONENTS.registerComponentType("ostracon_item", builder -> builder
+            .persistent(Identifier.CODEC)
+            .networkSynchronized(Identifier.STREAM_CODEC)
+    );
+
+    /**
+     * The chain a formula ostracon carries to the Scribe's Desk.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Chain>> OSTRACON_CHAIN = DATA_COMPONENTS.registerComponentType("ostracon_chain", builder -> builder
+            .persistent(Chain.CODEC)
+            .networkSynchronized(Chain.STREAM_CODEC)
+    );
+
+    /**
+     * The attunement and the remaining charges of a cylinder seal.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CylinderSealData>> CYLINDER_SEAL_DATA = DATA_COMPONENTS.registerComponentType("cylinder_seal_data", builder -> builder
+            .persistent(CylinderSealData.CODEC)
+            .networkSynchronized(CylinderSealData.STREAM_CODEC)
     );
 }

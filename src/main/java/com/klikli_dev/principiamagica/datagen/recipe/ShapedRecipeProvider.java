@@ -86,6 +86,11 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("  C", " S ", "S  "),
                 Map.of('C', Items.COPPER_INGOT, 'S', Items.STICK));
 
+        // The vanilla brush shape, with brass for the copper and a feather for the bristles.
+        this.shaped(consumer, ItemRegistry.SCRIBES_BRUSH.get(),
+                List.of(" F ", " B ", " S "),
+                Map.of('F', Items.FEATHER, 'B', ItemRegistry.BRASS_INGOT.get(), 'S', Items.STICK));
+
         this.shaped(consumer, ItemRegistry.LIBATION_SLAB.get(),
                 List.of("TTT", "BBB"),
                 Map.of('T', Items.SMOOTH_SANDSTONE_SLAB, 'B', Items.SANDSTONE));
@@ -173,6 +178,10 @@ public class ShapedRecipeProvider implements DataProvider {
         this.recipe(consumer, PrincipiaMagica.loc("unfired_clay_phial"), ItemRegistry.UNFIRED_CLAY_PHIAL.get(), 8, DataComponentPatch.EMPTY,
                 List.of("CCC", " C "),
                 Map.of('C', Ingredient.of(Items.CLAY_BALL)));
+
+        this.shaped(consumer, ItemRegistry.SEEKING_SCARAB.get(),
+                List.of(" B ", "LNL", " B "),
+                Map.of('B', ItemRegistry.BRASS_INGOT.get(), 'L', Items.LAPIS_LAZULI, 'N', ItemRegistry.NATRON.get()));
     }
 
     private void woodGolemRecipe(BiConsumer<Identifier, JsonObject> consumer) {

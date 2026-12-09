@@ -1,0 +1,64 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.datagen.loot;
+
+import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfile;
+import com.klikli_dev.principiamagica.content.archaeology.relic.FindProfiles;
+import com.klikli_dev.principiamagica.content.archaeology.relic.RelicFindModifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootTableIdCondition;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * Writes the relic find modifiers: one per archaeology table, each with the find profile of its site. They go to
+ * {@code data/principiamagica/loot_modifiers}, where NeoForge loads every modifier file of every namespace, so no list is needed to activate them.
+ * <p>
+ * To tune a site: change its profile in {@link FindProfiles}. To add a site: add its table with its profile to {@link #SITES}.
+ */
+public class PrincipiaMagicaGlobalLootModifierProvider extends GlobalLootModifierProvider {
+
+    /**
+     * An archaeology table that brushing draws from, with the find profile of its site.
+     *
+     * @param table   the id of the table.
+     * @param profile the find profile of the site.
+     */
+    record Site(Identifier table, FindProfile profile) {
+    }
+
+    /**
+     * The archaeology tables that brushing draws from, with the find profile of each site, from {@link FindProfiles#BY_TABLE}.
+     */
+    static final List<Site> SITES = FindProfiles.BY_TABLE.entrySet().stream()
+            .map(entry -> new Site(entry.getKey(), entry.getValue()))
+            .toList();
+
+    public PrincipiaMagicaGlobalLootModifierProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries, PrincipiaMagica.MODID);
+    }
+
+    @Override
+    protected void start() {
+        for (Site site : SITES) {
+            LootItemCondition[] conditions = new LootItemCondition[]{LootTableIdCondition.builder(site.table()).build()};
+            this.add(modifierName(site.table()), new RelicFindModifier(conditions, IGlobalLootModifier.DEFAULT_PRIORITY, site.profile()));
+        }
+    }
+
+    /**
+     * @return the file name of the modifier of the table: the table's path with the slash made an underscore.
+     */
+    static String modifierName(Identifier table) {
+        return "relic_find_" + table.getPath().replace('/', '_');
+    }
+}

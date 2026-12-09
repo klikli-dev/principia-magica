@@ -34,7 +34,7 @@ public class AxiomEntry extends PrincipiaEntryProvider {
                 Potency makes the golem faster at its work, 15 percent for each level above one. Modifiers shape it further. Silt gives endurance, two health for each strength. Gleam gives speed, 10 percent for each strength. Sap gives yield: each strength adds a 15 percent chance that a harvest yields one more. Ash gives reach: each strength lets the golem work half a block farther off. A compound counts for both of its parts.""");
 
         this.scribePage("scribe",
-                "Enki kept the decrees in his house in Eridu: the decree of the plough, the decree of the axe, the decree of kingship, the decree of the destruction of cities. Each could be held in the hand. Each could be given away.");
+                "Enki kept the seshta in his house in Eridu: the seshta of the plough, the seshta of the axe, the seshta of kingship, the seshta of the destruction of cities. Each could be held in the hand. Each could be given away.");
     }
 
     @Override

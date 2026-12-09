@@ -27,7 +27,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
-import com.klikli_dev.principiamagica.content.lexicon.client.ClientLexicon;
+import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,7 +82,7 @@ public final class LibationInfo {
             rows.add(libationRow(stored, stored.volume() / (float) LibationSlabBlockEntity.WATER_CAPACITY));
             rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.water", slab.getWater())));
             if (slab.isDissolving()) {
-                rows.add(InfoRow.plain(dissolvingLine(slab)));
+                rows.add(dissolvingRow(slab, gameTime, partialTick));
             } else if (slab.blockedReason() != null) {
                 rows.add(InfoRow.plain(blockedLine(slab.blockedReason())));
             }
@@ -157,17 +157,28 @@ public final class LibationInfo {
     }
 
     /**
-     * @return the rows of the drying slab: the drying progress of its input, or the reason it waits. The slab holds no libation.
+     * @return the rows of the drying slab: its input, the drying progress of the input or the reason it waits, its result, and the hints of
+     * what a right-click does. The slab holds no libation. An empty slab and a finished result both get rows, so the slab always shows
+     * something under the crosshair.
      */
     public static List<InfoRow> dryingRows(DryingSlabBlockEntity drying, long gameTime, float partialTick) {
         List<InfoRow> rows = new ArrayList<>();
-        Optional<DryingRecipe> recipe = drying.getInput().isEmpty() ? Optional.empty() : LibationRecipes.drying(drying.getInput());
+        ItemStack input = drying.getInput();
+        ItemStack output = drying.getOutput();
+        if (!input.isEmpty()) {
+            rows.add(InfoRow.withItem(input, Component.translatable("hud.principiamagica.drying.input", input.getHoverName())));
+        }
+        Optional<DryingRecipe> recipe = input.isEmpty() ? Optional.empty() : LibationRecipes.drying(input);
         if (recipe.isPresent()) {
             rows.add(progressRow("hud.principiamagica.drying", drying.getDisplayProgress(gameTime, partialTick) / recipe.get().time()));
         }
         if (drying.blockedReason() != null) {
             rows.add(InfoRow.plain(blockedLine(drying.blockedReason())));
         }
+        if (!output.isEmpty()) {
+            rows.add(InfoRow.withItem(output, Component.translatable("hud.principiamagica.drying.result", output.getHoverName()), READY_COLOR));
+        }
+        rows.addAll(dryingHintRows(input, output));
         return rows;
     }
 
@@ -281,17 +292,21 @@ public final class LibationInfo {
     }
 
     /**
-     * @return the line of the item that dissolves: its name, and the chain it dissolves into once the player has read the item.
+     * @return the row of the item that dissolves: its name, the chain it dissolves into once the player has read the item, and the
+     * dissolve progress with its bar, in the gold of the crafting bars.
      */
-    private static Component dissolvingLine(LibationSlabBlockEntity slab) {
+    private static InfoRow dissolvingRow(LibationSlabBlockEntity slab, long gameTime, float partialTick) {
+        float progress = Mth.clamp(slab.getDissolveProgress(gameTime, partialTick) / LibationSlabBlockEntity.DISSOLVE_TIME, 0.0F, 1.0F);
+        int percent = (int) (progress * 100);
         List<ItemStack> queue = slab.getQueue();
         if (queue.isEmpty()) {
-            return Component.translatable("hud.principiamagica.slab.dissolving");
+            return InfoRow.withBar(Component.translatable("hud.principiamagica.slab.dissolving", percent), progress, PROGRESS_COLOR);
         }
         ItemStack front = queue.getFirst();
-        return ClientLexicon.chainText(front.getItem())
-                .map(chain -> Component.translatable("hud.principiamagica.slab.dissolving_item", front.getHoverName(), chain))
-                .orElseGet(() -> Component.translatable("hud.principiamagica.slab.dissolving"));
+        Component text = ClientReadings.chainText(front.getItem())
+                .map(chain -> Component.translatable("hud.principiamagica.slab.dissolving_item", front.getHoverName(), chain, percent))
+                .orElseGet(() -> Component.translatable("hud.principiamagica.slab.dissolving_unread", front.getHoverName(), percent));
+        return InfoRow.withBar(text, progress, PROGRESS_COLOR);
     }
 
     /**
@@ -308,6 +323,24 @@ public final class LibationInfo {
             hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.slab.hint.take_water", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         } else if (water > 0) {
             hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.slab.hint.pour_out", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        return hints;
+    }
+
+    /**
+     * The hints of the drying slab, for a right-click with an empty hand or with an item to dry. They follow the interaction of the slab,
+     * as the trough hints do: an empty hand takes the result first, and only when there is none it takes the input, which cancels the
+     * drying. An item to dry goes into the input, only while the input is empty.
+     */
+    private static List<InfoRow> dryingHintRows(ItemStack input, ItemStack output) {
+        List<InfoRow> hints = new ArrayList<>();
+        if (!output.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.drying.hint.take_result", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        } else if (!input.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.drying.hint.take_input", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        if (input.isEmpty()) {
+            hints.add(InfoRow.colored(Component.translatable("hud.principiamagica.drying.hint.put_in", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         }
         return hints;
     }
