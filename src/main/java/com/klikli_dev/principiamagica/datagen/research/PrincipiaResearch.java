@@ -51,7 +51,7 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
         this.factDisplay(SESHTA_NATRON, ItemRegistry.NATRON.get(), "Solve the natron seshta",
                 "Fill every gap of the natron seshta at a Scribe's Desk, then read the papyrus.");
 
-        // The papyrus fact completes the first stage of the natron entry. Its action gives a papyrus for a clay ball and grants the fact, see SeshtaPapyrus.
+        // The papyrus fact completes the first stage of the natron entry. Its action gives a papyrus for a sugar cane and grants the fact, see SeshtaPapyrus.
         ResearchFactRef papyrusFact = SeshtaPapyrus.papyrusFact(SESHTA_NATRON);
         this.research().fact(papyrusFact);
         this.factDisplay(papyrusFact, ItemRegistry.SESHTA_PAPYRUS.get(), "Get a papyrus of the natron seshta",

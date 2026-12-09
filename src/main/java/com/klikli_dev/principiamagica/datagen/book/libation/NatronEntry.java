@@ -28,14 +28,14 @@ public class NatronEntry extends PrincipiaEntryProvider {
         this.notebookPage("uses", """
                 Natron is an ingredient in the Wabet Basin and the Natron Bed, and in the Natron Sponge. Three of it, pressed into quickened clay, make a sponge.""");
 
-        // The first stage is buying a note of the natron seshta for a clay ball, the second is solving it, see seshtaStages.
+        // The first stage is buying a note of the natron seshta for a sugar cane, the second is solving it, see seshtaStages.
         // The natron seshta is solved at the Scribe's Desk. Until then the natron, and the entries below it, stay closed.
         this.seshtaStages("natron", PrincipiaResearch.SESHTA_NATRON);
 
         this.notebookPage("note", """
-                The book sells the desk's seshta of natron once I have read this entry, a blank note for a clay ball. The note has no gaps yet. It takes its gaps from me the first time I use it, at the Scribe's Desk or in hand.
+                The book sells the desk's seshta of natron once I have read this entry, a blank note for a sugar cane. The note has no gaps yet. It takes its gaps from me the first time I use it, at the Scribe's Desk or in hand.
 
-                If I lose a note, the book sells me another for a clay ball. Each note has the seshta's gaps, but the probes and the ruled-out candidates live on the note they were made on.""");
+                If I lose a note, the book sells me another for a sugar cane. Each note has the seshta's gaps, but the probes and the ruled-out candidates live on the note they were made on.""");
 
         this.scribePage("scribe",
                 "Natron dries what is wet and keeps what is dry. It was counted out by the measure for the house of the dead.");

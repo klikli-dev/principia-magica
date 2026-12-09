@@ -51,7 +51,7 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
     /**
      * Adds the research stages of a seshta's entry, in order:
      * <ol>
-     *     <li>{@code papyrus}: completes on the papyrus fact. The fact's repeatable action gives an unbound papyrus of the seshta for clay balls
+     *     <li>{@code papyrus}: completes on the papyrus fact. The fact's repeatable action gives an unbound papyrus of the seshta for a sugar cane
      *     and grants the fact, see {@link SeshtaPapyrus}. The action is available once the entry is read, and stays available afterwards.</li>
      *     <li>{@code seshta}: the entry's pages stay closed until the seshta's fact is granted.</li>
      * </ol>

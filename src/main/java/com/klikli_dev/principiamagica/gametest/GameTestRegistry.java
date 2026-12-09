@@ -1377,14 +1377,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_NEEDS_THE_ENTRY_READ =
             TEST_FUNCTIONS.register("note_needs_the_entry_read", () -> SeshtaPapyrusGameTests::papyrusNeedsTheEntryRead);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_COSTS_ONE_CLAY_BALL =
-            TEST_FUNCTIONS.register("note_costs_one_clay_ball", () -> SeshtaPapyrusGameTests::papyrusCostsOneClayBallAndGivesOneUnboundPapyrus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_COSTS_ONE_SUGAR_CANE =
+            TEST_FUNCTIONS.register("papyrus_costs_one_sugar_cane", () -> SeshtaPapyrusGameTests::papyrusCostsOneSugarCaneAndGivesOneUnboundPapyrus);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_FAILS_WITHOUT_CLAY =
-            TEST_FUNCTIONS.register("note_fails_without_a_clay_ball", () -> SeshtaPapyrusGameTests::papyrusFailsWithoutAClayBall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_FAILS_WITHOUT_SUGAR_CANE =
+            TEST_FUNCTIONS.register("papyrus_fails_without_sugar_cane", () -> SeshtaPapyrusGameTests::papyrusFailsWithoutSugarCane);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_IS_REPEATABLE =
-            TEST_FUNCTIONS.register("note_is_repeatable_for_each_clay_ball", () -> SeshtaPapyrusGameTests::papyrusIsRepeatableForEveryClayBall);
+            TEST_FUNCTIONS.register("papyrus_is_repeatable_for_each_sugar_cane", () -> SeshtaPapyrusGameTests::papyrusIsRepeatableForEverySugarCane);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAPYRUS_DOES_NOT_SOLVE_THE_SESHTA =
             TEST_FUNCTIONS.register("note_does_not_solve_the_seshta", () -> SeshtaPapyrusGameTests::papyrusDoesNotSolveTheSeshta);
@@ -1604,8 +1604,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SESHTA_DEFAULT_GAPS, environment, structure, 40, 0);
         registerTest(event, SESHTA_DEFAULT_ANCHORS, environment, structure, 40, 0);
         registerTest(event, PAPYRUS_NEEDS_THE_ENTRY_READ, environment, structure, 40, 0);
-        registerTest(event, PAPYRUS_COSTS_ONE_CLAY_BALL, environment, structure, 40, 0);
-        registerTest(event, PAPYRUS_FAILS_WITHOUT_CLAY, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_COSTS_ONE_SUGAR_CANE, environment, structure, 40, 0);
+        registerTest(event, PAPYRUS_FAILS_WITHOUT_SUGAR_CANE, environment, structure, 40, 0);
         registerTest(event, PAPYRUS_IS_REPEATABLE, environment, structure, 40, 0);
         registerTest(event, PAPYRUS_DOES_NOT_SOLVE_THE_SESHTA, environment, structure, 40, 0);
         registerTest(event, SOLVING_COMPLETES_THE_SESHTA_STAGE, environment, structure, 40, 0);

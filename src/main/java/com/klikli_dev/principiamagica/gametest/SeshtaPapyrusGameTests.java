@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The seshta papyruses: the book's first stage of a seshta sells a papyrus for a clay ball, and solving the seshta completes the stage after it.
+ * The seshta papyruses: the book's first stage of a seshta sells a papyrus for a sugar cane, and solving the seshta completes the stage after it.
  * A papyrus binds to the first player who uses it.
  */
 public final class SeshtaPapyrusGameTests {
@@ -47,15 +47,15 @@ public final class SeshtaPapyrusGameTests {
     }
 
     /**
-     * Before the entry is read its node is closed, so the papyrus cannot be bought, and no clay ball is taken. Once the entry is read the papyrus
+     * Before the entry is read its node is closed, so the papyrus cannot be bought, and no sugar cane is taken. Once the entry is read the papyrus
      * is available.
      */
     public static void papyrusNeedsTheEntryRead(GameTestHelper helper) {
         ServerPlayer player = payingPlayer(helper);
-        giveClayBalls(player, 1);
+        giveSugarCanes(player, 1);
         helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.INVALID, "Before the entry is read the papyrus is not available");
-        helper.assertTrue(clayBalls(player) == 1, "A refused papyrus takes no clay ball");
-        helper.assertTrue(notesHeld(player) == 0, "A refused papyrus gives no papyrus");
+        helper.assertTrue(sugarCanes(player) == 1, "A refused papyrus takes no sugar cane");
+        helper.assertTrue(papyrusesHeld(player) == 0, "A refused papyrus gives no papyrus");
 
         readEntry(helper, player);
         helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.PERFORMED, "After the entry is read the papyrus is available");
@@ -63,17 +63,17 @@ public final class SeshtaPapyrusGameTests {
     }
 
     /**
-     * A papyrus costs one clay ball and gives one unbound papyrus of the natron seshta. Buying it grants the papyrus fact, which completes the papyrus
+     * A papyrus costs one sugar cane and gives one unbound papyrus of the natron seshta. Buying it grants the papyrus fact, which completes the papyrus
      * stage.
      */
-    public static void papyrusCostsOneClayBallAndGivesOneUnboundPapyrus(GameTestHelper helper) {
+    public static void papyrusCostsOneSugarCaneAndGivesOneUnboundPapyrus(GameTestHelper helper) {
         ServerPlayer player = payingPlayer(helper);
         readEntry(helper, player);
-        giveClayBalls(player, 1);
+        giveSugarCanes(player, 1);
 
-        helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.PERFORMED, "The papyrus is bought with a clay ball");
-        helper.assertTrue(clayBalls(player) == 0, "The papyrus costs one clay ball, got " + clayBalls(player) + " left");
-        helper.assertTrue(notesHeld(player) == 1, "The papyrus gives one papyrus, got " + notesHeld(player));
+        helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.PERFORMED, "The papyrus is bought with a sugar cane");
+        helper.assertTrue(sugarCanes(player) == 0, "The papyrus costs one sugar cane, got " + sugarCanes(player) + " left");
+        helper.assertTrue(papyrusesHeld(player) == 1, "The papyrus gives one papyrus, got " + papyrusesHeld(player));
         helper.assertTrue(unboundPapyruses(player) == 1, "The papyrus is an unbound natron papyrus, got " + unboundPapyruses(player));
         helper.assertTrue(SeshtaPapyrusItem.data(heldPapyruses(player).getFirst()).isEmpty(), "A bought papyrus has no gaps until it is bound");
 
@@ -85,36 +85,36 @@ public final class SeshtaPapyrusGameTests {
     }
 
     /**
-     * A papyrus needs a clay ball: without one it is unaffordable, and another item does not pay for it.
+     * A papyrus needs a sugar cane: without one it is unaffordable, and another item does not pay for it.
      */
-    public static void papyrusFailsWithoutAClayBall(GameTestHelper helper) {
+    public static void papyrusFailsWithoutSugarCane(GameTestHelper helper) {
         ServerPlayer player = payingPlayer(helper);
         readEntry(helper, player);
-        helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.UNAFFORDABLE, "A papyrus without a clay ball is unaffordable");
+        helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.UNAFFORDABLE, "A papyrus without a sugar cane is unaffordable");
 
         player.getInventory().add(new ItemStack(Items.SAND, 4));
         helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.UNAFFORDABLE, "Sand does not pay for a papyrus");
-        helper.assertTrue(notesHeld(player) == 0, "A refused papyrus gives no papyrus, got " + notesHeld(player));
+        helper.assertTrue(papyrusesHeld(player) == 0, "A refused papyrus gives no papyrus, got " + papyrusesHeld(player));
         helper.assertTrue(!ResearchStateManager.get().getStateFor(player).hasFact(PAPYRUS_FACT_ID), "A refused papyrus does not grant the papyrus fact");
         helper.succeed();
     }
 
     /**
-     * The papyrus repeats for every clay ball: three clay balls make three papyruses, and a fourth papyrus without clay is refused.
+     * The papyrus repeats for every sugar cane: three sugar canes make three papyruses, and a fourth papyrus without a sugar cane is refused.
      */
-    public static void papyrusIsRepeatableForEveryClayBall(GameTestHelper helper) {
+    public static void papyrusIsRepeatableForEverySugarCane(GameTestHelper helper) {
         ServerPlayer player = payingPlayer(helper);
         readEntry(helper, player);
-        giveClayBalls(player, 3);
+        giveSugarCanes(player, 3);
 
         for (int i = 0; i < 3; i++) {
             helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.PERFORMED, "Papyrus " + (i + 1) + " is bought");
         }
-        helper.assertTrue(clayBalls(player) == 0, "Three papyruses cost three clay balls, got " + clayBalls(player) + " left");
-        helper.assertTrue(notesHeld(player) == 3, "Three papyruses are held, got " + notesHeld(player));
+        helper.assertTrue(sugarCanes(player) == 0, "Three papyruses cost three sugar canes, got " + sugarCanes(player) + " left");
+        helper.assertTrue(papyrusesHeld(player) == 3, "Three papyruses are held, got " + papyrusesHeld(player));
         helper.assertTrue(unboundPapyruses(player) == 3, "All three papyruses are unbound, got " + unboundPapyruses(player));
-        helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.UNAFFORDABLE, "A papyrus without a clay ball is unaffordable");
-        helper.assertTrue(notesHeld(player) == 3, "A refused papyrus gives no papyrus");
+        helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.UNAFFORDABLE, "A papyrus without a sugar cane is unaffordable");
+        helper.assertTrue(papyrusesHeld(player) == 3, "A refused papyrus gives no papyrus");
         helper.succeed();
     }
 
@@ -125,7 +125,7 @@ public final class SeshtaPapyrusGameTests {
     public static void papyrusDoesNotSolveTheSeshta(GameTestHelper helper) {
         ServerPlayer player = payingPlayer(helper);
         readEntry(helper, player);
-        giveClayBalls(player, 1);
+        giveSugarCanes(player, 1);
         helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.PERFORMED, "The papyrus is bought");
 
         var state = ResearchStateManager.get().getStateFor(player);
@@ -142,7 +142,7 @@ public final class SeshtaPapyrusGameTests {
     public static void solvingCompletesTheSeshtaStage(GameTestHelper helper) {
         ServerPlayer player = payingPlayer(helper);
         readEntry(helper, player);
-        giveClayBalls(player, 1);
+        giveSugarCanes(player, 1);
         helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.PERFORMED, "The papyrus is bought");
 
         helper.assertTrue(SeshtaProgression.read(player, solvedPapyrus(helper)) == SeshtaProgression.ReadResult.GRANTED, "The solved papyrus is read");
@@ -160,7 +160,7 @@ public final class SeshtaPapyrusGameTests {
     public static void resetReturnsToThePapyrusStage(GameTestHelper helper) {
         ServerPlayer player = payingPlayer(helper);
         readEntry(helper, player);
-        giveClayBalls(player, 2);
+        giveSugarCanes(player, 2);
         helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.PERFORMED, "The papyrus is bought before the reset");
         helper.assertTrue(SeshtaProgression.read(player, solvedPapyrus(helper)) == SeshtaProgression.ReadResult.GRANTED, "The solved papyrus is read");
 
@@ -174,8 +174,8 @@ public final class SeshtaPapyrusGameTests {
         helper.assertTrue(!state.isStageCompleted(papyrusStage.nodeId(), papyrusStage.stageIndex()), "The papyrus stage is not complete after the reset");
 
         helper.assertTrue(buyPapyrus(helper, player) == ResearchActions.Result.PERFORMED, "After the reset a papyrus can be bought again");
-        helper.assertTrue(clayBalls(player) == 0, "The papyrus after the reset costs a clay ball, got " + clayBalls(player) + " left");
-        helper.assertTrue(notesHeld(player) == 2, "The papyrus before and after the reset are held, got " + notesHeld(player));
+        helper.assertTrue(sugarCanes(player) == 0, "The papyrus after the reset costs a sugar cane, got " + sugarCanes(player) + " left");
+        helper.assertTrue(papyrusesHeld(player) == 2, "The papyrus before and after the reset are held, got " + papyrusesHeld(player));
         helper.succeed();
     }
 
@@ -290,7 +290,7 @@ public final class SeshtaPapyrusGameTests {
         return papyruses;
     }
 
-    private static int notesHeld(ServerPlayer player) {
+    private static int papyrusesHeld(ServerPlayer player) {
         return heldPapyruses(player).size();
     }
 
@@ -308,15 +308,15 @@ public final class SeshtaPapyrusGameTests {
         return player;
     }
 
-    private static void giveClayBalls(ServerPlayer player, int count) {
-        player.getInventory().add(new ItemStack(Items.CLAY_BALL, count));
+    private static void giveSugarCanes(ServerPlayer player, int count) {
+        player.getInventory().add(new ItemStack(Items.SUGAR_CANE, count));
     }
 
-    private static int clayBalls(ServerPlayer player) {
+    private static int sugarCanes(ServerPlayer player) {
         int count = 0;
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
-            if (stack.is(Items.CLAY_BALL)) {
+            if (stack.is(Items.SUGAR_CANE)) {
                 count += stack.getCount();
             }
         }

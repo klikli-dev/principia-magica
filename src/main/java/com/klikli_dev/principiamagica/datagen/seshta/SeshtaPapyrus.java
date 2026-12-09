@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 
 /**
- * The research parts that let the book hand out a seshta's papyrus, for a clay ball each.
+ * The research parts that let the book hand out a seshta's papyrus, for a sugar cane each.
  * <p>
  * Getting a papyrus is a repeatable research action on a dedicated papyrus fact. Performing the action grants the papyrus fact, which completes
  * the first stage of the seshta's entry, see {@link com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider#seshtaStages}.
@@ -24,9 +24,9 @@ import net.minecraft.world.item.Items;
 public final class SeshtaPapyrus {
 
     /**
-     * The clay balls one papyrus costs.
+     * The sugar canes one papyrus costs.
      */
-    public static final int CLAY_BALLS = 1;
+    public static final int SUGAR_CANES = 1;
 
     private SeshtaPapyrus() {
     }
@@ -40,11 +40,11 @@ public final class SeshtaPapyrus {
     }
 
     /**
-     * The repeatable action that gives an unbound papyrus of the seshta for {@link #CLAY_BALLS} clay balls, and grants the papyrus fact.
+     * The repeatable action that gives an unbound papyrus of the seshta for {@link #SUGAR_CANES} sugar canes, and grants the papyrus fact.
      */
     public static ResearchActionModel papyrusAction(ResourceKey<Seshta> seshta) {
         return ResearchActionModel.create()
-                .cost(ResearchCostModel.create().item(Items.CLAY_BALL, CLAY_BALLS))
+                .cost(ResearchCostModel.create().item(Items.SUGAR_CANE, SUGAR_CANES))
                 .effect(ResearchEffectModel.giveItem(SeshtaPapyrusItem.unboundTemplate(seshta.identifier())))
                 .grantsFact()
                 .repeatable();
