@@ -72,6 +72,9 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.UNFIRED_CLAY_LAMP.get());
                 output.accept(ItemRegistry.CLAY_LAMP.get());
                 output.accept(ItemRegistry.GLAZED_LAMP.get());
+                output.accept(ItemRegistry.INCENSE_CONE.get());
+                output.accept(ItemRegistry.MYRRH_INCENSE_CONE.get());
+                output.accept(ItemRegistry.CENSER.get());
                 output.accept(ItemRegistry.WET_AXIOM_OF_HARVEST.get());
                 output.accept(ItemRegistry.WET_AXIOM_OF_FELLING.get());
                 output.accept(ItemRegistry.AXIOM_OF_HARVEST.get());

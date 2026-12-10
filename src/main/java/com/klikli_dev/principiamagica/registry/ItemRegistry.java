@@ -254,6 +254,21 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> GLAZED_LAMP = ITEMS.registerSimpleBlockItem("glazed_lamp", BlockRegistry.GLAZED_LAMP);
 
     /**
+     * A plain incense cone of charcoal and honeycomb. It burns in a censer without modifiers.
+     */
+    public static final DeferredItem<Item> INCENSE_CONE = registerStackable("incense_cone", MATERIAL_STACK_SIZE);
+
+    /**
+     * An incense cone imbued with a Myrrh core: its modifiers strengthen the censer it burns in, see {@code CenserBlockEntity}.
+     */
+    public static final DeferredItem<Item> MYRRH_INCENSE_CONE = registerStackable("myrrh_incense_cone", MATERIAL_STACK_SIZE);
+
+    /**
+     * The brass censer: burns one incense cone at a time, growing crops and regenerating players around it.
+     */
+    public static final DeferredItem<BlockItem> CENSER = ITEMS.registerSimpleBlockItem("censer", BlockRegistry.CENSER);
+
+    /**
      * Axioms imbued in the trough, before they are dried into axioms.
      */
     public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "principiamagica:brass_ingot",
+    "N": "principiamagica:brass_nugget"
+  },
+  "pattern": [
+    "B B",
+    " B ",
+    "NNN"
+  ],
+  "result": {
+    "id": "principiamagica:censer"
+  }
+}

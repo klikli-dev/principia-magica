@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntit
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockEntity;
@@ -98,4 +99,7 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GlazedLampBlockEntity>> GLAZED_LAMP = BLOCK_ENTITY_TYPES.register("glazed_lamp",
             () -> new BlockEntityType<>(GlazedLampBlockEntity::new, BlockRegistry.GLAZED_LAMP.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CenserBlockEntity>> CENSER = BLOCK_ENTITY_TYPES.register("censer",
+            () -> new BlockEntityType<>(CenserBlockEntity::new, BlockRegistry.CENSER.get()));
 }

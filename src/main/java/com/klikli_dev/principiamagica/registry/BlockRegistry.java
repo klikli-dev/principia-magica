@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
+import com.klikli_dev.principiamagica.content.libation.incense.CenserBlock;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
@@ -28,6 +29,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.WabetBasinBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -188,6 +190,14 @@ public class BlockRegistry {
                     .sound(SoundType.DECORATED_POT)
                     .noOcclusion()
                     .lightLevel(state -> state.getValue(GlazedLampBlock.LIGHT)));
+
+    public static final DeferredBlock<CenserBlock> CENSER = BLOCKS.registerBlock("censer", CenserBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 6 : 0));
 
     /**
      * Storage block of brass ingots, with the strength and sound of an iron block. It needs a pickaxe to drop.

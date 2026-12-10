@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/censer"
+      },
+      "when": {
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/censer_lit"
+      },
+      "when": {
+        "lit": "true"
+      }
+    }
+  ]
+}

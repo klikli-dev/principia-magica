@@ -98,6 +98,10 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_LAMP.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.CLAY_LAMP.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.INCENSE_CONE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.MYRRH_INCENSE_CONE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.itemModelOutput.accept(ItemRegistry.CENSER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/censer")));
+        censerBlockState(blockModels, BlockRegistry.CENSER.get());
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_LAMP.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_lamp")));
         glazedLampBlockState(blockModels, BlockRegistry.GLAZED_LAMP.get());
 
@@ -325,6 +329,13 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         for (int light = 12; light <= 15; light++) {
             generator.with(new ConditionBuilder().term(GlazedLampBlock.LIGHT, light), plainVariant("glazed_lamp"));
         }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    private static void censerBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, false), plainVariant("censer"));
+        generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, true), plainVariant("censer_lit"));
         blockModels.blockStateOutput.accept(generator);
     }
 

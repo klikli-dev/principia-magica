@@ -73,6 +73,10 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.glazed_lamp", "Glazed Lamp");
         this.add("item.principiamagica.unfired_clay_lamp", "Unfired Clay Lamp");
         this.add("item.principiamagica.clay_lamp", "Clay Lamp");
+        this.add("block.principiamagica.censer", "Censer");
+        this.add("item.principiamagica.incense_cone", "Incense Cone");
+        this.add("item.principiamagica.myrrh_incense_cone", "Myrrh Incense Cone");
+        this.add("message.principiamagica.censer.occupied", "The censer already burns a cone");
 
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");
