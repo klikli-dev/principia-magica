@@ -57,6 +57,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.QUICKENED_CLAY.get());
                 output.accept(ItemRegistry.NATRON.get());
                 output.accept(ItemRegistry.PITCH.get());
+                output.accept(ItemRegistry.PITCH_CAKE.get());
                 output.accept(ItemRegistry.CRUDE_KOHL.get());
                 output.accept(ItemRegistry.KOHL_MAKEUP.get());
                 output.accept(ItemRegistry.BRASS_INGOT.get());

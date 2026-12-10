@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.chain.ValueTier;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.DataMapTypeRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -18,6 +19,8 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.data.DataMapProvider;
+import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -28,6 +31,10 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
 
     @Override
     protected void gather(HolderLookup.Provider provider) {
+        // A pitch cake burns four times as long as coal.
+        this.builder(NeoForgeDataMaps.FURNACE_FUELS)
+                .add(ItemRegistry.PITCH_CAKE.get().builtInRegistryHolder(), new FurnaceFuel(6400), false);
+
         this.builder(DataMapTypeRegistry.LEAF_SAPLINGS)
                 .add(Blocks.OAK_LEAVES.builtInRegistryHolder(), Items.OAK_SAPLING, false)
                 .add(Blocks.SPRUCE_LEAVES.builtInRegistryHolder(), Items.SPRUCE_SAPLING, false)

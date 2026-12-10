@@ -158,6 +158,11 @@ public class ItemRegistry {
     public static final DeferredItem<Item> PITCH = registerStackable("pitch", MATERIAL_STACK_SIZE);
 
     /**
+     * A cake of pitch, pressed with charcoal: furnace fuel that burns four times as long as coal, also in the Fire Lift.
+     */
+    public static final DeferredItem<Item> PITCH_CAKE = registerStackable("pitch_cake", MATERIAL_STACK_SIZE);
+
+    /**
      * Crude kohl: charcoal and bone meal in an empty clay phial, the early Sight. Anointing the eyes takes about a second, the phial comes back.
      */
     public static final DeferredItem<Item> CRUDE_KOHL = ITEMS.registerItem("crude_kohl", p -> new Item(p

@@ -301,6 +301,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("message.principiamagica.scribes_desk.already_tried_chain", "This chain was already tried on this gap");
         this.add("message.principiamagica.scribes_desk.not_a_candidate", "That principle is not a candidate for this gap");
         this.add("item.principiamagica.pitch", "Pitch");
+        this.add("item.principiamagica.pitch_cake", "Pitch Cake");
         this.add("item.principiamagica.crude_kohl", "Crude Kohl");
         this.add("item.principiamagica.kohl_makeup", "Kohl Makeup");
         this.add("effect.principiamagica.sight", "Sight");

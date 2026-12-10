@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "principiamagica:pitch",
+    "principiamagica:pitch",
+    "minecraft:charcoal"
+  ],
+  "result": {
+    "id": "principiamagica:pitch_cake"
+  }
+}
