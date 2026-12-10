@@ -103,6 +103,8 @@ public class PrincipleRecipeProvider implements DataProvider {
         this.drying(consumer, "clay_phial", ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ItemRegistry.CLAY_PHIAL.get());
         this.drying(consumer, "salted_flesh", ItemRegistry.SALTED_FLESH.get(), Items.LEATHER);
         this.drying(consumer, "salted_meat", ItemRegistry.SALTED_MEAT.get(), ItemRegistry.CURED_MEAT.get());
+        this.drying(consumer, "mud", Items.MUD, Items.PACKED_MUD);
+        this.drying(consumer, "kelp", Items.KELP, Items.DRIED_KELP);
         this.unwrapDrying(consumer, "encrusted_relic", ItemRegistry.ENCRUSTED_RELIC.get());
     }
 
