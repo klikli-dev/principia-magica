@@ -172,6 +172,22 @@ public class ItemRegistry {
     public static final DeferredItem<Item> PITCH_CAKE = registerStackable("pitch_cake", MATERIAL_STACK_SIZE);
 
     /**
+     * Rotten flesh stiffened with natron: on the Drying Slab it dries into leather.
+     */
+    public static final DeferredItem<Item> SALTED_FLESH = registerStackable("salted_flesh", MATERIAL_STACK_SIZE);
+
+    /**
+     * Raw meat or fish stiffened with natron, not yet cured: on the Drying Slab it dries into cured meat.
+     */
+    public static final DeferredItem<Item> SALTED_MEAT = registerStackable("salted_meat", MATERIAL_STACK_SIZE);
+
+    /**
+     * Meat cured on the Drying Slab from salted meat: keeps well and eats well.
+     */
+    public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerItem("cured_meat", p -> new Item(p
+            .food(new FoodProperties.Builder().nutrition(6).saturationModifier(1.0F).build())));
+
+    /**
      * Crude kohl: charcoal and bone meal in an empty clay phial, the early Sight. Anointing the eyes takes about a second, the phial comes back.
      */
     public static final DeferredItem<Item> CRUDE_KOHL = ITEMS.registerItem("crude_kohl", p -> new Item(p

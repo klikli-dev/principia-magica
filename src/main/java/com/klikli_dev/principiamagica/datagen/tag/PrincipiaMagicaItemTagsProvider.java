@@ -29,6 +29,11 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
     private static final TagKey<Item> NUGGETS_BRASS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/brass"));
     private static final TagKey<Item> STORAGE_BLOCKS_BRASS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "storage_blocks/brass"));
 
+    /**
+     * Raw meat and raw fish together, for the natron preserving recipes.
+     */
+    public static final TagKey<Item> RAW_MEAT_OR_FISH = TagKey.create(Registries.ITEM, PrincipiaMagica.loc("raw_meat_or_fish"));
+
     public PrincipiaMagicaItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         super(output, lookupProvider, PrincipiaMagica.MODID);
     }
@@ -46,6 +51,10 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
         this.tag(NemsetJarBlock.CORNERS)
                 .addTag(Tags.Items.DYES_BLUE)
                 .add(Items.LAPIS_LAZULI);
+
+        this.tag(RAW_MEAT_OR_FISH)
+                .addTag(Tags.Items.FOODS_RAW_MEAT)
+                .addTag(Tags.Items.FOODS_RAW_FISH);
 
         this.tag(INGOTS_BRASS)
                 .add(ItemRegistry.BRASS_INGOT.get());

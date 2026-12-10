@@ -1,0 +1,8 @@
+{
+  "type": "principiamagica:drying",
+  "ingredient": "principiamagica:salted_meat",
+  "result": {
+    "id": "principiamagica:cured_meat"
+  },
+  "time": 400
+}

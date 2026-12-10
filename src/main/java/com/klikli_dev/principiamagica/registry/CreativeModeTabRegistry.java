@@ -57,6 +57,9 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.QUICKENED_CLAY.get());
                 output.accept(ItemRegistry.NATRON.get());
                 output.accept(ItemRegistry.NATRON_PELLETS.get());
+                output.accept(ItemRegistry.SALTED_FLESH.get());
+                output.accept(ItemRegistry.SALTED_MEAT.get());
+                output.accept(ItemRegistry.CURED_MEAT.get());
                 output.accept(ItemRegistry.PITCH.get());
                 output.accept(ItemRegistry.PITCH_CAKE.get());
                 output.accept(ItemRegistry.CRUDE_KOHL.get());
