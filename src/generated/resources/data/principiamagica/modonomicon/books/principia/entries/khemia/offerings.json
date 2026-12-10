@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
+    "width": 26
+  },
+  "category": "principiamagica:khemia",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_offerings",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.khemia.offerings.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.khemia.offerings.description",
+  "icon": "principiamagica:textures/gui/book/icon/offerings.png",
+  "id": "principiamagica:khemia/offerings",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.khemia.offerings.name",
+  "parents": [
+    {
+      "entry": "principiamagica:khemia/libation_slab"
+    }
+  ],
+  "sort_number": 1,
+  "x": -2,
+  "y": 0
+}

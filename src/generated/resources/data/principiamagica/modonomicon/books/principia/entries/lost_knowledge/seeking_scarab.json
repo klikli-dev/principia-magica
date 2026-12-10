@@ -1,0 +1,42 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_seeking_scarab",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.seeking_scarab.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.seeking_scarab.description",
+  "icon": {
+    "id": "principiamagica:seeking_scarab"
+  },
+  "id": "principiamagica:lost_knowledge/seeking_scarab",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.seeking_scarab.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/excavation_sites"
+    },
+    {
+      "entry": "principiamagica:khemia/natron",
+      "line_enabled": false
+    }
+  ],
+  "sort_number": 8,
+  "x": -2,
+  "y": -6
+}

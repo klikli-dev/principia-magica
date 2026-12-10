@@ -9,9 +9,9 @@
     }
   ],
   "cost": {
-    "type": "per_potency",
-    "ka_per_level": 250,
-    "max_potency": 3
+    "type": "per_item",
+    "imbuement": true,
+    "ka": 250
   },
   "input": "principiamagica:axiom_tablet",
   "result": {

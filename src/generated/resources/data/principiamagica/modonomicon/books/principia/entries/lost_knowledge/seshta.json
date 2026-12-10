@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_seshta",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.seshta.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.seshta.description",
+  "icon": {
+    "id": "principiamagica:seshta_papyrus"
+  },
+  "id": "principiamagica:lost_knowledge/seshta",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.seshta.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/scribes_desk"
+    }
+  ],
+  "sort_number": 1,
+  "x": 0,
+  "y": 2
+}

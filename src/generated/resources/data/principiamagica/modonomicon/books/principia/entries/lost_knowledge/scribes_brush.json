@@ -1,0 +1,42 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_scribes_brush",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.scribes_brush.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.scribes_brush.description",
+  "icon": {
+    "id": "principiamagica:scribes_brush"
+  },
+  "id": "principiamagica:lost_knowledge/scribes_brush",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.scribes_brush.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/excavation_sites"
+    },
+    {
+      "entry": "principiamagica:khemia/brass",
+      "line_enabled": false
+    }
+  ],
+  "sort_number": 9,
+  "x": 0,
+  "y": -4
+}

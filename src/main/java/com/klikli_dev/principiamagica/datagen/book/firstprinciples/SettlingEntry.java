@@ -20,29 +20,8 @@ public class SettlingEntry extends PrincipiaEntryProvider {
 
     @Override
     protected void generatePages() {
-        this.notebookPage("notebook", """
-                When libations meet, the principles at the join decide what stacks. I have watched enough joins to write the rule down, and it is simple. Only the two principles touching each other matter.""");
-
-        this.notebookPage("rules", """
-                **Same principle:** the multiplicities stack. Silt meeting Silt becomes Silt², and the rest of the addition follows.
-                \\
-                \\
-                **Anything else:** the addition is appended to the end, and the join is done.""");
-
-        this.notebookPage("opposites", """
-                Opposed principles do not annul. Sap meeting Ash sits beside it, and both keep their Ka. Nothing is lost at the join, and the chain grows instead.
-                \\
-                \\
-                Union will not take an opposed pair, so opposites stay as they were joined, in light and in darkness alike.""");
-
-        this.notebookPage("dissipation", """
-                Operations dissipate Ka as well, a share lost each time they run. A union loses 20 percent, a purification 10 percent, and a distillation 5 percent.
-                \\
-                \\
-                Joins lose nothing, and dissolving loses nothing either.""");
-
-        this.scribePage("scribe",
-                "Where a principle meets its opposite, neither is spent. They lie side by side, and the greater arts may yet bind them.");
+        this.scribePage("scribe", "what is left alone sinks and stills");
+        this.notebookPage("notebook", "how libations settle over time");
     }
 
     @Override
@@ -52,12 +31,12 @@ public class SettlingEntry extends PrincipiaEntryProvider {
 
     @Override
     protected GuiSprite entryBackground() {
-        return EntryBackground.DEFAULT;
+        return EntryBackground.CIRCLE_GOLD;
     }
 
     @Override
     protected BookIconModel entryIcon() {
-        return BookIconModel.create(this.modLoc("textures/gui/book/icon/settling.png"));
+        return this.texIcon("settling");
     }
 
     @Override

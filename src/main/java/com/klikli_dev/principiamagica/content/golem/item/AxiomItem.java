@@ -53,7 +53,7 @@ public class AxiomItem extends Item {
      * Creates the axiom item for the given job, or an empty stack if no axiom item is registered for it. The stack carries the imbuement
      * of the axiom, so an axiom taken from a golem is the same axiom it was installed as.
      *
-     * @param imbuement the imbuement of the axiom, or null if it has none (potency one, no modifiers)
+     * @param imbuement the imbuement of the axiom, or null if it has none (no modifiers)
      */
     public static ItemStack createStack(Holder<GolemJob> job, @Nullable Imbuement imbuement) {
         ResourceKey<GolemJob> key = job.unwrapKey().orElse(null);

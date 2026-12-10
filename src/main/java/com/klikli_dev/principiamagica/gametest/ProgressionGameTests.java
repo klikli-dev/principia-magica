@@ -4,6 +4,9 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.modonomicon.api.datagen.GeneratedResearchPaths;
+import com.klikli_dev.modonomicon.bookstate.BookServices;
+import com.klikli_dev.modonomicon.client.gui.book.entry.EntryDisplayState;
 import com.klikli_dev.modonomicon.data.BookDataManager;
 import com.klikli_dev.modonomicon.research.ResearchServices;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
@@ -200,6 +203,78 @@ public class ProgressionGameTests {
         helper.assertTrue(category != null, "Category golems is missing");
         helper.assertTrue(category.getEntry(PrincipiaMagica.loc(GolemsCategoryProvider.CATEGORY_ID + "/" + KudurruEntry.ENTRY_ID)) != null,
                 "Entry kudurru is missing from Category golems");
+        helper.succeed();
+    }
+
+    /**
+     * The book overhaul categories and the entries moved into them must load: the libation and vessel entries in
+     * khemia, the scribing and excavation entries in lost_knowledge and imbuement in works. The old libation, vessels,
+     * scribing and excavation categories and the discovering_vessels entry are gone.
+     */
+    public static void bookCategoriesAndMovedEntriesLoad(GameTestHelper helper) {
+        var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
+        helper.assertTrue(book != null, "Modonomicon book principia is missing");
+        for (var categoryId : List.of("khemia", "works", "lost_knowledge")) {
+            helper.assertTrue(book.getCategory(PrincipiaMagica.loc(categoryId)) != null,
+                    "Category " + categoryId + " is missing");
+        }
+        for (var categoryId : List.of("libation", "vessels", "scribing", "excavation")) {
+            helper.assertTrue(book.getCategory(PrincipiaMagica.loc(categoryId)) == null,
+                    "Category " + categoryId + " should be gone");
+        }
+        helper.assertTrue(book.getCategory(PrincipiaMagica.loc(FirstPrinciplesCategoryProvider.CATEGORY_ID))
+                        .getEntry(PrincipiaMagica.loc("first_principles/discovering_vessels")) == null,
+                "Entry discovering_vessels should be gone");
+        var moved = List.of(
+                "khemia/separation", "khemia/natron_bed", "khemia/fire_lift",
+                "works/imbuement", "works/kohl_makeup",
+                "lost_knowledge/scribes_desk", "lost_knowledge/seshta",
+                "lost_knowledge/excavation_sites", "lost_knowledge/scribes_brush", "lost_knowledge/encrusted_relic",
+                "khemia/natron", "khemia/libation_slab", "khemia/spout_and_jar",
+                "first_principles/discovering_works",
+                "first_principles/discovering_scribing", "first_principles/discovering_excavation");
+        for (var entryId : moved) {
+            var categoryId = entryId.substring(0, entryId.indexOf('/'));
+            var category = book.getCategory(PrincipiaMagica.loc(categoryId));
+            helper.assertTrue(category.getEntry(PrincipiaMagica.loc(entryId)) != null,
+                    "Entry " + entryId + " is missing from Category " + categoryId);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The lost_knowledge category opens when either discovery stage is completed, but each sub-tree root stays locked
+     * until its own discovery is done: scribes_desk needs the desk stage of discovering_scribing, excavation_sites
+     * needs the relic stage of discovering_excavation.
+     */
+    public static void lostKnowledgeRootsLockedUntilDiscoveryStages(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
+        helper.assertTrue(book != null, "Modonomicon book principia is missing");
+        var category = book.getCategory(PrincipiaMagica.loc("lost_knowledge"));
+        helper.assertTrue(category != null, "Category lost_knowledge is missing");
+        var scribesDesk = category.getEntry(PrincipiaMagica.loc("lost_knowledge/scribes_desk"));
+        var excavationSites = category.getEntry(PrincipiaMagica.loc("lost_knowledge/excavation_sites"));
+        helper.assertTrue(scribesDesk != null, "Entry scribes_desk is missing from Category lost_knowledge");
+        helper.assertTrue(excavationSites != null, "Entry excavation_sites is missing from Category lost_knowledge");
+
+        helper.assertTrue(!BookServices.visibility().isVisible(player, category),
+                "Category lost_knowledge should be hidden until a discovery stage is completed");
+        helper.assertTrue(scribesDesk.getEntryDisplayState(player) != EntryDisplayState.UNLOCKED,
+                "Entry scribes_desk should be locked until the discovering_scribing desk stage is completed");
+        helper.assertTrue(excavationSites.getEntryDisplayState(player) != EntryDisplayState.UNLOCKED,
+                "Entry excavation_sites should be locked until the discovering_excavation relic stage is completed");
+
+        var deskNode = Identifier.fromNamespaceAndPath(PrincipiaMagica.MODID,
+                GeneratedResearchPaths.entryResearchNode("principia", PrincipiaMagica.loc("first_principles/discovering_scribing")));
+        ResearchServices.state().setNodeStage(player, deskNode, 2);
+
+        helper.assertTrue(BookServices.visibility().isVisible(player, category),
+                "Category lost_knowledge should open once the discovering_scribing desk stage is completed");
+        helper.assertTrue(scribesDesk.getEntryDisplayState(player) == EntryDisplayState.UNLOCKED,
+                "Entry scribes_desk should unlock once the discovering_scribing desk stage is completed");
+        helper.assertTrue(excavationSites.getEntryDisplayState(player) != EntryDisplayState.UNLOCKED,
+                "Entry excavation_sites should stay locked until the discovering_excavation relic stage is completed");
         helper.succeed();
     }
 

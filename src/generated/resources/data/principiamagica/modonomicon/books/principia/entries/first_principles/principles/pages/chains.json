@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "chains",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.first_principles.principles.chains.text",
+  "title": "book.principiamagica.principia.first_principles.principles.chains.title"
+}

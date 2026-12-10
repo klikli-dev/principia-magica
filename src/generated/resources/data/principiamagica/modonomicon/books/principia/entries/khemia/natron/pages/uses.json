@@ -1,0 +1,13 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+  },
+  "id": "uses",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.khemia.natron.uses.text",
+  "title": "book.principiamagica.principia.khemia.natron.uses.title"
+}

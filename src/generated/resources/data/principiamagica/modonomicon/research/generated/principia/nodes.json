@@ -6,15 +6,51 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/scribes_desk",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_crafted/principiamagica/scribes_desk"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/libation_slab",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_crafted/principiamagica/libation_slab"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/libation_spout",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_crafted/principiamagica/libation_spout"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/storage_jar",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_crafted/principiamagica/storage_jar"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/axiom_tablet",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet"
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/encrusted_relic",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/encrusted_relic"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/quickened_clay",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_acquired/principiamagica/quickened_clay"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/kohl_makeup",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/kohl_makeup"
     ]
   },
   {
@@ -40,9 +76,123 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
+    "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_scribing",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_natron"
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_discovering_scribing"
+    ],
+    "stages": [
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:scribes_desk"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.first_principles.discovering_scribing.stage.desk.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_scribing/stages/desk",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/scribes_desk"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_excavation",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_discovering_excavation"
+    ],
+    "stages": [
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:encrusted_relic"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.first_principles.discovering_excavation.stage.relic.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_excavation/stages/relic",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/encrusted_relic"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_libation",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_discovering_libation"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.first_principles.discovering_libation.stage.slab.description"
+          },
+          "icon": {
+            "id": "principiamagica:libation_slab"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.first_principles.discovering_libation.stage.slab.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_libation/stages/slab",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/libation_slab",
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/libation_spout"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_golems",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_discovering_golems"
+    ],
+    "stages": [
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:quickened_clay"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.first_principles.discovering_golems.stage.quickened.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_golems/stages/quickened",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/quickened_clay"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_works",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_discovering_works"
+    ],
+    "stages": [
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:kohl_makeup"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.first_principles.discovering_works.stage.work.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_works/stages/work",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/kohl_makeup"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_natron"
     ],
     "stages": [
       {
@@ -51,10 +201,10 @@
             "id": "principiamagica:seshta_papyrus"
           },
           "title": {
-            "translate": "book.principiamagica.principia.libation.natron.stage.papyrus.title"
+            "translate": "book.principiamagica.principia.khemia.natron.stage.papyrus.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/papyrus",
+        "id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/papyrus",
         "required_facts": [
           "principiamagica:seshta_natron_papyrus"
         ]
@@ -65,10 +215,10 @@
             "id": "principiamagica:scribes_desk"
           },
           "title": {
-            "translate": "book.principiamagica.principia.libation.natron.stage.seshta.title"
+            "translate": "book.principiamagica.principia.khemia.natron.stage.seshta.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta",
+        "id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta",
         "required_facts": [
           "principiamagica:seshta_natron"
         ]
@@ -76,23 +226,23 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay",
+    "id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/golems_quickened_clay"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_separation"
     ],
     "stages": [
       {
         "display": {
           "icon": {
-            "id": "principiamagica:quickened_clay"
+            "id": "principiamagica:storage_jar"
           },
           "title": {
-            "translate": "book.principiamagica.principia.golems.quickened_clay.stage.quickened.title"
+            "translate": "book.principiamagica.principia.khemia.separation.stage.vessel.title"
           }
         },
-        "id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay/stages/quickened",
+        "id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel",
         "required_facts": [
-          "principiamagica:generated/principia/facts/item_acquired/principiamagica/quickened_clay"
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/storage_jar"
         ]
       }
     ]
@@ -176,21 +326,9 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_libation",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_ka"
-    ]
-  },
-  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_principles",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_ka"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_sight",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles"
     ]
   },
   {
@@ -200,174 +338,321 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_scribes_desk",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_discovering_libation"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_golems",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_sight",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principles"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_clay_phial",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_kohl_seeking",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_slab"
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_sight"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_spout_and_jar",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_scribing",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_slab"
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_sight",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_clay_phial"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_imbuing_trough",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_excavation",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_spout_and_jar"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_drying_slab",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_encrusted_relic",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_drying_slab"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_cylinder_seals",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_encrusted_relic"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_excavation_sites",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_encrusted_relic"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_crystallisation",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron_sponge",
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta"
-      }
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_metal_refining",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_crystallisation"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_separation",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_spout_and_jar"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_steeping_jar",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_natron_bed",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_sight",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
     ],
     "required_stages": [
       {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/libation_natron/stages/seshta"
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_scribing",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_scribing/stages/desk"
       }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_wabet_basin",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_libation",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_ka"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_alembic",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_golems",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_imbuing_trough"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_libation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_libation/stages/slab"
+      }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_sema_table",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_works",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_separation"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_imbuing_trough"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_libation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_libation/stages/slab"
+      }
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_brass",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_offerings",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_metal_refining",
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_wabet_basin",
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_sema_table"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_libation_slab"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_scribes_brush",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_clay_phial",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_brass"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_libation_slab"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_pitch",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_spout_and_jar",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_imbuing_trough",
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_steeping_jar"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_libation_slab"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_libation_channel",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_imbuing_trough",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_pitch"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_spout_and_jar"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_fire_lift",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_drying_slab",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_libation_channel"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_imbuing_trough"
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/libation_nemset_jar",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_crystallisation",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/libation_fire_lift"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_imbuing_trough"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_crystallisation",
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_seshta"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_sponge",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_pellets",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_preserving",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_metal_refining",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_crystallisation"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_brass",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_metal_refining",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_sema_table"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_pitch",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_imbuing_trough",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_steeping_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_pitch_cake",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_pitch"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_separation",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_spout_and_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_storage_jar",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_nemset_jar",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_storage_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_vessel_tap",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_storage_jar",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_principle_gauge",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_vessel_tap",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_steeping_jar",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_wabet_basin",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_sema_table",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_steeping_jar",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_alembic",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_bed",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel"
+      },
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_libation_channel",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_pitch"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_fire_lift",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_libation_channel"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_kohl_makeup",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement",
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_sight"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_kohl_modifiers",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_kohl_makeup"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_glazed_lamp",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_incense",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_seep_jar",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_shard_tools",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_sandals",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_shard_tools"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_unguent_salve",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
     ]
   },
   {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_tablet",
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay/stages/quickened"
-      }
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_quickened_clay"
     ]
   },
   {
@@ -392,12 +677,15 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_of_gathering",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_the_body",
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay/stages/quickened"
-      }
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_quickened_clay"
     ]
   },
   {
@@ -422,6 +710,94 @@
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_imprint_tablet",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/golems_kudurru"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_seshta",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_scribes_desk"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_marks",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_seshta"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_fits",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_marks"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_revealing",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_seshta",
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_fits"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_hint_table",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_revealing"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_glints",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_excavation_sites",
+      "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_sight"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_seeking_scarab",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_excavation_sites"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_scribes_brush",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_excavation_sites",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_encrusted_relic",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_excavation_sites",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_teaching_ostracon",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_encrusted_relic"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_formula_ostracon",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_encrusted_relic"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_cylinder_seals",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_encrusted_relic"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_seshta_tablets",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_encrusted_relic"
     ]
   }
 ]

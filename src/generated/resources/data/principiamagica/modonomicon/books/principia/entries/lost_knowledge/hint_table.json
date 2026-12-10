@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_hint_table",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.hint_table.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.hint_table.description",
+  "icon": "principiamagica:textures/principle/faience.png",
+  "id": "principiamagica:lost_knowledge/hint_table",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.hint_table.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/revealing"
+    }
+  ],
+  "sort_number": 5,
+  "x": 4,
+  "y": 2
+}

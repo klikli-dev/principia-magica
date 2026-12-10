@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "dissolving",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.first_principles.sight.dissolving.text",
+  "title": "book.principiamagica.principia.first_principles.sight.dissolving.title"
+}

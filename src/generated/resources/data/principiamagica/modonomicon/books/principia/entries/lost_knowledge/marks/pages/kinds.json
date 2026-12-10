@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "kinds",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.lost_knowledge.marks.kinds.text",
+  "title": "book.principiamagica.principia.lost_knowledge.marks.kinds.title"
+}

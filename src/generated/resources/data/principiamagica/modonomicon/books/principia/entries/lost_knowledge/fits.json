@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_fits",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.fits.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.fits.description",
+  "icon": "principiamagica:textures/gui/book/icon/fits.png",
+  "id": "principiamagica:lost_knowledge/fits",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.fits.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/marks"
+    }
+  ],
+  "sort_number": 3,
+  "x": 2,
+  "y": 0
+}

@@ -1,0 +1,22 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/star_gold",
+    "width": 26
+  },
+  "category": "principiamagica:works",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "description": "book.principiamagica.principia.works.imbuement.description",
+  "icon": "principiamagica:textures/gui/book/icon/imbuement.png",
+  "id": "principiamagica:works/imbuement",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.works.imbuement.name",
+  "sort_number": 0,
+  "x": 0,
+  "y": 0
+}

@@ -21,7 +21,7 @@ import java.util.Optional;
  * The spec of a golem: its material, its job and the imbuement of the axiom that gives the job.
  * <p>
  * The imbuement is only present while the golem has a job. It is the imbuement the axiom came with, so removing the axiom returns it
- * with the same potency and modifiers, see {@link Imbuement#of} for the default of an axiom without one.
+ * with the same modifiers, see {@link Imbuement#of} for the default of an axiom without one.
  *
  * @param imbuement the imbuement of the job's axiom, empty if the golem has no job or its axiom has no imbuement
  */
@@ -52,7 +52,7 @@ public record GolemSpec(Holder<GolemMaterial> material, Optional<Holder<GolemJob
     }
 
     /**
-     * @return this spec with the job and no imbuement, i.e. an axiom of potency one without modifiers
+     * @return this spec with the job and no imbuement, i.e. an axiom without modifiers
      */
     public GolemSpec withJob(Holder<GolemJob> job) {
         return this.withJob(job, null);
@@ -63,7 +63,7 @@ public record GolemSpec(Holder<GolemMaterial> material, Optional<Holder<GolemJob
     }
 
     /**
-     * @return the imbuement the job's axiom counts with: its imbuement, or potency one without modifiers.
+     * @return the imbuement the job's axiom counts with: its imbuement, or one without modifiers.
      */
     public Imbuement effectiveImbuement() {
         return Imbuement.of(this.imbuement.orElse(null));

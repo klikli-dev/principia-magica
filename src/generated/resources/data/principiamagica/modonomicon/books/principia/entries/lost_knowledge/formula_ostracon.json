@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_formula_ostracon",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.formula_ostracon.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.formula_ostracon.description",
+  "icon": {
+    "id": "principiamagica:formula_ostracon"
+  },
+  "id": "principiamagica:lost_knowledge/formula_ostracon",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.formula_ostracon.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/encrusted_relic"
+    }
+  ],
+  "sort_number": 12,
+  "x": 4,
+  "y": -4
+}

@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:brass_ingot"
+  },
+  "id": "recipe_crystallised",
+  "page": {
+    "type": "principiamagica:crystallisation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_crystallised",
+    "recipe_id_1": "principiamagica:crystallisation/brass_ingot"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.brass.tab.recipe_crystallised.title"
+  }
+}

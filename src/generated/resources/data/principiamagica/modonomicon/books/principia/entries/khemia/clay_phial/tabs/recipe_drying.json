@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:clay_phial"
+  },
+  "id": "recipe_drying",
+  "page": {
+    "type": "principiamagica:drying_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_drying",
+    "recipe_id_1": "principiamagica:drying/clay_phial"
+  },
+  "sort_number": 3,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.clay_phial.tab.recipe_drying.title"
+  }
+}

@@ -55,11 +55,9 @@ public class PrincipleRecipeProvider implements DataProvider {
     private static final int IMBUING_TIME = 200;
     private static final int CRYSTALLISATION_TIME = 400;
 
-    private static final int AXIOM_POTENCY_KA = 250;
-    private static final int AXIOM_MAX_POTENCY = 3;
+    private static final int AXIOM_KA = 250;
 
-    private static final int KOHL_POTENCY_KA = 250;
-    private static final int KOHL_MAX_POTENCY = 3;
+    private static final int KOHL_KA = 250;
 
     private final PackOutput.PathProvider pathProvider;
     private final CompletableFuture<HolderLookup.Provider> lookupProvider;
@@ -131,18 +129,18 @@ public class PrincipleRecipeProvider implements DataProvider {
 
         this.imbuing(consumer, "wet_axiom_of_felling", ItemRegistry.AXIOM_TABLET.get(),
                 Chain.of(link(PrincipleRegistry.SHARD, 1), link(PrincipleRegistry.SAP, 1)),
-                new ImbuingRecipe.Cost.PerPotency(AXIOM_POTENCY_KA, AXIOM_MAX_POTENCY),
+                new ImbuingRecipe.Cost.PerItem(AXIOM_KA, true),
                 ItemRegistry.WET_AXIOM_OF_FELLING.get());
 
         this.imbuing(consumer, "wet_axiom_of_harvest", ItemRegistry.AXIOM_TABLET.get(),
                 Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.SAP, 1)),
-                new ImbuingRecipe.Cost.PerPotency(AXIOM_POTENCY_KA, AXIOM_MAX_POTENCY),
+                new ImbuingRecipe.Cost.PerItem(AXIOM_KA, true),
                 ItemRegistry.WET_AXIOM_OF_HARVEST.get());
 
         // Kohl makeup is imbued into an unfired phial: a fired phial may hold a libation, which the ingredient would consume
         this.imbuing(consumer, "kohl_makeup", ItemRegistry.UNFIRED_CLAY_PHIAL.get(),
                 Chain.of(link(PrincipleRegistry.KOHL, 1)),
-                new ImbuingRecipe.Cost.PerPotency(KOHL_POTENCY_KA, KOHL_MAX_POTENCY),
+                new ImbuingRecipe.Cost.PerItem(KOHL_KA, true),
                 ItemRegistry.KOHL_MAKEUP.get());
 
         // Seeking Scarab recharges with pure Gleam at the Imbuing Trough.

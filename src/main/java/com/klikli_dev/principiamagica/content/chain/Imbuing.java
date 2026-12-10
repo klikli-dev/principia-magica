@@ -8,17 +8,11 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Helpers for imbuing (Imbuing Trough): matching the core chain of a recipe against the chain in the trough, and computing the
- * potency an amount of Ka reaches.
+ * Helpers for imbuing (Imbuing Trough): matching the core chain of a recipe against the chain in the trough.
  * <p>
  * Pure logic, no world dependencies.
  */
 public final class Imbuing {
-
-    /**
-     * The highest potency at T1. Recipes may ask for more, the trough caps them at this.
-     */
-    public static final int T1_MAX_POTENCY = 3;
 
     private Imbuing() {
     }
@@ -41,19 +35,5 @@ public final class Imbuing {
             }
         }
         return Optional.of(chain.links().subList(core.length(), chain.length()));
-    }
-
-    /**
-     * The potency an amount of Ka reaches: {@code min(maxPotency, floor(ka / kaPerLevel))}, zero if the Ka is not enough for one level.
-     *
-     * @param ka         the Ka available in the trough.
-     * @param kaPerLevel the Ka that one potency level costs.
-     * @param maxPotency the maximum potency, the T1 cap is 3.
-     */
-    public static int potency(int ka, int kaPerLevel, int maxPotency) {
-        if (kaPerLevel <= 0 || ka <= 0) {
-            return 0;
-        }
-        return Math.min(maxPotency, ka / kaPerLevel);
     }
 }

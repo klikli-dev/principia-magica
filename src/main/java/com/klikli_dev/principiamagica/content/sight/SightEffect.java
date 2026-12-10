@@ -26,18 +26,11 @@ public class SightEffect extends MobEffect {
     public static final int CRUDE_KOHL_DURATION_TICKS = 60 * 20;
 
     /**
-     * How long kohl makeup gives the Sight at potency one: three minutes. Each further potency level adds the same again.
+     * How long kohl makeup gives the Sight: three minutes.
      */
-    public static final int KOHL_MAKEUP_DURATION_PER_POTENCY_TICKS = 3 * 60 * 20;
+    public static final int KOHL_MAKEUP_DURATION_TICKS = 3 * 60 * 20;
 
     public SightEffect() {
         super(MobEffectCategory.BENEFICIAL, COLOR);
-    }
-
-    /**
-     * @return how long kohl makeup of the potency gives the Sight, in ticks.
-     */
-    public static int kohlMakeupDuration(int potency) {
-        return KOHL_MAKEUP_DURATION_PER_POTENCY_TICKS * potency;
     }
 }

@@ -37,8 +37,8 @@ import java.util.Optional;
 /**
  * Imbues an item in the Imbuing Trough. The libation must start with the core chain: the links after the core are the modifiers.
  * <p>
- * A {@link Cost.PerItem} recipe consumes a fixed amount of Ka per item. A {@link Cost.PerPotency} recipe turns the Ka into potency
- * levels and gives the result the {@link DataComponentRegistry#IMBUEMENT} component with its potency and modifiers.
+ * A {@link Cost.PerItem} recipe consumes a fixed amount of Ka per item; with {@code imbuement} set it gives the result the
+ * {@link DataComponentRegistry#IMBUEMENT} component with the modifiers of the libation.
  * <p>
  * The time is in ticks.
  *
@@ -71,7 +71,7 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
      * What an imbuing takes from the libation, and the imbuement or charges added to the result.
      *
      * @param consumedKa   the Ka removed from the libation.
-     * @param imbuement    the imbuement of the result, null for per-item and per-charge recipes.
+     * @param imbuement    the imbuement of the result, null for per-charge recipes and per-item recipes without the flag.
      * @param addedCharges the charges added to a {@link KaChargeable} item, zero otherwise.
      */
     public record Plan(int consumedKa, @Nullable Imbuement imbuement, int addedCharges) {
@@ -116,14 +116,7 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
         return switch (this.cost) {
             case Cost.PerItem perItem -> libation.ka() < perItem.ka()
                     ? new Outcome.Blocked<Plan>(Outcome.Reason.NOT_ENOUGH_KA)
-                    : new Outcome.Ok<Plan>(new Plan(perItem.ka(), null));
-            case Cost.PerPotency perPotency -> {
-                int maxPotency = Math.min(perPotency.maxPotency(), Imbuing.T1_MAX_POTENCY);
-                int potency = Imbuing.potency(libation.ka(), perPotency.kaPerLevel(), maxPotency);
-                yield potency < 1
-                        ? new Outcome.Blocked<Plan>(Outcome.Reason.NOT_ENOUGH_KA)
-                        : new Outcome.Ok<Plan>(new Plan(potency * perPotency.kaPerLevel(), new Imbuement(potency, modifiers.get())));
-            }
+                    : new Outcome.Ok<Plan>(new Plan(perItem.ka(), perItem.imbuement() ? new Imbuement(modifiers.get()) : null));
             case Cost.PerCharge ignored -> throw new IllegalStateException("Handled above");
         };
     }
@@ -153,7 +146,7 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
     }
 
     /**
-     * The result, with the imbuement of the potency and modifiers for per-potency recipes, or updated charges for per-charge recipes.
+     * The result, with the imbuement of the modifiers for per-item recipes, or updated charges for per-charge recipes.
      */
     @Override
     public ItemStack assemble(ImbuingInput input) {
@@ -186,21 +179,19 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
     }
 
     /**
-     * The Ka an imbuing takes. Per item: a fixed amount per item. Per potency: a fixed amount per potency level, up to a maximum.
+     * The Ka an imbuing takes. Per item: a fixed amount per item, optionally stamping the result with the modifiers
+     * of the libation as its imbuement.
      */
     public sealed interface Cost {
 
         /**
-         * @param ka the Ka that one item takes.
+         * @param ka        the Ka that one item takes.
+         * @param imbuement true if the result carries the libation's modifiers as its imbuement.
          */
-        record PerItem(int ka) implements Cost {
-        }
-
-        /**
-         * @param kaPerLevel the Ka that one potency level takes.
-         * @param maxPotency the highest potency the recipe gives, capped at {@link Imbuing#T1_MAX_POTENCY} at T1.
-         */
-        record PerPotency(int kaPerLevel, int maxPotency) implements Cost {
+        record PerItem(int ka, boolean imbuement) implements Cost {
+            public PerItem(int ka) {
+                this(ka, false);
+            }
         }
 
         /**
@@ -212,27 +203,25 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
         /**
          * The flat form of a cost, the type decides which of the amounts are used.
          */
-        record Raw(String type, int ka, int kaPerLevel, int maxPotency, int kaPerCharge) {
+        record Raw(String type, int ka, boolean imbuement, int kaPerCharge) {
         }
 
         Codec<Raw> RAW_CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("type").forGetter(Raw::type),
                 Codec.INT.optionalFieldOf("ka", 0).forGetter(Raw::ka),
-                Codec.INT.optionalFieldOf("ka_per_level", 0).forGetter(Raw::kaPerLevel),
-                Codec.INT.optionalFieldOf("max_potency", 0).forGetter(Raw::maxPotency),
+                Codec.BOOL.optionalFieldOf("imbuement", false).forGetter(Raw::imbuement),
                 Codec.INT.optionalFieldOf("ka_per_charge", 0).forGetter(Raw::kaPerCharge)
         ).apply(instance, Raw::new));
 
         /**
-         * Reads {@code {"type": "per_item", "ka": 50}}, {@code {"type": "per_potency", ...}}, or {@code {"type": "per_charge", "ka_per_charge": 50}}.
+         * Reads {@code {"type": "per_item", "ka": 50}} or {@code {"type": "per_charge", "ka_per_charge": 50}}.
          */
         Codec<Cost> CODEC = RAW_CODEC.comapFlatMap(Cost::fromRaw, Cost::toRaw);
 
         StreamCodec<RegistryFriendlyByteBuf, Raw> RAW_STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, Raw::type,
                 ByteBufCodecs.VAR_INT, Raw::ka,
-                ByteBufCodecs.VAR_INT, Raw::kaPerLevel,
-                ByteBufCodecs.VAR_INT, Raw::maxPotency,
+                ByteBufCodecs.BOOL, Raw::imbuement,
                 ByteBufCodecs.VAR_INT, Raw::kaPerCharge,
                 Raw::new
         );
@@ -245,23 +234,19 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
         private static DataResult<Cost> fromRaw(Raw raw) {
             return switch (raw.type()) {
                 case "per_item" -> raw.ka() > 0
-                        ? DataResult.success(new PerItem(raw.ka()))
+                        ? DataResult.success(new PerItem(raw.ka(), raw.imbuement()))
                         : DataResult.error(() -> "per_item cost needs a positive ka");
-                case "per_potency" -> raw.kaPerLevel() > 0 && raw.maxPotency() > 0
-                        ? DataResult.success(new PerPotency(raw.kaPerLevel(), raw.maxPotency()))
-                        : DataResult.error(() -> "per_potency cost needs a positive ka_per_level and max_potency");
                 case "per_charge" -> raw.kaPerCharge() > 0
                         ? DataResult.success(new PerCharge(raw.kaPerCharge()))
                         : DataResult.error(() -> "per_charge cost needs a positive ka_per_charge");
-                default -> DataResult.error(() -> "Unknown cost type " + raw.type() + ", expected per_item, per_potency or per_charge");
+                default -> DataResult.error(() -> "Unknown cost type " + raw.type() + ", expected per_item or per_charge");
             };
         }
 
         private static Raw toRaw(Cost cost) {
             return switch (cost) {
-                case PerItem perItem -> new Raw("per_item", perItem.ka(), 0, 0, 0);
-                case PerPotency perPotency -> new Raw("per_potency", 0, perPotency.kaPerLevel(), perPotency.maxPotency(), 0);
-                case PerCharge perCharge -> new Raw("per_charge", 0, 0, 0, perCharge.kaPerCharge());
+                case PerItem perItem -> new Raw("per_item", perItem.ka(), perItem.imbuement(), 0);
+                case PerCharge perCharge -> new Raw("per_charge", 0, false, perCharge.kaPerCharge());
             };
         }
     }

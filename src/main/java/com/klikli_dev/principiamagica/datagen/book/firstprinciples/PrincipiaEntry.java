@@ -21,14 +21,10 @@ public class PrincipiaEntry extends PrincipiaEntryProvider {
 
     @Override
     protected void generatePages() {
-        this.notebookPage("notebook", """
-                The clay by the river is marked with wedges, in rows too regular to be chance. An older scribe copied them into this book and wrote beside them what they meant. Its last leaves are blank. I am the next scribe, and this is my copying.""");
-
-        this.notebookPage("reading", """
-                The lines in my hand are what I have seen and tried. The passages in italics are the old scribe's, copied from the tablets. Where the two disagree, I trust my hands. Where my hands have not yet tried, I should go and try.""");
-
-        this.scribePage("scribe",
-                "The old scribe copied each tablet twice and buried the second copy, so that a copy would outlast the copier. I have done my part. Take up the reed.");
+        this.scribePage("scribe", "the book as a notebook of tablets copied by those who came before");
+        this.notebookPage("notebook", "what this book is and that its entries open as you read them");
+        this.notebookPage("how_to_read", "the map, the tabs on page edges, and stages that keep pages closed until a task is done");
+        this.craftingTab("recipe", "Principia", "principia");
     }
 
     @Override
@@ -38,7 +34,7 @@ public class PrincipiaEntry extends PrincipiaEntryProvider {
 
     @Override
     protected GuiSprite entryBackground() {
-        return EntryBackground.CATEGORY_START;
+        return EntryBackground.STAR_GOLD;
     }
 
     @Override

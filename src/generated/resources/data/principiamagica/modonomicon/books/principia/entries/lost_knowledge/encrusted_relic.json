@@ -1,0 +1,42 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_encrusted_relic",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.encrusted_relic.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.encrusted_relic.description",
+  "icon": {
+    "id": "principiamagica:encrusted_relic"
+  },
+  "id": "principiamagica:lost_knowledge/encrusted_relic",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.encrusted_relic.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/excavation_sites"
+    },
+    {
+      "entry": "principiamagica:khemia/drying_slab",
+      "line_enabled": false
+    }
+  ],
+  "sort_number": 10,
+  "x": 2,
+  "y": -6
+}

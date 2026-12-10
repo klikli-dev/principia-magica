@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gray",
+    "width": 26
+  },
+  "category": "principiamagica:first_principles",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_kohl_seeking",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.first_principles.kohl_seeking.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.first_principles.kohl_seeking.description",
+  "icon": "principiamagica:textures/principle/veil.png",
+  "id": "principiamagica:first_principles/kohl_seeking",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.first_principles.kohl_seeking.name",
+  "parents": [
+    {
+      "entry": "principiamagica:first_principles/sight"
+    }
+  ],
+  "sort_number": 6,
+  "x": 6,
+  "y": -2
+}

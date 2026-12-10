@@ -34,7 +34,7 @@ public final class PrincipleTooltips {
         if (display.shows(DataComponentRegistry.IMBUEMENT.get())) {
             Imbuement imbuement = stack.get(DataComponentRegistry.IMBUEMENT.get());
             if (imbuement != null) {
-                // Axioms say what their potency and modifiers do to a golem, other imbued items list the imbuement.
+                // Axioms say what their modifiers do to a golem, other imbued items list the imbuement.
                 event.getToolTip().addAll(stack.getItem() instanceof AxiomItem ? AxiomEffects.tooltip(imbuement) : imbuement.tooltip());
             }
         }

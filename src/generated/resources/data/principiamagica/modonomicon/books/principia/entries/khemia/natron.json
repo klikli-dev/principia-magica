@@ -1,0 +1,45 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:khemia",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.khemia.natron.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.khemia.natron.description",
+  "icon": {
+    "id": "principiamagica:natron"
+  },
+  "id": "principiamagica:khemia/natron",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.khemia.natron.name",
+  "parents": [
+    {
+      "entry": "principiamagica:khemia/crystallisation"
+    },
+    {
+      "entry": "principiamagica:lost_knowledge/seshta",
+      "line_enabled": false
+    }
+  ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/khemia_natron"
+  },
+  "sort_number": 7,
+  "x": 0,
+  "y": -6
+}

@@ -1,0 +1,46 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:khemia",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_brass",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.khemia.brass.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.khemia.brass.description",
+  "icon": {
+    "id": "principiamagica:brass_ingot"
+  },
+  "id": "principiamagica:khemia/brass",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.khemia.brass.name",
+  "parents": [
+    {
+      "entry": "principiamagica:khemia/metal_refining"
+    },
+    {
+      "entry": "principiamagica:khemia/wabet_basin",
+      "line_enabled": false
+    },
+    {
+      "entry": "principiamagica:khemia/sema_table",
+      "line_enabled": false
+    }
+  ],
+  "sort_number": 12,
+  "x": 4,
+  "y": -8
+}

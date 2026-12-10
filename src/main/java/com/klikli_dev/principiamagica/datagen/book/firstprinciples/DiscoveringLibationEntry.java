@@ -21,28 +21,27 @@ public class DiscoveringLibationEntry extends PrincipiaEntryProvider {
 
     @Override
     protected void generatePages() {
-        // TODO requires libation/libation_slab: this gate opens the Libation category, whose root is the Libation Slab.
-        this.notebookPage("notebook", """
-                Water loosens. Set an offering in water and it gives up its Ka into the water. What it carries there is a libation, and a libation can be poured, kept and measured.""");
-
-        this.notebookPage("slab", """
-                A Libation Slab holds water and a queue of offerings. Set an offering on it and it dissolves, one item at a time. Its Ka goes into the water, and the slab takes one mB of water for each mB of libation. The libation waits on the slab until it is drawn off.""");
-
-        this.notebookPage("chapter", """
-                How a libation is drawn, carried and worked is for the Libation chapter. I will read it before I build any vessel.""");
-
-        this.scribePage("scribe",
-                "The offering is set upon the table and the water is poured over it. What the bread held is no longer in the bread.");
+        this.scribePage("scribe", "water given offerings becomes a libation");
+        this.notebookPage("notebook", "offerings dissolve into water on a libation slab");
+        this.craftingTab("recipe", "Libation Slab", "libation_slab");
+        this.craftingTab("recipe_spout", "Libation Spout", "libation_spout");
+        this.notebookPage("spout", "a spout set into the slab pours the libation out into a jar");
+        this.stage("slab", s -> s
+                .title("A slab and a spout for the water")
+                .description("Craft a libation slab and a libation spout")
+                .craft(ItemRegistry.LIBATION_SLAB.get())
+                .craft(ItemRegistry.LIBATION_SPOUT.get()));
+        this.notebookPage("next", "the Khemia chapter is now open");
     }
 
     @Override
     protected String entryName() {
-        return "Libation";
+        return "Discovering Libation";
     }
 
     @Override
     protected GuiSprite entryBackground() {
-        return EntryBackground.DEFAULT;
+        return EntryBackground.HEXAGON_GOLD;
     }
 
     @Override

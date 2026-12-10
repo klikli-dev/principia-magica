@@ -2,7 +2,7 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
     "width": 26
   },
   "category": "principiamagica:golems",

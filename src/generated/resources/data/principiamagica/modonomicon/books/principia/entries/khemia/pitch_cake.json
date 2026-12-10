@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "width": 26
+  },
+  "category": "principiamagica:khemia",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_pitch_cake",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.khemia.pitch_cake.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.khemia.pitch_cake.description",
+  "icon": "principiamagica:textures/principle/bitumen.png",
+  "id": "principiamagica:khemia/pitch_cake",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.khemia.pitch_cake.name",
+  "parents": [
+    {
+      "entry": "principiamagica:khemia/pitch"
+    }
+  ],
+  "sort_number": 14,
+  "x": 6,
+  "y": -2
+}

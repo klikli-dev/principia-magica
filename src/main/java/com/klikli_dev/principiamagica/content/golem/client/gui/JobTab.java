@@ -216,17 +216,10 @@ final class JobTab extends GolemTab {
     }
 
     /**
-     * @return the job's name, with the potency of the axiom if it is above one
+     * @return the job's name
      */
     private Component jobTitle() {
-        Component name = GolemGuiText.jobName(this.view());
-        GolemEntity golem = this.view().golem();
-        if (golem == null || this.view().job().isEmpty()) {
-            return name;
-        }
-
-        int potency = golem.getSpec().effectiveImbuement().potency();
-        return potency > 1 ? Component.translatable("gui.principiamagica.golem.job.potency", name, Imbuement.roman(potency)) : name;
+        return GolemGuiText.jobName(this.view());
     }
 
     /**

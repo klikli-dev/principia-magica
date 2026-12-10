@@ -11,10 +11,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 /**
- * A quantity of libation: a {@link Chain} dissolved in water, stored as its Ka (the magical potency).
+ * A quantity of libation: a {@link Chain} dissolved in water, stored as its Ka amount.
  * <p>
  * Ka is the stored quantity, all operations move and dissipate Ka. The volume in mB is derived: {@code volume = ka / W}, rounded
- * down, where W is {@link Chain#weight()}. The sub-mB remainder {@code ka − volume × W} (less than W) is kept as Ka.
+ * down, where W is {@link Chain#weight()}. The sub-mB remainder {@code ka âˆ’ volume Ã— W} (less than W) is kept as Ka.
  * <p>
  * A libation whose volume would be zero (less than one mB of Ka) is empty: it is normalised to {@link #EMPTY}. That Ka is
  * dissipated: any operation that leaves less than one mB behind discards the rest. A libation that has a volume of at least one mB
@@ -58,7 +58,7 @@ public record Libation(Chain chain, int ka) {
     }
 
     /**
-     * @return the libation with the given chain and volume in mB, i.e. {@code volume × W} Ka.
+     * @return the libation with the given chain and volume in mB, i.e. {@code volume Ã— W} Ka.
      */
     public static Libation ofVolume(Chain chain, int volume) {
         if (chain == null || chain.isEmpty() || volume <= 0) {
@@ -79,14 +79,14 @@ public record Libation(Chain chain, int ka) {
     }
 
     /**
-     * @return the Ka that is not part of a whole mB, {@code ka − volume × W}. Always less than W.
+     * @return the Ka that is not part of a whole mB, {@code ka âˆ’ volume Ã— W}. Always less than W.
      */
     public int remainderKa() {
         return this.isEmpty() ? 0 : this.ka % this.chain.weight();
     }
 
     /**
-     * The Ka that moves when {@code volume} mB move out of this libation: {@code volume × W} for a partial move, and all of it
+     * The Ka that moves when {@code volume} mB move out of this libation: {@code volume Ã— W} for a partial move, and all of it
      * (including the sub-mB remainder) when the move takes the whole volume or more. Partial moves always leave at least one mB.
      *
      * @return the portion, empty if nothing moves.
@@ -155,7 +155,7 @@ public record Libation(Chain chain, int ka) {
     }
 
     /**
-     * Dissipates a percentage of the Ka: {@code Ka' = floor(Ka × (100 − percent) / 100)}, the volume follows from the Ka.
+     * Dissipates a percentage of the Ka: {@code Ka' = floor(Ka Ã— (100 âˆ’ percent) / 100)}, the volume follows from the Ka.
      *
      * @param percent the percentage of Ka that dissipates, e.g. 20.
      */
@@ -183,7 +183,7 @@ public record Libation(Chain chain, int ka) {
     }
 
     /**
-     * The Ka share of a part of a chain: {@code ka × part / whole}, rounded down. Used for splitting byproducts and for the per-link shares of an unsettled offering.
+     * The Ka share of a part of a chain: {@code ka Ã— part / whole}, rounded down. Used for splitting byproducts and for the per-link shares of an unsettled offering.
      *
      * @param ka    the Ka the share is taken from.
      * @param part  the weight of the part.

@@ -11,7 +11,9 @@ import com.klikli_dev.modonomicon.client.gui.book.theme.NodeConnectionRendererTy
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.datagen.book.firstprinciples.FirstPrinciplesCategoryProvider;
 import com.klikli_dev.principiamagica.datagen.book.golems.GolemsCategoryProvider;
-import com.klikli_dev.principiamagica.datagen.book.libation.LibationCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.khemia.KhemiaCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.lostknowledge.LostKnowledgeCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.works.WorksCategoryProvider;
 import com.klikli_dev.principiamagica.registry.CreativeModeTabRegistry;
 
 public class PrincipiaBookProvider extends SingleBookSubProvider {
@@ -30,8 +32,10 @@ public class PrincipiaBookProvider extends SingleBookSubProvider {
     @Override
     protected void generateCategories() {
         this.add(new FirstPrinciplesCategoryProvider(this).generate());
-        this.add(new LibationCategoryProvider(this).generate());
+        this.add(new KhemiaCategoryProvider(this).generate());
+        this.add(new WorksCategoryProvider(this).generate());
         this.add(new GolemsCategoryProvider(this).generate());
+        this.add(new LostKnowledgeCategoryProvider(this).generate());
     }
 
     @Override

@@ -8,6 +8,7 @@ import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.ModonomiconProviderBase;
 import com.klikli_dev.modonomicon.api.datagen.book.BookCategoryModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
+import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class FirstPrinciplesCategoryProvider extends CategoryProvider {
@@ -24,60 +25,67 @@ public class FirstPrinciplesCategoryProvider extends CategoryProvider {
         return super.additionalSetup(category)
                 .withBackground(this.modLoc("textures/gui/sprites/modonomicon/themes/clay/background.png"))
                 .withBackgroundSize(140, 140)
-                // The basics come first, before any other category
                 .withSortNumber(0);
     }
 
     /*
-     * Layout in the Thaumaturge style: principia is the root, the spine runs east through ka and the principles, and the theory
-     * branches fan out from the principles. The stylus is a first step to the west. The two gates sit below the spine, like the
-     * unlock nodes under the first steps in Thaumaturge. Entries sit on an even grid, two units apart, so no two entries touch.
-     * Coordinates are (x, y) with y growing downwards.
+     * Layout per the book spec. Coordinates are (x, y) with y growing downwards; entries sit on an even grid, two units apart.
      *
-     *            x=-2        x=0         x=2                 x=4          x=6
-     *   y=-2                                                              sight
-     *   y=0      the_stylus  principia   ka                  principles   settling
-     *   y=2                                discovering_libation scribes_desk  discovering_golems
-     *
-     * Every parent line is a single straight or diagonal step, and no line passes through another entry.
+            x=-2          x=0          x=2                  x=4                    x=6
+y=-4                                   discovering_scribing discovering_excavation
+y=-2                                                        sight                  kohl_seeking
+y=0                       principia    ka                   principles             settling
+y=2         the_stylus                 discovering_libation
+y=4                       disc_golems  discovering_works
      */
     @Override
     protected void generateEntries() {
-        var principiaEntry = this.add(new PrincipiaEntry(this).generate());
-        this.layout().entry(principiaEntry).at(0, 0);
+        var principia = this.add(new PrincipiaEntry(this).generate());
+        this.layout().entry(principia).at(0, 0);
 
         var stylusEntry = this.add(new StylusEntry(this).generate());
-        this.layout().entry(stylusEntry).at(-2, 0);
-        stylusEntry.withParent(principiaEntry);
+        this.layout().entry(stylusEntry).at(-2, 2);
+        stylusEntry.withParent(principia);
 
-        var kaEntry = this.add(new KaEntry(this).generate());
-        this.layout().entry(kaEntry).at(2, 0);
-        kaEntry.withParent(principiaEntry);
+        var ka = this.add(new KaEntry(this).generate());
+        this.layout().entry(ka).at(2, 0);
+        ka.withParent(principia);
 
-        var discoveringLibationEntry = this.add(new DiscoveringLibationEntry(this).generate());
-        this.layout().entry(discoveringLibationEntry).at(2, 2);
-        discoveringLibationEntry.withParent(kaEntry);
+        var principles = this.add(new PrinciplesEntry(this).generate());
+        this.layout().entry(principles).at(4, 0);
+        principles.withParent(ka);
 
-        var principlesEntry = this.add(new PrinciplesEntry(this).generate());
-        this.layout().entry(principlesEntry).at(4, 0);
-        principlesEntry.withParent(kaEntry);
+        var settling = this.add(new SettlingEntry(this).generate());
+        this.layout().entry(settling).at(6, 0);
+        settling.withParent(principles);
 
-        var sightEntry = this.add(new SightEntry(this).generate());
-        this.layout().entry(sightEntry).at(6, -2);
-        sightEntry.withParent(principlesEntry);
+        var sight = this.add(new SightEntry(this).generate());
+        this.layout().entry(sight).at(4, -2);
+        sight.withParent(principles);
 
-        var settlingEntry = this.add(new SettlingEntry(this).generate());
-        this.layout().entry(settlingEntry).at(6, 0);
-        settlingEntry.withParent(principlesEntry);
+        var kohlSeeking = this.add(new KohlSeekingEntry(this).generate());
+        this.layout().entry(kohlSeeking).at(6, -2);
+        kohlSeeking.withParent(sight);
 
-        // The desk is for the seshta papyruses the books hand out, so it follows discovering the libation.
-        var scribesDeskEntry = this.add(new ScribesDeskEntry(this).generate());
-        this.layout().entry(scribesDeskEntry).at(4, 2);
-        scribesDeskEntry.withParent(discoveringLibationEntry);
+        var discoveringScribing = this.add(new DiscoveringScribingEntry(this).generate());
+        this.layout().entry(discoveringScribing).at(2, -4);
+        discoveringScribing.withParent(sight).withParent(PrincipiaEntryProvider.crossParent("khemia/clay_phial"));
 
-        var discoveringGolemsEntry = this.add(new DiscoveringGolemsEntry(this).generate());
-        this.layout().entry(discoveringGolemsEntry).at(6, 2);
-        discoveringGolemsEntry.withParent(principlesEntry);
+        var discoveringExcavation = this.add(new DiscoveringExcavationEntry(this).generate());
+        this.layout().entry(discoveringExcavation).at(4, -4);
+        discoveringExcavation.withParent(sight).withParent(discoveringScribing).withParent(PrincipiaEntryProvider.crossParent("khemia/drying_slab"));
+
+        var discoveringLibation = this.add(new DiscoveringLibationEntry(this).generate());
+        this.layout().entry(discoveringLibation).at(2, 2);
+        discoveringLibation.withParent(ka);
+
+        var discoveringGolems = this.add(new DiscoveringGolemsEntry(this).generate());
+        this.layout().entry(discoveringGolems).at(0, 4);
+        discoveringGolems.withParent(discoveringLibation).withParent(PrincipiaEntryProvider.crossParent("khemia/imbuing_trough"));
+
+        var discoveringWorks = this.add(new DiscoveringWorksEntry(this).generate());
+        this.layout().entry(discoveringWorks).at(2, 4);
+        discoveringWorks.withParent(discoveringLibation).withParent(PrincipiaEntryProvider.crossParent("khemia/imbuing_trough"));
     }
 
     @Override

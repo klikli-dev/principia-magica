@@ -69,7 +69,7 @@ public record DryingRecipe(Ingredient ingredient, ItemStackTemplate result, int 
     }
 
     /**
-     * The dried result copies the imbuement of the input, so an imbued item keeps its potency and modifiers while it dries. An unwrapping
+     * The dried result copies the imbuement of the input, so an imbued item keeps its modifiers while it dries. An unwrapping
      * recipe gives the payload of the relic instead, see {@link #unwrapPayload}.
      */
     @Override

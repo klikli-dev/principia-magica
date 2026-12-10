@@ -4,8 +4,6 @@
 
 package com.klikli_dev.principiamagica.content.sight;
 
-import com.klikli_dev.principiamagica.content.chain.Imbuement;
-import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.MobEffectRegistry;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,8 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Kohl makeup, imbued at the Imbuing Trough from a kohl core. Its potency sets how long the Sight lasts, see
- * {@link SightEffect#kohlMakeupDuration}. The modifier links of the imbuement are the perks of later, nothing reads them yet.
+ * Kohl makeup, imbued at the Imbuing Trough from a kohl core. It gives the Sight for three minutes, see
+ * {@link SightEffect#KOHL_MAKEUP_DURATION_TICKS}. The modifier links of the imbuement are the perks of later, nothing reads them yet.
  */
 public class KohlMakeupItem extends Item {
 
@@ -24,13 +22,12 @@ public class KohlMakeupItem extends Item {
     }
 
     /**
-     * Gives the Sight for the potency of the stack, then the usual consumption runs, which returns the container.
+     * Gives the Sight for a fixed duration, then the usual consumption runs, which returns the container.
      */
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide()) {
-            int potency = Imbuement.of(stack.get(DataComponentRegistry.IMBUEMENT.get())).potency();
-            entity.addEffect(new MobEffectInstance(MobEffectRegistry.SIGHT, SightEffect.kohlMakeupDuration(potency)));
+            entity.addEffect(new MobEffectInstance(MobEffectRegistry.SIGHT, SightEffect.KOHL_MAKEUP_DURATION_TICKS));
         }
         return super.finishUsingItem(stack, level, entity);
     }

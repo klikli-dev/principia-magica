@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "width": 26
+  },
+  "category": "principiamagica:works",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_seep_jar",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.works.seep_jar.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.works.seep_jar.description",
+  "icon": "principiamagica:textures/principle/mire.png",
+  "id": "principiamagica:works/seep_jar",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.works.seep_jar.name",
+  "parents": [
+    {
+      "entry": "principiamagica:works/imbuement"
+    }
+  ],
+  "sort_number": 5,
+  "x": 2,
+  "y": 2
+}

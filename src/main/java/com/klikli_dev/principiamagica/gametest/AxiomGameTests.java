@@ -39,7 +39,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Gametests of the axiom's imbuement on the golem: the attribute effects of potency and modifiers, the imbuement that comes back with
+ * Gametests of the axiom's imbuement on the golem: the attribute effects of modifiers, the imbuement that comes back with
  * the axiom on removal, death and in the golem item, and the Sap and Ash effects.
  */
 public class AxiomGameTests {
@@ -47,9 +47,9 @@ public class AxiomGameTests {
     private static final double EPSILON = 1.0E-6;
 
     /**
-     * Potency two, two Silt and one Gleam: +4 max health, +10% movement speed, +25% work speed on top of the base.
+     * Two Silt and one Gleam: +4 max health, +10% movement speed, +10% work speed on top of the base.
      */
-    private static final Imbuement IMBUED = new Imbuement(2, List.of(new Link(PrincipleRegistry.SILT, 2), new Link(PrincipleRegistry.GLEAM, 1)));
+    private static final Imbuement IMBUED = new Imbuement(List.of(new Link(PrincipleRegistry.SILT, 2), new Link(PrincipleRegistry.GLEAM, 1)));
 
     private static GolemSpec imbuedSpec(Imbuement imbuement) {
         Holder<GolemJob> job = PrincipiaMagicaRegistries.GOLEM_JOB.get(FarmingJob.KEY).orElseThrow();
@@ -79,8 +79,8 @@ public class AxiomGameTests {
                 "Two Silt should add 4 max health, got " + golem.getMaxHealth() + " from " + health);
         helper.assertTrue(approximately(golem.getAttributeValue(Attributes.MOVEMENT_SPEED), movement + 0.10 * baseMovement),
                 "One Gleam should add 10% movement speed, got " + golem.getAttributeValue(Attributes.MOVEMENT_SPEED));
-        helper.assertTrue(approximately(golem.getAttributeValue(AttributeRegistry.GOLEM_WORK_SPEED), work + (0.15 + 0.10) * baseWork),
-                "Potency two and one Gleam should add 25% work speed, got " + golem.getAttributeValue(AttributeRegistry.GOLEM_WORK_SPEED));
+        helper.assertTrue(approximately(golem.getAttributeValue(AttributeRegistry.GOLEM_WORK_SPEED), work + 0.10 * baseWork),
+                "One Gleam should add 10% work speed, got " + golem.getAttributeValue(AttributeRegistry.GOLEM_WORK_SPEED));
 
         ItemStack axiom = golem.takeJob();
         helper.assertTrue(IMBUED.equals(axiom.get(DataComponentRegistry.IMBUEMENT.get())),
@@ -163,7 +163,7 @@ public class AxiomGameTests {
      */
     public static void sapYieldAddsOneUnitOfTheMainDrop(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(1, 2, 1));
-        golem.setSpec(imbuedSpec(new Imbuement(1, List.of(new Link(PrincipleRegistry.SAP, 7)))));
+        golem.setSpec(imbuedSpec(new Imbuement(List.of(new Link(PrincipleRegistry.SAP, 7)))));
 
         List<ItemStack> drops = GolemDrops.withSapYield(golem, List.of(new ItemStack(Items.WHEAT_SEEDS, 2), new ItemStack(Items.WHEAT, 2)));
 
@@ -199,7 +199,7 @@ public class AxiomGameTests {
 
         helper.assertTrue(!MoveToAndInteract.isInReach(golem, target), "A plain golem should not reach three blocks away");
 
-        golem.setSpec(imbuedSpec(new Imbuement(1, List.of(new Link(PrincipleRegistry.ASH, 4)))));
+        golem.setSpec(imbuedSpec(new Imbuement(List.of(new Link(PrincipleRegistry.ASH, 4)))));
         helper.assertTrue(MoveToAndInteract.isInReach(golem, target), "Four Ash should reach three blocks away");
         helper.assertTrue(approximately(AxiomEffects.ashReach(golem.getSpec()), 2.0), "Four Ash should give 2 blocks of reach");
         helper.succeed();
@@ -209,10 +209,10 @@ public class AxiomGameTests {
      * A compound modifier counts its multiplicity for each of its two component primals.
      */
     public static void compoundCountsForBothPrimals(GameTestHelper helper) {
-        Imbuement imbuement = new Imbuement(1, List.of(new Link(PrincipleRegistry.LOAM, 2), new Link(PrincipleRegistry.SAP, 1)));
+        Imbuement imbuement = new Imbuement(List.of(new Link(PrincipleRegistry.LOAM, 2), new Link(PrincipleRegistry.SAP, 1)));
 
-        helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.SILT) == 2, "Loam² should give Silt strength 2");
-        helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.SAP) == 3, "Loam² and Sap should give Sap strength 3");
+        helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.SILT) == 2, "LoamÂ² should give Silt strength 2");
+        helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.SAP) == 3, "LoamÂ² and Sap should give Sap strength 3");
         helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.ASH) == 0, "Loam should not give Ash strength");
         helper.succeed();
     }

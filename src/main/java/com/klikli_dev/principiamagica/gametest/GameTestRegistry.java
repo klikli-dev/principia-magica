@@ -886,11 +886,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_PITCH_FROM_CHARCOAL =
             TEST_FUNCTIONS.register("imbuing_pitch_from_charcoal", () -> ImbuingGameTests::imbuingPitchFromCharcoal);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_REACHES_MAXIMUM_POTENCY =
-            TEST_FUNCTIONS.register("imbuing_axiom_reaches_maximum_potency", () -> ImbuingGameTests::imbuingAxiomReachesMaximumPotency);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_TAKES_FIXED_KA_FROM_RICH_LIBATION =
+            TEST_FUNCTIONS.register("imbuing_axiom_takes_fixed_ka_from_rich_libation", () -> ImbuingGameTests::imbuingAxiomTakesFixedKaFromRichLibation);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY =
-            TEST_FUNCTIONS.register("imbuing_axiom_takes_only_the_levels_it_can_pay", () -> ImbuingGameTests::imbuingAxiomTakesOnlyTheLevelsItCanPay);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_AXIOM_TAKES_FIXED_KA =
+            TEST_FUNCTIONS.register("imbuing_axiom_takes_fixed_ka", () -> ImbuingGameTests::imbuingAxiomTakesFixedKa);
 
     // --- Axiom effects ---
 
@@ -1318,6 +1318,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_MILESTONES_ARE_HIDDEN_ROOTS =
             TEST_FUNCTIONS.register("golem_milestones_are_hidden_roots", () -> ProgressionGameTests::golemMilestonesAreHiddenRoots);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOOK_CATEGORIES_AND_MOVED_ENTRIES_LOAD =
+            TEST_FUNCTIONS.register("book_categories_and_moved_entries_load", () -> ProgressionGameTests::bookCategoriesAndMovedEntriesLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOST_KNOWLEDGE_ROOTS_LOCKED_UNTIL_DISCOVERY_STAGES =
+            TEST_FUNCTIONS.register("lost_knowledge_roots_locked_until_discovery_stages", () -> ProgressionGameTests::lostKnowledgeRootsLockedUntilDiscoveryStages);
+
 
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SESHTA_GAPS_FILL_THE_COUNT =
@@ -1734,6 +1740,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, AXIOM_GIVEN_GRANTS_RESEARCH_FACT, environment, structure, 40, 0);
         registerTest(event, KUDURRU_ENTRY_EXISTS, environment, structure, 40, 0);
         registerTest(event, GOLEM_MILESTONES_ARE_HIDDEN_ROOTS, environment, structure, 40, 0);
+        registerTest(event, BOOK_CATEGORIES_AND_MOVED_ENTRIES_LOAD, environment, structure, 40, 0);
+        registerTest(event, LOST_KNOWLEDGE_ROOTS_LOCKED_UNTIL_DISCOVERY_STAGES, environment, structure, 40, 0);
     }
 
     private static void registerGolemTests(RegisterGameTestsEvent event) {
@@ -2068,8 +2076,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA, environment, structure, 300, 0);
         registerTest(event, IMBUING_PITCH_FROM_CHARCOAL, environment, structure, 300, 0);
-        registerTest(event, IMBUING_AXIOM_REACHES_MAXIMUM_POTENCY, environment, structure, 300, 0);
-        registerTest(event, IMBUING_AXIOM_TAKES_ONLY_THE_LEVELS_IT_CAN_PAY, environment, structure, 300, 0);
+        registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA_FROM_RICH_LIBATION, environment, structure, 300, 0);
+        registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA, environment, structure, 300, 0);
         registerTest(event, IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE, environment, structure, 300, 0);
         registerTest(event, IMBUING_REFUSES_WRONG_CORE, environment, structure, 400, 0);
         registerTest(event, IMBUING_DRYING_COPIES_IMBUEMENT, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);

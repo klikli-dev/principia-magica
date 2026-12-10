@@ -6,7 +6,6 @@ package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.principiamagica.client.hud.InfoRow;
 import com.klikli_dev.principiamagica.content.KeyCombo;
-import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
@@ -263,16 +262,13 @@ public final class LibationInfo {
     }
 
     /**
-     * @return the rows of the imbuing trough: the potency the item would get, its progress, or the reason it waits.
+     * @return the rows of the imbuing trough: its progress, or the reason it waits.
      */
     private static List<InfoRow> imbuingRows(ImbuingTroughBlockEntity trough, Libation libation, Level level, BlockPos pos, long gameTime, float partialTick) {
         List<InfoRow> rows = new ArrayList<>();
         ItemStack input = trough.getInput();
         if (input.isEmpty()) {
             return rows;
-        }
-        if (trough.previewPotency() > 0) {
-            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.imbuing.potency", Imbuement.roman(trough.previewPotency()))));
         }
         Optional<ImbuingRecipe> recipe = LibationRecipes.imbuing(input, libation);
         Optional<CrystallisationRecipe> crystallisation = recipe.isPresent() ? Optional.empty() : LibationRecipes.crystallisation(input, libation);

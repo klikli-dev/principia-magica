@@ -4,6 +4,11 @@
   "background_parallax_layers": [],
   "background_texture_zoom_multiplier": 1.0,
   "background_width": 140,
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_golems",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_golems/stages/quickened"
+  },
   "description": "",
   "display_mode": "node",
   "icon": {
@@ -13,5 +18,5 @@
   "max_scroll_y": 512,
   "name": "book.principiamagica.principia.golems.name",
   "show_category_button": true,
-  "sort_number": 2
+  "sort_number": 3
 }

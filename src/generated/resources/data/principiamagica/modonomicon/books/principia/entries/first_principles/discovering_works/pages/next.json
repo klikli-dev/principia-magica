@@ -1,0 +1,13 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_works",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_works/stages/work"
+  },
+  "id": "next",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.first_principles.discovering_works.next.text",
+  "title": "book.principiamagica.principia.first_principles.discovering_works.next.title"
+}

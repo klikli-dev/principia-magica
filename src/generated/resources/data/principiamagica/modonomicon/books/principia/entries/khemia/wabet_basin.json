@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:khemia",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_wabet_basin",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.khemia.wabet_basin.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.khemia.wabet_basin.description",
+  "icon": {
+    "id": "principiamagica:wabet_basin"
+  },
+  "id": "principiamagica:khemia/wabet_basin",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.khemia.wabet_basin.name",
+  "parents": [
+    {
+      "entry": "principiamagica:khemia/separation"
+    }
+  ],
+  "sort_number": 21,
+  "x": 4,
+  "y": 6
+}

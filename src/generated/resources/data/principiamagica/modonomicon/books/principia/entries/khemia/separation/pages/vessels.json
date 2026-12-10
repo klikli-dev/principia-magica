@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "vessels",
+  "show_title_separator": true,
+  "sort_number": 4,
+  "text": "book.principiamagica.principia.khemia.separation.vessels.text",
+  "title": "book.principiamagica.principia.khemia.separation.vessels.title"
+}

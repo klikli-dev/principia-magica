@@ -1,0 +1,42 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:works",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_kohl_makeup",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.works.kohl_makeup.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.works.kohl_makeup.description",
+  "icon": {
+    "id": "principiamagica:kohl_makeup"
+  },
+  "id": "principiamagica:works/kohl_makeup",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.works.kohl_makeup.name",
+  "parents": [
+    {
+      "entry": "principiamagica:works/imbuement"
+    },
+    {
+      "entry": "principiamagica:first_principles/sight",
+      "line_enabled": false
+    }
+  ],
+  "sort_number": 1,
+  "x": -2,
+  "y": -2
+}

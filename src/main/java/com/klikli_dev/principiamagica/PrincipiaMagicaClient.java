@@ -4,6 +4,15 @@
 
 package com.klikli_dev.principiamagica;
 
+import com.klikli_dev.modonomicon.client.render.page.PageRendererRegistry;
+import com.klikli_dev.principiamagica.book.page.BookCrystallisationRecipePage;
+import com.klikli_dev.principiamagica.book.page.BookDryingRecipePage;
+import com.klikli_dev.principiamagica.book.page.BookImbuingRecipePage;
+import com.klikli_dev.principiamagica.book.page.BookLibationRecipePage;
+import com.klikli_dev.principiamagica.client.book.page.BookCrystallisationRecipePageRenderer;
+import com.klikli_dev.principiamagica.client.book.page.BookDryingRecipePageRenderer;
+import com.klikli_dev.principiamagica.client.book.page.BookImbuingRecipePageRenderer;
+import com.klikli_dev.principiamagica.client.book.page.BookLibationRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.hud.CrosshairHud;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabClientState;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabEntityRenderer;
@@ -70,6 +79,10 @@ public class PrincipiaMagicaClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         GuiStyles.register();
+        PageRendererRegistry.registerPageRenderer(BookImbuingRecipePage.ID, page -> new BookImbuingRecipePageRenderer((BookImbuingRecipePage) page));
+        PageRendererRegistry.registerPageRenderer(BookDryingRecipePage.ID, page -> new BookDryingRecipePageRenderer((BookDryingRecipePage) page));
+        PageRendererRegistry.registerPageRenderer(BookCrystallisationRecipePage.ID, page -> new BookCrystallisationRecipePageRenderer((BookCrystallisationRecipePage) page));
+        PageRendererRegistry.registerPageRenderer(BookLibationRecipePage.ID, page -> new BookLibationRecipePageRenderer((BookLibationRecipePage) page));
 
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterEntityRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterMenuScreens);

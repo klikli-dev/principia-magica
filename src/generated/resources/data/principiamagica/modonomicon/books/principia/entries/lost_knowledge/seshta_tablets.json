@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_seshta_tablets",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.seshta_tablets.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.seshta_tablets.description",
+  "icon": "principiamagica:textures/gui/book/icon/seshta_tablets.png",
+  "id": "principiamagica:lost_knowledge/seshta_tablets",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.seshta_tablets.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/encrusted_relic"
+    }
+  ],
+  "sort_number": 14,
+  "x": 4,
+  "y": -6
+}

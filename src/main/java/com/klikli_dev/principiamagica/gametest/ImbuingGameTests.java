@@ -42,7 +42,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.List;
 
 /**
- * Gametests of imbuing in the Imbuing Trough, the axiom potency and modifiers, drying of imbued items on the Drying Slab and
+ * Gametests of imbuing in the Imbuing Trough, the axiom modifiers, drying of imbued items on the Drying Slab and
  * crystallisation in the Imbuing Trough.
  * <p>
  * Ka is the stored quantity and the volume follows from it. Consumption takes exactly the Ka it costs, see {@link Libation#consumeKa}.
@@ -104,10 +104,10 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Shard and Sap weigh 3, so 300 mB is 900 Ka. That is three levels of 250 Ka: the axiom gets potency III, and the 750 Ka it costs
-     * leave exactly 150 Ka in the trough (50 mB).
+     * Shard and Sap weigh 3, so 300 mB is 900 Ka. The imbuing takes its fixed 250 Ka however rich the libation is, leaving
+     * exactly 650 Ka in the trough.
      */
-    public static void imbuingAxiomReachesMaximumPotency(GameTestHelper helper) {
+    public static void imbuingAxiomTakesFixedKaFromRichLibation(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
         trough.libationTank().set(Libation.ofVolume(SHARD_SAP, 300));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
@@ -116,25 +116,24 @@ public class ImbuingGameTests {
             ItemStack output = trough.getOutput();
             helper.assertTrue(output.is(ItemRegistry.WET_AXIOM_OF_FELLING.get()), "The tablet should imbue into a wet axiom of felling, output is " + output);
             Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
-            helper.assertTrue(imbuement != null && imbuement.potency() == 3, "The axiom should reach potency 3, got " + imbuement);
             helper.assertTrue(imbuement != null && imbuement.modifiers().isEmpty(), "A plain core should give no modifiers, got " + imbuement);
-            helper.assertTrue(trough.getLibation().ka() == 150, "750 Ka should leave 150 Ka, the libation holds " + trough.getLibation().ka());
+            helper.assertTrue(trough.getLibation().ka() == 650, "The fixed 250 Ka should leave 650 Ka, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
     }
 
     /**
-     * 400 Ka is one level of 250 Ka, so the axiom gets potency I. The 250 Ka it costs are taken exactly, leaving 150 Ka.
+     * 400 Ka pays the fixed 250 Ka exactly, leaving 150 Ka.
      */
-    public static void imbuingAxiomTakesOnlyTheLevelsItCanPay(GameTestHelper helper) {
+    public static void imbuingAxiomTakesFixedKa(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
         trough.libationTank().set(Libation.fromKa(SHARD_SAP, 400));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 10, () -> {
             Imbuement imbuement = trough.getOutput().get(DataComponentRegistry.IMBUEMENT.get());
-            helper.assertTrue(imbuement != null && imbuement.potency() == 1, "400 Ka should give potency 1, got " + imbuement);
-            helper.assertTrue(trough.getLibation().ka() == 150, "One level should leave 150 Ka, the libation holds " + trough.getLibation().ka());
+            helper.assertTrue(imbuement != null, "The axiom should carry an imbuement, got " + imbuement);
+            helper.assertTrue(trough.getLibation().ka() == 150, "The fixed 250 Ka should leave 150 Ka, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
     }
@@ -154,7 +153,6 @@ public class ImbuingGameTests {
             helper.assertTrue(imbuement != null, "The axiom should carry an imbuement");
             helper.assertTrue(imbuement != null && imbuement.modifiers().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
                     "The modifiers should be Gleam, got " + imbuement);
-            helper.assertTrue(imbuement != null && imbuement.potency() == 1, "400 Ka should give potency 1, got " + imbuement);
             helper.succeed();
         });
     }
@@ -178,11 +176,11 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Drying copies the imbuement of the wet axiom into the axiom, so its potency and modifiers survive the drying.
+     * Drying copies the imbuement of the wet axiom into the axiom, so its modifiers survive the drying.
      */
     public static void dryingCopiesImbuement(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
-        Imbuement imbuement = new Imbuement(2, List.of(new Link(PrincipleRegistry.GLEAM, 1)));
+        Imbuement imbuement = new Imbuement(List.of(new Link(PrincipleRegistry.GLEAM, 1)));
         ItemStack wet = new ItemStack(ItemRegistry.WET_AXIOM_OF_FELLING.get());
         wet.set(DataComponentRegistry.IMBUEMENT.get(), imbuement);
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {

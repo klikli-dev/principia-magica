@@ -21,24 +21,10 @@ public class AxiomOfFellingEntry extends PrincipiaEntryProvider {
 
     @Override
     protected void generatePages() {
-        // TODO requires libation/imbuing_trough: the recipe below is imbued in the trough.
-        this.notebookPage("notebook", """
-                The second axiom is for the trees. A grove that a clay body has felled is a grove I do not have to fell myself.""");
-
-        this.notebookPage("recipe", """
-                **Making it.** Imbue an Axiom Tablet with a libation whose core is Shard · Sap. Then dry the wet axiom on the drying slab, in the light.""");
-
-        this.notebookPage("grove", """
-                **The grove.** The golem fells natural trees with an axe. A tree is natural when its leaves can still decay, so only trees with natural leaves are felled. It fells from the stump upward, beyond the footprint of its zone, up to 256 logs and trees up to 48 blocks tall. Player-built wood is never touched.""");
-
-        this.notebookPage("replanting", """
-                **Replanting.** Each stump gets a sapling, and bone meal goes to the sapling if the golem carries any. The sapling is the one that grows from the leaves of its tree: oak leaves give an oak sapling, azalea leaves an azalea, and mangrove leaves a propagule. Other woods give the sapling that carries their name, when there is one, so the leaves of a ruby tree give a ruby sapling.
-                \\
-                \\
-                Leaves are left to decay. Saplings and sticks that fall into the zone are picked up.""");
-
-        this.scribePage("scribe",
-                "The grove was cut so that it would grow again. What is felled is not gone, it is only waiting to be planted.");
+        this.scribePage("scribe", "the law of the axe");
+        this.notebookPage("notebook", "the golem fells and replants trees");
+        this.imbuingTab("recipe_wet", "Wet Axiom of Felling", "imbuing/wet_axiom_of_felling", ItemRegistry.WET_AXIOM_OF_FELLING.get());
+        this.dryingTab("recipe_dry", "Axiom of Felling", "drying/axiom_of_felling", ItemRegistry.AXIOM_OF_FELLING.get());
     }
 
     @Override
@@ -48,7 +34,7 @@ public class AxiomOfFellingEntry extends PrincipiaEntryProvider {
 
     @Override
     protected GuiSprite entryBackground() {
-        return EntryBackground.DEFAULT;
+        return EntryBackground.SQUARE_GOLD;
     }
 
     @Override

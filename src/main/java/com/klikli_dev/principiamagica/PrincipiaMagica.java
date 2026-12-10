@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica;
 
+import com.klikli_dev.principiamagica.book.page.PrincipiaBookPageTypes;
 import com.klikli_dev.principiamagica.datagen.PrincipiaMagicaDataGenerators;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
@@ -65,6 +66,7 @@ public class PrincipiaMagica {
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
         ResearchTriggerTypeRegistry.bootstrap();
+        PrincipiaBookPageTypes.bootstrap();
 
         BlockRegistry.BLOCKS.register(modEventBus);
         FluidRegistry.FLUID_TYPES.register(modEventBus);

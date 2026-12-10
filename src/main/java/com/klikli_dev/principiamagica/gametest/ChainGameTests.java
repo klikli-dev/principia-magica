@@ -219,7 +219,7 @@ public class ChainGameTests {
 
     /**
      * Felling, charcoal × 2: {@code Ash · Silt · Sap}, Ka 250 per charcoal (W 3, 83 mB with 1 Ka left over). Two merge to Ka 500 (166 mB).
-     * The Basin (light) unites Silt and Ash into Shard and dissipates 20%: {@code Shard · Sap} at Ka 400. Imbuing takes potency 1 for
+     * The Basin (light) unites Silt and Ash into Shard and dissipates 20%: {@code Shard · Sap} at Ka 400. Imbuing takes its fixed
      * 250 Ka and leaves Ka 150.
      */
     public static void routeCharcoalTwiceBasinImbuing(GameTestHelper helper) {
@@ -232,10 +232,8 @@ public class ChainGameTests {
         Libation basin = expectOk(helper, Operations.union(twice, Principle.Polarity.LIGHT, VesselLimits.T1), "basin union");
         expectLibation(helper, basin, lib(400, l("shard"), l("sap")), "charcoal × 2 in the basin");
 
-        int potency = Imbuing.potency(basin.ka(), 250, Imbuing.T1_MAX_POTENCY);
-        helper.assertTrue(potency == 1, "Ka 400 should reach potency 1, was " + potency);
-        Libation left = basin.consumeKa(potency * 250);
-        expectLibation(helper, left, lib(150, l("shard"), l("sap")), "after imbuing potency 1");
+        Libation left = basin.consumeKa(250);
+        expectLibation(helper, left, lib(150, l("shard"), l("sap")), "after imbuing");
         helper.assertTrue(left.volume() == 50, "150 Ka should be 50 mB, was " + left.volume());
         helper.succeed();
     }
@@ -243,7 +241,7 @@ public class ChainGameTests {
     /**
      * Felling, oak log × 2: {@code Sap · Silt · Ash}, Ka 250 each, Ka 500 for two. The basin unites the first pair, Sap and Silt, into
      * Loam, then 20% dissipates: {@code Loam · Ash} at Ka 400. The Alembic moves the Loam to the end: {@code Ash · Loam} at Ka 380 after
-     * 5%. Imbuing takes potency 1 and leaves Ka 130.
+     * 5%. Imbuing takes its fixed 250 Ka and leaves Ka 130.
      */
     public static void routeOakLogTwiceUnionAlembicImbuing(GameTestHelper helper) {
         Libation log = offering(Chain.of(l("sap"), l("silt"), l("ash")), ValueTier.BASIC);
@@ -256,17 +254,15 @@ public class ChainGameTests {
         Libation alembic = expectOk(helper, Operations.distill(basin, VesselLimits.T1), "alembic");
         expectLibation(helper, alembic, lib(380, l("ash"), l("loam")), "Loam · Ash distilled");
 
-        int potency = Imbuing.potency(alembic.ka(), 250, Imbuing.T1_MAX_POTENCY);
-        helper.assertTrue(potency == 1, "Ka 380 should reach potency 1, was " + potency);
-        Libation left = alembic.consumeKa(potency * 250);
-        expectLibation(helper, left, lib(130, l("ash"), l("loam")), "after imbuing potency 1");
+        Libation left = alembic.consumeKa(250);
+        expectLibation(helper, left, lib(130, l("ash"), l("loam")), "after imbuing");
         helper.succeed();
     }
 
     /**
      * Felling, flint × 4 then sapling: four flints are Silt · Ash at Ka 1000 (500 mB). The Basin unites them into Shard at Ka 800 (400 mB).
      * Poured back into an empty slab, the Shard takes a sapling on top (Ka 100), which is appended: {@code Shard · Sap} at Ka 900, 300 mB.
-     * Imbuing reaches potency 3 and leaves Ka 150.
+     * Imbuing takes its fixed 250 Ka and leaves Ka 650.
      */
     public static void routeFlintFourTimesBasinSaplingImbuing(GameTestHelper helper) {
         Libation flint = offering(Chain.of(l("silt"), l("ash")), ValueTier.BASIC);
@@ -285,10 +281,9 @@ public class ChainGameTests {
         expectLibation(helper, result, lib(900, l("shard"), l("sap")), "shard then sapling");
         helper.assertTrue(result.volume() == 300, "Shard · Sap should be 300 mB, was " + result.volume());
 
-        int potency = Imbuing.potency(result.ka(), 250, Imbuing.T1_MAX_POTENCY);
-        helper.assertTrue(potency == 3, "Ka 900 should reach potency 3, was " + potency);
-        Libation left = result.consumeKa(potency * 250);
-        expectLibation(helper, left, lib(150, l("shard"), l("sap")), "after imbuing potency 3");
+        Libation left = result.consumeKa(250);
+        expectLibation(helper, left, lib(650, l("shard"), l("sap")), "after imbuing");
+        helper.assertTrue(left.volume() == 216, "650 Ka should be 216 mB, was " + left.volume());
         helper.succeed();
     }
 
@@ -396,10 +391,6 @@ public class ChainGameTests {
         helper.assertTrue(Imbuing.startsWithCore(Chain.of(l("shard"), l("sap", 2)), core).isEmpty(),
                 "a different multiplicity of a core link is not the core");
         helper.assertTrue(Imbuing.startsWithCore(Chain.of(l("sap"), l("shard")), core).isEmpty(), "the core must start the chain");
-
-        helper.assertTrue(Imbuing.potency(800, 250, 3) == 3, "800 Ka at 250 per level should reach the cap of 3");
-        helper.assertTrue(Imbuing.potency(300, 250, 3) == 1, "300 Ka at 250 per level should reach potency 1");
-        helper.assertTrue(Imbuing.potency(200, 250, 3) == 0, "200 Ka at 250 per level should reach nothing");
 
         // Consumption is exactly the Ka it costs: Ka 400 (Silt · Ash, 200 mB) minus 250 Ka is Ka 150, 75 mB
         expectLibation(helper, lib(400, l("silt"), l("ash")).consumeKa(250), lib(150, l("silt"), l("ash")), "consumption");

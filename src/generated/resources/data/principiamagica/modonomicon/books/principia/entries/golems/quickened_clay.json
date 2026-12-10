@@ -2,7 +2,7 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/star_gold",
     "width": 26
   },
   "category": "principiamagica:golems",
@@ -18,9 +18,6 @@
     "type": "modonomicon:none"
   },
   "name": "book.principiamagica.principia.golems.quickened_clay.name",
-  "research": {
-    "node": "principiamagica:generated/principia/nodes/entry_research/golems_quickened_clay"
-  },
   "sort_number": 0,
   "x": 0,
   "y": 0

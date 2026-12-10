@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "profiles",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.lost_knowledge.excavation_sites.profiles.text",
+  "title": "book.principiamagica.principia.lost_knowledge.excavation_sites.profiles.title"
+}

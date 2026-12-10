@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "minecraft:gold_ingot"
+  },
+  "id": "recipe_gold",
+  "page": {
+    "type": "principiamagica:crystallisation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_gold",
+    "recipe_id_1": "principiamagica:crystallisation/gold_ingot"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.metal_refining.tab.recipe_gold.title"
+  }
+}

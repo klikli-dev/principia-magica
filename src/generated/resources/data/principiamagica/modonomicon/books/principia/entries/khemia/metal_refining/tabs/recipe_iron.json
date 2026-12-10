@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "minecraft:iron_ingot"
+  },
+  "id": "recipe_iron",
+  "page": {
+    "type": "principiamagica:crystallisation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_iron",
+    "recipe_id_1": "principiamagica:crystallisation/iron_ingot"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.metal_refining.tab.recipe_iron.title"
+  }
+}

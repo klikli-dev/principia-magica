@@ -1,0 +1,13 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_libation",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_libation/stages/slab"
+  },
+  "id": "next",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.first_principles.discovering_libation.next.text",
+  "title": "book.principiamagica.principia.first_principles.discovering_libation.next.title"
+}

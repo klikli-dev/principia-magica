@@ -1,0 +1,24 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/star_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_excavation",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_excavation/stages/relic"
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.excavation_sites.description",
+  "icon": "principiamagica:textures/gui/book/icon/excavation_sites.png",
+  "id": "principiamagica:lost_knowledge/excavation_sites",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.excavation_sites.name",
+  "sort_number": 6,
+  "x": 0,
+  "y": -6
+}

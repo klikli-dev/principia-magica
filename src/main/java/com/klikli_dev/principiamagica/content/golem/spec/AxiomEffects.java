@@ -29,7 +29,7 @@ import java.util.function.BiConsumer;
  * link adds its multiplicity to its primal, a compound link adds its multiplicity to each of its two component primals, and an exalted
  * link adds it to every primal its components reach.
  * <p>
- * Potency raises work speed. The primals do:
+ * The primals do:
  * <ul>
  *     <li>Silt: endurance, {@link #SILT_HEALTH} max health per strength.</li>
  *     <li>Gleam: speed, {@link #GLEAM_SPEED} movement and work speed per strength.</li>
@@ -40,10 +40,6 @@ import java.util.function.BiConsumer;
  */
 public final class AxiomEffects {
 
-    /**
-     * Work speed per potency level above one.
-     */
-    public static final double POTENCY_WORK_SPEED = 0.15;
     public static final double SILT_HEALTH = 2.0;
     public static final double GLEAM_SPEED = 0.10;
     public static final double GLEAM_WORK_SPEED = 0.10;
@@ -106,18 +102,11 @@ public final class AxiomEffects {
     }
 
     /**
-     * The lines of an axiom's tooltip: the potency with its work speed, then for every modifier one line per primal it contains, with the
-     * effect of that link's strength, e.g. {@code Gleam² — speed +20%, work speed +20%}.
+     * The lines of an axiom's tooltip: for every modifier one line per primal it contains, with the effect of that link's strength,
+     * e.g. {@code Gleam² — speed +20%, work speed +20%}.
      */
     public static List<Component> tooltip(Imbuement imbuement) {
         List<Component> lines = new ArrayList<>();
-        int potency = imbuement.potency();
-        if (potency > 1) {
-            lines.add(Component.translatable("tooltip.principiamagica.axiom.effect.potency", Imbuement.roman(potency),
-                    number(POTENCY_WORK_SPEED * 100 * (potency - 1))).withStyle(ChatFormatting.GOLD));
-        } else {
-            lines.add(Component.translatable("tooltip.principiamagica.imbuement.potency", Imbuement.roman(potency)).withStyle(ChatFormatting.GOLD));
-        }
 
         for (Link link : imbuement.modifiers()) {
             int silt = link.multiplicity() * primalShare(link.principle(), SILT);
@@ -173,8 +162,6 @@ public final class AxiomEffects {
         int silt = strength(imbuement, SILT);
         int gleam = strength(imbuement, GLEAM);
 
-        add(consumer, AttributeRegistry.GOLEM_WORK_SPEED, "axiom/potency", POTENCY_WORK_SPEED * (imbuement.potency() - 1),
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         add(consumer, Attributes.MAX_HEALTH, "axiom/silt", SILT_HEALTH * silt, AttributeModifier.Operation.ADD_VALUE);
         add(consumer, Attributes.MOVEMENT_SPEED, "axiom/gleam_speed", GLEAM_SPEED * gleam, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         add(consumer, AttributeRegistry.GOLEM_WORK_SPEED, "axiom/gleam_work_speed", GLEAM_WORK_SPEED * gleam,

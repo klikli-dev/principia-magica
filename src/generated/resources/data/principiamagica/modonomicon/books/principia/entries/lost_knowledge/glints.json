@@ -1,0 +1,42 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_glints",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.lost_knowledge.glints.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.glints.description",
+  "icon": {
+    "id": "minecraft:suspicious_sand"
+  },
+  "id": "principiamagica:lost_knowledge/glints",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.glints.name",
+  "parents": [
+    {
+      "entry": "principiamagica:lost_knowledge/excavation_sites"
+    },
+    {
+      "entry": "principiamagica:first_principles/sight",
+      "line_enabled": false
+    }
+  ],
+  "sort_number": 7,
+  "x": 0,
+  "y": -8
+}

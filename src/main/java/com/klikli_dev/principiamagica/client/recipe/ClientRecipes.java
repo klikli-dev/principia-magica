@@ -4,11 +4,13 @@
 
 package com.klikli_dev.principiamagica.client.recipe;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
+import org.jspecify.annotations.Nullable;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 
@@ -22,6 +24,13 @@ public class ClientRecipes {
 
     public static <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(RecipeType<T> type) {
         return recipes.byType(type);
+    }
+
+    /**
+     * @return the synced recipe with the given key, or null if there is none.
+     */
+    public static @Nullable RecipeHolder<?> byKey(ResourceKey<Recipe<?>> recipeId) {
+        return recipes.byKey(recipeId);
     }
 
     public static void onRecipesReceived(RecipesReceivedEvent event) {

@@ -58,12 +58,11 @@ import static com.klikli_dev.principiamagica.content.libation.trough.ImbuingTrou
  * slot. Only one item is imbued at a time. The imbuing takes its Ka from the libation, see {@link ImbuingRecipe}.
  * <p>
  * An input without a matching recipe, or a libation that does not start with the core of the recipe, waits with a reason, which the
- * HUD shows together with the potency the item would get. The status is synced to the clients.
+ * HUD shows. The status is synced to the clients.
  */
 public class ImbuingTroughBlockEntity extends LibationBlockEntity implements LibationContainer, LibationSpoutHost {
 
     private static final String BLOCKED_KEY = "blocked";
-    private static final String POTENCY_KEY = "potency";
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync, this::onTankChanged);
@@ -90,10 +89,6 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
      * Why the imbuing waits, or null if it runs or there is nothing to imbue.
      */
     private @Nullable Reason blocked;
-    /**
-     * The potency the item in the input would get from the libation now, zero if it would get none.
-     */
-    private int potency;
 
     public ImbuingTroughBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.IMBUING_TROUGH.get(), pos, state);
@@ -148,13 +143,6 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
      */
     public boolean holdsOtherLibation() {
         return (this.blocked == Reason.NO_MATCHING_CORE || this.blocked == Reason.WRONG_CHAIN) && !this.tank.isEmpty() && !this.getInput().isEmpty();
-    }
-
-    /**
-     * @return the potency the input item would get from the libation, zero if none.
-     */
-    public int previewPotency() {
-        return this.potency;
     }
 
     /**
@@ -289,14 +277,14 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         ItemStack input = this.getInput();
         if (input.isEmpty()) {
             this.process.stop();
-            this.setStatus(null, 0);
+            this.setStatus(null);
             return;
         }
 
         Libation libation = this.tank.libation();
         if (libation.isEmpty()) {
             this.process.stop();
-            this.setStatus(Reason.EMPTY, 0);
+            this.setStatus(Reason.EMPTY);
             return;
         }
 
@@ -311,20 +299,19 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         Outcome<ImbuingRecipe.Plan> outcome = recipe.plan(input, libation);
         if (!(outcome instanceof Outcome.Ok<ImbuingRecipe.Plan> ok)) {
             this.process.stop();
-            this.setStatus(reasonOf(outcome), 0);
+            this.setStatus(reasonOf(outcome));
             return;
         }
 
         ImbuingRecipe.Plan plan = ok.value();
-        int previewPotency = plan.imbuement() != null ? plan.imbuement().potency() : 0;
         ItemStack result = recipe.assemble(new ImbuingInput(input, libation));
         if (!this.canMergeOutput(result)) {
             this.process.pause();
-            this.setStatus(Reason.OUTPUT_FULL, previewPotency);
+            this.setStatus(Reason.OUTPUT_FULL);
             return;
         }
 
-        this.setStatus(null, previewPotency);
+        this.setStatus(null);
         this.process.advance(1.0F, recipe.time(), () -> this.completeImbuing(level, pos, recipe));
     }
 
@@ -364,7 +351,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         RecipeHolder<CrystallisationRecipe> holder = this.crystallisationRecipe.get(level, () -> LibationUtils.crystallisation(level, seed, libation));
         if (holder == null) {
             this.process.stop();
-            this.setStatus(unmatchedReason(level, seed), 0);
+            this.setStatus(unmatchedReason(level, seed));
             return;
         }
 
@@ -372,7 +359,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         Outcome<Integer> outcome = recipe.plan(libation);
         if (!(outcome instanceof Outcome.Ok<Integer>)) {
             this.process.stop();
-            this.setStatus(reasonOf(outcome), 0);
+            this.setStatus(reasonOf(outcome));
             return;
         }
 
@@ -380,16 +367,16 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         int light = level.getMaxLocalRawBrightness(pos.above());
         if (light <= 0) {
             this.process.pause();
-            this.setStatus(Reason.NO_LIGHT, 0);
+            this.setStatus(Reason.NO_LIGHT);
             return;
         }
         if (!this.canMergeOutput(result)) {
             this.process.pause();
-            this.setStatus(Reason.OUTPUT_FULL, 0);
+            this.setStatus(Reason.OUTPUT_FULL);
             return;
         }
 
-        this.setStatus(null, 0);
+        this.setStatus(null);
         this.process.advance(light / (float) LibationFlow.FULL_LIGHT, recipe.time(), () -> this.completeCrystallisation(level, pos, recipe));
     }
 
@@ -451,10 +438,9 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
                 && output.getCount() + result.getCount() <= output.getMaxStackSize();
     }
 
-    private void setStatus(@Nullable Reason reason, int previewPotency) {
-        if (this.blocked != reason || this.potency != previewPotency) {
+    private void setStatus(@Nullable Reason reason) {
+        if (this.blocked != reason) {
             this.blocked = reason;
-            this.potency = previewPotency;
             this.sync.syncNow();
         }
     }
@@ -496,7 +482,6 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         this.process.load(input);
         this.imbuingRecipe.invalidate();
         this.blocked = Reason.byName(input.getStringOr(BLOCKED_KEY, ""));
-        this.potency = input.getIntOr(POTENCY_KEY, 0);
     }
 
     @Override
@@ -509,7 +494,6 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         if (this.blocked != null) {
             output.putString(BLOCKED_KEY, this.blocked.name());
         }
-        output.putInt(POTENCY_KEY, this.potency);
     }
 
     /**

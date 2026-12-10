@@ -5,8 +5,6 @@
 package com.klikli_dev.principiamagica.compat.jei;
 
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleSlots;
-import com.klikli_dev.principiamagica.content.chain.Imbuement;
-import com.klikli_dev.principiamagica.content.chain.Imbuing;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -63,15 +61,12 @@ public class ImbuingCategory extends AbstractRecipeCategory<RecipeHolder<Imbuing
     }
 
     /**
-     * @return the cost of the recipe: a fixed Ka per item, or Ka per potency level up to the highest potency at T1.
+     * @return the cost of the recipe: a fixed Ka per item, or Ka per restored charge.
      */
     private static Component cost(ImbuingRecipe.Cost cost) {
         return switch (cost) {
             case ImbuingRecipe.Cost.PerItem perItem ->
                     Component.translatable("jei.principiamagica.imbuing.cost_per_item", perItem.ka());
-            case ImbuingRecipe.Cost.PerPotency perPotency ->
-                    Component.translatable("jei.principiamagica.imbuing.cost_per_potency", perPotency.kaPerLevel(),
-                            Imbuement.roman(Math.min(perPotency.maxPotency(), Imbuing.T1_MAX_POTENCY)));
             case ImbuingRecipe.Cost.PerCharge perCharge ->
                     Component.translatable("jei.principiamagica.imbuing.cost_per_charge", perCharge.kaPerCharge());
         };

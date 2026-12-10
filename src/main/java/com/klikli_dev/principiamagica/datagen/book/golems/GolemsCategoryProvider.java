@@ -8,6 +8,7 @@ import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.ModonomiconProviderBase;
 import com.klikli_dev.modonomicon.api.datagen.book.BookCategoryModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
+import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class GolemsCategoryProvider extends CategoryProvider {
@@ -24,60 +25,59 @@ public class GolemsCategoryProvider extends CategoryProvider {
         return super.additionalSetup(category)
                 .withBackground(this.modLoc("textures/gui/sprites/modonomicon/themes/clay/background.png"))
                 .withBackgroundSize(140, 140)
-                // Sorted after First Principles and Libation
-                .withSortNumber(2);
+                .withSortNumber(3)
+                .withCondition(PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_golems", "quickened"));
     }
 
     /*
-     * Layout in the Thaumaturge style: the quickened clay is the root. The axioms are a hub on the spine east of it, with three
-     * children fanning out: axiom_of_harvest north-east, axiom_of_felling south-east, and the east slot reserved for a future
-     * axiom_of_gathering. The body, purpose, kudurru and imprint tablet run south from the root as a second branch. Entries sit
-     * on an even grid, two units apart, so no two entries touch. Coordinates are (x, y) with y growing downwards.
+     * Layout per the book spec. Coordinates are (x, y) with y growing downwards; entries sit on an even grid, two units apart.
      *
-     *            x=0              x=2             x=4            x=6
-     *   y=-2                                                     axiom_of_harvest
-     *   y=0      quickened_clay   axiom_tablet    axioms         (reserved)
-     *   y=2      the_body         purpose                        axiom_of_felling
-     *   y=4      imprint_tablet   kudurru
-     *
-     * Every parent line is a single straight or diagonal step, and no line passes through another entry.
+            x=0               x=2             x=4          x=6
+y=-2                                                       axiom_of_harvest
+y=0         quickened_clay    axiom_tablet    axioms       axiom_of_gathering(planned)
+y=2         the_body          purpose                      axiom_of_felling
+y=4         imprint_tablet    kudurru
      */
     @Override
     protected void generateEntries() {
-        var quickenedClayEntry = this.add(new QuickenedClayEntry(this).generate());
-        this.layout().entry(quickenedClayEntry).at(0, 0);
+        var quickenedClay = this.add(new QuickenedClayEntry(this).generate());
+        this.layout().entry(quickenedClay).at(0, 0);
 
-        var axiomTabletEntry = this.add(new AxiomTabletEntry(this).generate());
-        this.layout().entry(axiomTabletEntry).at(2, 0);
-        axiomTabletEntry.withParent(quickenedClayEntry);
+        var axiomTablet = this.add(new AxiomTabletEntry(this).generate());
+        this.layout().entry(axiomTablet).at(2, 0);
+        axiomTablet.withParent(quickenedClay);
 
         var axiomEntry = this.add(new AxiomEntry(this).generate());
         this.layout().entry(axiomEntry).at(4, 0);
-        axiomEntry.withParent(axiomTabletEntry);
+        axiomEntry.withParent(axiomTablet);
 
-        var axiomOfHarvestEntry = this.add(new AxiomOfHarvestEntry(this).generate());
-        this.layout().entry(axiomOfHarvestEntry).at(6, -2);
-        axiomOfHarvestEntry.withParent(axiomEntry);
+        var axiomOfHarvest = this.add(new AxiomOfHarvestEntry(this).generate());
+        this.layout().entry(axiomOfHarvest).at(6, -2);
+        axiomOfHarvest.withParent(axiomEntry);
 
-        var axiomOfFellingEntry = this.add(new AxiomOfFellingEntry(this).generate());
-        this.layout().entry(axiomOfFellingEntry).at(6, 2);
-        axiomOfFellingEntry.withParent(axiomEntry);
+        var axiomOfFelling = this.add(new AxiomOfFellingEntry(this).generate());
+        this.layout().entry(axiomOfFelling).at(6, 2);
+        axiomOfFelling.withParent(axiomEntry);
+
+        var axiomOfGathering = this.add(new AxiomOfGatheringEntry(this).generate());
+        this.layout().entry(axiomOfGathering).at(6, 0);
+        axiomOfGathering.withParent(axiomEntry);
 
         var theBodyEntry = this.add(new TheBodyEntry(this).generate());
         this.layout().entry(theBodyEntry).at(0, 2);
-        theBodyEntry.withParent(quickenedClayEntry);
+        theBodyEntry.withParent(quickenedClay);
 
-        var purposeEntry = this.add(new PurposeEntry(this).generate());
-        this.layout().entry(purposeEntry).at(2, 2);
-        purposeEntry.withParent(theBodyEntry);
+        var purpose = this.add(new PurposeEntry(this).generate());
+        this.layout().entry(purpose).at(2, 2);
+        purpose.withParent(theBodyEntry);
 
-        var kudurruEntry = this.add(new KudurruEntry(this).generate());
-        this.layout().entry(kudurruEntry).at(2, 4);
-        kudurruEntry.withParent(purposeEntry);
+        var kudurru = this.add(new KudurruEntry(this).generate());
+        this.layout().entry(kudurru).at(2, 4);
+        kudurru.withParent(purpose);
 
-        var imprintTabletEntry = this.add(new ImprintTabletEntry(this).generate());
-        this.layout().entry(imprintTabletEntry).at(0, 4);
-        imprintTabletEntry.withParent(kudurruEntry);
+        var imprintTablet = this.add(new ImprintTabletEntry(this).generate());
+        this.layout().entry(imprintTablet).at(0, 4);
+        imprintTablet.withParent(kudurru);
     }
 
     @Override

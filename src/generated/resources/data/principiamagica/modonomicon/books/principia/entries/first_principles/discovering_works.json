@@ -1,0 +1,43 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/hexagon_gold",
+    "width": 26
+  },
+  "category": "principiamagica:first_principles",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_discovering_works",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.first_principles.discovering_works.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.first_principles.discovering_works.description",
+  "icon": "principiamagica:textures/gui/book/icon/imbuement.png",
+  "id": "principiamagica:first_principles/discovering_works",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.first_principles.discovering_works.name",
+  "parents": [
+    {
+      "entry": "principiamagica:first_principles/discovering_libation"
+    },
+    {
+      "entry": "principiamagica:khemia/imbuing_trough",
+      "line_enabled": false
+    }
+  ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_works"
+  },
+  "sort_number": 11,
+  "x": 2,
+  "y": 4
+}

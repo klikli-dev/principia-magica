@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_spout",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_spout",
+    "recipe_id_1": "principiamagica:libation_spout"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.first_principles.discovering_libation.tab.recipe_spout.title"
+  }
+}

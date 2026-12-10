@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_storage",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_storage",
+    "recipe_id_1": "principiamagica:storage_jar"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.spout_and_jar.tab.recipe_storage.title"
+  }
+}

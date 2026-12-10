@@ -1,0 +1,26 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/star_gold",
+    "width": 26
+  },
+  "category": "principiamagica:lost_knowledge",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_scribing",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_discovering_scribing/stages/desk"
+  },
+  "description": "book.principiamagica.principia.lost_knowledge.scribes_desk.description",
+  "icon": {
+    "id": "principiamagica:scribes_desk"
+  },
+  "id": "principiamagica:lost_knowledge/scribes_desk",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.lost_knowledge.scribes_desk.name",
+  "sort_number": 0,
+  "x": -2,
+  "y": 2
+}

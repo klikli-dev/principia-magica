@@ -169,7 +169,7 @@ public class ItemRegistry {
                     .build())));
 
     /**
-     * Kohl makeup, imbued in the Imbuing Trough from a kohl core. Its potency sets how long the Sight lasts. The clay phial comes back.
+     * Kohl makeup, imbued in the Imbuing Trough from a kohl core. It gives the Sight for three minutes. The clay phial comes back.
      */
     public static final DeferredItem<KohlMakeupItem> KOHL_MAKEUP = ITEMS.registerItem("kohl_makeup", p -> new KohlMakeupItem(p
             .stacksTo(KOHL_STACK_SIZE)
