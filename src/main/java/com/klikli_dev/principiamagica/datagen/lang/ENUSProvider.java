@@ -70,6 +70,9 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.libation_riser", "Riser");
 this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.drying_slab", "Drying Slab");
+        this.add("block.principiamagica.glazed_lamp", "Glazed Lamp");
+        this.add("item.principiamagica.unfired_clay_lamp", "Unfired Clay Lamp");
+        this.add("item.principiamagica.clay_lamp", "Clay Lamp");
 
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");

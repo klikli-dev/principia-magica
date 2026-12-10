@@ -16,6 +16,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -26,7 +27,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
- * Cooking recipes: unfired clay phials fire into clay phials in a furnace or on a campfire.
+ * Cooking recipes: unfired clay phials fire into clay phials, and unfired clay lamps into clay lamps, in a furnace or on a campfire.
  */
 public class CookingRecipeProvider implements DataProvider {
     private static final int SMELTING_TIME = 200;
@@ -60,17 +61,19 @@ public class CookingRecipeProvider implements DataProvider {
     }
 
     private void buildRecipes(BiConsumer<Identifier, JsonObject> consumer) {
-        this.cooking(consumer, "minecraft:smelting", "smelting/clay_phial", SMELTING_TIME);
-        this.cooking(consumer, "minecraft:campfire_cooking", "campfire/clay_phial", CAMPFIRE_TIME);
+        this.cooking(consumer, "minecraft:smelting", "smelting/clay_phial", SMELTING_TIME, ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ItemRegistry.CLAY_PHIAL.get());
+        this.cooking(consumer, "minecraft:campfire_cooking", "campfire/clay_phial", CAMPFIRE_TIME, ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ItemRegistry.CLAY_PHIAL.get());
+        this.cooking(consumer, "minecraft:smelting", "smelting/clay_lamp", SMELTING_TIME, ItemRegistry.UNFIRED_CLAY_LAMP.get(), ItemRegistry.CLAY_LAMP.get());
+        this.cooking(consumer, "minecraft:campfire_cooking", "campfire/clay_lamp", CAMPFIRE_TIME, ItemRegistry.UNFIRED_CLAY_LAMP.get(), ItemRegistry.CLAY_LAMP.get());
     }
 
-    private void cooking(BiConsumer<Identifier, JsonObject> consumer, String type, String path, int cookingTime) {
+    private void cooking(BiConsumer<Identifier, JsonObject> consumer, String type, String path, int cookingTime, Item ingredient, Item result) {
         JsonObject json = new JsonObject();
         json.addProperty("type", type);
         json.addProperty("category", "misc");
-        json.add("ingredient", Ingredient.CODEC.encodeStart(this.registryOps, Ingredient.of(ItemRegistry.UNFIRED_CLAY_PHIAL.get())).getOrThrow());
+        json.add("ingredient", Ingredient.CODEC.encodeStart(this.registryOps, Ingredient.of(ingredient)).getOrThrow());
         json.add("result", ItemStackTemplate.CODEC.encodeStart(this.registryOps,
-                new ItemStackTemplate(ItemRegistry.CLAY_PHIAL.get().builtInRegistryHolder(), 1, DataComponentPatch.EMPTY)).getOrThrow());
+                new ItemStackTemplate(result.builtInRegistryHolder(), 1, DataComponentPatch.EMPTY)).getOrThrow());
         json.addProperty("experience", EXPERIENCE);
         json.addProperty("cookingtime", cookingTime);
 

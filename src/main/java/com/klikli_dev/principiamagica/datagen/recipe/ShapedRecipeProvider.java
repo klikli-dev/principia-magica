@@ -182,6 +182,10 @@ public class ShapedRecipeProvider implements DataProvider {
         this.shaped(consumer, ItemRegistry.SEEKING_SCARAB.get(),
                 List.of(" B ", "LNL", " B "),
                 Map.of('B', ItemRegistry.BRASS_INGOT.get(), 'L', Items.LAPIS_LAZULI, 'N', ItemRegistry.NATRON.get()));
+
+        this.shaped(consumer, ItemRegistry.UNFIRED_CLAY_LAMP.get(),
+                List.of(" C ", "CCC"),
+                Map.of('C', Items.CLAY_BALL));
     }
 
     private void woodGolemRecipe(BiConsumer<Identifier, JsonObject> consumer) {

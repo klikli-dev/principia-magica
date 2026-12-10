@@ -238,6 +238,22 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> BRASS_BLOCK = ITEMS.registerSimpleBlockItem("brass_block", BlockRegistry.BRASS_BLOCK);
 
     /**
+     * A clay oil lamp before firing. Fired in a furnace or on a campfire it becomes a clay lamp, see the cooking recipes.
+     */
+    public static final DeferredItem<Item> UNFIRED_CLAY_LAMP = registerStackable("unfired_clay_lamp", MATERIAL_STACK_SIZE);
+
+    /**
+     * A fired clay oil lamp: plain, it gives no light. Imbued with a Glaze core at the Imbuing Trough it becomes a glazed lamp.
+     */
+    public static final DeferredItem<Item> CLAY_LAMP = registerStackable("clay_lamp", MATERIAL_STACK_SIZE);
+
+    /**
+     * The glazed lamp: a placeable oil lamp that lights at level 12 or more, brighter with Gleam, a kiln light with Ash,
+     * see {@code GlazedLampBlockEntity}.
+     */
+    public static final DeferredItem<BlockItem> GLAZED_LAMP = ITEMS.registerSimpleBlockItem("glazed_lamp", BlockRegistry.GLAZED_LAMP);
+
+    /**
      * Axioms imbued in the trough, before they are dried into axioms.
      */
     public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);

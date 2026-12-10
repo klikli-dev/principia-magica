@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.RecipeCache;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
@@ -58,6 +59,16 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
 
     private static final String BLOCKED_KEY = "blocked";
 
+    /**
+     * Ticks between two scans for kiln lamps, see {@link #refreshKilnBoost}. The scan is a 9x9x9 block-entity lookup,
+     * repeated at most every 100 ticks per slab, so it stays cheap next to the per-tick drying.
+     */
+    private static final int KILN_SCAN_INTERVAL = 100;
+    /**
+     * The radius around the slab in which a glazed lamp's kiln light applies.
+     */
+    private static final int KILN_RADIUS = 4;
+
     private final SyncThrottle sync = new SyncThrottle(this);
     private final ItemStacksResourceHandler items = new ItemHandler();
     private final ResourceHandler<ItemResource> itemCapability = new DryingSlabItemHandler(this.items);
@@ -73,6 +84,12 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
      * Why the process waits, or null if it runs or there is nothing to process.
      */
     private @Nullable Reason blocked;
+    /**
+     * The Ash strength of the kiln lamps within {@link #KILN_RADIUS} found by the last scan, summed over all of them.
+     * Not saved: the scan runs again soon after loading.
+     */
+    private int kilnAsh;
+    private long nextKilnScan;
 
     public DryingSlabBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.DRYING_SLAB.get(), pos, state);
@@ -220,8 +237,9 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
             return;
         }
 
+        this.refreshKilnBoost(level, pos);
         this.setBlocked(null);
-        float rate = rate(light);
+        float rate = rate(light) * kilnBoost();
         this.drying.advance(rate, dry.time(), () -> {
             try (Transaction transaction = Transaction.open(null)) {
                 this.items.extract(INPUT, ItemResource.of(input), 1, transaction);
@@ -230,6 +248,40 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
             }
             level.playSound(null, pos, SoundRegistry.DRYING_SLAB_DRIED.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         });
+    }
+
+    /**
+     * Re-scans for kiln lamps at most every {@link #KILN_SCAN_INTERVAL} ticks, so lamps placed or broken nearby take
+     * effect within that window without a per-tick block scan. Ash in a glazed lamp within {@link #KILN_RADIUS} makes
+     * its light a kiln light: the drying runs faster, see {@link #kilnBoost}.
+     */
+    private void refreshKilnBoost(Level level, BlockPos pos) {
+        long gameTime = level.getGameTime();
+        if (gameTime < this.nextKilnScan) {
+            return;
+        }
+        this.nextKilnScan = gameTime + KILN_SCAN_INTERVAL;
+        int ash = 0;
+        for (BlockPos lampPos : BlockPos.betweenClosed(pos.offset(-KILN_RADIUS, -KILN_RADIUS, -KILN_RADIUS), pos.offset(KILN_RADIUS, KILN_RADIUS, KILN_RADIUS))) {
+            if (level.getBlockEntity(lampPos) instanceof GlazedLampBlockEntity lamp) {
+                ash += lamp.ashStrength();
+            }
+        }
+        this.kilnAsh = ash;
+    }
+
+    /**
+     * @return the kiln multiplier of the drying rate: 1 plus 25% per Ash of nearby kiln lamps, capped at twice the rate.
+     */
+    public float kilnBoost() {
+        return 1.0F + Math.min(this.kilnAsh, 4) * 0.25F;
+    }
+
+    /**
+     * @return the Ash strength found by the last kiln scan.
+     */
+    public int kilnAsh() {
+        return this.kilnAsh;
     }
 
     /**

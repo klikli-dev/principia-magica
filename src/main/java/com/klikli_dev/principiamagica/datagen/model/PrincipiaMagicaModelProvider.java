@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.datagen.model;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
@@ -95,6 +96,10 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON_SPONGE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_LAMP.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.CLAY_LAMP.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_LAMP.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_lamp")));
+        glazedLampBlockState(blockModels, BlockRegistry.GLAZED_LAMP.get());
 
         // The fired phial is drawn by ClayPhialRenderer, which picks the open or closed body and draws the label and principle.
         // Its base model is a static resource and has no elements, like Theurgy's derivative_base.
@@ -308,6 +313,17 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             generator.with(new ConditionBuilder().term(property, ChannelSide.NONE), plainVariant("libation_channel_wall").with(yRotation(side)));
             generator.with(new ConditionBuilder().term(property, ChannelSide.PARTED), plainVariant("libation_channel_wall").with(yRotation(side)));
             generator.with(new ConditionBuilder().term(property, ChannelSide.SEALED), plainVariant("libation_channel_sealed").with(yRotation(side)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The lamp emits at levels 12 to 15, all with the same model: the level is light only, the shape never changes.
+     */
+    private static void glazedLampBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (int light = 12; light <= 15; light++) {
+            generator.with(new ConditionBuilder().term(GlazedLampBlock.LIGHT, light), plainVariant("glazed_lamp"));
         }
         blockModels.blockStateOutput.accept(generator);
     }

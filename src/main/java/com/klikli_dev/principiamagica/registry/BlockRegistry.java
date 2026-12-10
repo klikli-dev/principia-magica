@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
@@ -179,6 +180,14 @@ public class BlockRegistry {
                     .sound(SoundType.STONE)
                     .noOcclusion()
                     .forceSolidOn());
+
+    public static final DeferredBlock<GlazedLampBlock> GLAZED_LAMP = BLOCKS.registerBlock("glazed_lamp", GlazedLampBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(HARDNESS, 4.2F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(GlazedLampBlock.LIGHT)));
 
     /**
      * Storage block of brass ingots, with the strength and sound of an iron block. It needs a pickaxe to drop.

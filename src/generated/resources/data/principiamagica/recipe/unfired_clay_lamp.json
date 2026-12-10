@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:clay_ball"
+  },
+  "pattern": [
+    " C ",
+    "CCC"
+  ],
+  "result": {
+    "id": "principiamagica:unfired_clay_lamp"
+  }
+}

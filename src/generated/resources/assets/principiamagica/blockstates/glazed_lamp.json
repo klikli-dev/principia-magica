@@ -1,0 +1,36 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/glazed_lamp"
+      },
+      "when": {
+        "light": "12"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/glazed_lamp"
+      },
+      "when": {
+        "light": "13"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/glazed_lamp"
+      },
+      "when": {
+        "light": "14"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/glazed_lamp"
+      },
+      "when": {
+        "light": "15"
+      }
+    }
+  ]
+}
