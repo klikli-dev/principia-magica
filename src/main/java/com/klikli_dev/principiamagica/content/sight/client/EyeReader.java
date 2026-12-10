@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.sight.client;
 
 import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
+import com.klikli_dev.principiamagica.content.sight.KohlPerks;
 import com.klikli_dev.principiamagica.content.sight.SightGlintRule;
 import com.klikli_dev.principiamagica.content.sight.SightTargets;
 import com.klikli_dev.principiamagica.network.Networking;
@@ -16,12 +17,17 @@ import com.klikli_dev.principiamagica.network.messages.MessageSightRead.Target.E
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
@@ -100,11 +106,13 @@ public final class EyeReader {
     }
 
     /**
-     * @return what the crosshair points at: a block, or an entity, with the stack it gives. Null for nothing.
+     * @return what the crosshair points at: a block, or an entity, with the stack it gives. Null for nothing. With the Sap perk
+     * of kohl makeup the gaze reaches further than the vanilla crosshair, and the pick is redone with the lengthened reach, see
+     * {@link #hitInWorld(Minecraft)}. Without the perk the vanilla hit result is used as it was.
      */
     private static Reading readingInWorld(Minecraft minecraft) {
         ClientLevel level = minecraft.level;
-        HitResult hit = minecraft.hitResult;
+        HitResult hit = hitInWorld(minecraft);
         if (level == null || hit == null) {
             return null;
         }
@@ -118,6 +126,57 @@ public final class EyeReader {
             return new Reading(new EntityTarget(entity.getId()), SightTargets.entityStack(entity));
         }
         return null;
+    }
+
+    /**
+     * @return what the crosshair points at, with the Sap perk reaching {@link KohlPerks#gazeReachBonus()} blocks further. The
+     * pick mirrors the vanilla one of the local player, with the block and entity ranges lengthened by the bonus. Null without
+     * a player.
+     */
+    private static HitResult hitInWorld(Minecraft minecraft) {
+        if (minecraft.player == null) {
+            return null;
+        }
+        double bonus = KohlPerks.active(minecraft.player).gazeReachBonus();
+        if (bonus <= 0.0D) {
+            return minecraft.hitResult;
+        }
+
+        var player = minecraft.player;
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 from = player.getEyePosition(partialTick);
+        double blockRange = player.blockInteractionRange() + bonus;
+        double entityRange = player.entityInteractionRange() + bonus;
+        double maxDistance = Math.max(blockRange, entityRange);
+
+        HitResult blockHit = player.pick(maxDistance, partialTick, false);
+        double blockDistanceSqr = blockHit.getLocation().distanceToSqr(from);
+        double maxDistanceSqr = maxDistance * maxDistance;
+        if (blockHit.getType() != HitResult.Type.MISS) {
+            maxDistanceSqr = blockDistanceSqr;
+            maxDistance = Math.sqrt(blockDistanceSqr);
+        }
+
+        Vec3 direction = player.getViewVector(partialTick);
+        Vec3 to = from.add(direction.scale(maxDistance));
+        AABB box = player.getBoundingBox().expandTowards(direction.scale(maxDistance)).inflate(1.0D, 1.0D, 1.0D);
+        EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(player, from, to, box, EntitySelector.CAN_BE_PICKED, maxDistanceSqr);
+        if (entityHit != null && entityHit.getLocation().distanceToSqr(from) < blockDistanceSqr) {
+            return filterHit(entityHit, from, entityRange);
+        }
+        return filterHit(blockHit, from, blockRange);
+    }
+
+    /**
+     * @return the hit if it lies within the range, a miss at its location otherwise, as the vanilla pick filters its hits.
+     */
+    private static HitResult filterHit(HitResult hit, Vec3 from, double maxRange) {
+        Vec3 location = hit.getLocation();
+        if (!location.closerThan(from, maxRange)) {
+            Direction direction = Direction.getApproximateNearest(location.x - from.x, location.y - from.y, location.z - from.z);
+            return BlockHitResult.miss(location, direction, BlockPos.containing(location));
+        }
+        return hit;
     }
 
     /**
