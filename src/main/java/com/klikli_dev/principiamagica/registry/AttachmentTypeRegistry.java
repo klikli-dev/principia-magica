@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
+import com.klikli_dev.principiamagica.content.sight.KohlPerks;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.readings.ReadingsData;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -33,5 +34,15 @@ public class AttachmentTypeRegistry {
             () -> AttachmentType.builder(() -> ScarabVisitedSites.EMPTY)
                     .serialize(ScarabVisitedSites.CODEC)
                     .copyOnDeath()
+                    .build());
+
+    /**
+     * The perks of imbued kohl makeup while the Sight lasts, see {@link KohlPerks}. Synced to the owning player only, so the
+     * client can lengthen the gaze and highlight ores. Not copied on death: the Sight is lost on death, and so are its perks.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<KohlPerks>> KOHL_PERKS = ATTACHMENT_TYPES.register("kohl_perks",
+            () -> AttachmentType.builder(() -> KohlPerks.EMPTY)
+                    .serialize(KohlPerks.CODEC)
+                    .sync((holder, to) -> holder == to, KohlPerks.STREAM_CODEC)
                     .build());
 }
