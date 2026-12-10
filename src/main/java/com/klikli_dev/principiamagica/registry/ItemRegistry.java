@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
 import com.klikli_dev.principiamagica.content.item.NatronPelletsItem;
+import com.klikli_dev.principiamagica.content.item.UnguentSalveItem;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
@@ -186,6 +187,13 @@ public class ItemRegistry {
      */
     public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerItem("cured_meat", p -> new Item(p
             .food(new FoodProperties.Builder().nutrition(6).saturationModifier(1.0F).build())));
+
+    /**
+     * Unguent salve, imbued from honeycomb: heals the user and cures poison, or fully repairs the golems around a clicked one.
+     */
+    public static final DeferredItem<UnguentSalveItem> UNGUENT_SALVE = ITEMS.registerItem("unguent_salve", p -> new UnguentSalveItem(p
+            .stacksTo(16)
+            .component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(1.6F).build())));
 
     /**
      * Crude kohl: charcoal and bone meal in an empty clay phial, the early Sight. Anointing the eyes takes about a second, the phial comes back.

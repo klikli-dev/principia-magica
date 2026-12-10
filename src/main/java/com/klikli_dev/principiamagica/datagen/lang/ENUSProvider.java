@@ -177,6 +177,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.salted_flesh", "Salted Flesh");
         this.add("item.principiamagica.salted_meat", "Salted Meat");
         this.add("item.principiamagica.cured_meat", "Cured Meat");
+        this.add("item.principiamagica.unguent_salve", "Unguent Salve");
         this.add("item.principiamagica.seshta_papyrus", "Seshta Papyrus");
         this.add("item.principiamagica.weathered_seshta_tablet", "Weathered Seshta Tablet");
         this.add("item.principiamagica.complete_seshta_tablet", "Complete Seshta Tablet");
