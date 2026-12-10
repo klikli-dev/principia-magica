@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.readings.ReadingsCommands;
+import com.klikli_dev.principiamagica.content.sight.KohlPerks;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
@@ -133,6 +134,7 @@ public class PrincipiaMagica {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             StylusItem.onPlayerTick(serverPlayer);
+            KohlPerks.onPlayerTick(serverPlayer);
         }
     }
 
