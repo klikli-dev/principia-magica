@@ -26,6 +26,8 @@ import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlot;
 import com.klikli_dev.principiamagica.content.sight.client.EyeReader;
 import com.klikli_dev.principiamagica.content.sight.client.SightGlints;
+import com.klikli_dev.principiamagica.content.sight.client.SightOreRenderer;
+import com.klikli_dev.principiamagica.content.sight.client.SightOres;
 import com.klikli_dev.principiamagica.content.sight.client.SightRenderTypes;
 import com.klikli_dev.principiamagica.content.sight.client.SightSparkleRenderer;
 import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
@@ -124,6 +126,9 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(SightGlints::onClientTick);
         SightSparkleRenderer sightSparkleRenderer = new SightSparkleRenderer();
         NeoForge.EVENT_BUS.addListener(sightSparkleRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(SightOres::onClientTick);
+        SightOreRenderer sightOreRenderer = new SightOreRenderer();
+        NeoForge.EVENT_BUS.addListener(sightOreRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(ScarabInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onClientTick);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onLoggingOut);

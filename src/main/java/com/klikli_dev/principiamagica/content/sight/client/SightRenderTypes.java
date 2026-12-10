@@ -19,8 +19,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
- * The render types of the Sight glint: the sparkles, see {@link SightSparkleRenderer}. The sparkles are drawn through the cover on
- * purpose, so their pipeline does not test or write depth.
+ * The render types of the Sight glint: the sparkles, see {@link SightSparkleRenderer}, and the ore highlight, see
+ * {@link SightOreRenderer}. Both are drawn through the cover on purpose, so their pipelines do not test or write depth.
  */
 public final class SightRenderTypes {
 
@@ -57,11 +57,33 @@ public final class SightRenderTypes {
     public static final RenderType SPARKLE_0 = createTextured("principiamagica_sight_sparkle_0", SPARKLE_PIPELINE, SPARKLE_TEXTURE_0);
     public static final RenderType SPARKLE_1 = createTextured("principiamagica_sight_sparkle_1", SPARKLE_PIPELINE, SPARKLE_TEXTURE_1);
 
+    /**
+     * The ore sense highlight, see {@link SightOreRenderer}: plain coloured boxes, translucent and with no depth test or write,
+     * so the sensed ores shine through the cover.
+     */
+    public static final RenderPipeline ORE_PIPELINE = RenderPipeline.builder()
+            .withLocation(PrincipiaMagica.loc("pipeline/sight_ore_highlight"))
+            .withVertexShader("core/position_color")
+            .withFragmentShader("core/position_color")
+            .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+            .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withCull(false)
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+            .build();
+
+    public static final RenderType ORE_HIGHLIGHT = RenderType.create("principiamagica_sight_ore_highlight",
+            RenderSetup.builder(ORE_PIPELINE)
+                    .bufferSize(RenderType.TRANSIENT_BUFFER_SIZE)
+                    .createRenderSetup());
+
     private SightRenderTypes() {
     }
 
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(SPARKLE_PIPELINE);
+        event.registerPipeline(ORE_PIPELINE);
     }
 
     private static RenderType createTextured(String name, RenderPipeline pipeline, Identifier texture) {
