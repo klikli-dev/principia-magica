@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.datagen.lang.ENUSProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaGlobalLootModifierProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaBlockLootSubProvider;
+import com.klikli_dev.principiamagica.datagen.model.PrincipiaEquipmentAssetProvider;
 import com.klikli_dev.principiamagica.datagen.model.PrincipiaMagicaModelProvider;
 import com.klikli_dev.principiamagica.datagen.particle.PrincipiaMagicaParticleDescriptionProvider;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
@@ -66,6 +67,7 @@ public class PrincipiaMagicaDataGenerators {
         //Important: the lang provider needs to be added after the book provider to process the texts added by the book provider
         generator.addProvider(true, new ENUSProvider(generator.getPackOutput(), langCache));
         generator.addProvider(true, new PrincipiaMagicaModelProvider(generator.getPackOutput()));
+        generator.addProvider(true, new PrincipiaEquipmentAssetProvider(generator.getPackOutput()));
         generator.addProvider(true, new ShapedRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new ShapelessRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new CookingRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));

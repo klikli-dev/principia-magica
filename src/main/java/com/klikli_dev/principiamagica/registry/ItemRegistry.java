@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
 import com.klikli_dev.principiamagica.content.item.NatronPelletsItem;
+import com.klikli_dev.principiamagica.content.item.SandalsItem;
 import com.klikli_dev.principiamagica.content.item.UnguentSalveItem;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
@@ -40,6 +41,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -194,6 +196,13 @@ public class ItemRegistry {
     public static final DeferredItem<UnguentSalveItem> UNGUENT_SALVE = ITEMS.registerItem("unguent_salve", p -> new UnguentSalveItem(p
             .stacksTo(16)
             .component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(1.6F).build())));
+
+    /**
+     * Sandals, imbued from leather boots with a Sap core: leather protection, a little speed of their own, and more speed, step
+     * height and softer falls from the nuances of their imbuement, see {@link SandalsItem}.
+     */
+    public static final DeferredItem<SandalsItem> SANDALS = ITEMS.registerItem("sandals",
+            p -> new SandalsItem(p.humanoidArmor(SandalsItem.MATERIAL, ArmorType.BOOTS)));
 
     /**
      * Crude kohl: charcoal and bone meal in an empty clay phial, the early Sight. Anointing the eyes takes about a second, the phial comes back.

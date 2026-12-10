@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "principiamagica:sandals"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "principiamagica:sandals"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "principiamagica:sandals"
+      }
+    ]
+  }
+}

@@ -152,6 +152,11 @@ public class PrincipleRecipeProvider implements DataProvider {
                 new ImbuingRecipe.Cost.PerItem(100, true),
                 ItemRegistry.UNGUENT_SALVE.get());
 
+        this.imbuing(consumer, "sandals", Items.LEATHER_BOOTS,
+                Chain.of(link(PrincipleRegistry.SAP, 1)),
+                new ImbuingRecipe.Cost.PerItem(100, true),
+                ItemRegistry.SANDALS.get());
+
         // Seeking Scarab recharges with pure Gleam at the Imbuing Trough.
         DataComponentPatch fullScarab = DataComponentPatch.builder()
                 .set(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.FULL)

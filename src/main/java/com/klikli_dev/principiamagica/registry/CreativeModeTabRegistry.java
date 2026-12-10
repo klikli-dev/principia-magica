@@ -61,6 +61,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.SALTED_MEAT.get());
                 output.accept(ItemRegistry.CURED_MEAT.get());
                 output.accept(ItemRegistry.UNGUENT_SALVE.get());
+                output.accept(ItemRegistry.SANDALS.get());
                 output.accept(ItemRegistry.PITCH.get());
                 output.accept(ItemRegistry.PITCH_CAKE.get());
                 output.accept(ItemRegistry.CRUDE_KOHL.get());
