@@ -102,6 +102,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ItemRegistry.MYRRH_INCENSE_CONE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.itemModelOutput.accept(ItemRegistry.CENSER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/censer")));
         censerBlockState(blockModels, BlockRegistry.CENSER.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.SEEP_JAR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/seep_jar")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEEP_JAR.get(), plainVariant("seep_jar")));
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_LAMP.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_lamp")));
         glazedLampBlockState(blockModels, BlockRegistry.GLAZED_LAMP.get());
 

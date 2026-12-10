@@ -35,6 +35,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -167,6 +168,15 @@ public class PrincipleRecipeProvider implements DataProvider {
                 new ImbuingRecipe.Cost.PerItem(100, true),
                 ItemRegistry.MYRRH_INCENSE_CONE.get());
 
+        // Only an empty storage jar: a jar holding libation is refused, so its libation is never lost into a seep jar.
+        Ingredient emptyJar = DataComponentIngredient.of(false,
+                DataComponentPatch.builder().remove(DataComponentRegistry.STORED_LIBATION.get()).build(),
+                ItemRegistry.STORAGE_JAR.get());
+        this.imbuingIngredient(consumer, "seep_jar", emptyJar,
+                Chain.of(link(PrincipleRegistry.MIRE, 1)),
+                new ImbuingRecipe.Cost.PerItem(100, true),
+                ItemRegistry.SEEP_JAR.get());
+
         // Seeking Scarab recharges with pure Gleam at the Imbuing Trough.
         DataComponentPatch fullScarab = DataComponentPatch.builder()
                 .set(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.FULL)
@@ -182,8 +192,12 @@ public class PrincipleRecipeProvider implements DataProvider {
     }
 
     private void imbuing(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item input, Chain core, ImbuingRecipe.Cost cost, Item result) {
+        this.imbuingIngredient(consumer, name, Ingredient.of(input), core, cost, result);
+    }
+
+    private void imbuingIngredient(BiConsumer<Identifier, Recipe<?>> consumer, String name, Ingredient input, Chain core, ImbuingRecipe.Cost cost, Item result) {
         consumer.accept(PrincipiaMagica.loc("imbuing/" + name),
-                new ImbuingRecipe(Ingredient.of(input), core, new ItemStackTemplate(result, 1), cost, IMBUING_TIME));
+                new ImbuingRecipe(input, core, new ItemStackTemplate(result, 1), cost, IMBUING_TIME));
     }
 
     private void crystallisations(BiConsumer<Identifier, Recipe<?>> consumer) {

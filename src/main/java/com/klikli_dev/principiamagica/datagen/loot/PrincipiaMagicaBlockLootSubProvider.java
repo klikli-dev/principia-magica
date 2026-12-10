@@ -51,6 +51,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.LIBATION_LIFT.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_LIFT.get()));
         this.add(BlockRegistry.GLAZED_LAMP.get(), this.createImbuementTable(BlockRegistry.GLAZED_LAMP.get()));
         this.dropSelf(BlockRegistry.CENSER.get());
+        this.add(BlockRegistry.SEEP_JAR.get(), this.createSeepJarTable());
         this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
     }
 
@@ -79,6 +80,20 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                         .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(DataComponentRegistry.IMBUEMENT.get()))));
+    }
+
+    /**
+     * Drops the seep jar with its {@link DataComponentRegistry#IMBUEMENT} modifiers and its seeped
+     * {@link DataComponentRegistry#STORED_WATER}, restored when the item is placed again.
+     */
+    private LootTable.Builder createSeepJarTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.SEEP_JAR.get())
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.IMBUEMENT.get())
+                                        .include(DataComponentRegistry.STORED_WATER.get()))));
     }
 
     /**
@@ -128,6 +143,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.DRYING_SLAB.get(),
                 BlockRegistry.GLAZED_LAMP.get(),
                 BlockRegistry.CENSER.get(),
+                BlockRegistry.SEEP_JAR.get(),
                 BlockRegistry.BRASS_BLOCK.get()
         );
     }

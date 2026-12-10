@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.readings.ReadingsCommands;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
 import com.klikli_dev.principiamagica.content.item.SandalsItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
@@ -121,6 +122,7 @@ public class PrincipiaMagica {
         modEventBus.addListener(LibationSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(DryingSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(CenserBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(SeepJarBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(VesselBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ImbuingTroughBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ClayPhialItem::onRegisterCapabilities);

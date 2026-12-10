@@ -269,6 +269,11 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> CENSER = ITEMS.registerSimpleBlockItem("censer", BlockRegistry.CENSER);
 
     /**
+     * A storage jar imbued with a Mire core: it seeps water into its tank and pushes it to the block below.
+     */
+    public static final DeferredItem<BlockItem> SEEP_JAR = ITEMS.registerSimpleBlockItem("seep_jar", BlockRegistry.SEEP_JAR);
+
+    /**
      * Axioms imbued in the trough, before they are dried into axioms.
      */
     public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);

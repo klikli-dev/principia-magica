@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "principiamagica:imbuement",
+                "principiamagica:stored_water"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "principiamagica:seep_jar"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "principiamagica:blocks/seep_jar"
+}

@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlockEntity
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntity;
@@ -102,4 +103,7 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CenserBlockEntity>> CENSER = BLOCK_ENTITY_TYPES.register("censer",
             () -> new BlockEntityType<>(CenserBlockEntity::new, BlockRegistry.CENSER.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SeepJarBlockEntity>> SEEP_JAR = BLOCK_ENTITY_TYPES.register("seep_jar",
+            () -> new BlockEntityType<>(SeepJarBlockEntity::new, BlockRegistry.SEEP_JAR.get()));
 }

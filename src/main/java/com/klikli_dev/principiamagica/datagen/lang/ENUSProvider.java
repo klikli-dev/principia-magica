@@ -77,6 +77,9 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.incense_cone", "Incense Cone");
         this.add("item.principiamagica.myrrh_incense_cone", "Myrrh Incense Cone");
         this.add("message.principiamagica.censer.occupied", "The censer already burns a cone");
+        this.add("block.principiamagica.seep_jar", "Seep Jar");
+        this.add("message.principiamagica.seep_jar.not_enough_water", "The seep jar has not seeped a bucket yet");
+        this.add("message.principiamagica.seep_jar.extract_only", "The seep jar only gives water, it takes none");
 
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");

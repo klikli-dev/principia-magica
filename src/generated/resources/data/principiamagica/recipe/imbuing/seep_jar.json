@@ -1,0 +1,24 @@
+{
+  "type": "principiamagica:imbuing",
+  "core": [
+    {
+      "principle": "principiamagica:mire"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "imbuement": true,
+    "ka": 100
+  },
+  "input": {
+    "neoforge:ingredient_type": "neoforge:components",
+    "components": {
+      "!principiamagica:stored_libation": {}
+    },
+    "items": "principiamagica:storage_jar"
+  },
+  "result": {
+    "id": "principiamagica:seep_jar"
+  },
+  "time": 200
+}
