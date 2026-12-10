@@ -104,6 +104,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         censerBlockState(blockModels, BlockRegistry.CENSER.get());
         itemModels.itemModelOutput.accept(ItemRegistry.SEEP_JAR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/seep_jar")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEEP_JAR.get(), plainVariant("seep_jar")));
+        itemModels.itemModelOutput.accept(ItemRegistry.PRINCIPLE_GAUGE.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/principle_gauge")));
+        principleGaugeBlockState(blockModels, BlockRegistry.PRINCIPLE_GAUGE.get());
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_LAMP.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_lamp")));
         glazedLampBlockState(blockModels, BlockRegistry.GLAZED_LAMP.get());
 
@@ -338,6 +340,17 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, false), plainVariant("censer"));
         generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, true), plainVariant("censer_lit"));
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The gauge is modelled for north, with its host to the south, so it turns to its facing like a spout.
+     */
+    private static void principleGaugeBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("principle_gauge").with(yRotation(facing)));
+        }
         blockModels.blockStateOutput.accept(generator);
     }
 

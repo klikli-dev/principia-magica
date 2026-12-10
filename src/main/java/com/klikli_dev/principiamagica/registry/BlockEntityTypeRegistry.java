@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntit
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
@@ -106,4 +107,7 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SeepJarBlockEntity>> SEEP_JAR = BLOCK_ENTITY_TYPES.register("seep_jar",
             () -> new BlockEntityType<>(SeepJarBlockEntity::new, BlockRegistry.SEEP_JAR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PrincipleGaugeBlockEntity>> PRINCIPLE_GAUGE = BLOCK_ENTITY_TYPES.register("principle_gauge",
+            () -> new BlockEntityType<>(PrincipleGaugeBlockEntity::new, BlockRegistry.PRINCIPLE_GAUGE.get()));
 }

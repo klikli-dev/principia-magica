@@ -274,6 +274,11 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> SEEP_JAR = ITEMS.registerSimpleBlockItem("seep_jar", BlockRegistry.SEEP_JAR);
 
     /**
+     * A brass gauge for the side of a libation container: fill level, or one principle's share of the chain with a filter.
+     */
+    public static final DeferredItem<BlockItem> PRINCIPLE_GAUGE = ITEMS.registerSimpleBlockItem("principle_gauge", BlockRegistry.PRINCIPLE_GAUGE);
+
+    /**
      * Axioms imbued in the trough, before they are dried into axioms.
      */
     public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);

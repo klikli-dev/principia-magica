@@ -80,6 +80,11 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.seep_jar", "Seep Jar");
         this.add("message.principiamagica.seep_jar.not_enough_water", "The seep jar has not seeped a bucket yet");
         this.add("message.principiamagica.seep_jar.extract_only", "The seep jar only gives water, it takes none");
+        this.add("block.principiamagica.principle_gauge", "Principle Gauge");
+        this.add("message.principiamagica.principle_gauge.filter_set", "Gauge filtered to %s");
+        this.add("message.principiamagica.principle_gauge.filter_is", "Gauge filter: %s");
+        this.add("message.principiamagica.principle_gauge.filter_cleared", "Gauge filter cleared: it reads the fill level");
+        this.add("message.principiamagica.principle_gauge.no_filter", "Gauge filter: none, it reads the fill level");
 
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");

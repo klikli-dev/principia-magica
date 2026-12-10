@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "principiamagica:gauge_filter"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "principiamagica:principle_gauge"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "principiamagica:blocks/principle_gauge"
+}

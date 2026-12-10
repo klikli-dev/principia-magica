@@ -44,9 +44,11 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
                 .add(ItemRegistry.AXIOM_OF_HARVEST.get())
                 .add(ItemRegistry.AXIOM_OF_FELLING.get());
 
+        // The gauge joins the spouts here only so that a container lets its placement through its item use, like a spout.
         this.tag(LibationUtils.SPOUTS)
                 .add(ItemRegistry.LIBATION_SPOUT.get())
-                .add(ItemRegistry.VESSEL_TAP.get());
+                .add(ItemRegistry.VESSEL_TAP.get())
+                .add(ItemRegistry.PRINCIPLE_GAUGE.get());
 
         this.tag(NemsetJarBlock.CORNERS)
                 .addTag(Tags.Items.DYES_BLUE)

@@ -52,6 +52,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.GLAZED_LAMP.get(), this.createImbuementTable(BlockRegistry.GLAZED_LAMP.get()));
         this.dropSelf(BlockRegistry.CENSER.get());
         this.add(BlockRegistry.SEEP_JAR.get(), this.createSeepJarTable());
+        this.add(BlockRegistry.PRINCIPLE_GAUGE.get(), this.createGaugeTable());
         this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
     }
 
@@ -94,6 +95,18 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(DataComponentRegistry.IMBUEMENT.get())
                                         .include(DataComponentRegistry.STORED_WATER.get()))));
+    }
+
+    /**
+     * Drops the gauge with its {@link DataComponentRegistry#GAUGE_FILTER}, restored when the item is placed again.
+     */
+    private LootTable.Builder createGaugeTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.PRINCIPLE_GAUGE.get())
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.GAUGE_FILTER.get()))));
     }
 
     /**
@@ -144,6 +157,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.GLAZED_LAMP.get(),
                 BlockRegistry.CENSER.get(),
                 BlockRegistry.SEEP_JAR.get(),
+                BlockRegistry.PRINCIPLE_GAUGE.get(),
                 BlockRegistry.BRASS_BLOCK.get()
         );
     }
