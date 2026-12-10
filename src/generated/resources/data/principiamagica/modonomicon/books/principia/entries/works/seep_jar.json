@@ -2,24 +2,36 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
     "width": 26
   },
   "category": "principiamagica:works",
   "condition": {
-    "type": "modonomicon:research_node_unlocked",
-    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_seep_jar",
-    "tooltip": {
-      "translate": "tooltip.modonomicon.condition.entry_unlocked",
-      "with": [
-        {
-          "translate": "book.principiamagica.principia.works.seep_jar.name"
+    "type": "modonomicon:and",
+    "children": [
+      {
+        "type": "modonomicon:research_node_unlocked",
+        "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/works_imbuement",
+        "tooltip": {
+          "translate": "tooltip.modonomicon.condition.entry_unlocked",
+          "with": [
+            {
+              "translate": "book.principiamagica.principia.works.imbuement.name"
+            }
+          ]
         }
-      ]
-    }
+      },
+      {
+        "type": "modonomicon:research_stage_completed",
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel"
+      }
+    ]
   },
   "description": "book.principiamagica.principia.works.seep_jar.description",
-  "icon": "principiamagica:textures/principle/mire.png",
+  "icon": {
+    "id": "principiamagica:seep_jar"
+  },
   "id": "principiamagica:works/seep_jar",
   "marker_condition": {
     "type": "modonomicon:none"
@@ -30,7 +42,10 @@
       "entry": "principiamagica:works/imbuement"
     }
   ],
-  "sort_number": 5,
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/works_seep_jar"
+  },
+  "sort_number": 6,
   "x": 2,
   "y": 2
 }

@@ -2,7 +2,7 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gray",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
     "width": 26
   },
   "category": "principiamagica:works",
@@ -19,7 +19,7 @@
     }
   },
   "description": "book.principiamagica.principia.works.kohl_modifiers.description",
-  "icon": "principiamagica:textures/principle/kohl.png",
+  "icon": "principiamagica:textures/gui/book/icon/kohl_modifiers.png",
   "id": "principiamagica:works/kohl_modifiers",
   "marker_condition": {
     "type": "modonomicon:none"

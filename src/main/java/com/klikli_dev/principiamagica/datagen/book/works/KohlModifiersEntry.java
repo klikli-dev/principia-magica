@@ -9,6 +9,7 @@ import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class KohlModifiersEntry extends PrincipiaEntryProvider {
 
@@ -21,7 +22,11 @@ public class KohlModifiersEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "each pigment sees its own");
-        this.plannedNotebookPage("notebook", "Gleam gives faint night vision, Silt picks out ores, Sap lengthens the gaze");
+        this.notebookPage("notebook", "links after the Kohl core are no longer wasted");
+        this.imbuingTab("recipe", "Kohl Makeup", "imbuing/kohl_makeup", ItemRegistry.KOHL_MAKEUP.get());
+        this.notebookPage("gleam", "night vision while Sight lasts");
+        this.notebookPage("sap", "longer gaze reach");
+        this.notebookPage("silt", "ore sense — nearby ores glow while Sight lasts");
     }
 
     @Override
@@ -31,12 +36,12 @@ public class KohlModifiersEntry extends PrincipiaEntryProvider {
 
     @Override
     protected GuiSprite entryBackground() {
-        return EntryBackground.CIRCLE_GRAY;
+        return EntryBackground.CIRCLE_GOLD;
     }
 
     @Override
     protected BookIconModel entryIcon() {
-        return this.ptexIcon("kohl");
+        return this.texIcon("kohl_modifiers");
     }
 
     @Override

@@ -1,5 +1,8 @@
 [
   {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
+  },
+  {
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
   },
   {
@@ -15,6 +18,9 @@
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/storage_jar"
   },
   {
+    "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/censer"
+  },
+  {
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet"
   },
   {
@@ -25,6 +31,21 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/kohl_makeup"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/glazed_lamp"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/seep_jar"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/sandals"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/unguent_salve"
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_the_stylus"
@@ -49,6 +70,24 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_separation"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_black_earth"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_incense"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_seep_jar"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_sandals"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_unguent_salve"
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_tablet"
@@ -120,13 +159,7 @@
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_libation_channel"
   },
   {
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
-  },
-  {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_kohl_makeup"
-  },
-  {
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp"
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_shard_tools"

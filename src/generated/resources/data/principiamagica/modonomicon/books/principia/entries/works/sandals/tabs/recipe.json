@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:sandals"
+  },
+  "id": "recipe",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe",
+    "recipe_id_1": "principiamagica:imbuing/sandals"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.works.sandals.tab.recipe.title"
+  }
+}

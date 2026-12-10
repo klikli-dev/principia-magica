@@ -1,5 +1,11 @@
 [
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement_hook",
+    "trigger_target": "principiamagica:works/imbuement",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus",
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus_hook",
     "trigger_target": {
@@ -40,6 +46,14 @@
     "trigger_type": "modonomicon:item_crafted"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/censer",
+    "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/censer_hook",
+    "trigger_target": {
+      "id": "principiamagica:censer"
+    },
+    "trigger_type": "modonomicon:item_crafted"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet",
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet_hook",
     "trigger_target": {
@@ -68,6 +82,46 @@
     "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/kohl_makeup_hook",
     "trigger_target": {
       "id": "principiamagica:kohl_makeup"
+    },
+    "trigger_type": "modonomicon:item_acquired"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth",
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth_hook",
+    "trigger_target": {
+      "id": "principiamagica:black_earth"
+    },
+    "trigger_type": "modonomicon:item_acquired"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/glazed_lamp",
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/glazed_lamp_hook",
+    "trigger_target": {
+      "id": "principiamagica:glazed_lamp"
+    },
+    "trigger_type": "modonomicon:item_acquired"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/seep_jar",
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/seep_jar_hook",
+    "trigger_target": {
+      "id": "principiamagica:seep_jar"
+    },
+    "trigger_type": "modonomicon:item_acquired"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/sandals",
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/sandals_hook",
+    "trigger_target": {
+      "id": "principiamagica:sandals"
+    },
+    "trigger_type": "modonomicon:item_acquired"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/unguent_salve",
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/unguent_salve_hook",
+    "trigger_target": {
+      "id": "principiamagica:unguent_salve"
     },
     "trigger_type": "modonomicon:item_acquired"
   },
@@ -117,6 +171,42 @@
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_separation",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_separation_hook",
     "trigger_target": "principiamagica:khemia/separation",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_black_earth",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_black_earth_hook",
+    "trigger_target": "principiamagica:works/black_earth",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp_hook",
+    "trigger_target": "principiamagica:works/glazed_lamp",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_incense",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_incense_hook",
+    "trigger_target": "principiamagica:works/incense",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_seep_jar",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_seep_jar_hook",
+    "trigger_target": "principiamagica:works/seep_jar",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_sandals",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_sandals_hook",
+    "trigger_target": "principiamagica:works/sandals",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_unguent_salve",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_unguent_salve_hook",
+    "trigger_target": "principiamagica:works/unguent_salve",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
@@ -258,21 +348,9 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement_hook",
-    "trigger_target": "principiamagica:works/imbuement",
-    "trigger_type": "modonomicon:entry_viewed_once"
-  },
-  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_kohl_makeup",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_kohl_makeup_hook",
     "trigger_target": "principiamagica:works/kohl_makeup",
-    "trigger_type": "modonomicon:entry_viewed_once"
-  },
-  {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp_hook",
-    "trigger_target": "principiamagica:works/glazed_lamp",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {

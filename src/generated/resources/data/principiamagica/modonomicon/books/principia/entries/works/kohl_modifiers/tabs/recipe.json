@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:kohl_makeup"
+  },
+  "id": "recipe",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe",
+    "recipe_id_1": "principiamagica:imbuing/kohl_makeup"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.works.kohl_modifiers.tab.recipe.title"
+  }
+}

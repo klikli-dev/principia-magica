@@ -1,0 +1,45 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:works",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_black_earth",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.works.black_earth.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.works.black_earth.description",
+  "icon": {
+    "id": "principiamagica:black_earth"
+  },
+  "id": "principiamagica:works/black_earth",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.works.black_earth.name",
+  "parents": [
+    {
+      "entry": "principiamagica:works/imbuement"
+    },
+    {
+      "entry": "principiamagica:khemia/wabet_basin",
+      "line_enabled": false
+    }
+  ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/works_black_earth"
+  },
+  "sort_number": 3,
+  "x": 0,
+  "y": -2
+}

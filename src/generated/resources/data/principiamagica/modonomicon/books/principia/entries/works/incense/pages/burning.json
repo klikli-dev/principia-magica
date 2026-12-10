@@ -1,0 +1,13 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/works_incense",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_incense/stages/censer"
+  },
+  "id": "burning",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.works.incense.burning.text",
+  "title": "book.principiamagica.principia.works.incense.burning.title"
+}

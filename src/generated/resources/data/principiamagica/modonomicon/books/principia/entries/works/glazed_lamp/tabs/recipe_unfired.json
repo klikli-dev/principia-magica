@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_unfired",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_unfired",
+    "recipe_id_1": "principiamagica:unfired_clay_lamp"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.works.glazed_lamp.tab.recipe_unfired.title"
+  }
+}

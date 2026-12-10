@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:glazed_lamp"
+  },
+  "id": "recipe",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe",
+    "recipe_id_1": "principiamagica:imbuing/glazed_lamp"
+  },
+  "sort_number": 3,
+  "title": {
+    "translate": "book.principiamagica.principia.works.glazed_lamp.tab.recipe.title"
+  }
+}
