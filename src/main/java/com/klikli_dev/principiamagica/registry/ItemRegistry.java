@@ -279,6 +279,11 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> PRINCIPLE_GAUGE = ITEMS.registerSimpleBlockItem("principle_gauge", BlockRegistry.PRINCIPLE_GAUGE);
 
     /**
+     * Black earth, dirt imbued with a Loam core. Tilled with a hoe it becomes farmland that never dries out.
+     */
+    public static final DeferredItem<BlockItem> BLACK_EARTH = ITEMS.registerSimpleBlockItem("black_earth", BlockRegistry.BLACK_EARTH);
+
+    /**
      * Axioms imbued in the trough, before they are dried into axioms.
      */
     public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_farmland",
+  "textures": {
+    "dirt": "principiamagica:block/black_earth",
+    "top": "principiamagica:block/black_earth_farmland_top"
+  }
+}

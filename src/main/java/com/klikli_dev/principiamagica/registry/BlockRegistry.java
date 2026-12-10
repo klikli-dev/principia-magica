@@ -21,6 +21,8 @@ import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
+import com.klikli_dev.principiamagica.content.soil.BlackEarthBlock;
+import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
@@ -215,6 +217,25 @@ public class BlockRegistry {
                     .sound(SoundType.METAL)
                     .noOcclusion()
                     .forceSolidOn());
+
+    /**
+     * Black earth, Kemet soil: dirt imbued with Loam. A hoe tills it into {@link BlackEarthFarmlandBlock}.
+     */
+    public static final DeferredBlock<BlackEarthBlock> BLACK_EARTH = BLOCKS.registerBlock("black_earth", BlackEarthBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DIRT)
+                    .strength(0.5F)
+                    .sound(SoundType.GRAVEL));
+
+    /**
+     * Farmland tilled from black earth. It has no item of its own, like vanilla farmland, and drops black earth.
+     */
+    public static final DeferredBlock<BlackEarthFarmlandBlock> BLACK_EARTH_FARMLAND = BLOCKS.registerBlock("black_earth_farmland", BlackEarthFarmlandBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DIRT)
+                    .strength(0.6F)
+                    .sound(SoundType.GRAVEL)
+                    .randomTicks());
 
     /**
      * Storage block of brass ingots, with the strength and sound of an iron block. It needs a pickaxe to drop.

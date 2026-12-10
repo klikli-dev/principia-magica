@@ -53,6 +53,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.CENSER.get());
         this.add(BlockRegistry.SEEP_JAR.get(), this.createSeepJarTable());
         this.add(BlockRegistry.PRINCIPLE_GAUGE.get(), this.createGaugeTable());
+        this.dropSelf(BlockRegistry.BLACK_EARTH.get());
+        this.add(BlockRegistry.BLACK_EARTH_FARMLAND.get(), this.createFarmlandTable());
         this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
     }
 
@@ -110,6 +112,16 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     /**
+     * Black earth farmland has no item of its own, like vanilla farmland: breaking it drops black earth.
+     */
+    private LootTable.Builder createFarmlandTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.BLACK_EARTH.get())));
+    }
+
+    /**
      * The desk is two halves, and only the scribe half drops the desk item, like the head of a bed. Breaking the offering half drops it too,
      * see {@link ScribesDeskBlock#playerWillDestroy}.
      */
@@ -158,6 +170,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.CENSER.get(),
                 BlockRegistry.SEEP_JAR.get(),
                 BlockRegistry.PRINCIPLE_GAUGE.get(),
+                BlockRegistry.BLACK_EARTH.get(),
+                BlockRegistry.BLACK_EARTH_FARMLAND.get(),
                 BlockRegistry.BRASS_BLOCK.get()
         );
     }

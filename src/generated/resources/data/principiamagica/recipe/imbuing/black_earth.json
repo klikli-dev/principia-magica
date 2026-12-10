@@ -1,0 +1,17 @@
+{
+  "type": "principiamagica:imbuing",
+  "core": [
+    {
+      "principle": "principiamagica:loam"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 50
+  },
+  "input": "minecraft:dirt",
+  "result": {
+    "id": "principiamagica:black_earth"
+  },
+  "time": 200
+}

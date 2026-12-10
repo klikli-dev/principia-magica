@@ -85,6 +85,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("message.principiamagica.principle_gauge.filter_is", "Gauge filter: %s");
         this.add("message.principiamagica.principle_gauge.filter_cleared", "Gauge filter cleared: it reads the fill level");
         this.add("message.principiamagica.principle_gauge.no_filter", "Gauge filter: none, it reads the fill level");
+        this.add("block.principiamagica.black_earth", "Black Earth");
+        this.add("block.principiamagica.black_earth_farmland", "Black Earth Farmland");
 
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");

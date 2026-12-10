@@ -177,6 +177,11 @@ public class PrincipleRecipeProvider implements DataProvider {
                 new ImbuingRecipe.Cost.PerItem(100, true),
                 ItemRegistry.SEEP_JAR.get());
 
+        this.imbuing(consumer, "black_earth", Items.DIRT,
+                Chain.of(link(PrincipleRegistry.LOAM, 1)),
+                new ImbuingRecipe.Cost.PerItem(50, false),
+                ItemRegistry.BLACK_EARTH.get());
+
         // Seeking Scarab recharges with pure Gleam at the Imbuing Trough.
         DataComponentPatch fullScarab = DataComponentPatch.builder()
                 .set(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.FULL)
