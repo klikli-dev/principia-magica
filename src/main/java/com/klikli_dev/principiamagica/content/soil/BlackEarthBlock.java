@@ -33,7 +33,7 @@ public class BlackEarthBlock extends Block {
 
     @Override
     public @Nullable BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility itemAbility, boolean simulate) {
-        if (itemAbility == ItemAbilities.HOE_TILL && HoeItem.onlyIfAirAbove(context)) {
+        if (itemAbility == ItemAbilities.HOE_TILL && context.getItemInHand().canPerformAction(itemAbility) && HoeItem.onlyIfAirAbove(context)) {
             return BlockRegistry.BLACK_EARTH_FARMLAND.get().defaultBlockState();
         }
         return super.getToolModifiedState(state, context, itemAbility, simulate);
