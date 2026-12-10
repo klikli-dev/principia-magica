@@ -1,5 +1,11 @@
 [
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/khemia_drying_slab",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/works_imbuement",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
@@ -33,6 +39,12 @@
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/storage_jar",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/storage_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/principle_gauge",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_crafted/principiamagica/principle_gauge"
     ]
   },
   {
@@ -285,6 +297,31 @@
         "id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel",
         "required_facts": [
           "principiamagica:generated/principia/facts/item_crafted/principiamagica/storage_jar"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/khemia_principle_gauge",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_principle_gauge"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.khemia.principle_gauge.stage.gauge.description"
+          },
+          "icon": {
+            "id": "principiamagica:principle_gauge"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.khemia.principle_gauge.stage.gauge.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/khemia_principle_gauge/stages/gauge",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/principle_gauge"
         ]
       }
     ]
@@ -636,27 +673,6 @@
   },
   {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_sponge",
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
-      }
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_pellets",
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
-      }
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_preserving",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
-    ],
     "required_stages": [
       {
         "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",

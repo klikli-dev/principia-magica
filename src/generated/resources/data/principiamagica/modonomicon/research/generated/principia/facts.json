@@ -1,5 +1,8 @@
 [
   {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
+  },
+  {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
   },
   {
@@ -16,6 +19,9 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/storage_jar"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/principle_gauge"
   },
   {
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/censer"
@@ -72,6 +78,9 @@
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_separation"
   },
   {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_principle_gauge"
+  },
+  {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_black_earth"
   },
   {
@@ -112,9 +121,6 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_clay_phial"
-  },
-  {
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_imbuing_trough"

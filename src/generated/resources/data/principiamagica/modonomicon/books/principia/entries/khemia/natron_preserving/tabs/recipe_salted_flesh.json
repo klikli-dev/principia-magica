@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_salted_flesh",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_salted_flesh",
+    "recipe_id_1": "principiamagica:salted_flesh"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.natron_preserving.tab.recipe_salted_flesh.title"
+  }
+}

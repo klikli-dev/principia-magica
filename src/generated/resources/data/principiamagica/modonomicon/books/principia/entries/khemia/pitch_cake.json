@@ -2,7 +2,7 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
     "width": 26
   },
   "category": "principiamagica:khemia",
@@ -19,7 +19,9 @@
     }
   },
   "description": "book.principiamagica.principia.khemia.pitch_cake.description",
-  "icon": "principiamagica:textures/principle/bitumen.png",
+  "icon": {
+    "id": "principiamagica:pitch_cake"
+  },
   "id": "principiamagica:khemia/pitch_cake",
   "marker_condition": {
     "type": "modonomicon:none"

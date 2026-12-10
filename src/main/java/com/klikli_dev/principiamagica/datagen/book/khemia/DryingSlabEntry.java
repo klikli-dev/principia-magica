@@ -10,6 +10,7 @@ import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import net.minecraft.world.item.Items;
 
 public class DryingSlabEntry extends PrincipiaEntryProvider {
 
@@ -24,6 +25,9 @@ public class DryingSlabEntry extends PrincipiaEntryProvider {
         this.scribePage("scribe", "the sun finishes what the water began");
         this.notebookPage("notebook", "wet works dry on the slab in the light");
         this.craftingTab("recipe", "Drying Slab", "drying_slab");
+        this.notebookPage("more", "the slab also dries mud and kelp");
+        this.dryingTab("recipe_packed_mud", "Packed Mud", "drying/mud", Items.PACKED_MUD);
+        this.dryingTab("recipe_dried_kelp", "Dried Kelp", "drying/kelp", Items.DRIED_KELP);
     }
 
     @Override

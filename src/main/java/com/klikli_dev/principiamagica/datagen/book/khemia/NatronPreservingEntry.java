@@ -9,6 +9,8 @@ import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import net.minecraft.world.item.Items;
 
 public class NatronPreservingEntry extends PrincipiaEntryProvider {
 
@@ -21,7 +23,12 @@ public class NatronPreservingEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "what natron dries, it keeps");
-        this.plannedNotebookPage("notebook", "more drying recipes: mud bricks, natron and rotten flesh into leather, dried kelp, preserved food");
+        this.notebookPage("notebook", "salt with natron, then dry on the drying slab");
+        this.craftingTab("recipe_salted_flesh", "Salted Flesh", "salted_flesh");
+        this.dryingTab("recipe_leather", "Leather", "drying/salted_flesh", Items.LEATHER);
+        this.notebookPage("food", "salted meat dries into cured meat, a filling food that keeps");
+        this.craftingTab("recipe_salted_meat", "Salted Meat", "salted_meat");
+        this.dryingTab("recipe_cured_meat", "Cured Meat", "drying/salted_meat", ItemRegistry.CURED_MEAT.get());
     }
 
     @Override
@@ -31,12 +38,12 @@ public class NatronPreservingEntry extends PrincipiaEntryProvider {
 
     @Override
     protected GuiSprite entryBackground() {
-        return EntryBackground.CIRCLE_GRAY;
+        return EntryBackground.CIRCLE_GOLD;
     }
 
     @Override
     protected BookIconModel entryIcon() {
-        return this.ptexIcon("brine");
+        return this.texIcon("natron_preserving");
     }
 
     @Override

@@ -2,7 +2,7 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
     "width": 26
   },
   "category": "principiamagica:khemia",
@@ -19,7 +19,9 @@
     }
   },
   "description": "book.principiamagica.principia.khemia.principle_gauge.description",
-  "icon": "principiamagica:textures/principle/stele.png",
+  "icon": {
+    "id": "principiamagica:principle_gauge"
+  },
   "id": "principiamagica:khemia/principle_gauge",
   "marker_condition": {
     "type": "modonomicon:none"
@@ -34,6 +36,9 @@
       "line_enabled": false
     }
   ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/khemia_principle_gauge"
+  },
   "sort_number": 19,
   "x": -4,
   "y": 6

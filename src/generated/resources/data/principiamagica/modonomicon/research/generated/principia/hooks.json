@@ -1,5 +1,11 @@
 [
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab_hook",
+    "trigger_target": "principiamagica:khemia/drying_slab",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement_hook",
     "trigger_target": "principiamagica:works/imbuement",
@@ -42,6 +48,14 @@
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/storage_jar_hook",
     "trigger_target": {
       "id": "principiamagica:storage_jar"
+    },
+    "trigger_type": "modonomicon:item_crafted"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/principle_gauge",
+    "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/principle_gauge_hook",
+    "trigger_target": {
+      "id": "principiamagica:principle_gauge"
     },
     "trigger_type": "modonomicon:item_crafted"
   },
@@ -174,6 +188,12 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_principle_gauge",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_principle_gauge_hook",
+    "trigger_target": "principiamagica:khemia/principle_gauge",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/works_black_earth",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_black_earth_hook",
     "trigger_target": "principiamagica:works/black_earth",
@@ -255,12 +275,6 @@
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_clay_phial",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_clay_phial_hook",
     "trigger_target": "principiamagica:khemia/clay_phial",
-    "trigger_type": "modonomicon:entry_viewed_once"
-  },
-  {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab_hook",
-    "trigger_target": "principiamagica:khemia/drying_slab",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {

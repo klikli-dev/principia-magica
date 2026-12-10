@@ -2,24 +2,39 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gray",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
     "width": 26
   },
   "category": "principiamagica:khemia",
   "condition": {
-    "type": "modonomicon:research_node_unlocked",
-    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_preserving",
-    "tooltip": {
-      "translate": "tooltip.modonomicon.condition.entry_unlocked",
-      "with": [
-        {
-          "translate": "book.principiamagica.principia.khemia.natron_preserving.name"
+    "type": "modonomicon:and",
+    "children": [
+      {
+        "type": "modonomicon:research_node_unlocked",
+        "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/khemia_drying_slab",
+        "tooltip": {
+          "translate": "tooltip.modonomicon.condition.entry_unlocked",
+          "with": [
+            {
+              "translate": "book.principiamagica.principia.khemia.drying_slab.name"
+            }
+          ]
         }
-      ]
-    }
+      },
+      {
+        "type": "modonomicon:research_stage_completed",
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+      },
+      {
+        "type": "modonomicon:research_stage_completed",
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+      }
+    ]
   },
   "description": "book.principiamagica.principia.khemia.natron_preserving.description",
-  "icon": "principiamagica:textures/principle/brine.png",
+  "icon": "principiamagica:textures/gui/book/icon/natron_preserving.png",
   "id": "principiamagica:khemia/natron_preserving",
   "marker_condition": {
     "type": "modonomicon:none"

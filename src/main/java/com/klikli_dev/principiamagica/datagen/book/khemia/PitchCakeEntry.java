@@ -9,6 +9,7 @@ import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class PitchCakeEntry extends PrincipiaEntryProvider {
 
@@ -21,7 +22,8 @@ public class PitchCakeEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a fire that will not go out");
-        this.plannedNotebookPage("notebook", "a fuel cake of pitch that burns several times longer than coal, also in the Fire Lift");
+        this.notebookPage("notebook", "pitch pressed with charcoal burns four times as long as coal; works in furnaces and the fire lift");
+        this.craftingTab("recipe", "Pitch Cake", "pitch_cake");
     }
 
     @Override
@@ -31,12 +33,12 @@ public class PitchCakeEntry extends PrincipiaEntryProvider {
 
     @Override
     protected GuiSprite entryBackground() {
-        return EntryBackground.SQUARE_GRAY;
+        return EntryBackground.SQUARE_GOLD;
     }
 
     @Override
     protected BookIconModel entryIcon() {
-        return this.ptexIcon("bitumen");
+        return BookIconModel.create(ItemRegistry.PITCH_CAKE.get());
     }
 
     @Override

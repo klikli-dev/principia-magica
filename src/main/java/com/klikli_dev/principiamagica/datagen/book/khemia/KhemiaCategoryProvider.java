@@ -36,14 +36,14 @@ public class KhemiaCategoryProvider extends CategoryProvider {
      * vessel entries stay cross-parents without lines, as lined parents would draw long lines across the whole tree.
      *
              x=-4              x=-2                   x=0                  x=2                x=4        x=6              x=8
-y=-8                                                natron_pellets(planned)                       brass
+y=-8                                                natron_pellets                          brass
 y=-6                natron_sponge         natron                                            metal_refining
-y=-4                natron_preserving(pl.)                         crystallisation
-y=-2                                                drying_slab         imbuing_trough       pitch          pitch_cake(pl.)
+y=-4                natron_preserving                        crystallisation
+y=-2                                                drying_slab         imbuing_trough       pitch          pitch_cake
 y=0                 offerings             libation_slab       spout_and_jar
 y=2   nemset_jar                                            clay_phial                                          alembic
 y=4                         storage_jar                                             separation                 libation_channel  fire_lift
-y=6   principle_gauge(planned)  vessel_tap            steeping_jar                                          wabet_basin
+y=6   principle_gauge  vessel_tap            steeping_jar                                          wabet_basin
 y=8                                                natron_bed            sema_table
      */
     @Override
@@ -86,10 +86,22 @@ y=8                                                natron_bed            sema_ta
         var natronPellets = this.add(new NatronPelletsEntry(this).generate());
         this.layout().entry(natronPellets).at(0, -8);
         natronPellets.withParent(natron);
+        // An explicit condition replaces the generated hierarchy research, so both gates are combined here. Natron
+        // has research, so its hierarchy gate is completion of its last stage (seshta); the extra gate is the same
+        // stage, spelled out as its own child so both gates visibly apply.
+        natronPellets.withCondition(this.condition().and(
+                PrincipiaEntryProvider.stageCompletedCondition("khemia/natron", "seshta"),
+                PrincipiaEntryProvider.stageCompletedCondition("khemia/natron", "seshta")));
 
         var natronPreserving = this.add(new NatronPreservingEntry(this).generate());
         this.layout().entry(natronPreserving).at(-2, -4);
         natronPreserving.withParent(dryingSlab).withParent(natron);
+        // As above, both gates are combined: the hierarchy gates are drying_slab viewed once (it has no research)
+        // and natron's seshta stage completed (its research completion), plus the extra seshta gate.
+        natronPreserving.withCondition(this.condition().and(
+                this.research().entryViewedOnce(dryingSlab),
+                PrincipiaEntryProvider.stageCompletedCondition("khemia/natron", "seshta"),
+                PrincipiaEntryProvider.stageCompletedCondition("khemia/natron", "seshta")));
 
         var metalRefining = this.add(new MetalRefiningEntry(this).generate());
         this.layout().entry(metalRefining).at(4, -6);
