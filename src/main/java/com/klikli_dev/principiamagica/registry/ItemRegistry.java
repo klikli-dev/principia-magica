@@ -19,6 +19,7 @@ import com.klikli_dev.principiamagica.content.golem.item.ImprintTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
+import com.klikli_dev.principiamagica.content.item.NatronPelletsItem;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
@@ -35,6 +36,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -151,6 +153,13 @@ public class ItemRegistry {
      * Natron, crystallised from sand. Crafting ingredient for the Wabet Basin, Natron Bed, Natron Sponge and Seeking Scarab.
      */
     public static final DeferredItem<Item> NATRON = registerStackable("natron", MATERIAL_STACK_SIZE);
+
+    /**
+     * Natron pellets, pressed with sugar: eaten, they wash out every harmful effect. Always edible and quick to eat.
+     */
+    public static final DeferredItem<NatronPelletsItem> NATRON_PELLETS = ITEMS.registerItem("natron_pellets", p -> new NatronPelletsItem(p
+            .food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build(),
+                    Consumable.builder().consumeSeconds(0.8F).build())));
 
     /**
      * Pitch, imbued from charcoal with bitumen.

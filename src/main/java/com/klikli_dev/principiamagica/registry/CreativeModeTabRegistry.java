@@ -56,6 +56,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.AXIOM_TABLET.get());
                 output.accept(ItemRegistry.QUICKENED_CLAY.get());
                 output.accept(ItemRegistry.NATRON.get());
+                output.accept(ItemRegistry.NATRON_PELLETS.get());
                 output.accept(ItemRegistry.PITCH.get());
                 output.accept(ItemRegistry.PITCH_CAKE.get());
                 output.accept(ItemRegistry.CRUDE_KOHL.get());

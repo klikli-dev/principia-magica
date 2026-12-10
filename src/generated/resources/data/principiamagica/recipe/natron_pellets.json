@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "principiamagica:natron",
+    "principiamagica:natron",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "count": 3,
+    "id": "principiamagica:natron_pellets"
+  }
+}

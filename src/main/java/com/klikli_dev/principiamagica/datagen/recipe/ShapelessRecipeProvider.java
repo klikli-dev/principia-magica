@@ -86,6 +86,8 @@ public class ShapelessRecipeProvider implements DataProvider {
 
         this.shapeless(consumer, ItemRegistry.PITCH_CAKE.get(), 1, List.of(ItemRegistry.PITCH.get(), ItemRegistry.PITCH.get(), Items.CHARCOAL));
 
+        this.shapeless(consumer, ItemRegistry.NATRON_PELLETS.get(), 3, List.of(ItemRegistry.NATRON.get(), ItemRegistry.NATRON.get(), Items.SUGAR));
+
         this.shapeless(consumer, ItemRegistry.BRASS_NUGGET.get(), 9, List.of(ItemRegistry.BRASS_INGOT.get()));
         this.shapelessIngredients(consumer, PrincipiaMagica.loc("brass_ingot_from_nuggets"), ItemRegistry.BRASS_INGOT.get(), 1,
                 List.of(Ingredient.of(ItemRegistry.BRASS_NUGGET.get()), Ingredient.of(ItemRegistry.BRASS_NUGGET.get()),

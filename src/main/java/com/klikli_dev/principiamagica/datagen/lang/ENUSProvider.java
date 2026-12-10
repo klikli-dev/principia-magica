@@ -173,6 +173,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.axiom_tablet", "Axiom Tablet");
         this.add("item.principiamagica.quickened_clay", "Quickened Clay");
         this.add("item.principiamagica.natron", "Natron");
+        this.add("item.principiamagica.natron_pellets", "Natron Pellets");
         this.add("item.principiamagica.seshta_papyrus", "Seshta Papyrus");
         this.add("item.principiamagica.weathered_seshta_tablet", "Weathered Seshta Tablet");
         this.add("item.principiamagica.complete_seshta_tablet", "Complete Seshta Tablet");
