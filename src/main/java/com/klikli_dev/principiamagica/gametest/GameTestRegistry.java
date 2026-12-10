@@ -666,6 +666,33 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_MESSAGE_READS_OPEN_SLOT =
             TEST_FUNCTIONS.register("sight_message_reads_open_slot", () -> SightGameTests::messageReadsOpenSlot);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_GLEAM_GRANTS_NIGHT_VISION =
+            TEST_FUNCTIONS.register("sight_kohl_gleam_grants_night_vision", () -> SightGameTests::kohlGleamGrantsNightVision);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_WITHOUT_MODIFIERS_GRANTS_ONLY_SIGHT =
+            TEST_FUNCTIONS.register("sight_kohl_without_modifiers_grants_only_sight", () -> SightGameTests::kohlWithoutModifiersGrantsOnlySight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_CRUDE_KOHL_GRANTS_ONLY_SIGHT =
+            TEST_FUNCTIONS.register("sight_crude_kohl_grants_only_sight", () -> SightGameTests::crudeKohlGrantsOnlySight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_SAP_EXTENDS_BLOCK_REACH =
+            TEST_FUNCTIONS.register("sight_kohl_sap_extends_block_reach", () -> SightGameTests::kohlSapExtendsBlockReach);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_SAP_EXTENDS_ENTITY_REACH =
+            TEST_FUNCTIONS.register("sight_kohl_sap_extends_entity_reach", () -> SightGameTests::kohlSapExtendsEntityReach);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_PERKS_CLEAR_WHEN_SIGHT_ENDS =
+            TEST_FUNCTIONS.register("sight_kohl_perks_clear_when_sight_ends", () -> SightGameTests::kohlPerksClearWhenSightEnds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_PERKS_EXPIRE_WITH_SIGHT =
+            TEST_FUNCTIONS.register("sight_kohl_perks_expire_with_sight", () -> SightGameTests::kohlPerksExpireWithSight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_PERK_REACH_AND_RADIUS_SCALE =
+            TEST_FUNCTIONS.register("sight_kohl_perk_reach_and_radius_scale", () -> SightGameTests::kohlPerkReachAndRadiusScale);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_FINDS_ORES_WITHIN_RADIUS =
+            TEST_FUNCTIONS.register("sight_ore_sense_finds_ores_within_radius", () -> SightGameTests::oreSenseFindsOresWithinRadius);
+
     // --- Sight preview ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_FAVOURS_FIRST_FOCUS =
