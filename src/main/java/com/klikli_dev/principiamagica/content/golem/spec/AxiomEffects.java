@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.spec;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
+import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
@@ -58,26 +59,14 @@ public final class AxiomEffects {
      * @return how many units of the primal the principle contains: 1 for the primal itself, the sum over the components for a compound or exalted principle, 0 if the principle does not contain it
      */
     public static int primalShare(Holder<Principle> principle, ResourceKey<Principle> primal) {
-        if (principle.is(primal)) {
-            return 1;
-        }
-
-        int share = 0;
-        for (Holder<Principle> component : principle.value().components()) {
-            share += primalShare(component, primal);
-        }
-        return share;
+        return ImbuementStrength.primalShare(principle, primal);
     }
 
     /**
      * @return the strength of the primal in the modifiers of the imbuement
      */
     public static int strength(Imbuement imbuement, ResourceKey<Principle> primal) {
-        int strength = 0;
-        for (Link link : imbuement.modifiers()) {
-            strength += link.multiplicity() * primalShare(link.principle(), primal);
-        }
-        return strength;
+        return ImbuementStrength.strength(imbuement, primal);
     }
 
     /**
