@@ -228,7 +228,8 @@ public class BlockRegistry {
                     .sound(SoundType.GRAVEL));
 
     /**
-     * Farmland tilled from black earth. It has no item of its own, like vanilla farmland, and drops black earth.
+     * Farmland tilled from black earth. Unlike vanilla farmland it has its own item, so it can be placed directly from the
+     * creative tab and shows in JEI; broken, it still drops black earth.
      */
     public static final DeferredBlock<BlackEarthFarmlandBlock> BLACK_EARTH_FARMLAND = BLOCKS.registerBlock("black_earth_farmland", BlackEarthFarmlandBlock::new,
             () -> BlockBehaviour.Properties.of()

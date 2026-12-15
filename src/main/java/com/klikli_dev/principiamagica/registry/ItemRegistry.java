@@ -27,6 +27,7 @@ import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
+import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.sight.KohlMakeupItem;
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
@@ -282,6 +283,13 @@ public class ItemRegistry {
      * Black earth, dirt imbued with a Loam chain. Tilled with a hoe it becomes farmland that never dries out.
      */
     public static final DeferredItem<BlockItem> BLACK_EARTH = ITEMS.registerSimpleBlockItem("black_earth", BlockRegistry.BLACK_EARTH);
+
+    /**
+     * The farmland tilled from black earth, as an item: places the farmland directly (falling back to black earth where the
+     * farmland cannot survive, see {@link BlackEarthFarmlandBlock#getStateForPlacement}). Vanilla farmland has no item, this
+     * one exists so the farmland is reachable from the creative tab and JEI; breaking it still drops black earth.
+     */
+    public static final DeferredItem<BlockItem> BLACK_EARTH_FARMLAND = ITEMS.registerSimpleBlockItem("black_earth_farmland", BlockRegistry.BLACK_EARTH_FARMLAND);
 
     /**
      * Axioms imbued in the trough, before they are dried into axioms.

@@ -11,9 +11,17 @@ import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientHelper;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientRenderer;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientType;
+import com.klikli_dev.principiamagica.content.archaeology.relic.EncrustedRelicItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.TeachingOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.TeachingOstracon;
+import com.klikli_dev.principiamagica.content.archaeology.seal.Attunement;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
+import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
@@ -34,6 +42,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -59,6 +68,14 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         }
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_HARVEST.get(), DataComponentRegistry.IMBUEMENT.get());
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_FELLING.get(), DataComponentRegistry.IMBUEMENT.get());
+        // The other component-carrying stacks of the creative tab, each variant its own ingredient: a filled phial per
+        // libation, a seal per attunement, and the finds and papyruses per payload, item, chain and seshta.
+        registration.registerFromDataComponentTypes(ItemRegistry.CLAY_PHIAL.get(), DataComponentRegistry.STORED_LIBATION.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.CYLINDER_SEAL.get(), DataComponentRegistry.CYLINDER_SEAL_DATA.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.TEACHING_OSTRACON.get(), DataComponentRegistry.OSTRACON_ITEM.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.FORMULA_OSTRACON.get(), DataComponentRegistry.OSTRACON_CHAIN.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.ENCRUSTED_RELIC.get(), DataComponentRegistry.RELIC_PAYLOAD.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.SESHTA_PAPYRUS.get(), DataComponentRegistry.SESHTA_PAPYRUS.get(), DataComponentRegistry.UNBOUND_SESHTA.get());
     }
 
     /**
@@ -68,6 +85,18 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     public void registerExtraIngredients(IExtraIngredientRegistration registration) {
         List<ItemStack> extras = new ArrayList<>(ImbuedVariants.allVariantStacks());
         extras.addAll(ImbuedVariants.driedVariantStacks());
+        // The filled phials of the creative tab, one full phial per principle, and the working stacks of the finds and
+        // papyruses: the representatives of the creative tab (the dirt ostraca and relic, the seals per attunement).
+        PrincipiaMagicaRegistries.PRINCIPLE.listElements().forEach(principle -> extras.add(ClayPhialItem.createFilled(principle)));
+        for (Attunement attunement : Attunement.values()) {
+            extras.add(CylinderSealItem.create(attunement));
+        }
+        Offerings.get(Items.DIRT).ifPresent(offering -> {
+            extras.add(EncrustedRelicItem.create(new TeachingOstracon(BuiltInRegistries.ITEM.getKey(Items.DIRT))));
+            extras.add(TeachingOstraconItem.create(BuiltInRegistries.ITEM.getKey(Items.DIRT)));
+            extras.add(FormulaOstraconItem.create(offering.chain()));
+        });
+        extras.add(SeshtaPapyrusItem.unboundTemplate(PrincipiaMagica.loc("natron")).create());
         registration.addExtraItemStacks(extras);
     }
 

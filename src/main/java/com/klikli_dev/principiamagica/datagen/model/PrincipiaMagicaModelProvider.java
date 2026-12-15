@@ -92,6 +92,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.createTrivialCube(BlockRegistry.BRASS_BLOCK.get());
         blockModels.createTrivialCube(BlockRegistry.BLACK_EARTH.get());
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.BLACK_EARTH_FARMLAND.get(), plainVariant("black_earth_farmland")));
+        itemModels.itemModelOutput.accept(ItemRegistry.BLACK_EARTH_FARMLAND.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/black_earth_farmland")));
         itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_HARVEST.get(), ModelTemplates.FLAT_ITEM);
