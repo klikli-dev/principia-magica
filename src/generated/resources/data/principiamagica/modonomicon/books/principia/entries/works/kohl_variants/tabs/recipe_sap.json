@@ -1,0 +1,23 @@
+{
+  "anchor": "sap",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:kohl_makeup"
+  },
+  "id": "recipe_sap",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_sap",
+    "recipe_id_1": "principiamagica:imbuing/kohl_makeup_sap",
+    "recipe_id_2": "principiamagica:imbuing/kohl_makeup_sap_2"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.works.kohl_variants.tab.recipe_sap.title"
+  }
+}

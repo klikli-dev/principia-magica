@@ -815,7 +815,7 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_kohl_modifiers",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_kohl_variants",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/works_kohl_makeup"
     ]

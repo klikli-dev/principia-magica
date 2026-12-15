@@ -32,7 +32,7 @@ public class WorksCategoryProvider extends CategoryProvider {
      * Layout per the book spec. Coordinates are (x, y) with y growing downwards; entries sit on an even grid, two units apart.
      *
             x=-4              x=-2            x=0               x=2             x=4
-y=-2        kohl_modifiers   kohl_makeup     black_earth       glazed_lamp     incense
+y=-2        kohl_variants    kohl_makeup     black_earth       glazed_lamp     incense
 y=0                                    imbuement
 y=2         sandals          shard_tools(planned)              seep_jar
 y=4                                    unguent_salve
@@ -46,9 +46,9 @@ y=4                                    unguent_salve
         this.layout().entry(kohlMakeup).at(-2, -2);
         kohlMakeup.withParent(imbuement).withParent(PrincipiaEntryProvider.crossParent("first_principles/sight"));
 
-        var kohlModifiers = this.add(new KohlModifiersEntry(this).generate());
-        this.layout().entry(kohlModifiers).at(-4, -2);
-        kohlModifiers.withParent(kohlMakeup);
+        var kohlVariants = this.add(new KohlVariantsEntry(this).generate());
+        this.layout().entry(kohlVariants).at(-4, -2);
+        kohlVariants.withParent(kohlMakeup);
 
         var blackEarth = this.add(new BlackEarthEntry(this).generate());
         this.layout().entry(blackEarth).at(0, -2);

@@ -158,6 +158,16 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
     }
 
     /**
+     * Adds a tab opening two imbuing recipes on one native imbuing page: an item and its longer-chain variant, or the
+     * single and doubled variant of one primal. The title is the output's name, the icon the output item.
+     */
+    protected void imbuingTab(String tabId, String title, String recipeId, String recipeId2, ItemLike icon) {
+        this.recipeTab(tabId, title, BookImbuingRecipePageModel.create()
+                .withRecipeId1(PrincipiaMagica.loc(recipeId))
+                .withRecipeId2(PrincipiaMagica.loc(recipeId2)), icon);
+    }
+
+    /**
      * Adds a tab opening the drying recipe with the given id on a native drying page. The title is the output's
      * name, the icon the output item.
      */
