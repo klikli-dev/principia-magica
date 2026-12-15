@@ -805,7 +805,7 @@
   "book.principiamagica.principia.works.sandals.variants.title": "Notebook",
   "book.principiamagica.principia.works.seep_jar.description": "",
   "book.principiamagica.principia.works.seep_jar.name": "Seep Jar",
-  "book.principiamagica.principia.works.seep_jar.notebook.text": "Placeholder: An empty storage jar imbued with the exact Mire chain (100 Ka) becomes a seep jar; a jar holding libation is refused. Placed, it seeps 50 mB of water every 20 ticks into a 1000 mB tank and pushes the water into the block directly below, so set above a libation slab it keeps the slab filled.",
+  "book.principiamagica.principia.works.seep_jar.notebook.text": "Placeholder: An empty storage jar imbued with the exact Mire chain (100 Ka) becomes a seep jar; a jar holding libation is refused. Placed, it seeps 50 mB of water every 20 ticks into a 1000 mB tank and streams the water to every water-receiving block within five blocks of it — a libation slab's water slot, a cauldron, a tank of another making — the block directly below included, but never another seep jar. Several receivers share the water, and a stream of water arcs from the jar's mouth to each receiver that took some. Set above a libation slab it keeps the slab filled, even with the slab a few blocks to the side.",
   "book.principiamagica.principia.works.seep_jar.notebook.title": "Notebook",
   "book.principiamagica.principia.works.seep_jar.sap.text": "Placeholder: Mire chain plus Sap: faster seeping, 50% more per Sap link, 75 mB a cycle with one and 100 with two instead of 50.",
   "book.principiamagica.principia.works.seep_jar.sap.title": "Notebook",

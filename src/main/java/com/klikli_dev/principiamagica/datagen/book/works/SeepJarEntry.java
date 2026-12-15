@@ -22,7 +22,7 @@ public class SeepJarEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a jar that weeps water");
-        this.notebookPage("notebook", "An empty storage jar imbued with the exact Mire chain (100 Ka) becomes a seep jar; a jar holding libation is refused. Placed, it seeps 50 mB of water every 20 ticks into a 1000 mB tank and pushes the water into the block directly below, so set above a libation slab it keeps the slab filled.");
+        this.notebookPage("notebook", "An empty storage jar imbued with the exact Mire chain (100 Ka) becomes a seep jar; a jar holding libation is refused. Placed, it seeps 50 mB of water every 20 ticks into a 1000 mB tank and streams the water to every water-receiving block within five blocks of it — a libation slab's water slot, a cauldron, a tank of another making — the block directly below included, but never another seep jar. Several receivers share the water, and a stream of water arcs from the jar's mouth to each receiver that took some. Set above a libation slab it keeps the slab filled, even with the slab a few blocks to the side.");
         this.imbuingTab("recipe", "Seep Jar", "imbuing/seep_jar", ItemRegistry.SEEP_JAR.get());
         this.stage("seep", s -> s
                 .title("A jar that weeps")
