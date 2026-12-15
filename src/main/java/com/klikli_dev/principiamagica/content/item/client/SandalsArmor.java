@@ -33,11 +33,11 @@ import java.util.Set;
  * foot open. The rest of the humanoid mesh is emptied with {@link PartDefinition#retainExactParts}, as the vanilla armor meshes do for the feet
  * slot, so only the sandal boxes draw, and they follow the leg part like any armor.
  * <p>
- * Adult, in the leg part's space (pivot at the hip, y down, the leg box is 4 wide, 12 long and 4 deep, front toward +z): the sole is
- * {@code addBox(-2.5, 11, -2, 5, 1, 5)}, 1 thick with its bottom at the floor and a toe 1 past the leg at the front; the strap is
- * {@code addBox(-2.5, 9, 0, 5, 2, 3)}, its top 3 above the floor over the front 3 of the foot. The left leg mirrors the right, as the vanilla leg
+ * Adult, in the leg part's space (pivot at the hip, y down, the leg box is 4 wide, 12 long and 4 deep, front toward -Z): the sole is
+ * {@code addBox(-2.5, 11, -3, 5, 1, 5)}, 1 thick with its bottom at the floor and a toe 1 past the leg at the front; the strap is
+ * {@code addBox(-2.5, 9, -3, 5, 2, 3)}, its top 3 above the floor over the front 3 of the foot. The left leg mirrors the right, as the vanilla leg
  * does. Baby, in the foot part's space (child of the baby leg part): the sole is {@code addBox(-2.5, 3, -2, 4, 1, 4)} and the strap
- * {@code addBox(-2.5, 2, 0, 4, 1, 2)} of the right foot, and mirrored at x {@code -1.5} for the left foot, whose leg sits half a unit further right.
+ * {@code addBox(-2.5, 2, -2, 4, 1, 2)} of the right foot, and mirrored at x {@code -1.5} for the left foot, whose leg sits half a unit further right.
  * <p>
  * Texture layout on {@code textures/entity/equipment/humanoid/sandals.png} (64x32), both legs sharing the regions, the left leg mirrored: the sole
  * at texOffs (0, 0), 5x1x5: top x 5-10, y 0-5; bottom x 10-15, y 0-5; the four sides at y 5-6 (x 0-5, 5-10, 10-15, 15-20). The strap at texOffs
@@ -81,12 +81,12 @@ public final class SandalsArmor {
         MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-2.5F, 11.0F, -2.0F, 5.0F, 1.0F, 5.0F)
-                        .texOffs(0, 8).addBox(-2.5F, 9.0F, 0.0F, 5.0F, 2.0F, 3.0F),
+                        .texOffs(0, 0).addBox(-2.5F, 11.0F, -3.0F, 5.0F, 1.0F, 5.0F)
+                        .texOffs(0, 8).addBox(-2.5F, 9.0F, -3.0F, 5.0F, 2.0F, 3.0F),
                 PartPose.offset(-1.9F, 12.0F, 0.0F));
         root.addOrReplaceChild("left_leg", CubeListBuilder.create().mirror()
-                        .texOffs(0, 0).addBox(-2.5F, 11.0F, -2.0F, 5.0F, 1.0F, 5.0F)
-                        .texOffs(0, 8).addBox(-2.5F, 9.0F, 0.0F, 5.0F, 2.0F, 3.0F),
+                        .texOffs(0, 0).addBox(-2.5F, 11.0F, -3.0F, 5.0F, 1.0F, 5.0F)
+                        .texOffs(0, 8).addBox(-2.5F, 9.0F, -3.0F, 5.0F, 2.0F, 3.0F),
                 PartPose.offset(1.9F, 12.0F, 0.0F));
         root.retainExactParts(Set.of("left_leg", "right_leg"));
         return mesh;
@@ -117,11 +117,11 @@ public final class SandalsArmor {
                 .texOffs(18, 17).addBox(-1.0F, -0.2F, -2.0F, 3.0F, 4.0F, 3.0F), PartPose.offset(-1.5F, 20.0F, 0.5F));
         leftLeg.addOrReplaceChild("right_foot", CubeListBuilder.create()
                         .texOffs(0, 0).addBox(-2.5F, 3.0F, -2.0F, 4.0F, 1.0F, 4.0F)
-                        .texOffs(0, 8).addBox(-2.5F, 2.0F, 0.0F, 4.0F, 1.0F, 2.0F),
+                        .texOffs(0, 8).addBox(-2.5F, 2.0F, -2.0F, 4.0F, 1.0F, 2.0F),
                 PartPose.ZERO);
         rightLeg.addOrReplaceChild("left_foot", CubeListBuilder.create().mirror()
                         .texOffs(0, 0).addBox(-1.5F, 3.0F, -2.0F, 4.0F, 1.0F, 4.0F)
-                        .texOffs(0, 8).addBox(-1.5F, 2.0F, 0.0F, 4.0F, 1.0F, 2.0F),
+                        .texOffs(0, 8).addBox(-1.5F, 2.0F, -2.0F, 4.0F, 1.0F, 2.0F),
                 PartPose.ZERO);
         head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         root.retainExactParts(Set.of("left_foot", "right_foot"));
