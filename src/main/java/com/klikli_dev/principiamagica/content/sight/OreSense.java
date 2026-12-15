@@ -18,8 +18,8 @@ import java.util.List;
 
 /**
  * The ore sense of the Sight: which blocks count as ores, and where they lie around the player. Shared by the client, which
- * highlights them, see the client sight rendering, and the GameTests, which check the scan. The radius comes from the Silt
- * strength of the kohl perks, see {@link KohlPerks#oreSenseRadius()}.
+ * glints them through the cover like the suspicious blocks, see the client sight rendering, and the GameTests, which check the scan. The radius
+ * comes from the Silt strength of the kohl perks, see {@link KohlPerks#oreSenseRadius()}.
  */
 public final class OreSense {
 
@@ -44,7 +44,7 @@ public final class OreSense {
     public static final int MAX_RADIUS = 12;
 
     /**
-     * The most ores a scan reports, the nearest ones. Bounds the highlight a dense vein can draw.
+     * The most ores a scan reports, the nearest ones. Bounds the glints a dense vein can draw.
      */
     public static final int MAX_RESULTS = 256;
 

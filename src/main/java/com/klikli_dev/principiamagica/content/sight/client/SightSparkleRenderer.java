@@ -32,6 +32,7 @@ import java.util.SequencedMap;
  * <p>
  * A slot twinkles in a triangle over its life, and swells in a sine. The fade of the glint and the distance fade set the alpha of its sprite, so a
  * glint fades in and out, and the far ones thin out. The sparkles are tinted with the Sight blue, lightened toward white so their cores read as light.
+ * The sparkles of a sensed ore, see {@link SightGlints#setOreGlints}, are tinted warm instead, so ores read apart from suspicious blocks.
  * <p>
  * Client only, and not covered by GameTests. The placement and the lifecycle are tested, see {@code SightGlintGameTests}.
  */
@@ -67,6 +68,13 @@ public final class SightSparkleRenderer {
     private static final float RED = lighten((SightEffect.COLOR >> 16) & 0xFF);
     private static final float GREEN = lighten((SightEffect.COLOR >> 8) & 0xFF);
     private static final float BLUE = lighten(SightEffect.COLOR & 0xFF);
+
+    /**
+     * How far the green and blue channels of an ore's sparkles are scaled down from the Sight blue, so the ore tint reads warm gold against the
+     * blue-white of a suspicious block's sparkles.
+     */
+    private static final float ORE_GREEN_TINT = 0.8F;
+    private static final float ORE_BLUE_TINT = 0.45F;
 
     private MultiBufferSource.@Nullable BufferSource buffers;
 
@@ -135,6 +143,8 @@ public final class SightSparkleRenderer {
                           Vec3 camera, Vector3fc left, Vector3fc up, float alpha, float partialTick) {
         BlockPos pos = glint.target;
         SightSparkles sparkles = glint.sparkles;
+        float green = glint.ore ? GREEN * ORE_GREEN_TINT : GREEN;
+        float blue = glint.ore ? BLUE * ORE_BLUE_TINT : BLUE;
         for (int slot = 0; slot < SightSparkles.SLOT_COUNT; slot++) {
             float progress = sparkles.progress(slot, partialTick);
             float sparkleAlpha = PEAK_ALPHA * SightSparkles.envelope(progress) * alpha;
@@ -146,7 +156,7 @@ public final class SightSparkleRenderer {
             double x = pos.getX() + sparkles.position(slot, 0) - camera.x;
             double y = pos.getY() + sparkles.position(slot, 1) + SightSparkles.rise(progress) - camera.y;
             double z = pos.getZ() + sparkles.position(slot, 2) - camera.z;
-            int argb = ARGB.colorFromFloat(sparkleAlpha, RED, GREEN, BLUE);
+            int argb = ARGB.colorFromFloat(sparkleAlpha, RED, green, blue);
             quad(slot % 2 == 0 ? first : second, pose, x, y, z, left, up, halfSize, argb);
         }
     }

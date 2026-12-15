@@ -27,7 +27,7 @@ public class KohlVariantsEntry extends PrincipiaEntryProvider {
         this.imbuingTab("recipe_gleam", "Kohl Makeup", "imbuing/kohl_makeup_gleam", "imbuing/kohl_makeup_gleam_2", ItemRegistry.KOHL_MAKEUP.get());
         this.notebookPage("sap", "Kohl chain plus Sap once or twice: the gaze reaches 2 blocks further per Sap link during Sight, 4 blocks with the doubled variant.");
         this.imbuingTab("recipe_sap", "Kohl Makeup", "imbuing/kohl_makeup_sap", "imbuing/kohl_makeup_sap_2", ItemRegistry.KOHL_MAKEUP.get());
-        this.notebookPage("silt", "Kohl chain plus Silt once or twice: ores (c:ores) within 4 blocks plus 2 per Silt link glow through walls while Sight lasts, 6 blocks for one link and 8 for two, capped at 12.");
+        this.notebookPage("silt", "Kohl chain plus Silt once or twice: ores (c:ores) within 4 blocks plus 2 per Silt link glint through the cover while Sight lasts, like suspicious sand and gravel, only warm-tinted: 6 blocks for one link and 8 for two, capped at 12.");
         this.imbuingTab("recipe_silt", "Kohl Makeup", "imbuing/kohl_makeup_silt", "imbuing/kohl_makeup_silt_2", ItemRegistry.KOHL_MAKEUP.get());
     }
 

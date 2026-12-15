@@ -16,13 +16,16 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, and the sparkles of each of them,
- * see {@link SightSparkles}. {@link SightSparkleRenderer} draws the sparkles, and this class ticks them.
+ * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, the ores the Silt perk senses, see
+ * {@link SightOres}, and the sparkles of each of them, see {@link SightSparkles}. {@link SightSparkleRenderer} draws the sparkles, and this class
+ * ticks them.
  * <p>
  * The scan is incremental and cached. Each client tick checks a budget of blocks from a cube around the player, the sweep, and keeps the
  * glints it finds. A sweep of the cube takes {@code volume / budget} ticks, so a block change is seen within one sweep, without a hook on
@@ -52,6 +55,12 @@ public final class SightGlints {
     private static final Map<BlockPos, Glint> GLINTS = new HashMap<>();
 
     /**
+     * The glints of the sensed ores, fed in by {@link SightOres} at each of its scans, see {@link #setOreGlints}. Drawn and faded like the
+     * suspicious glints, only warm-tinted, see {@link SightSparkleRenderer}.
+     */
+    private static final Map<BlockPos, Glint> ORE_GLINTS = new HashMap<>();
+
+    /**
      * The glints that are fading out: lost, but not yet gone.
      */
     private static final List<Glint> RETIRING = new ArrayList<>();
@@ -78,6 +87,7 @@ public final class SightGlints {
      */
     public static void reset() {
         GLINTS.clear();
+        ORE_GLINTS.clear();
         RETIRING.clear();
         frameCount = 0;
         sweepRadius = 0;
@@ -92,8 +102,34 @@ public final class SightGlints {
             retire(glint);
         }
         GLINTS.clear();
+        for (Glint glint : ORE_GLINTS.values()) {
+            retire(glint);
+        }
+        ORE_GLINTS.clear();
         sweepRadius = 0;
         sweepCursor = 0;
+    }
+
+    /**
+     * Reconciles the ore glints with one scan of the ore sense, see {@link SightOres}: an ore that is new gets a glint, which fades in, and an
+     * ore the scan no longer reports, by being mined, by leaving the radius, or by the perk ending, is retired and fades out. Called at each scan,
+     * so a mined or placed ore is seen at the next scan.
+     *
+     * @param positions the sensed ores of the scan, nearest first.
+     */
+    public static void setOreGlints(List<BlockPos> positions) {
+        Set<BlockPos> sensed = new HashSet<>(positions);
+        Iterator<Glint> ores = ORE_GLINTS.values().iterator();
+        while (ores.hasNext()) {
+            Glint glint = ores.next();
+            if (!sensed.contains(glint.target)) {
+                ores.remove();
+                retire(glint);
+            }
+        }
+        for (BlockPos pos : positions) {
+            ORE_GLINTS.putIfAbsent(pos, new Glint(pos, true));
+        }
     }
 
     /**
@@ -186,6 +222,9 @@ public final class SightGlints {
         for (Glint glint : GLINTS.values()) {
             glint.fade = Math.min(1.0F, glint.fade + step);
         }
+        for (Glint glint : ORE_GLINTS.values()) {
+            glint.fade = Math.min(1.0F, glint.fade + step);
+        }
         for (int i = RETIRING.size() - 1; i >= 0; i--) {
             Glint glint = RETIRING.get(i);
             glint.fade -= step;
@@ -201,6 +240,9 @@ public final class SightGlints {
     private static void selectFrames(BlockPos playerPos) {
         frameCount = 0;
         for (Glint glint : GLINTS.values()) {
+            consider(glint, playerPos);
+        }
+        for (Glint glint : ORE_GLINTS.values()) {
             consider(glint, playerPos);
         }
         for (Glint glint : RETIRING) {
@@ -259,10 +301,16 @@ public final class SightGlints {
     }
 
     /**
-     * A suspicious block that glints, and how far it has faded in or out.
+     * A block that glints, and how far it has faded in or out. An ore glint is a sensed ore, see {@link SightOres}; a plain glint is a suspicious
+     * block, see {@link SightGlintRule}.
      */
     static final class Glint {
         final BlockPos target;
+
+        /**
+         * True for a sensed ore. The renderer tints ore sparkles warm, so they read apart from the suspicious glints.
+         */
+        final boolean ore;
 
         /**
          * The sparkles of the glint, see {@link SightSparkles}. Their pattern is a function of the block, so it is the same each time the glint is found.
@@ -280,7 +328,12 @@ public final class SightGlints {
         boolean retiring;
 
         Glint(BlockPos target) {
+            this(target, false);
+        }
+
+        Glint(BlockPos target, boolean ore) {
             this.target = target;
+            this.ore = ore;
             this.sparkles = new SightSparkles(target);
         }
     }

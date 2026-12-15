@@ -14,9 +14,10 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import java.util.List;
 
 /**
- * The state of the ore sense: the ores around the player that the Silt perk of kohl makeup senses, see {@link OreSense} and
- * {@link SightOreRenderer}, which draws them. The scan runs about every {@link #SCAN_INTERVAL_TICKS} ticks, not every frame,
- * and only while the Sight is active and the perk is present. A mined or placed ore is seen at the next scan.
+ * The state of the ore sense: the ores around the player that the Silt perk of kohl makeup senses, see {@link OreSense}. Each scan is handed to
+ * {@link SightGlints#setOreGlints}, so the ores glint through the cover like the suspicious blocks, warm-tinted, see {@link SightSparkleRenderer}.
+ * The scan runs about every {@link #SCAN_INTERVAL_TICKS} ticks, not every frame, and only while the Sight is active and the perk is present. A mined
+ * or placed ore is seen at the next scan.
  * <p>
  * Client only, and not covered by GameTests. The scan it calls is tested, see {@code OreSense}.
  */
@@ -42,11 +43,12 @@ public final class SightOres {
     }
 
     /**
-     * Drops every sensed ore at once. Called when the Sight is lost and when the player logs out.
+     * Drops every sensed ore at once, retiring their glints so they fade out. Called when the Sight is lost and when the player logs out.
      */
     public static void reset() {
         positions = List.of();
         scansIn = 0;
+        SightGlints.setOreGlints(List.of());
     }
 
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -71,5 +73,6 @@ public final class SightOres {
         }
         scansIn = SCAN_INTERVAL_TICKS;
         positions = OreSense.find(minecraft.level, minecraft.player.blockPosition(), radius);
+        SightGlints.setOreGlints(positions);
     }
 }
