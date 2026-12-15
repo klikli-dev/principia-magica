@@ -6,7 +6,9 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.seep.SeepStreamPath;
+import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -190,6 +192,32 @@ public class SeepJarGameTests {
         Vec3 belowEnd = SeepStreamPath.point(jar, below, 1.0, 0.0);
         helper.assertTrue(belowEnd.distanceToSqr(SeepStreamPath.entry(below)) < 1.0E-9,
                 "The stream to the block below should end above it, ends at " + belowEnd);
+        helper.succeed();
+    }
+
+    /**
+     * The drawn water level follows the tank fill against the tank capacity: the storage jar's area reshaped to the
+     * jar's capacity, empty at the bottom of the jar and full at its top.
+     */
+    public static void waterLevelFollowsTankFill(GameTestHelper helper) {
+        BlockPos jar = new BlockPos(3, 2, 3);
+        helper.setBlock(jar, BlockRegistry.SEEP_JAR.get().defaultBlockState());
+        SeepJarBlockEntity jarBe = jarAt(helper, jar);
+
+        LiquidArea area = jarBe.liquidArea();
+        LiquidArea storage = VesselProperties.STORAGE_JAR.liquid();
+        helper.assertTrue(area.capacity() == jarBe.capacity(),
+                "The drawn area should fill against the tank capacity, area " + area.capacity() + ", tank " + jarBe.capacity());
+        helper.assertTrue(area.minX() == storage.minX() && area.maxX() == storage.maxX()
+                        && area.bottom() == storage.bottom() && area.top() == storage.top(),
+                "The drawn area should be the storage jar's area, area is " + area);
+        helper.assertTrue(Math.abs(area.surfaceLevel(0.0F) - area.bottom()) < 1.0E-6F,
+                "An empty tank should draw at the bottom, draws " + area.surfaceLevel(0.0F));
+        helper.assertTrue(Math.abs(area.surfaceLevel(jarBe.capacity()) - area.top()) < 1.0E-6F,
+                "A full tank should draw at the top, draws " + area.surfaceLevel(jarBe.capacity()));
+        float half = area.surfaceLevel(jarBe.capacity() / 2.0F);
+        helper.assertTrue(half > area.bottom() && half < area.top(),
+                "A half-full tank should draw between bottom and top, draws " + half);
         helper.succeed();
     }
 

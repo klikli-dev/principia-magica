@@ -6,9 +6,12 @@ package com.klikli_dev.principiamagica.content.libation.seep;
 
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
+import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
@@ -114,6 +117,10 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
     };
 
     private final SyncThrottle sync = new SyncThrottle(this);
+    /**
+     * Client-only: the water shown, eased towards the synced water, see {@link #getDisplayedWater}.
+     */
+    private final AmountSmoother displayedWater = new AmountSmoother();
     private final FluidStacksResourceHandler water = new WaterHandler();
     private final ResourceHandler<FluidResource> fluidCapability = new ExtractOnlyResourceHandler(this.water);
     private Imbuement imbuement = new Imbuement(List.of());
@@ -188,6 +195,25 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
      */
     public int getWater() {
         return this.water.getAmountAsInt(0);
+    }
+
+    /**
+     * @return the area of the water the clients draw in the jar: the storage jar's liquid area, reshaped to a capacity
+     * of {@link #capacity()}, so a Silt variant's larger tank fills its surface only when it holds proportionally more.
+     */
+    public LiquidArea liquidArea() {
+        LiquidArea storage = VesselProperties.STORAGE_JAR.liquid();
+        return new LiquidArea(storage.minX(), storage.maxX(), storage.minZ(), storage.maxZ(),
+                storage.bottom(), storage.top(), this.capacity(), storage.minFilm());
+    }
+
+    /**
+     * Client-only. Eases the water shown towards the synced water, so that throttled syncs look smooth.
+     *
+     * @return the water in mB to draw, see {@link AmountSmoother}.
+     */
+    public float getDisplayedWater(long gameTime, float partialTick) {
+        return this.displayedWater.update(this.getWater(), gameTime, partialTick);
     }
 
     /**

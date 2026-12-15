@@ -624,6 +624,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_STREAM_ARCS_FROM_JAR_TO_RECEIVER =
             TEST_FUNCTIONS.register("seep_jar_stream_arcs_from_jar_to_receiver", () -> SeepJarGameTests::streamArcsFromJarToReceiver);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_WATER_LEVEL_FOLLOWS_TANK_FILL =
+            TEST_FUNCTIONS.register("seep_jar_water_level_follows_tank_fill", () -> SeepJarGameTests::waterLevelFollowsTankFill);
+
     // --- Principle gauge ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS =
