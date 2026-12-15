@@ -11,13 +11,53 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.compat.jade.JadeUids;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
 
 public class ENUSProvider extends LanguageProvider implements TooltipLanguageProvider {
     private final LanguageProviderCache langCache;
+    private final Set<String> tooltipDescriptions = new HashSet<>();
+
+    @Override
+    public void addTooltip(Supplier<? extends Item> key, String tooltip) {
+        if (tooltip != null) {
+            this.tooltipDescriptions.add(key.get().getDescriptionId());
+        }
+        TooltipLanguageProvider.super.addTooltip(key, tooltip);
+    }
+
+    /**
+     * Every item of this mod must carry a base ({@code .tooltip}) tooltip, except the dummy icons that only exist
+     * to be drawn by the clay phial renderer and are never obtainable.
+     */
+    private void verifyEveryItemHasTooltip() {
+        Set<Identifier> excluded = Set.of(
+                PrincipiaMagica.loc("clay_phial_open_icon"),
+                PrincipiaMagica.loc("clay_phial_labeled_icon"));
+        List<String> missing = new ArrayList<>();
+        for (var entry : BuiltInRegistries.ITEM.entrySet()) {
+            Identifier id = entry.getKey().identifier();
+            if (!PrincipiaMagica.MODID.equals(id.getNamespace()) || excluded.contains(id)) {
+                continue;
+            }
+            if (!this.tooltipDescriptions.contains(entry.getValue().getDescriptionId())) {
+                missing.add(id.toString());
+            }
+        }
+        if (!missing.isEmpty()) {
+            throw new IllegalStateException("Items without a .tooltip lang key: " + missing);
+        }
+    }
 
     public ENUSProvider(PackOutput packOutput, LanguageProviderCache langCache) {
         super(packOutput, PrincipiaMagica.MODID, "en_us");
@@ -1043,6 +1083,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.addPhialAndMaterialTooltips();
         this.addWorkAndGolemTooltips();
         this.addExcavationAndResearchTooltips();
+        this.verifyEveryItemHasTooltip();
 
         this.langCache.data().forEach(this::add);
     }
