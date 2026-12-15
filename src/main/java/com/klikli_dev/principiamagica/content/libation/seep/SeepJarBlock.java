@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.seep;
 
+import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.serialization.MapCodec;
@@ -29,8 +30,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A storage jar imbued with Mire: it seeps water, pushes it to the block below and gives it to buckets. Its shape is
- * the storage jar's, see {@link SeepJarBlockEntity}.
+ * A storage jar imbued with Mire: it seeps water, streams it to the water receivers around it and gives it to buckets.
+ * Its shape is the storage jar's, see {@link SeepJarBlockEntity}.
  */
 public class SeepJarBlock extends BaseEntityBlock {
     public static final MapCodec<SeepJarBlock> CODEC = simpleCodec(SeepJarBlock::new);
@@ -58,7 +59,7 @@ public class SeepJarBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return LibationUtils.ticker(level, type, BlockEntityTypeRegistry.SEEP_JAR.get(), SeepJarBlockEntity::tick, null);
+        return LibationUtils.ticker(level, type, BlockEntityTypeRegistry.SEEP_JAR.get(), SeepJarBlockEntity::tick, LibationClientEffects.get()::tickSeepJar);
     }
 
     /**

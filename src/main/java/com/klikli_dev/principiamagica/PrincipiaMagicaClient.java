@@ -45,6 +45,7 @@ import com.klikli_dev.principiamagica.content.libation.client.DryingSlabRenderer
 import com.klikli_dev.principiamagica.content.libation.client.LibationEffects;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSlabRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ChannelRenderer;
+import com.klikli_dev.principiamagica.content.libation.client.SeepJarRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.FireLiftRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.FireRiserRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSpoutRenderer;
@@ -158,6 +159,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_CHANNEL.get(), ChannelRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_LIFT.get(), FireLiftRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_RISER.get(), FireRiserRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEEP_JAR.get(), SeepJarRenderer::new);
     }
 
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {

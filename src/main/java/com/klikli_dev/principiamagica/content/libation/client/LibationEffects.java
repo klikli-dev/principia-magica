@@ -10,6 +10,8 @@ import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.PrincipleDripOptions;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepStreamPath;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
@@ -65,6 +67,11 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     private static final float SHIMMER_CHANCE = 1.0F / 80.0F;
     private static final float FIREBOX_CRACKLE_CHANCE = 0.05F;
     private static final float FIREBOX_SMOKE_CHANCE = 0.3F;
+    /**
+     * Ticks a droplet of a seep stream takes from the jar mouth to its receiver along the arc.
+     */
+    private static final int STREAM_TRAVEL_TICKS = 24;
+    private static final float STREAM_SPLASH_CHANCE = 0.06F;
 
     @Override
     public void tickSlab(Level level, BlockPos pos, BlockState state, LibationSlabBlockEntity slab) {
@@ -80,6 +87,33 @@ public final class LibationEffects implements LibationClientEffects.Handler {
             if (random.nextFloat() < DISSOLVING_SOUND_CHANCE) {
                 clientLevel.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5,
                         SoundRegistry.LIBATION_SLAB_DISSOLVING.get(), SoundSource.BLOCKS, 1.0F, 1.0F, false);
+            }
+        }
+    }
+
+    /**
+     * Droplets travel the arcs of the seep jar's streams, one per stream every other tick, each phase-shifted so the
+     * streams do not pulse in step. A droplet is a vanilla water drip spawned on the arc: it hangs a moment and
+     * falls, which along the moving spawn point reads as water running down the stream. Now and then a splash
+     * springs where the stream enters its receiver.
+     */
+    @Override
+    public void tickSeepJar(Level level, BlockPos pos, BlockState state, SeepJarBlockEntity jar) {
+        if (!(level instanceof ClientLevel clientLevel) || jar.streamTargets().isEmpty() || jar.streamFlow() <= 0) {
+            return;
+        }
+        long time = level.getGameTime();
+        for (BlockPos target : jar.streamTargets()) {
+            double phaseTicks = SeepStreamPath.phase(pos, target) / (Math.PI * 2.0) * STREAM_TRAVEL_TICKS;
+            if ((time + (long) phaseTicks) % 2 == 0) {
+                double t = ((time + phaseTicks) % STREAM_TRAVEL_TICKS) / STREAM_TRAVEL_TICKS;
+                Vec3 point = SeepStreamPath.point(pos, target, t, time);
+                clientLevel.addParticle(ParticleTypes.DRIPPING_WATER, point.x, point.y, point.z, 0.0, 0.0, 0.0);
+            }
+            if (level.getRandom().nextFloat() < STREAM_SPLASH_CHANCE) {
+                Vec3 entry = SeepStreamPath.entry(target);
+                clientLevel.addParticle(ParticleTypes.SPLASH, entry.x, entry.y, entry.z,
+                        (level.getRandom().nextDouble() - 0.5) * 0.08, 0.06, (level.getRandom().nextDouble() - 0.5) * 0.08);
             }
         }
     }
