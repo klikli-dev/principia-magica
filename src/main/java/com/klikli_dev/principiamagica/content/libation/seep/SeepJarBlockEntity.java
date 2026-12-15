@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -40,16 +42,34 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * A storage jar imbued with a Mire chain. It slowly seeps water into an internal tank, faster with Sap and roomier
- * with Silt, from the extra principles of its imbuement. The tank is exposed extract-only through the fluid capability, and
- * the jar pushes its water into the fluid handler directly below every cycle, so a Libation Slab below it stays
- * topped up: the slab's water handler accepts water through its fluid capability, see
+ * with Silt, from the extra principles of its imbuement. The tank is exposed extract-only through the fluid capability,
+ * and the jar pushes its water to the water receivers around it: every block within a sphere of radius
+ * {@link #RANGE} blocks that exposes a fluid capability accepting water receives a share, the block directly below
+ * included. A Libation Slab accepts it through its water input, see
  * {@link com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity}. An empty bucket takes a full
  * bucket of seeped water when the tank holds at least 1000 mB.
+ * <p>
+ * The receivers are found and cached, never scanned per tick. A full scan of the sphere runs on load and placement and
+ * then rarely: every {@link #RESCAN_INTERVAL} ticks, staggered per jar by its position. Between scans the jar holds
+ * its targets in {@link BlockCapabilityCache}s, which are refreshed after an invalidation and dropped when the handler
+ * behind them is gone. New candidate blocks are noticed through {@link SeepJarIndex}, which tells the jars in range of
+ * a placed or broken block to check that one position on their next tick; the rare rescan catches everything the
+ * events missed. Other seep jars are never targets.
+ * <p>
+ * Each seeping cycle the stored water is split evenly over the targets that take water, in a rotating order so the
+ * remainder and the targets that could not take their share do not always fall to the same jar. The receivers that
+ * actually took water in the last cycle are the {@link #streamTargets()} the clients draw streams to.
  * <p>
  * Only an empty storage jar can be imbued into a seep jar, see the imbuing recipe: a jar holding libation must be
  * emptied first, its libation is never taken into the seep jar.
@@ -68,12 +88,73 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
      * Ticks between two seeping cycles.
      */
     public static final int CYCLE_TICKS = 20;
+    /**
+     * The reach of the jar in blocks: the sphere of this radius around the jar, centre to centre, holds its targets.
+     * The block directly below is one block away, so it is always in range.
+     */
+    public static final int RANGE = 5;
+    private static final int RANGE_SQR = RANGE * RANGE;
+    /**
+     * Ticks between the rare full rescans of the sphere, staggered per jar by position so jars placed together do not
+     * all rescan on the same tick.
+     */
+    private static final int RESCAN_INTERVAL = 120;
+    /**
+     * The amount of water a candidate must simulate-accept to count as a receiver: a full bucket. Coarse receivers
+     * such as a cauldron only take whole increments of a bucket, so a smaller probe would miss them.
+     */
+    private static final int PROBE_AMOUNT = 1000;
+    /**
+     * The faces through which a candidate is probed for a fluid capability, in order, followed by the side-less query.
+     * The stream descends into the top of its target, so the top face is asked first, and a receiver that only accepts
+     * through a particular face is still found.
+     */
+    private static final Direction[] PROBE_CONTEXTS = {
+            Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST
+    };
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final FluidStacksResourceHandler water = new WaterHandler();
     private final ResourceHandler<FluidResource> fluidCapability = new ExtractOnlyResourceHandler(this.water);
     private Imbuement imbuement = new Imbuement(List.of());
     private int tickCounter;
+
+    /**
+     * The cached receivers by position, in scan order. Server only, rebuilt by {@link #scanTargets(ServerLevel)} and
+     * maintained by the pending checks and the cache invalidations between scans.
+     */
+    private final Map<BlockPos, Target> targets = new LinkedHashMap<>();
+    /**
+     * Positions the {@link SeepJarIndex} asked this jar to check, drained on the next tick. Server only.
+     */
+    private final Set<BlockPos> pendingChecks = new LinkedHashSet<>();
+    private boolean needsScan = true;
+    private long nextRescanTick;
+    /**
+     * Set by a {@link BlockCapabilityCache} invalidation listener. The listener itself must not touch the level, so
+     * the caches are only refreshed here, on the jar's own tick.
+     */
+    private boolean cacheInvalidated;
+    /**
+     * Rotates the order in which the targets share the water of a cycle, so the last target does not always take the
+     * remainder and a full target does not always waste the first share.
+     */
+    private int roundRobin;
+
+    /**
+     * Client (and server) mirror of the receivers that took water in the last cycle: the clients draw a stream to
+     * each of them. Updated, and synced, only when the set changes.
+     */
+    private List<BlockPos> streamTargets = List.of();
+    private int streamFlow;
+
+    /**
+     * One cached receiver: its position and the capability cache through which its handler is read. The context is
+     * the face the probe succeeded through, or null for the side-less query.
+     */
+    private record Target(BlockPos pos, @Nullable Direction context,
+                          BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction> cache) {
+    }
 
     public SeepJarBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.SEEP_JAR.get(), pos, state);
@@ -109,20 +190,91 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
         return this.water.getAmountAsInt(0);
     }
 
+    /**
+     * @return the currently cached receivers around this jar, server side. Empty on the client, which knows the
+     * {@link #streamTargets()} instead.
+     */
+    public List<BlockPos> waterTargets() {
+        return List.copyOf(this.targets.keySet());
+    }
+
+    /**
+     * @return the receivers that took water in the last seeping cycle. The clients draw a stream of water to each.
+     */
+    public List<BlockPos> streamTargets() {
+        return this.streamTargets;
+    }
+
+    /**
+     * @return the water in mB moved to the {@link #streamTargets()} in the last cycle.
+     */
+    public int streamFlow() {
+        return this.streamFlow;
+    }
+
     @Override
     public int comparatorSignal() {
         return LibationUtils.comparatorSignal(this.getWater(), this.capacity());
+    }
+
+    /**
+     * @return true if the second position lies within the reach of a jar at the first: the sphere of radius
+     * {@link #RANGE}, centre to centre.
+     */
+    public static boolean withinRange(BlockPos from, BlockPos to) {
+        int dx = to.getX() - from.getX();
+        int dy = to.getY() - from.getY();
+        int dz = to.getZ() - from.getZ();
+        return dx * dx + dy * dy + dz * dz <= RANGE_SQR;
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (this.level instanceof ServerLevel serverLevel) {
+            SeepJarIndex.get(serverLevel).register(this.worldPosition);
+            this.needsScan = true;
+            this.cacheInvalidated = false;
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (this.level instanceof ServerLevel serverLevel) {
+            SeepJarIndex.get(serverLevel).unregister(this.worldPosition);
+        }
+        this.targets.clear();
+        this.pendingChecks.clear();
+    }
+
+    /**
+     * Queues a check of one position, asked for by the {@link SeepJarIndex} after a block near this jar changed. The
+     * check itself runs on the next tick, when the change has settled.
+     */
+    public void queueTargetCheck(BlockPos pos) {
+        this.pendingChecks.add(pos.immutable());
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, SeepJarBlockEntity blockEntity) {
         if (level.isClientSide()) {
             return;
         }
-        blockEntity.serverTick(level, pos);
+        blockEntity.serverTick((ServerLevel) level);
         blockEntity.sync.tick();
     }
 
-    private void serverTick(Level level, BlockPos pos) {
+    private void serverTick(ServerLevel level) {
+        this.processPendingChecks(level);
+        if (this.cacheInvalidated) {
+            this.cacheInvalidated = false;
+            this.refreshTargets(level);
+        }
+        if (this.needsScan || level.getGameTime() >= this.nextRescanTick) {
+            this.needsScan = false;
+            this.scanTargets(level);
+            this.nextRescanTick = level.getGameTime() + RESCAN_INTERVAL + this.rescanStagger();
+        }
         if (++this.tickCounter % CYCLE_TICKS != 0) {
             return;
         }
@@ -132,24 +284,209 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
                 transaction.commit();
             }
         }
-        this.pushToBelow(level, pos);
+        this.distributeWater();
     }
 
     /**
-     * Pushes the seeped water into the fluid handler directly below, if there is one. A Libation Slab below accepts
-     * it through its water input, which the slab exposes insert-only on its fluid capability.
+     * A deterministic per-jar offset within half a rescan interval, so jars placed together do not all rescan on the
+     * same tick.
      */
-    private void pushToBelow(Level level, BlockPos pos) {
-        if (this.getWater() <= 0) {
+    private int rescanStagger() {
+        long hash = this.worldPosition.asLong() * 0x9E3779B97F4A7C15L;
+        hash ^= hash >>> 33;
+        return (int) Math.floorMod(hash, RESCAN_INTERVAL / 2);
+    }
+
+    /**
+     * Checks each position the index queued, adding it as a receiver when it accepts water and dropping it when it no
+     * longer does. One position per check: no volume is scanned here.
+     */
+    private void processPendingChecks(ServerLevel level) {
+        if (this.pendingChecks.isEmpty()) {
             return;
         }
-        ResourceHandler<FluidResource> below = level.getCapability(Capabilities.Fluid.BLOCK, pos.below(), Direction.UP);
-        if (below == null) {
+        List<BlockPos> pending = new ArrayList<>(this.pendingChecks);
+        this.pendingChecks.clear();
+        for (BlockPos pos : pending) {
+            this.checkPosition(level, pos);
+        }
+    }
+
+    /**
+     * Refreshes every cached receiver after a capability invalidation, dropping the receivers whose handler is gone
+     * and re-probing their position at once, since whatever replaced them might accept water through another face.
+     * A receiver that is merely full keeps its cache: {@code getCapability} still resolves, it just takes nothing
+     * until it drains.
+     */
+    private void refreshTargets(ServerLevel level) {
+        List<BlockPos> gone = new ArrayList<>();
+        for (Target target : this.targets.values()) {
+            if (target.cache().getCapability() == null) {
+                gone.add(target.pos());
+            }
+        }
+        for (BlockPos pos : gone) {
+            this.targets.remove(pos);
+            this.checkPosition(level, pos);
+        }
+    }
+
+    /**
+     * A full scan of the sphere of radius {@link #RANGE}: the rare discovery pass. Existing receivers keep their cache
+     * when the handler still resolves; every other candidate is probed for a water-accepting fluid capability.
+     * Positions in unloaded chunks are skipped and picked up by a later scan once their chunk loads.
+     */
+    private void scanTargets(ServerLevel level) {
+        Map<BlockPos, Target> found = new LinkedHashMap<>();
+        BlockPos origin = this.worldPosition;
+        for (int dx = -RANGE; dx <= RANGE; dx++) {
+            for (int dy = -RANGE; dy <= RANGE; dy++) {
+                for (int dz = -RANGE; dz <= RANGE; dz++) {
+                    if (dx * dx + dy * dy + dz * dz > RANGE_SQR || (dx == 0 && dy == 0 && dz == 0)) {
+                        continue;
+                    }
+                    BlockPos pos = origin.offset(dx, dy, dz);
+                    if (!level.isLoaded(pos)) {
+                        continue;
+                    }
+                    Target kept = this.targets.get(pos);
+                    if (kept != null && kept.cache().getCapability() != null) {
+                        found.put(pos, kept);
+                        continue;
+                    }
+                    this.probeInto(level, pos, found);
+                }
+            }
+        }
+        this.targets.clear();
+        this.targets.putAll(found);
+    }
+
+    /**
+     * Checks one position: keeps a cached receiver that still resolves, drops one that does not, and otherwise probes
+     * the position for a water-accepting fluid capability. Other seep jars are never receivers.
+     */
+    private void checkPosition(ServerLevel level, BlockPos pos) {
+        if (pos.equals(this.worldPosition) || !withinRange(this.worldPosition, pos) || !level.isLoaded(pos)) {
+            this.targets.remove(pos);
             return;
         }
+        Target kept = this.targets.get(pos);
+        if (kept != null && kept.cache().getCapability() != null) {
+            return;
+        }
+        this.targets.remove(pos);
+        Map<BlockPos, Target> found = new LinkedHashMap<>();
+        this.probeInto(level, pos, found);
+        this.targets.putAll(found);
+    }
+
+    /**
+     * Probes one position for a fluid capability that accepts water, and puts a cached receiver into the sink when one
+     * is found. Air, plain blocks without a handler and other seep jars are skipped without a probe.
+     */
+    private void probeInto(ServerLevel level, BlockPos pos, Map<BlockPos, Target> sink) {
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || state.getBlock() instanceof SeepJarBlock) {
+            return;
+        }
+        int contextIndex = this.probeContext(level, pos);
+        if (contextIndex >= 0) {
+            sink.put(pos, this.createTarget(level, pos, contextIndex));
+        }
+    }
+
+    /**
+     * @return the index into the probe contexts (the last index is the side-less query) through which the block at the
+     * position exposes a fluid capability that simulate-accepts water, or -1 when it exposes none that does.
+     */
+    private int probeContext(ServerLevel level, BlockPos pos) {
+        for (int index = 0; index <= PROBE_CONTEXTS.length; index++) {
+            Direction context = index < PROBE_CONTEXTS.length ? PROBE_CONTEXTS[index] : null;
+            ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, pos, context);
+            if (handler == null || handler == this.fluidCapability) {
+                continue;
+            }
+            if (this.acceptsWater(handler)) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Simulates inserting a bucket of water: the transaction is closed without committing, so nothing moves. A bucket
+     * is probed because coarse receivers such as a cauldron only take whole increments of one.
+     */
+    private boolean acceptsWater(ResourceHandler<FluidResource> handler) {
         try (Transaction transaction = Transaction.open(null)) {
-            ResourceHandlerUtil.move(this.water, below, resource -> resource.getFluid() == Fluids.WATER, this.getWater(), transaction);
-            transaction.commit();
+            return handler.insert(FluidResource.of(Fluids.WATER), PROBE_AMOUNT, transaction) > 0;
+        }
+    }
+
+    private Target createTarget(ServerLevel level, BlockPos pos, int contextIndex) {
+        Direction context = contextIndex < PROBE_CONTEXTS.length ? PROBE_CONTEXTS[contextIndex] : null;
+        BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction> cache = BlockCapabilityCache.create(
+                Capabilities.Fluid.BLOCK, level, pos, context,
+                () -> !this.isRemoved(),
+                () -> this.cacheInvalidated = true);
+        return new Target(pos.immutable(), context, cache);
+    }
+
+    /**
+     * Splits the stored water evenly over the cached receivers, in a rotating order. A share a receiver cannot take
+     * stays in the pool for the receivers after it in the same cycle, and a receiver whose handler has gone is dropped.
+     * The receivers that took water become the {@link #streamTargets()}, synced when the set changes.
+     */
+    private void distributeWater() {
+        List<BlockPos> movedTo = new ArrayList<>();
+        int movedTotal = 0;
+        if (this.getWater() > 0 && !this.targets.isEmpty()) {
+            List<Target> pending = new ArrayList<>(this.targets.values());
+            int start = Math.floorMod(this.roundRobin++, pending.size());
+            List<Target> ordered = new ArrayList<>(pending.subList(start, pending.size()));
+            ordered.addAll(pending.subList(0, start));
+
+            List<BlockPos> gone = new ArrayList<>();
+            int remaining = this.getWater();
+            try (Transaction transaction = Transaction.open(null)) {
+                for (int index = 0; index < ordered.size(); index++) {
+                    if (remaining <= 0) {
+                        break;
+                    }
+                    Target target = ordered.get(index);
+                    ResourceHandler<FluidResource> handler = target.cache().getCapability();
+                    if (handler == null) {
+                        gone.add(target.pos());
+                        continue;
+                    }
+                    int share = Math.max(1, remaining / (ordered.size() - index));
+                    int moved = ResourceHandlerUtil.move(this.water, handler,
+                            resource -> resource.getFluid() == Fluids.WATER, share, transaction);
+                    if (moved > 0) {
+                        movedTo.add(target.pos());
+                        movedTotal += moved;
+                        remaining -= moved;
+                    }
+                }
+                transaction.commit();
+            }
+            gone.forEach(this.targets::remove);
+        }
+        this.updateStreams(movedTo, movedTotal);
+    }
+
+    /**
+     * Records the receivers of the last cycle. The synced field changes, and a sync is requested, only when the set
+     * of receivers changes; the flow amount rides along on the water syncs of the tank.
+     */
+    private void updateStreams(List<BlockPos> movedTo, int movedTotal) {
+        List<BlockPos> sorted = new ArrayList<>(movedTo);
+        sorted.sort(null);
+        this.streamFlow = movedTotal;
+        if (!new LinkedHashSet<>(sorted).equals(new LinkedHashSet<>(this.streamTargets))) {
+            this.streamTargets = List.copyOf(sorted);
+            this.sync.requestSync();
         }
     }
 
@@ -229,6 +566,11 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
         super.loadAdditional(input);
         this.imbuement = Imbuement.of(input.read("imbuement", Imbuement.CODEC).orElse(null));
         this.water.deserialize(input.childOrEmpty("water"));
+        List<BlockPos> streams = input.listOrEmpty("stream_targets", BlockPos.CODEC).stream()
+                .map(BlockPos::immutable)
+                .toList();
+        this.streamTargets = streams;
+        this.streamFlow = input.getIntOr("stream_flow", 0);
     }
 
     @Override
@@ -238,6 +580,11 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
             output.store("imbuement", Imbuement.CODEC, this.imbuement);
         }
         this.water.serialize(output.child("water"));
+        var streams = output.list("stream_targets", BlockPos.CODEC);
+        for (BlockPos target : this.streamTargets) {
+            streams.add(target);
+        }
+        output.putInt("stream_flow", this.streamFlow);
     }
 
     /**

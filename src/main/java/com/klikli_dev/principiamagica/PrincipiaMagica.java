@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEnt
 import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarIndex;
 import com.klikli_dev.principiamagica.content.item.SandalsItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
@@ -113,6 +114,9 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(PrincipleGaugeBlockEntity::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(ScarabVisitedSites::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(SeepJarIndex::onEntityPlace);
+        NeoForge.EVENT_BUS.addListener(SeepJarIndex::onBreakBlock);
+        NeoForge.EVENT_BUS.addListener(SeepJarIndex::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(Readings::onOfferingDissolved);
         NeoForge.EVENT_BUS.addListener(Readings::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(Readings::onPlayerRespawn);
