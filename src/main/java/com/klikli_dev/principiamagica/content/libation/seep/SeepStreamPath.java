@@ -41,6 +41,33 @@ public final class SeepStreamPath {
     private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
     private static final Vec3 DOWN = new Vec3(0.0D, -1.0D, 0.0D);
 
+    /**
+     * The speed of a stream's head in blocks per tick: one block per second, the speed the Sema Table's streams fly
+     * at. The travel time of water along a route is its path length divided by this speed, so the server only delivers
+     * water once the visible head would have arrived.
+     */
+    public static final double HEAD_SPEED_BLOCKS_PER_TICK = 0.05D;
+    /**
+     * The thinnest body radius of a seep stream, in blocks, for the smallest flows.
+     */
+    public static final float MIN_STREAM_RADIUS = 0.035F;
+    /**
+     * The body radius of the Sema Table's streams, reached at {@link #STREAM_RADIUS_REFERENCE_FLOW} mB per cycle.
+     */
+    public static final float SEMA_STREAM_RADIUS = 0.1F;
+    /**
+     * The thickest body radius of a seep stream, in blocks, slightly above the Sema radius for the largest flows.
+     */
+    public static final float MAX_STREAM_RADIUS = 0.13F;
+    /**
+     * The per-receiver flow per cycle, in mB, at which a seep stream grows to the Sema radius.
+     */
+    public static final int STREAM_RADIUS_REFERENCE_FLOW = 100;
+    /**
+     * The per-receiver flow per cycle, in mB, at and above which a seep stream has its maximum radius.
+     */
+    public static final int STREAM_RADIUS_MAX_FLOW = 500;
+
     private SeepStreamPath() {
     }
 
@@ -89,6 +116,61 @@ public final class SeepStreamPath {
                 new Vec3(start.x, peakY, start.z),
                 new Vec3(end.x, peakY, end.z));
         return new Route(start, waypoints, end, UP);
+    }
+
+    /**
+     * @return the length of the route in blocks: the straight legs from the start through the waypoints to the end.
+     * The rounded corners of the drawn stream cut them only slightly, so the server and the clients agree on the
+     * travel time of a parcel of water sent along the route.
+     */
+    public static double pathLength(Route route) {
+        double length = 0.0D;
+        Vec3 previous = route.start();
+        for (Vec3 waypoint : route.waypoints()) {
+            length += previous.distanceTo(waypoint);
+            previous = waypoint;
+        }
+        return length + previous.distanceTo(route.end());
+    }
+
+    /**
+     * @return the ticks a parcel of water launched from the jar needs to reach the receiver: the path length of the
+     * {@link #route route} at the head speed of a stream, rounded up, at least one tick.
+     */
+    public static int travelTicks(BlockPos jar, BlockPos target) {
+        return travelTicks(route(jar, target));
+    }
+
+    /**
+     * @return the ticks a parcel of water needs along this route, see {@link #travelTicks(BlockPos, BlockPos)}.
+     */
+    public static int travelTicks(Route route) {
+        double ticks = pathLength(route) / HEAD_SPEED_BLOCKS_PER_TICK;
+        return Math.max(1, (int) Math.ceil(ticks - 1.0E-9D));
+    }
+
+    /**
+     * The body radius of a seep stream for the water it carries to one receiver in a cycle. Small flows draw a
+     * clearly thinner stream, down to {@link #MIN_STREAM_RADIUS} but never vanishing; the Sema radius is reached at
+     * {@link #STREAM_RADIUS_REFERENCE_FLOW} mB and the largest flows grow slightly above it, to
+     * {@link #MAX_STREAM_RADIUS} at {@link #STREAM_RADIUS_MAX_FLOW} mB and beyond. The radius never leaves that range.
+     *
+     * @param flowMb the water sent to the one receiver in one seeping cycle, in mB.
+     * @return the body radius in blocks.
+     */
+    public static float streamRadius(int flowMb) {
+        float radius;
+        if (flowMb <= 0) {
+            radius = MIN_STREAM_RADIUS;
+        } else if (flowMb <= STREAM_RADIUS_REFERENCE_FLOW) {
+            radius = Mth.lerp(flowMb / (float) STREAM_RADIUS_REFERENCE_FLOW,
+                    MIN_STREAM_RADIUS, SEMA_STREAM_RADIUS);
+        } else {
+            float fraction = Math.min(1.0F,
+                    (flowMb - STREAM_RADIUS_REFERENCE_FLOW) / (float) (STREAM_RADIUS_MAX_FLOW - STREAM_RADIUS_REFERENCE_FLOW));
+            radius = Mth.lerp(fraction, SEMA_STREAM_RADIUS, MAX_STREAM_RADIUS);
+        }
+        return Mth.clamp(radius, MIN_STREAM_RADIUS, MAX_STREAM_RADIUS);
     }
 
     /**
