@@ -4,18 +4,16 @@
 
 package com.klikli_dev.principiamagica.client.principle;
 
-import com.klikli_dev.principiamagica.ClientConfig;
+import com.klikli_dev.principiamagica.PrincipiaMagicaConstants;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.principle.Principle;
-import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,22 +22,23 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lists the libation stored in block items (vessels, troughs, slabs, phials) in their tooltip: the chain, the volume and the Ka.
- * Vanilla only shows the components it knows about, so the libation line is added here.
+ * The dynamic lines of an item tooltip: the extra principles and effect lines of an imbued variant (or the effect
+ * lines of an axiom), and the libation stored in block items (vessels, troughs, slabs, phials): the chain, the
+ * volume and the Ka. Vanilla only shows the components it knows about, so these lines are added here.
  * <p>
  * An imbued variant lists its extra principles, and for every primal present the effect the variant has for it, under
  * {@code tooltip.principiamagica.<item>.<primal>}; axioms instead say what their extra principles do to a golem. A base
  * variant carries no imbuement and shows nothing extra.
  * <p>
- * The generic offering line (what an item dissolves into) is the only line controlled by
- * {@link ClientConfig#SHOW_PRINCIPLE_TOOLTIPS}: players who have the mod only as part of a modpack can hide it, or
- * show it only while Shift is held. The imbuement, axiom effect and stored libation lines are not affected.
+ * The generic offering line (what an item dissolves into) is not part of these lines: the central tooltip handler
+ * ({@code TooltipHandler}) owns it and its {@code SHOW_PRINCIPLE_TOOLTIPS} placement, so the summary can come first
+ * and, in {@code WHEN_SHIFT_HELD} mode, the offering line can sit inside the Shift section. The imbuement, axiom
+ * effect and stored libation lines are not controlled by that config.
  */
 public final class PrincipleTooltips {
 
@@ -49,30 +48,12 @@ public final class PrincipleTooltips {
     private PrincipleTooltips() {
     }
 
-    public static void onItemTooltip(ItemTooltipEvent event) {
-        ItemStack stack = event.getItemStack();
-        // What an item dissolves into: its chain once the player has read it, otherwise only the number of links.
-        // The client config may hide this line, or show it only while Shift is held, with a hint line instead.
-        ClientReadings.chainText(stack.getItem()).ifPresent(chain -> {
-            switch (ClientConfig.SHOW_PRINCIPLE_TOOLTIPS.get()) {
-                case ALWAYS -> event.getToolTip().add(Component.translatable("tooltip.principiamagica.offering", chain));
-                case WHEN_SHIFT_HELD -> {
-                    if (Minecraft.getInstance().hasShiftDown()) {
-                        event.getToolTip().add(Component.translatable("tooltip.principiamagica.offering", chain));
-                    } else {
-                        event.getToolTip().add(Component.translatable("tooltip.principiamagica.offering.hint").withStyle(ChatFormatting.DARK_GRAY));
-                    }
-                }
-                case NEVER -> {
-                    // No offering line, and no hint.
-                }
-            }
-        });
+    public static void appendDynamicLines(ItemStack stack, List<Component> tooltip) {
         TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
         if (display.shows(DataComponentRegistry.IMBUEMENT.get())) {
             Imbuement imbuement = stack.get(DataComponentRegistry.IMBUEMENT.get());
             if (imbuement != null) {
-                event.getToolTip().addAll(isAxiom(stack.getItem()) ? AxiomEffects.tooltip(imbuement) : variantTooltip(stack, imbuement));
+                tooltip.addAll(isAxiom(stack.getItem()) ? AxiomEffects.tooltip(imbuement) : variantTooltip(stack, imbuement));
             }
         }
         if (!display.shows(DataComponentRegistry.STORED_LIBATION.get())) {
@@ -82,7 +63,7 @@ public final class PrincipleTooltips {
         if (libation == null || libation.isEmpty()) {
             return;
         }
-        event.getToolTip().add(Component.translatable("tooltip.principiamagica.libation", libation.chain().text(), libation.volume(), libation.ka()));
+        tooltip.add(Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.LIBATION, libation.chain().text(), libation.volume(), libation.ka()));
     }
 
     private static boolean isAxiom(Item item) {

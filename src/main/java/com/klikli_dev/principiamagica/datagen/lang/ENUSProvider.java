@@ -4,19 +4,49 @@
 
 package com.klikli_dev.principiamagica.datagen.lang;
 
+import com.klikli_dev.principiamagica.PrincipiaMagicaConstants;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.compat.jade.JadeUids;
+import net.minecraft.ChatFormatting;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
-public class ENUSProvider extends LanguageProvider {
+import java.text.MessageFormat;
+
+public class ENUSProvider extends LanguageProvider implements TooltipLanguageProvider {
     private final LanguageProviderCache langCache;
 
     public ENUSProvider(PackOutput packOutput, LanguageProviderCache langCache) {
         super(packOutput, PrincipiaMagica.MODID, "en_us");
         this.langCache = langCache;
+    }
+
+    protected String f(String pattern, Object... arguments) {
+        return MessageFormat.format(pattern, arguments);
+    }
+
+    protected String green(String text) {
+        return ChatFormatting.GREEN + text + ChatFormatting.RESET + ChatFormatting.GRAY;
+    }
+
+    private void addMisc() {
+        this.add(PrincipiaMagicaConstants.I18n.Tooltip.SHOW_EXTENDED, ChatFormatting.GOLD + "[" +
+                ChatFormatting.LIGHT_PURPLE + "shift " +
+                ChatFormatting.GRAY + "show more" +
+                ChatFormatting.GOLD + "]");
+        this.add(PrincipiaMagicaConstants.I18n.Tooltip.EXTENDED_HEADING, ChatFormatting.GOLD + "[" +
+                ChatFormatting.GRAY + "more" +
+                ChatFormatting.GOLD + "]");
+
+        this.add(PrincipiaMagicaConstants.I18n.Tooltip.SHOW_USAGE, ChatFormatting.GOLD + "[" +
+                ChatFormatting.LIGHT_PURPLE + "ctrl " +
+                ChatFormatting.GRAY + "show usage" +
+                ChatFormatting.GOLD + "]");
+        this.add(PrincipiaMagicaConstants.I18n.Tooltip.USAGE_HEADING, ChatFormatting.GOLD + "[" +
+                ChatFormatting.GRAY + "usage" +
+                ChatFormatting.GOLD + "]");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -28,6 +58,7 @@ public class ENUSProvider extends LanguageProvider {
     protected void addTranslations() {
         this.add("modmenu.nameTranslation.principiamagica", "Principia Magica");
         this.add("itemGroup.principiamagica", "Principia Magica");
+        this.addMisc();
 
         this.add("block.principiamagica.libation_slab", "Libation Slab");
         this.add("block.principiamagica.libation_spout", "Libation Spout");

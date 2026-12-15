@@ -50,7 +50,7 @@ import com.klikli_dev.principiamagica.content.libation.client.FireRiserRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSpoutRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.PrincipleDripParticle;
 import com.klikli_dev.principiamagica.content.libation.client.PrincipleSplashParticle;
-import com.klikli_dev.principiamagica.client.principle.PrincipleTooltips;
+import com.klikli_dev.principiamagica.client.tooltip.TooltipHandler;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.libation.client.LibationTint;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
@@ -135,7 +135,7 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(ScarabInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onClientTick);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onLoggingOut);
-        NeoForge.EVENT_BUS.addListener(PrincipleTooltips::onItemTooltip);
+        NeoForge.EVENT_BUS.addListener(TooltipHandler::onItemTooltip);
     }
 
     public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
