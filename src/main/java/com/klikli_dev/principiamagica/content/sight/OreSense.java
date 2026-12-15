@@ -164,13 +164,24 @@ public final class OreSense {
                 int sectionX = this.cursor.sectionX();
                 int sectionY = this.cursor.sectionY();
                 int sectionZ = this.cursor.sectionZ();
-                while (remaining > 0 && !this.cursor.isFinished()
+                while (!this.cursor.isFinished()
                         && this.cursor.sectionX() == sectionX && this.cursor.sectionY() == sectionY
                         && this.cursor.sectionZ() == sectionZ) {
+                    // Integer sphere test on the cursor coordinates, before the reusable position is touched or the
+                    // section state is read; blocks outside the sphere cost no budget.
+                    int dx = this.cursor.worldX() - this.centre.getX();
+                    int dy = this.cursor.worldY() - this.centre.getY();
+                    int dz = this.cursor.worldZ() - this.centre.getZ();
+                    if (dx * dx + dy * dy + dz * dz > this.radiusSqr) {
+                        this.cursor.moveNext();
+                        continue;
+                    }
+                    if (remaining <= 0) {
+                        break;
+                    }
                     remaining--;
                     this.pos.set(this.cursor.worldX(), this.cursor.worldY(), this.cursor.worldZ());
-                    if (this.pos.distSqr(this.centre) <= (double) this.radiusSqr
-                            && isOre(section.getBlockState(this.cursor.localX(), this.cursor.localY(), this.cursor.localZ()))) {
+                    if (isOre(section.getBlockState(this.cursor.localX(), this.cursor.localY(), this.cursor.localZ()))) {
                         this.hits.add(this.pos.immutable());
                     }
                     this.cursor.moveNext();
