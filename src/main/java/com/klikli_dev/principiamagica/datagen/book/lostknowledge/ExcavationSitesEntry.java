@@ -21,8 +21,8 @@ public class ExcavationSitesEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "where the old scribes worked and fell");
-        this.notebookPage("notebook", "desert, ocean and trail ruins hold relics");
-        this.notebookPage("profiles", "each kind of site favours different principles and finds");
+        this.notebookPage("notebook", "Desert ruins (wells and pyramids), warm and cold ocean ruins, and trail ruins hold relics in their suspicious sand and gravel: brush them (a scribe's brush is faster) to draw encrusted finds from the sand.");
+        this.notebookPage("profiles", "Each kind of site favours different principles and finds: desert leans Silt, Ash and Gleam toward libation and light-union readings; ocean ruins lean Sap, Silt, Mire and Bitumen toward dissolution and dark union; trail ruins lean Loam, Sap and Silt toward golems and craft. Finds lean the same way, so dig where your gaps are.");
     }
 
     @Override

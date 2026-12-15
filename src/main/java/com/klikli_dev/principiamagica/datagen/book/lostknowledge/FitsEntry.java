@@ -21,8 +21,8 @@ public class FitsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the right word in the right place");
-        this.notebookPage("notebook", "spending readings to fill gaps");
-        this.notebookPage("spent", "a spent reading is gone for good");
+        this.notebookPage("notebook", "A reading fits a papyrus where its whole chain matches the hidden sequence, covering at least one open gap; the desk checks every offset on its own. Clicking a reading at the Scribe's Desk fills only the one fitting place that covers the selected gap, never all of them.");
+        this.notebookPage("spent", "A spent reading is gone for good: usable once in total across every papyrus, forever. Reading the same chain again afterwards does not un-spend it, though the chain stays known. Sacrifices and pours do not spend readings; only this click does.");
     }
 
     @Override

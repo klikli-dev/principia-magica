@@ -22,7 +22,8 @@ public class EncrustedRelicEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "finds still wrapped in their crust");
-        this.notebookPage("notebook", "relics come encrusted and must be dried on a drying slab to reveal what they hold");
+        this.notebookPage("notebook", "Brushes draw encrusted relics from suspicious sand and gravel: a find still wrapped in its crust, holding a hidden payload. Dry it on a drying slab (1200 ticks at full light, three times a normal drying) to unwrap what it holds: a teaching ostracon, a formula ostracon, a cylinder seal, or a seshta tablet.");
+        this.dryingTab("recipe", "Encrusted Relic", "drying/encrusted_relic", ItemRegistry.ENCRUSTED_RELIC.get());
     }
 
     @Override

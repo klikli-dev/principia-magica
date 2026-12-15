@@ -22,7 +22,7 @@ public class TeachingOstraconEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a student's shard");
-        this.notebookPage("notebook", "reading a teaching ostracon in hand records a reading");
+        this.notebookPage("notebook", "Read a teaching ostracon in hand to record a reading: it teaches the chain of one item you do not know yet (with its whole kin group), leaning toward chains relevant to your open seshta and the site's focus. It is found, not crafted, inside encrusted relics.");
     }
 
     @Override

@@ -22,7 +22,7 @@ public class FormulaOstraconEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a recipe carved on a shard");
-        this.notebookPage("notebook", "a formula ostracon is poured at the Scribe's Desk like a phial");
+        this.notebookPage("notebook", "A formula ostracon is a single-use carved chain (an offering chain from the offerings data map, leaning toward chains fitting your open gaps). At the Scribe's Desk it is poured like a filled phial, filling what its chain fits at the selected gap or probing it otherwise, and the ostracon is used up. It is found, not crafted, inside encrusted relics.");
     }
 
     @Override

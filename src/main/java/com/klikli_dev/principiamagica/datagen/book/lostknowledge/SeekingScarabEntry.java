@@ -22,9 +22,10 @@ public class SeekingScarabEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the beetle that rolls toward the buried");
-        this.notebookPage("notebook", "releasing the scarab toward an unvisited site, and charging it with Ka");
+        this.notebookPage("notebook", "Craft a seeking scarab from brass, lapis and natron; it holds up to 8 charges. Using it spends one charge and releases a scarab mote toward the nearest unvisited archaeological structure of the chosen kind (cycle the target kind with the scarab in hand); sites you have brushed count as visited. A failed search spends nothing.");
         this.craftingTab("recipe", "Seeking Scarab", "seeking_scarab");
         this.imbuingTab("recipe_imbued", "Seeking Scarab", "imbuing/seeking_scarab", ItemRegistry.SEEKING_SCARAB.get());
+        this.notebookPage("charging", "Recharge a spent scarab in the Imbuing Trough with a pure Gleam libation (the exact Gleam chain): 50 Ka restores one charge, up to the full 8.");
     }
 
     @Override
