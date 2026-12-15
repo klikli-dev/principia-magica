@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.compat.jade.JadeUids;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -47,6 +48,109 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.add(PrincipiaMagicaConstants.I18n.Tooltip.USAGE_HEADING, ChatFormatting.GOLD + "[" +
                 ChatFormatting.GRAY + "usage" +
                 ChatFormatting.GOLD + "]");
+    }
+
+    private void addLibationTooltips() {
+        this.addTooltip(ItemRegistry.LIBATION_SLAB,
+                "Dissolves offerings into a libation.",
+                "Fill with water (1000 mB) and place items on it: it queues up to 8 stacks and dissolves one item every 40 ticks.\nEach dissolved item adds its chain and Ka to the tank, drinking water equal to its volume.",
+                this.f("{0} with items to place offerings, {1} with an empty hand to take the last queued stack back.", this.green("Right-Click"), this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.LIBATION_SPOUT,
+                "Drains a slab, trough or vessel downward.",
+                "Set into the side of a libation block above a receiver: while open it drains 25 mB every 10 ticks.\nIt only pours into an empty tank or one already holding the identical chain.",
+                this.f("{0} to open or close the spout. Redstone also works it.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.VESSEL_TAP,
+                "A brass tap that drains a vessel downward.",
+                "Set against a vessel, it drains its libation into the receiver below, 25 mB every 10 ticks.\nA vessel running a pass holds its contents back until the result is ready, like a spout.",
+                this.f("{0} to open or close the tap.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.IMBUING_TROUGH,
+                "Lays an exact libation chain into an item.",
+                "Pour a libation in and place one item: after 200 ticks it imbues only if the chain matches its recipe exactly, link by link.\nCrystallisation also runs here, in the light, taking 400 ticks at full light.",
+                this.f("{0} with a clay phial to pour, {0} with an item to put it in, {0} empty-handed to take the result.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.LIBATION_CHANNEL,
+                "Carries libation along channels of stone.",
+                "Each channel holds a buffer of 4 portions (100 mB) and flows toward its nearest exit; a channel above a receiver drains 25 mB every 10 ticks.\nDifferent chains never mix, and a refused portion stays in the channel.",
+                this.f("{0} on a side, empty-handed, to seal or unseal it and cut that connection.", this.green("Sneak-Right-Click")));
+        this.addTooltip(ItemRegistry.LIBATION_LIFT,
+                "Pumps libation up a column of risers.",
+                "Its tank holds 500 mB and the sides of the risers stacked on it are its outlets (up to 8 risers are served).\nWhile fueled it moves 25 mB every 10 ticks to the next outlet that accepts it; redstone pauses it.",
+                this.f("{0} with furnace fuel to feed the firebox (pitch cakes burn longest), {0} empty-handed to take fuel back.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.LIBATION_RISER,
+                "Passes pumped libation to its sides.",
+                "Stack risers on a Fire Lift: the sides of each served riser are outlets the lift pumps to, up to 8 risers high.\nA riser above the served height receives nothing.",
+                "Place risers stacked directly on the lift, then set receivers beside the riser heights you need.");
+        this.addTooltip(ItemRegistry.PRINCIPLE_GAUGE,
+                "Reads a vessel by comparator: fill, or one principle.",
+                "Set against a vessel, a comparator reads it: with no filter by fill level (0 to 15), filtered by one principle's share of the chain weight.\nFiltered, the signal is 0 if the chain lacks that principle, else 1 plus 14 times its share.",
+                this.f("{0} with a filled clay phial to filter it, {1} empty-handed to clear the filter.", this.green("Right-Click"), this.green("Sneak-Right-Click")));
+        this.addTooltip(ItemRegistry.WABET_BASIN,
+                "Unites primal pairs into light compounds.",
+                "Needs light 9 or more above it and runs at light/15 speed (full at 15). The first neighbouring primal pair unites: Silt+Sap to Loam, Gleam+Ash to Glaze.\n20% of the Ka dissipates in the pass.",
+                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.STEEPING_JAR,
+                "Unites primal pairs into dark compounds.",
+                "Dark union without light, at twice the base pass time (200%): the first neighbouring primal pair unites: Silt+Sap to Mire, Gleam+Ash to Kohl.\n20% of the Ka dissipates, and its lid closes while a pass runs.",
+                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.ALEMBIC,
+                "Distils a chain: first link moves to the end.",
+                "Runs at half the base pass time (50%): the first link moves to the end of the chain and settles there, so a chain needs at least two links.\n5% of the Ka dissipates.",
+                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.NATRON_BED,
+                "Splits the last link off a chain.",
+                "Purification: one unit splits from the last link as a byproduct (Silt, Ash becomes Silt with Ash split off); both parts lose 10% Ka.\nThe byproduct settles into a dregs jar set directly below, or is lost if there is none.",
+                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.STORAGE_JAR,
+                "Plain storage for one libation.",
+                "Holds up to 2000 mB within the usual vessel limits (4 links, multiplicity 3) and runs no pass.\nAn empty storage jar is also the input a seep jar is imbued from.",
+                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.NEMSET_JAR,
+                "A pool that holds one chain only.",
+                "Up to 2000 mB of one identical libation and no other chain, within the vessel limits; it runs no pass.\nIts libation drains out through an open spout, a tap or a phial like any vessel.",
+                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.LOTUS_VASE,
+                "Base vase of the Sema Table: holds 1000 mB.",
+                "Stands beside the table as its base libation: the Sema Table takes 100 mB from it every 40 ticks to join with the addition vase.\nExactly one Lotus Vase may stand beside a table.",
+                this.f("Place it beside a {0}, level with the table, and {1} with a clay phial to fill it.", this.green("Sema Table"), this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.PAPYRUS_VASE,
+                "Addition vase of the Sema Table: holds 1000 mB.",
+                "Stands beside the table as its addition libation: the Sema Table takes 100 mB from it every 40 ticks to join with the base vase.\nExactly one Papyrus Vase may stand beside a table.",
+                this.f("Place it beside a {0}, level with the table, and {1} with a clay phial to fill it.", this.green("Sema Table"), this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.SEMA_TABLE,
+                "Joins two libations into one chain.",
+                "A Lotus Vase (base) and a Papyrus Vase (addition) must stand as its horizontal neighbours, exactly one of each.\nEvery 40 ticks unpowered it takes 100 mB from each, joins them at the contact point and stores the result (up to 500 mB). No Ka is lost.",
+                this.f("{0} with a clay phial to draw the joined libation out. A comparator reads the ready measures of the weaker vase.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.DREGS_JAR,
+                "Catches the byproduct a Natron Bed splits off.",
+                "Set directly below a Natron Bed, the split-off byproduct settles into this jar instead of being lost.\nIt holds the byproduct chain until it is drawn out like any vessel.",
+                this.f("{0} with a clay phial to draw the byproduct out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.DRYING_SLAB,
+                "Dries wet items in the light.",
+                "Full speed at light 12 (most drying takes 400 ticks; an encrusted relic takes 1200), slower in dimmer light and not at all in darkness.\nDrying keeps an item imbuement. A kiln light within 4 blocks dries 25% faster per Ash, up to twice as fast.",
+                this.f("{0} with an item to place it, {0} empty-handed to take the result.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.GLAZED_LAMP,
+                "A lamp that lights at level 12 or more.",
+                "Burns without oil at light 12, enough for a drying slab, wabet basin or crystallisation.\nExtra Gleam brightens it (13 with one link, 14 with two); extra Ash makes it a kiln light for Drying Slabs within 4 blocks.",
+                "Place it to light the area. Broken and picked up, it keeps its extra principles.");
+        this.addTooltip(ItemRegistry.CENSER,
+                "Burns incense: crops grow, players heal.",
+                "Burns one cone for 2400 ticks (2 minutes) over radius 4: nearby crops grow faster and nearby players regenerate.\nA comparator reads 15 while burning, 0 otherwise.",
+                this.f("{0} with an incense cone to light it, {0} empty-handed to douse it and take the cone back.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.SEEP_JAR,
+                "Seeps water into the block below.",
+                "Seeps 50 mB of water every 20 ticks into a 1000 mB tank and pushes water into the block directly below.\nSet above a Libation Slab it keeps the slab filled. The tank can only be drawn from, never poured into.",
+                this.f("{0} with an empty bucket to draw water out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.BLACK_EARTH,
+                "Dirt imbued with Loam. Till it to farmland.",
+                "Dirt imbued with the exact Loam chain (50 Ka) becomes black earth. Loam is the light union of Silt and Sap, made in a wabet basin.\nTilled with a hoe it becomes farmland that never dries out.",
+                this.f("{0} with a hoe to till it into farmland.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.BLACK_EARTH_FARMLAND,
+                "Farmland that never dries out.",
+                "Never dries out, never reverts from trampling, and keeps the moist crop bonus.\nEach random tick has a 1-in-3 chance to grow the crop above one more stage. Broken, it drops black earth.",
+                "Till black earth with a hoe to make it, or place it directly. Breaking it drops black earth, not farmland.");
+        this.addTooltip(ItemRegistry.BRASS_BLOCK,
+                "A storage block of nine brass ingots.",
+                "Nine brass ingots craft into this block, and it crafts back into ingots.\nBrass is copper crystallised with Gleam, Loam and Ash in the Imbuing Trough.",
+                "Place it as a dense block of brass, or craft it back into nine ingots.");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -774,6 +878,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("subtitles.principiamagica.seeking_scarab.launch", "Scarab launches");
         this.add("subtitles.principiamagica.seeking_scarab.dissolve", "Scarab chimes");
         this.add("subtitles.principiamagica.seeking_scarab.fail", "Scarab twitches");
+
+        this.addLibationTooltips();
 
         this.langCache.data().forEach(this::add);
     }
