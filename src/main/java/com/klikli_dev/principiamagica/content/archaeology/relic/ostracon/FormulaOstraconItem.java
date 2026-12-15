@@ -7,15 +7,10 @@ package com.klikli_dev.principiamagica.content.archaeology.relic.ostracon;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.Optional;
-import java.util.function.Consumer;
 
 /**
  * A formula ostracon: a single-use carved chain. At the Scribe's Desk it is poured in the offering slot, like a clay phial: it
@@ -45,10 +40,5 @@ public class FormulaOstraconItem extends Item {
      */
     public static Optional<Chain> chain(ItemStack stack) {
         return Optional.ofNullable(stack.get(DataComponentRegistry.OSTRACON_CHAIN.get()));
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
-        adder.accept(Component.translatable("tooltip.principiamagica.formula_ostracon").withStyle(ChatFormatting.GRAY));
     }
 }

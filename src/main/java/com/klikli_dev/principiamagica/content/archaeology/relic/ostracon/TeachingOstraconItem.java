@@ -7,7 +7,6 @@ package com.klikli_dev.principiamagica.content.archaeology.relic.ostracon;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -19,12 +18,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
-import java.util.function.Consumer;
 
 /**
  * A teaching ostracon: a scribe's exercise. Read it in the hand to learn the chain of its item, see {@link Readings#read}. A learned
@@ -95,10 +91,5 @@ public class TeachingOstraconItem extends Item {
             }
         }
         return InteractionResult.PASS;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
-        adder.accept(Component.translatable("tooltip.principiamagica.teaching_ostracon").withStyle(ChatFormatting.GRAY));
     }
 }

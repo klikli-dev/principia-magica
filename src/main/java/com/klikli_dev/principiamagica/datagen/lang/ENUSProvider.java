@@ -279,6 +279,41 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 this.f("{0} to apply it: Sight for 3 minutes.", this.green("Right-Click")));
     }
 
+    private void addExcavationAndResearchTooltips() {
+        this.addTooltip(ItemRegistry.SCRIBES_BRUSH,
+                "A brass brush: excavates about 3x faster.",
+                "A stroke every 3 ticks instead of 10 (30 ticks a block instead of 100), and one durability per finished block: 128 blocks.\nBrass, a feather and a stick craft it; the vanilla brush keeps working beside it.",
+                this.f("{0} on suspicious sand or gravel to brush out encrusted relics.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.ENCRUSTED_RELIC,
+                "A crusty find hiding something inside.",
+                "Silt and salt crust it. Dry it on a Drying Slab in the light (1200 ticks at full light, three times a normal drying) and the crust crumbles to reveal what it holds.\nInside waits a teaching ostracon, a formula ostracon, a cylinder seal, or a seshta tablet.",
+                "Lay it on a Drying Slab in the light; after 1200 ticks the crust crumbles away.");
+        this.addTooltip(ItemRegistry.TEACHING_OSTRACON,
+                "Read it to learn an item's principles.",
+                "A scribe exercise: read in hand to record a reading of one item you do not know yet, with its whole kin group.\nFound, not crafted, inside encrusted relics. A chain already known refuses it and keeps the ostracon.",
+                this.f("{0} it in hand to learn its chain.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.FORMULA_OSTRACON,
+                "A carved chain to pour at the Scribe's Desk.",
+                "A single-use carved chain from the offerings, leaning toward chains that fit your open gaps.\nFound, not crafted, inside encrusted relics.",
+                this.f("Pour it into the offering slot of a {0}, like a filled clay phial.", this.green("Scribe's Desk")));
+        this.addTooltip(ItemRegistry.CYLINDER_SEAL,
+                "A seal that probes every open gap at once.",
+                "Found in encrusted relics, never crafted: 3 charges, attuned to one primal family or one polarity.\nOne charge asks every open gap whether its principle is in the attunement and crosses out every candidate answering wrongly; a question that rules out nothing new keeps its charge.",
+                this.f("Set it in the seal slot of a {0}.", this.green("Scribe's Desk")));
+        this.addTooltip(ItemRegistry.SEEKING_SCARAB,
+                "A beetle that seeks buried ruins.",
+                "Crafted from brass, lapis and natron; it holds up to 8 charges. Using it spends one charge and releases a mote toward the nearest unvisited archaeological structure of the chosen kind; sites you have brushed count as visited.\nA failed search spends no charge.",
+                this.f("{0} to release it toward the nearest unvisited site of the chosen kind.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.SESHTA_PAPYRUS,
+                "An unfinished seshta text, bound to you.",
+                "Solving it at a Scribe's Desk reveals a research fact, a basic maker knowledge such as the Natron seshta.\nWeathered and complete seshta tablets found in relics are this same papyrus under another name: a weathered one starts partly filled, a complete one is already solved.",
+                "Place it in a Scribe's Desk to work its gaps. Right-click a solved papyrus in hand to read it and grant its fact.");
+        this.addTooltip(ItemRegistry.SCRIBES_DESK,
+                "Where seshta papyruses are solved.",
+                "Slots for a papyrus, an offering and a seal. Sacrifice items to probe the selected gap, pour filled phials and formula ostraca to fill what fits, and spend readings to fill for good.\nA seal in the seal slot probes every open gap at once instead.",
+                this.f("{0} to open the desk, then select a gap before probing or pouring.", this.green("Right-Click")));
+    }
+
     private void addPrinciple(String name, String displayName, String description) {
         this.add("principle." + PrincipiaMagica.MODID + "." + name, displayName);
         this.add("principle." + PrincipiaMagica.MODID + "." + name + ".description", description);
@@ -896,11 +931,10 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("item.principiamagica.copper_stylus", "Copper Stylus");
         this.add("item.principiamagica.scribes_brush", "Scribe's Brush");
         this.add("item.principiamagica.encrusted_relic", "Encrusted Relic");
-        this.add("tooltip.principiamagica.encrusted_relic", "Silt and salt crust it. Dry it on a Drying Slab in the light, and the crust crumbles to show what is inside.");
+
         this.add("item.principiamagica.teaching_ostracon", "Teaching Ostracon");
-        this.add("tooltip.principiamagica.teaching_ostracon", "A scribe's exercise. Read it in hand to learn the principles it teaches.");
+
         this.add("item.principiamagica.formula_ostracon", "Formula Ostracon");
-        this.add("tooltip.principiamagica.formula_ostracon", "Pour it into the offering slot of a Scribe's Desk, like a clay phial.");
         this.add("tooltip.principiamagica.scribes_desk.seal", "Probe every open gap with the seal, and cross out the candidates it rules out. Costs one charge.");
         this.add("tooltip.principiamagica.scribes_desk.idle_spent_seal", "The seal has crumbled. It can no longer be impressed.");
         this.add("message.principiamagica.scribes_desk.sealed", "The seal crossed out %s candidates for the %s.");
@@ -1008,6 +1042,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.addLibationTooltips();
         this.addPhialAndMaterialTooltips();
         this.addWorkAndGolemTooltips();
+        this.addExcavationAndResearchTooltips();
 
         this.langCache.data().forEach(this::add);
     }
