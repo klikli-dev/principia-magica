@@ -31,7 +31,8 @@ import java.util.Map;
 public class SandalsItem extends Item {
 
     /**
-     * The equipment asset of the sandals, its worn layers are drawn from {@code textures/entity/equipment/humanoid/sandals}.
+     * The equipment asset of the sandals, its worn layers are drawn from {@code textures/entity/equipment/humanoid/sandals}. The worn model is not
+     * the vanilla boots mesh but a closed sandal at the foot, see the client side in {@code SandalsArmor}.
      */
     public static final ResourceKey<EquipmentAsset> ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, PrincipiaMagica.loc("sandals"));
 

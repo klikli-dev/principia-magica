@@ -36,6 +36,7 @@ import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceOverlayRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
+import com.klikli_dev.principiamagica.content.item.client.SandalsArmor;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.client.ImbuingTroughRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
@@ -88,6 +89,8 @@ public class PrincipiaMagicaClient {
         PageRendererRegistry.registerPageRenderer(BookLibationRecipePage.ID, page -> new BookLibationRecipePageRenderer((BookLibationRecipePage) page));
         PageRendererRegistry.registerPageRenderer(BookMultiRecipePage.ID, page -> new BookMultiRecipePageRenderer((BookMultiRecipePage) page));
 
+        modEventBus.addListener(SandalsArmor::onRegisterLayerDefinitions);
+        modEventBus.addListener(SandalsArmor::onRegisterClientExtensions);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterEntityRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterMenuScreens);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterParticleProviders);
