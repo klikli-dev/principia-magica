@@ -224,6 +224,61 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "Craft golem bodies and tablets from it.");
     }
 
+    private void addWorkAndGolemTooltips() {
+        this.addTooltip(ItemRegistry.PRINCIPIA,
+                "Your notebook of tablets copied by scribes.",
+                "Entries open as you research them: read a parent entry, finish its stages, and the next ones unlock.\nChapters: First Principles, Khemia, Imbued Works, Golems and Lost Knowledge.",
+                this.f("{0} to open the book and read its unlocked entries.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.GOLEM,
+                "A clay body waiting for a law.",
+                "A wooden golem body: 8 health, slowly regenerating 1 health every 10 seconds.\nWithout an axiom it has no purpose: it stays where it stands, or follows if set to follow, and cannot work.",
+                this.f("{0} to place it and stand the golem up. {0} a placed golem with an axiom to give it a purpose.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.COPPER_STYLUS,
+                "The scribe's tool for golem workplaces.",
+                "Marks a workplace between two corners, links supply and deposit containers, and picks a placed golem back up.\nCorners can be picked up, moved, resized and erased. The stylus is a crafting ingredient that recipes return after crafting.",
+                this.f("{0} a block for the first corner, then the opposite corner, to carve a footprint.\n{0} containers to cycle their link role: none, supply, deposit, both.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.IMPRINT_TABLET,
+                "Copies a golem workplace to another golem.",
+                "Crafted from a copper stylus (returned after crafting) and two quickened clay.\nHolds one copied workplace: its footprints and container links.",
+                this.f("{0} a golem with the tablet to imprint the copied workplace on it.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.AXIOM_TABLET,
+                "A blank law: the tablet axioms are written on.",
+                "Crafted from a copper stylus (returned) and quickened clay.\nImbued in the trough with an exact core chain it writes a wet axiom, which dries into an axiom.",
+                this.f("{0} it in the Imbuing Trough with Loam, Sap (Harvest) or Shard, Sap (Felling).", this.green("Imbue")));
+        this.addTooltip(ItemRegistry.WET_AXIOM_OF_HARVEST,
+                "A wet Harvest law, not yet dried.",
+                "An axiom tablet imbued with the exact Loam, Sap chain (250 Ka).\nDried on a Drying Slab (400 ticks at full light) it becomes an Axiom of Harvest; extra principles carry through the drying.",
+                "Dry it on a Drying Slab in the light, then give the dry axiom to a golem.");
+        this.addTooltip(ItemRegistry.WET_AXIOM_OF_FELLING,
+                "A wet Felling law, not yet dried.",
+                "An axiom tablet imbued with the exact Shard, Sap chain (250 Ka).\nDried on a Drying Slab (400 ticks at full light) it becomes an Axiom of Felling; extra principles carry through the drying.",
+                "Dry it on a Drying Slab in the light, then give the dry axiom to a golem.");
+        this.addTooltip(ItemRegistry.AXIOM_OF_HARVEST,
+                "The law of reaping: tend, harvest, replant.",
+                "Given to a placed golem, it tends and harvests crops in its workplace: ripe crops first, then replanting, bone meal where enabled, then tilling, all through linked storage.\nExtra principles add health (Silt), speed (Gleam), yield (Sap) or reach (Ash).",
+                this.f("{0} a placed golem with the axiom to give it the Harvest job.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.AXIOM_OF_FELLING,
+                "The law of the axe: fell and replant trees.",
+                "Given to a placed golem, it fells natural trees in its workplace (only trees whose leaves can still decay, so placed wood is untouched), replants a sapling on each stump, and gathers fallen saplings.\nExtra principles add health (Silt), speed (Gleam), yield (Sap) or reach (Ash).",
+                this.f("{0} a placed golem with the axiom to give it the Felling job.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.SANDALS,
+                "Leather sandals with a little speed of their own.",
+                "Leather boots imbued with the exact Sap chain (100 Ka): leather-like protection and 5% more movement speed while worn.\nExtra Sap, Gleam or Silt links add speed, step height or softer falls.",
+                "Wear them on your feet.");
+        this.addTooltip(ItemRegistry.UNGUENT_SALVE,
+                "A balm that heals you, or whole golems at once.",
+                "A honeycomb imbued with the exact Unguent chain (100 Ka), stacking to 16. Using it on yourself (about 1.6 seconds) heals 6 HP and cures Poison.\nVariants heal more, or grant Absorption, on yourself only.",
+                this.f("{0} to heal yourself, or {0} a golem to fully heal every golem within 8 blocks.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.CRUDE_KOHL,
+                "Crude eye paint: Sight for 1 minute.",
+                "Charcoal and bone meal in an empty clay phial; anointing takes about a second and the phial comes back.\nWhile Sight lasts, gaze at things to read what they are made of; suspicious blocks glint through cover.",
+                this.f("{0} to apply it: Sight for 1 minute, and the empty phial comes back.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.KOHL_MAKEUP,
+                "Imbued kohl: Sight for 3 minutes.",
+                "An unfired clay phial imbued with the exact Kohl chain (250 Ka); applying it grants Sight for 3 minutes and returns the empty phial.\nLonger Gleam, Sap or Silt chains add Night Vision, a longer gaze, or sensing nearby ores while Sight lasts.",
+                this.f("{0} to apply it: Sight for 3 minutes.", this.green("Right-Click")));
+    }
+
     private void addPrinciple(String name, String displayName, String description) {
         this.add("principle." + PrincipiaMagica.MODID + "." + name, displayName);
         this.add("principle." + PrincipiaMagica.MODID + "." + name + ".description", description);
@@ -952,6 +1007,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
 
         this.addLibationTooltips();
         this.addPhialAndMaterialTooltips();
+        this.addWorkAndGolemTooltips();
 
         this.langCache.data().forEach(this::add);
     }
