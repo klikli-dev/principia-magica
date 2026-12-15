@@ -67,6 +67,9 @@ public class ImbuingGameTests {
     private static final Chain LOAM_ASH = Chain.of(new Link(PrincipleRegistry.LOAM, 1), new Link(PrincipleRegistry.ASH, 1));
     private static final Chain GLAZE_GLEAM = Chain.of(new Link(PrincipleRegistry.GLAZE, 1), new Link(PrincipleRegistry.GLEAM, 1));
     private static final Chain BITUMEN = Chain.of(new Link(PrincipleRegistry.BITUMEN, 1));
+    private static final Chain KOHL = Chain.of(new Link(PrincipleRegistry.KOHL, 1));
+    private static final Chain KOHL_ASH = Chain.of(new Link(PrincipleRegistry.KOHL, 1), new Link(PrincipleRegistry.ASH, 1));
+    private static final Chain KOHL_GLEAM = Chain.of(new Link(PrincipleRegistry.KOHL, 1), new Link(PrincipleRegistry.GLEAM, 1));
 
     /**
      * Quickened clay: 50 Ka of unguent per clay ball. Unguent weighs 2, so 100 mB (200 Ka) gives 150 Ka after one clay.
@@ -170,6 +173,63 @@ public class ImbuingGameTests {
             helper.assertTrue(trough.getLibation().equals(Libation.ofVolume(SHARD_SAP_TWICE, 300)), "A refused imbuing should keep the libation, holds " + trough.getLibation());
             helper.assertTrue(trough.blockedReason() == Outcome.Reason.WRONG_CHAIN, "The trough should say the chain is wrong, reason " + trough.blockedReason());
             helper.assertTrue(trough.holdsOtherLibation(), "The trough should hold leftover libation for its tablet");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Ash is no extra link of kohl makeup: Kohl Ash is the exact chain of no recipe, so an unfired phial crafts nothing and waits.
+     */
+    public static void imbuingKohlAshCraftsNothing(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        trough.libationTank().set(Libation.ofVolume(KOHL_ASH, 200));
+        insert(helper, ORIGIN, new ItemStack(ItemRegistry.UNFIRED_CLAY_PHIAL.get()));
+
+        helper.runAfterDelay(recipeTime(helper, "imbuing/kohl_makeup") + 60, () -> {
+            helper.assertTrue(trough.getOutput().isEmpty(), "Kohl Ash should craft nothing, output is " + trough.getOutput());
+            helper.assertTrue(trough.getInput().is(ItemRegistry.UNFIRED_CLAY_PHIAL.get()), "The phial should stay in the input, input is " + trough.getInput());
+            helper.assertTrue(trough.getLibation().equals(Libation.ofVolume(KOHL_ASH, 200)), "A refused imbuing should keep the libation, holds " + trough.getLibation());
+            helper.assertTrue(trough.blockedReason() == Outcome.Reason.WRONG_CHAIN, "The trough should say the chain is wrong, reason " + trough.blockedReason());
+            helper.assertTrue(trough.holdsOtherLibation(), "The trough should hold leftover libation for its phial");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Kohl Gleam is the exact chain of the Gleam variant of kohl makeup: Kohl weighs 2, so 200 mB of Kohl Gleam are 600 Ka,
+     * the variant takes 375 Ka scaled by chain weight, and the result carries Gleam as its extra link.
+     */
+    public static void imbuingKohlGleamCraftsGleamVariant(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        trough.libationTank().set(Libation.ofVolume(KOHL_GLEAM, 200));
+        insert(helper, ORIGIN, new ItemStack(ItemRegistry.UNFIRED_CLAY_PHIAL.get()));
+
+        helper.runAfterDelay(recipeTime(helper, "imbuing/kohl_makeup_gleam") + 10, () -> {
+            ItemStack output = trough.getOutput();
+            helper.assertTrue(output.is(ItemRegistry.KOHL_MAKEUP.get()), "The phial should imbue into kohl makeup, output is " + output);
+            Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
+            helper.assertTrue(imbuement != null && imbuement.links().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
+                    "The extra links should be Gleam, got " + imbuement);
+            helper.assertTrue(trough.getLibation().ka() == 225, "The variant should take 375 Ka leaving 225, the libation holds " + trough.getLibation().ka());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Base Kohl is the exact chain of the base kohl makeup: 200 mB of Kohl are 400 Ka at weight 2, the base recipe takes 250 Ka,
+     * and the result carries no imbuement.
+     */
+    public static void imbuingBaseKohlCraftsBase(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        trough.libationTank().set(Libation.ofVolume(KOHL, 200));
+        insert(helper, ORIGIN, new ItemStack(ItemRegistry.UNFIRED_CLAY_PHIAL.get()));
+
+        helper.runAfterDelay(recipeTime(helper, "imbuing/kohl_makeup") + 10, () -> {
+            ItemStack output = trough.getOutput();
+            helper.assertTrue(output.is(ItemRegistry.KOHL_MAKEUP.get()), "The phial should imbue into kohl makeup, output is " + output);
+            helper.assertTrue(output.get(DataComponentRegistry.IMBUEMENT.get()) == null,
+                    "A base variant should carry no imbuement, got " + output.get(DataComponentRegistry.IMBUEMENT.get()));
+            helper.assertTrue(trough.getLibation().ka() == 150, "The base recipe should take 250 Ka leaving 150, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
     }

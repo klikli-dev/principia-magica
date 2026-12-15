@@ -944,6 +944,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_REFUSES_WRONG_CHAIN =
             TEST_FUNCTIONS.register("imbuing_refuses_wrong_chain", () -> ImbuingGameTests::imbuingRefusesWrongChain);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KOHL_ASH_CRAFTS_NOTHING =
+            TEST_FUNCTIONS.register("imbuing_kohl_ash_crafts_nothing", () -> ImbuingGameTests::imbuingKohlAshCraftsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KOHL_GLEAM_CRAFTS_GLEAM_VARIANT =
+            TEST_FUNCTIONS.register("imbuing_kohl_gleam_crafts_gleam_variant", () -> ImbuingGameTests::imbuingKohlGleamCraftsGleamVariant);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_BASE_KOHL_CRAFTS_BASE =
+            TEST_FUNCTIONS.register("imbuing_base_kohl_crafts_base", () -> ImbuingGameTests::imbuingBaseKohlCraftsBase);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_DRYING_COPIES_IMBUEMENT =
             TEST_FUNCTIONS.register("imbuing_drying_copies_imbuement", () -> ImbuingGameTests::dryingCopiesImbuement);
 
@@ -2107,6 +2116,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA, environment, structure, 300, 0);
         registerTest(event, IMBUING_GLEAM_VARIANT_KEEPS_EXTRA_LINK, environment, structure, 300, 0);
         registerTest(event, IMBUING_REFUSES_WRONG_CHAIN, environment, structure, 400, 0);
+        registerTest(event, IMBUING_KOHL_ASH_CRAFTS_NOTHING, environment, structure, 400, 0);
+        registerTest(event, IMBUING_KOHL_GLEAM_CRAFTS_GLEAM_VARIANT, environment, structure, 300, 0);
+        registerTest(event, IMBUING_BASE_KOHL_CRAFTS_BASE, environment, structure, 300, 0);
         registerTest(event, IMBUING_DRYING_COPIES_IMBUEMENT, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);
