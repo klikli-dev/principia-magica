@@ -22,13 +22,13 @@ public class BlackEarthEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the black land the river leaves behind");
-        this.notebookPage("notebook", "dirt imbued with Loam becomes black earth");
+        this.notebookPage("notebook", "Dirt imbued with the exact Loam chain (50 Ka) becomes black earth. Loam is the light union of Silt and Sap, made in a wabet basin in the light.");
         this.imbuingTab("recipe", "Black Earth", "imbuing/black_earth", ItemRegistry.BLACK_EARTH.get());
         this.stage("earth", s -> s
                 .title("The black land")
                 .description("Obtain black earth")
                 .obtain(ItemRegistry.BLACK_EARTH.get()));
-        this.notebookPage("farmland", "till it with a hoe; black earth farmland never dries and crops on it grow faster");
+        this.notebookPage("farmland", "Till black earth with a hoe for black earth farmland: it never dries out and never reverts from trampling, keeps the moist crop bonus, and each random tick has a 1-in-3 chance to grow the crop above one more stage. Broken, it drops black earth again.");
     }
 
     @Override

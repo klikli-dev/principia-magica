@@ -22,13 +22,17 @@ public class SeepJarEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a jar that weeps water");
-        this.notebookPage("notebook", "an empty storage jar imbued with Mire slowly gathers water and pours it into what lies below — set above a libation slab it keeps it filled");
+        this.notebookPage("notebook", "An empty storage jar imbued with the exact Mire chain (100 Ka) becomes a seep jar; a jar holding libation is refused. Placed, it seeps 50 mB of water every 20 ticks into a 1000 mB tank and pushes the water into the block directly below, so set above a libation slab it keeps the slab filled.");
         this.imbuingTab("recipe", "Seep Jar", "imbuing/seep_jar", ItemRegistry.SEEP_JAR.get());
         this.stage("seep", s -> s
                 .title("A jar that weeps")
                 .description("Obtain a seep jar")
                 .obtain(ItemRegistry.SEEP_JAR.get()));
-        this.notebookPage("modifiers", "Sap -> faster seeping, Silt -> larger store; buckets can draw from it");
+        this.notebookPage("variants", "Mire chain plus Sap or Silt, once or twice, makes seep jar variants; the tank can only be drawn from (buckets and pipes take water out, nothing pours in), and a bucket takes a full 1000 mB when the tank holds that much. A comparator reads its fill level.");
+        this.notebookPage("sap", "Mire chain plus Sap: faster seeping, 50% more per Sap link, 75 mB a cycle with one and 100 with two instead of 50.");
+        this.imbuingTab("recipe_sap", "Seep Jar", "imbuing/seep_jar_sap", "imbuing/seep_jar_sap_2", ItemRegistry.SEEP_JAR.get());
+        this.notebookPage("silt", "Mire chain plus Silt: larger store, 1000 mB more capacity per Silt link, 2000 mB with one and 3000 with two instead of 1000.");
+        this.imbuingTab("recipe_silt", "Seep Jar", "imbuing/seep_jar_silt", "imbuing/seep_jar_silt_2", ItemRegistry.SEEP_JAR.get());
     }
 
     @Override

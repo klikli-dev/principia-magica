@@ -22,7 +22,7 @@ public class KohlMakeupEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the painted eye sees longer");
-        this.notebookPage("notebook", "imbued kohl grants longer Sight than crude kohl");
+        this.notebookPage("notebook", "An unfired clay phial imbued with the exact Kohl chain (250 Ka) becomes kohl makeup: applying it grants Sight for 3 minutes, three times crude kohl, and gives the empty clay phial back. Longer Gleam, Sap or Silt chains make the variants of Kohl Variants.");
         this.imbuingTab("recipe", "Kohl Makeup", "imbuing/kohl_makeup", ItemRegistry.KOHL_MAKEUP.get());
     }
 

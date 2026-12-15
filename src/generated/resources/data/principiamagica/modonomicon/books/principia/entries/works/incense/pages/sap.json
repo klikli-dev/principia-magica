@@ -1,0 +1,13 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/works_incense",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_incense/stages/censer"
+  },
+  "id": "sap",
+  "show_title_separator": true,
+  "sort_number": 4,
+  "text": "book.principiamagica.principia.works.incense.sap.text",
+  "title": "book.principiamagica.principia.works.incense.sap.title"
+}

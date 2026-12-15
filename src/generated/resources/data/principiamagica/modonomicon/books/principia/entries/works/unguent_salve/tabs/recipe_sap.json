@@ -1,0 +1,25 @@
+{
+  "anchor": "sap",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/works_unguent_salve",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_unguent_salve/stages/salve"
+  },
+  "icon": {
+    "id": "principiamagica:unguent_salve"
+  },
+  "id": "recipe_sap",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_sap",
+    "recipe_id_1": "principiamagica:imbuing/unguent_salve_sap",
+    "recipe_id_2": "principiamagica:imbuing/unguent_salve_sap_2"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.works.unguent_salve.tab.recipe_sap.title"
+  }
+}

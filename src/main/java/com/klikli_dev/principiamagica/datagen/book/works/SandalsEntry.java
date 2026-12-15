@@ -22,13 +22,19 @@ public class SandalsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the messenger's sandals");
-        this.notebookPage("notebook", "leather boots imbued with Sap become sandals that quicken the step");
+        this.notebookPage("notebook", "Leather boots imbued with the exact Sap chain (100 Ka) become sandals: leather-like protection for the feet and, worn, 5% more movement speed even without any extra links.");
         this.imbuingTab("recipe", "Sandals", "imbuing/sandals", ItemRegistry.SANDALS.get());
         this.stage("sandals", s -> s
                 .title("Light feet")
                 .description("Obtain sandals")
                 .obtain(ItemRegistry.SANDALS.get()));
-        this.notebookPage("modifiers", "Sap -> speed, Gleam -> step up, Silt -> softer landings");
+        this.notebookPage("variants", "Sap chain plus more Sap, Gleam or Silt makes sandal variants: each extra primal link adds its own effect while worn, and the doubled link doubles it (within caps).");
+        this.notebookPage("sap", "Extra Sap: 5% more movement speed per Sap link, 10% with two, on top of the sandals' own 5%.");
+        this.imbuingTab("recipe_sap", "Sandals", "imbuing/sandals_sap", "imbuing/sandals_sap_2", ItemRegistry.SANDALS.get());
+        this.notebookPage("gleam", "Extra Gleam: +0.5 step height per Gleam link while worn, +1.0 with two.");
+        this.imbuingTab("recipe_gleam", "Sandals", "imbuing/sandals_gleam", "imbuing/sandals_gleam_2", ItemRegistry.SANDALS.get());
+        this.notebookPage("silt", "Extra Silt: +1.5 safe fall distance per Silt link while worn, +3.0 with two, for softer landings.");
+        this.imbuingTab("recipe_silt", "Sandals", "imbuing/sandals_silt", "imbuing/sandals_silt_2", ItemRegistry.SANDALS.get());
     }
 
     @Override

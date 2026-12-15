@@ -1,0 +1,25 @@
+{
+  "anchor": "silt",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/works_incense",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_incense/stages/censer"
+  },
+  "icon": {
+    "id": "principiamagica:myrrh_incense_cone"
+  },
+  "id": "recipe_silt",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_silt",
+    "recipe_id_1": "principiamagica:imbuing/myrrh_incense_cone_silt",
+    "recipe_id_2": "principiamagica:imbuing/myrrh_incense_cone_silt_2"
+  },
+  "sort_number": 5,
+  "title": {
+    "translate": "book.principiamagica.principia.works.incense.tab.recipe_silt.title"
+  }
+}

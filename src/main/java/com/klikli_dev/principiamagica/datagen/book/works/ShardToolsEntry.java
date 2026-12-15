@@ -21,7 +21,7 @@ public class ShardToolsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "iron made keen by the water");
-        this.plannedNotebookPage("notebook", "iron tools imbued with a Shard libation, with modifiers for speed, durability and drops");
+        this.plannedNotebookPage("notebook", "iron tools imbued with a Shard libation, with extra effects for speed, durability and drops");
     }
 
     @Override

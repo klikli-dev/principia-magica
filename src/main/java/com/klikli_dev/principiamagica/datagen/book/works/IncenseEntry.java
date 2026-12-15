@@ -22,7 +22,7 @@ public class IncenseEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "sweet smoke for the living and the growing");
-        this.notebookPage("notebook", "incense cones imbued with Myrrh, burned in a censer, help crops grow and heal those nearby");
+        this.notebookPage("notebook", "Charcoal and honeycomb craft 4 plain incense cones; a cone imbued with the exact Myrrh chain (100 Ka) becomes a myrrh cone. Burn a cone in a brass censer: crops nearby grow faster and players nearby regenerate.");
         this.craftingTab("recipe_cone", "Incense Cone", "incense_cone");
         this.imbuingTab("recipe_myrrh", "Myrrh Incense Cone", "imbuing/myrrh_incense_cone", ItemRegistry.MYRRH_INCENSE_CONE.get());
         this.craftingTab("recipe_censer", "Censer", "censer");
@@ -30,8 +30,16 @@ public class IncenseEntry extends PrincipiaEntryProvider {
                 .title("Smoke in the workshop")
                 .description("Craft a censer")
                 .craft(ItemRegistry.CENSER.get()));
-        this.notebookPage("burning", "placing a cone in the censer, burn time, radius, comparator; a plain cone also burns, without modifiers");
-        this.notebookPage("modifiers", "Sap -> stronger growth, Gleam -> wider radius, Silt -> longer burn, Ash -> stronger healing");
+        this.notebookPage("burning", "Right-click the censer with one cone (plain or myrrh) to light it; it burns 2400 ticks (2 minutes) over radius 4: every 40 ticks a few crops grow one stage and every 20 ticks players get Regeneration refreshed for 3 seconds. A comparator reads 15 while burning, 0 else; empty-hand use douses it and takes the cone back.");
+        this.notebookPage("variants", "Myrrh chain plus Sap, Gleam, Silt or Ash, once or twice, makes cone variants that burn with extra effects in the censer; a plain cone burns with none of them.");
+        this.notebookPage("sap", "Myrrh chain plus Sap: stronger crop growth, 4 attempts with one Sap link and 5 with two instead of 3 every 40 ticks.");
+        this.imbuingTab("recipe_sap", "Myrrh Incense Cone", "imbuing/myrrh_incense_cone_sap", "imbuing/myrrh_incense_cone_sap_2", ItemRegistry.MYRRH_INCENSE_CONE.get());
+        this.notebookPage("gleam", "Myrrh chain plus Gleam: wider radius, 5 blocks with one Gleam link and 6 with two instead of 4.");
+        this.imbuingTab("recipe_gleam", "Myrrh Incense Cone", "imbuing/myrrh_incense_cone_gleam", "imbuing/myrrh_incense_cone_gleam_2", ItemRegistry.MYRRH_INCENSE_CONE.get());
+        this.notebookPage("silt", "Myrrh chain plus Silt: longer burn, 50% more per Silt link, 3600 ticks with one and 4800 with two instead of 2400.");
+        this.imbuingTab("recipe_silt", "Myrrh Incense Cone", "imbuing/myrrh_incense_cone_silt", "imbuing/myrrh_incense_cone_silt_2", ItemRegistry.MYRRH_INCENSE_CONE.get());
+        this.notebookPage("ash", "Myrrh chain plus Ash: stronger healing nearby, Regeneration II with two Ash links instead of I; one Ash link is no stronger than none.");
+        this.imbuingTab("recipe_ash", "Myrrh Incense Cone", "imbuing/myrrh_incense_cone_ash", "imbuing/myrrh_incense_cone_ash_2", ItemRegistry.MYRRH_INCENSE_CONE.get());
     }
 
     @Override

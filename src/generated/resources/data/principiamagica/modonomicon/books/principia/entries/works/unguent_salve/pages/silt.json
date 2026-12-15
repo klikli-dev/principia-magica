@@ -5,9 +5,9 @@
     "node_id": "principiamagica:generated/principia/nodes/entry_research/works_unguent_salve",
     "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_unguent_salve/stages/salve"
   },
-  "id": "modifiers",
+  "id": "silt",
   "show_title_separator": true,
-  "sort_number": 3,
-  "text": "book.principiamagica.principia.works.unguent_salve.modifiers.text",
-  "title": "book.principiamagica.principia.works.unguent_salve.modifiers.title"
+  "sort_number": 5,
+  "text": "book.principiamagica.principia.works.unguent_salve.silt.text",
+  "title": "book.principiamagica.principia.works.unguent_salve.silt.title"
 }

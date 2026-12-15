@@ -1,0 +1,25 @@
+{
+  "anchor": "sap",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/works_sandals",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_sandals/stages/sandals"
+  },
+  "icon": {
+    "id": "principiamagica:sandals"
+  },
+  "id": "recipe_sap",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_sap",
+    "recipe_id_1": "principiamagica:imbuing/sandals_sap",
+    "recipe_id_2": "principiamagica:imbuing/sandals_sap_2"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.works.sandals.tab.recipe_sap.title"
+  }
+}

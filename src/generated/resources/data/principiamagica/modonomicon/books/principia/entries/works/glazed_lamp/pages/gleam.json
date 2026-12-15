@@ -5,9 +5,9 @@
     "node_id": "principiamagica:generated/principia/nodes/entry_research/works_glazed_lamp",
     "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_glazed_lamp/stages/lamp"
   },
-  "id": "modifiers",
+  "id": "gleam",
   "show_title_separator": true,
-  "sort_number": 2,
-  "text": "book.principiamagica.principia.works.glazed_lamp.modifiers.text",
-  "title": "book.principiamagica.principia.works.glazed_lamp.modifiers.title"
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.works.glazed_lamp.gleam.text",
+  "title": "book.principiamagica.principia.works.glazed_lamp.gleam.title"
 }
