@@ -254,6 +254,38 @@ public class SightGameTests {
         helper.succeed();
     }
 
+    public static void oreSenseFindsOresAcrossMixedSections(GameTestHelper helper) {
+        BlockPos base = helper.absolutePos(new BlockPos(5, 2, 5));
+        int boundaryX = ((base.getX() >> 4) + 1) << 4;
+        BlockPos centre = new BlockPos(boundaryX, base.getY(), base.getZ());
+        BlockPos leftOre = new BlockPos(boundaryX - 1, base.getY(), base.getZ());
+        BlockPos rightOre = new BlockPos(boundaryX + 2, base.getY(), base.getZ());
+        helper.setBlock(relativeTo(helper, leftOre), Blocks.DIAMOND_ORE);
+        helper.setBlock(relativeTo(helper, rightOre), Blocks.DIAMOND_ORE);
+        helper.setBlock(relativeTo(helper, leftOre.below()), Blocks.STONE);
+        helper.setBlock(relativeTo(helper, rightOre.below()), Blocks.STONE);
+        helper.setBlock(relativeTo(helper, leftOre.above()), Blocks.AIR);
+        helper.setBlock(relativeTo(helper, rightOre.above()), Blocks.AIR);
+
+        List<BlockPos> found = OreSense.find(helper.getLevel(), centre, 6);
+        helper.assertTrue(found.contains(leftOre), "The ore in the left section should be sensed across the boundary, got " + found);
+        helper.assertTrue(found.contains(rightOre), "The ore in the right section should be sensed across the boundary, got " + found);
+        helper.assertTrue(!found.contains(leftOre.below()), "Stone in a mixed section should never be sensed, got " + found);
+        helper.assertTrue(!found.contains(rightOre.below()), "Stone in a mixed section should never be sensed, got " + found);
+
+        List<BlockPos> far = OreSense.find(helper.getLevel(), centre.offset(64, 0, 0), 6);
+        helper.assertTrue(far.isEmpty(), "A scan over unloaded and air-only sections should find nothing, got " + far);
+        helper.succeed();
+    }
+
+    /**
+     * The position relative to the test structure of an absolute position, for placing blocks across a section boundary.
+     */
+    private static BlockPos relativeTo(GameTestHelper helper, BlockPos absolute) {
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        return new BlockPos(absolute.getX() - origin.getX(), absolute.getY() - origin.getY(), absolute.getZ() - origin.getZ());
+    }
+
     /**
      * A survival player with the Sight, with the inventory menu open.
      */

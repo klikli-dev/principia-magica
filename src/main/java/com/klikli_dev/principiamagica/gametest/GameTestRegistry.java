@@ -733,6 +733,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_FINDS_ORES_WITHIN_RADIUS =
             TEST_FUNCTIONS.register("sight_ore_sense_finds_ores_within_radius", () -> SightGameTests::oreSenseFindsOresWithinRadius);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_FINDS_ORES_ACROSS_MIXED_SECTIONS =
+            TEST_FUNCTIONS.register("sight_ore_sense_finds_ores_across_mixed_sections", () -> SightGameTests::oreSenseFindsOresAcrossMixedSections);
+
     // --- Sight preview ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_FAVOURS_FIRST_FOCUS =
@@ -775,6 +778,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_TAG_HOLDS_SUSPICIOUS_BLOCKS =
             TEST_FUNCTIONS.register("sight_glint_tag_holds_suspicious_blocks", () -> SightGlintGameTests::glintTagHoldsSuspiciousSandAndGravel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SCAN_FINDS_SUSPICIOUS_ACROSS_MIXED_SECTIONS =
+            TEST_FUNCTIONS.register("sight_glint_scan_finds_suspicious_across_mixed_sections", () -> SightGlintGameTests::glintScanFindsSuspiciousAcrossMixedSections);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL =
             TEST_FUNCTIONS.register("sight_glint_sparkle_slots_in_cube", () -> SightGlintGameTests::sparkleSlotsSitInTheCube);

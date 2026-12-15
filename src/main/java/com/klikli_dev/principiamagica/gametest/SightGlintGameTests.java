@@ -10,7 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -88,6 +90,44 @@ public final class SightGlintGameTests {
         helper.assertTrue(Blocks.SUSPICIOUS_SAND.defaultBlockState().is(SightGlintRule.GLINTS), "Suspicious sand should be in the glint tag");
         helper.assertTrue(Blocks.SUSPICIOUS_GRAVEL.defaultBlockState().is(SightGlintRule.GLINTS), "Suspicious gravel should be in the glint tag");
         helper.assertTrue(!Blocks.STONE.defaultBlockState().is(SightGlintRule.GLINTS), "Stone should not be in the glint tag");
+        helper.succeed();
+    }
+
+    /**
+     * The budgeted section scan finds a suspicious block on each side of a section boundary, in sections mixed with stone
+     * and air, when driven in small steps that stop mid-section. A scan over unloaded and air-only sections finds nothing.
+     */
+    public static void glintScanFindsSuspiciousAcrossMixedSections(GameTestHelper helper) {
+        BlockPos base = helper.absolutePos(ORIGIN);
+        int boundaryX = ((base.getX() >> 4) + 1) << 4;
+        BlockPos centre = new BlockPos(boundaryX, base.getY(), base.getZ());
+        BlockPos left = new BlockPos(boundaryX - 1, base.getY(), base.getZ());
+        BlockPos right = new BlockPos(boundaryX + 1, base.getY(), base.getZ());
+        helper.setBlock(relativeTo(helper, left.below()), Blocks.STONE);
+        helper.setBlock(relativeTo(helper, right.below()), Blocks.STONE);
+        helper.setBlock(relativeTo(helper, left), Blocks.SUSPICIOUS_SAND);
+        helper.setBlock(relativeTo(helper, right), Blocks.SUSPICIOUS_GRAVEL);
+        helper.setBlock(relativeTo(helper, left.above()), Blocks.AIR);
+        helper.setBlock(relativeTo(helper, right.above()), Blocks.AIR);
+
+        List<BlockPos> found = new ArrayList<>();
+        SightGlintRule.Scanner scanner = new SightGlintRule.Scanner(centre, 4);
+        SightGlintRule.Visitor visitor = (pos, glints) -> {
+            if (glints) {
+                found.add(pos.immutable());
+            }
+        };
+        int guard = 0;
+        while (!scanner.advance(helper.getLevel(), 7, visitor) && guard++ < 100000) {
+            // Small budgets resume the same section on the next call.
+        }
+        helper.assertTrue(found.contains(left), "The suspicious sand in the left section should be found, got " + found);
+        helper.assertTrue(found.contains(right), "The suspicious gravel in the right section should be found, got " + found);
+        helper.assertTrue(!found.contains(left.below()), "Stone in a mixed section should never glint, got " + found);
+        helper.assertTrue(!found.contains(right.below()), "Stone in a mixed section should never glint, got " + found);
+
+        List<BlockPos> far = SightGlintRule.find(helper.getLevel(), centre.offset(64, 0, 0), 4);
+        helper.assertTrue(far.isEmpty(), "A scan over unloaded and air-only sections should find nothing, got " + far);
         helper.succeed();
     }
 
@@ -208,5 +248,13 @@ public final class SightGlintGameTests {
 
     private static Optional<BlockPos> anchor(GameTestHelper helper) {
         return SightGlintRule.anchor(helper.getLevel(), helper.absolutePos(ORIGIN));
+    }
+
+    /**
+     * The position relative to the test structure of an absolute position, for placing blocks across a section boundary.
+     */
+    private static BlockPos relativeTo(GameTestHelper helper, BlockPos absolute) {
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        return new BlockPos(absolute.getX() - origin.getX(), absolute.getY() - origin.getY(), absolute.getZ() - origin.getZ());
     }
 }

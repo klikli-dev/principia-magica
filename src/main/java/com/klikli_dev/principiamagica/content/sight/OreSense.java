@@ -11,10 +11,12 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * The ore sense of the Sight: which blocks count as ores, and where they lie around the player. Shared by the client, which
@@ -48,6 +50,12 @@ public final class OreSense {
      */
     public static final int MAX_RESULTS = 256;
 
+    /**
+     * The palette test of a chunk section: {@link #isOre(BlockState)} as a predicate, held once so that asking a section
+     * whether it can contain an ore allocates nothing.
+     */
+    public static final Predicate<BlockState> IS_ORE = OreSense::isOre;
+
     private OreSense() {
     }
 
@@ -60,6 +68,8 @@ public final class OreSense {
 
     /**
      * Finds the ores within {@code radius} blocks of the centre, nearest first. At most {@link #MAX_RESULTS} are reported.
+     * The scan is section-major: unloaded chunks, air-only sections, and sections whose palette holds no ore are skipped
+     * without reading their blocks, and matching sections are read directly by local coordinates.
      *
      * @return the positions of the ores, nearest first.
      */
@@ -69,17 +79,29 @@ public final class OreSense {
         }
         double radiusSqr = (double) radius * radius;
         List<BlockPos> found = new ArrayList<>();
-        for (int x = -radius; x <= radius; x++) {
-            for (int y = -radius; y <= radius; y++) {
-                for (int z = -radius; z <= radius; z++) {
-                    BlockPos pos = centre.offset(x, y, z);
-                    if (pos.distSqr(centre) <= radiusSqr && isOre(level.getBlockState(pos))) {
-                        found.add(pos);
-                    }
+        SectionCursor cursor = new SectionCursor();
+        cursor.reset(centre, radius);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        while (!cursor.isFinished()) {
+            LevelChunkSection section = cursor.section(level);
+            if (section == null || section.hasOnlyAir() || !section.maybeHas(IS_ORE)) {
+                cursor.advanceSection();
+                continue;
+            }
+            int sectionX = cursor.sectionX();
+            int sectionY = cursor.sectionY();
+            int sectionZ = cursor.sectionZ();
+            while (!cursor.isFinished() && cursor.sectionX() == sectionX && cursor.sectionY() == sectionY
+                    && cursor.sectionZ() == sectionZ) {
+                pos.set(cursor.worldX(), cursor.worldY(), cursor.worldZ());
+                if (pos.distSqr(centre) <= radiusSqr
+                        && isOre(section.getBlockState(cursor.localX(), cursor.localY(), cursor.localZ()))) {
+                    found.add(pos.immutable());
                 }
+                cursor.moveNext();
             }
         }
-        found.sort(Comparator.comparingDouble(pos -> pos.distSqr(centre)));
+        found.sort(Comparator.comparingDouble(foundPos -> foundPos.distSqr(centre)));
         if (found.size() > MAX_RESULTS) {
             return List.copyOf(found.subList(0, MAX_RESULTS));
         }
