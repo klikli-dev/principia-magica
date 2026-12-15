@@ -9,10 +9,12 @@ import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabIt
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -61,28 +63,58 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.SALTED_MEAT.get());
                 output.accept(ItemRegistry.CURED_MEAT.get());
                 output.accept(ItemRegistry.UNGUENT_SALVE.get());
+                acceptVariants(output, ItemRegistry.UNGUENT_SALVE.get());
                 output.accept(ItemRegistry.SANDALS.get());
+                acceptVariants(output, ItemRegistry.SANDALS.get());
                 output.accept(ItemRegistry.PITCH.get());
                 output.accept(ItemRegistry.PITCH_CAKE.get());
                 output.accept(ItemRegistry.CRUDE_KOHL.get());
                 output.accept(ItemRegistry.KOHL_MAKEUP.get());
+                acceptVariants(output, ItemRegistry.KOHL_MAKEUP.get());
                 output.accept(ItemRegistry.BRASS_INGOT.get());
                 output.accept(ItemRegistry.BRASS_NUGGET.get());
                 output.accept(ItemRegistry.BRASS_BLOCK.get());
                 output.accept(ItemRegistry.UNFIRED_CLAY_LAMP.get());
                 output.accept(ItemRegistry.CLAY_LAMP.get());
                 output.accept(ItemRegistry.GLAZED_LAMP.get());
+                acceptVariants(output, ItemRegistry.GLAZED_LAMP.get());
                 output.accept(ItemRegistry.INCENSE_CONE.get());
                 output.accept(ItemRegistry.MYRRH_INCENSE_CONE.get());
+                acceptVariants(output, ItemRegistry.MYRRH_INCENSE_CONE.get());
                 output.accept(ItemRegistry.CENSER.get());
                 output.accept(ItemRegistry.SEEP_JAR.get());
+                acceptVariants(output, ItemRegistry.SEEP_JAR.get());
                 output.accept(ItemRegistry.PRINCIPLE_GAUGE.get());
                 output.accept(ItemRegistry.BLACK_EARTH.get());
                 output.accept(ItemRegistry.WET_AXIOM_OF_HARVEST.get());
+                acceptVariants(output, ItemRegistry.WET_AXIOM_OF_HARVEST.get());
                 output.accept(ItemRegistry.WET_AXIOM_OF_FELLING.get());
+                acceptVariants(output, ItemRegistry.WET_AXIOM_OF_FELLING.get());
                 output.accept(ItemRegistry.AXIOM_OF_HARVEST.get());
+                acceptDriedVariants(output, ItemRegistry.AXIOM_OF_HARVEST.get());
                 output.accept(ItemRegistry.AXIOM_OF_FELLING.get());
+                acceptDriedVariants(output, ItemRegistry.AXIOM_OF_FELLING.get());
                 output.accept(ItemRegistry.SEEKING_SCARAB.get());
                 output.accept(SeekingScarabItem.createCharged());
             }).build());
+
+    /**
+     * Accepts every variant of the imbued item right after its base item: for each relevant primal the single and the
+     * doubled extra link, in family order, see {@link ImbuedVariants}.
+     */
+    private static void acceptVariants(CreativeModeTab.Output output, Item result) {
+        ImbuedVariants.families().stream()
+                .filter(family -> family.result() == result)
+                .findFirst()
+                .ifPresent(family -> ImbuedVariants.variantStacks(family).forEach(stack -> output.accept(stack)));
+    }
+
+    /**
+     * Accepts the dried variants of a dry axiom right after it: the extra links drying copies from the wet axiom.
+     */
+    private static void acceptDriedVariants(CreativeModeTab.Output output, Item result) {
+        ImbuedVariants.driedVariantStacks().stream()
+                .filter(stack -> stack.is(result))
+                .forEach(stack -> output.accept(stack));
+    }
 }

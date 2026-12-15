@@ -13,6 +13,8 @@ import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientR
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientType;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
@@ -20,17 +22,20 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +46,29 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     @Override
     public Identifier getPluginUid() {
         return PrincipiaMagica.loc("jei");
+    }
+
+    /**
+     * Every imbued item is its own ingredient per imbuement: the {@link DataComponentRegistry#IMBUEMENT} component is the
+     * subtype data, for the wet axioms and for the dry axioms drying copies the component onto.
+     */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        for (ImbuedVariants.Family family : ImbuedVariants.families()) {
+            registration.registerFromDataComponentTypes(family.result(), DataComponentRegistry.IMBUEMENT.get());
+        }
+        registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_HARVEST.get(), DataComponentRegistry.IMBUEMENT.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_FELLING.get(), DataComponentRegistry.IMBUEMENT.get());
+    }
+
+    /**
+     * Every variant is listed in the ingredient list, so it can be cheated in: the base items are the creative menu entries.
+     */
+    @Override
+    public void registerExtraIngredients(IExtraIngredientRegistration registration) {
+        List<ItemStack> extras = new ArrayList<>(ImbuedVariants.allVariantStacks());
+        extras.addAll(ImbuedVariants.driedVariantStacks());
+        registration.addExtraItemStacks(extras);
     }
 
     /**

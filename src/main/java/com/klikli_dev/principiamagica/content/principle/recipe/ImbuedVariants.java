@@ -21,6 +21,7 @@ import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The variant families of the imbued items: each family is one item made by its own recipes, the base recipe with the
@@ -109,6 +110,28 @@ public final class ImbuedVariants {
         List<ItemStack> stacks = new ArrayList<>();
         for (Family family : families()) {
             stacks.addAll(variantStacks(family));
+        }
+        return stacks;
+    }
+
+    /**
+     * @return the dried variants of the wet axiom families: the dry axiom of each wet axiom with the same extra links,
+     * as drying copies the imbuement of the wet axiom into the axiom.
+     */
+    public static List<ItemStack> driedVariantStacks() {
+        Map<String, Item> dried = Map.of(
+                "wet_axiom_of_harvest", ItemRegistry.AXIOM_OF_HARVEST.get(),
+                "wet_axiom_of_felling", ItemRegistry.AXIOM_OF_FELLING.get());
+        List<ItemStack> stacks = new ArrayList<>();
+        for (Family family : families()) {
+            Item dry = dried.get(family.name());
+            if (dry == null) {
+                continue;
+            }
+            for (Holder<Principle> primal : family.primals()) {
+                stacks.add(variantStack(dry, primal, 1));
+                stacks.add(variantStack(dry, primal, 2));
+            }
         }
         return stacks;
     }
