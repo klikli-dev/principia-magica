@@ -20,38 +20,12 @@ import net.minecraft.world.phys.Vec3;
  * so the stream bends over the table in a smooth arc. It then spirals down over the table centre in a descending twirl, and it ends on the lid,
  * at the centre of the table top.
  * <p>
- * The streams are spawned every {@link #EMIT_INTERVAL} ticks with a stable key per table, vase and side (see {@link #streamKey}). Emits with
+ * The streams are spawned every {@link StreamEffects#EMIT_INTERVAL} ticks with a stable key per table, vase and side (see {@link #streamKey}). Emits with
  * the same key extend the live stream, so one stream per vase runs across cycles and short pauses, and a colour change blends into it. The tail
  * is anchored at the vase while the cycle runs, so the stream stays connected from the vase to the lid. Once the cycle stops, nothing is spawned,
  * and the tail travels along the stream, so it drains into the table in about the time the stream takes to fly.
  */
 public final class SemaTableEffects {
-
-    /**
-     * Ticks between the spawns of a stream. Matches the minimum extension a merged spawn adds to a stream.
-     */
-    private static final int EMIT_INTERVAL = 5;
-    /**
-     * Body radius in blocks, as the Everfull Urn stream uses.
-     */
-    private static final float RADIUS = 0.1F;
-    /**
-     * Head speed in blocks per second. The Everfull Urn moves its head at 0.05 blocks per tick, which is one block per second.
-     */
-    private static final float SPEED = 1.0F;
-    /**
-     * Distance at which the head counts a steered waypoint as reached. Tight, so the turns are sharp rather than cut.
-     */
-    private static final float WAYPOINT_REACH = 0.1F;
-    /**
-     * Pull of the head back onto the line of its current leg, so the lift and the drop stay vertical.
-     */
-    private static final float LEG_STIFFNESS = 0.6F;
-    /**
-     * Radius of the arc that rounds the corner at the peak, where the rise turns over the table. The rise is at least 0.75 blocks, so an arc of
-     * this radius fits in both legs at the corner.
-     */
-    private static final float CORNER_RADIUS = 0.35F;
 
     /**
      * Heights in blocks, relative to the bottom of the table. The vases and the table share one bottom.
@@ -64,7 +38,7 @@ public final class SemaTableEffects {
     private static final double LID_Y = 12.0D / 16.0D;
     /**
      * Height of the centre line at the top of the arc, where the stream crosses over the table and starts the twirl. The visible top is
-     * about one block above the Papyrus top, because the body radius adds about {@link #RADIUS} above the centre line.
+     * about one block above the Papyrus top, because the body radius adds about 0.1 blocks above the centre line.
      */
     private static final double PEAK_Y = 1.9D;
     /**
@@ -76,7 +50,6 @@ public final class SemaTableEffects {
      */
     private static final float TWIRL_RADIUS = 0.25F;
     private static final float TWIRL_TURNS = 1.25F;
-    private static final Vec3 UP = new Vec3(0.0D, 1.0D, 0.0D);
     private static final String LOTUS_SIDE = "lotus";
     private static final String PAPYRUS_SIDE = "papyrus";
 
@@ -84,10 +57,10 @@ public final class SemaTableEffects {
     }
 
     /**
-     * Spawns the streams of a running table. Only every {@link #EMIT_INTERVAL} game ticks, so the streams merge and keep flowing.
+     * Spawns the streams of a running table. Only every {@link StreamEffects#EMIT_INTERVAL} game ticks, so the streams merge and keep flowing.
      */
     public static void tick(Level level, BlockPos pos, SemaTableBlockEntity table) {
-        if (!(level instanceof ClientLevel clientLevel) || !table.isCycling() || level.getGameTime() % EMIT_INTERVAL != 0) {
+        if (!(level instanceof ClientLevel clientLevel) || !table.isCycling() || level.getGameTime() % StreamEffects.EMIT_INTERVAL != 0) {
             return;
         }
 
@@ -129,21 +102,11 @@ public final class SemaTableEffects {
         Vec3 twirlEnd = new Vec3(centre.x, baseY + TWIRL_END_Y, centre.z);
         Vec3 end = new Vec3(centre.x, baseY + LID_Y, centre.z);
 
-        EssentiaStreamParticleOptions options = EssentiaStreamParticleOptions.builder(color)
-                .key(streamKey(table, vasePos, side))
-                .from(start)
-                .launchDirection(UP)
+        EssentiaStreamParticleOptions options = StreamEffects.builder(color, streamKey(table, vasePos, side), start, StreamEffects.UP)
                 .via(lift)
                 .twirl(twirlCentre, TWIRL_RADIUS, TWIRL_TURNS, (float) (baseY + PEAK_Y), (float) (baseY + TWIRL_END_Y))
                 .via(twirlEnd)
                 .to(end)
-                .radius(RADIUS)
-                .speed(SPEED)
-                .extend(0)
-                .waypointReach(WAYPOINT_REACH)
-                .legStiffness(LEG_STIFFNESS)
-                .cornerRadius(CORNER_RADIUS)
-                .anchorTail(true)
                 .build();
         EssentiaStreams.spawn(level, options);
     }
