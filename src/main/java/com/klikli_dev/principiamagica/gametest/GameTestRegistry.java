@@ -639,6 +639,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_WATER_LEVEL_FOLLOWS_TANK_FILL =
             TEST_FUNCTIONS.register("seep_jar_water_level_follows_tank_fill", () -> SeepJarGameTests::waterLevelFollowsTankFill);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_DELIVERY_WAITS_FOR_STREAM_TRAVEL =
+            TEST_FUNCTIONS.register("seep_jar_delivery_waits_for_stream_travel", () -> SeepJarGameTests::deliveryWaitsForStreamTravel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_HYSTERESIS_AFTER_RUNNING_DRY =
+            TEST_FUNCTIONS.register("seep_jar_hysteresis_after_running_dry", () -> SeepJarGameTests::hysteresisAfterRunningDry);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_IN_FLIGHT_RETURNS_WHEN_RECEIVER_REMOVED =
+            TEST_FUNCTIONS.register("seep_jar_in_flight_returns_when_receiver_removed", () -> SeepJarGameTests::inFlightReturnsWhenReceiverRemoved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_STREAM_RADIUS_FOLLOWS_FLOW =
+            TEST_FUNCTIONS.register("seep_jar_stream_radius_follows_flow", () -> SeepJarGameTests::streamRadiusFollowsFlow);
+
     // --- Principle gauge ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS =
@@ -2125,7 +2137,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GAUGE_SNEAK_CLEAR_WITH_ITEM_IN_OFFHAND, environment, structure, 40, 0);
         registerTest(event, GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE, environment, structure, 40, 0);
         registerTest(event, SEEP_JAR_SUPPLIES_BLOCK_BELOW, environment, structure, 200, 0);
-        registerTest(event, SEEP_JAR_SUPPLIES_NEARBY_SLAB_WITHIN_RANGE, environment, structure, 200, 0);
+        registerTest(event, SEEP_JAR_SUPPLIES_NEARBY_SLAB_WITHIN_RANGE, environment, structure, 400, 0);
         registerTest(event, SEEP_JAR_OUT_OF_RANGE_GETS_NOTHING, environment, structure, 300, 0);
         registerTest(event, SEEP_JAR_MULTIPLE_TARGETS_SHARE, environment, structure, 500, 0);
         registerTest(event, SEEP_JAR_TARGET_PLACED_AFTER_JAR_IS_PICKED_UP, environment, structure, 500, 0);
@@ -2133,6 +2145,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEEP_JAR_OTHER_SEEP_JAR_IS_NOT_A_TARGET, environment, structure, 200, 0);
         registerTest(event, SEEP_JAR_STREAM_ARCS_FROM_JAR_TO_RECEIVER, environment, structure, 40, 0);
         registerTest(event, SEEP_JAR_WATER_LEVEL_FOLLOWS_TANK_FILL, environment, structure, 40, 0);
+        registerTest(event, SEEP_JAR_DELIVERY_WAITS_FOR_STREAM_TRAVEL, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_HYSTERESIS_AFTER_RUNNING_DRY, environment, structure, 400, 0);
+        registerTest(event, SEEP_JAR_IN_FLIGHT_RETURNS_WHEN_RECEIVER_REMOVED, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_STREAM_RADIUS_FOLLOWS_FLOW, environment, structure, 40, 0);
     }
 
     private static void registerAlchemyTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

@@ -16,7 +16,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The seep jar streams its water to the receivers within five blocks: the block below, a slab a few blocks to the
- * side, several receivers sharing, a receiver placed after the jar, and a receiver removed again.
+ * side, several receivers sharing, a receiver placed after the jar, and a receiver removed again. The water flies in
+ * the stream before it arrives, a jar that ran dry resumes only at 100 mB, and water in flight to a removed receiver
+ * comes back to the tank.
  */
 public class SeepJarGameTests {
 
@@ -31,7 +33,7 @@ public class SeepJarGameTests {
         SeepJarBlockEntity jarBe = jarAt(helper, jar);
         LibationSlabBlockEntity slabBe = slabAt(helper, slab);
 
-        helper.runAfterDelay(80, () -> {
+        helper.runAfterDelay(90, () -> {
             helper.assertTrue(slabBe.getWater() > 0, "The slab below the jar should hold seeped water, holds " + slabBe.getWater());
             helper.assertTrue(jarBe.waterTargets().contains(helper.absolutePos(slab)),
                     "The slab below should be a cached receiver, receivers are " + jarBe.waterTargets());
@@ -51,7 +53,7 @@ public class SeepJarGameTests {
         helper.setBlock(jar, BlockRegistry.SEEP_JAR.get().defaultBlockState());
         LibationSlabBlockEntity slabBe = slabAt(helper, slab);
 
-        helper.runAfterDelay(80, () -> {
+        helper.runAfterDelay(220, () -> {
             helper.assertTrue(slabBe.getWater() > 0, "The slab within range should hold seeped water, holds " + slabBe.getWater());
             helper.succeed();
         });
@@ -90,7 +92,7 @@ public class SeepJarGameTests {
         LibationSlabBlockEntity westBe = slabAt(helper, west);
         LibationSlabBlockEntity eastBe = slabAt(helper, east);
 
-        helper.runAfterDelay(320, () -> {
+        helper.runAfterDelay(360, () -> {
             int westWater = westBe.getWater();
             int eastWater = eastBe.getWater();
             helper.assertTrue(westWater > 0 && eastWater > 0,
@@ -136,7 +138,7 @@ public class SeepJarGameTests {
         SeepJarBlockEntity jarBe = jarAt(helper, jar);
         LibationSlabBlockEntity slabBe = slabAt(helper, slab);
 
-        helper.runAfterDelay(120, () -> {
+        helper.runAfterDelay(180, () -> {
             helper.assertTrue(slabBe.getWater() > 0, "The slab should hold seeped water before it is removed, holds " + slabBe.getWater());
             helper.assertTrue(jarBe.waterTargets().contains(helper.absolutePos(slab)),
                     "The slab should be a cached receiver before it is removed, receivers are " + jarBe.waterTargets());
@@ -211,6 +213,16 @@ public class SeepJarGameTests {
                 "The stream to the block below should end above it, ends at " + belowRoute.end());
         helper.assertTrue(belowRoute.launchDirection().y == -1.0 && belowRoute.launchDirection().x == 0.0 && belowRoute.launchDirection().z == 0.0,
                 "The stream to the block below should launch downwards, launches " + belowRoute.launchDirection());
+
+        int belowTicks = SeepStreamPath.travelTicks(jar, below);
+        int farTicks = SeepStreamPath.travelTicks(jar, far);
+        helper.assertTrue(belowTicks >= 1 && belowTicks < 25,
+                "The short stream below should arrive quickly, takes " + belowTicks + " ticks");
+        helper.assertTrue(farTicks > 100 && farTicks > belowTicks,
+                "The long stream should take far longer than the one below, takes " + farTicks + " ticks");
+        helper.assertTrue(farTicks == (int) Math.ceil(
+                        SeepStreamPath.pathLength(route) / SeepStreamPath.HEAD_SPEED_BLOCKS_PER_TICK - 1.0E-9D),
+                "The travel time should be the path length at the head speed, path " + SeepStreamPath.pathLength(route));
         helper.succeed();
     }
 
@@ -237,6 +249,159 @@ public class SeepJarGameTests {
         float half = area.surfaceLevel(jarBe.capacity() / 2.0F);
         helper.assertTrue(half > area.bottom() && half < area.top(),
                 "A half-full tank should draw between bottom and top, draws " + half);
+        helper.succeed();
+    }
+
+    /**
+     * Water deducted from the jar flies in the stream first: four blocks away the receiver is still dry long after
+     * the send, with the parcel in flight, and holds water only once the travel time has passed.
+     */
+    public static void deliveryWaitsForStreamTravel(GameTestHelper helper) {
+        BlockPos jar = new BlockPos(3, 2, 3);
+        BlockPos slab = new BlockPos(7, 2, 3);
+        helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        helper.setBlock(jar, BlockRegistry.SEEP_JAR.get().defaultBlockState());
+        SeepJarBlockEntity jarBe = jarAt(helper, jar);
+        LibationSlabBlockEntity slabBe = slabAt(helper, slab);
+        int travel = SeepStreamPath.travelTicks(jar, slab);
+
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(slabBe.getWater() == 0,
+                    "The receiver should still be dry while its water is flying, holds " + slabBe.getWater());
+            helper.assertTrue(jarBe.inFlightTo(helper.absolutePos(slab)) > 0,
+                    "Water should be in flight to the receiver, in flight " + jarBe.inFlightTo(helper.absolutePos(slab)));
+            helper.runAfterDelay(travel + 80, () -> {
+                helper.assertTrue(slabBe.getWater() > 0,
+                        "The receiver should hold water once the stream has arrived, holds " + slabBe.getWater());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * After a send has emptied the tank the jar has run dry: it sends nothing while it gathers its first 50 mB again,
+     * and streams only once it holds 100 mB, whose water then arrives at the receiver.
+     */
+    public static void hysteresisAfterRunningDry(GameTestHelper helper) {
+        BlockPos jar = new BlockPos(3, 2, 3);
+        BlockPos slab = new BlockPos(3, 1, 3);
+        helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        helper.setBlock(jar, BlockRegistry.SEEP_JAR.get().defaultBlockState());
+        SeepJarBlockEntity jarBe = jarAt(helper, jar);
+        LibationSlabBlockEntity slabBe = slabAt(helper, slab);
+        BlockPos absSlab = helper.absolutePos(slab);
+
+        int[] attempts = {0};
+        Runnable[] poll = new Runnable[1];
+        poll[0] = () -> {
+            boolean dry = slabBe.getWater() > 0
+                    && !jarBe.isStreaming()
+                    && jarBe.streamTargets().isEmpty()
+                    && jarBe.inFlightWater() == 0
+                    && jarBe.getWater() > 0
+                    && jarBe.getWater() < SeepJarBlockEntity.RESUME_THRESHOLD;
+            if (dry) {
+                int before = slabBe.getWater();
+                int stored = jarBe.getWater();
+                helper.runAfterDelay(10, () -> {
+                    helper.assertTrue(jarBe.getWater() == stored && jarBe.inFlightWater() == 0 && slabBe.getWater() == before,
+                            "Below " + SeepJarBlockEntity.RESUME_THRESHOLD + " mB after running dry nothing should be sent, stored "
+                                    + jarBe.getWater() + ", in flight " + jarBe.inFlightWater() + ", receiver " + slabBe.getWater());
+                    helper.runAfterDelay(25, () -> {
+                        helper.assertTrue(jarBe.streamTargets().contains(absSlab) && jarBe.inFlightWater() > 0,
+                                "At " + SeepJarBlockEntity.RESUME_THRESHOLD + " mB the jar should stream again, streams "
+                                        + jarBe.streamTargets() + ", in flight " + jarBe.inFlightWater());
+                        helper.runAfterDelay(60, () -> {
+                            helper.assertTrue(slabBe.getWater() > before,
+                                    "The resumed stream should refill the receiver, holds " + slabBe.getWater());
+                            helper.succeed();
+                        });
+                    });
+                });
+                return;
+            }
+            if (++attempts[0] > 60) {
+                helper.assertTrue(false, "The jar never ran dry after its first send, stored " + jarBe.getWater()
+                        + ", streaming " + jarBe.isStreaming() + ", streams " + jarBe.streamTargets());
+                return;
+            }
+            helper.runAfterDelay(5, poll[0]);
+        };
+        helper.runAfterDelay(5, poll[0]);
+    }
+
+    /**
+     * A parcel in flight to a receiver that is removed on the way cannot be delivered: the tank gains the parcel back
+     * when it would have arrived — more than the seep alone could add in the same window.
+     */
+    public static void inFlightReturnsWhenReceiverRemoved(GameTestHelper helper) {
+        BlockPos jar = new BlockPos(3, 2, 3);
+        BlockPos slab = new BlockPos(7, 2, 3);
+        helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
+        helper.setBlock(jar, BlockRegistry.SEEP_JAR.get().defaultBlockState());
+        SeepJarBlockEntity jarBe = jarAt(helper, jar);
+        BlockPos absSlab = helper.absolutePos(slab);
+        int travel = SeepStreamPath.travelTicks(jar, slab);
+
+        int[] attempts = {0};
+        Runnable[] poll = new Runnable[1];
+        poll[0] = () -> {
+            int flying = jarBe.inFlightTo(absSlab);
+            if (flying >= SeepJarBlockEntity.RESUME_THRESHOLD) {
+                helper.destroyBlock(slab);
+                helper.runAfterDelay(travel - 15, () -> {
+                    int before = jarBe.getWater();
+                    helper.assertTrue(jarBe.inFlightTo(absSlab) > 0,
+                            "The parcel should still be flying just before it would have arrived, in flight "
+                                    + jarBe.inFlightTo(absSlab));
+                    helper.runAfterDelay(20, () -> {
+                        helper.assertTrue(jarBe.inFlightTo(absSlab) == 0,
+                                "The parcel should be settled once it would have arrived, in flight "
+                                        + jarBe.inFlightTo(absSlab));
+                        helper.assertTrue(jarBe.getWater() - before >= flying,
+                                "The removed receiver's parcel should return to the tank, tank went from " + before
+                                        + " to " + jarBe.getWater() + " around an arrival of " + flying);
+                        helper.succeed();
+                    });
+                });
+                return;
+            }
+            if (++attempts[0] > 40) {
+                helper.assertTrue(false, "No parcel ever flew to the receiver, in flight " + jarBe.inFlightTo(absSlab));
+                return;
+            }
+            helper.runAfterDelay(5, poll[0]);
+        };
+        helper.runAfterDelay(5, poll[0]);
+    }
+
+    /**
+     * The drawn width of a stream follows the flow it carries to its receiver: monotonic, clearly thinner for small
+     * flows, the Sema radius at the reference flow, and clamped for the largest.
+     */
+    public static void streamRadiusFollowsFlow(GameTestHelper helper) {
+        int[] flows = {0, 1, 10, 25, 50, 75, 100, 150, 250, 400, 500, 750, 1000, Integer.MAX_VALUE};
+        float previous = -1.0F;
+        for (int flow : flows) {
+            float radius = SeepStreamPath.streamRadius(flow);
+            helper.assertTrue(radius >= SeepStreamPath.MIN_STREAM_RADIUS - 1.0E-6F
+                            && radius <= SeepStreamPath.MAX_STREAM_RADIUS + 1.0E-6F,
+                    "The radius of a flow of " + flow + " should stay clamped, is " + radius);
+            helper.assertTrue(radius >= previous - 1.0E-6F,
+                    "The radius should grow with the flow, flow " + flow + " draws " + radius + " after " + previous);
+            previous = radius;
+        }
+        helper.assertTrue(Math.abs(SeepStreamPath.streamRadius(0) - SeepStreamPath.MIN_STREAM_RADIUS) < 1.0E-6F,
+                "No flow should draw the thinnest stream");
+        helper.assertTrue(SeepStreamPath.streamRadius(25) <= 0.06F
+                        && SeepStreamPath.streamRadius(50) < SeepStreamPath.streamRadius(100),
+                "A small flow should draw a clearly thinner stream than a full one, 25 mB draws "
+                        + SeepStreamPath.streamRadius(25) + ", 100 mB draws " + SeepStreamPath.streamRadius(100));
+        helper.assertTrue(Math.abs(SeepStreamPath.streamRadius(SeepStreamPath.STREAM_RADIUS_REFERENCE_FLOW)
+                        - SeepStreamPath.SEMA_STREAM_RADIUS) < 1.0E-6F,
+                "The reference flow should draw the Sema radius");
+        helper.assertTrue(Math.abs(SeepStreamPath.streamRadius(Integer.MAX_VALUE) - SeepStreamPath.MAX_STREAM_RADIUS) < 1.0E-6F,
+                "The largest flows should draw the widest stream");
         helper.succeed();
     }
 
