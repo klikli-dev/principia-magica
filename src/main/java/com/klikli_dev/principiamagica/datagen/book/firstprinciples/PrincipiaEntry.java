@@ -22,8 +22,8 @@ public class PrincipiaEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the book as a notebook of tablets copied by those who came before");
-        this.notebookPage("notebook", "what this book is and that its entries open as you read them");
-        this.notebookPage("how_to_read", "the map, the tabs on page edges, and stages that keep pages closed until a task is done");
+        this.notebookPage("notebook", "What this book is: a notebook of tablets copied by those who came before, organized in chapters (First Principles, Khemia, Imbued Works, Golems, Lost Knowledge). Entries open as you research them: read a parent entry, finish its stages, and the next ones unlock.");
+        this.notebookPage("how_to_read", "The map, the tabs on page edges, and stages that keep pages closed until a task is done: recipe tabs hold the crafting, smelting, drying, imbuing, crystallisation and offering recipes of the entry's items, and a stage completes on its task (crafting, obtaining, or a fact such as revealing a seshta).");
         this.craftingTab("recipe", "Principia", "principia");
     }
 

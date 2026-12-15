@@ -22,10 +22,10 @@ public class DiscoveringLibationEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "water given offerings becomes a libation");
-        this.notebookPage("notebook", "offerings dissolve into water on a libation slab");
+        this.notebookPage("notebook", "Fill a libation slab with water and place offerings on it: each dissolves in 40 ticks into a libation of its chain, joining the slab's tank. Profane items (no offering entry) never dissolve.");
         this.craftingTab("recipe", "Libation Slab", "libation_slab");
         this.craftingTab("recipe_spout", "Libation Spout", "libation_spout");
-        this.notebookPage("spout", "a spout set into the slab pours the libation out into a jar");
+        this.notebookPage("spout", "A spout set into the slab pours the libation out into a jar below, 25 mB every 10 ticks, into an empty tank or one already holding the identical chain.");
         this.stage("slab", s -> s
                 .title("A slab and a spout for the water")
                 .description("Craft a libation slab and a libation spout")

@@ -22,7 +22,7 @@ public class DiscoveringScribingEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the scribes who finished the unfinished texts");
-        this.notebookPage("notebook", "readings are knowledge, and a seshta is an unfinished text a scribe completes");
+        this.notebookPage("notebook", "Readings are knowledge, and a seshta is an unfinished text a scribe completes: craft a Scribe's Desk, buy a papyrus of a seshta for a sugar cane, and fill its gaps by probing, pouring and spending readings (see Lost Knowledge). First you must be able to make a clay phial.");
         this.craftingTab("recipe", "Scribe's Desk", "scribes_desk");
         this.stage("desk", s -> s
                 .title("A desk of one's own")

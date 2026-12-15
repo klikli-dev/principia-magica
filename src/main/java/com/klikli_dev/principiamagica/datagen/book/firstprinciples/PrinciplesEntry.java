@@ -21,9 +21,9 @@ public class PrinciplesEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the four primal substances and their quarrels");
-        this.notebookPage("primals", "the primal principles and their opposites");
-        this.notebookPage("compounds", "compound principles and light and dark polarity");
-        this.notebookPage("chains", "exalted principles and how principles form chains");
+        this.notebookPage("primals", "The four primal principles are Silt, Gleam, Sap and Ash (weight 1 each), in opposed pairs: Silt against Gleam, Sap against Ash. Opposed principles refuse to union and sit side by side inertly in a chain.");
+        this.notebookPage("compounds", "Two neighbouring primals union into a compound (weight 2) of matching polarity: Silt and Sap to Loam (light) or Mire (dark); Silt and Ash to Shard or Bitumen; Gleam and Sap to Myrrh or Unguent; Gleam and Ash to Glaze or Kohl. Exalted principles (weight 2 or 3) are rarer still and are not produced by unions yet.");
+        this.notebookPage("chains", "A chain is an ordered sequence of links, shown separated by dots with the multiplicity as a superscript (two Silt read as Silt squared): its weight is the weighted sum of its links, and a libation's volume is its Ka divided by that weight. Offerings dissolve into chains, vessels and the Sema Table join them, and imbuing matches them exactly.");
     }
 
     @Override

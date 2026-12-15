@@ -22,7 +22,7 @@ public class DiscoveringWorksEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a libation laid into an object stays in it");
-        this.notebookPage("notebook", "imbuing objects gives them lasting effects");
+        this.notebookPage("notebook", "Imbuing lays an exact libation chain into an object in the Imbuing Trough (200 ticks, Ka from the libation): an unfired clay phial imbued with the Kohl chain (250 Ka) becomes kohl makeup, granting Sight for 3 minutes. Any other chain crafts nothing, and longer chains make stronger variants (see Imbued Works).");
         this.imbuingTab("recipe", "Kohl Makeup", "imbuing/kohl_makeup", ItemRegistry.KOHL_MAKEUP.get());
         this.stage("work", s -> s
                 .title("An imbued work")

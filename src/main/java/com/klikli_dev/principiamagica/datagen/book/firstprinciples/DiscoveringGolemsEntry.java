@@ -22,7 +22,7 @@ public class DiscoveringGolemsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "clay that breathes and works");
-        this.notebookPage("notebook", "clay imbued with the right libation quickens");
+        this.notebookPage("notebook", "A clay ball imbued in the Imbuing Trough with the exact Unguent chain (50 Ka) quickens into quickened clay. Craft a wooden golem body from it (see Golems) and give the placed golem an axiom to set it to work.");
         this.imbuingTab("recipe", "Quickened Clay", "imbuing/quickened_clay", ItemRegistry.QUICKENED_CLAY.get());
         this.stage("quickened", s -> s
                 .title("Quickened clay")
