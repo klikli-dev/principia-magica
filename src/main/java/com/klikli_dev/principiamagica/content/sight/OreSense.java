@@ -68,8 +68,9 @@ public final class OreSense {
 
     /**
      * Finds the ores within {@code radius} blocks of the centre, nearest first. At most {@link #MAX_RESULTS} are reported.
-     * The scan is section-major: unloaded chunks, air-only sections, and sections whose palette holds no ore are skipped
-     * without reading their blocks, and matching sections are read directly by local coordinates.
+     * The scan is a {@link Scanner} run to completion in one pass: unloaded chunks, air-only sections, and sections whose
+     * palette holds no ore are skipped without reading their blocks, and matching sections are read directly by local
+     * coordinates.
      *
      * @return the positions of the ores, nearest first.
      */
@@ -77,34 +78,117 @@ public final class OreSense {
         if (radius <= 0) {
             return List.of();
         }
-        double radiusSqr = (double) radius * radius;
-        List<BlockPos> found = new ArrayList<>();
-        SectionCursor cursor = new SectionCursor();
-        cursor.reset(centre, radius);
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        while (!cursor.isFinished()) {
-            LevelChunkSection section = cursor.section(level);
-            if (section == null || section.hasOnlyAir() || !section.maybeHas(IS_ORE)) {
-                cursor.advanceSection();
-                continue;
-            }
-            int sectionX = cursor.sectionX();
-            int sectionY = cursor.sectionY();
-            int sectionZ = cursor.sectionZ();
-            while (!cursor.isFinished() && cursor.sectionX() == sectionX && cursor.sectionY() == sectionY
-                    && cursor.sectionZ() == sectionZ) {
-                pos.set(cursor.worldX(), cursor.worldY(), cursor.worldZ());
-                if (pos.distSqr(centre) <= radiusSqr
-                        && isOre(section.getBlockState(cursor.localX(), cursor.localY(), cursor.localZ()))) {
-                    found.add(pos.immutable());
+        Scanner scanner = new Scanner(centre, radius);
+        scanner.advance(level, Integer.MAX_VALUE);
+        return scanner.results();
+    }
+
+    /**
+     * An incremental, section-major scan for ores around a snapshot centre. Each {@link #advance} spends its budget on
+     * section-palette checks (one per section entered) and on blocks in matching sections only, and can be resumed
+     * mid-section on the next tick, so no single tick does the whole volume. The centre is snapshotted at construction:
+     * if the player moves further than the radius from it, {@link #movedBeyond} says so and the caller restarts the pass
+     * with {@link #reset}, discarding the partial hits. Results are published by the caller when a pass completes, so the
+     * previous scan's glints stay drawn, without flicker, while a pass runs.
+     */
+    public static final class Scanner {
+
+        private final SectionCursor cursor = new SectionCursor();
+        private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        private final List<BlockPos> hits = new ArrayList<>();
+
+        private BlockPos centre = BlockPos.ZERO;
+        private int radius;
+        private int radiusSqr;
+
+        public Scanner(BlockPos centre, int radius) {
+            reset(centre, radius);
+        }
+
+        /**
+         * Restarts the pass around a new centre and radius, discarding the hits found so far.
+         */
+        public void reset(BlockPos centre, int radius) {
+            this.centre = centre.immutable();
+            this.radius = radius;
+            this.radiusSqr = radius * radius;
+            this.hits.clear();
+            this.cursor.reset(centre, radius);
+        }
+
+        /**
+         * @return the snapshotted centre of the pass.
+         */
+        public BlockPos centre() {
+            return this.centre;
+        }
+
+        /**
+         * @return the radius of the pass.
+         */
+        public int radius() {
+            return this.radius;
+        }
+
+        /**
+         * @return true once the pass has visited or skipped every section of the cube.
+         */
+        public boolean isFinished() {
+            return this.cursor.isFinished();
+        }
+
+        /**
+         * @return true if the position is further than the radius of the pass from its snapshotted centre.
+         */
+        public boolean movedBeyond(BlockPos pos) {
+            int dx = pos.getX() - this.centre.getX();
+            int dy = pos.getY() - this.centre.getY();
+            int dz = pos.getZ() - this.centre.getZ();
+            return dx * dx + dy * dy + dz * dz > this.radiusSqr;
+        }
+
+        /**
+         * Checks up to {@code budget} section palettes and matching blocks, recording each ore found.
+         *
+         * @return true if this call finished the pass.
+         */
+        public boolean advance(LevelReader level, int budget) {
+            int remaining = budget;
+            while (remaining > 0 && !this.cursor.isFinished()) {
+                LevelChunkSection section = this.cursor.section(level);
+                remaining--;
+                if (section == null || section.hasOnlyAir() || !section.maybeHas(IS_ORE)) {
+                    this.cursor.advanceSection();
+                    continue;
                 }
-                cursor.moveNext();
+                int sectionX = this.cursor.sectionX();
+                int sectionY = this.cursor.sectionY();
+                int sectionZ = this.cursor.sectionZ();
+                while (remaining > 0 && !this.cursor.isFinished()
+                        && this.cursor.sectionX() == sectionX && this.cursor.sectionY() == sectionY
+                        && this.cursor.sectionZ() == sectionZ) {
+                    remaining--;
+                    this.pos.set(this.cursor.worldX(), this.cursor.worldY(), this.cursor.worldZ());
+                    if (this.pos.distSqr(this.centre) <= (double) this.radiusSqr
+                            && isOre(section.getBlockState(this.cursor.localX(), this.cursor.localY(), this.cursor.localZ()))) {
+                        this.hits.add(this.pos.immutable());
+                    }
+                    this.cursor.moveNext();
+                }
             }
+            return this.cursor.isFinished();
         }
-        found.sort(Comparator.comparingDouble(foundPos -> foundPos.distSqr(centre)));
-        if (found.size() > MAX_RESULTS) {
-            return List.copyOf(found.subList(0, MAX_RESULTS));
+
+        /**
+         * @return the ores found so far, nearest first, at most {@link #MAX_RESULTS}. Intended once the pass is finished.
+         */
+        public List<BlockPos> results() {
+            List<BlockPos> sorted = new ArrayList<>(this.hits);
+            sorted.sort(Comparator.comparingDouble(foundPos -> foundPos.distSqr(this.centre)));
+            if (sorted.size() > MAX_RESULTS) {
+                sorted = new ArrayList<>(sorted.subList(0, MAX_RESULTS));
+            }
+            return List.copyOf(sorted);
         }
-        return List.copyOf(found);
     }
 }

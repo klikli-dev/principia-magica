@@ -278,6 +278,31 @@ public class SightGameTests {
         helper.succeed();
     }
 
+    public static void oreSenseScannerStaggersAcrossTicks(GameTestHelper helper) {
+        BlockPos centre = new BlockPos(5, 2, 5);
+        BlockPos nearOre = centre.offset(2, 0, 0);
+        helper.setBlock(nearOre, Blocks.DIAMOND_ORE);
+        BlockPos centreAbs = helper.absolutePos(centre);
+        int radius = new KohlPerks(0, 0, 4, 0).oreSenseRadius();
+
+        OreSense.Scanner scanner = new OreSense.Scanner(centreAbs, radius);
+        helper.assertTrue(!scanner.advance(helper.getLevel(), 1),
+                "A budget of one should not finish a pass over the whole volume");
+        helper.assertTrue(!scanner.isFinished(), "The pass should still be running after one budgeted tick");
+        int guard = 0;
+        while (!scanner.advance(helper.getLevel(), 16) && guard++ < 100000) {
+            // Small budgets resume the same section on the next call.
+        }
+        helper.assertTrue(scanner.isFinished(), "The pass should finish once its budget is spent across ticks");
+        helper.assertTrue(scanner.results().contains(helper.absolutePos(nearOre)),
+                "The staggered pass should still find the ore, got " + scanner.results());
+        helper.assertTrue(!scanner.movedBeyond(centreAbs.offset(radius, 0, 0)),
+                "Exactly the radius from the snapshot centre should not restart the pass");
+        helper.assertTrue(scanner.movedBeyond(centreAbs.offset(radius + 1, 0, 0)),
+                "Further than the radius from the snapshot centre should restart the pass");
+        helper.succeed();
+    }
+
     /**
      * The position relative to the test structure of an absolute position, for placing blocks across a section boundary.
      */

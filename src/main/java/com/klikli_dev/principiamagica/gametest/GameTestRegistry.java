@@ -736,6 +736,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_FINDS_ORES_ACROSS_MIXED_SECTIONS =
             TEST_FUNCTIONS.register("sight_ore_sense_finds_ores_across_mixed_sections", () -> SightGameTests::oreSenseFindsOresAcrossMixedSections);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_SCANNER_STAGGERS_ACROSS_TICKS =
+            TEST_FUNCTIONS.register("sight_ore_sense_scanner_staggers_across_ticks", () -> SightGameTests::oreSenseScannerStaggersAcrossTicks);
+
     // --- Sight preview ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_FAVOURS_FIRST_FOCUS =
