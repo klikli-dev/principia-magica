@@ -175,23 +175,42 @@ public class SeepJarGameTests {
     }
 
     /**
-     * The stream path starts at the jar mouth, ends above the receiver, and arcs above the straight chord between
-     * them for a receiver at a distance. The block below is a short near-vertical stream.
+     * The stream route starts at the jar mouth, ends above the receiver, rises above the jar and bends over to above
+     * the receiver for a receiver at a distance, launched straight up. The block below is a short near-vertical
+     * stream with no waypoints, launched downwards.
      */
     public static void streamArcsFromJarToReceiver(GameTestHelper helper) {
         BlockPos jar = new BlockPos(3, 2, 3);
         BlockPos far = new BlockPos(7, 2, 3);
         BlockPos below = new BlockPos(3, 1, 3);
 
-        Vec3 start = SeepStreamPath.point(jar, far, 0.0, 0.0);
-        Vec3 end = SeepStreamPath.point(jar, far, 1.0, 0.0);
-        helper.assertTrue(start.distanceToSqr(SeepStreamPath.mouth(jar)) < 1.0E-9, "The stream should start at the jar mouth, starts at " + start);
-        helper.assertTrue(end.distanceToSqr(SeepStreamPath.entry(far)) < 1.0E-9, "The stream should end above the receiver, ends at " + end);
+        SeepStreamPath.Route route = SeepStreamPath.route(jar, far);
+        helper.assertTrue(route.start().distanceToSqr(SeepStreamPath.mouth(jar)) < 1.0E-9,
+                "The stream should start at the jar mouth, starts at " + route.start());
+        helper.assertTrue(route.end().distanceToSqr(SeepStreamPath.entry(far)) < 1.0E-9,
+                "The stream should end above the receiver, ends at " + route.end());
+        helper.assertTrue(route.waypoints().size() == 2,
+                "A distant stream should bend above the jar and above the receiver, bends at " + route.waypoints());
+        Vec3 lift = route.waypoints().get(0);
+        Vec3 approach = route.waypoints().get(1);
+        helper.assertTrue(Math.abs(lift.x - route.start().x) < 1.0E-9 && Math.abs(lift.z - route.start().z) < 1.0E-9 && lift.y > route.start().y,
+                "The stream should rise straight up from the jar mouth, rises at " + lift);
+        helper.assertTrue(Math.abs(approach.x - route.end().x) < 1.0E-9 && Math.abs(approach.z - route.end().z) < 1.0E-9 && approach.y > route.end().y,
+                "The stream should drop straight down into the receiver, approaches at " + approach);
+        helper.assertTrue(Math.abs(lift.y - approach.y) < 1.0E-9,
+                "The bend over the top should run level, lift " + lift + ", approach " + approach);
+        helper.assertTrue(route.launchDirection().y == 1.0 && route.launchDirection().x == 0.0 && route.launchDirection().z == 0.0,
+                "A distant stream should launch straight up, launches " + route.launchDirection());
         helper.assertTrue(SeepStreamPath.arcsAboveChord(jar, far), "A distant stream should arc above its chord");
+
+        SeepStreamPath.Route belowRoute = SeepStreamPath.route(jar, below);
         helper.assertTrue(!SeepStreamPath.arcsAboveChord(jar, below), "The stream to the block below should not arc up and over");
-        Vec3 belowEnd = SeepStreamPath.point(jar, below, 1.0, 0.0);
-        helper.assertTrue(belowEnd.distanceToSqr(SeepStreamPath.entry(below)) < 1.0E-9,
-                "The stream to the block below should end above it, ends at " + belowEnd);
+        helper.assertTrue(belowRoute.waypoints().isEmpty(),
+                "The stream to the block below should be near-vertical without waypoints, bends at " + belowRoute.waypoints());
+        helper.assertTrue(belowRoute.end().distanceToSqr(SeepStreamPath.entry(below)) < 1.0E-9,
+                "The stream to the block below should end above it, ends at " + belowRoute.end());
+        helper.assertTrue(belowRoute.launchDirection().y == -1.0 && belowRoute.launchDirection().x == 0.0 && belowRoute.launchDirection().z == 0.0,
+                "The stream to the block below should launch downwards, launches " + belowRoute.launchDirection());
         helper.succeed();
     }
 
