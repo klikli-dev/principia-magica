@@ -20,6 +20,30 @@
       }
     },
     {
+      "name": "flange",
+      "from": [6.5, 6.5, 16],
+      "to": [9.5, 9.5, 17],
+      "faces": {
+        "east": {"uv": [0, 6.5, 1, 9.5], "texture": "#brass"},
+        "south": {"uv": [6.5, 6.5, 9.5, 9.5], "texture": "#brass"},
+        "west": {"uv": [15, 6.5, 16, 9.5], "texture": "#brass"},
+        "up": {"uv": [6.5, 0, 9.5, 1], "texture": "#brass"},
+        "down": {"uv": [6.5, 15, 9.5, 16], "texture": "#brass"}
+      }
+    },
+    {
+      "name": "axle",
+      "from": [7, 7, 17],
+      "to": [9, 9, 19],
+      "faces": {
+        "east": {"uv": [1, 7, 3, 9], "texture": "#brass"},
+        "south": {"uv": [7, 7, 9, 9], "texture": "#brass"},
+        "west": {"uv": [13, 7, 15, 9], "texture": "#brass"},
+        "up": {"uv": [7, 1, 9, 3], "texture": "#brass"},
+        "down": {"uv": [7, 13, 9, 15], "texture": "#brass"}
+      }
+    },
+    {
       "name": "bezel_top",
       "from": [4, 11, 12.5],
       "to": [12, 12, 14],
