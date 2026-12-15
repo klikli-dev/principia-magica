@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -46,9 +46,11 @@ public final class OreSense {
     public static final int MAX_RADIUS = 12;
 
     /**
-     * The most ores a scan reports, the nearest ones. Bounds the glints a dense vein can draw.
+     * The most ores a scan reports, the nearest ones. Bounds the glints a dense vein can draw. Aligned with the 32 glint
+     * frames the client draws at most (see {@code SightGlints.MAX_FRAMES} on the client): reporting more than that could
+     * only be discarded by the frame selection, so the scan keeps just the nearest {@code MAX_RESULTS} and stores no more.
      */
-    public static final int MAX_RESULTS = 256;
+    public static final int MAX_RESULTS = 32;
 
     /**
      * The palette test of a chunk section: {@link #isOre(BlockState)} as a predicate, held once so that asking a section
@@ -89,13 +91,17 @@ public final class OreSense {
      * mid-section on the next tick, so no single tick does the whole volume. The centre is snapshotted at construction:
      * if the player moves further than the radius from it, {@link #movedBeyond} says so and the caller restarts the pass
      * with {@link #reset}, discarding the partial hits. Results are published by the caller when a pass completes, so the
-     * previous scan's glints stay drawn, without flicker, while a pass runs.
+     * previous scan's glints stay drawn, without flicker, while a pass runs. Only the {@link #MAX_RESULTS} nearest ores
+     * are kept, inserted with their precomputed squared distances as they are found, so a dense vein costs no unbounded
+     * list and no sort.
      */
     public static final class Scanner {
 
         private final SectionCursor cursor = new SectionCursor();
         private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        private final List<BlockPos> hits = new ArrayList<>();
+        private final BlockPos[] hits = new BlockPos[MAX_RESULTS];
+        private final int[] hitDistancesSqr = new int[MAX_RESULTS];
+        private int hitCount;
 
         private BlockPos centre = BlockPos.ZERO;
         private int radius;
@@ -112,7 +118,8 @@ public final class OreSense {
             this.centre = centre.immutable();
             this.radius = radius;
             this.radiusSqr = radius * radius;
-            this.hits.clear();
+            this.hitCount = 0;
+            Arrays.fill(this.hits, null);
             this.cursor.reset(centre, radius);
         }
 
@@ -172,7 +179,8 @@ public final class OreSense {
                     int dx = this.cursor.worldX() - this.centre.getX();
                     int dy = this.cursor.worldY() - this.centre.getY();
                     int dz = this.cursor.worldZ() - this.centre.getZ();
-                    if (dx * dx + dy * dy + dz * dz > this.radiusSqr) {
+                    int distSqr = dx * dx + dy * dy + dz * dz;
+                    if (distSqr > this.radiusSqr) {
                         this.cursor.moveNext();
                         continue;
                     }
@@ -182,7 +190,7 @@ public final class OreSense {
                     remaining--;
                     this.pos.set(this.cursor.worldX(), this.cursor.worldY(), this.cursor.worldZ());
                     if (isOre(section.getBlockState(this.cursor.localX(), this.cursor.localY(), this.cursor.localZ()))) {
-                        this.hits.add(this.pos.immutable());
+                        addHit(distSqr);
                     }
                     this.cursor.moveNext();
                 }
@@ -191,15 +199,39 @@ public final class OreSense {
         }
 
         /**
-         * @return the ores found so far, nearest first, at most {@link #MAX_RESULTS}. Intended once the pass is finished.
+         * Inserts the ore at the reusable position into the nearest hits, if it is nearer than the farthest kept ore or
+         * there is room. The immutable copy is made only for an ore that enters the bounded set, and equal distances keep
+         * scan order.
+         */
+        private void addHit(int distSqr) {
+            int index;
+            if (this.hitCount < MAX_RESULTS) {
+                index = this.hitCount++;
+            } else if (distSqr < this.hitDistancesSqr[MAX_RESULTS - 1]) {
+                index = MAX_RESULTS - 1;
+            } else {
+                return;
+            }
+            BlockPos ore = this.pos.immutable();
+            while (index > 0 && this.hitDistancesSqr[index - 1] > distSqr) {
+                this.hits[index] = this.hits[index - 1];
+                this.hitDistancesSqr[index] = this.hitDistancesSqr[index - 1];
+                index--;
+            }
+            this.hits[index] = ore;
+            this.hitDistancesSqr[index] = distSqr;
+        }
+
+        /**
+         * @return the nearest ores found so far, nearest first, at most {@link #MAX_RESULTS}. Intended once the pass is
+         * finished.
          */
         public List<BlockPos> results() {
-            List<BlockPos> sorted = new ArrayList<>(this.hits);
-            sorted.sort(Comparator.comparingDouble(foundPos -> foundPos.distSqr(this.centre)));
-            if (sorted.size() > MAX_RESULTS) {
-                sorted = new ArrayList<>(sorted.subList(0, MAX_RESULTS));
+            List<BlockPos> result = new ArrayList<>(this.hitCount);
+            for (int i = 0; i < this.hitCount; i++) {
+                result.add(this.hits[i]);
             }
-            return List.copyOf(sorted);
+            return List.copyOf(result);
         }
     }
 }

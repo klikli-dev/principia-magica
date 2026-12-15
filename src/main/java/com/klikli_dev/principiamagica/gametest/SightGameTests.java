@@ -31,8 +31,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Tests of the server side of a sight reading: the Sight effect, the reach, the slots of the open menu, and the message that carries a reading.
@@ -275,6 +279,48 @@ public class SightGameTests {
 
         List<BlockPos> far = OreSense.find(helper.getLevel(), centre.offset(64, 0, 0), 6);
         helper.assertTrue(far.isEmpty(), "A scan over unloaded and air-only sections should find nothing, got " + far);
+        helper.succeed();
+    }
+
+    public static void oreSenseKeepsOnlyNearestOres(GameTestHelper helper) {
+        BlockPos centreAbs = helper.absolutePos(new BlockPos(5, 2, 5));
+        int radius = 12;
+        List<BlockPos> candidates = new ArrayList<>();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    BlockPos offset = new BlockPos(dx, dy, dz);
+                    if (offset.distSqr(BlockPos.ZERO) <= (double) radius * radius) {
+                        candidates.add(offset);
+                    }
+                }
+            }
+        }
+        candidates.sort(Comparator.comparingInt(offset -> (int) offset.distSqr(BlockPos.ZERO)));
+        List<BlockPos> placed = new ArrayList<>();
+        Set<Integer> usedDistances = new HashSet<>();
+        for (BlockPos offset : candidates) {
+            if (!usedDistances.add((int) offset.distSqr(BlockPos.ZERO))) {
+                continue;
+            }
+            BlockPos ore = centreAbs.offset(offset);
+            helper.setBlock(relativeTo(helper, ore), Blocks.DIAMOND_ORE);
+            placed.add(ore);
+            if (placed.size() == OreSense.MAX_RESULTS + 8) {
+                break;
+            }
+        }
+        helper.assertTrue(placed.size() == OreSense.MAX_RESULTS + 8,
+                "The test should place eight more ores than the scan keeps, placed " + placed.size());
+
+        List<BlockPos> found = OreSense.find(helper.getLevel(), centreAbs, radius);
+        List<BlockPos> expected = placed.subList(0, OreSense.MAX_RESULTS);
+        helper.assertTrue(found.size() == OreSense.MAX_RESULTS,
+                "The scan should keep only the nearest " + OreSense.MAX_RESULTS + " ores, got " + found.size() + ": " + found);
+        helper.assertTrue(found.equals(expected),
+                "The scan should keep the nearest ores, nearest first, got " + found + ", expected " + expected);
+        helper.assertTrue(!found.contains(placed.get(OreSense.MAX_RESULTS)),
+                "The next-nearest ore should be dropped, got " + found);
         helper.succeed();
     }
 
