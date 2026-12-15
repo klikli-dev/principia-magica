@@ -56,13 +56,16 @@ public final class SightOres {
 
     /**
      * Drops every sensed ore at once, retiring their glints so they fade out, and abandons any scan in progress. Called when the Sight is
-     * lost and when the player logs out.
+     * lost and when the player logs out. With nothing stored and no scan running it only clears plain fields, so calling it every tick while
+     * inactive allocates nothing.
      */
     public static void reset() {
-        positions = List.of();
         scan = null;
         scansIn = 0;
-        SightGlints.setOreGlints(List.of());
+        if (!positions.isEmpty()) {
+            positions = List.of();
+            SightGlints.setOreGlints(List.of());
+        }
     }
 
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -90,9 +93,16 @@ public final class SightOres {
         if (--scansIn > 0) {
             return;
         }
+        // The perk radius is read only here, when a pass is about to start: ticks between passes and ticks of a running
+        // pass (which uses its snapshot radius) never read it, and with no Silt and nothing stored the next check is a
+        // scan interval away.
         int radius = KohlPerks.active(minecraft.player).oreSenseRadius();
         if (radius <= 0) {
-            reset();
+            if (!positions.isEmpty()) {
+                reset();
+            } else {
+                scansIn = SCAN_INTERVAL_TICKS;
+            }
             return;
         }
         scan = new OreSense.Scanner(playerPos, radius);

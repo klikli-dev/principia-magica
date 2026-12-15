@@ -16,11 +16,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, the ores the Silt perk senses, see
@@ -159,17 +157,21 @@ public final class SightGlints {
      * @param positions the sensed ores of the scan, nearest first.
      */
     public static void setOreGlints(List<BlockPos> positions) {
-        Set<BlockPos> sensed = new HashSet<>(positions);
+        // The scan reports at most a frameful of ores, so a plain contains over its list needs no set allocation, and
+        // clearing an empty map is a no-op.
         Iterator<Glint> ores = ORE_GLINTS.values().iterator();
         while (ores.hasNext()) {
             Glint glint = ores.next();
-            if (!sensed.contains(glint.target)) {
+            if (!positions.contains(glint.target)) {
                 ores.remove();
                 retire(glint);
             }
         }
         for (BlockPos pos : positions) {
-            ORE_GLINTS.putIfAbsent(pos, new Glint(pos, true));
+            if (!ORE_GLINTS.containsKey(pos)) {
+                BlockPos target = pos.immutable();
+                ORE_GLINTS.put(target, new Glint(target, true));
+            }
         }
     }
 
@@ -192,27 +194,69 @@ public final class SightGlints {
         ClientLevel level = minecraft.level;
         LocalPlayer player = minecraft.player;
         if (level == null || player == null) {
-            reset();
+            if (hasAnyGlint() || sweepScanner != null || frameCount != 0) {
+                reset();
+            }
+            return;
+        }
+
+        if (!ClientSight.isActive()) {
+            retireAndFadeOut(player);
+            return;
+        }
+        int radius = ClientConfig.SIGHT_GLINT_RADIUS.get();
+        if (radius <= 0) {
+            retireAndFadeOut(player);
             return;
         }
 
         BlockPos playerPos = player.blockPosition();
-        int radius = ClientConfig.SIGHT_GLINT_RADIUS.get();
-        if (!ClientSight.isActive() || radius <= 0) {
+        if (radius != sweepRadius) {
+            retireAll();
+            sweepRadius = radius;
+            sweepCentre = playerPos.immutable();
+            sweepScanner = new SightGlintRule.Scanner(sweepCentre, radius);
+        } else if (sweepScanner == null) {
+            sweepCentre = playerPos.immutable();
+            sweepScanner = new SightGlintRule.Scanner(sweepCentre, radius);
+        } else if (!inCube(playerPos, sweepCentre, sweepRadius)) {
+            // The player drifted out of the cube being swept: restart the sweep around the player instead of waiting
+            // for the wrap, and retire the glints the new cube no longer covers.
+            sweepCentre = playerPos.immutable();
+            sweepScanner.reset(sweepCentre, sweepRadius);
+            retireOutsideCube(sweepCentre, sweepRadius);
+        }
+        sweep(level, playerPos, ClientConfig.SIGHT_GLINT_BUDGET.get());
+
+        fade();
+        selectFrames(playerPos);
+        tickSparkles();
+    }
+
+    /**
+     * @return true if any glint is live or fading out.
+     */
+    private static boolean hasAnyGlint() {
+        return !GLINTS.isEmpty() || !ORE_GLINTS.isEmpty() || !RETIRING.isEmpty();
+    }
+
+    /**
+     * The inactive path: retire every live glint once, then advance the fade-out of the retiring ones. When nothing is
+     * stored and nothing is retiring, returns without touching the config, the player position, or any collection, so an
+     * inactive tick allocates nothing and loops over nothing.
+     */
+    private static void retireAndFadeOut(LocalPlayer player) {
+        if (!GLINTS.isEmpty() || !ORE_GLINTS.isEmpty()) {
             retireAll();
         } else {
-            if (radius != sweepRadius) {
-                retireAll();
-                sweepRadius = radius;
-                sweepCentre = playerPos.immutable();
-                sweepScanner = new SightGlintRule.Scanner(sweepCentre, radius);
-            } else if (sweepScanner == null) {
-                sweepCentre = playerPos.immutable();
-                sweepScanner = new SightGlintRule.Scanner(sweepCentre, radius);
-            }
-            sweep(level, playerPos, ClientConfig.SIGHT_GLINT_BUDGET.get());
+            sweepRadius = 0;
+            sweepScanner = null;
         }
-
+        if (RETIRING.isEmpty()) {
+            frameCount = 0;
+            return;
+        }
+        BlockPos playerPos = player.blockPosition();
         fade();
         selectFrames(playerPos);
         tickSparkles();
