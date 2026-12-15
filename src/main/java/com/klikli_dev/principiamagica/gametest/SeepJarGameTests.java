@@ -291,43 +291,34 @@ public class SeepJarGameTests {
         LibationSlabBlockEntity slabBe = slabAt(helper, slab);
         BlockPos absSlab = helper.absolutePos(slab);
 
-        int[] attempts = {0};
-        Runnable[] poll = new Runnable[1];
-        poll[0] = () -> {
-            boolean dry = slabBe.getWater() > 0
-                    && !jarBe.isStreaming()
-                    && jarBe.streamTargets().isEmpty()
-                    && jarBe.inFlightWater() == 0
-                    && jarBe.getWater() > 0
-                    && jarBe.getWater() < SeepJarBlockEntity.RESUME_THRESHOLD;
-            if (dry) {
-                int before = slabBe.getWater();
-                int stored = jarBe.getWater();
-                helper.runAfterDelay(10, () -> {
-                    helper.assertTrue(jarBe.getWater() == stored && jarBe.inFlightWater() == 0 && slabBe.getWater() == before,
-                            "Below " + SeepJarBlockEntity.RESUME_THRESHOLD + " mB after running dry nothing should be sent, stored "
-                                    + jarBe.getWater() + ", in flight " + jarBe.inFlightWater() + ", receiver " + slabBe.getWater());
-                    helper.runAfterDelay(25, () -> {
-                        helper.assertTrue(jarBe.streamTargets().contains(absSlab) && jarBe.inFlightWater() > 0,
-                                "At " + SeepJarBlockEntity.RESUME_THRESHOLD + " mB the jar should stream again, streams "
-                                        + jarBe.streamTargets() + ", in flight " + jarBe.inFlightWater());
-                        helper.runAfterDelay(60, () -> {
-                            helper.assertTrue(slabBe.getWater() > before,
-                                    "The resumed stream should refill the receiver, holds " + slabBe.getWater());
-                            helper.succeed();
-                        });
+        // The first batch sends at about tick 40, lands below the jar at about tick 58 and empties the tank, so until
+        // the next batch at about tick 80 the jar has run dry and holds only its next 50 mB, unsent.
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(!jarBe.isStreaming() && jarBe.streamTargets().isEmpty() && jarBe.inFlightWater() == 0
+                            && jarBe.getWater() > 0 && jarBe.getWater() < SeepJarBlockEntity.RESUME_THRESHOLD
+                            && slabBe.getWater() > 0,
+                    "After running dry the jar should hold back its first 50 mB, stored " + jarBe.getWater()
+                            + ", streaming " + jarBe.isStreaming() + ", streams " + jarBe.streamTargets()
+                            + ", receiver " + slabBe.getWater());
+            int before = slabBe.getWater();
+            int stored = jarBe.getWater();
+            helper.runAfterDelay(5, () -> {
+                helper.assertTrue(jarBe.getWater() == stored && jarBe.inFlightWater() == 0 && slabBe.getWater() == before,
+                        "Below " + SeepJarBlockEntity.RESUME_THRESHOLD + " mB after running dry nothing should be sent, stored "
+                                + jarBe.getWater() + ", in flight " + jarBe.inFlightWater() + ", receiver " + slabBe.getWater());
+                // At about tick 80 the tank reaches 100 mB and streams again; its parcel is still flying at tick 92.
+                helper.runAfterDelay(17, () -> {
+                    helper.assertTrue(jarBe.streamTargets().contains(absSlab) && jarBe.inFlightWater() > 0,
+                            "At " + SeepJarBlockEntity.RESUME_THRESHOLD + " mB the jar should stream again, streams "
+                                    + jarBe.streamTargets() + ", in flight " + jarBe.inFlightWater());
+                    helper.runAfterDelay(35, () -> {
+                        helper.assertTrue(slabBe.getWater() > before,
+                                "The resumed stream should refill the receiver, holds " + slabBe.getWater());
+                        helper.succeed();
                     });
                 });
-                return;
-            }
-            if (++attempts[0] > 60) {
-                helper.assertTrue(false, "The jar never ran dry after its first send, stored " + jarBe.getWater()
-                        + ", streaming " + jarBe.isStreaming() + ", streams " + jarBe.streamTargets());
-                return;
-            }
-            helper.runAfterDelay(5, poll[0]);
-        };
-        helper.runAfterDelay(5, poll[0]);
+            });
+        });
     }
 
     /**
@@ -343,36 +334,30 @@ public class SeepJarGameTests {
         BlockPos absSlab = helper.absolutePos(slab);
         int travel = SeepStreamPath.travelTicks(jar, slab);
 
-        int[] attempts = {0};
-        Runnable[] poll = new Runnable[1];
-        poll[0] = () -> {
+        // The first batch sends at about tick 40 and would arrive at about tick 40 + travel. Remove its receiver
+        // while it flies, then watch the tank around the arrival: in a window shorter than a seeping cycle the tank
+        // can only gain the parcel back, never a full cycle of seep.
+        helper.runAfterDelay(60, () -> {
             int flying = jarBe.inFlightTo(absSlab);
-            if (flying >= SeepJarBlockEntity.RESUME_THRESHOLD) {
-                helper.destroyBlock(slab);
-                helper.runAfterDelay(travel - 15, () -> {
-                    int before = jarBe.getWater();
-                    helper.assertTrue(jarBe.inFlightTo(absSlab) > 0,
-                            "The parcel should still be flying just before it would have arrived, in flight "
+            helper.assertTrue(flying >= SeepJarBlockEntity.RESUME_THRESHOLD,
+                    "A batch should be flying to the receiver, in flight " + flying);
+            helper.destroyBlock(slab);
+            helper.runAfterDelay(travel - 26, () -> {
+                int before = jarBe.getWater();
+                helper.assertTrue(jarBe.inFlightTo(absSlab) > 0,
+                        "The parcel should still be flying just before it would have arrived, in flight "
+                                + jarBe.inFlightTo(absSlab));
+                helper.runAfterDelay(13, () -> {
+                    helper.assertTrue(jarBe.inFlightTo(absSlab) == 0,
+                            "The parcel should be settled once it would have arrived, in flight "
                                     + jarBe.inFlightTo(absSlab));
-                    helper.runAfterDelay(20, () -> {
-                        helper.assertTrue(jarBe.inFlightTo(absSlab) == 0,
-                                "The parcel should be settled once it would have arrived, in flight "
-                                        + jarBe.inFlightTo(absSlab));
-                        helper.assertTrue(jarBe.getWater() - before >= flying,
-                                "The removed receiver's parcel should return to the tank, tank went from " + before
-                                        + " to " + jarBe.getWater() + " around an arrival of " + flying);
-                        helper.succeed();
-                    });
+                    helper.assertTrue(jarBe.getWater() - before >= flying,
+                            "The removed receiver's parcel should return to the tank, tank went from " + before
+                                    + " to " + jarBe.getWater() + " around an arrival of " + flying);
+                    helper.succeed();
                 });
-                return;
-            }
-            if (++attempts[0] > 40) {
-                helper.assertTrue(false, "No parcel ever flew to the receiver, in flight " + jarBe.inFlightTo(absSlab));
-                return;
-            }
-            helper.runAfterDelay(5, poll[0]);
-        };
-        helper.runAfterDelay(5, poll[0]);
+            });
+        });
     }
 
     /**
