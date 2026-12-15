@@ -16,12 +16,24 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public class GameTestRegistry {
 
     public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
             DeferredRegister.create(BuiltInRegistries.TEST_FUNCTION, PrincipiaMagica.MODID);
+
+    /**
+     * The ids of the test functions a {@code registerTest} call has wired to a test in this JVM. Checked at the end of
+     * {@link #onRegisterGameTests} by {@link #assertEveryTestFunctionIsRegistered}, so a {@link #TEST_FUNCTIONS} entry
+     * without its {@code registerTest} call fails registration loudly instead of silently never running.
+     */
+    private static final Set<Identifier> REGISTERED_TESTS = new HashSet<>();
 
     // --- Golem ---
 
@@ -1638,6 +1650,26 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerSightTests(event);
         registerSeshtaTests(event);
         registerDeskTests(event);
+        assertEveryTestFunctionIsRegistered();
+    }
+
+    /**
+     * Fails registration, listing every {@link #TEST_FUNCTIONS} entry that no {@code registerTest} call wired to a test.
+     * A test function without a registered test is never run and never missed, so its absence must be loud here instead.
+     */
+    private static void assertEveryTestFunctionIsRegistered() {
+        List<String> missing = new ArrayList<>();
+        for (var entry : TEST_FUNCTIONS.getEntries()) {
+            Identifier id = entry.getId();
+            if (!REGISTERED_TESTS.contains(id)) {
+                missing.add(String.valueOf(id));
+            }
+        }
+        if (!missing.isEmpty()) {
+            Collections.sort(missing);
+            throw new IllegalStateException(
+                    "GameTest functions without a registered test (missing registerTest call in GameTestRegistry): " + missing);
+        }
     }
 
     private static void registerDeskTests(RegisterGameTestsEvent event) {
@@ -1749,12 +1781,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SIGHT_KOHL_PERKS_EXPIRE_WITH_SIGHT, environment, structure, 40, 0);
         registerTest(event, SIGHT_KOHL_PERK_REACH_AND_RADIUS_SCALE, environment, structure, 40, 0);
         registerTest(event, SIGHT_ORE_SENSE_FINDS_ORES_WITHIN_RADIUS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_ORE_SENSE_FINDS_ORES_ACROSS_MIXED_SECTIONS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_ORE_SENSE_SCANNER_STAGGERS_ACROSS_TICKS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_ORE_SENSE_KEEPS_ONLY_NEAREST_ORES, environment, structure, 40, 0);
 
         registerTest(event, SIGHT_GLINT_EXPOSED_GLINTS_ABOVE_ITSELF, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_ONE_AND_TWO_COVER_GLINT, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_THREE_COVER_DOES_NOT_GLINT, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_PLAIN_BLOCK_NEVER_GLINTS, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_TAG_HOLDS_SUSPICIOUS_BLOCKS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_SCAN_FINDS_SUSPICIOUS_ACROSS_MIXED_SECTIONS, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_DETERMINISTIC_PER_BLOCK, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_STAGGER_AND_LOOP, environment, structure, 40, 0);
@@ -2096,6 +2132,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEEP_JAR_REMOVED_TARGET_IS_DROPPED, environment, structure, 500, 0);
         registerTest(event, SEEP_JAR_OTHER_SEEP_JAR_IS_NOT_A_TARGET, environment, structure, 200, 0);
         registerTest(event, SEEP_JAR_STREAM_ARCS_FROM_JAR_TO_RECEIVER, environment, structure, 40, 0);
+        registerTest(event, SEEP_JAR_WATER_LEVEL_FOLLOWS_TANK_FILL, environment, structure, 40, 0);
     }
 
     private static void registerAlchemyTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -2273,6 +2310,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             int setupTicks
     ) {
         var testData = new TestData<>(environment, structure, maxTicks, setupTicks, true);
+        REGISTERED_TESTS.add(test.getId());
         event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(), testData));
     }
 }
