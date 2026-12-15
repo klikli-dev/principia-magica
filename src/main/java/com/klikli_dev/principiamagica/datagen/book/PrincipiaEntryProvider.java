@@ -22,6 +22,7 @@ import com.klikli_dev.principiamagica.datagen.book.page.BookCrystallisationRecip
 import com.klikli_dev.principiamagica.datagen.book.page.BookDryingRecipePageModel;
 import com.klikli_dev.principiamagica.datagen.book.page.BookImbuingRecipePageModel;
 import com.klikli_dev.principiamagica.datagen.book.page.BookLibationRecipePageModel;
+import com.klikli_dev.principiamagica.datagen.book.page.BookMultiRecipePageModel;
 import com.klikli_dev.principiamagica.datagen.seshta.SeshtaPapyrus;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.resources.Identifier;
@@ -172,6 +173,24 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
     protected void crystallisationTab(String tabId, String title, String recipeId, ItemLike icon) {
         this.recipeTab(tabId, title, BookCrystallisationRecipePageModel.create()
                 .withRecipeId1(PrincipiaMagica.loc(recipeId)), icon);
+    }
+
+    /**
+     * Adds a tab opening up to three recipes of arbitrary types on one mixed page, e.g. a crafting recipe and its smelting
+     * recipe together. The first three given recipe ids are shown, in order.
+     */
+    protected void recipesTab(String tabId, String title, ItemLike icon, String... recipeIds) {
+        var page = BookMultiRecipePageModel.create();
+        if (recipeIds.length > 0) {
+            page.withRecipeId1(PrincipiaMagica.loc(recipeIds[0]));
+        }
+        if (recipeIds.length > 1) {
+            page.withRecipeId2(PrincipiaMagica.loc(recipeIds[1]));
+        }
+        if (recipeIds.length > 2) {
+            page.withRecipeId3(PrincipiaMagica.loc(recipeIds[2]));
+        }
+        this.recipeTab(tabId, title, page, icon);
     }
 
     /**

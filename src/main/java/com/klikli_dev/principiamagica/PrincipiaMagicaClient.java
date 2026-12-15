@@ -9,10 +9,12 @@ import com.klikli_dev.principiamagica.book.page.BookCrystallisationRecipePage;
 import com.klikli_dev.principiamagica.book.page.BookDryingRecipePage;
 import com.klikli_dev.principiamagica.book.page.BookImbuingRecipePage;
 import com.klikli_dev.principiamagica.book.page.BookLibationRecipePage;
+import com.klikli_dev.principiamagica.book.page.BookMultiRecipePage;
 import com.klikli_dev.principiamagica.client.book.page.BookCrystallisationRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.book.page.BookDryingRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.book.page.BookImbuingRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.book.page.BookLibationRecipePageRenderer;
+import com.klikli_dev.principiamagica.client.book.page.BookMultiRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.hud.CrosshairHud;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabClientState;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabEntityRenderer;
@@ -85,6 +87,7 @@ public class PrincipiaMagicaClient {
         PageRendererRegistry.registerPageRenderer(BookDryingRecipePage.ID, page -> new BookDryingRecipePageRenderer((BookDryingRecipePage) page));
         PageRendererRegistry.registerPageRenderer(BookCrystallisationRecipePage.ID, page -> new BookCrystallisationRecipePageRenderer((BookCrystallisationRecipePage) page));
         PageRendererRegistry.registerPageRenderer(BookLibationRecipePage.ID, page -> new BookLibationRecipePageRenderer((BookLibationRecipePage) page));
+        PageRendererRegistry.registerPageRenderer(BookMultiRecipePage.ID, page -> new BookMultiRecipePageRenderer((BookMultiRecipePage) page));
 
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterEntityRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterMenuScreens);

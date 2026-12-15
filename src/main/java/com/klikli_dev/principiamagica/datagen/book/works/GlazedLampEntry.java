@@ -23,9 +23,8 @@ public class GlazedLampEntry extends PrincipiaEntryProvider {
     protected void generatePages() {
         this.scribePage("scribe", "a small sun for the workshop");
         this.notebookPage("notebook", "a clay lamp imbued with a Glaze libation burns without oil and lights the lab underground (light 12, enough for drying slab/wabet basin/crystallisation)");
-        this.craftingTab("recipe_unfired", "Unfired Clay Lamp", "unfired_clay_lamp");
-        this.smeltingTab("recipe_fired", "Clay Lamp", "smelting/clay_lamp");
-        this.campfireTab("recipe_fired_campfire", "Clay Lamp", "campfire/clay_lamp");
+        this.recipesTab("recipe_lamp", "Clay Lamp", ItemRegistry.CLAY_LAMP.get(),
+                "unfired_clay_lamp", "smelting/clay_lamp", "campfire/clay_lamp");
         this.imbuingTab("recipe", "Glazed Lamp", "imbuing/glazed_lamp", ItemRegistry.GLAZED_LAMP.get());
         this.stage("lamp", s -> s
                 .title("A lamp that needs no oil")
