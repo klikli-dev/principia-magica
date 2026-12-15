@@ -153,6 +153,77 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "Place it as a dense block of brass, or craft it back into nine ingots.");
     }
 
+    private void addPhialAndMaterialTooltips() {
+        this.addTooltip(ItemRegistry.CLAY_PHIAL,
+                "Carries 250 mB of one libation.",
+                "A fired phial. Craft unfired phials from clay balls, then smelt, campfire-cook or sun-dry one to fire it.\nStacks to 16 when empty or identically filled.",
+                this.f("{0} a slab, trough or vessel to fill from it or pour into it. {1} tops the phial up instead.", this.green("Right-Click"), this.green("Sneak-Right-Click")));
+        this.addTooltip(ItemRegistry.UNFIRED_CLAY_PHIAL,
+                "Unfired clay phial. Fire it to use it.",
+                "Crafted from clay balls. Smelt it, cook it on a campfire, or dry it on a Drying Slab in the light: all three fire it into a clay phial.\nAn unfired phial imbued with the Kohl chain becomes kohl makeup instead.",
+                "Smelt it, campfire-cook it, or dry it on a Drying Slab in the light to fire it.");
+        this.addTooltip(ItemRegistry.NATRON_SPONGE,
+                "Blots a vessel libation away and discards it.",
+                "A reusable sponge: its whole libation is blotted out and discarded, and the sponge is kept.\nIt refuses while a vessel pass is in progress, but still clears raw input and other libations.",
+                this.f("{0} a vessel to blot out its libation.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.NATRON,
+                "Salt of purification, crystallised from sand.",
+                "Sand crystallises in the Imbuing Trough in the light with Silt, Ash, Gleam (100 Ka): each sand gives 1 natron.\nUsed to press natron pellets, to salt flesh and meat, and to craft natron sponges and seeking scarabs.",
+                "Press pellets, salt flesh and meat, or craft sponges and scarabs with it.");
+        this.addTooltip(ItemRegistry.NATRON_PELLETS,
+                "Eating washes out every harmful effect.",
+                "Two natron and a sugar press into 3 natron pellets.\nEating one (always edible, quick to eat, no nutrition) washes out every harmful effect and leaves helpful ones untouched.",
+                this.f("Hold {0} to eat: every harmful effect washes out.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.PITCH,
+                "Black sealing pitch, imbued from charcoal.",
+                "Charcoal imbued with the exact Bitumen chain (50 Ka) becomes pitch.\nPressed with charcoal into pitch cakes, and used in crafting nemset jars, fire lifts and risers.",
+                "Press two pitch with charcoal into a pitch cake.");
+        this.addTooltip(ItemRegistry.PITCH_CAKE,
+                "Furnace fuel: burns four times as long as coal.",
+                "Two pitch pressed with charcoal craft a pitch cake: furnace fuel burning 6400 ticks, four times as long as coal.\nIt leaves no crafting remainder, so a Fire Lift accepts it as fuel too.",
+                "Burn it in a furnace, or feed it to a Fire Lift.");
+        this.addTooltip(ItemRegistry.SALTED_FLESH,
+                "Rotten flesh stiffened with natron.",
+                "Rotten flesh crafted with natron becomes salted flesh.\nOn a Drying Slab it dries into leather.",
+                "Lay it on a Drying Slab in the light: it dries into leather.");
+        this.addTooltip(ItemRegistry.SALTED_MEAT,
+                "Raw meat stiffened with natron, not yet cured.",
+                "Any raw meat or fish crafted with natron becomes salted meat; it is not edible.\nDried on a Drying Slab it becomes cured meat.",
+                "Lay it on a Drying Slab in the light: it dries into cured meat.");
+        this.addTooltip(ItemRegistry.CURED_MEAT,
+                "Cured meat: a filling food that keeps well.",
+                "Salted meat dried on a Drying Slab becomes cured meat (nutrition 6).\nIt keeps well and eats well.",
+                "Eat it when hungry.");
+        this.addTooltip(ItemRegistry.BRASS_INGOT,
+                "Copper crystallised with Gleam, Loam and Ash.",
+                "A copper ingot seeded in the trough with the exact Gleam, Loam, Ash chain (250 Ka, in the light) yellows into 1 brass ingot.\nNine ingots make a brass block; one ingot makes nine nuggets.",
+                "Craft it into a brass block, or nine nuggets for the small parts.");
+        this.addTooltip(ItemRegistry.BRASS_NUGGET,
+                "A ninth of a brass ingot, for small parts.",
+                "Nine nuggets craft back into a brass ingot.\nBrass is copper crystallised with Gleam, Loam and Ash in the Imbuing Trough.",
+                "Craft nine into a brass ingot.");
+        this.addTooltip(ItemRegistry.UNFIRED_CLAY_LAMP,
+                "A clay oil lamp before firing.",
+                "Fired in a furnace or on a campfire it becomes a clay lamp.\nImbued with a Glaze chain at the Imbuing Trough, a fired clay lamp becomes a glazed lamp instead.",
+                "Smelt it or campfire-cook it to fire it into a clay lamp.");
+        this.addTooltip(ItemRegistry.CLAY_LAMP,
+                "A fired clay lamp. Plain, it gives no light.",
+                "Imbued in the trough with the exact Glaze chain (100 Ka) it becomes a glazed lamp.\nA plain clay lamp by itself sheds no light at all.",
+                "Imbue it with Glaze in the Imbuing Trough to make a glazed lamp.");
+        this.addTooltip(ItemRegistry.INCENSE_CONE,
+                "A plain incense cone of charcoal and honeycomb.",
+                "Charcoal and honeycomb craft 4 plain cones. Burned in a censer (2400 ticks, radius 4) crops nearby grow faster and players nearby regenerate.\nA plain cone carries no extra principles.",
+                this.f("{0} a censer with a cone to light it.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.MYRRH_INCENSE_CONE,
+                "An incense cone imbued with Myrrh.",
+                "A plain cone imbued with the exact Myrrh chain (100 Ka) becomes a myrrh cone.\nMyrrh-chain variants add Sap, Gleam, Silt or Ash effects while the cone burns in a censer.",
+                this.f("{0} a censer with a cone to light it.", this.green("Right-Click")));
+        this.addTooltip(ItemRegistry.QUICKENED_CLAY,
+                "Clay quickened with Unguent: the stuff of golems.",
+                "A clay ball imbued with the exact Unguent chain (50 Ka) becomes quickened clay.\nIt is the stuff of golem bodies and tablets, and an ingredient of the natron sponge.",
+                "Craft golem bodies and tablets from it.");
+    }
+
     private void addPrinciple(String name, String displayName, String description) {
         this.add("principle." + PrincipiaMagica.MODID + "." + name, displayName);
         this.add("principle." + PrincipiaMagica.MODID + "." + name + ".description", description);
@@ -880,6 +951,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("subtitles.principiamagica.seeking_scarab.fail", "Scarab twitches");
 
         this.addLibationTooltips();
+        this.addPhialAndMaterialTooltips();
 
         this.langCache.data().forEach(this::add);
     }
