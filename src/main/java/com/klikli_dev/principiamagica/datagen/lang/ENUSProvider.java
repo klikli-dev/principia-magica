@@ -85,6 +85,12 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("message.principiamagica.principle_gauge.filter_is", "Gauge filter: %s");
         this.add("message.principiamagica.principle_gauge.filter_cleared", "Gauge filter cleared: it reads the fill level");
         this.add("message.principiamagica.principle_gauge.no_filter", "Gauge filter: none, it reads the fill level");
+        this.add("hud.principiamagica.gauge.reading_fill", "Reading: fill level");
+        this.add("hud.principiamagica.gauge.reading_filter", "Filter: %s");
+        this.add("hud.principiamagica.gauge.signal", "Comparator output: %s");
+        this.add("hud.principiamagica.gauge.hint.set_filter", "%s: set filter with a filled clay phial");
+        this.add("hud.principiamagica.gauge.hint.set_filter_to", "%s: set filter to %s");
+        this.add("hud.principiamagica.gauge.hint.clear_filter", "%s with empty hand: clear filter");
         this.add("block.principiamagica.black_earth", "Black Earth");
         this.add("block.principiamagica.black_earth_farmland", "Black Earth Farmland");
 

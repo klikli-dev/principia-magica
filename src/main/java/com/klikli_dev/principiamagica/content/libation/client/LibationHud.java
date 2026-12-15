@@ -38,6 +38,7 @@ public final class LibationHud {
         BlockPos pos = hit.getBlockPos();
         BlockEntity blockEntity = level.getBlockEntity(pos);
         BlockState state = level.getBlockState(pos);
-        return LibationInfo.rows(level, pos, state, blockEntity, deltaTracker.getGameTimeDeltaPartialTick(false), hit.getLocation());
+        var held = minecraft.player == null ? null : minecraft.player.getMainHandItem();
+        return LibationInfo.rows(level, pos, state, blockEntity, deltaTracker.getGameTimeDeltaPartialTick(false), hit.getLocation(), held);
     }
 }

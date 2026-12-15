@@ -598,6 +598,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_ONE =
             TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_one", () -> LibationGameTests::natronSpongeRecipeProducesOne);
 
+    // --- Principle gauge ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS =
+            TEST_FUNCTIONS.register("gauge_filled_phial_sets_filter_sneak_empty_clears", () -> GaugeGameTests::filledPhialSetsFilterSneakEmptyClears);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_SNEAK_CLEAR_WITH_ITEM_IN_OFFHAND =
+            TEST_FUNCTIONS.register("gauge_sneak_clear_with_item_in_offhand", () -> GaugeGameTests::sneakClearWithItemInOffhand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE =
+            TEST_FUNCTIONS.register("gauge_signal_fill_level_and_filter_share", () -> GaugeGameTests::signalFillLevelAndFilterShare);
+
     // --- Sherds ---
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_EVERY_SHERD_HAS_AN_OFFERING =
             TEST_FUNCTIONS.register("sherd_every_sherd_has_an_offering", () -> SherdGameTests::everySherdHasAnOffering);
@@ -2023,6 +2034,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_ALEMBIC_RECIPE_TAKES_ONLY_EMPTY_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_ONE, environment, structure, 40, 0);
+        registerTest(event, GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS, environment, structure, 40, 0);
+        registerTest(event, GAUGE_SNEAK_CLEAR_WITH_ITEM_IN_OFFHAND, environment, structure, 40, 0);
+        registerTest(event, GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE, environment, structure, 40, 0);
     }
 
     private static void registerAlchemyTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
