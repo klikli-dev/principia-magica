@@ -176,9 +176,9 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "Burns one cone for 2400 ticks (2 minutes) over radius 4: nearby crops grow faster and nearby players regenerate.\nA comparator reads 15 while burning, 0 otherwise.",
                 this.f("{0} with an incense cone to light it, {0} empty-handed to douse it and take the cone back.", this.green("Right-Click")));
         this.addTooltip(ItemRegistry.SEEP_JAR,
-                "Seeps water into the block below.",
-                "Seeps 50 mB of water every 20 ticks into a 1000 mB tank and pushes water into the block directly below.\nSet above a Libation Slab it keeps the slab filled. The tank can only be drawn from, never poured into.",
-                this.f("{0} with an empty bucket to draw water out.", this.green("Right-Click")));
+                "Seeps water to every receiver within five blocks.",
+                "Seeps 50 mB of water every 20 ticks into a 1000 mB tank and streams it to every water-accepting block within five blocks — a Libation Slab's water slot, a cauldron or a foreign tank, the block below included, never another seep jar.\nReceivers share the water, and a stream of water arcs to each that took some. Sap seeps 50% faster per link (75 mB, then 100 mB a cycle); Silt adds 1000 mB capacity per link (2000 mB, then 3000 mB). The tank can only be drawn from, never poured into.",
+                this.f("{0} with an empty bucket to draw a full bucket (1000 mB) out of the tank.", this.green("Right-Click")));
         this.addTooltip(ItemRegistry.BLACK_EARTH,
                 "Dirt imbued with Loam. Till it to farmland.",
                 "Dirt imbued with the exact Loam chain (50 Ka) becomes black earth. Loam is the light union of Silt and Sap, made in a wabet basin.\nTilled with a hoe it becomes farmland that never dries out.",
@@ -934,8 +934,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.myrrh_incense_cone.gleam", "Effects reach farther");
         this.add("tooltip.principiamagica.myrrh_incense_cone.silt", "Burns longer");
         this.add("tooltip.principiamagica.myrrh_incense_cone.ash", "Stronger regeneration nearby");
-        this.add("tooltip.principiamagica.seep_jar.sap", "Seeps faster");
-        this.add("tooltip.principiamagica.seep_jar.silt", "Holds more water");
+        this.add("tooltip.principiamagica.seep_jar.sap", "Seeps 50% more per Sap link");
+        this.add("tooltip.principiamagica.seep_jar.silt", "Holds 1000 mB more per Silt link");
         this.add("principle.principiamagica.amount", "%s mB");
         this.add(Principle.PREFIXED_NAME_KEY, "Principle: %s");
         this.add("jei.principiamagica.principle.amount", "Amount: %s");

@@ -270,7 +270,7 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> CENSER = ITEMS.registerSimpleBlockItem("censer", BlockRegistry.CENSER);
 
     /**
-     * A storage jar imbued with a Mire chain: it seeps water into its tank and pushes it to the block below.
+     * A storage jar imbued with a Mire chain: it seeps water into its tank and streams it to the water receivers within five blocks.
      */
     public static final DeferredItem<BlockItem> SEEP_JAR = ITEMS.registerSimpleBlockItem("seep_jar", BlockRegistry.SEEP_JAR);
 
