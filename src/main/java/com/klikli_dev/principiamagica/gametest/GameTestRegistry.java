@@ -1699,6 +1699,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SIGHT_READ_REFUSES_FAR_ENTITY, environment, structure, 40, 0);
         registerTest(event, SIGHT_MESSAGE_READS_OPEN_SLOT, environment, structure, 40, 0);
 
+        registerTest(event, SIGHT_KOHL_GLEAM_GRANTS_NIGHT_VISION, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_WITHOUT_EXTRA_LINKS_GRANTS_ONLY_SIGHT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_CRUDE_KOHL_GRANTS_ONLY_SIGHT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_SAP_EXTENDS_BLOCK_REACH, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_SAP_EXTENDS_ENTITY_REACH, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_PERKS_CLEAR_WHEN_SIGHT_ENDS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_PERKS_EXPIRE_WITH_SIGHT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_PERK_REACH_AND_RADIUS_SCALE, environment, structure, 40, 0);
+        registerTest(event, SIGHT_ORE_SENSE_FINDS_ORES_WITHIN_RADIUS, environment, structure, 40, 0);
+
         registerTest(event, SIGHT_GLINT_EXPOSED_GLINTS_ABOVE_ITSELF, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_ONE_AND_TWO_COVER_GLINT, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_THREE_COVER_DOES_NOT_GLINT, environment, structure, 40, 0);
