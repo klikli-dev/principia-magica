@@ -198,8 +198,8 @@ public class ItemRegistry {
             .component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(1.6F).build())));
 
     /**
-     * Sandals, imbued from leather boots with a Sap core: leather protection, a little speed of their own, and more speed, step
-     * height and softer falls from the nuances of their imbuement, see {@link SandalsItem}.
+     * Sandals, imbued from leather boots with a Sap chain: leather protection, a little speed of their own, and more speed, step
+     * height and softer falls from the extra links of their imbuement, see {@link SandalsItem}.
      */
     public static final DeferredItem<SandalsItem> SANDALS = ITEMS.registerItem("sandals",
             p -> new SandalsItem(p.humanoidArmor(SandalsItem.MATERIAL, ArmorType.BOOTS)));
@@ -216,7 +216,7 @@ public class ItemRegistry {
                     .build())));
 
     /**
-     * Kohl makeup, imbued in the Imbuing Trough from a kohl core. It gives the Sight for three minutes. The clay phial comes back.
+     * Kohl makeup, imbued in the Imbuing Trough with a kohl chain. It gives the Sight for three minutes. The clay phial comes back.
      */
     public static final DeferredItem<KohlMakeupItem> KOHL_MAKEUP = ITEMS.registerItem("kohl_makeup", p -> new KohlMakeupItem(p
             .stacksTo(KOHL_STACK_SIZE)
@@ -243,7 +243,7 @@ public class ItemRegistry {
     public static final DeferredItem<Item> UNFIRED_CLAY_LAMP = registerStackable("unfired_clay_lamp", MATERIAL_STACK_SIZE);
 
     /**
-     * A fired clay oil lamp: plain, it gives no light. Imbued with a Glaze core at the Imbuing Trough it becomes a glazed lamp.
+     * A fired clay oil lamp: plain, it gives no light. Imbued with a Glaze chain at the Imbuing Trough it becomes a glazed lamp.
      */
     public static final DeferredItem<Item> CLAY_LAMP = registerStackable("clay_lamp", MATERIAL_STACK_SIZE);
 
@@ -254,12 +254,12 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> GLAZED_LAMP = ITEMS.registerSimpleBlockItem("glazed_lamp", BlockRegistry.GLAZED_LAMP);
 
     /**
-     * A plain incense cone of charcoal and honeycomb. It burns in a censer without modifiers.
+     * A plain incense cone of charcoal and honeycomb. It burns in a censer without extra links.
      */
     public static final DeferredItem<Item> INCENSE_CONE = registerStackable("incense_cone", MATERIAL_STACK_SIZE);
 
     /**
-     * An incense cone imbued with a Myrrh core: its modifiers strengthen the censer it burns in, see {@code CenserBlockEntity}.
+     * An incense cone imbued with a Myrrh chain: its extra links strengthen the censer it burns in, see {@code CenserBlockEntity}.
      */
     public static final DeferredItem<Item> MYRRH_INCENSE_CONE = registerStackable("myrrh_incense_cone", MATERIAL_STACK_SIZE);
 
@@ -269,7 +269,7 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> CENSER = ITEMS.registerSimpleBlockItem("censer", BlockRegistry.CENSER);
 
     /**
-     * A storage jar imbued with a Mire core: it seeps water into its tank and pushes it to the block below.
+     * A storage jar imbued with a Mire chain: it seeps water into its tank and pushes it to the block below.
      */
     public static final DeferredItem<BlockItem> SEEP_JAR = ITEMS.registerSimpleBlockItem("seep_jar", BlockRegistry.SEEP_JAR);
 
@@ -279,7 +279,7 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> PRINCIPLE_GAUGE = ITEMS.registerSimpleBlockItem("principle_gauge", BlockRegistry.PRINCIPLE_GAUGE);
 
     /**
-     * Black earth, dirt imbued with a Loam core. Tilled with a hoe it becomes farmland that never dries out.
+     * Black earth, dirt imbued with a Loam chain. Tilled with a hoe it becomes farmland that never dries out.
      */
     public static final DeferredItem<BlockItem> BLACK_EARTH = ITEMS.registerSimpleBlockItem("black_earth", BlockRegistry.BLACK_EARTH);
 

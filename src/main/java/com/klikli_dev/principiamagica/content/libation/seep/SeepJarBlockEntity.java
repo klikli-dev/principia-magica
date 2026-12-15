@@ -44,8 +44,8 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import java.util.List;
 
 /**
- * A storage jar imbued with a Mire core. It slowly seeps water into an internal tank, faster with Sap and roomier
- * with Silt, from the modifiers of its imbuement. The tank is exposed extract-only through the fluid capability, and
+ * A storage jar imbued with a Mire chain. It slowly seeps water into an internal tank, faster with Sap and roomier
+ * with Silt, from the extra links of its imbuement. The tank is exposed extract-only through the fluid capability, and
  * the jar pushes its water into the fluid handler directly below every cycle, so a Libation Slab below it stays
  * topped up: the slab's water handler accepts water through its fluid capability, see
  * {@link com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity}. An empty bucket takes a full
@@ -216,7 +216,7 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
      */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
-        if (!this.imbuement.modifiers().isEmpty()) {
+        if (!this.imbuement.links().isEmpty()) {
             components.set(DataComponentRegistry.IMBUEMENT.get(), this.imbuement);
         }
         if (this.getWater() > 0) {
@@ -234,7 +234,7 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (!this.imbuement.modifiers().isEmpty()) {
+        if (!this.imbuement.links().isEmpty()) {
             output.store("imbuement", Imbuement.CODEC, this.imbuement);
         }
         this.water.serialize(output.child("water"));

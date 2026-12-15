@@ -42,7 +42,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.List;
 
 /**
- * Gametests of imbuing in the Imbuing Trough, the axiom modifiers, drying of imbued items on the Drying Slab and
+ * Gametests of imbuing in the Imbuing Trough, the axiom extra links, drying of imbued items on the Drying Slab and
  * crystallisation in the Imbuing Trough.
  * <p>
  * Ka is the stored quantity and the volume follows from it. Consumption takes exactly the Ka it costs, see {@link Libation#consumeKa}.
@@ -105,7 +105,7 @@ public class ImbuingGameTests {
 
     /**
      * Shard and Sap weigh 3, so 300 mB is 900 Ka. The imbuing takes its fixed 250 Ka however rich the libation is, leaving
-     * exactly 650 Ka in the trough.
+     * exactly 650 Ka in the trough. The base chain crafts the base variant, with no imbuement.
      */
     public static void imbuingAxiomTakesFixedKaFromRichLibation(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
@@ -115,8 +115,7 @@ public class ImbuingGameTests {
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 10, () -> {
             ItemStack output = trough.getOutput();
             helper.assertTrue(output.is(ItemRegistry.WET_AXIOM_OF_FELLING.get()), "The tablet should imbue into a wet axiom of felling, output is " + output);
-            Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
-            helper.assertTrue(imbuement != null && imbuement.modifiers().isEmpty(), "A plain core should give no modifiers, got " + imbuement);
+            helper.assertTrue(output.get(DataComponentRegistry.IMBUEMENT.get()) == null, "A base variant should carry no imbuement, got " + output.get(DataComponentRegistry.IMBUEMENT.get()));
             helper.assertTrue(trough.getLibation().ka() == 650, "The fixed 250 Ka should leave 650 Ka, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
@@ -131,52 +130,52 @@ public class ImbuingGameTests {
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 10, () -> {
-            Imbuement imbuement = trough.getOutput().get(DataComponentRegistry.IMBUEMENT.get());
-            helper.assertTrue(imbuement != null, "The axiom should carry an imbuement, got " + imbuement);
+            helper.assertTrue(trough.getOutput().get(DataComponentRegistry.IMBUEMENT.get()) == null,
+                    "A base axiom should carry no imbuement, got " + trough.getOutput().get(DataComponentRegistry.IMBUEMENT.get()));
             helper.assertTrue(trough.getLibation().ka() == 150, "The fixed 250 Ka should leave 150 Ka, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
     }
 
     /**
-     * Links after the core are the modifiers: Loam Sap Gleam imbued with the harvest core Loam Sap keeps Gleam as its modifier.
+     * Loam Sap Gleam is the exact chain of the Gleam variant of the wet axiom of harvest: the variant keeps Gleam as its extra link.
      */
-    public static void imbuingKeepsModifiersAfterTheCore(GameTestHelper helper) {
+    public static void imbuingGleamVariantKeepsExtraLink(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
         trough.libationTank().set(Libation.ofVolume(LOAM_SAP_GLEAM, 100));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
-        helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_harvest") + 10, () -> {
+        helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_harvest_gleam") + 10, () -> {
             ItemStack output = trough.getOutput();
             helper.assertTrue(output.is(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), "The tablet should imbue into a wet axiom of harvest, output is " + output);
             Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
             helper.assertTrue(imbuement != null, "The axiom should carry an imbuement");
-            helper.assertTrue(imbuement != null && imbuement.modifiers().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
-                    "The modifiers should be Gleam, got " + imbuement);
+            helper.assertTrue(imbuement != null && imbuement.links().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
+                    "The extra links should be Gleam, got " + imbuement);
             helper.succeed();
         });
     }
 
     /**
-     * The libation must start with the core link for link: Shard Sap squared does not start with Shard Sap. The input waits with the reason.
+     * The libation must be the exact chain of a recipe: Shard Sap squared is no felling chain, base or variant. The input waits with the reason.
      */
-    public static void imbuingRefusesWrongCore(GameTestHelper helper) {
+    public static void imbuingRefusesWrongChain(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
         trough.libationTank().set(Libation.ofVolume(SHARD_SAP_TWICE, 300));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 60, () -> {
-            helper.assertTrue(trough.getOutput().isEmpty(), "A libation with the wrong core should not imbue, output is " + trough.getOutput());
+            helper.assertTrue(trough.getOutput().isEmpty(), "A libation with the wrong chain should not imbue, output is " + trough.getOutput());
             helper.assertTrue(trough.getInput().is(ItemRegistry.AXIOM_TABLET.get()), "The tablet should stay in the input, input is " + trough.getInput());
             helper.assertTrue(trough.getLibation().equals(Libation.ofVolume(SHARD_SAP_TWICE, 300)), "A refused imbuing should keep the libation, holds " + trough.getLibation());
-            helper.assertTrue(trough.blockedReason() == Outcome.Reason.NO_MATCHING_CORE, "The trough should say the core does not match, reason " + trough.blockedReason());
+            helper.assertTrue(trough.blockedReason() == Outcome.Reason.WRONG_CHAIN, "The trough should say the chain is wrong, reason " + trough.blockedReason());
             helper.assertTrue(trough.holdsOtherLibation(), "The trough should hold leftover libation for its tablet");
             helper.succeed();
         });
     }
 
     /**
-     * Drying copies the imbuement of the wet axiom into the axiom, so its modifiers survive the drying.
+     * Drying copies the imbuement of the wet axiom into the axiom, so its extra links survive the drying.
      */
     public static void dryingCopiesImbuement(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);

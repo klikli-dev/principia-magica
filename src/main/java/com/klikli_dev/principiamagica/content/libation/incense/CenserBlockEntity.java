@@ -42,10 +42,10 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 /**
- * The censer burns one incense cone at a time. A myrrh cone carries modifiers, see
+ * The censer burns one incense cone at a time. A myrrh cone carries extra links, see
  * {@link com.klikli_dev.principiamagica.content.chain.Imbuement}: Sap strengthens the crop growth, Gleam widens the
  * radius, Silt lengthens the burn and Ash strengthens the regeneration of players nearby. A plain cone burns with no
- * modifiers. The cone and the remaining burn time are stored here; a broken censer drops its cone.
+ * extra links. The cone and the remaining burn time are stored here; a broken censer drops its cone.
  */
 public class CenserBlockEntity extends LibationBlockEntity {
 
@@ -244,7 +244,7 @@ public class CenserBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * An empty hand douses the cone and takes it back, with its modifiers.
+     * An empty hand douses the cone and takes it back, with its extra links.
      */
     @Override
     public InteractionResult useWithoutItem(Player player) {

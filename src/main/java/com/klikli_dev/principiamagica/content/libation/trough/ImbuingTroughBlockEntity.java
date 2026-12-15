@@ -57,7 +57,7 @@ import static com.klikli_dev.principiamagica.content.libation.trough.ImbuingTrou
  * The Imbuing Trough holds a single libation in a {@link LibationTank}, and one item in its input slot, which it imbues into its output
  * slot. Only one item is imbued at a time. The imbuing takes its Ka from the libation, see {@link ImbuingRecipe}.
  * <p>
- * An input without a matching recipe, or a libation that does not start with the core of the recipe, waits with a reason, which the
+ * An input without a matching recipe, or a libation that is not the exact chain of the recipe, waits with a reason, which the
  * HUD shows. The status is synced to the clients.
  */
 public class ImbuingTroughBlockEntity extends LibationBlockEntity implements LibationContainer, LibationSpoutHost {
@@ -137,12 +137,12 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
 
     /**
      * The leftover libation of the trough: its tank holds a libation that the item in the input cannot use, because the item's recipe needs
-     * another core. The trough holds no other libation, and its spout drains only this leftover, see the spout of the trough.
+     * another chain. The trough holds no other libation, and its spout drains only this leftover, see the spout of the trough.
      *
      * @return true if the input waits on a libation that does not match its recipe.
      */
     public boolean holdsOtherLibation() {
-        return (this.blocked == Reason.NO_MATCHING_CORE || this.blocked == Reason.WRONG_CHAIN) && !this.tank.isEmpty() && !this.getInput().isEmpty();
+        return this.blocked == Reason.WRONG_CHAIN && !this.tank.isEmpty() && !this.getInput().isEmpty();
     }
 
     /**
@@ -405,13 +405,13 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     /**
-     * @return why a seed waits in the trough: the imbuing needs another core, the seed needs another chain, or no recipe takes the item.
+     * @return why a seed waits in the trough: the imbuing or the seed needs another chain, or no recipe takes the item.
      */
     private static Reason unmatchedReason(Level level, ItemStack input) {
-        if (LibationUtils.imbuingAccepts(level, input)) {
-            return Reason.NO_MATCHING_CORE;
+        if (LibationUtils.imbuingAccepts(level, input) || LibationUtils.crystallisationAccepts(level, input)) {
+            return Reason.WRONG_CHAIN;
         }
-        return LibationUtils.crystallisationAccepts(level, input) ? Reason.WRONG_CHAIN : Reason.NO_RECIPE;
+        return Reason.NO_RECIPE;
     }
 
     /**
@@ -450,7 +450,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     /**
-     * A committed change of the libation invalidates the recipe, as the core it matches may have changed.
+     * A committed change of the libation invalidates the recipe, as the chain it matches may have changed.
      */
     private void onTankChanged() {
         this.imbuingRecipe.invalidate();

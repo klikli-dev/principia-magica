@@ -19,8 +19,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.List;
 
 /**
- * The Glazed Lamp, imbued from a fired clay lamp with a Glaze core. Its modifiers are kept in the block entity, so a
- * broken lamp drops its item with the imbuement intact, see {@link #collectImplicitComponents}. Gleam in the modifiers
+ * The Glazed Lamp, imbued from a fired clay lamp with a Glaze chain. Its extra links are kept in the block entity, so a
+ * broken lamp drops its item with the imbuement intact, see {@link #collectImplicitComponents}. Gleam in the extra links
  * raises the light, Ash turns the lamp into a kiln light for nearby Drying Slabs, see {@link #lightLevel} and
  * {@link com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity}.
  */
@@ -37,14 +37,14 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the Gleam strength of the modifiers.
+     * @return the Gleam strength of the extra links.
      */
     public int gleamStrength() {
         return ImbuementStrength.strength(this.imbuement, ImbuementStrength.GLEAM);
     }
 
     /**
-     * @return the Ash strength of the modifiers: the kiln strength of the lamp.
+     * @return the Ash strength of the extra links: the kiln strength of the lamp.
      */
     public int ashStrength() {
         return ImbuementStrength.strength(this.imbuement, ImbuementStrength.ASH);
@@ -58,7 +58,7 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the light level of this lamp from its modifiers.
+     * @return the light level of this lamp from its extra links.
      */
     public int lightLevel() {
         return lightLevel(this.imbuement);
@@ -71,7 +71,7 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
-        if (!this.imbuement.modifiers().isEmpty()) {
+        if (!this.imbuement.links().isEmpty()) {
             components.set(DataComponentRegistry.IMBUEMENT.get(), this.imbuement);
         }
     }
@@ -85,7 +85,7 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (!this.imbuement.modifiers().isEmpty()) {
+        if (!this.imbuement.links().isEmpty()) {
             output.store("imbuement", Imbuement.CODEC, this.imbuement);
         }
     }

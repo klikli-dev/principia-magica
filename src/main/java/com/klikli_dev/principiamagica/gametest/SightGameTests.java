@@ -153,7 +153,7 @@ public class SightGameTests {
         helper.succeed();
     }
 
-    public static void kohlWithoutModifiersGrantsOnlySight(GameTestHelper helper) {
+    public static void kohlWithoutExtraLinksGrantsOnlySight(GameTestHelper helper) {
         ServerPlayer player = ReadingsGameTests.survivalPlayer(helper);
         applyKohl(helper, player, new ItemStack(ItemRegistry.KOHL_MAKEUP.get()));
         helper.assertTrue(player.hasEffect(MobEffectRegistry.SIGHT), "Plain kohl makeup should give the Sight");
@@ -290,12 +290,12 @@ public class SightGameTests {
     }
 
     /**
-     * A stack of kohl makeup carrying the given modifier links as its imbuement.
+     * A stack of kohl makeup carrying the given extra links as its imbuement.
      */
-    private static ItemStack imbuedKohl(Link... modifiers) {
+    private static ItemStack imbuedKohl(Link... links) {
         ItemStack stack = new ItemStack(ItemRegistry.KOHL_MAKEUP.get());
-        if (modifiers.length > 0) {
-            stack.set(DataComponentRegistry.IMBUEMENT.get(), new Imbuement(List.of(modifiers)));
+        if (links.length > 0) {
+            stack.set(DataComponentRegistry.IMBUEMENT.get(), new Imbuement(List.of(links)));
         }
         return stack;
     }

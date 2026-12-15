@@ -66,10 +66,6 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
          */
         NO_RECIPE,
         /**
-         * A recipe takes the item, but the libation does not start with its core chain.
-         */
-        NO_MATCHING_CORE,
-        /**
          * The libation is not the exact chain of the recipe.
          */
         WRONG_CHAIN,

@@ -24,8 +24,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Sandals, imbued at the Imbuing Trough from leather boots with a Sap core. They are leather boots in protection and durability
- * under their own equipment asset, and even unimbued they give {@link #BASE_SPEED} movement speed. The modifiers of their imbuement
+ * Sandals, imbued at the Imbuing Trough from leather boots with a Sap chain. They are leather boots in protection and durability
+ * under their own equipment asset, and even unimbued they give {@link #BASE_SPEED} movement speed. The extra links of their imbuement
  * add more: Sap more speed, Gleam step height and Silt safe fall distance, see {@link #onItemAttributeModifier}.
  */
 public class SandalsItem extends Item {

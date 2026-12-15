@@ -62,7 +62,7 @@ public class SeepJarBlock extends BaseEntityBlock {
     }
 
     /**
-     * A creative player does not get the loot drop, so a seep jar that holds water or modifiers drops its item here,
+     * A creative player does not get the loot drop, so a seep jar that holds water or extra links drops its item here,
      * the way a libation slab does.
      */
     @Override

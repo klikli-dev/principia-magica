@@ -550,7 +550,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.blocked.empty", "Nothing to work on");
         this.add("hud.principiamagica.blocked.no_recipe", "Nothing takes this item");
         this.add("hud.principiamagica.blocked.no_light", "Needs light");
-        this.add("hud.principiamagica.blocked.no_matching_core", "The libation does not match the core of this item");
         this.add("hud.principiamagica.blocked.wrong_chain", "The libation is not the chain this takes");
         this.add("hud.principiamagica.blocked.not_enough_ka", "Not enough Ka");
         this.add("hud.principiamagica.blocked.output_full", "The output is full");
@@ -568,7 +567,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.trough.hint.take_input", "%s, empty hand: take input (cancels)");
         this.add("hud.principiamagica.trough.hint.put_in", "%s with an item: put it in");
         this.add("hud.principiamagica.crystallising", "Crystallising: %s%%");
-        this.add("tooltip.principiamagica.imbuement.modifiers", "Modifiers: %s");
+        this.add("tooltip.principiamagica.imbuement.links", "Extra links: %s");
         this.add("tooltip.principiamagica.axiom.effect", "%s â€” %s");
         this.add("tooltip.principiamagica.axiom.effect.silt", "endurance +%s health");
         this.add("tooltip.principiamagica.axiom.effect.gleam", "speed +%s%%, work speed +%s%%");

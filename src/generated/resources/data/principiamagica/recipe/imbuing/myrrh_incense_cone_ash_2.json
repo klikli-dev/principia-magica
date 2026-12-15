@@ -1,0 +1,31 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:myrrh"
+    },
+    {
+      "multiplicity": 2,
+      "principle": "principiamagica:ash"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 200
+  },
+  "input": "principiamagica:incense_cone",
+  "result": {
+    "components": {
+      "principiamagica:imbuement": {
+        "links": [
+          {
+            "multiplicity": 2,
+            "principle": "principiamagica:ash"
+          }
+        ]
+      }
+    },
+    "id": "principiamagica:myrrh_incense_cone"
+  },
+  "time": 200
+}

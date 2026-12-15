@@ -1,0 +1,29 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:sap"
+    },
+    {
+      "principle": "principiamagica:silt"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 200
+  },
+  "input": "minecraft:leather_boots",
+  "result": {
+    "components": {
+      "principiamagica:imbuement": {
+        "links": [
+          {
+            "principle": "principiamagica:silt"
+          }
+        ]
+      }
+    },
+    "id": "principiamagica:sandals"
+  },
+  "time": 200
+}

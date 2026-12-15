@@ -110,7 +110,7 @@ public class SeekingScarabGameTests {
         helper.runAfterDelay(imbuingTime(helper) + 30, () -> {
             helper.assertTrue(trough.getOutput().isEmpty(), "Impure Gleam chain should not recharge scarab, output=" + trough.getOutput());
             helper.assertTrue(trough.getInput().is(ItemRegistry.SEEKING_SCARAB.get()), "Scarab should remain in input");
-            helper.assertTrue(trough.blockedReason() == Outcome.Reason.NO_MATCHING_CORE, "Should report NO_MATCHING_CORE, got " + trough.blockedReason());
+            helper.assertTrue(trough.blockedReason() == Outcome.Reason.WRONG_CHAIN, "Should report WRONG_CHAIN, got " + trough.blockedReason());
             helper.succeed();
         });
     }

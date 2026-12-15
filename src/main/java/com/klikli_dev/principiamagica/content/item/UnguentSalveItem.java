@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Unguent salve, imbued at the Imbuing Trough from honeycomb with an Unguent core. Used on oneself it heals and cures poison;
+ * Unguent salve, imbued at the Imbuing Trough from honeycomb with an Unguent chain. Used on oneself it heals and cures poison;
  * Sap in its imbuement heals more, Silt grants Absorption. Used on a golem it fully repairs every golem within 8 blocks.
  */
 public class UnguentSalveItem extends Item {

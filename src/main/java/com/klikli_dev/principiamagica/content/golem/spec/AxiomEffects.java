@@ -26,7 +26,7 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 
 /**
- * What the axiom of a golem does, from its imbuement. The strength of a primal principle is the number of its units in the modifiers: a
+ * What the axiom of a golem does, from its imbuement. The strength of a primal principle is the number of its units in the extra links: a
  * link adds its multiplicity to its primal, a compound link adds its multiplicity to each of its two component primals, and an exalted
  * link adds it to every primal its components reach.
  * <p>
@@ -63,7 +63,7 @@ public final class AxiomEffects {
     }
 
     /**
-     * @return the strength of the primal in the modifiers of the imbuement
+     * @return the strength of the primal in the extra links of the imbuement
      */
     public static int strength(Imbuement imbuement, ResourceKey<Principle> primal) {
         return ImbuementStrength.strength(imbuement, primal);
@@ -91,13 +91,13 @@ public final class AxiomEffects {
     }
 
     /**
-     * The lines of an axiom's tooltip: for every modifier one line per primal it contains, with the effect of that link's strength,
+     * The lines of an axiom's tooltip: for every extra link one line per primal it contains, with the effect of that link's strength,
      * e.g. {@code Gleam² — speed +20%, work speed +20%}.
      */
     public static List<Component> tooltip(Imbuement imbuement) {
         List<Component> lines = new ArrayList<>();
 
-        for (Link link : imbuement.modifiers()) {
+        for (Link link : imbuement.links()) {
             int silt = link.multiplicity() * primalShare(link.principle(), SILT);
             if (silt > 0) {
                 lines.add(effectLine(PrincipleRegistry.SILT, silt,

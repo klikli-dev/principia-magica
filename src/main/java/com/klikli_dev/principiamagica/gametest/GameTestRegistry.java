@@ -669,8 +669,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_GLEAM_GRANTS_NIGHT_VISION =
             TEST_FUNCTIONS.register("sight_kohl_gleam_grants_night_vision", () -> SightGameTests::kohlGleamGrantsNightVision);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_WITHOUT_MODIFIERS_GRANTS_ONLY_SIGHT =
-            TEST_FUNCTIONS.register("sight_kohl_without_modifiers_grants_only_sight", () -> SightGameTests::kohlWithoutModifiersGrantsOnlySight);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_WITHOUT_EXTRA_LINKS_GRANTS_ONLY_SIGHT =
+            TEST_FUNCTIONS.register("sight_kohl_without_extra_links_grants_only_sight", () -> SightGameTests::kohlWithoutExtraLinksGrantsOnlySight);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_CRUDE_KOHL_GRANTS_ONLY_SIGHT =
             TEST_FUNCTIONS.register("sight_crude_kohl_grants_only_sight", () -> SightGameTests::crudeKohlGrantsOnlySight);
@@ -938,11 +938,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_COMPOUND_COUNTS_FOR_BOTH_PRIMALS =
             TEST_FUNCTIONS.register("axiom_compound_counts_for_both_primals", () -> AxiomGameTests::compoundCountsForBothPrimals);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE =
-            TEST_FUNCTIONS.register("imbuing_keeps_modifiers_after_the_core", () -> ImbuingGameTests::imbuingKeepsModifiersAfterTheCore);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_GLEAM_VARIANT_KEEPS_EXTRA_LINK =
+            TEST_FUNCTIONS.register("imbuing_gleam_variant_keeps_extra_link", () -> ImbuingGameTests::imbuingGleamVariantKeepsExtraLink);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_REFUSES_WRONG_CORE =
-            TEST_FUNCTIONS.register("imbuing_refuses_wrong_core", () -> ImbuingGameTests::imbuingRefusesWrongCore);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_REFUSES_WRONG_CHAIN =
+            TEST_FUNCTIONS.register("imbuing_refuses_wrong_chain", () -> ImbuingGameTests::imbuingRefusesWrongChain);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_DRYING_COPIES_IMBUEMENT =
             TEST_FUNCTIONS.register("imbuing_drying_copies_imbuement", () -> ImbuingGameTests::dryingCopiesImbuement);
@@ -1278,8 +1278,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_PURIFICATION_EXAMPLES =
             TEST_FUNCTIONS.register("chain_purification_examples", () -> ChainGameTests::purificationExamples);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_IMBUING_CORE_AND_CONSUMPTION =
-            TEST_FUNCTIONS.register("chain_imbuing_core_and_consumption", () -> ChainGameTests::imbuingCoreAndConsumption);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_CONSUMPTION_IS_EXACT =
+            TEST_FUNCTIONS.register("chain_consumption_is_exact", () -> ChainGameTests::consumptionIsExact);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_DISSIPATION_ROUNDS_KA_DOWN =
             TEST_FUNCTIONS.register("chain_dissipation_rounds_ka_down", () -> ChainGameTests::dissipationRoundsKaDown);
@@ -1741,7 +1741,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHAIN_UNION_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_DISTILLATION_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_PURIFICATION_EXAMPLES, environment, structure, 40, 0);
-        registerTest(event, CHAIN_IMBUING_CORE_AND_CONSUMPTION, environment, structure, 40, 0);
+        registerTest(event, CHAIN_CONSUMPTION_IS_EXACT, environment, structure, 40, 0);
         registerTest(event, CHAIN_DISSIPATION_ROUNDS_KA_DOWN, environment, structure, 40, 0);
         registerTest(event, CHAIN_PARTIAL_AND_FULL_PORTIONS_RULE, environment, structure, 40, 0);
         registerTest(event, CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP, environment, structure, 40, 0);
@@ -2105,8 +2105,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_PITCH_FROM_CHARCOAL, environment, structure, 300, 0);
         registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA_FROM_RICH_LIBATION, environment, structure, 300, 0);
         registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA, environment, structure, 300, 0);
-        registerTest(event, IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE, environment, structure, 300, 0);
-        registerTest(event, IMBUING_REFUSES_WRONG_CORE, environment, structure, 400, 0);
+        registerTest(event, IMBUING_GLEAM_VARIANT_KEEPS_EXTRA_LINK, environment, structure, 300, 0);
+        registerTest(event, IMBUING_REFUSES_WRONG_CHAIN, environment, structure, 400, 0);
         registerTest(event, IMBUING_DRYING_COPIES_IMBUEMENT, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);

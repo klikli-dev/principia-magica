@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The strength of a primal principle in an imbuement: how many units of the primal the modifiers contain. A link adds its
+ * The strength of a primal principle in an imbuement: how many units of the primal the extra links contain. A link adds its
  * multiplicity to its primal, a compound link adds its multiplicity to each of its two component primals, and an exalted link
  * adds it to every primal its components reach.
  */
@@ -42,18 +42,18 @@ public final class ImbuementStrength {
     }
 
     /**
-     * @return the strength of the primal in the modifiers of the imbuement
+     * @return the strength of the primal in the extra links of the imbuement
      */
     public static int strength(Imbuement imbuement, ResourceKey<Principle> primal) {
         int strength = 0;
-        for (Link link : imbuement.modifiers()) {
+        for (Link link : imbuement.links()) {
             strength += link.multiplicity() * primalShare(link.principle(), primal);
         }
         return strength;
     }
 
     /**
-     * @return the strength of the primal in the modifiers of the stack's imbuement, 0 if the stack has no imbuement
+     * @return the strength of the primal in the extra links of the stack's imbuement, 0 if the stack has no imbuement
      */
     public static int strength(ItemStack stack, ResourceKey<Principle> primal) {
         return strength(Imbuement.of(stack.get(DataComponentRegistry.IMBUEMENT.get())), primal);
