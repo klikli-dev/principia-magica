@@ -84,8 +84,8 @@ import java.util.Set;
  * dropped item's stored water, capped at the tank capacity. The receivers that received a send in the last cycle are
  * the {@link #streamTargets()} the clients draw streams to, each with its share as the {@link #streamFlows()}.
  * <p>
- * Streaming has hysteresis, so a jar that has run dry does not trickle forever: when a send empties the tank (or a
- * send finds the tank empty), the stream stops and no water is sent again until at least
+ * Streaming has hysteresis, so a jar that has run dry does not trickle forever: when the tank runs empty — a send
+ * empties it, a bucket or a pipe draws it dry — the stream stops and no water is sent again until at least
  * {@link #RESUME_THRESHOLD} mB are stored. From there the jar streams normally until it runs dry again.
  * <p>
  * Only an empty storage jar can be imbued into a seep jar, see the imbuing recipe: a jar holding libation must be
@@ -930,6 +930,11 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
 
         @Override
         protected void onContentsChanged(int index, FluidStack previousContents) {
+            if (SeepJarBlockEntity.this.getWater() == 0) {
+                // An empty tank has run dry, however it emptied: a send, a bucket or a pipe. The stream resumes
+                // only once the tank holds RESUME_THRESHOLD again, see cycleSend.
+                SeepJarBlockEntity.this.streaming = false;
+            }
             boolean emptinessChanged = previousContents.isEmpty() != (SeepJarBlockEntity.this.getWater() == 0);
             if (emptinessChanged) {
                 SeepJarBlockEntity.this.sync.syncNow();
