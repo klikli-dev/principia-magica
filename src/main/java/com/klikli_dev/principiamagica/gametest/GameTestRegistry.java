@@ -598,6 +598,32 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_ONE =
             TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_one", () -> LibationGameTests::natronSpongeRecipeProducesOne);
 
+    // --- Seep jar ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_SUPPLIES_BLOCK_BELOW =
+            TEST_FUNCTIONS.register("seep_jar_supplies_block_below", () -> SeepJarGameTests::suppliesBlockBelow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_SUPPLIES_NEARBY_SLAB_WITHIN_RANGE =
+            TEST_FUNCTIONS.register("seep_jar_supplies_nearby_slab_within_range", () -> SeepJarGameTests::suppliesNearbySlabWithinRange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_OUT_OF_RANGE_GETS_NOTHING =
+            TEST_FUNCTIONS.register("seep_jar_out_of_range_gets_nothing", () -> SeepJarGameTests::outOfRangeGetsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_MULTIPLE_TARGETS_SHARE =
+            TEST_FUNCTIONS.register("seep_jar_multiple_targets_share", () -> SeepJarGameTests::multipleTargetsShare);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_TARGET_PLACED_AFTER_JAR_IS_PICKED_UP =
+            TEST_FUNCTIONS.register("seep_jar_target_placed_after_jar_is_picked_up", () -> SeepJarGameTests::targetPlacedAfterJarIsPickedUp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_REMOVED_TARGET_IS_DROPPED =
+            TEST_FUNCTIONS.register("seep_jar_removed_target_is_dropped", () -> SeepJarGameTests::removedTargetIsDropped);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_OTHER_SEEP_JAR_IS_NOT_A_TARGET =
+            TEST_FUNCTIONS.register("seep_jar_other_seep_jar_is_not_a_target", () -> SeepJarGameTests::otherSeepJarIsNotATarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_STREAM_ARCS_FROM_JAR_TO_RECEIVER =
+            TEST_FUNCTIONS.register("seep_jar_stream_arcs_from_jar_to_receiver", () -> SeepJarGameTests::streamArcsFromJarToReceiver);
+
     // --- Principle gauge ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS =
@@ -2047,6 +2073,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS, environment, structure, 40, 0);
         registerTest(event, GAUGE_SNEAK_CLEAR_WITH_ITEM_IN_OFFHAND, environment, structure, 40, 0);
         registerTest(event, GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE, environment, structure, 40, 0);
+        registerTest(event, SEEP_JAR_SUPPLIES_BLOCK_BELOW, environment, structure, 200, 0);
+        registerTest(event, SEEP_JAR_SUPPLIES_NEARBY_SLAB_WITHIN_RANGE, environment, structure, 200, 0);
+        registerTest(event, SEEP_JAR_OUT_OF_RANGE_GETS_NOTHING, environment, structure, 300, 0);
+        registerTest(event, SEEP_JAR_MULTIPLE_TARGETS_SHARE, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_TARGET_PLACED_AFTER_JAR_IS_PICKED_UP, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_REMOVED_TARGET_IS_DROPPED, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_OTHER_SEEP_JAR_IS_NOT_A_TARGET, environment, structure, 200, 0);
+        registerTest(event, SEEP_JAR_STREAM_ARCS_FROM_JAR_TO_RECEIVER, environment, structure, 40, 0);
     }
 
     private static void registerAlchemyTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
