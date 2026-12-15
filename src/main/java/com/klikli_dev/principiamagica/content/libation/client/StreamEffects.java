@@ -62,11 +62,26 @@ public final class StreamEffects {
      * @return the builder, ready for the caller to add the route.
      */
     public static EssentiaStreamParticleOptions.Builder builder(int color, String key, Vec3 from, Vec3 launchDirection) {
+        return builder(color, key, from, launchDirection, RADIUS);
+    }
+
+    /**
+     * A stream builder from the source of a route, with the shared settings applied and the given body radius. A
+     * caller whose stream carries more or less than the shared stream sizes its body by its flow.
+     *
+     * @param color           the colour of the stream.
+     * @param key             the stable key of the route: emits with the same key extend the live stream.
+     * @param from            the point the stream leaves its source at.
+     * @param launchDirection the direction the stream leaves its source in.
+     * @param radius          the body radius in blocks.
+     * @return the builder, ready for the caller to add the route.
+     */
+    public static EssentiaStreamParticleOptions.Builder builder(int color, String key, Vec3 from, Vec3 launchDirection, float radius) {
         return EssentiaStreamParticleOptions.builder(color)
                 .key(key)
                 .from(from)
                 .launchDirection(launchDirection)
-                .radius(RADIUS)
+                .radius(radius)
                 .speed(SPEED)
                 .extend(0)
                 .waypointReach(WAYPOINT_REACH)
