@@ -33,8 +33,8 @@ import java.util.List;
  * Lists the libation stored in block items (vessels, troughs, slabs, phials) in their tooltip: the chain, the volume and the Ka.
  * Vanilla only shows the components it knows about, so the libation line is added here.
  * <p>
- * An imbued variant lists its extra links, and for every primal present the effect the variant has for it, under
- * {@code tooltip.principiamagica.<item>.<primal>}; axioms instead say what their extra links do to a golem. A base
+ * An imbued variant lists its extra principles, and for every primal present the effect the variant has for it, under
+ * {@code tooltip.principiamagica.<item>.<primal>}; axioms instead say what their extra principles do to a golem. A base
  * variant carries no imbuement and shows nothing extra.
  * <p>
  * The generic offering line (what an item dissolves into) is the only line controlled by
@@ -92,7 +92,7 @@ public final class PrincipleTooltips {
     }
 
     /**
-     * @return the extra links of the variant, then for every primal it contains the item's effect line for that primal,
+     * @return the extra principles of the variant, then for every primal it contains the item's effect line for that primal,
      * where the item has one.
      */
     private static List<Component> variantTooltip(ItemStack stack, Imbuement imbuement) {

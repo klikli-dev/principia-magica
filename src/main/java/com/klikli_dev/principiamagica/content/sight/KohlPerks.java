@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The perks of imbued kohl makeup, from the extra links of its imbuement: Gleam lets the Sight see in the dark, Sap lengthens
+ * The perks of imbued kohl makeup, from the extra principles of its imbuement: Gleam lets the Sight see in the dark, Sap lengthens
  * the gaze, and Silt senses ores. Attached to the player as the {@code principiamagica:kohl_perks} attachment, synced to the
  * owning client, see {@link AttachmentTypeRegistry}. The perks are granted when kohl makeup is applied, see {@link KohlMakeupItem},
  * and expire with the Sight effect: {@link #expiresAt} is the game time at which the Sight ends, and the attachment is cleared

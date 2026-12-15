@@ -290,7 +290,7 @@ public class SightGameTests {
     }
 
     /**
-     * A stack of kohl makeup carrying the given extra links as its imbuement.
+     * A stack of kohl makeup carrying the given extra principles as its imbuement.
      */
     private static ItemStack imbuedKohl(Link... links) {
         ItemStack stack = new ItemStack(ItemRegistry.KOHL_MAKEUP.get());

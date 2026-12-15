@@ -31,7 +31,7 @@ public class GlazedLampEntry extends PrincipiaEntryProvider {
                 .title("A lamp that needs no oil")
                 .description("Obtain a glazed lamp")
                 .obtain(ItemRegistry.GLAZED_LAMP.get()));
-        this.notebookPage("variants", "Glaze chain plus Gleam or Ash, once or twice, makes lamp variants instead of the base lamp; the extra links stay in the lamp when it is broken and picked up.");
+        this.notebookPage("variants", "Glaze chain plus Gleam or Ash, once or twice, makes lamp variants instead of the base lamp; the extra principles stay in the lamp when it is broken and picked up.");
         this.notebookPage("gleam", "Glaze chain plus Gleam: light 13 with one Gleam link and 14 with two, one more light per Gleam.");
         this.imbuingTab("recipe_gleam", "Glazed Lamp", "imbuing/glazed_lamp_gleam", "imbuing/glazed_lamp_gleam_2", ItemRegistry.GLAZED_LAMP.get());
         this.notebookPage("ash", "Glaze chain plus Ash: a kiln light; drying slabs within 4 blocks dry 25% faster per Ash link, up to twice as fast.");

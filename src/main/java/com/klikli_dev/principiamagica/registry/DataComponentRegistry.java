@@ -104,7 +104,7 @@ public class DataComponentRegistry {
     );
 
     /**
-     * The imbuement of an item made at the Imbuing Trough: its extra links. Copied through drying, read by golems.
+     * The imbuement of an item made at the Imbuing Trough: its extra principles. Copied through drying, read by golems.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Imbuement>> IMBUEMENT = DATA_COMPONENTS.registerComponentType("imbuement", builder -> builder
             .persistent(Imbuement.CODEC)

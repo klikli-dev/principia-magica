@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
  * Imbues an item in the Imbuing Trough. The libation's chain must equal the recipe's chain exactly, link by link
  * including the multiplicities: every variant of an imbued item is its own recipe with its own, longer chain, and its
  * result template carries the {@link DataComponentRegistry#IMBUEMENT} component
- * of the extra links beyond the base chain.
+ * of the extra principles beyond the base chain.
  * <p>
  * A {@link Cost.PerItem} recipe consumes a fixed amount of Ka per item. A {@link Cost.PerCharge} recipe restores charges
  * of a {@link KaChargeable} item at a Ka price per charge, its result is the input item with more charges.

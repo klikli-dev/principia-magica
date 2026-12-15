@@ -22,7 +22,7 @@ public class ImbuementEntry extends PrincipiaEntryProvider {
     protected void generatePages() {
         this.scribePage("scribe", "a work carries the water that made it");
         this.notebookPage("notebook", "Imbuing in the Imbuing Trough matches the libation chain exactly, link by link with multiplicities: the result depends on the whole chain, and any other chain crafts nothing. An imbuing takes 200 ticks and the Ka of its recipe from the libation.");
-        this.notebookPage("variants", "A longer chain, the base chain followed by extra links, makes a distinct variant of the item with extra effects instead of the base item; the Ka cost grows with the chain weight. Variants keep their extra links when placed, broken and picked up again.");
+        this.notebookPage("variants", "A longer chain, the base chain followed by extra principles, makes a distinct variant of the item with extra effects instead of the base item; the Ka cost grows with the chain weight. Variants keep their extra principles when placed, broken and picked up again.");
     }
 
     @Override

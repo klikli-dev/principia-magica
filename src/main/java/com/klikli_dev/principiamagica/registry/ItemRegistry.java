@@ -200,7 +200,7 @@ public class ItemRegistry {
 
     /**
      * Sandals, imbued from leather boots with a Sap chain: leather protection, a little speed of their own, and more speed, step
-     * height and softer falls from the extra links of their imbuement, see {@link SandalsItem}.
+     * height and softer falls from the extra principles of their imbuement, see {@link SandalsItem}.
      */
     public static final DeferredItem<SandalsItem> SANDALS = ITEMS.registerItem("sandals",
             p -> new SandalsItem(p.humanoidArmor(SandalsItem.MATERIAL, ArmorType.BOOTS)));
@@ -255,12 +255,12 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> GLAZED_LAMP = ITEMS.registerSimpleBlockItem("glazed_lamp", BlockRegistry.GLAZED_LAMP);
 
     /**
-     * A plain incense cone of charcoal and honeycomb. It burns in a censer without extra links.
+     * A plain incense cone of charcoal and honeycomb. It burns in a censer without extra principles.
      */
     public static final DeferredItem<Item> INCENSE_CONE = registerStackable("incense_cone", MATERIAL_STACK_SIZE);
 
     /**
-     * An incense cone imbued with a Myrrh chain: its extra links strengthen the censer it burns in, see {@code CenserBlockEntity}.
+     * An incense cone imbued with a Myrrh chain: its extra principles strengthen the censer it burns in, see {@code CenserBlockEntity}.
      */
     public static final DeferredItem<Item> MYRRH_INCENSE_CONE = registerStackable("myrrh_incense_cone", MATERIAL_STACK_SIZE);
 

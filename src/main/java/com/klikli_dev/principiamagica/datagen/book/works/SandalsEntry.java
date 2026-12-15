@@ -22,7 +22,7 @@ public class SandalsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the messenger's sandals");
-        this.notebookPage("notebook", "Leather boots imbued with the exact Sap chain (100 Ka) become sandals: leather-like protection for the feet and, worn, 5% more movement speed even without any extra links.");
+        this.notebookPage("notebook", "Leather boots imbued with the exact Sap chain (100 Ka) become sandals: leather-like protection for the feet and, worn, 5% more movement speed even without any extra principles.");
         this.imbuingTab("recipe", "Sandals", "imbuing/sandals", ItemRegistry.SANDALS.get());
         this.stage("sandals", s -> s
                 .title("Light feet")

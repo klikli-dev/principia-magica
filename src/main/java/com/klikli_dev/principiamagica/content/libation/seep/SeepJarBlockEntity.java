@@ -45,7 +45,7 @@ import java.util.List;
 
 /**
  * A storage jar imbued with a Mire chain. It slowly seeps water into an internal tank, faster with Sap and roomier
- * with Silt, from the extra links of its imbuement. The tank is exposed extract-only through the fluid capability, and
+ * with Silt, from the extra principles of its imbuement. The tank is exposed extract-only through the fluid capability, and
  * the jar pushes its water into the fluid handler directly below every cycle, so a Libation Slab below it stays
  * topped up: the slab's water handler accepts water through its fluid capability, see
  * {@link com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity}. An empty bucket takes a full

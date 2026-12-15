@@ -16,9 +16,9 @@ import net.minecraft.world.level.Level;
 
 /**
  * Kohl makeup, imbued at the Imbuing Trough with a kohl chain. It gives the Sight for three minutes, see
- * {@link SightEffect#KOHL_MAKEUP_DURATION_TICKS}. The extra links of the imbuement are its perks, stored in the
+ * {@link SightEffect#KOHL_MAKEUP_DURATION_TICKS}. The extra principles of the imbuement are its perks, stored in the
  * {@link KohlPerks} attachment for the length of the Sight: Gleam also grants Night Vision, Sap lengthens the gaze, and Silt
- * lets the Sight sense ores. Kohl makeup without extra links, like crude kohl, gives only the Sight.
+ * lets the Sight sense ores. Kohl makeup without extra principles, like crude kohl, gives only the Sight.
  */
 public class KohlMakeupItem extends Item {
 

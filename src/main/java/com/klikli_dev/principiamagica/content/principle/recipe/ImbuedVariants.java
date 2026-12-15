@@ -92,7 +92,7 @@ public final class ImbuedVariants {
     }
 
     /**
-     * @return the variant stacks of the family: for every primal the single and the doubled extra link, in family order.
+     * @return the variant stacks of the family: for every primal the single and the doubled extra principle, in family order.
      */
     public static List<ItemStack> variantStacks(Family family) {
         List<ItemStack> stacks = new ArrayList<>();
@@ -115,7 +115,7 @@ public final class ImbuedVariants {
     }
 
     /**
-     * @return the dried variants of the wet axiom families: the dry axiom of each wet axiom with the same extra links,
+     * @return the dried variants of the wet axiom families: the dry axiom of each wet axiom with the same extra principles,
      * as drying copies the imbuement of the wet axiom into the axiom.
      */
     public static List<ItemStack> driedVariantStacks() {
@@ -137,7 +137,7 @@ public final class ImbuedVariants {
     }
 
     /**
-     * @return one stack of the item carrying the extra link of the primal with the given multiplicity as its imbuement.
+     * @return one stack of the item carrying the extra principle of the primal with the given multiplicity as its imbuement.
      */
     public static ItemStack variantStack(Item item, Holder<Principle> primal, int multiplicity) {
         ItemStack stack = new ItemStack(item);

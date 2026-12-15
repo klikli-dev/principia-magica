@@ -19,8 +19,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.List;
 
 /**
- * The Glazed Lamp, imbued from a fired clay lamp with a Glaze chain. Its extra links are kept in the block entity, so a
- * broken lamp drops its item with the imbuement intact, see {@link #collectImplicitComponents}. Gleam in the extra links
+ * The Glazed Lamp, imbued from a fired clay lamp with a Glaze chain. Its extra principles are kept in the block entity, so a
+ * broken lamp drops its item with the imbuement intact, see {@link #collectImplicitComponents}. Gleam in the extra principles
  * raises the light, Ash turns the lamp into a kiln light for nearby Drying Slabs, see {@link #lightLevel} and
  * {@link com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity}.
  */
@@ -37,14 +37,14 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the Gleam strength of the extra links.
+     * @return the Gleam strength of the extra principles.
      */
     public int gleamStrength() {
         return ImbuementStrength.strength(this.imbuement, ImbuementStrength.GLEAM);
     }
 
     /**
-     * @return the Ash strength of the extra links: the kiln strength of the lamp.
+     * @return the Ash strength of the extra principles: the kiln strength of the lamp.
      */
     public int ashStrength() {
         return ImbuementStrength.strength(this.imbuement, ImbuementStrength.ASH);
@@ -58,7 +58,7 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the light level of this lamp from its extra links.
+     * @return the light level of this lamp from its extra principles.
      */
     public int lightLevel() {
         return lightLevel(this.imbuement);

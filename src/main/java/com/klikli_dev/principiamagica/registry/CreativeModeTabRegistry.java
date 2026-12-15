@@ -125,7 +125,7 @@ public class CreativeModeTabRegistry {
 
     /**
      * Accepts every variant of the imbued item right after its base item: for each relevant primal the single and the
-     * doubled extra link, in family order, see {@link ImbuedVariants}.
+     * doubled extra principle, in family order, see {@link ImbuedVariants}.
      */
     private static void acceptVariants(CreativeModeTab.Output output, Item result) {
         ImbuedVariants.families().stream()
@@ -135,7 +135,7 @@ public class CreativeModeTabRegistry {
     }
 
     /**
-     * Accepts the dried variants of a dry axiom right after it: the extra links drying copies from the wet axiom.
+     * Accepts the dried variants of a dry axiom right after it: the extra principles drying copies from the wet axiom.
      */
     private static void acceptDriedVariants(CreativeModeTab.Output output, Item result) {
         ImbuedVariants.driedVariantStacks().stream()

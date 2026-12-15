@@ -130,7 +130,7 @@ public class PrincipleRecipeProvider implements DataProvider {
                 new ImbuingRecipe.Cost.PerItem(50),
                 ItemRegistry.PITCH.get());
 
-        // Every variant family: the base recipe and, per relevant primal, the single and doubled extra link.
+        // Every variant family: the base recipe and, per relevant primal, the single and doubled extra principle.
         for (ImbuedVariants.Family family : ImbuedVariants.families()) {
             this.imbuingFamily(consumer, family);
         }
@@ -166,7 +166,7 @@ public class PrincipleRecipeProvider implements DataProvider {
     /**
      * The variant family of one imbued item, see {@link ImbuedVariants}: the base recipe with the base chain and the plain
      * result, then for each relevant primal the chain with the primal appended once and twice, the result carrying the
-     * {@link DataComponentRegistry#IMBUEMENT} component with that one extra link. The Ka scales with the chain weight over
+     * {@link DataComponentRegistry#IMBUEMENT} component with that one extra principle. The Ka scales with the chain weight over
      * the base chain weight: {@code baseKa * chainWeight / baseWeight}.
      */
     private void imbuingFamily(BiConsumer<Identifier, Recipe<?>> consumer, ImbuedVariants.Family family) {

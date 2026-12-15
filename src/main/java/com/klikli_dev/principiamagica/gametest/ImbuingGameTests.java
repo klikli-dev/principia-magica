@@ -42,7 +42,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.List;
 
 /**
- * Gametests of imbuing in the Imbuing Trough, the axiom extra links, drying of imbued items on the Drying Slab and
+ * Gametests of imbuing in the Imbuing Trough, the axiom extra principles, drying of imbued items on the Drying Slab and
  * crystallisation in the Imbuing Trough.
  * <p>
  * Ka is the stored quantity and the volume follows from it. Consumption takes exactly the Ka it costs, see {@link Libation#consumeKa}.
@@ -141,7 +141,7 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Loam Sap Gleam is the exact chain of the Gleam variant of the wet axiom of harvest: the variant keeps Gleam as its extra link.
+     * Loam Sap Gleam is the exact chain of the Gleam variant of the wet axiom of harvest: the variant keeps Gleam as its extra principle.
      */
     public static void imbuingGleamVariantKeepsExtraLink(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
@@ -154,7 +154,7 @@ public class ImbuingGameTests {
             Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
             helper.assertTrue(imbuement != null, "The axiom should carry an imbuement");
             helper.assertTrue(imbuement != null && imbuement.links().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
-                    "The extra links should be Gleam, got " + imbuement);
+                    "The extra principles should be Gleam, got " + imbuement);
             helper.succeed();
         });
     }
@@ -178,7 +178,7 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Ash is no extra link of kohl makeup: Kohl Ash is the exact chain of no recipe, so an unfired phial crafts nothing and waits.
+     * Ash is no extra principle of kohl makeup: Kohl Ash is the exact chain of no recipe, so an unfired phial crafts nothing and waits.
      */
     public static void imbuingKohlAshCraftsNothing(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
@@ -197,7 +197,7 @@ public class ImbuingGameTests {
 
     /**
      * Kohl Gleam is the exact chain of the Gleam variant of kohl makeup: Kohl weighs 2, so 200 mB of Kohl Gleam are 600 Ka,
-     * the variant takes 375 Ka scaled by chain weight, and the result carries Gleam as its extra link.
+     * the variant takes 375 Ka scaled by chain weight, and the result carries Gleam as its extra principle.
      */
     public static void imbuingKohlGleamCraftsGleamVariant(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
@@ -209,7 +209,7 @@ public class ImbuingGameTests {
             helper.assertTrue(output.is(ItemRegistry.KOHL_MAKEUP.get()), "The phial should imbue into kohl makeup, output is " + output);
             Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
             helper.assertTrue(imbuement != null && imbuement.links().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
-                    "The extra links should be Gleam, got " + imbuement);
+                    "The extra principles should be Gleam, got " + imbuement);
             helper.assertTrue(trough.getLibation().ka() == 225, "The variant should take 375 Ka leaving 225, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
@@ -235,7 +235,7 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Drying copies the imbuement of the wet axiom into the axiom, so its extra links survive the drying.
+     * Drying copies the imbuement of the wet axiom into the axiom, so its extra principles survive the drying.
      */
     public static void dryingCopiesImbuement(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
