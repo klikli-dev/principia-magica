@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.client.principle;
 
+import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.chain.Libation;
@@ -14,6 +15,7 @@ import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,6 +36,10 @@ import java.util.List;
  * An imbued variant lists its extra links, and for every primal present the effect the variant has for it, under
  * {@code tooltip.principiamagica.<item>.<primal>}; axioms instead say what their extra links do to a golem. A base
  * variant carries no imbuement and shows nothing extra.
+ * <p>
+ * The generic offering line (what an item dissolves into) is the only line controlled by
+ * {@link ClientConfig#SHOW_PRINCIPLE_TOOLTIPS}: players who have the mod only as part of a modpack can hide it, or
+ * show it only while Shift is held. The imbuement, axiom effect and stored libation lines are not affected.
  */
 public final class PrincipleTooltips {
 
@@ -45,9 +51,23 @@ public final class PrincipleTooltips {
 
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        // What an item dissolves into: its chain once the player has read it, otherwise only the number of links
-        ClientReadings.chainText(stack.getItem()).ifPresent(chain ->
-                event.getToolTip().add(Component.translatable("tooltip.principiamagica.offering", chain)));
+        // What an item dissolves into: its chain once the player has read it, otherwise only the number of links.
+        // The client config may hide this line, or show it only while Shift is held, with a hint line instead.
+        ClientReadings.chainText(stack.getItem()).ifPresent(chain -> {
+            switch (ClientConfig.SHOW_PRINCIPLE_TOOLTIPS.get()) {
+                case ALWAYS -> event.getToolTip().add(Component.translatable("tooltip.principiamagica.offering", chain));
+                case WHEN_SHIFT_HELD -> {
+                    if (Minecraft.getInstance().hasShiftDown()) {
+                        event.getToolTip().add(Component.translatable("tooltip.principiamagica.offering", chain));
+                    } else {
+                        event.getToolTip().add(Component.translatable("tooltip.principiamagica.offering.hint").withStyle(ChatFormatting.DARK_GRAY));
+                    }
+                }
+                case NEVER -> {
+                    // No offering line, and no hint.
+                }
+            }
+        });
         TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
         if (display.shows(DataComponentRegistry.IMBUEMENT.get())) {
             Imbuement imbuement = stack.get(DataComponentRegistry.IMBUEMENT.get());

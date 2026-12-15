@@ -5,7 +5,11 @@
 package com.klikli_dev.principiamagica;
 
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlotPlacement;
+import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.TranslatableEnum;
+
+import java.util.Locale;
 
 /**
  * Client-only options of the information shown for the libation blocks. Registered from the client entry point.
@@ -98,8 +102,31 @@ public class ClientConfig {
             .translation("config.principiamagica.scribes_desk_tutorial_seen")
             .define("scribesDeskTutorialSeen", false);
 
+    /**
+     * Whether item tooltips list the principles an item dissolves into. Only that generic offering line is
+     * controlled: the imbued variant lines, the axiom effect lines and the stored libation line always show.
+     */
+    public static final ModConfigSpec.EnumValue<PrincipleTooltipMode> SHOW_PRINCIPLE_TOOLTIPS = BUILDER
+            .comment("Whether item tooltips list the principles an item dissolves into. Always shows them, when Shift is held shows them only while Shift is held (with a hint line otherwise), and Never hides them entirely.")
+            .translation("config.principiamagica.show_principle_tooltips")
+            .defineEnum("showPrincipleTooltips", PrincipleTooltipMode.ALWAYS);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ClientConfig() {
+    }
+
+    /**
+     * When the generic offering line ("Principles: ...") of an item tooltip shows.
+     */
+    public enum PrincipleTooltipMode implements TranslatableEnum {
+        ALWAYS,
+        WHEN_SHIFT_HELD,
+        NEVER;
+
+        @Override
+        public Component getTranslatedName() {
+            return Component.translatable("config.principiamagica.show_principle_tooltips." + this.name().toLowerCase(Locale.ROOT));
+        }
     }
 }

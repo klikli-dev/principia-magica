@@ -108,6 +108,10 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("config.principiamagica.sight_glint_radius", "Sight glint radius");
         this.add("config.principiamagica.sight_glint_budget", "Sight glint scan budget");
         this.add("config.principiamagica.scarab_line_of_sight_halo", "Seeking Scarab out-of-sight halo");
+        this.add("config.principiamagica.show_principle_tooltips", "Principles on item tooltips");
+        this.add("config.principiamagica.show_principle_tooltips.always", "Always");
+        this.add("config.principiamagica.show_principle_tooltips.when_shift_held", "When Shift is held");
+        this.add("config.principiamagica.show_principle_tooltips.never", "Never");
 
         this.add("key.principiamagica.sight_eye", "Sight Eye");
         this.add("key.category.principiamagica.principia_magica", "Principia Magica");
@@ -352,6 +356,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("tooltip.principiamagica.natron_sponge.hint_pour", "%s container: pour out its libation");
         this.add("tooltip.principiamagica.libation", "Libation: %s (%s mB, %s Ka)");
         this.add("tooltip.principiamagica.offering", "Principles: %s");
+        this.add("tooltip.principiamagica.offering.hint", "Hold Shift for principles");
         this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle Ã—%s");
         this.add("tooltip.principiamagica.slab.water", "Water: %s mB");
         this.add("tooltip.principiamagica.slab.queue", "Queued: %s items");
