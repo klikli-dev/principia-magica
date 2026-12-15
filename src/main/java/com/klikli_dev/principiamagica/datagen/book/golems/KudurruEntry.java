@@ -21,8 +21,8 @@ public class KudurruEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "boundary stones of the field");
-        this.notebookPage("notebook", "marking a golem's workplace with the stylus");
-        this.notebookPage("storage", "linking storage to a workplace");
+        this.notebookPage("notebook", "Marking a golem's workplace with the stylus: pick two opposite corners to span a footprint box where the golem works; corners can be picked up, moved, resized and erased with the stylus.");
+        this.notebookPage("storage", "Linking storage to a workplace: cycle a container's link role with the stylus (none, supply, deposit, both). Supply containers give the golem its tools, seeds and bone meal; deposit containers take its harvest and drops; both do both.");
     }
 
     @Override

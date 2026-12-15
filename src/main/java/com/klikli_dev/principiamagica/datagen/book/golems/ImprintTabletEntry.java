@@ -22,7 +22,7 @@ public class ImprintTabletEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a copy of a boundary");
-        this.notebookPage("notebook", "copying and clearing a golem's workplace");
+        this.notebookPage("notebook", "An imprint tablet copies a golem's workplace: right-click an owned golem with an empty tablet to copy its workplace into the tablet, right-click another golem to paste it there, and sneak-right-click to clear the tablet. Craft it from a copper stylus (returned after crafting) and two quickened clay.");
         this.craftingTab("recipe", "Imprint Tablet", "imprint_tablet");
     }
 
