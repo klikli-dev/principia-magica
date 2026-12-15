@@ -22,7 +22,7 @@ public class NatronPelletsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "salt pressed for the road");
-        this.notebookPage("notebook", "natron pellets cleanse the body of ill effects but leave blessings untouched");
+        this.notebookPage("notebook", "Two natron and a sugar press into 3 natron pellets. Eating one (always edible, quick to eat, no nutrition) washes out every harmful mob effect on you and leaves beneficial and neutral ones untouched; knowing the Natron seshta is required first (see the entry condition).");
         this.craftingTab("recipe", "Natron Pellets", "natron_pellets");
     }
 

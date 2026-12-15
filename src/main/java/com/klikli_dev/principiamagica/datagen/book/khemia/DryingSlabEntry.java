@@ -23,9 +23,10 @@ public class DryingSlabEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the sun finishes what the water began");
-        this.notebookPage("notebook", "wet works dry on the slab in the light");
+        this.notebookPage("notebook", "Place a wet item on the drying slab: it dries in the light above it, full speed at light 12 (a torch beside the slab is enough), slower in dimmer light and not at all in darkness. Most drying takes 400 ticks at full light; an encrusted relic takes 1200. Drying keeps an item's imbuement.");
         this.craftingTab("recipe", "Drying Slab", "drying_slab");
-        this.notebookPage("more", "the slab also dries mud and kelp");
+        this.notebookPage("kiln", "A glazed lamp with Ash in its chain within 4 blocks is a kiln light: the slab dries 25% faster per Ash, up to twice as fast.");
+        this.notebookPage("more", "The slab also dries mud into packed mud and kelp into dried kelp, 400 ticks at full light like the rest.");
         this.dryingTab("recipe_packed_mud", "Packed Mud", "drying/mud", Items.PACKED_MUD);
         this.dryingTab("recipe_dried_kelp", "Dried Kelp", "drying/kelp", Items.DRIED_KELP);
     }

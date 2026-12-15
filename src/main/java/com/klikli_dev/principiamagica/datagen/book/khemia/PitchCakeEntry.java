@@ -22,7 +22,7 @@ public class PitchCakeEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a fire that will not go out");
-        this.notebookPage("notebook", "pitch pressed with charcoal burns four times as long as coal; works in furnaces and the fire lift");
+        this.notebookPage("notebook", "Two pitch pressed with charcoal craft a pitch cake: furnace fuel burning 6400 ticks, four times as long as coal. It leaves no crafting remainder, so a fire lift accepts it as fuel too.");
         this.craftingTab("recipe", "Pitch Cake", "pitch_cake");
     }
 

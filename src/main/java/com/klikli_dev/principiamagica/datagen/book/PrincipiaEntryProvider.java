@@ -208,8 +208,11 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
      * page. The title is the item's name, the icon the item itself.
      */
     protected void libationTab(String tabId, String title, String itemId, ItemLike icon) {
+        // Offering items are mostly vanilla items, so a full namespaced id (e.g. minecraft:sand) is parsed as is;
+        // a bare path is a mod item id.
+        Identifier id = itemId.contains(":") ? Identifier.parse(itemId) : PrincipiaMagica.loc(itemId);
         this.recipeTab(tabId, title, BookLibationRecipePageModel.create()
-                .withRecipeId1(PrincipiaMagica.loc(itemId)), icon);
+                .withRecipeId1(id), icon);
     }
 
     /**

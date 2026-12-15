@@ -22,7 +22,7 @@ public class PitchEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "black and sealing");
-        this.notebookPage("notebook", "charcoal imbued into pitch, and what it seals");
+        this.notebookPage("notebook", "Charcoal imbued with the exact Bitumen chain (50 Ka) becomes pitch. Pitch seals: it is pressed with charcoal into pitch cakes (next entry) and used in crafting nemset jars, fire lifts and risers.");
         this.imbuingTab("recipe", "Pitch", "imbuing/pitch", ItemRegistry.PITCH.get());
     }
 

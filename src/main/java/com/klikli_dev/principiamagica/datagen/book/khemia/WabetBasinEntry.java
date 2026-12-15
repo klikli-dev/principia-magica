@@ -22,7 +22,7 @@ public class WabetBasinEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "union under the sun");
-        this.notebookPage("notebook", "the wabet basin joins links in the light");
+        this.notebookPage("notebook", "The wabet basin runs light union in bright light: it needs light 9 or more above it and runs at light/15 speed (full at 15). The first neighbouring pair of primal links from the front unites into its light compound (Silt and Sap to Loam, Silt and Ash to Shard, Gleam and Sap to Myrrh, Gleam and Ash to Glaze), and 20% of the Ka dissipates. Loam and Glaze for imbued works come from here.");
         this.craftingTab("recipe", "Wabet Basin", "wabet_basin");
     }
 

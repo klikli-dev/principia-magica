@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "minecraft:copper_ingot"
+  },
+  "id": "recipe_copper_offering",
+  "page": {
+    "type": "principiamagica:libation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_copper_offering",
+    "recipe_id_1": "minecraft:copper_ingot"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.metal_refining.tab.recipe_copper_offering.title"
+  }
+}

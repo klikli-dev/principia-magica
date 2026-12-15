@@ -22,9 +22,9 @@ public class LibationSlabEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the first offering table");
-        this.notebookPage("notebook", "filling the slab with water and placing offerings on it");
+        this.notebookPage("notebook", "Fill the slab with water (1000 mB holds) and place offerings on it: it queues up to 8 stacks and dissolves the front item one at a time, every 40 ticks, each item drinking water equal to its dissolved volume (at least 1 mB).");
         this.craftingTab("recipe", "Libation Slab", "libation_slab");
-        this.notebookPage("dissolving", "offerings dissolve one after another into a libation");
+        this.notebookPage("dissolving", "A dissolved offering joins the slab's libation only if the tank is empty or already holds the identical chain; chains are built in the Nemset Jar, not here. An open spout set into the slab drains 25 mB every 10 ticks into the vessel below; empty-hand use takes the last queued stack back.");
     }
 
     @Override

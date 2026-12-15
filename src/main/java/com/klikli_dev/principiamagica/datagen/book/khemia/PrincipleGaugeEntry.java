@@ -22,13 +22,13 @@ public class PrincipleGaugeEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a needle that reads the water");
-        this.notebookPage("notebook", "a brass gauge set against a vessel lets a comparator read it");
+        this.notebookPage("notebook", "A brass gauge set against the side of any libation vessel lets a comparator read the vessel: with no filter it reads the fill level (0 to 15 by volume). Place it facing the vessel it should read.");
         this.craftingTab("recipe", "Principle Gauge", "principle_gauge");
         this.stage("gauge", s -> s
                 .title("Reading the vessel")
                 .description("Craft a principle gauge")
                 .craft(ItemRegistry.PRINCIPLE_GAUGE.get()));
-        this.notebookPage("filter", "with no filter it reads fill level; right-click with a filled clay phial to filter for that phial's first principle — then it reads that principle's share; sneak-use empty-handed to clear; the filter stays on the gauge when it is broken and picked back up");
+        this.notebookPage("filter", "Right-click the gauge with a filled clay phial to filter it for that phial's first principle: the signal is then 0 if the vessel's chain holds no link of exactly that principle, else 1 + 14 times that link's share of the chain weight. Sneak-use empty-handed to clear the filter; a plain empty-hand click shows the filter in the action bar. The filter stays on the gauge when it is broken and picked back up.");
     }
 
     @Override

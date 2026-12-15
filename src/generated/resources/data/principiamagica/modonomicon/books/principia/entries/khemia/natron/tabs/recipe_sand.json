@@ -1,0 +1,24 @@
+{
+  "anchor": "making",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
+  },
+  "icon": {
+    "id": "minecraft:sand"
+  },
+  "id": "recipe_sand",
+  "page": {
+    "type": "principiamagica:libation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_sand",
+    "recipe_id_1": "minecraft:sand"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.natron.tab.recipe_sand.title"
+  }
+}

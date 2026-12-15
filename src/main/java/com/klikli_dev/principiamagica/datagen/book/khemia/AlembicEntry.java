@@ -22,7 +22,7 @@ public class AlembicEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "what rises is purer");
-        this.notebookPage("notebook", "distillation in the alembic");
+        this.notebookPage("notebook", "Distillation in the alembic runs at half the base pass time (50%): the first link moves to the end of the chain and settles there (Ash, Silt becomes Silt, Ash), so a chain needs at least two links; 5% of the Ka dissipates.");
         this.craftingTab("recipe", "Alembic", "alembic");
     }
 

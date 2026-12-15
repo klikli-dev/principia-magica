@@ -23,10 +23,10 @@ public class NatronPreservingEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "what natron dries, it keeps");
-        this.notebookPage("notebook", "salt with natron, then dry on the drying slab");
+        this.notebookPage("notebook", "Salt with natron, then dry on the drying slab. Rotten flesh with natron crafts salted flesh, which dries into leather; knowing the Natron seshta is required first (see the entry condition).");
         this.craftingTab("recipe_salted_flesh", "Salted Flesh", "salted_flesh");
         this.dryingTab("recipe_leather", "Leather", "drying/salted_flesh", Items.LEATHER);
-        this.notebookPage("food", "salted meat dries into cured meat, a filling food that keeps");
+        this.notebookPage("food", "Any raw meat or fish with natron crafts salted meat (not edible); dried on the slab it becomes cured meat, a filling food (nutrition 6) that keeps well.");
         this.craftingTab("recipe_salted_meat", "Salted Meat", "salted_meat");
         this.dryingTab("recipe_cured_meat", "Cured Meat", "drying/salted_meat", ItemRegistry.CURED_MEAT.get());
     }
