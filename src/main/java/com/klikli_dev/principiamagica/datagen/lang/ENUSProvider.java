@@ -693,7 +693,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("tooltip.principiamagica.libation", "Libation: %s (%s mB, %s Ka)");
         this.add("tooltip.principiamagica.offering", "Principles: %s");
         this.add("tooltip.principiamagica.offering.hint", "Hold Shift for principles");
-        this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle Ã—%s");
+        this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle \u00D7%s");
         this.add("tooltip.principiamagica.slab.water", "Water: %s mB");
         this.add("tooltip.principiamagica.slab.queue", "Queued: %s items");
         this.add("fluid.principiamagica.libation", "Libation");
