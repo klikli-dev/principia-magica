@@ -27,16 +27,14 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Adds the tiered item tooltips of this mod: an always-shown one-line summary, a Shift ("more") section with
- * details and a Ctrl ("usage") section with instructions. An item opts in purely by having the lang keys
- * {@code <descriptionId>.tooltip}, {@code <descriptionId>.tooltip.extended} and
- * {@code <descriptionId>.tooltip.usage}; only items of this mod's namespace get the tiers.
+ * Adds the tooltip lines of this mod's items. An item opts in to a summary by having the lang key
+ * {@code <descriptionId>.tooltip}; the summary is shown on every tooltip of the item.
  * <p>
- * The summary comes first, then the existing dynamic lines (the offering line, imbued variant and axiom effect
- * lines and the stored libation line, see {@link PrincipleTooltips}), then the Shift and Ctrl sections. The
- * offering line obeys {@link ClientConfig#SHOW_PRINCIPLE_TOOLTIPS}: in {@code WHEN_SHIFT_HELD} mode it joins the
- * Shift section of a mod item instead of showing its own "hold shift" hint, so a tooltip never carries two
- * shift hints. Items of other namespaces keep the plain offering behaviour (line, or its hint while Shift is up).
+ * The lines are, in order: the summary, the offering line (see below), then the dynamic lines of
+ * {@link PrincipleTooltips}: the imbuement and axiom effect lines and the stored libation line.
+ * <p>
+ * The offering line obeys {@link ClientConfig#SHOW_PRINCIPLE_TOOLTIPS}: {@code ALWAYS} shows it, {@code WHEN_SHIFT_HELD}
+ * shows it while Shift is held and otherwise a "Hold Shift for principles" hint, and {@code NEVER} shows neither.
  */
 public final class TooltipHandler {
     private static final Map<Item, TooltipDataProvider> tooltipDataProviders = new HashMap<>();
@@ -49,34 +47,23 @@ public final class TooltipHandler {
         var itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         boolean modItem = PrincipiaMagica.MODID.equals(itemId.getNamespace());
         String descriptionId = stack.getItem().getDescriptionId();
-        boolean tooltipExists = modItem && I18n.exists(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX);
-        boolean extendedTooltipExists = modItem && I18n.exists(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.EXTENDED_SUFFIX);
-        boolean usageTooltipExists = modItem && I18n.exists(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.USAGE_SUFFIX);
+        List<Component> tooltip = event.getToolTip();
 
-        Object[] additionalTooltipData = getAdditionalTooltipData(stack).toArray();
-
-        if (tooltipExists) {
-            event.getToolTip().add(Component.translatable(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX, additionalTooltipData)
+        if (modItem && I18n.exists(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX)) {
+            Object[] additionalTooltipData = getAdditionalTooltipData(stack).toArray();
+            tooltip.add(Component.translatable(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX, additionalTooltipData)
                     .withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
         }
 
-        boolean shiftDown = Minecraft.getInstance().hasShiftDown();
-        boolean controlDown = Minecraft.getInstance().hasControlDown();
         Optional<Component> chain = ClientReadings.chainText(stack.getItem());
-        ClientConfig.PrincipleTooltipMode principleMode = ClientConfig.SHOW_PRINCIPLE_TOOLTIPS.get();
-        // In WHEN_SHIFT_HELD mode the offering line belongs to the Shift section, first inside it, instead of
-        // getting its own hint/discoverability line above the dynamic lines.
-        boolean offeringInMoreSection = chain.isPresent() && extendedTooltipExists && shiftDown
-                && principleMode == ClientConfig.PrincipleTooltipMode.WHEN_SHIFT_HELD;
-        if (chain.isPresent() && !offeringInMoreSection) {
-            switch (principleMode) {
-                case ALWAYS -> event.getToolTip().add(offeringLine(chain.get()));
+        if (chain.isPresent()) {
+            switch (ClientConfig.SHOW_PRINCIPLE_TOOLTIPS.get()) {
+                case ALWAYS -> tooltip.add(offeringLine(chain.get()));
                 case WHEN_SHIFT_HELD -> {
-                    if (shiftDown) {
-                        event.getToolTip().add(offeringLine(chain.get()));
-                    } else if (!extendedTooltipExists) {
-                        // No Shift section will hint at this, so keep the discoverability line.
-                        event.getToolTip().add(Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.OFFERING_HINT).withStyle(ChatFormatting.DARK_GRAY));
+                    if (Minecraft.getInstance().hasShiftDown()) {
+                        tooltip.add(offeringLine(chain.get()));
+                    } else {
+                        tooltip.add(Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.OFFERING_HINT).withStyle(ChatFormatting.DARK_GRAY));
                     }
                 }
                 case NEVER -> {
@@ -85,40 +72,7 @@ public final class TooltipHandler {
             }
         }
 
-        PrincipleTooltips.appendDynamicLines(stack, event.getToolTip());
-
-        // The (conditional) literal " "'s are a hack to add newlines between the additional tooltips headings/"show ..." hints and the text.
-        // These newlines are conditional because e.g. they should not appear if there are just two "show ..." hints after each other
-        if (extendedTooltipExists) {
-            if (shiftDown) {
-                event.getToolTip().add(Component.literal(" "));
-                event.getToolTip().add(Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.EXTENDED_HEADING, additionalTooltipData));
-                if (offeringInMoreSection) {
-                    event.getToolTip().add(offeringLine(chain.get()));
-                }
-                event.getToolTip().add(Component.translatable(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.EXTENDED_SUFFIX, additionalTooltipData)
-                        .withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
-            } else {
-                event.getToolTip().add(Component.literal(" "));
-                event.getToolTip().add(Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.SHOW_EXTENDED, additionalTooltipData));
-            }
-        }
-
-        if (usageTooltipExists) {
-            if (controlDown) {
-                if (!extendedTooltipExists || shiftDown) {
-                    event.getToolTip().add(Component.literal(" "));
-                }
-                event.getToolTip().add(Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.USAGE_HEADING, additionalTooltipData));
-                event.getToolTip().add(Component.translatable(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.USAGE_SUFFIX, additionalTooltipData)
-                        .withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
-            } else {
-                if (!extendedTooltipExists || shiftDown) {
-                    event.getToolTip().add(Component.literal(" "));
-                }
-                event.getToolTip().add(Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.SHOW_USAGE, additionalTooltipData));
-            }
-        }
+        PrincipleTooltips.appendDynamicLines(stack, tooltip);
     }
 
     private static Component offeringLine(Component chain) {
@@ -139,9 +93,5 @@ public final class TooltipHandler {
             return provider.getTooltipData(stack);
         }
         return ImmutableList.of();
-    }
-
-    public static MutableComponent holdShift() {
-        return Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.SHOW_EXTENDED);
     }
 }

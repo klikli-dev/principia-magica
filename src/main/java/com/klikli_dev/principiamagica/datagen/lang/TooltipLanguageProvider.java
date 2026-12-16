@@ -10,9 +10,8 @@ import net.minecraft.world.item.Item;
 import java.util.function.Supplier;
 
 /**
- * Adds the three tooltip tiers of an item: the always-shown summary, the Shift ("more") details and the Ctrl
- * ("usage") instructions. Keys hang off {@code item.getDescriptionId()}, so a block item's keys hang off its
- * block's description id.
+ * Adds the summary tooltip of an item: the one-line description shown on the item's tooltip. Keys hang off
+ * {@code item.getDescriptionId()}, so a block item's key hangs off its block's description id.
  */
 public interface TooltipLanguageProvider {
     void add(String key, String value);
@@ -21,31 +20,5 @@ public interface TooltipLanguageProvider {
         if (tooltip != null) {
             this.add(key.get().getDescriptionId() + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX, tooltip);
         }
-    }
-
-    default void addTooltip(Supplier<? extends Item> key, String tooltip, String extendedTooltip) {
-        this.addTooltip(key, tooltip);
-        if (extendedTooltip != null) {
-            this.add(key.get().getDescriptionId() + PrincipiaMagicaConstants.I18n.Tooltip.EXTENDED_SUFFIX, extendedTooltip);
-        }
-    }
-
-    default void addTooltip(Supplier<? extends Item> key, String tooltip, String extendedTooltip, String usageTooltip) {
-        this.addTooltip(key, tooltip, extendedTooltip);
-        if (usageTooltip != null) {
-            this.add(key.get().getDescriptionId() + PrincipiaMagicaConstants.I18n.Tooltip.USAGE_SUFFIX, usageTooltip);
-        }
-    }
-
-    default void addExtendedTooltip(Supplier<? extends Item> key, String extendedTooltip) {
-        this.addTooltip(key, null, extendedTooltip);
-    }
-
-    default void addExtendedTooltip(Supplier<? extends Item> key, String extendedTooltip, String usageTooltip) {
-        this.addTooltip(key, null, extendedTooltip, usageTooltip);
-    }
-
-    default void addUsageTooltip(Supplier<? extends Item> key, String usageTooltip) {
-        this.addTooltip(key, null, null, usageTooltip);
     }
 }

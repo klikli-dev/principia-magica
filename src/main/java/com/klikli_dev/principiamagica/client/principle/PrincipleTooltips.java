@@ -36,9 +36,8 @@ import java.util.List;
  * variant carries no imbuement and shows nothing extra.
  * <p>
  * The generic offering line (what an item dissolves into) is not part of these lines: the central tooltip handler
- * ({@code TooltipHandler}) owns it and its {@code SHOW_PRINCIPLE_TOOLTIPS} placement, so the summary can come first
- * and, in {@code WHEN_SHIFT_HELD} mode, the offering line can sit inside the Shift section. The imbuement, axiom
- * effect and stored libation lines are not controlled by that config.
+ * ({@code TooltipHandler}) owns it and its {@code SHOW_PRINCIPLE_TOOLTIPS} setting. The imbuement, axiom effect and
+ * stored libation lines are not controlled by that config.
  */
 public final class PrincipleTooltips {
 

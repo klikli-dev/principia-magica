@@ -4,20 +4,17 @@
 
 package com.klikli_dev.principiamagica.datagen.lang;
 
-import com.klikli_dev.principiamagica.PrincipiaMagicaConstants;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.compat.jade.JadeUids;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
-import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -64,294 +61,142 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.langCache = langCache;
     }
 
-    protected String f(String pattern, Object... arguments) {
-        return MessageFormat.format(pattern, arguments);
-    }
-
-    protected String green(String text) {
-        return ChatFormatting.GREEN + text + ChatFormatting.RESET + ChatFormatting.GRAY;
-    }
-
-    private void addMisc() {
-        this.add(PrincipiaMagicaConstants.I18n.Tooltip.SHOW_EXTENDED, ChatFormatting.GOLD + "[" +
-                ChatFormatting.LIGHT_PURPLE + "shift " +
-                ChatFormatting.GRAY + "show more" +
-                ChatFormatting.GOLD + "]");
-        this.add(PrincipiaMagicaConstants.I18n.Tooltip.EXTENDED_HEADING, ChatFormatting.GOLD + "[" +
-                ChatFormatting.GRAY + "more" +
-                ChatFormatting.GOLD + "]");
-
-        this.add(PrincipiaMagicaConstants.I18n.Tooltip.SHOW_USAGE, ChatFormatting.GOLD + "[" +
-                ChatFormatting.LIGHT_PURPLE + "ctrl " +
-                ChatFormatting.GRAY + "show usage" +
-                ChatFormatting.GOLD + "]");
-        this.add(PrincipiaMagicaConstants.I18n.Tooltip.USAGE_HEADING, ChatFormatting.GOLD + "[" +
-                ChatFormatting.GRAY + "usage" +
-                ChatFormatting.GOLD + "]");
-    }
-
     private void addLibationTooltips() {
         this.addTooltip(ItemRegistry.LIBATION_SLAB,
-                "Dissolves offerings into a libation.",
-                "Fill with water (1000 mB) and place items on it: it queues up to 8 stacks and dissolves one item every 40 ticks.\nEach dissolved item adds its chain and Ka to the tank, drinking water equal to its volume.",
-                this.f("{0} with items to place offerings, {1} with an empty hand to take the last queued stack back.", this.green("Right-Click"), this.green("Right-Click")));
+                "Dissolves offerings into a libation.");
         this.addTooltip(ItemRegistry.LIBATION_SPOUT,
-                "Drains a slab, trough or vessel downward.",
-                "Set into the side of a libation block above a receiver: while open it drains 25 mB every 10 ticks.\nIt only pours into an empty tank or one already holding the identical chain.",
-                this.f("{0} to open or close the spout. Redstone also works it.", this.green("Right-Click")));
+                "Drains a slab, trough or vessel downward.");
         this.addTooltip(ItemRegistry.VESSEL_TAP,
-                "A brass tap that drains a vessel downward.",
-                "Set against a vessel, it drains its libation into the receiver below, 25 mB every 10 ticks.\nA vessel running a pass holds its contents back until the result is ready, like a spout.",
-                this.f("{0} to open or close the tap.", this.green("Right-Click")));
+                "A brass tap that drains a vessel downward.");
         this.addTooltip(ItemRegistry.IMBUING_TROUGH,
-                "Lays an exact libation chain into an item.",
-                "Pour a libation in and place one item: after 200 ticks it imbues only if the chain matches its recipe exactly, link by link.\nCrystallisation also runs here, in the light, taking 400 ticks at full light.",
-                this.f("{0} with a clay phial to pour, {0} with an item to put it in, {0} empty-handed to take the result.", this.green("Right-Click")));
+                "Lays an exact libation chain into an item.");
         this.addTooltip(ItemRegistry.LIBATION_CHANNEL,
-                "Carries libation along channels of stone.",
-                "Each channel holds a buffer of 4 portions (100 mB) and flows toward its nearest exit; a channel above a receiver drains 25 mB every 10 ticks.\nDifferent chains never mix, and a refused portion stays in the channel.",
-                this.f("{0} on a side, empty-handed, to seal or unseal it and cut that connection.", this.green("Sneak-Right-Click")));
+                "Carries libation along channels of stone.");
         this.addTooltip(ItemRegistry.LIBATION_LIFT,
-                "Pumps libation up a column of risers.",
-                "Its tank holds 500 mB and the sides of the risers stacked on it are its outlets (up to 8 risers are served).\nWhile fueled it moves 25 mB every 10 ticks to the next outlet that accepts it; redstone pauses it.",
-                this.f("{0} with furnace fuel to feed the firebox (pitch cakes burn longest), {0} empty-handed to take fuel back.", this.green("Right-Click")));
+                "Pumps libation up a column of risers.");
         this.addTooltip(ItemRegistry.LIBATION_RISER,
-                "Passes pumped libation to its sides.",
-                "Stack risers on a Fire Lift: the sides of each served riser are outlets the lift pumps to, up to 8 risers high.\nA riser above the served height receives nothing.",
-                "Place risers stacked directly on the lift, then set receivers beside the riser heights you need.");
+                "Passes pumped libation to its sides.");
         this.addTooltip(ItemRegistry.PRINCIPLE_GAUGE,
-                "Reads a vessel by comparator: fill, or one principle.",
-                "Set against a vessel, a comparator reads it: with no filter by fill level (0 to 15), filtered by one principle's share of the chain weight.\nFiltered, the signal is 0 if the chain lacks that principle, else 1 plus 14 times its share.",
-                this.f("{0} with a filled clay phial to filter it, {1} empty-handed to clear the filter.", this.green("Right-Click"), this.green("Sneak-Right-Click")));
+                "Reads a vessel by comparator: fill, or one principle.");
         this.addTooltip(ItemRegistry.WABET_BASIN,
-                "Unites primal pairs into light compounds.",
-                "Needs light 9 or more above it and runs at light/15 speed (full at 15). The first neighbouring primal pair unites: Silt+Sap to Loam, Gleam+Ash to Glaze.\n20% of the Ka dissipates in the pass.",
-                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+                "Unites primal pairs into light compounds.");
         this.addTooltip(ItemRegistry.STEEPING_JAR,
-                "Unites primal pairs into dark compounds.",
-                "Dark union without light, at twice the base pass time (200%): the first neighbouring primal pair unites: Silt+Sap to Mire, Gleam+Ash to Kohl.\n20% of the Ka dissipates, and its lid closes while a pass runs.",
-                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+                "Unites primal pairs into dark compounds.");
         this.addTooltip(ItemRegistry.ALEMBIC,
-                "Distils a chain: first link moves to the end.",
-                "Runs at half the base pass time (50%): the first link moves to the end of the chain and settles there, so a chain needs at least two links.\n5% of the Ka dissipates.",
-                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+                "Distils a chain: first link moves to the end.");
         this.addTooltip(ItemRegistry.NATRON_BED,
-                "Splits the last link off a chain.",
-                "Purification: one unit splits from the last link as a byproduct (Silt, Ash becomes Silt with Ash split off); both parts lose 10% Ka.\nThe byproduct settles into a dregs jar set directly below, or is lost if there is none.",
-                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+                "Splits the last link off a chain.");
         this.addTooltip(ItemRegistry.STORAGE_JAR,
-                "Plain storage for one libation.",
-                "Holds up to 2000 mB within the usual vessel limits (4 links, multiplicity 3) and runs no pass.\nAn empty storage jar is also the input a seep jar is imbued from.",
-                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+                "Plain storage for one libation.");
         this.addTooltip(ItemRegistry.NEMSET_JAR,
-                "A pool that holds one chain only.",
-                "Up to 2000 mB of one identical libation and no other chain, within the vessel limits; it runs no pass.\nIts libation drains out through an open spout, a tap or a phial like any vessel.",
-                this.f("{0} with a clay phial to pour libation in or draw it out.", this.green("Right-Click")));
+                "A pool that holds one chain only.");
         this.addTooltip(ItemRegistry.LOTUS_VASE,
-                "Base vase of the Sema Table: holds 1000 mB.",
-                "Stands beside the table as its base libation: the Sema Table takes 100 mB from it every 40 ticks to join with the addition vase.\nExactly one Lotus Vase may stand beside a table.",
-                this.f("Place it beside a {0}, level with the table, and {1} with a clay phial to fill it.", this.green("Sema Table"), this.green("Right-Click")));
+                "Base vase of the Sema Table: holds 1000 mB.");
         this.addTooltip(ItemRegistry.PAPYRUS_VASE,
-                "Addition vase of the Sema Table: holds 1000 mB.",
-                "Stands beside the table as its addition libation: the Sema Table takes 100 mB from it every 40 ticks to join with the base vase.\nExactly one Papyrus Vase may stand beside a table.",
-                this.f("Place it beside a {0}, level with the table, and {1} with a clay phial to fill it.", this.green("Sema Table"), this.green("Right-Click")));
+                "Addition vase of the Sema Table: holds 1000 mB.");
         this.addTooltip(ItemRegistry.SEMA_TABLE,
-                "Joins two libations into one chain.",
-                "A Lotus Vase (base) and a Papyrus Vase (addition) must stand as its horizontal neighbours, exactly one of each.\nEvery 40 ticks unpowered it takes 100 mB from each, joins them at the contact point and stores the result (up to 500 mB). No Ka is lost.",
-                this.f("{0} with a clay phial to draw the joined libation out. A comparator reads the ready measures of the weaker vase.", this.green("Right-Click")));
+                "Joins two libations into one chain.");
         this.addTooltip(ItemRegistry.DREGS_JAR,
-                "Catches the byproduct a Natron Bed splits off.",
-                "Set directly below a Natron Bed, the split-off byproduct settles into this jar instead of being lost.\nIt holds the byproduct chain until it is drawn out like any vessel.",
-                this.f("{0} with a clay phial to draw the byproduct out.", this.green("Right-Click")));
+                "Catches the byproduct a Natron Bed splits off.");
         this.addTooltip(ItemRegistry.DRYING_SLAB,
-                "Dries wet items in the light.",
-                "Full speed at light 12 (most drying takes 400 ticks; an encrusted relic takes 1200), slower in dimmer light and not at all in darkness.\nDrying keeps an item imbuement. A kiln light within 4 blocks dries 25% faster per Ash, up to twice as fast.",
-                this.f("{0} with an item to place it, {0} empty-handed to take the result.", this.green("Right-Click")));
+                "Dries wet items in the light.");
         this.addTooltip(ItemRegistry.GLAZED_LAMP,
-                "A lamp that lights at level 12 or more.",
-                "Burns without oil at light 12, enough for a drying slab, wabet basin or crystallisation.\nExtra Gleam brightens it (13 with one link, 14 with two); extra Ash makes it a kiln light for Drying Slabs within 4 blocks.",
-                "Place it to light the area. Broken and picked up, it keeps its extra principles.");
+                "A lamp that lights at level 12 or more.");
         this.addTooltip(ItemRegistry.CENSER,
-                "Burns incense: crops grow, players heal.",
-                "Burns one cone for 2400 ticks (2 minutes) over radius 4: nearby crops grow faster and nearby players regenerate.\nA comparator reads 15 while burning, 0 otherwise.",
-                this.f("{0} with an incense cone to light it, {0} empty-handed to douse it and take the cone back.", this.green("Right-Click")));
+                "Burns incense: crops grow, players heal.");
         this.addTooltip(ItemRegistry.SEEP_JAR,
-                "Seeps water to every receiver within five blocks.",
-                "Seeps 50 mB of water every 20 ticks into a 1000 mB tank and streams it to every water-accepting block within five blocks — a Libation Slab's water slot, a cauldron or a foreign tank, the block below included, never another seep jar.\nReceivers share the water, and a stream of water arcs to each. The water lands only once its stream has flown there, a batch still in flight lands after the stream stops, and water whose receiver is gone or full by then comes back to the tank. Run dry, the jar gathers 100 mB again before it streams, so it sends in batches instead of a trickle. Sap seeps 50% faster per link (75 mB, then 100 mB a cycle); Silt adds 1000 mB capacity per link (2000 mB, then 3000 mB). The tank can only be drawn from, never poured into.",
-                this.f("{0} with an empty bucket to draw a full bucket (1000 mB) out of the tank.", this.green("Right-Click")));
+                "Seeps water to every receiver within five blocks.");
         this.addTooltip(ItemRegistry.BLACK_EARTH,
-                "Dirt imbued with Loam. Till it to farmland.",
-                "Dirt imbued with the exact Loam chain (50 Ka) becomes black earth. Loam is the light union of Silt and Sap, made in a wabet basin.\nTilled with a hoe it becomes farmland that never dries out.",
-                this.f("{0} with a hoe to till it into farmland.", this.green("Right-Click")));
+                "Dirt imbued with Loam. Till it to farmland.");
         this.addTooltip(ItemRegistry.BLACK_EARTH_FARMLAND,
-                "Farmland that never dries out.",
-                "Never dries out, never reverts from trampling, and keeps the moist crop bonus.\nEach random tick has a 1-in-3 chance to grow the crop above one more stage. Broken, it drops black earth.",
-                "Till black earth with a hoe to make it, or place it directly. Breaking it drops black earth, not farmland.");
+                "Farmland that never dries out.");
         this.addTooltip(ItemRegistry.BRASS_BLOCK,
-                "A storage block of nine brass ingots.",
-                "Nine brass ingots craft into this block, and it crafts back into ingots.\nBrass is copper crystallised with Gleam, Loam and Ash in the Imbuing Trough.",
-                "Place it as a dense block of brass, or craft it back into nine ingots.");
+                "A storage block of nine brass ingots.");
     }
 
     private void addPhialAndMaterialTooltips() {
         this.addTooltip(ItemRegistry.CLAY_PHIAL,
-                "Carries 250 mB of one libation.",
-                "A fired phial. Craft unfired phials from clay balls, then smelt, campfire-cook or sun-dry one to fire it.\nStacks to 16 when empty or identically filled.",
-                this.f("{0} a slab, trough or vessel to fill from it or pour into it. {1} tops the phial up instead.", this.green("Right-Click"), this.green("Sneak-Right-Click")));
+                "Carries 250 mB of one libation.");
         this.addTooltip(ItemRegistry.UNFIRED_CLAY_PHIAL,
-                "Unfired clay phial. Fire it to use it.",
-                "Crafted from clay balls. Smelt it, cook it on a campfire, or dry it on a Drying Slab in the light: all three fire it into a clay phial.\nAn unfired phial imbued with the Kohl chain becomes kohl makeup instead.",
-                "Smelt it, campfire-cook it, or dry it on a Drying Slab in the light to fire it.");
+                "Unfired clay phial. Fire it to use it.");
         this.addTooltip(ItemRegistry.NATRON_SPONGE,
-                "Blots a vessel libation away and discards it.",
-                "A reusable sponge: its whole libation is blotted out and discarded, and the sponge is kept.\nIt refuses while a vessel pass is in progress, but still clears raw input and other libations.",
-                this.f("{0} a vessel to blot out its libation.", this.green("Right-Click")));
+                "Blots a vessel libation away and discards it.");
         this.addTooltip(ItemRegistry.NATRON,
-                "Salt of purification, crystallised from sand.",
-                "Sand crystallises in the Imbuing Trough in the light with Silt, Ash, Gleam (100 Ka): each sand gives 1 natron.\nUsed to press natron pellets, to salt flesh and meat, and to craft natron sponges and seeking scarabs.",
-                "Press pellets, salt flesh and meat, or craft sponges and scarabs with it.");
+                "Salt of purification, crystallised from sand.");
         this.addTooltip(ItemRegistry.NATRON_PELLETS,
-                "Eating washes out every harmful effect.",
-                "Two natron and a sugar press into 3 natron pellets.\nEating one (always edible, quick to eat, no nutrition) washes out every harmful effect and leaves helpful ones untouched.",
-                this.f("Hold {0} to eat: every harmful effect washes out.", this.green("Right-Click")));
+                "Eating washes out every harmful effect.");
         this.addTooltip(ItemRegistry.PITCH,
-                "Black sealing pitch, imbued from charcoal.",
-                "Charcoal imbued with the exact Bitumen chain (50 Ka) becomes pitch.\nPressed with charcoal into pitch cakes, and used in crafting nemset jars, fire lifts and risers.",
-                "Press two pitch with charcoal into a pitch cake.");
+                "Black sealing pitch, imbued from charcoal.");
         this.addTooltip(ItemRegistry.PITCH_CAKE,
-                "Furnace fuel: burns four times as long as coal.",
-                "Two pitch pressed with charcoal craft a pitch cake: furnace fuel burning 6400 ticks, four times as long as coal.\nIt leaves no crafting remainder, so a Fire Lift accepts it as fuel too.",
-                "Burn it in a furnace, or feed it to a Fire Lift.");
+                "Furnace fuel: burns four times as long as coal.");
         this.addTooltip(ItemRegistry.SALTED_FLESH,
-                "Rotten flesh stiffened with natron.",
-                "Rotten flesh crafted with natron becomes salted flesh.\nOn a Drying Slab it dries into leather.",
-                "Lay it on a Drying Slab in the light: it dries into leather.");
+                "Rotten flesh stiffened with natron.");
         this.addTooltip(ItemRegistry.SALTED_MEAT,
-                "Raw meat stiffened with natron, not yet cured.",
-                "Any raw meat or fish crafted with natron becomes salted meat; it is not edible.\nDried on a Drying Slab it becomes cured meat.",
-                "Lay it on a Drying Slab in the light: it dries into cured meat.");
+                "Raw meat stiffened with natron, not yet cured.");
         this.addTooltip(ItemRegistry.CURED_MEAT,
-                "Cured meat: a filling food that keeps well.",
-                "Salted meat dried on a Drying Slab becomes cured meat (nutrition 6).\nIt keeps well and eats well.",
-                "Eat it when hungry.");
+                "Cured meat: a filling food that keeps well.");
         this.addTooltip(ItemRegistry.BRASS_INGOT,
-                "Copper crystallised with Gleam, Loam and Ash.",
-                "A copper ingot seeded in the trough with the exact Gleam, Loam, Ash chain (250 Ka, in the light) yellows into 1 brass ingot.\nNine ingots make a brass block; one ingot makes nine nuggets.",
-                "Craft it into a brass block, or nine nuggets for the small parts.");
+                "Copper crystallised with Gleam, Loam and Ash.");
         this.addTooltip(ItemRegistry.BRASS_NUGGET,
-                "A ninth of a brass ingot, for small parts.",
-                "Nine nuggets craft back into a brass ingot.\nBrass is copper crystallised with Gleam, Loam and Ash in the Imbuing Trough.",
-                "Craft nine into a brass ingot.");
+                "A ninth of a brass ingot, for small parts.");
         this.addTooltip(ItemRegistry.UNFIRED_CLAY_LAMP,
-                "A clay oil lamp before firing.",
-                "Fired in a furnace or on a campfire it becomes a clay lamp.\nImbued with a Glaze chain at the Imbuing Trough, a fired clay lamp becomes a glazed lamp instead.",
-                "Smelt it or campfire-cook it to fire it into a clay lamp.");
+                "A clay oil lamp before firing.");
         this.addTooltip(ItemRegistry.CLAY_LAMP,
-                "A fired clay lamp. Plain, it gives no light.",
-                "Imbued in the trough with the exact Glaze chain (100 Ka) it becomes a glazed lamp.\nA plain clay lamp by itself sheds no light at all.",
-                "Imbue it with Glaze in the Imbuing Trough to make a glazed lamp.");
+                "A fired clay lamp. Plain, it gives no light.");
         this.addTooltip(ItemRegistry.INCENSE_CONE,
-                "A plain incense cone of charcoal and honeycomb.",
-                "Charcoal and honeycomb craft 4 plain cones. Burned in a censer (2400 ticks, radius 4) crops nearby grow faster and players nearby regenerate.\nA plain cone carries no extra principles.",
-                this.f("{0} a censer with a cone to light it.", this.green("Right-Click")));
+                "A plain incense cone of charcoal and honeycomb.");
         this.addTooltip(ItemRegistry.MYRRH_INCENSE_CONE,
-                "An incense cone imbued with Myrrh.",
-                "A plain cone imbued with the exact Myrrh chain (100 Ka) becomes a myrrh cone.\nMyrrh-chain variants add Sap, Gleam, Silt or Ash effects while the cone burns in a censer.",
-                this.f("{0} a censer with a cone to light it.", this.green("Right-Click")));
+                "An incense cone imbued with Myrrh.");
         this.addTooltip(ItemRegistry.QUICKENED_CLAY,
-                "Clay quickened with Unguent: the stuff of golems.",
-                "A clay ball imbued with the exact Unguent chain (50 Ka) becomes quickened clay.\nIt is the stuff of golem bodies and tablets, and an ingredient of the natron sponge.",
-                "Craft golem bodies and tablets from it.");
+                "Clay quickened with Unguent: the stuff of golems.");
     }
 
     private void addWorkAndGolemTooltips() {
         this.addTooltip(ItemRegistry.PRINCIPIA,
-                "Your notebook of tablets copied by scribes.",
-                "Entries open as you research them: read a parent entry, finish its stages, and the next ones unlock.\nChapters: First Principles, Khemia, Imbued Works, Golems and Lost Knowledge.",
-                this.f("{0} to open the book and read its unlocked entries.", this.green("Right-Click")));
+                "Your notebook of tablets copied by scribes.");
         this.addTooltip(ItemRegistry.GOLEM,
-                "A clay body waiting for a law.",
-                "A wooden golem body: 8 health, slowly regenerating 1 health every 10 seconds.\nWithout an axiom it has no purpose: it stays where it stands, or follows if set to follow, and cannot work.",
-                this.f("{0} to place it and stand the golem up. {0} a placed golem with an axiom to give it a purpose.", this.green("Right-Click")));
+                "A clay body waiting for a law.");
         this.addTooltip(ItemRegistry.COPPER_STYLUS,
-                "The scribe's tool for golem workplaces.",
-                "Marks a workplace between two corners, links supply and deposit containers, and picks a placed golem back up.\nCorners can be picked up, moved, resized and erased. The stylus is a crafting ingredient that recipes return after crafting.",
-                this.f("{0} a block for the first corner, then the opposite corner, to carve a footprint.\n{0} containers to cycle their link role: none, supply, deposit, both.", this.green("Right-Click")));
+                "The scribe's tool for golem workplaces.");
         this.addTooltip(ItemRegistry.IMPRINT_TABLET,
-                "Copies a golem workplace to another golem.",
-                "Crafted from a copper stylus (returned after crafting) and two quickened clay.\nHolds one copied workplace: its footprints and container links.",
-                this.f("{0} a golem with the tablet to imprint the copied workplace on it.", this.green("Right-Click")));
+                "Copies a golem workplace to another golem.");
         this.addTooltip(ItemRegistry.AXIOM_TABLET,
-                "A blank law: the tablet axioms are written on.",
-                "Crafted from a copper stylus (returned) and quickened clay.\nImbued in the trough with an exact core chain it writes a wet axiom, which dries into an axiom.",
-                this.f("{0} it in the Imbuing Trough with Loam, Sap (Harvest) or Shard, Sap (Felling).", this.green("Imbue")));
+                "A blank law: the tablet axioms are written on.");
         this.addTooltip(ItemRegistry.WET_AXIOM_OF_HARVEST,
-                "A wet Harvest law, not yet dried.",
-                "An axiom tablet imbued with the exact Loam, Sap chain (250 Ka).\nDried on a Drying Slab (400 ticks at full light) it becomes an Axiom of Harvest; extra principles carry through the drying.",
-                "Dry it on a Drying Slab in the light, then give the dry axiom to a golem.");
+                "A wet Harvest law, not yet dried.");
         this.addTooltip(ItemRegistry.WET_AXIOM_OF_FELLING,
-                "A wet Felling law, not yet dried.",
-                "An axiom tablet imbued with the exact Shard, Sap chain (250 Ka).\nDried on a Drying Slab (400 ticks at full light) it becomes an Axiom of Felling; extra principles carry through the drying.",
-                "Dry it on a Drying Slab in the light, then give the dry axiom to a golem.");
+                "A wet Felling law, not yet dried.");
         this.addTooltip(ItemRegistry.AXIOM_OF_HARVEST,
-                "The law of reaping: tend, harvest, replant.",
-                "Given to a placed golem, it tends and harvests crops in its workplace: ripe crops first, then replanting, bone meal where enabled, then tilling, all through linked storage.\nExtra principles add health (Silt), speed (Gleam), yield (Sap) or reach (Ash).",
-                this.f("{0} a placed golem with the axiom to give it the Harvest job.", this.green("Right-Click")));
+                "The law of reaping: tend, harvest, replant.");
         this.addTooltip(ItemRegistry.AXIOM_OF_FELLING,
-                "The law of the axe: fell and replant trees.",
-                "Given to a placed golem, it fells natural trees in its workplace (only trees whose leaves can still decay, so placed wood is untouched), replants a sapling on each stump, and gathers fallen saplings.\nExtra principles add health (Silt), speed (Gleam), yield (Sap) or reach (Ash).",
-                this.f("{0} a placed golem with the axiom to give it the Felling job.", this.green("Right-Click")));
+                "The law of the axe: fell and replant trees.");
         this.addTooltip(ItemRegistry.SANDALS,
-                "Leather sandals with a little speed of their own.",
-                "Leather boots imbued with the exact Sap chain (100 Ka): leather-like protection and 5% more movement speed while worn.\nExtra Sap, Gleam or Silt links add speed, step height or softer falls.",
-                "Wear them on your feet.");
+                "Leather sandals with a little speed of their own.");
         this.addTooltip(ItemRegistry.UNGUENT_SALVE,
-                "A balm that heals you, or whole golems at once.",
-                "A honeycomb imbued with the exact Unguent chain (100 Ka), stacking to 16. Using it on yourself (about 1.6 seconds) heals 6 HP and cures Poison.\nVariants heal more, or grant Absorption, on yourself only.",
-                this.f("{0} to heal yourself, or {0} a golem to fully heal every golem within 8 blocks.", this.green("Right-Click")));
+                "A balm that heals you, or whole golems at once.");
         this.addTooltip(ItemRegistry.CRUDE_KOHL,
-                "Crude eye paint: Sight for 1 minute.",
-                "Charcoal and bone meal in an empty clay phial; anointing takes about a second and the phial comes back.\nWhile Sight lasts, gaze at things to read what they are made of; suspicious blocks glint through cover.",
-                this.f("{0} to apply it: Sight for 1 minute, and the empty phial comes back.", this.green("Right-Click")));
+                "Crude eye paint: Sight for 1 minute.");
         this.addTooltip(ItemRegistry.KOHL_MAKEUP,
-                "Imbued kohl: Sight for 3 minutes.",
-                "An unfired clay phial imbued with the exact Kohl chain (250 Ka); applying it grants Sight for 3 minutes and returns the empty phial.\nLonger Gleam, Sap or Silt chains add Night Vision, a longer gaze, or sensing nearby ores while Sight lasts.",
-                this.f("{0} to apply it: Sight for 3 minutes.", this.green("Right-Click")));
+                "Imbued kohl: Sight for 3 minutes.");
     }
 
     private void addExcavationAndResearchTooltips() {
         this.addTooltip(ItemRegistry.SCRIBES_BRUSH,
-                "A brass brush: excavates about 3x faster.",
-                "A stroke every 3 ticks instead of 10 (30 ticks a block instead of 100), and one durability per finished block: 128 blocks.\nBrass, a feather and a stick craft it; the vanilla brush keeps working beside it.",
-                this.f("{0} on suspicious sand or gravel to brush out encrusted relics.", this.green("Right-Click")));
+                "A brass brush: excavates about 3x faster.");
         this.addTooltip(ItemRegistry.ENCRUSTED_RELIC,
-                "A crusty find hiding something inside.",
-                "Silt and salt crust it. Dry it on a Drying Slab in the light (1200 ticks at full light, three times a normal drying) and the crust crumbles to reveal what it holds.\nInside waits a teaching ostracon, a formula ostracon, a cylinder seal, or a seshta tablet.",
-                "Lay it on a Drying Slab in the light; after 1200 ticks the crust crumbles away.");
+                "A crusty find hiding something inside.");
         this.addTooltip(ItemRegistry.TEACHING_OSTRACON,
-                "Read it to learn an item's principles.",
-                "A scribe exercise: read in hand to record a reading of one item you do not know yet, with its whole kin group.\nFound, not crafted, inside encrusted relics. A chain already known refuses it and keeps the ostracon.",
-                this.f("{0} it in hand to learn its chain.", this.green("Right-Click")));
+                "Read it to learn an item's principles.");
         this.addTooltip(ItemRegistry.FORMULA_OSTRACON,
-                "A carved chain to pour at the Scribe's Desk.",
-                "A single-use carved chain from the offerings, leaning toward chains that fit your open gaps.\nFound, not crafted, inside encrusted relics.",
-                this.f("Pour it into the offering slot of a {0}, like a filled clay phial.", this.green("Scribe's Desk")));
+                "A carved chain to pour at the Scribe's Desk.");
         this.addTooltip(ItemRegistry.CYLINDER_SEAL,
-                "A seal that probes every open gap at once.",
-                "Found in encrusted relics, never crafted: 3 charges, attuned to one primal family or one polarity.\nOne charge asks every open gap whether its principle is in the attunement and crosses out every candidate answering wrongly; a question that rules out nothing new keeps its charge.",
-                this.f("Set it in the seal slot of a {0}.", this.green("Scribe's Desk")));
+                "A seal that probes every open gap at once.");
         this.addTooltip(ItemRegistry.SEEKING_SCARAB,
-                "A beetle that seeks buried ruins.",
-                "Crafted from brass, lapis and natron; it holds up to 8 charges. Using it spends one charge and releases a mote toward the nearest unvisited archaeological structure of the chosen kind; sites you have brushed count as visited.\nA failed search spends no charge.",
-                this.f("{0} to release it toward the nearest unvisited site of the chosen kind.", this.green("Right-Click")));
+                "A beetle that seeks buried ruins.");
         this.addTooltip(ItemRegistry.SESHTA_PAPYRUS,
-                "An unfinished seshta text, bound to you.",
-                "Solving it at a Scribe's Desk reveals a research fact, a basic maker knowledge such as the Natron seshta.\nWeathered and complete seshta tablets found in relics are this same papyrus under another name: a weathered one starts partly filled, a complete one is already solved.",
-                "Place it in a Scribe's Desk to work its gaps. Right-click a solved papyrus in hand to read it and grant its fact.");
+                "An unfinished seshta text, bound to you.");
         this.addTooltip(ItemRegistry.SCRIBES_DESK,
-                "Where seshta papyruses are solved.",
-                "Slots for a papyrus, an offering and a seal. Sacrifice items to probe the selected gap, pour filled phials and formula ostraca to fill what fits, and spend readings to fill for good.\nA seal in the seal slot probes every open gap at once instead.",
-                this.f("{0} to open the desk, then select a gap before probing or pouring.", this.green("Right-Click")));
+                "Where seshta papyruses are solved.");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -363,7 +208,6 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
     protected void addTranslations() {
         this.add("modmenu.nameTranslation.principiamagica", "Principia Magica");
         this.add("itemGroup.principiamagica", "Principia Magica");
-        this.addMisc();
 
         this.add("block.principiamagica.libation_slab", "Libation Slab");
         this.add("block.principiamagica.libation_spout", "Libation Spout");
@@ -693,7 +537,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("tooltip.principiamagica.libation", "Libation: %s (%s mB, %s Ka)");
         this.add("tooltip.principiamagica.offering", "Principles: %s");
         this.add("tooltip.principiamagica.offering.hint", "Hold Shift for principles");
-        this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle \u00D7%s");
+        this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle ×%s");
         this.add("tooltip.principiamagica.slab.water", "Water: %s mB");
         this.add("tooltip.principiamagica.slab.queue", "Queued: %s items");
         this.add("fluid.principiamagica.libation", "Libation");
