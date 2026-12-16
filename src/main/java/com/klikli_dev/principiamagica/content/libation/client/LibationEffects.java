@@ -45,6 +45,11 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LibationEffects implements LibationClientEffects.Handler {
 
+    @Override
+    public void showCenserRange(BlockPos pos, int radius) {
+        CenserRangeRenderer.show(pos, radius);
+    }
+
     private static final float FIZZ_CHANCE = 0.5F;
     private static final float DISSOLVING_SOUND_CHANCE = 0.08F;
     private static final float FIZZ_SIZE = 0.05F;

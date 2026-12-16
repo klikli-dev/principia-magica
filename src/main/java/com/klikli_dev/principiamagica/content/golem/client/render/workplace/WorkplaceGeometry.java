@@ -4,14 +4,19 @@
 
 package com.klikli_dev.principiamagica.content.golem.client.render.workplace;
 
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.LinkedHashMap;
+import java.util.SequencedMap;
 
 /**
  * Builds the camera-facing ribbons, glyphs and faces used by the workplace elements. Positions are given in world
@@ -19,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class WorkplaceGeometry {
 
+    private static final int BUFFER_SIZE = 1536;
     private static final float MIN_WIDTH = 0.02F;
     private static final float MAX_WIDTH = 0.12F;
     private static final float WIDTH_PER_BLOCK = 0.01F;
@@ -36,6 +42,21 @@ public final class WorkplaceGeometry {
     private final VertexConsumer fills;
     private final VertexConsumer decals;
     private final VertexConsumer xrayDecals;
+
+    /**
+     * @return a buffer source with a fixed buffer for each render type of the workplace geometry. The geometry asks for all of its render
+     * types up front, which the shared vanilla buffer source does not support: requesting a second non-fixed render type ends the batch of
+     * the previous one. Every user of this geometry draws through one of these, and ends its batch once per stage.
+     */
+    public static MultiBufferSource.BufferSource newBufferSource() {
+        SequencedMap<RenderType, ByteBufferBuilder> fixed = new LinkedHashMap<>();
+        fixed.put(WorkplaceRenderTypes.FILL, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.BEAM, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.RIBBON, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.GLYPH, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.GLYPH_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
+        return MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(BUFFER_SIZE));
+    }
 
     public WorkplaceGeometry(MultiBufferSource buffers, PoseStack.Pose pose, Vec3 camera) {
         this.pose = pose;

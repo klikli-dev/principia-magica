@@ -24,6 +24,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -252,7 +253,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
 
     /**
      * Re-scans for kiln lamps at most every {@link #KILN_SCAN_INTERVAL} ticks, so lamps placed or broken nearby take
-     * effect within that window without a per-tick block scan. Ash in a glazed lamp within {@link #KILN_RADIUS} makes
+     * effect within that window without a per-tick block scan. Ash in a lit glazed lamp within {@link #KILN_RADIUS} makes
      * its light a kiln light: the drying runs faster, see {@link #kilnBoost}.
      */
     private void refreshKilnBoost(Level level, BlockPos pos) {
@@ -263,7 +264,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
         this.nextKilnScan = gameTime + KILN_SCAN_INTERVAL;
         int ash = 0;
         for (BlockPos lampPos : BlockPos.betweenClosed(pos.offset(-KILN_RADIUS, -KILN_RADIUS, -KILN_RADIUS), pos.offset(KILN_RADIUS, KILN_RADIUS, KILN_RADIUS))) {
-            if (level.getBlockEntity(lampPos) instanceof GlazedLampBlockEntity lamp) {
+            if (level.getBlockEntity(lampPos) instanceof GlazedLampBlockEntity lamp && level.getBlockState(lampPos).getValue(BlockStateProperties.LIT)) {
                 ash += lamp.ashStrength();
             }
         }

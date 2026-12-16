@@ -30,7 +30,7 @@ public class IncenseEntry extends PrincipiaEntryProvider {
                 .title("Smoke in the workshop")
                 .description("Craft a censer")
                 .craft(ItemRegistry.CENSER.get()));
-        this.notebookPage("burning", "Right-click the censer with one cone (plain or myrrh) to light it; it burns 2400 ticks (2 minutes) over radius 4: every 40 ticks a few crops grow one stage and every 20 ticks players get Regeneration refreshed for 3 seconds. A comparator reads 15 while burning, 0 else; empty-hand use douses it and takes the cone back.");
+        this.notebookPage("burning", "Right-click the censer with one cone (plain or myrrh) to light it; it burns 2400 ticks (2 minutes) over radius 4: every 40 ticks a few crops grow one stage and every 20 ticks players get Regeneration refreshed for 3 seconds. A comparator reads 15 while burning, 0 else. Empty-hand use douses it and takes the cone back with the time it has left: a doused cone lit again only burns what is left, and a cone that burns out is used up. Shift-click the censer to show its range for a few seconds.");
         this.notebookPage("variants", "Myrrh chain plus Sap, Gleam, Silt or Ash, once or twice, makes cone variants that burn with extra effects in the censer; a plain cone burns with none of them.");
         this.notebookPage("sap", "Myrrh chain plus Sap: stronger crop growth, 4 attempts with one Sap link and 5 with two instead of 3 every 40 ticks.");
         this.imbuingTab("recipe_sap", "Myrrh Incense Cone", "imbuing/myrrh_incense_cone_sap", "imbuing/myrrh_incense_cone_sap_2", ItemRegistry.MYRRH_INCENSE_CONE.get());

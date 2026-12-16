@@ -13,6 +13,9 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
+import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.LiftStatus;
@@ -135,6 +138,10 @@ public final class LibationInfo {
             }
         } else if (blockEntity instanceof PrincipleGaugeBlockEntity gauge) {
             rows.addAll(gaugeRows(gauge, held));
+        } else if (blockEntity instanceof CenserBlockEntity censer) {
+            rows.addAll(censerRows(censer, held));
+        } else if (blockEntity instanceof GlazedLampBlockEntity lamp) {
+            rows.addAll(lampRows(lamp, state));
         } else if (blockEntity instanceof LibationContainer container) {
             Libation libation = container.getLibation();
             rows.add(libationRow(libation, libation.volume() / (float) container.libationTank().limits().maxVolume()));
@@ -217,6 +224,67 @@ public final class LibationInfo {
         if (filter != null) {
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.gauge.hint.clear_filter", KeyCombo.CROUCH_RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         }
+        return rows;
+    }
+
+    /**
+     * The rows of the censer: the cone it burns with the time the cone has left, counting down while it burns, and its range. An empty
+     * censer says so and names the way to light it. The hints name the right-click that douses it and the shift-click that shows its range.
+     * The shift-click only reaches the censer with an empty hand, as vanilla skips the use of a block on a sneak-click with an item in hand.
+     *
+     * @param held the item in the player's main hand, or null if there is none.
+     * @return the rows of the censer.
+     */
+    private static List<InfoRow> censerRows(CenserBlockEntity censer, @Nullable ItemStack held) {
+        List<InfoRow> rows = new ArrayList<>();
+        ItemStack cone = censer.getCone();
+        if (cone.isEmpty()) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.censer.empty")));
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.light", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        } else {
+            rows.add(InfoRow.withItem(cone, cone.getHoverName()));
+            int remaining = censer.burnTicks();
+            if (censer.isBurning()) {
+                float fraction = remaining / (float) CenserBlockEntity.burnDuration(cone);
+                int seconds = (remaining + 19) / 20;
+                rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.censer.burning", seconds), Mth.clamp(fraction, 0.0F, 1.0F), BURN_COLOR));
+            } else {
+                rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.censer.unlit")));
+            }
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.douse", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.censer.radius", censer.radius())));
+        if (held == null || held.isEmpty()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.range", KeyCombo.CROUCH_RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        return rows;
+    }
+
+    /**
+     * The rows of the Glazed Lamp: whether it is on and its light level while it is, the kiln light it gives nearby Drying Slabs
+     * while it is on, and the right-click that switches it. An unlit lamp gives no light and no kiln light.
+     *
+     * @return the rows of the lamp.
+     */
+    private static List<InfoRow> lampRows(GlazedLampBlockEntity lamp, BlockState state) {
+        List<InfoRow> rows = new ArrayList<>();
+        boolean lit = state.getValue(BlockStateProperties.LIT);
+        int light = state.getValue(GlazedLampBlock.LIGHT);
+        if (lit) {
+            rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.lamp.lit", light), light / 15.0F, LIGHT_COLOR));
+        } else {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lamp.unlit")));
+        }
+
+        int ash = Math.min(lamp.ashStrength(), 4);
+        if (ash > 0) {
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.lamp.kiln", ash * 25)
+                    : Component.translatable("hud.principiamagica.lamp.kiln_off")));
+        }
+        rows.add(InfoRow.colored(Component.translatable(lit
+                ? "hud.principiamagica.lamp.hint.switch_off"
+                : "hud.principiamagica.lamp.hint.switch_on", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         return rows;
     }
 
@@ -593,4 +661,9 @@ public final class LibationInfo {
      * The orange of the burn bar of the Fire Lift, distinct from the gold of the crafting bars and the chain color of the libation bar.
      */
     private static final int BURN_COLOR = 0xFFE8743B;
+
+    /**
+     * The warm white of the light bar of the Glazed Lamp.
+     */
+    private static final int LIGHT_COLOR = 0xFFFFE89A;
 }

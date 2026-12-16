@@ -5,31 +5,15 @@
         "model": "principiamagica:block/glazed_lamp"
       },
       "when": {
-        "light": "12"
+        "lit": "true"
       }
     },
     {
       "apply": {
-        "model": "principiamagica:block/glazed_lamp"
+        "model": "principiamagica:block/glazed_lamp_off"
       },
       "when": {
-        "light": "13"
-      }
-    },
-    {
-      "apply": {
-        "model": "principiamagica:block/glazed_lamp"
-      },
-      "when": {
-        "light": "14"
-      }
-    },
-    {
-      "apply": {
-        "model": "principiamagica:block/glazed_lamp"
-      },
-      "when": {
-        "light": "15"
+        "lit": "false"
       }
     }
   ]

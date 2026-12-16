@@ -651,6 +651,19 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_STREAM_RADIUS_FOLLOWS_FLOW =
             TEST_FUNCTIONS.register("seep_jar_stream_radius_follows_flow", () -> SeepJarGameTests::streamRadiusFollowsFlow);
 
+    // --- Censer ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_DOUSED_CONE_KEEPS_REMAINING_BURN =
+            TEST_FUNCTIONS.register("censer_doused_cone_keeps_remaining_burn", () -> CenserGameTests::dousedConeKeepsRemainingBurn);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_SNEAK_CLICK_KEEPS_THE_CONE_BURNING =
+            TEST_FUNCTIONS.register("censer_sneak_click_keeps_the_cone_burning", () -> CenserGameTests::sneakClickKeepsTheConeBurning);
+
+    // --- Glazed lamp ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_RIGHT_CLICK_TOGGLES =
+            TEST_FUNCTIONS.register("glazed_lamp_right_click_toggles", () -> GlazedLampGameTests::glazedLampRightClickToggles);
+
     // --- Principle gauge ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS =
@@ -2136,6 +2149,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS, environment, structure, 40, 0);
         registerTest(event, GAUGE_SNEAK_CLEAR_WITH_ITEM_IN_OFFHAND, environment, structure, 40, 0);
         registerTest(event, GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE, environment, structure, 40, 0);
+        registerTest(event, CENSER_DOUSED_CONE_KEEPS_REMAINING_BURN, environment, structure, 200, 0);
+        registerTest(event, CENSER_SNEAK_CLICK_KEEPS_THE_CONE_BURNING, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_RIGHT_CLICK_TOGGLES, environment, structure, 40, 0);
         registerTest(event, SEEP_JAR_SUPPLIES_BLOCK_BELOW, environment, structure, 200, 0);
         registerTest(event, SEEP_JAR_SUPPLIES_NEARBY_SLAB_WITHIN_RANGE, environment, structure, 400, 0);
         registerTest(event, SEEP_JAR_OUT_OF_RANGE_GETS_NOTHING, environment, structure, 300, 0);

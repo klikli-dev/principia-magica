@@ -22,7 +22,7 @@ public class GlazedLampEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a small sun for the workshop");
-        this.notebookPage("notebook", "A clay lamp imbued with the exact Glaze chain (100 Ka) becomes a glazed lamp: placed, it burns without oil at light 12, enough for a drying slab, wabet basin or crystallisation. Needs a fired clay lamp (see the tabs) and a Glaze libation in the Imbuing Trough.");
+        this.notebookPage("notebook", "A clay lamp imbued with the exact Glaze chain (100 Ka) becomes a glazed lamp: placed, it is lit and burns without oil at light 12, enough for a drying slab, wabet basin or crystallisation. Right-click it with an empty hand to switch it off and on again; an unlit lamp gives no light. Needs a fired clay lamp (see the tabs) and a Glaze libation in the Imbuing Trough.");
         this.craftingTab("recipe_unfired", "Unfired Clay Lamp", "unfired_clay_lamp");
         this.recipesTab("recipe_firing", "Firing the Clay Lamp", ItemRegistry.CLAY_LAMP.get(),
                 "smelting/clay_lamp", "campfire/clay_lamp");
@@ -34,7 +34,7 @@ public class GlazedLampEntry extends PrincipiaEntryProvider {
         this.notebookPage("variants", "Glaze chain plus Gleam or Ash, once or twice, makes lamp variants instead of the base lamp; the extra principles stay in the lamp when it is broken and picked up.");
         this.notebookPage("gleam", "Glaze chain plus Gleam: light 13 with one Gleam link and 14 with two, one more light per Gleam.");
         this.imbuingTab("recipe_gleam", "Glazed Lamp", "imbuing/glazed_lamp_gleam", "imbuing/glazed_lamp_gleam_2", ItemRegistry.GLAZED_LAMP.get());
-        this.notebookPage("ash", "Glaze chain plus Ash: a kiln light; drying slabs within 4 blocks dry 25% faster per Ash link, up to twice as fast.");
+        this.notebookPage("ash", "Glaze chain plus Ash: a kiln light while it is lit; drying slabs within 4 blocks dry 25% faster per Ash link, up to twice as fast. Switched off, it gives no kiln light.");
         this.imbuingTab("recipe_ash", "Glazed Lamp", "imbuing/glazed_lamp_ash", "imbuing/glazed_lamp_ash_2", ItemRegistry.GLAZED_LAMP.get());
     }
 

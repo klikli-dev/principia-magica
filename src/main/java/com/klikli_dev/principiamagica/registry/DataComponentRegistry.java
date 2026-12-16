@@ -190,4 +190,12 @@ public class DataComponentRegistry {
             .persistent(PrincipiaMagicaRegistries.PRINCIPLE.holderByNameCodec())
             .networkSynchronized(ByteBufCodecs.holderRegistry(PrincipiaMagicaRegistries.Keys.PRINCIPLE))
     );
+
+    /**
+     * The burn time in ticks an incense cone has left, stored when a censer douses or drops it. A cone without it burns its full time.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> INCENSE_REMAINING = DATA_COMPONENTS.registerComponentType("incense_remaining", builder -> builder
+            .persistent(Codec.INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+    );
 }

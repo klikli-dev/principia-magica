@@ -15,11 +15,9 @@ import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,8 +27,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jspecify.annotations.Nullable;
 
-import java.util.LinkedHashMap;
-import java.util.SequencedMap;
 import java.util.UUID;
 
 /**
@@ -42,7 +38,6 @@ public class WorkplaceOverlayRenderer {
 
     private static final long SPARKLE_INTERVAL_TICKS = 4;
     private static final double SPARKLE_RANGE_SQR = 32.0 * 32.0;
-    private static final int BUFFER_SIZE = 1536;
     private static final int HIGHLIGHT_COLOR = 0xFFFFFF;
 
     private final FadingElementTracker<UUID> golemFade = new FadingElementTracker<>();
@@ -116,19 +111,11 @@ public class WorkplaceOverlayRenderer {
     }
 
     /**
-     * Buffer source with a fixed buffer per workplace render type. The geometry holds vertex consumers for all render types at once,
-     * which the shared vanilla buffer source does not support: requesting a second non-fixed
-     * render type ends the batch of the previous one.
+     * Buffer source with a fixed buffer per workplace render type, see {@link WorkplaceGeometry#newBufferSource}.
      */
     private MultiBufferSource.BufferSource buffers() {
         if (this.buffers == null) {
-            SequencedMap<RenderType, ByteBufferBuilder> fixed = new LinkedHashMap<>();
-            fixed.put(WorkplaceRenderTypes.FILL, new ByteBufferBuilder(BUFFER_SIZE));
-            fixed.put(WorkplaceRenderTypes.BEAM, new ByteBufferBuilder(BUFFER_SIZE));
-            fixed.put(WorkplaceRenderTypes.RIBBON, new ByteBufferBuilder(BUFFER_SIZE));
-            fixed.put(WorkplaceRenderTypes.GLYPH, new ByteBufferBuilder(BUFFER_SIZE));
-            fixed.put(WorkplaceRenderTypes.GLYPH_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
-            this.buffers = MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(BUFFER_SIZE));
+            this.buffers = WorkplaceGeometry.newBufferSource();
         }
         return this.buffers;
     }

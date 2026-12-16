@@ -193,7 +193,7 @@ public class BlockRegistry {
                     .strength(HARDNESS, 4.2F)
                     .sound(SoundType.DECORATED_POT)
                     .noOcclusion()
-                    .lightLevel(state -> state.getValue(GlazedLampBlock.LIGHT)));
+                    .lightLevel(GlazedLampBlock::emittedLight));
 
     public static final DeferredBlock<CenserBlock> CENSER = BLOCKS.registerBlock("censer", CenserBlock::new,
             () -> BlockBehaviour.Properties.of()

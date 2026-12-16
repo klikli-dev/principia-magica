@@ -73,5 +73,11 @@ public final class LibationClientEffects {
 
         default void tickSeepJar(Level level, BlockPos pos, BlockState state, SeepJarBlockEntity jar) {
         }
+
+        /**
+         * Shows the area of a censer to the player who shift-right-clicked it.
+         */
+        default void showCenserRange(BlockPos pos, int radius) {
+        }
     }
 }

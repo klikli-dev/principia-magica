@@ -37,7 +37,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class CenserBlock extends BaseEntityBlock {
     public static final MapCodec<CenserBlock> CODEC = simpleCodec(CenserBlock::new);
 
-    private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 9, 13);
+    private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 12, 13);
 
     public CenserBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -100,7 +100,7 @@ public class CenserBlock extends BaseEntityBlock {
             level.addParticle(ParticleTypes.SMOKE, x, pos.getY() + 0.75, z, 0.0, 0.05, 0.0);
         }
         if (random.nextInt(16) == 0) {
-            level.addParticle(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 0.0, 0.03, 0.0);
+            level.addParticle(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.76, pos.getZ() + 0.5, 0.0, 0.03, 0.0);
         }
     }
 }

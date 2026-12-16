@@ -38,6 +38,7 @@ import com.klikli_dev.principiamagica.content.golem.client.render.workplace.Work
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
 import com.klikli_dev.principiamagica.content.item.client.SandalsArmor;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
+import com.klikli_dev.principiamagica.content.libation.client.CenserRangeRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ImbuingTroughRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.VesselRenderer;
@@ -106,6 +107,7 @@ public class PrincipiaMagicaClient {
         CrosshairHud crosshairHud = new CrosshairHud();
         modEventBus.addListener(crosshairHud::onRegisterGuiLayers);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(CenserRangeRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onClientTick);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onInteractionKeyMapping);

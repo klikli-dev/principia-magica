@@ -7,7 +7,6 @@ package com.klikli_dev.principiamagica.datagen.model;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
-import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
@@ -329,13 +328,12 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     /**
-     * The lamp emits at levels 12 to 15, all with the same model: the level is light only, the shape never changes.
+     * The lamp is modelled lit or unlit. The light level is light only and never changes the model.
      */
     private static void glazedLampBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
-        for (int light = 12; light <= 15; light++) {
-            generator.with(new ConditionBuilder().term(GlazedLampBlock.LIGHT, light), plainVariant("glazed_lamp"));
-        }
+        generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, true), plainVariant("glazed_lamp"));
+        generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, false), plainVariant("glazed_lamp_off"));
         blockModels.blockStateOutput.accept(generator);
     }
 

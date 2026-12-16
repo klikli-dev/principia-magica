@@ -101,7 +101,7 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.addTooltip(ItemRegistry.DRYING_SLAB,
                 "Dries the item placed on it while it is in the light.");
         this.addTooltip(ItemRegistry.GLAZED_LAMP,
-                "A glazed clay lamp that lights up its surroundings.");
+                "A glazed clay lamp that lights up its surroundings. Right-click to turn it on or off.");
         this.addTooltip(ItemRegistry.CENSER,
                 "Burns incense cones so nearby crops grow faster and nearby players regenerate.");
         this.addTooltip(ItemRegistry.SEEP_JAR,
@@ -271,6 +271,19 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.gauge.hint.set_filter", "%s: set filter with a filled clay phial");
         this.add("hud.principiamagica.gauge.hint.set_filter_to", "%s: set filter to %s");
         this.add("hud.principiamagica.gauge.hint.clear_filter", "%s with empty hand: clear filter");
+        this.add("hud.principiamagica.censer.empty", "Out: no incense cone");
+        this.add("hud.principiamagica.censer.hint.light", "%s with an incense cone: light it");
+        this.add("hud.principiamagica.censer.burning", "Burning: %s s left");
+        this.add("hud.principiamagica.censer.unlit", "Not burning");
+        this.add("hud.principiamagica.censer.radius", "Range: %s blocks");
+        this.add("hud.principiamagica.censer.hint.douse", "%s empty-handed: douse it and take the cone back");
+        this.add("hud.principiamagica.censer.hint.range", "%s: show the range");
+        this.add("hud.principiamagica.lamp.lit", "On: light %s");
+        this.add("hud.principiamagica.lamp.unlit", "Off: no light");
+        this.add("hud.principiamagica.lamp.kiln", "Kiln light: nearby drying %s%% faster");
+        this.add("hud.principiamagica.lamp.kiln_off", "Kiln light off: no drying boost");
+        this.add("hud.principiamagica.lamp.hint.switch_off", "%s: switch off");
+        this.add("hud.principiamagica.lamp.hint.switch_on", "%s: switch on");
         this.add("block.principiamagica.black_earth", "Black Earth");
         this.add("block.principiamagica.black_earth_farmland", "Black Earth Farmland");
 

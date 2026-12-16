@@ -6,10 +6,12 @@ package com.klikli_dev.principiamagica.content.libation.incense;
 
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -45,7 +47,8 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * The censer burns one incense cone at a time. A myrrh cone carries extra principles, see
  * {@link com.klikli_dev.principiamagica.content.chain.Imbuement}: Sap strengthens the crop growth, Gleam widens the
  * radius, Silt lengthens the burn and Ash strengthens the regeneration of players nearby. A plain cone burns with no
- * extra principles. The cone and the remaining burn time are stored here; a broken censer drops its cone.
+ * extra principles. The cone and the remaining burn time are stored here. A cone is consumed only when it burns out: a doused or
+ * broken censer gives it back with the burn time it has left, so a cone cannot be lit again for a full burn.
  */
 public class CenserBlockEntity extends LibationBlockEntity {
 
@@ -122,6 +125,13 @@ public class CenserBlockEntity extends LibationBlockEntity {
     public static int burnDuration(ItemStack cone) {
         int silt = ImbuementStrength.strength(cone, ImbuementStrength.SILT);
         return (int) (BASE_BURN_TICKS * (1.0 + 0.5 * silt));
+    }
+
+    /**
+     * @return the burn time the cone has left: the time it kept when it was doused or broken, or its full burn time if it never burned.
+     */
+    public static int remainingTicks(ItemStack cone) {
+        return cone.getOrDefault(DataComponentRegistry.INCENSE_REMAINING.get(), burnDuration(cone));
     }
 
     /**
@@ -225,7 +235,7 @@ public class CenserBlockEntity extends LibationBlockEntity {
             LibationUtils.message(player, "message.principiamagica.censer.occupied");
             return InteractionResult.SUCCESS;
         }
-        int duration = burnDuration(held);
+        int duration = remainingTicks(held);
         int moved;
         try (Transaction transaction = Transaction.open(null)) {
             ResourceHandler<ItemResource> handHandler = PlayerInventoryWrapper.of(player).getHandSlot(hand);
@@ -244,12 +254,19 @@ public class CenserBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * An empty hand douses the cone and takes it back, with its extra principles.
+     * An empty hand douses the cone and takes it back, with its extra principles. A shift-click shows the area of the censer to the
+     * player instead, and changes nothing.
      */
     @Override
     public InteractionResult useWithoutItem(Player player) {
         if (!player.getMainHandItem().isEmpty()) {
             return InteractionResult.PASS;
+        }
+        if (player.isShiftKeyDown()) {
+            if (this.level.isClientSide()) {
+                LibationClientEffects.get().showCenserRange(this.worldPosition, this.radius());
+            }
+            return InteractionResult.SUCCESS;
         }
         if (this.level.isClientSide()) {
             return InteractionResult.SUCCESS;
@@ -257,12 +274,12 @@ public class CenserBlockEntity extends LibationBlockEntity {
         if (this.getCone().isEmpty()) {
             return InteractionResult.PASS;
         }
-        ItemStack cone = this.getCone();
+        ItemStack cone = this.coneWithRemaining();
         try (Transaction transaction = Transaction.open(null)) {
             ItemResource resource = this.items.getResource(0);
             int extracted = this.items.extract(0, resource, this.items.getAmountAsInt(0), transaction);
             if (extracted > 0) {
-                PlayerInventoryWrapper.of(player).placeItemBackInInventory(resource, extracted, transaction);
+                PlayerInventoryWrapper.of(player).placeItemBackInInventory(ItemResource.of(cone), extracted, transaction);
             }
             transaction.commit();
         }
@@ -279,9 +296,26 @@ public class CenserBlockEntity extends LibationBlockEntity {
         }
     }
 
+    /**
+     * @return the cone in the censer with the burn time it has left stored on it, so a broken censer drops it with what it has left.
+     * A cone that did not burn is returned as it is, so it still stacks with new cones.
+     */
+    private ItemStack coneWithRemaining() {
+        ItemStack cone = this.getCone();
+        if (cone.isEmpty()) {
+            return cone;
+        }
+        if (this.burnTicks < burnDuration(cone)) {
+            cone.set(DataComponentRegistry.INCENSE_REMAINING.get(), this.burnTicks);
+        } else {
+            cone.remove(DataComponentRegistry.INCENSE_REMAINING.get());
+        }
+        return cone;
+    }
+
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        this.dropItem(this.getCone());
+        this.dropItem(this.coneWithRemaining());
     }
 
     @Override
