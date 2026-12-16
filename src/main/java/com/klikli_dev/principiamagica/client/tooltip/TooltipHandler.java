@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,10 @@ import java.util.Optional;
  * <p>
  * The offering line obeys {@link ClientConfig#SHOW_PRINCIPLE_TOOLTIPS}: {@code ALWAYS} shows it, {@code WHEN_SHIFT_HELD}
  * shows it while Shift is held and otherwise a "Hold Shift for principles" hint, and {@code NEVER} shows neither.
+ * <p>
+ * Tooltip text cannot contain line breaks: a {@code \n} inside one line is drawn as a box. So every line of an item of
+ * this mod that contains a line break, whether the summary or a line from another source such as the guide book's line, is
+ * split into one tooltip line per segment, each keeping the style of the original line.
  */
 public final class TooltipHandler {
     private static final Map<Item, TooltipDataProvider> tooltipDataProviders = new HashMap<>();
@@ -73,10 +78,34 @@ public final class TooltipHandler {
         }
 
         PrincipleTooltips.appendDynamicLines(stack, tooltip);
+
+        if (modItem) {
+            splitMultiLineTooltips(tooltip);
+        }
     }
 
     private static Component offeringLine(Component chain) {
         return Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.OFFERING, chain);
+    }
+
+    /**
+     * Replaces every line whose text contains a line break by one line per segment, each keeping the style of the
+     * original line. Lines are replaced in place, so the order of the tooltip is kept.
+     */
+    private static void splitMultiLineTooltips(List<Component> tooltip) {
+        List<Component> lines = new ArrayList<>(tooltip.size());
+        for (Component line : tooltip) {
+            String text = line.getString();
+            if (!text.contains("\n")) {
+                lines.add(line);
+                continue;
+            }
+            for (String segment : text.split("\n", -1)) {
+                lines.add(Component.literal(segment).setStyle(line.getStyle()));
+            }
+        }
+        tooltip.clear();
+        tooltip.addAll(lines);
     }
 
     /**

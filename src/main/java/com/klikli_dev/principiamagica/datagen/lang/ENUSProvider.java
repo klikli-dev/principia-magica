@@ -153,7 +153,7 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
 
     private void addWorkAndGolemTooltips() {
         this.addTooltip(ItemRegistry.PRINCIPIA,
-                "Your notebook of tablets copied by scribes.");
+                "Lists the research entries you have unlocked.");
         this.addTooltip(ItemRegistry.GOLEM,
                 "A clay body waiting for a law.");
         this.addTooltip(ItemRegistry.COPPER_STYLUS,
@@ -537,7 +537,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("tooltip.principiamagica.libation", "Libation: %s (%s mB, %s Ka)");
         this.add("tooltip.principiamagica.offering", "Principles: %s");
         this.add("tooltip.principiamagica.offering.hint", "Hold Shift for principles");
-        this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle ×%s");
+        this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle \u00D7%s");
         this.add("tooltip.principiamagica.slab.water", "Water: %s mB");
         this.add("tooltip.principiamagica.slab.queue", "Queued: %s items");
         this.add("fluid.principiamagica.libation", "Libation");
