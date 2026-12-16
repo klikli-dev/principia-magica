@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.item;
 
-import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.client.principle.PrincipleTooltips;
 import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
@@ -20,9 +20,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The item of a libation slab. A slab that is broken keeps its water, its libation and its queue as data components, which the tooltip
- * shows, see {@link DataComponentRegistry#STORED_WATER}, {@link DataComponentRegistry#STORED_LIBATION} and
- * {@link DataComponentRegistry#STORED_QUEUE}.
+ * The item of a libation slab. A slab that is broken keeps its water and its queue as data components, which the tooltip
+ * shows, see {@link DataComponentRegistry#STORED_WATER} and {@link DataComponentRegistry#STORED_QUEUE}. Its stored libation
+ * is shown by {@link PrincipleTooltips}.
  */
 public class LibationSlabBlockItem extends BlockItem {
 
@@ -32,11 +32,6 @@ public class LibationSlabBlockItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
-        Libation stored = stack.get(DataComponentRegistry.STORED_LIBATION.get());
-        if (stored != null && !stored.isEmpty()) {
-            adder.accept(Component.translatable("tooltip.principiamagica.libation", stored.chain().text(), stored.volume(), stored.ka())
-                    .withStyle(ChatFormatting.GRAY));
-        }
         int water = stack.getOrDefault(DataComponentRegistry.STORED_WATER.get(), 0);
         if (water > 0) {
             adder.accept(Component.translatable("tooltip.principiamagica.slab.water", water).withStyle(ChatFormatting.GRAY));
