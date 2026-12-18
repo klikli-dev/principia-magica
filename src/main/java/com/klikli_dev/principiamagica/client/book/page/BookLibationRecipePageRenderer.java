@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.client.book.page;
 
+import com.klikli_dev.modonomicon.fluid.NeoFluidHolder;
 import com.klikli_dev.principiamagica.book.page.BookLibationRecipePage;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
@@ -61,11 +62,15 @@ public class BookLibationRecipePageRenderer extends PrincipiaRecipePageRenderer<
 
         this.drawBackground(guiGraphics, y);
         this.parentScreen.renderItemStack(guiGraphics, BG_X + INPUT_X, y + SLOT_Y, mouseX, mouseY, new ItemStack(item));
-        this.renderFluid(guiGraphics, BG_X + STATION_X, y + SLOT_Y, mouseX, mouseY,
-                new FluidStack(Fluids.WATER, LibationSlabBlockEntity.waterCost(dissolved)));
+        // Modonomicon draws fluids 18x18, so they go one pixel up and left of the item position to fill the slot.
+        // The capacity is the stack's own amount, so the slot is drawn full, like in JEI.
+        var water = new FluidStack(Fluids.WATER, LibationSlabBlockEntity.waterCost(dissolved));
+        this.parentScreen.renderFluidStack(guiGraphics, BG_X + STATION_X - 1, y + SLOT_Y - 1, mouseX, mouseY,
+                new NeoFluidHolder(water), water.getAmount());
         if (!yielded.isEmpty()) {
-            this.renderFluid(guiGraphics, BG_X + OUTPUT_X, y + SLOT_Y, mouseX, mouseY,
-                    FluidRegistry.resourceFor(yielded.chain()).toStack(yielded.volume()));
+            var libation = FluidRegistry.resourceFor(yielded.chain()).toStack(yielded.volume());
+            this.parentScreen.renderFluidStack(guiGraphics, BG_X + OUTPUT_X - 1, y + SLOT_Y - 1, mouseX, mouseY,
+                    new NeoFluidHolder(libation), libation.getAmount());
         }
 
         if (yielded.isEmpty()) {
