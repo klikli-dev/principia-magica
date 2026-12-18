@@ -22,7 +22,7 @@ public class IncenseEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "sweet smoke for the living and the growing");
-        this.notebookPage("notebook", "Charcoal and honeycomb craft 4 plain incense cones; a cone imbued with the exact Myrrh chain (100 Ka) becomes a myrrh cone. Burn a cone in a brass censer: crops nearby grow faster and players nearby regenerate.");
+        this.notebookPage("notebook", "Charcoal and honeycomb craft 4 plain incense cones; a cone imbued with the exact Myrrh chain (100 Ka) becomes a myrrh cone. Burn a cone in a censer, a fired clay body on brass feet: crops nearby grow faster and players nearby regenerate.");
         this.craftingTab("recipe_cone", "Incense Cone", "incense_cone");
         this.imbuingTab("recipe_myrrh", "Myrrh Incense Cone", "imbuing/myrrh_incense_cone", ItemRegistry.MYRRH_INCENSE_CONE.get());
         this.craftingTab("recipe_censer", "Censer", "censer");

@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The brass censer: right-click it with an incense cone to burn the cone, empty hand to take the cone back and douse
+ * The censer, a fired clay body on brass feet: right-click it with an incense cone to burn the cone, empty hand to take the cone back and douse
  * it. While lit it smokes, and its comparator signal is 15, see {@link CenserBlockEntity}.
  */
 public class CenserBlock extends BaseEntityBlock {

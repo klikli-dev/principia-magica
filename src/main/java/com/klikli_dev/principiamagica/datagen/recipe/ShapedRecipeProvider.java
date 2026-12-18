@@ -187,9 +187,10 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of(" C ", "CCC"),
                 Map.of('C', Items.CLAY_BALL));
 
+        // Fired clay body like the libation apparatus (trough, steeping jar, channel), on brass nugget feet
         this.shaped(consumer, ItemRegistry.CENSER.get(),
                 List.of("B B", " B ", "NNN"),
-                Map.of('B', ItemRegistry.BRASS_INGOT.get(), 'N', ItemRegistry.BRASS_NUGGET.get()));
+                Map.of('B', Items.BRICK, 'N', ItemRegistry.BRASS_NUGGET.get()));
 
         this.shaped(consumer, ItemRegistry.PRINCIPLE_GAUGE.get(),
                 List.of(" N ", "RGR", " N "),

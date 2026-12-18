@@ -265,7 +265,7 @@ public class ItemRegistry {
     public static final DeferredItem<Item> MYRRH_INCENSE_CONE = registerStackable("myrrh_incense_cone", MATERIAL_STACK_SIZE);
 
     /**
-     * The brass censer: burns one incense cone at a time, growing crops and regenerating players around it.
+     * The censer, a clay body on brass feet: burns one incense cone at a time, growing crops and regenerating players around it.
      */
     public static final DeferredItem<BlockItem> CENSER = ITEMS.registerSimpleBlockItem("censer", BlockRegistry.CENSER);
 
