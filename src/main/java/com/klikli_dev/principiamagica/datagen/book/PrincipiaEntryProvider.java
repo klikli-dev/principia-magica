@@ -6,16 +6,7 @@ package com.klikli_dev.principiamagica.datagen.book;
 
 import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.EntryProvider;
-import com.klikli_dev.modonomicon.api.datagen.GeneratedResearchPaths;
-import com.klikli_dev.modonomicon.api.datagen.book.BookEntryParentModel;
-import com.klikli_dev.modonomicon.api.datagen.book.BookEntryTabModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
-import com.klikli_dev.modonomicon.api.datagen.book.condition.BookResearchStageCompletedConditionModel;
-import com.klikli_dev.modonomicon.api.datagen.book.page.BookCampfireCookingRecipePageModel;
-import com.klikli_dev.modonomicon.api.datagen.book.page.BookCraftingRecipePageModel;
-import com.klikli_dev.modonomicon.api.datagen.book.page.BookPageModel;
-import com.klikli_dev.modonomicon.api.datagen.book.page.BookSmeltingRecipePageModel;
-import com.klikli_dev.modonomicon.api.datagen.book.page.BookTextPageModel;
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchFactRef;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.datagen.book.page.BookCrystallisationRecipePageModel;
@@ -66,14 +57,6 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
         this.textPage(pageId, SCRIBE_TITLE, "*Placeholder lore: " + text + "*");
     }
 
-    private void textPage(String pageId, String title, String text) {
-        this.page(pageId, () -> BookTextPageModel.create()
-                .withTitle(this.context().pageTitle())
-                .withText(this.context().pageText()));
-        this.pageTitle(title);
-        this.pageText(text);
-    }
-
     /**
      * Adds the research stages of a seshta's entry, in order:
      * <ol>
@@ -96,56 +79,6 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
                 .fact(seshtaFact)
                 .title("Reveal the Seshta of " + seshtaName)
                 .icon(ItemRegistry.SCRIBES_DESK.get()));
-    }
-
-    /**
-     * Adds a tab for the entry that opens the given recipe page over the book, on the right edge.
-     * The tab icon is derived from the recipe output.
-     */
-    protected void recipeTab(String tabId, String title, BookPageModel<?> page) {
-        this.tab(tabId, () -> BookEntryTabModel.create()
-                .withPage(page)
-                .withTitle(this.tabTitleKey())
-        );
-        this.tabTitle(title);
-    }
-
-    /**
-     * Adds a tab for the entry that opens the given recipe page over the book, on the right edge, with an explicit tab
-     * icon instead of the one derived from the recipe output. Used for the mod's custom recipe types, whose outputs are
-     * not reported by a recipe display.
-     */
-    protected void recipeTab(String tabId, String title, BookPageModel<?> page, ItemLike icon) {
-        this.tab(tabId, () -> BookEntryTabModel.create()
-                .withPage(page)
-                .withIcon(icon)
-                .withTitle(this.tabTitleKey())
-        );
-        this.tabTitle(title);
-    }
-
-    /**
-     * Adds a tab opening the crafting recipe with the given id. The title is the output's name.
-     */
-    protected void craftingTab(String tabId, String title, String recipeId) {
-        this.recipeTab(tabId, title, BookCraftingRecipePageModel.create()
-                .withRecipeId1(PrincipiaMagica.loc(recipeId)));
-    }
-
-    /**
-     * Adds a tab opening the smelting recipe with the given id. The title is the output's name.
-     */
-    protected void smeltingTab(String tabId, String title, String recipeId) {
-        this.recipeTab(tabId, title, BookSmeltingRecipePageModel.create()
-                .withRecipeId1(PrincipiaMagica.loc(recipeId)));
-    }
-
-    /**
-     * Adds a tab opening the campfire recipe with the given id. The title is the output's name.
-     */
-    protected void campfireTab(String tabId, String title, String recipeId) {
-        this.recipeTab(tabId, title, BookCampfireCookingRecipePageModel.create()
-                .withRecipeId1(PrincipiaMagica.loc(recipeId)));
     }
 
     /**
@@ -229,27 +162,4 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
         return BookIconModel.create(this.modLoc("textures/principle/" + name + ".png"));
     }
 
-    /**
-     * A parent entry in another category, drawn without a line. The id is the full entry id path,
-     * e.g. {@code khemia/natron}.
-     */
-    public static BookEntryParentModel crossParent(String entryId) {
-        return BookEntryParentModel.create(PrincipiaMagica.loc(entryId)).withLineEnabled(false);
-    }
-
-    /**
-     * Condition that the given stage of the given entry's generated research is completed.
-     * Used as category conditions for the discovering entries of First Principles.
-     *
-     * @param entryId    the full entry id path, e.g. {@code first_principles/discovering_libation}.
-     * @param stageName  the entry's stage id, e.g. {@code slab}.
-     */
-    public static BookResearchStageCompletedConditionModel stageCompletedCondition(String entryId, String stageName) {
-        var fullId = PrincipiaMagica.loc(entryId);
-        var nodeId = Identifier.fromNamespaceAndPath(PrincipiaMagica.MODID,
-                GeneratedResearchPaths.entryResearchNode(PrincipiaBookProvider.BOOK_ID, fullId));
-        var stageId = Identifier.fromNamespaceAndPath(PrincipiaMagica.MODID,
-                GeneratedResearchPaths.entryResearchStage(PrincipiaBookProvider.BOOK_ID, fullId, stageName));
-        return BookResearchStageCompletedConditionModel.create().withNode(nodeId).withStage(stageId);
-    }
 }

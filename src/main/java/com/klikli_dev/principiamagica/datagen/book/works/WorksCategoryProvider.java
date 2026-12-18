@@ -7,8 +7,8 @@ package com.klikli_dev.principiamagica.datagen.book.works;
 import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.ModonomiconProviderBase;
 import com.klikli_dev.modonomicon.api.datagen.book.BookCategoryModel;
+import com.klikli_dev.modonomicon.api.datagen.book.BookEntryParentModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
-import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 
 public class WorksCategoryProvider extends CategoryProvider {
 
@@ -25,7 +25,7 @@ public class WorksCategoryProvider extends CategoryProvider {
                 .withBackground(this.modLoc("textures/gui/sprites/modonomicon/themes/clay/background.png"))
                 .withBackgroundSize(140, 140)
                 .withSortNumber(2)
-                .withCondition(PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_works", "work"));
+                .withCondition(this.entryStageCompleted("first_principles/discovering_works", "work"));
     }
 
     /*
@@ -44,7 +44,7 @@ y=4                                    unguent_salve
 
         var kohlMakeup = this.add(new KohlMakeupEntry(this).generate());
         this.layout().entry(kohlMakeup).at(-2, -2);
-        kohlMakeup.withParent(imbuement).withParent(PrincipiaEntryProvider.crossParent("first_principles/sight"));
+        kohlMakeup.withParent(imbuement).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("first_principles/sight")));
 
         var kohlVariants = this.add(new KohlVariantsEntry(this).generate());
         this.layout().entry(kohlVariants).at(-4, -2);
@@ -52,11 +52,11 @@ y=4                                    unguent_salve
 
         var blackEarth = this.add(new BlackEarthEntry(this).generate());
         this.layout().entry(blackEarth).at(0, -2);
-        blackEarth.withParent(imbuement).withParent(PrincipiaEntryProvider.crossParent("khemia/wabet_basin"));
+        blackEarth.withParent(imbuement).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
 
         var glazedLamp = this.add(new GlazedLampEntry(this).generate());
         this.layout().entry(glazedLamp).at(2, -2);
-        glazedLamp.withParent(imbuement).withParent(PrincipiaEntryProvider.crossParent("khemia/wabet_basin"));
+        glazedLamp.withParent(imbuement).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
 
         var incense = this.add(new IncenseEntry(this).generate());
         this.layout().entry(incense).at(4, -2);
@@ -70,7 +70,7 @@ y=4                                    unguent_salve
         // separation entry's vessel stage (storage jars must be known).
         seepJar.withCondition(this.condition().and(
                 this.research().entryViewedOnce(imbuement),
-                PrincipiaEntryProvider.stageCompletedCondition("khemia/separation", "vessel")));
+                this.entryStageCompleted("khemia/separation", "vessel")));
 
         var shardTools = this.add(new ShardToolsEntry(this).generate());
         this.layout().entry(shardTools).at(-2, 2);

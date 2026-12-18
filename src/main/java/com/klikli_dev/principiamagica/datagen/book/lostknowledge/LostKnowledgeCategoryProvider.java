@@ -7,9 +7,9 @@ package com.klikli_dev.principiamagica.datagen.book.lostknowledge;
 import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.ModonomiconProviderBase;
 import com.klikli_dev.modonomicon.api.datagen.book.BookCategoryModel;
+import com.klikli_dev.modonomicon.api.datagen.book.BookEntryParentModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.api.datagen.book.condition.BookOrConditionModel;
-import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class LostKnowledgeCategoryProvider extends CategoryProvider {
@@ -29,8 +29,8 @@ public class LostKnowledgeCategoryProvider extends CategoryProvider {
                 .withBackgroundSize(140, 140)
                 .withSortNumber(4)
                 .withCondition(BookOrConditionModel.create().withChildren(
-                        PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_scribing", "desk"),
-                        PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_excavation", "relic")));
+                        this.entryStageCompleted("first_principles/discovering_scribing", "desk"),
+                        this.entryStageCompleted("first_principles/discovering_excavation", "relic")));
     }
 
     /*
@@ -51,7 +51,7 @@ y=2         scribes_desk     seshta             revealing            hint_table(
     protected void generateEntries() {
         var scribesDesk = this.add(new ScribesDeskEntry(this).generate());
         this.layout().entry(scribesDesk).at(-2, 2);
-        scribesDesk.withCondition(PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_scribing", "desk"));
+        scribesDesk.withCondition(this.entryStageCompleted("first_principles/discovering_scribing", "desk"));
 
         var seshta = this.add(new SeshtaEntry(this).generate());
         this.layout().entry(seshta).at(0, 2);
@@ -75,23 +75,23 @@ y=2         scribes_desk     seshta             revealing            hint_table(
 
         var excavationSites = this.add(new ExcavationSitesEntry(this).generate());
         this.layout().entry(excavationSites).at(0, -6);
-        excavationSites.withCondition(PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_excavation", "relic"));
+        excavationSites.withCondition(this.entryStageCompleted("first_principles/discovering_excavation", "relic"));
 
         var glints = this.add(new GlintsEntry(this).generate());
         this.layout().entry(glints).at(0, -8);
-        glints.withParent(excavationSites).withParent(PrincipiaEntryProvider.crossParent("first_principles/sight"));
+        glints.withParent(excavationSites).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("first_principles/sight")));
 
         var seekingScarab = this.add(new SeekingScarabEntry(this).generate());
         this.layout().entry(seekingScarab).at(-2, -6);
-        seekingScarab.withParent(excavationSites).withParent(PrincipiaEntryProvider.crossParent("khemia/natron"));
+        seekingScarab.withParent(excavationSites).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/natron")));
 
         var scribesBrush = this.add(new ScribesBrushEntry(this).generate());
         this.layout().entry(scribesBrush).at(0, -4);
-        scribesBrush.withParent(excavationSites).withParent(PrincipiaEntryProvider.crossParent("khemia/brass"));
+        scribesBrush.withParent(excavationSites).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/brass")));
 
         var encrustedRelic = this.add(new EncrustedRelicEntry(this).generate());
         this.layout().entry(encrustedRelic).at(2, -6);
-        encrustedRelic.withParent(excavationSites).withParent(PrincipiaEntryProvider.crossParent("khemia/drying_slab"));
+        encrustedRelic.withParent(excavationSites).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/drying_slab")));
 
         var teachingOstracon = this.add(new TeachingOstraconEntry(this).generate());
         this.layout().entry(teachingOstracon).at(2, -8);

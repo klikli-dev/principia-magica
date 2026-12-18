@@ -7,8 +7,8 @@ package com.klikli_dev.principiamagica.datagen.book.khemia;
 import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.ModonomiconProviderBase;
 import com.klikli_dev.modonomicon.api.datagen.book.BookCategoryModel;
+import com.klikli_dev.modonomicon.api.datagen.book.BookEntryParentModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
-import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class KhemiaCategoryProvider extends CategoryProvider {
@@ -26,7 +26,7 @@ public class KhemiaCategoryProvider extends CategoryProvider {
                 .withBackground(this.modLoc("textures/gui/sprites/modonomicon/themes/clay/background.png"))
                 .withBackgroundSize(140, 140)
                 .withSortNumber(1)
-                .withCondition(PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_libation", "slab"));
+                .withCondition(this.entryStageCompleted("first_principles/discovering_libation", "slab"));
     }
 
     /*
@@ -77,7 +77,7 @@ y=8                                                natron_bed            sema_ta
 
         var natron = this.add(new NatronEntry(this).generate());
         this.layout().entry(natron).at(0, -6);
-        natron.withParent(crystallisation).withParent(PrincipiaEntryProvider.crossParent("lost_knowledge/seshta"));
+        natron.withParent(crystallisation).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("lost_knowledge/seshta")));
 
         var natronSponge = this.add(new NatronSpongeEntry(this).generate());
         this.layout().entry(natronSponge).at(-2, -6);
@@ -90,8 +90,8 @@ y=8                                                natron_bed            sema_ta
         // has research, so its hierarchy gate is completion of its last stage (seshta); the extra gate is the same
         // stage, spelled out as its own child so both gates visibly apply.
         natronPellets.withCondition(this.condition().and(
-                PrincipiaEntryProvider.stageCompletedCondition("khemia/natron", "seshta"),
-                PrincipiaEntryProvider.stageCompletedCondition("khemia/natron", "seshta")));
+                this.entryStageCompleted("khemia/natron", "seshta"),
+                this.entryStageCompleted("khemia/natron", "seshta")));
 
         var natronPreserving = this.add(new NatronPreservingEntry(this).generate());
         this.layout().entry(natronPreserving).at(-2, -4);
@@ -100,8 +100,8 @@ y=8                                                natron_bed            sema_ta
         // and natron's seshta stage completed (its research completion), plus the extra seshta gate.
         natronPreserving.withCondition(this.condition().and(
                 this.research().entryViewedOnce(dryingSlab),
-                PrincipiaEntryProvider.stageCompletedCondition("khemia/natron", "seshta"),
-                PrincipiaEntryProvider.stageCompletedCondition("khemia/natron", "seshta")));
+                this.entryStageCompleted("khemia/natron", "seshta"),
+                this.entryStageCompleted("khemia/natron", "seshta")));
 
         var metalRefining = this.add(new MetalRefiningEntry(this).generate());
         this.layout().entry(metalRefining).at(4, -6);
@@ -109,11 +109,11 @@ y=8                                                natron_bed            sema_ta
 
         var brass = this.add(new BrassEntry(this).generate());
         this.layout().entry(brass).at(4, -8);
-        brass.withParent(metalRefining).withParent(PrincipiaEntryProvider.crossParent("khemia/wabet_basin")).withParent(PrincipiaEntryProvider.crossParent("khemia/sema_table"));
+        brass.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin"))).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/sema_table")));
 
         var pitch = this.add(new PitchEntry(this).generate());
         this.layout().entry(pitch).at(4, -2);
-        pitch.withParent(imbuingTrough).withParent(PrincipiaEntryProvider.crossParent("khemia/steeping_jar"));
+        pitch.withParent(imbuingTrough).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/steeping_jar")));
 
         var pitchCake = this.add(new PitchCakeEntry(this).generate());
         this.layout().entry(pitchCake).at(6, -2);
@@ -134,11 +134,11 @@ y=8                                                natron_bed            sema_ta
 
         var vesselTap = this.add(new VesselTapEntry(this).generate());
         this.layout().entry(vesselTap).at(-2, 6);
-        vesselTap.withParent(storageJar).withParent(PrincipiaEntryProvider.crossParent("khemia/brass"));
+        vesselTap.withParent(storageJar).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/brass")));
 
         var principleGauge = this.add(new PrincipleGaugeEntry(this).generate());
         this.layout().entry(principleGauge).at(-4, 6);
-        principleGauge.withParent(vesselTap).withParent(PrincipiaEntryProvider.crossParent("khemia/brass"));
+        principleGauge.withParent(vesselTap).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/brass")));
 
         var steepingJar = this.add(new SteepingJarEntry(this).generate());
         this.layout().entry(steepingJar).at(0, 6);
@@ -158,11 +158,11 @@ y=8                                                natron_bed            sema_ta
 
         var natronBed = this.add(new NatronBedEntry(this).generate());
         this.layout().entry(natronBed).at(0, 8);
-        natronBed.withParent(separation).withParent(PrincipiaEntryProvider.crossParent("khemia/natron"));
+        natronBed.withParent(separation).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/natron")));
 
         var libationChannel = this.add(new LibationChannelEntry(this).generate());
         this.layout().entry(libationChannel).at(6, 4);
-        libationChannel.withParent(separation).withParent(PrincipiaEntryProvider.crossParent("khemia/pitch"));
+        libationChannel.withParent(separation).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/pitch")));
 
         var fireLift = this.add(new FireLiftEntry(this).generate());
         this.layout().entry(fireLift).at(8, 4);
