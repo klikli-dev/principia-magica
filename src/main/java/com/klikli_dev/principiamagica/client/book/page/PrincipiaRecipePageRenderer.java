@@ -9,6 +9,7 @@ import com.klikli_dev.modonomicon.book.BookTextHolder;
 import com.klikli_dev.modonomicon.client.gui.book.entry.BookEntryScreen;
 import com.klikli_dev.modonomicon.client.render.page.BookPageRenderer;
 import com.klikli_dev.modonomicon.client.render.page.PageWithTextRenderer;
+import com.klikli_dev.modonomicon.fluid.NeoFluidHolder;
 import com.klikli_dev.principiamagica.book.page.PrincipiaRecipePage;
 import com.klikli_dev.principiamagica.client.principle.PrincipleRenderer;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
@@ -18,9 +19,12 @@ import com.klikli_dev.principiamagica.content.principle.Principle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -28,6 +32,8 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.client.fluid.FluidTintSource;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -190,6 +196,31 @@ public abstract class PrincipiaRecipePageRenderer<R extends Recipe<?>, T extends
 
     protected void renderStation(GuiGraphicsExtractor guiGraphics, int x, int y, int mouseX, int mouseY, ItemLike station) {
         this.parentScreen.renderItemStack(guiGraphics, x, y, mouseX, mouseY, new ItemStack(station));
+    }
+
+    /**
+     * Draws a fluid as a full 16x16 slot content at the given position, the same place {@link #renderIngredient} and
+     * {@link #renderStation} draw item slots, like the JEI libation category. The fluid is tinted by its own stack,
+     * so the water and the chain-coloured libation show their colours. Modonomicon's fluid drawing is not used: it
+     * draws 18x18 filled relative to a bucket, which overflows the 16x16 slots and tints by block state.
+     * Hovering the slot shows Modonomicon's fluid tooltip.
+     */
+    protected void renderFluid(GuiGraphicsExtractor guiGraphics, int x, int y, int mouseX, int mouseY, FluidStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+
+        var fluidModel = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(stack.getFluid().defaultFluidState());
+        TextureAtlasSprite sprite = fluidModel.stillMaterial().sprite();
+        if (sprite != null) {
+            FluidTintSource tintSource = fluidModel.fluidTintSource();
+            int color = ARGB.opaque(tintSource == null ? -1 : tintSource.colorAsStack(stack));
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16, color);
+        }
+
+        if (this.parentScreen.isMouseInRange(mouseX, mouseY, x, y, 16, 16)) {
+            this.parentScreen.setTooltipStack(new NeoFluidHolder(stack));
+        }
     }
 
     /**

@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.client.book.page;
 
-import com.klikli_dev.modonomicon.fluid.NeoFluidHolder;
 import com.klikli_dev.principiamagica.book.page.BookLibationRecipePage;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
@@ -12,7 +11,6 @@ import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
-import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -63,12 +61,11 @@ public class BookLibationRecipePageRenderer extends PrincipiaRecipePageRenderer<
 
         this.drawBackground(guiGraphics, y);
         this.parentScreen.renderItemStack(guiGraphics, BG_X + INPUT_X, y + SLOT_Y, mouseX, mouseY, new ItemStack(item));
-        this.parentScreen.renderFluidStack(guiGraphics, BG_X + STATION_X, y + SLOT_Y, mouseX, mouseY,
-                new NeoFluidHolder(new FluidStack(Fluids.WATER, LibationSlabBlockEntity.waterCost(dissolved))));
+        this.renderFluid(guiGraphics, BG_X + STATION_X, y + SLOT_Y, mouseX, mouseY,
+                new FluidStack(Fluids.WATER, LibationSlabBlockEntity.waterCost(dissolved)));
         if (!yielded.isEmpty()) {
-            var fluidStack = new FluidStack(FluidRegistry.LIBATION.get(), yielded.volume());
-            fluidStack.set(DataComponentRegistry.CHAIN.get(), yielded.chain());
-            this.parentScreen.renderFluidStack(guiGraphics, BG_X + OUTPUT_X, y + SLOT_Y, mouseX, mouseY, new NeoFluidHolder(fluidStack));
+            this.renderFluid(guiGraphics, BG_X + OUTPUT_X, y + SLOT_Y, mouseX, mouseY,
+                    FluidRegistry.resourceFor(yielded.chain()).toStack(yielded.volume()));
         }
 
         if (yielded.isEmpty()) {
