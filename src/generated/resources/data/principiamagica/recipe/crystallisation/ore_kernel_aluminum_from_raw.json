@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/aluminum"
+      }
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "byproduct": {
+    "candidates": [
+      "principiamagica:ore_kernel_iron"
+    ],
+    "chance": 0.1
+  },
+  "chain": [
+    {
+      "principle": "principiamagica:shard"
+    }
+  ],
+  "ka": 500,
+  "result": {
+    "count": 2,
+    "id": "principiamagica:ore_kernel_aluminum"
+  },
+  "seed": "#c:raw_materials/aluminum",
+  "time": 400
+}

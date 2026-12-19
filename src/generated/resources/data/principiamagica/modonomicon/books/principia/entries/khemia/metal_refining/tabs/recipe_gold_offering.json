@@ -15,7 +15,7 @@
     "id": "recipe_gold_offering",
     "recipe_id_1": "minecraft:gold_ingot"
   },
-  "sort_number": 4,
+  "sort_number": 6,
   "title": {
     "translate": "book.principiamagica.principia.khemia.metal_refining.tab.recipe_gold_offering.title"
   }

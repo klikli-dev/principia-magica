@@ -4,7 +4,7 @@
     "type": "modonomicon:none"
   },
   "icon": {
-    "id": "minecraft:copper_ingot"
+    "id": "principiamagica:ore_kernel_copper"
   },
   "id": "recipe_copper",
   "page": {
@@ -13,9 +13,9 @@
       "type": "modonomicon:none"
     },
     "id": "recipe_copper",
-    "recipe_id_1": "principiamagica:crystallisation/copper_ingot"
+    "recipe_id_1": "principiamagica:crystallisation/ore_kernel_copper_from_raw"
   },
-  "sort_number": 3,
+  "sort_number": 4,
   "title": {
     "translate": "book.principiamagica.principia.khemia.metal_refining.tab.recipe_copper.title"
   }

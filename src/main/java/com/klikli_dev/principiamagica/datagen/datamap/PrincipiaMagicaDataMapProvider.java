@@ -16,6 +16,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.data.DataMapProvider;
@@ -88,6 +89,11 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
         offerings.add(Items.GOLD_INGOT.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
         offerings.add(Items.BLAZE_ROD.builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(glaze, 1), link(ash, 1)), false);
 
+        // The vanilla ore kernels dissolve like the ingots of their metal, the same chain and tier. The modded kernels have no offering.
+        offerings.add(oreKernel("iron").builtInRegistryHolder(), offering(ValueTier.REFINED, link(silt, 1), link(ash, 1)), false);
+        offerings.add(oreKernel("copper").builtInRegistryHolder(), offering(ValueTier.REFINED, link(sap, 1), link(silt, 1), link(ash, 1)), false);
+        offerings.add(oreKernel("gold").builtInRegistryHolder(), offering(ValueTier.PRECIOUS, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
+
         // Pottery sherds (the #minecraft:decorated_pot_sherds tag). Each one holds a compound natively, which makes it a shortcut
         // for the Principle it is made of. Every sherd has its own chain, and none of them uses an Exalted principle (T2).
         Holder<Principle> loam = PrincipleRegistry.LOAM;
@@ -125,6 +131,14 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
 
     private static Link link(Holder<Principle> principle, int multiplicity) {
         return new Link(principle, multiplicity);
+    }
+
+    private static Item oreKernel(String metal) {
+        return ItemRegistry.ORE_KERNELS.stream()
+                .map(kernel -> kernel.get())
+                .filter(kernel -> kernel.metal().name().equals(metal))
+                .findFirst()
+                .orElseThrow();
     }
 
     private static Offering offering(ValueTier tier, Link... links) {

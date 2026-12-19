@@ -1,0 +1,44 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/platinum"
+      }
+    },
+    {
+      "type": "principiamagica:tags_intersect",
+      "a": "c:ores/platinum",
+      "b": "c:ore_rates/sparse"
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "byproduct": {
+    "candidates": [
+      "principiamagica:ore_kernel_nickel"
+    ],
+    "chance": 0.25
+  },
+  "chain": [
+    {
+      "principle": "principiamagica:glaze"
+    },
+    {
+      "principle": "principiamagica:gleam"
+    }
+  ],
+  "ka": 500,
+  "result": {
+    "count": 1,
+    "id": "principiamagica:ore_kernel_platinum"
+  },
+  "seed": {
+    "neoforge:ingredient_type": "neoforge:intersection",
+    "children": [
+      "#c:ores/platinum",
+      "#c:ore_rates/sparse"
+    ]
+  },
+  "time": 200
+}

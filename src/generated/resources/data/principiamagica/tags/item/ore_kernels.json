@@ -1,0 +1,16 @@
+{
+  "values": [
+    "principiamagica:ore_kernel_iron",
+    "principiamagica:ore_kernel_copper",
+    "principiamagica:ore_kernel_gold",
+    "principiamagica:ore_kernel_tin",
+    "principiamagica:ore_kernel_lead",
+    "principiamagica:ore_kernel_silver",
+    "principiamagica:ore_kernel_nickel",
+    "principiamagica:ore_kernel_zinc",
+    "principiamagica:ore_kernel_osmium",
+    "principiamagica:ore_kernel_uranium",
+    "principiamagica:ore_kernel_aluminum",
+    "principiamagica:ore_kernel_platinum"
+  ]
+}

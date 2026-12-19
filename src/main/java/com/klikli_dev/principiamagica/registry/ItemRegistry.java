@@ -23,6 +23,8 @@ import com.klikli_dev.principiamagica.content.item.NatronPelletsItem;
 import com.klikli_dev.principiamagica.content.item.SandalsItem;
 import com.klikli_dev.principiamagica.content.item.UnguentSalveItem;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
+import com.klikli_dev.principiamagica.content.kernel.OreKernelItem;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
@@ -43,6 +45,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.equipment.ArmorType;
+import java.util.List;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -304,6 +307,13 @@ public class ItemRegistry {
 
     public static final DeferredItem<SeekingScarabItem> SEEKING_SCARAB = ITEMS.registerItem("seeking_scarab",
             p -> new SeekingScarabItem(p.stacksTo(1).component(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.EMPTY)));
+
+    /**
+     * The ore kernels, one per metal in {@link OreKernels#METALS}. Crystallised from ore in the Imbuing Trough, smelted into the ingot of the metal.
+     */
+    public static final List<DeferredItem<OreKernelItem>> ORE_KERNELS = OreKernels.METALS.stream()
+            .map(metal -> ITEMS.registerItem(OreKernels.itemName(metal), p -> new OreKernelItem(p.stacksTo(MATERIAL_STACK_SIZE), metal)))
+            .toList();
 
     /**
      * A plain item with the given maximum stack size.

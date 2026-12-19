@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.datagen.lang;
 
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
@@ -532,6 +533,12 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.kohl_makeup", "Kohl Makeup");
         this.add("effect.principiamagica.sight", "Sight");
         this.add("item.principiamagica.brass_ingot", "Brass Ingot");
+        for (int i = 0; i < OreKernels.METALS.size(); i++) {
+            String metal = OreKernels.METALS.get(i).name();
+            String title = Character.toUpperCase(metal.charAt(0)) + metal.substring(1);
+            this.add("item." + PrincipiaMagica.MODID + "." + OreKernels.itemName(OreKernels.METALS.get(i)), title + " Ore Kernel");
+            this.addTooltip(ItemRegistry.ORE_KERNELS.get(i), "Crystallised from metal or ore in the Imbuing Trough. Smelts or blasts into one " + metal + " ingot.");
+        }
         this.add("item.principiamagica.brass_nugget", "Brass Nugget");
         this.add("block.principiamagica.brass_block", "Block of Brass");
         this.add("item.principiamagica.wet_axiom_of_harvest", "Wet Axiom of Harvest");
@@ -814,6 +821,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("jei.principiamagica.imbuing.cost_per_item", "%s Ka per item");
         this.add("jei.principiamagica.crystallisation", "Crystallisation");
         this.add("jei.principiamagica.crystallisation.ka", "%s Ka");
+        this.add("jei.principiamagica.crystallisation.chance", "%s%%");
+        this.add("jei.principiamagica.crystallisation.byproduct", "%s%% chance of also making %s");
         this.add("jei.principiamagica.time_at_full_light", "%s s at full light");
         this.add("jei.principiamagica.time", "%s s");
         this.add("gui.principiamagica.golem.status_hint.no_purpose", "Give it an axiom");

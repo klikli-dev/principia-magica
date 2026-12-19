@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/gold"
+      }
+    }
+  ],
+  "type": "principiamagica:ore_kernel_smelting",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "ingot": "#c:ingots/gold",
+  "ingredient": "principiamagica:ore_kernel_gold"
+}

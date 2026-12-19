@@ -29,6 +29,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
@@ -273,7 +274,18 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Raw iron and Shard crystallise into two iron ingots. Shard weighs 2, so the 500 Ka are 250 mB of Shard, which the tank loses in full.
+     * The ore kernel item of the metal, see {@link ItemRegistry#ORE_KERNELS}.
+     */
+    private static Item kernel(String metal) {
+        return ItemRegistry.ORE_KERNELS.stream()
+                .map(kernel -> kernel.get())
+                .filter(kernel -> kernel.metal().name().equals(metal))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    /**
+     * Raw iron and Shard crystallise into two iron ore kernels. Shard weighs 2, so the 500 Ka are 250 mB of Shard, which the tank loses in full.
      */
     public static void crystallisationIronWithSeed(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
@@ -281,9 +293,9 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.ofVolume(SHARD, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 10, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_iron_from_raw") + 10, () -> {
                 ItemStack output = slab.getOutput();
-                helper.assertTrue(output.is(Items.IRON_INGOT) && output.getCount() == 2, "The seed should crystallise into two iron ingots, output is " + output);
+                helper.assertTrue(output.is(kernel("iron")) && output.getCount() == 2, "The seed should crystallise into two iron kernels, output is " + output);
                 helper.assertTrue(slab.getInput().isEmpty(), "The seed should be used up, input is " + slab.getInput());
                 helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all 250 mB of Shard, holds " + slab.getLibation());
                 helper.succeed();
@@ -338,9 +350,9 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.fromKa(LOAM_ASH, 500));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/copper_ingot") + 10, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_copper_from_raw") + 10, () -> {
                 ItemStack output = slab.getOutput();
-                helper.assertTrue(output.is(Items.COPPER_INGOT) && output.getCount() == 2, "Raw copper should crystallise into two copper ingots, output is " + output);
+                helper.assertTrue(output.is(kernel("copper")) && output.getCount() == 2, "Raw copper should crystallise into two copper kernels, output is " + output);
                 helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all of the Loam Ash, holds " + slab.getLibation());
                 helper.succeed();
             });
@@ -356,9 +368,9 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.fromKa(GLAZE_GLEAM, 1000));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_GOLD));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/gold_ingot") + 10, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_gold_from_raw") + 10, () -> {
                 ItemStack output = slab.getOutput();
-                helper.assertTrue(output.is(Items.GOLD_INGOT) && output.getCount() == 2, "Raw gold should crystallise into two gold ingots, output is " + output);
+                helper.assertTrue(output.is(kernel("gold")) && output.getCount() == 2, "Raw gold should crystallise into two gold kernels, output is " + output);
                 helper.assertTrue(slab.getLibation().isEmpty(), "1000 Ka should use all of the Glaze Gleam, holds " + slab.getLibation());
                 helper.succeed();
             });
@@ -374,7 +386,7 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/copper_ingot") + 60, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_copper_from_raw") + 60, () -> {
                 helper.assertTrue(slab.getOutput().isEmpty(), "A wrong chain should not crystallise, output is " + slab.getOutput());
                 helper.assertTrue(slab.getInput().is(Items.RAW_COPPER), "The seed should stay in the input, input is " + slab.getInput());
                 helper.assertTrue(slab.getLibation().volume() == 250, "A refused crystallisation should keep the libation, holds " + slab.getLibation());
@@ -394,7 +406,7 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.ofVolume(SHARD, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 60, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_iron_from_raw") + 60, () -> {
                 helper.assertTrue(slab.getOutput().isEmpty(), "Nothing should crystallise in the dark, output is " + slab.getOutput());
                 helper.assertTrue(slab.getLibation().volume() == 250, "The libation should keep its Ka in the dark, holds " + slab.getLibation());
                 helper.assertTrue(slab.blockedReason() == Outcome.Reason.NO_LIGHT, "The slab should say it needs light, reason " + slab.blockedReason());

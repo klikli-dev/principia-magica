@@ -31,6 +31,7 @@ import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.ConditionRegistry;
 import com.klikli_dev.principiamagica.registry.CreativeModeTabRegistry;
 import com.klikli_dev.principiamagica.registry.CriterionTriggerRegistry;
 import com.klikli_dev.principiamagica.registry.CropHandlerRegistry;
@@ -102,6 +103,7 @@ public class PrincipiaMagica {
         PrincipleRegistry.PRINCIPLES.register(modEventBus);
         CriterionTriggerRegistry.CRITERION_TRIGGERS.register(modEventBus);
         RecipeSerializerRegistry.RECIPE_SERIALIZERS.register(modEventBus);
+        ConditionRegistry.CONDITIONS.register(modEventBus);
         RecipeTypeRegistry.RECIPE_TYPES.register(modEventBus);
 
         modEventBus.addListener(PrincipiaMagicaRegistries::onRegisterRegistries);

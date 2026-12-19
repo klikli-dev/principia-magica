@@ -8,6 +8,8 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientHelper;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientRenderer;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientType;
@@ -28,6 +30,8 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IExtraIngredientRegistration;
@@ -37,12 +41,16 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleItemRecipe;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -129,7 +137,45 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         registration.addRecipes(JeiRecipeTypes.DISSOLUTION, dissolutions());
         registration.addRecipes(JeiRecipeTypes.DRYING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.DRYING.get())));
         registration.addRecipes(JeiRecipeTypes.IMBUING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.IMBUING.get())));
-        registration.addRecipes(JeiRecipeTypes.CRYSTALLISATION, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.CRYSTALLISATION.get())));
+
+        // A seed without items, like dense gold ore in a metal whose rate tag misses it, never matches: its recipe is not listed.
+        List<RecipeHolder<CrystallisationRecipe>> crystallisations = ClientRecipes.byType(RecipeTypeRegistry.CRYSTALLISATION.get()).stream()
+                .filter(holder -> holder.value().hasSeedItems())
+                .toList();
+        registration.addRecipes(JeiRecipeTypes.CRYSTALLISATION, crystallisations);
+
+        // The kernels that no crystallisation makes cannot be obtained, so they are removed from the ingredient list. The active set is refreshed
+        // from the same recipes that are listed, so the two agree whatever order the recipes arrived in.
+        OreKernels.refreshActive(OreKernels.Side.CLIENT, crystallisations.stream().map(RecipeHolder::value).toList());
+        // Valid here: JEI builds its ingredient index before it registers recipes, and the runtime's ingredient filter is built after this,
+        // so the kernels are gone from the list the player sees. Hiding recipes needs the runtime, see onRuntimeAvailable.
+        List<ItemStack> inactiveKernels = ItemRegistry.ORE_KERNELS.stream()
+                .map(kernel -> kernel.get())
+                .filter(kernel -> !OreKernels.isActive(OreKernels.Side.CLIENT, kernel))
+                .map(ItemStack::new)
+                .toList();
+        registration.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, inactiveKernels);
+    }
+
+    /**
+     * Hides the smelting and blasting recipes of the kernels that no crystallisation makes, so JEI does not show a route to an ingot from a kernel
+     * the player cannot get. Recipe hiding is on the runtime's recipe manager, so it happens here, once the runtime exists.
+     */
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        var recipes = jeiRuntime.getRecipeManager();
+        recipes.hideRecipes(RecipeTypes.SMELTING, inactiveKernelCooking(RecipeType.SMELTING));
+        recipes.hideRecipes(RecipeTypes.BLASTING, inactiveKernelCooking(RecipeType.BLASTING));
+    }
+
+    /**
+     * @return the synced cooking recipes whose ingredient is a kernel that no crystallisation makes.
+     */
+    private static <T extends SingleItemRecipe> List<RecipeHolder<T>> inactiveKernelCooking(RecipeType<T> type) {
+        return ClientRecipes.byType(type).stream()
+                .filter(holder -> holder.value().input().items()
+                        .anyMatch(ingredient -> OreKernels.isKernel(ingredient.value()) && !OreKernels.isActive(OreKernels.Side.CLIENT, ingredient.value())))
+                .toList();
     }
 
     /**

@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/osmium"
+      }
+    },
+    {
+      "type": "principiamagica:tag_difference",
+      "base": "c:ores/osmium",
+      "subtracted": [
+        "c:ore_rates/dense",
+        "c:ore_rates/sparse"
+      ]
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "chain": [
+    {
+      "principle": "principiamagica:shard"
+    }
+  ],
+  "ka": 500,
+  "result": {
+    "count": 2,
+    "id": "principiamagica:ore_kernel_osmium"
+  },
+  "seed": {
+    "neoforge:ingredient_type": "neoforge:difference",
+    "base": "#c:ores/osmium",
+    "subtracted": {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        "#c:ore_rates/dense",
+        "#c:ore_rates/sparse"
+      ]
+    }
+  },
+  "time": 400
+}

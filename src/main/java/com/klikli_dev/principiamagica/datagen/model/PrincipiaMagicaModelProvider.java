@@ -62,6 +62,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     protected void registerModels(@NotNull BlockModelGenerators blockModels, @NotNull ItemModelGenerators itemModels) {
         GolemItemModels.register(itemModels);
         ScarabItemModels.register(itemModels);
+        OreKernelModels.register(itemModels);
         itemModels.generateFlatItem(ItemRegistry.COPPER_STYLUS.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ItemRegistry.SCRIBES_BRUSH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ItemRegistry.ENCRUSTED_RELIC.get(), ModelTemplates.FLAT_ITEM);

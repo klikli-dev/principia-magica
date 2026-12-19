@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.archaeology.seal.Attunement;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
@@ -98,6 +99,12 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.BRASS_INGOT.get());
                 output.accept(ItemRegistry.BRASS_NUGGET.get());
                 output.accept(ItemRegistry.BRASS_BLOCK.get());
+                // Only the ore kernels that a crystallisation makes: a metal without its mod's ores has no kernel to list, see OreKernels.
+                for (var kernel : ItemRegistry.ORE_KERNELS) {
+                    if (OreKernels.isActive(OreKernels.Side.CLIENT, kernel.get())) {
+                        output.accept(kernel.get());
+                    }
+                }
                 output.accept(ItemRegistry.UNFIRED_CLAY_LAMP.get());
                 output.accept(ItemRegistry.CLAY_LAMP.get());
                 output.accept(ItemRegistry.GLAZED_LAMP.get());

@@ -573,6 +573,45 @@
         }
       ],
       "tier": "trace"
+    },
+    "principiamagica:ore_kernel_copper": {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "refined"
+    },
+    "principiamagica:ore_kernel_gold": {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        },
+        {
+          "principle": "principiamagica:ash"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "tier": "precious"
+    },
+    "principiamagica:ore_kernel_iron": {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "tier": "refined"
     }
   }
 }

@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.datagen.tag;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -57,6 +58,11 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
         this.tag(RAW_MEAT_OR_FISH)
                 .addTag(Tags.Items.FOODS_RAW_MEAT)
                 .addTag(Tags.Items.FOODS_RAW_FISH);
+
+        var oreKernels = this.tag(OreKernels.ITEM_TAG);
+        for (var kernel : ItemRegistry.ORE_KERNELS) {
+            oreKernels.add(kernel.get());
+        }
 
         this.tag(INGOTS_BRASS)
                 .add(ItemRegistry.BRASS_INGOT.get());

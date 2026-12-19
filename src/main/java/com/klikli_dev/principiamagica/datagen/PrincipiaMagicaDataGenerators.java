@@ -25,6 +25,7 @@ import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.datagen.recipe.CookingRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.ShapedRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.ShapelessRecipeProvider;
+import com.klikli_dev.principiamagica.datagen.recipe.OreKernelRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.PrincipleRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.sound.PrincipiaMagicaSoundDefinitionsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaBlockTagsProvider;
@@ -72,6 +73,7 @@ public class PrincipiaMagicaDataGenerators {
         generator.addProvider(true, new ShapelessRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new CookingRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipleRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new OreKernelRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaDataMapProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaGlobalLootModifierProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new DatapackBuiltinEntriesProvider(generator.getPackOutput(), event.getLookupProvider(),

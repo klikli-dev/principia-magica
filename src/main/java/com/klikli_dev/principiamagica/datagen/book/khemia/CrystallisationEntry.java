@@ -21,7 +21,7 @@ public class CrystallisationEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "salt and metal grown out of water");
-        this.notebookPage("notebook", "Crystallisation runs in the Imbuing Trough: the libation must be the recipe's exact chain with enough Ka, and a seed item sits in the input slot and is used up (raw ores give 2 ingots; sand gives 1 natron and a copper ingot gives 1 brass ingot, see their entries). It needs light, full speed at light 15, and takes 400 ticks at full light; the Ka it spends depends on the recipe (natron 100, brass 250, iron and copper 500, gold 1000).");
+        this.notebookPage("notebook", "Crystallisation runs in the Imbuing Trough: the libation must be the recipe's exact chain with enough Ka, and a seed item sits in the input slot and is used up (raw metal gives 2 ore kernels, sand gives 1 natron and a copper ingot gives 1 brass ingot, see their entries). A crystallisation may also make a second item, with a chance. Crystallisation needs light and is faster in brighter light; the more Ka a recipe spends, the longer it takes.");
     }
 
     @Override

@@ -191,20 +191,10 @@ public class PrincipleRecipeProvider implements DataProvider {
         }
     }
 
+    /**
+     * The ores of the metals are crystallised into their kernels, see {@link OreKernelRecipeProvider}. The recipes here are the other seeds.
+     */
     private void crystallisations(BiConsumer<Identifier, Recipe<?>> consumer) {
-        // Shard is the light union of Silt and Ash, so the ores need the Wabet Basin's union before they refine.
-        this.crystallisation(consumer, "iron_ingot", Ingredient.of(Items.RAW_IRON),
-                Chain.of(link(PrincipleRegistry.SHARD, 1)), 500,
-                Items.IRON_INGOT, 2);
-
-        this.crystallisation(consumer, "copper_ingot", Ingredient.of(Items.RAW_COPPER),
-                Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.ASH, 1)), 500,
-                Items.COPPER_INGOT, 2);
-
-        this.crystallisation(consumer, "gold_ingot", Ingredient.of(Items.RAW_GOLD),
-                Chain.of(link(PrincipleRegistry.GLAZE, 1), link(PrincipleRegistry.GLEAM, 1)), 1000,
-                Items.GOLD_INGOT, 2);
-
         // Natron is the sand refined by the Imbuing Trough: the same chain as sand dissolves to, with the light union of Gleam.
         this.crystallisation(consumer, "natron", Ingredient.of(this.items.getOrThrow(ItemTags.SAND)),
                 Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.ASH, 1), link(PrincipleRegistry.GLEAM, 1)), 100,

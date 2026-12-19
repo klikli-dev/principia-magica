@@ -4,7 +4,7 @@
     "type": "modonomicon:none"
   },
   "icon": {
-    "id": "minecraft:iron_ingot"
+    "id": "principiamagica:ore_kernel_iron"
   },
   "id": "recipe_iron",
   "page": {
@@ -13,7 +13,7 @@
       "type": "modonomicon:none"
     },
     "id": "recipe_iron",
-    "recipe_id_1": "principiamagica:crystallisation/iron_ingot"
+    "recipe_id_1": "principiamagica:crystallisation/ore_kernel_iron_from_raw"
   },
   "sort_number": 1,
   "title": {

@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/iron"
+      }
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "byproduct": {
+    "candidates": [
+      "principiamagica:ore_kernel_nickel",
+      "principiamagica:ore_kernel_copper",
+      "principiamagica:ore_kernel_osmium"
+    ],
+    "chance": 0.1
+  },
+  "chain": [
+    {
+      "principle": "principiamagica:shard"
+    }
+  ],
+  "ka": 500,
+  "result": {
+    "count": 2,
+    "id": "principiamagica:ore_kernel_iron"
+  },
+  "seed": "#c:raw_materials/iron",
+  "time": 400
+}

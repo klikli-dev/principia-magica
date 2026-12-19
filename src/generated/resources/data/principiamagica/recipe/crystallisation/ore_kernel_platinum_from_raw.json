@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/platinum"
+      }
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "byproduct": {
+    "candidates": [
+      "principiamagica:ore_kernel_nickel"
+    ],
+    "chance": 0.1
+  },
+  "chain": [
+    {
+      "principle": "principiamagica:glaze"
+    },
+    {
+      "principle": "principiamagica:gleam"
+    }
+  ],
+  "ka": 1000,
+  "result": {
+    "count": 2,
+    "id": "principiamagica:ore_kernel_platinum"
+  },
+  "seed": "#c:raw_materials/platinum",
+  "time": 400
+}

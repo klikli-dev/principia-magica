@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutHost;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
@@ -35,6 +36,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,6 +52,7 @@ import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
+import static com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughItemHandler.BYPRODUCT;
 import static com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughItemHandler.INPUT;
 import static com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughItemHandler.OUTPUT;
 
@@ -106,6 +109,13 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
      */
     public ItemStack getOutput() {
         return this.stackOf(OUTPUT);
+    }
+
+    /**
+     * @return the byproduct of a crystallisation in the byproduct slot, may be empty.
+     */
+    public ItemStack getByproduct() {
+        return this.stackOf(BYPRODUCT);
     }
 
     /**
@@ -215,7 +225,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
             return InteractionResult.SUCCESS;
         }
 
-        int slot = this.items.getResource(OUTPUT).isEmpty() ? INPUT : OUTPUT;
+        int slot = !this.items.getResource(OUTPUT).isEmpty() ? OUTPUT : !this.items.getResource(BYPRODUCT).isEmpty() ? BYPRODUCT : INPUT;
         if (this.items.getResource(slot).isEmpty()) {
             return InteractionResult.PASS;
         }
@@ -370,7 +380,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
             this.setStatus(Reason.NO_LIGHT);
             return;
         }
-        if (!this.canMergeOutput(result)) {
+        if (!this.canMergeOutput(result) || !this.canMergeByproduct(recipe)) {
             this.process.pause();
             this.setStatus(Reason.OUTPUT_FULL);
             return;
@@ -381,8 +391,20 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     /**
-     * Uses up the seed and takes the Ka from the libation, and puts the result into the output. Nothing is consumed unless the whole result is
-     * delivered, the same guard as the imbuing. Runs when the crystallisation completes.
+     * The byproduct slot must take the byproduct the recipe can make before the crystallisation starts, so that a completed crystallisation
+     * that rolls the byproduct can always deliver it. The trough waits with {@link Reason#OUTPUT_FULL} until the slot is free. A recipe without
+     * a byproduct, or with none available, needs no room.
+     *
+     * @return true if the byproduct slot takes the byproduct of the recipe, or the recipe makes none.
+     */
+    private boolean canMergeByproduct(CrystallisationRecipe recipe) {
+        return recipe.byproductCandidate(OreKernels.Side.SERVER).map(candidate -> this.canMergeInto(BYPRODUCT, candidate.create())).orElse(true);
+    }
+
+    /**
+     * Uses up the seed and takes the Ka from the libation, and puts the result into the output. The byproduct is rolled, and put into the
+     * byproduct slot if the roll hits. Nothing is consumed unless the whole result and the byproduct are delivered, the same guard as the
+     * imbuing. Runs when the crystallisation completes.
      */
     private void completeCrystallisation(Level level, BlockPos pos, CrystallisationRecipe recipe) {
         Libation libation = this.tank.libation();
@@ -391,12 +413,19 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         }
         ItemStack seed = this.getInput();
         ItemStack result = recipe.assemble(new CrystallisationInput(seed, libation));
+        ItemStack byproduct = recipe.rollByproduct(level.getRandom(), OreKernels.Side.SERVER).map(ItemStackTemplate::create).orElse(ItemStack.EMPTY);
         boolean usesSeed = recipe.seed().isPresent();
         try (Transaction transaction = Transaction.open(null)) {
             int extracted = usesSeed ? this.items.extract(INPUT, ItemResource.of(seed), 1, transaction) : 1;
             int inserted = this.items.insert(OUTPUT, ItemResource.of(result), result.getCount(), transaction);
             if (extracted != 1 || inserted != result.getCount()) {
                 return;
+            }
+            if (!byproduct.isEmpty()) {
+                int insertedByproduct = this.items.insert(BYPRODUCT, ItemResource.of(byproduct), byproduct.getCount(), transaction);
+                if (insertedByproduct != byproduct.getCount()) {
+                    return;
+                }
             }
             transaction.commit();
         }
@@ -427,15 +456,22 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
      * whose count exceeds its stack size, never fits, so the imbuing waits instead of consuming the input.
      */
     public boolean canMergeOutput(ItemStack result) {
-        if (result.isEmpty() || result.getCount() > result.getMaxStackSize()) {
+        return this.canMergeInto(OUTPUT, result);
+    }
+
+    /**
+     * @return true if the whole stack fits into the slot, merged with what the slot holds.
+     */
+    private boolean canMergeInto(int slot, ItemStack stack) {
+        if (stack.isEmpty() || stack.getCount() > stack.getMaxStackSize()) {
             return false;
         }
-        ItemStack output = this.getOutput();
-        if (output.isEmpty()) {
+        ItemStack current = this.stackOf(slot);
+        if (current.isEmpty()) {
             return true;
         }
-        return ItemStack.isSameItemSameComponents(output, result)
-                && output.getCount() + result.getCount() <= output.getMaxStackSize();
+        return ItemStack.isSameItemSameComponents(current, stack)
+                && current.getCount() + stack.getCount() <= current.getMaxStackSize();
     }
 
     private void setStatus(@Nullable Reason reason) {
@@ -458,7 +494,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        this.dropItems(this.getInput(), this.getOutput());
+        this.dropItems(this.getInput(), this.getOutput(), this.getByproduct());
     }
 
     @Override
@@ -497,17 +533,17 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     /**
-     * Holds the input and the output. Changes sync to the clients at once, as the items are visible. Only items that an imbuing
-     * recipe takes are valid in the input slot.
+     * Holds the input, the output and the byproduct. Changes sync to the clients at once, as the items are visible. Only items that an imbuing
+     * or crystallisation recipe takes are valid in the input slot. The output and byproduct are filled by the trough only.
      */
     private final class ItemHandler extends ItemStacksResourceHandler {
         private ItemHandler() {
-            super(2);
+            super(3);
         }
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return index == OUTPUT || (ImbuingTroughBlockEntity.this.level != null
+            return index == OUTPUT || index == BYPRODUCT || (ImbuingTroughBlockEntity.this.level != null
                     && (LibationUtils.imbuingAccepts(ImbuingTroughBlockEntity.this.level, resource.toStack())
                     || LibationUtils.crystallisationAccepts(ImbuingTroughBlockEntity.this.level, resource.toStack())));
         }
