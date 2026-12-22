@@ -659,6 +659,39 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_SNEAK_CLICK_KEEPS_THE_CONE_BURNING =
             TEST_FUNCTIONS.register("censer_sneak_click_keeps_the_cone_burning", () -> CenserGameTests::sneakClickKeepsTheConeBurning);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_HEALING_FOLLOWS_SAP =
+            TEST_FUNCTIONS.register("censer_healing_follows_sap", () -> CenserGameTests::healingFollowsSap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_SAP_GLEAM_SILT_KEEP_THEIR_EFFECTS =
+            TEST_FUNCTIONS.register("censer_sap_gleam_silt_keep_their_effects", () -> CenserGameTests::sapGleamSiltKeepTheirEffects);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_RUNS_HARMFUL_EFFECTS_OUT_FASTER =
+            TEST_FUNCTIONS.register("censer_ash_runs_harmful_effects_out_faster", () -> CenserGameTests::ashRunsHarmfulEffectsOutFaster);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_RUNS_HIDDEN_HARMFUL_EFFECTS_OUT_FASTER =
+            TEST_FUNCTIONS.register("censer_ash_runs_hidden_harmful_effects_out_faster", () -> CenserGameTests::ashRunsHiddenHarmfulEffectsOutFaster);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_LEAVES_OTHER_EFFECTS_ALONE =
+            TEST_FUNCTIONS.register("censer_ash_leaves_other_effects_alone", () -> CenserGameTests::ashLeavesOtherEffectsAlone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_KEEPS_AMPLIFIER_AND_FLAGS =
+            TEST_FUNCTIONS.register("censer_ash_keeps_amplifier_and_flags", () -> CenserGameTests::ashKeepsAmplifierAndFlags);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_DOES_NOT_REACH_OUT_OF_RANGE =
+            TEST_FUNCTIONS.register("censer_ash_does_not_reach_out_of_range", () -> CenserGameTests::ashDoesNotReachPlayersOutOfRange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_SEVERANCES_DO_NOT_STACK =
+            TEST_FUNCTIONS.register("censer_severances_do_not_stack", () -> CenserGameTests::severancesOfSeveralCensersDoNotStack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_DEALS_NO_MORE_DAMAGE_WITH_POISON =
+            TEST_FUNCTIONS.register("censer_ash_deals_no_more_damage_with_poison", () -> CenserGameTests::ashDealsNoMoreDamageWithPoison);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_EXTINGUISHED_CUTS_NOTHING =
+            TEST_FUNCTIONS.register("censer_extinguished_cuts_nothing", () -> CenserGameTests::extinguishedCenserCutsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_LIT_WITH_ASH_CUTS_HARMFUL_EFFECT =
+            TEST_FUNCTIONS.register("censer_lit_with_ash_cuts_harmful_effect", () -> CenserGameTests::litCenserWithAshCutsHarmfulEffect);
+
     // --- Glazed lamp ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_RIGHT_CLICK_TOGGLES =
@@ -2263,6 +2296,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE, environment, structure, 40, 0);
         registerTest(event, CENSER_DOUSED_CONE_KEEPS_REMAINING_BURN, environment, structure, 200, 0);
         registerTest(event, CENSER_SNEAK_CLICK_KEEPS_THE_CONE_BURNING, environment, structure, 40, 0);
+        registerTest(event, CENSER_HEALING_FOLLOWS_SAP, environment, structure, 40, 0);
+        registerTest(event, CENSER_SAP_GLEAM_SILT_KEEP_THEIR_EFFECTS, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_RUNS_HARMFUL_EFFECTS_OUT_FASTER, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_RUNS_HIDDEN_HARMFUL_EFFECTS_OUT_FASTER, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_LEAVES_OTHER_EFFECTS_ALONE, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_KEEPS_AMPLIFIER_AND_FLAGS, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_DOES_NOT_REACH_OUT_OF_RANGE, environment, structure, 40, 0);
+        registerTest(event, CENSER_SEVERANCES_DO_NOT_STACK, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_DEALS_NO_MORE_DAMAGE_WITH_POISON, environment, structure, 40, 0);
+        registerTest(event, CENSER_EXTINGUISHED_CUTS_NOTHING, environment, structure, 100, 0);
+        registerTest(event, CENSER_LIT_WITH_ASH_CUTS_HARMFUL_EFFECT, environment, structure, 100, 0);
         registerTest(event, GLAZED_LAMP_RIGHT_CLICK_TOGGLES, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_GLEAM_REPELS_WITHIN_EIGHT_BLOCKS, environment, structure, 120, 0);
         registerTest(event, GLAZED_LAMP_GLEAM_TWO_REPELS_WITHIN_TEN_BLOCKS, environment, structure, 120, 0);

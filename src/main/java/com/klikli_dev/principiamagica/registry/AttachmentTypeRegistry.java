@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
+import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
 import com.klikli_dev.principiamagica.content.sight.KohlPerks;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.readings.ReadingsData;
@@ -44,5 +45,13 @@ public class AttachmentTypeRegistry {
             () -> AttachmentType.builder(() -> KohlPerks.EMPTY)
                     .serialize(KohlPerks.CODEC)
                     .sync((holder, to) -> holder == to, KohlPerks.STREAM_CODEC)
+                    .build());
+
+    /**
+     * The Ash a censer last cut the player's harmful effects with, and in which game time, so the censers nearby do not stack their cuts,
+     * see {@link CenserBlockEntity#severAilments}. Not saved and not synced: it only lasts over the game time of one cut.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<CenserBlockEntity.AshSeverance>> ASH_SEVERANCE = ATTACHMENT_TYPES.register("ash_severance",
+            () -> AttachmentType.builder(() -> CenserBlockEntity.AshSeverance.NONE)
                     .build());
 }

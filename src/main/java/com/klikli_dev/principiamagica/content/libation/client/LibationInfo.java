@@ -230,7 +230,9 @@ public final class LibationInfo {
 
     /**
      * The rows of the censer: the cone it burns with the time the cone has left, counting down while it burns, and its range. An empty
-     * censer says so and names the way to light it. The hints name the right-click that douses it and the shift-click that shows its range.
+     * censer says so and names the way to light it. Then its effects while it burns: the Regeneration it gives the players in range, the
+     * crop growth tries of Sap and, with Ash, how much faster the harmful effects of the players run out. Unlit, each effect says it is
+     * off, the way the lamp does. The hints name the right-click that douses it and the shift-click that shows its range.
      * The shift-click only reaches the censer with an empty hand, as vanilla skips the use of a block on a sneak-click with an item in hand.
      *
      * @param held the item in the player's main hand, or null if there is none.
@@ -239,13 +241,14 @@ public final class LibationInfo {
     private static List<InfoRow> censerRows(CenserBlockEntity censer, @Nullable ItemStack held) {
         List<InfoRow> rows = new ArrayList<>();
         ItemStack cone = censer.getCone();
+        boolean lit = censer.isBurning();
         if (cone.isEmpty()) {
             rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.censer.empty")));
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.light", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         } else {
             rows.add(InfoRow.withItem(cone, cone.getHoverName()));
             int remaining = censer.burnTicks();
-            if (censer.isBurning()) {
+            if (lit) {
                 float fraction = remaining / (float) CenserBlockEntity.burnDuration(cone);
                 int seconds = (remaining + 19) / 20;
                 rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.censer.burning", seconds), Mth.clamp(fraction, 0.0F, 1.0F), BURN_COLOR));
@@ -255,6 +258,20 @@ public final class LibationInfo {
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.douse", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         }
         rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.censer.radius", censer.radius())));
+        if (!cone.isEmpty()) {
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.censer.regen", Component.translatable("enchantment.level." + (censer.regenAmplifier() + 1)))
+                    : Component.translatable("hud.principiamagica.censer.regen_off")));
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.censer.crops", CenserBlockEntity.cropAttempts(cone))
+                    : Component.translatable("hud.principiamagica.censer.crops_off")));
+            int ash = censer.ashStrength();
+            if (ash > 0) {
+                rows.add(InfoRow.plain(lit
+                        ? Component.translatable("hud.principiamagica.censer.ash", ash + 1)
+                        : Component.translatable("hud.principiamagica.censer.ash_off")));
+            }
+        }
         if (held == null || held.isEmpty()) {
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.range", KeyCombo.CROUCH_RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         }

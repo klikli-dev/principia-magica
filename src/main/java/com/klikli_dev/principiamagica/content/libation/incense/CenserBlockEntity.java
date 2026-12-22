@@ -9,11 +9,13 @@ import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +24,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -43,10 +46,14 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import java.util.Collection;
+import java.util.List;
+
 /**
  * The censer burns one incense cone at a time. A myrrh cone carries extra principles, see
- * {@link com.klikli_dev.principiamagica.content.chain.Imbuement}: Sap strengthens the crop growth, Gleam widens the
- * radius, Silt lengthens the burn and Ash strengthens the regeneration of players nearby. A plain cone burns with no
+ * {@link com.klikli_dev.principiamagica.content.chain.Imbuement}: Sap strengthens the crop growth and the regeneration of players
+ * nearby, Ash makes the harmful effects of players nearby run out faster, Gleam widens the radius, Silt lengthens the burn. A plain cone burns with no
  * extra principles. The cone and the remaining burn time are stored here. A cone is consumed only when it burns out: a doused or
  * broken censer gives it back with the burn time it has left, so a cone cannot be lit again for a full burn.
  */
@@ -64,6 +71,10 @@ public class CenserBlockEntity extends LibationBlockEntity {
     private static final int CROP_INTERVAL = 40;
     private static final int REGEN_INTERVAL = 20;
     private static final int REGEN_DURATION = 60;
+    /**
+     * How often, in game time, the Ash of the burning censers cuts the harmful effects of the players nearby.
+     */
+    public static final int SEVERANCE_INTERVAL = 20;
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final ItemStacksResourceHandler items = new ConeHandler();
@@ -116,7 +127,21 @@ public class CenserBlockEntity extends LibationBlockEntity {
      * @return the effect radius in blocks: the base radius plus one per Gleam of the cone.
      */
     public int radius() {
-        return BASE_RADIUS + strength(ImbuementStrength.GLEAM);
+        return radius(this.getCone());
+    }
+
+    /**
+     * @return the effect radius of the cone in blocks: the base radius plus one per Gleam.
+     */
+    public static int radius(ItemStack cone) {
+        return BASE_RADIUS + ImbuementStrength.strength(cone, ImbuementStrength.GLEAM);
+    }
+
+    /**
+     * @return the number of crop growth attempts of the cone every {@link #CROP_INTERVAL} ticks: three plus one per Sap.
+     */
+    public static int cropAttempts(ItemStack cone) {
+        return 3 + ImbuementStrength.strength(cone, ImbuementStrength.SAP);
     }
 
     /**
@@ -135,10 +160,17 @@ public class CenserBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the regeneration amplifier: Regeneration I, plus one per two Ash of the cone, capped at II.
+     * @return the regeneration amplifier of the censer's cone, see {@link #regenAmplifier(ItemStack)}.
      */
     public int regenAmplifier() {
-        return Math.min(1, strength(ImbuementStrength.ASH) / 2);
+        return regenAmplifier(this.getCone());
+    }
+
+    /**
+     * @return the regeneration amplifier of the cone: Regeneration I, and Regeneration II with two Sap. Every burning cone gives at least I.
+     */
+    public static int regenAmplifier(ItemStack cone) {
+        return Math.min(1, ImbuementStrength.strength(cone, ImbuementStrength.SAP) / 2);
     }
 
     private int strength(ResourceKey<Principle> primal) {
@@ -174,6 +206,90 @@ public class CenserBlockEntity extends LibationBlockEntity {
         if (this.tickCounter % CROP_INTERVAL == 0) {
             this.growCrops(level, pos);
         }
+        if (level instanceof ServerLevel serverLevel && serverLevel.getGameTime() % SEVERANCE_INTERVAL == 0) {
+            severAilments(serverLevel.players(), Vec3.atCenterOf(pos), this.radius(), serverLevel.getGameTime(), this.ashStrength());
+        }
+    }
+
+    /**
+     * @return the strength of Ash in the censer's cone: every link makes the harmful effects of the players nearby run out one more time
+     * as fast, see {@link #severAilments}.
+     */
+    public int ashStrength() {
+        return this.strength(ImbuementStrength.ASH);
+    }
+
+    /**
+     * The Ash of a censer cuts the harmful effects of every player within the radius short. Each Ash link makes them run out one more time
+     * as fast: one Ash twice as fast, two Ash three times as fast. The cut is applied once every {@link #SEVERANCE_INTERVAL} ticks of the
+     * level's game time, on the remaining duration, see {@link #cutHarmfulEffects}.
+     * <p>
+     * Several censers do not stack: the strongest Ash in range of a player counts. The cut of a player is recorded with its game time in
+     * {@link AshSeverance}, and a censer only cuts what the strongest Ash so far in the same game time has not cut yet.
+     *
+     * @param players  the players of the level, the same players the healing reaches.
+     * @param center   the position of the censer.
+     * @param radius   the effect radius of the censer in blocks.
+     * @param gameTime the game time of the level. Only multiples of {@link #SEVERANCE_INTERVAL} cut.
+     * @param ash      the Ash of the censer's cone, 0 cuts nothing.
+     */
+    public static void severAilments(Collection<ServerPlayer> players, Vec3 center, double radius, long gameTime, int ash) {
+        if (ash <= 0 || gameTime % SEVERANCE_INTERVAL != 0) {
+            return;
+        }
+        for (ServerPlayer player : players) {
+            if (player.position().distanceToSqr(center) > radius * radius) {
+                continue;
+            }
+            AshSeverance applied = player.getData(AttachmentTypeRegistry.ASH_SEVERANCE.get());
+            int alreadyCut = applied.gameTime() == gameTime ? applied.ash() : 0;
+            if (ash <= alreadyCut) {
+                continue;
+            }
+            cutHarmfulEffects(player, (ash - alreadyCut) * SEVERANCE_INTERVAL);
+            player.setData(AttachmentTypeRegistry.ASH_SEVERANCE.get(), new AshSeverance(gameTime, ash));
+        }
+    }
+
+    /**
+     * Cuts the remaining duration of the harmful effects of the player by the given ticks. The effect and its hidden successors count down
+     * together, as vanilla counts them, so cutting every one of them by the same ticks keeps their order and runs the whole effect out
+     * faster.
+     * <p>
+     * The cut uses {@link MobEffectInstance#tickClient()}, which only counts the duration down and moves on to the hidden effect when it
+     * runs out. It applies no effect tick, so poison and wither deal no more damage than unshortened: a cut only skips ticks. The instance is
+     * changed in place, so its amplifier, flags, blend and attribute modifiers stay as they are. A cut never reaches zero: the last tick is
+     * left to vanilla, which expires the effect through the normal removal path with its events. Infinite and non-harmful effects are not cut.
+     * The player gets the changed effects synced, the way vanilla syncs an updated effect.
+     *
+     * @param player the player whose effects are cut.
+     * @param ticks  the ticks to cut from each effect, at most leaves the effect at one tick.
+     */
+    private static void cutHarmfulEffects(ServerPlayer player, int ticks) {
+        for (MobEffectInstance effect : List.copyOf(player.getActiveEffects())) {
+            if (effect.getEffect().value().getCategory() != MobEffectCategory.HARMFUL || effect.isInfiniteDuration()) {
+                continue;
+            }
+            int cut = Math.min(ticks, effect.getDuration() - 1);
+            if (cut <= 0) {
+                continue;
+            }
+            for (int tick = 0; tick < cut; tick++) {
+                effect.tickClient();
+            }
+            player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect, false));
+        }
+    }
+
+    /**
+     * The Ash severance of a player: the game time of the last cut and the Ash that cut it. Not saved and not synced: it only tells which
+     * censers already cut the player in that game time, see {@link #severAilments}.
+     *
+     * @param gameTime the game time of the cut.
+     * @param ash      the strongest Ash that cut the player at that game time.
+     */
+    public record AshSeverance(long gameTime, int ash) {
+        public static final AshSeverance NONE = new AshSeverance(-1L, 0);
     }
 
     /**
@@ -198,7 +314,7 @@ public class CenserBlockEntity extends LibationBlockEntity {
      */
     private void growCrops(Level level, BlockPos pos) {
         int radius = this.radius();
-        int attempts = 3 + this.strength(ImbuementStrength.SAP);
+        int attempts = cropAttempts(this.getCone());
         RandomSource random = level.getRandom();
         for (int attempt = 0; attempt < attempts; attempt++) {
             BlockPos target = pos.offset(
