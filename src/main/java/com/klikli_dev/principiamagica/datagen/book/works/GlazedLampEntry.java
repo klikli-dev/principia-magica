@@ -31,11 +31,12 @@ public class GlazedLampEntry extends PrincipiaEntryProvider {
                 .title("A lamp that needs no oil")
                 .description("Obtain a glazed lamp")
                 .obtain(ItemRegistry.GLAZED_LAMP.get()));
-        this.notebookPage("variants", "Glaze chain plus Gleam or Ash, once or twice, makes lamp variants instead of the base lamp; the extra principles stay in the lamp when it is broken and picked up.");
-        this.notebookPage("gleam", "Glaze chain plus Gleam: while lit, the lamp pushes hostile mobs away within 8 blocks with one Gleam link, and within 10 with two. Bosses and the warden do not move, and projectiles are not pushed.");
-        this.imbuingTab("recipe_gleam", "Glazed Lamp", "imbuing/glazed_lamp_gleam", "imbuing/glazed_lamp_gleam_2", ItemRegistry.GLAZED_LAMP.get());
-        this.notebookPage("ash", "Glaze chain plus Ash: while lit, the lamp speeds up the alchemy within 4 blocks by 25% per Ash link, up to twice as fast. It applies to the drying slab, libation slab, wabet basin, steeping jar, natron bed, alembic and imbuing trough. Machines that need light still need it.");
-        this.imbuingTab("recipe_ash", "Glazed Lamp", "imbuing/glazed_lamp_ash", "imbuing/glazed_lamp_ash_2", ItemRegistry.GLAZED_LAMP.get());
+        this.notebookPage("variants", "Glaze chain plus Gleam or Ash, once or twice, makes lamp variants instead of the base lamp: Gleam makes a Warding Lamp and two Gleam a Greater Warding Lamp, Ash makes a Kiln Lamp and two Ash a Greater Kiln Lamp. The extra principles stay in the lamp when it is broken and picked up.");
+        this.notebookPage("gleam", "Glaze chain plus Gleam makes a Warding Lamp: while lit, it pushes hostile mobs away within 8 blocks. With two Gleam, the Greater Warding Lamp pushes them away within 10 blocks. Bosses and the warden do not move, and projectiles are not pushed.");
+        // The tab shows the single and the doubled lamp, so its title names the family, not one of the two
+        this.imbuingTab("recipe_gleam", "Warding Lamps", "imbuing/glazed_lamp_gleam", "imbuing/glazed_lamp_gleam_2", ItemRegistry.GLAZED_LAMP.get());
+        this.notebookPage("ash", "Glaze chain plus Ash makes a Kiln Lamp: while lit, it speeds up the alchemy within 4 blocks by 25% per Ash link, up to twice as fast. Two Ash make a Greater Kiln Lamp, with twice the boost of a Kiln Lamp. It applies to the drying slab, libation slab, wabet basin, steeping jar, natron bed, alembic and imbuing trough. Machines that need light still need it.");
+        this.imbuingTab("recipe_ash", "Kiln Lamps", "imbuing/glazed_lamp_ash", "imbuing/glazed_lamp_ash_2", ItemRegistry.GLAZED_LAMP.get());
     }
 
     @Override

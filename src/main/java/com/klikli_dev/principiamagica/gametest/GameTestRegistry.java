@@ -711,6 +711,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN =
             TEST_FUNCTIONS.register("glazed_lamp_tier_two_unlit_does_not_burn", () -> GlazedLampGameTests::glazedLampTierTwoUnlitDoesNotBurn);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_NAMES_BY_TYPE =
+            TEST_FUNCTIONS.register("glazed_lamp_names_by_type", () -> GlazedLampGameTests::glazedLampNamesByType);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_ANVIL_NAME_WINS =
+            TEST_FUNCTIONS.register("glazed_lamp_anvil_name_wins", () -> GlazedLampGameTests::glazedLampAnvilNameWins);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_PICK_NAMES_PLACED_LAMP =
+            TEST_FUNCTIONS.register("glazed_lamp_pick_names_placed_lamp", () -> GlazedLampGameTests::glazedLampPickNamesPlacedLamp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_KEEPS_TYPE_WHEN_BROKEN_AND_PICKED_UP =
+            TEST_FUNCTIONS.register("glazed_lamp_keeps_type_when_broken_and_picked_up", () -> GlazedLampGameTests::glazedLampKeepsTypeWhenBrokenAndPickedUp);
+
     // --- Kiln boost of the Ash lamps on the timed alchemy ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_DRYING_SLAB =
@@ -2274,6 +2286,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GLAZED_LAMP_TIER_TWO_WITHOUT_ASH_DOES_NOT_BURN_UNDEAD, environment, structure, 400, 0);
         registerTest(event, GLAZED_LAMP_TIER_TWO_HELMET_PROTECTS, environment, structure, 1600, 0);
         registerTest(event, GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN, environment, structure, 400, 0);
+        registerTest(event, GLAZED_LAMP_NAMES_BY_TYPE, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_ANVIL_NAME_WINS, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_PICK_NAMES_PLACED_LAMP, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_KEEPS_TYPE_WHEN_BROKEN_AND_PICKED_UP, environment, structure, 40, 0);
         registerTest(event, KILN_BOOST_SPEEDS_UP_DRYING_SLAB, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, KILN_BOOST_SPEEDS_UP_LIBATION_SLAB, environment, structure, 80, 0);
         registerTest(event, KILN_BOOST_SPEEDS_UP_WABET_BASIN, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);

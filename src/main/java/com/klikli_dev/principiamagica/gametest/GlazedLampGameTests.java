@@ -7,7 +7,10 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lamp.LampType;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
@@ -15,13 +18,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.clock.ServerClockManager;
@@ -32,14 +39,18 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -525,6 +536,106 @@ public class GlazedLampGameTests {
         helper.assertTrue(decodeOld(helper, true).getValue(BlockStateProperties.LIT), "A saved lit lamp should load lit");
         helper.assertTrue(decodeOld(helper, true).getLightEmission() == LIT_LIGHT, "A saved lit lamp should emit light 14");
         helper.succeed();
+    }
+
+    /**
+     * The name of each type, from the item stack: the base lamp with no extra principles, Warding and Greater Warding for one and two
+     * Gleam, Kiln and Greater Kiln for one and two Ash, Warding Kiln for both by datapack, and Sunfire for a tier 2 lamp with Ash. The names
+     * are checked by their translation key, which the dedicated server does not need a language for.
+     */
+    public static void glazedLampNamesByType(GameTestHelper helper) {
+        expectName(helper, null, "block.principiamagica.glazed_lamp");
+        expectName(helper, gleam(1), "block.principiamagica.glazed_lamp.warding");
+        expectName(helper, gleam(2), "block.principiamagica.glazed_lamp.greater_warding");
+        expectName(helper, ash(1), "block.principiamagica.glazed_lamp.kiln");
+        expectName(helper, ash(2), "block.principiamagica.glazed_lamp.greater_kiln");
+        expectName(helper, new Imbuement(List.of(new Link(PrincipleRegistry.GLEAM, 1), new Link(PrincipleRegistry.ASH, 1))),
+                "block.principiamagica.glazed_lamp.warding_kiln");
+        expectName(helper, tierTwoAsh(), "block.principiamagica.glazed_lamp.sunfire");
+        helper.succeed();
+    }
+
+    /**
+     * An anvil name wins over the name of the type, as on any item: a renamed lamp shows its own name in the inventory.
+     */
+    public static void glazedLampAnvilNameWins(GameTestHelper helper) {
+        ItemStack stack = lampStack(gleam(1));
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Mine"));
+        helper.assertTrue(stack.getHoverName().getString().equals("Mine"), "A renamed lamp should show its name, got " + stack.getHoverName().getString());
+        helper.succeed();
+    }
+
+    /**
+     * The stack a pick of a placed lamp gives, and the stack Jade names the lamp by, carries the lamp's extra principles: its name is the
+     * name of its type. The lamp block entity names the same type, which the crosshair HUD titles the lamp with.
+     */
+    public static void glazedLampPickNamesPlacedLamp(GameTestHelper helper) {
+        GlazedLampBlockEntity lamp = lamp(helper, ash(1), true);
+        helper.assertTrue(lamp.type() == LampType.KILN, "A placed Ash lamp should be a Kiln Lamp, got " + lamp.type());
+        ItemStack picked = helper.getBlockState(LAMP).getCloneItemStack(helper.getLevel(), helper.absolutePos(LAMP), false);
+        helper.assertTrue(ash(1).equals(picked.get(DataComponentRegistry.IMBUEMENT.get())),
+                "A pick of the lamp should carry its imbuement, got " + picked.get(DataComponentRegistry.IMBUEMENT.get()));
+        expectKey(helper, picked.getItem().getName(picked), "block.principiamagica.glazed_lamp.kiln");
+        helper.succeed();
+    }
+
+    /**
+     * A lamp keeps its type when it is broken and picked up, and when it is placed again: its extra principles come back with the item.
+     */
+    public static void glazedLampKeepsTypeWhenBrokenAndPickedUp(GameTestHelper helper) {
+        lamp(helper, gleam(2), true);
+        BlockPos absolute = helper.absolutePos(LAMP);
+
+        // The helper's destroyBlock does not drop the loot, so the level breaks the block with its drops
+        helper.getLevel().destroyBlock(absolute, true);
+        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(absolute).inflate(2));
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().is(ItemRegistry.GLAZED_LAMP.get()),
+                "Breaking the lamp should drop one lamp item, dropped " + drops.size() + " entities");
+        ItemStack item = drops.getFirst().getItem().copy();
+        drops.getFirst().discard();
+        helper.assertTrue(gleam(2).equals(item.get(DataComponentRegistry.IMBUEMENT.get())),
+                "The dropped lamp should keep its extra principles, got " + item.get(DataComponentRegistry.IMBUEMENT.get()));
+        expectKey(helper, item.getItem().getName(item), "block.principiamagica.glazed_lamp.greater_warding");
+
+        // A solid floor under the lamp: the lamp is placed on top of the clicked block, an air block would be replaced instead
+        BlockPos floor = absolute.below();
+        helper.getLevel().setBlock(floor, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        Player player = helper.makeMockServerPlayerInLevel();
+        player.setItemInHand(InteractionHand.MAIN_HAND, item);
+        item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+
+        BlockEntity placed = helper.getLevel().getBlockEntity(absolute);
+        helper.assertTrue(placed instanceof GlazedLampBlockEntity, "Placing the lamp item should place a lamp");
+        helper.assertTrue(((GlazedLampBlockEntity) placed).type() == LampType.GREATER_WARDING,
+                "The placed lamp should keep its type, got " + ((GlazedLampBlockEntity) placed).type());
+        helper.succeed();
+    }
+
+    /**
+     * Checks the name of a lamp stack with the given extra principles, by its translation key.
+     */
+    private static void expectName(GameTestHelper helper, Imbuement imbuement, String key) {
+        expectKey(helper, lampStack(imbuement).getHoverName(), key);
+    }
+
+    private static void expectKey(GameTestHelper helper, Component name, String key) {
+        String actual = name.getContents() instanceof TranslatableContents translatable ? translatable.getKey() : "not translatable: " + name;
+        helper.assertTrue(key.equals(actual), "The lamp should be named " + key + ", got " + actual);
+    }
+
+    /**
+     * A lamp item stack with the extra principles as its imbuement, or without any for null.
+     */
+    private static ItemStack lampStack(Imbuement imbuement) {
+        ItemStack stack = new ItemStack(ItemRegistry.GLAZED_LAMP.get());
+        if (imbuement != null) {
+            stack.set(DataComponentRegistry.IMBUEMENT.get(), imbuement);
+        }
+        return stack;
+    }
+
+    private static Imbuement ash(int multiplicity) {
+        return new Imbuement(List.of(new Link(PrincipleRegistry.ASH, multiplicity)));
     }
 
     /**

@@ -23,7 +23,7 @@ public class SteepingJarEntry extends PrincipiaEntryProvider {
     protected void generatePages() {
         this.scribePage("scribe", "union in the dark");
         this.notebookPage("notebook", "The steeping jar runs dark union without light, at twice the base pass time (200%): the first neighbouring pair of primal links from the front unites into its dark compound (Silt and Sap to Mire, Silt and Ash to Bitumen, Gleam and Sap to Unguent, Gleam and Ash to Kohl), and 20% of the Ka dissipates. Its lid closes while a pass runs.");
-        this.notebookPage("kiln", "A lit glazed lamp with Ash within 4 blocks speeds up the pass by 25% per Ash, up to twice as fast.");
+        this.notebookPage("kiln", "A lit Kiln Lamp (a Glazed Lamp with Ash) within 4 blocks speeds up the pass by 25% per Ash, up to twice as fast.");
         this.craftingTab("recipe", "Steeping Jar", "steeping_jar");
     }
 

@@ -81,13 +81,28 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
     }
 
     /**
+     * @return the type of the lamp, which names it, see {@link LampType}.
+     */
+    public LampType type() {
+        return LampType.of(this.imbuement);
+    }
+
+    /**
      * A tier 2 lamp is one whose extra principles contain an Exalted principle. Tier 2 is not made by any recipe yet, so only an
      * imbuement set by command or datapack reaches it.
      *
      * @return true if an extra principle of the lamp is Exalted.
      */
     public boolean isTier2() {
-        for (Link link : this.imbuement.links()) {
+        return isTier2(this.imbuement);
+    }
+
+    /**
+     * @param imbuement the extra principles of a lamp.
+     * @return true if an extra principle of the imbuement is Exalted, see {@link #isTier2()}.
+     */
+    public static boolean isTier2(Imbuement imbuement) {
+        for (Link link : imbuement.links()) {
             if (link.principle().value().grade() == Principle.Grade.EXALTED) {
                 return true;
             }

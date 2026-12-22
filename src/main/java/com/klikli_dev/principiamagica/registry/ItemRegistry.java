@@ -26,6 +26,7 @@ import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.content.kernel.OreKernelItem;
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
@@ -252,10 +253,10 @@ public class ItemRegistry {
     public static final DeferredItem<Item> CLAY_LAMP = registerStackable("clay_lamp", MATERIAL_STACK_SIZE);
 
     /**
-     * The glazed lamp: a placeable oil lamp that lights at level 12 or more, brighter with Gleam, a kiln light with Ash,
-     * see {@code GlazedLampBlockEntity}.
+     * The glazed lamp: a placeable oil lamp that lights at level 14, the light of a torch. Its extra principles give it effects and a
+     * name of its type, see {@link GlazedLampItem} and {@code LampType}.
      */
-    public static final DeferredItem<BlockItem> GLAZED_LAMP = ITEMS.registerSimpleBlockItem("glazed_lamp", BlockRegistry.GLAZED_LAMP);
+    public static final DeferredItem<GlazedLampItem> GLAZED_LAMP = ITEMS.registerItem("glazed_lamp", p -> new GlazedLampItem(BlockRegistry.GLAZED_LAMP.get(), p));
 
     /**
      * A plain incense cone of charcoal and honeycomb. It burns in a censer without extra principles.

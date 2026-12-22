@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -119,6 +120,19 @@ public class GlazedLampBlock extends BaseEntityBlock {
             }
         }
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /**
+     * The stack a pick of the lamp gives, and the stack Jade names the lamp by: the lamp item with the extra principles of the placed
+     * lamp, so its name is the name of its type, see {@link LampType}.
+     */
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        ItemStack stack = super.getCloneItemStack(level, pos, state, includeData);
+        if (level.getBlockEntity(pos) instanceof GlazedLampBlockEntity lamp) {
+            stack.applyComponents(lamp.collectComponents());
+        }
+        return stack;
     }
 
     /**
