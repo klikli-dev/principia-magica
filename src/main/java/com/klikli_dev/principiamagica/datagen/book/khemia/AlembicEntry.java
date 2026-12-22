@@ -23,6 +23,7 @@ public class AlembicEntry extends PrincipiaEntryProvider {
     protected void generatePages() {
         this.scribePage("scribe", "what rises is purer");
         this.notebookPage("notebook", "Distillation in the alembic runs at half the base pass time (50%): the first link moves to the end of the chain and settles there (Ash, Silt becomes Silt, Ash), so a chain needs at least two links; 5% of the Ka dissipates.");
+        this.notebookPage("kiln", "A lit glazed lamp with Ash within 4 blocks speeds up the distillation by 25% per Ash, up to twice as fast.");
         this.craftingTab("recipe", "Alembic", "alembic");
     }
 

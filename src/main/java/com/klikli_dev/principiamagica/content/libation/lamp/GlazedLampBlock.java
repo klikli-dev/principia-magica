@@ -4,8 +4,8 @@
 
 package com.klikli_dev.principiamagica.content.libation.lamp;
 
-import com.klikli_dev.principiamagica.content.chain.Imbuement;
-import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
@@ -17,34 +17,34 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The Glazed Lamp: a small oil lamp imbued from a fired clay lamp with a Glaze core. A right-click switches it on or off. Lit, it
- * lights at level 12 or more, see {@link GlazedLampBlockEntity#lightLevel(Imbuement)}. The light level is a block state, set from the
- * imbuement of the placed item, so the emission needs no block-entity lookup. Unlit, it emits no light, see the light level of the block.
+ * gives the light of a torch, {@link #LIGHT_LEVEL}, and needs no fuel. Its extra principles add effects that only work while it is lit:
+ * Gleam repels hostile mobs, Ash speeds up alchemy nearby, and an Exalted lamp with Ash also burns undead, see
+ * {@link GlazedLampBlockEntity}. Unlit, it emits no light and does none of this.
  */
 public class GlazedLampBlock extends BaseEntityBlock {
     public static final MapCodec<GlazedLampBlock> CODEC = simpleCodec(GlazedLampBlock::new);
 
     /**
-     * The light level the lit lamp emits, 12 to 15.
+     * The light level of the lit lamp, the same as a torch.
      */
-    public static final IntegerProperty LIGHT = IntegerProperty.create("light", 12, 15);
+    public static final int LIGHT_LEVEL = 14;
 
     /**
      * The spout points north. The shape and the particles at the spout are for that facing.
@@ -53,7 +53,7 @@ public class GlazedLampBlock extends BaseEntityBlock {
 
     public GlazedLampBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(LIGHT, 12).setValue(BlockStateProperties.LIT, true));
+        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.LIT, true));
     }
 
     @Override
@@ -63,19 +63,7 @@ public class GlazedLampBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIGHT, BlockStateProperties.LIT);
-    }
-
-    /**
-     * A placed lamp is lit at the light level of its imbuement.
-     */
-    @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        ItemStack held = context.getItemInHand();
-        Imbuement imbuement = Imbuement.of(held.get(DataComponentRegistry.IMBUEMENT.get()));
-        return this.defaultBlockState()
-                .setValue(LIGHT, GlazedLampBlockEntity.lightLevel(imbuement))
-                .setValue(BlockStateProperties.LIT, true);
+        builder.add(BlockStateProperties.LIT);
     }
 
     @Override
@@ -98,15 +86,20 @@ public class GlazedLampBlock extends BaseEntityBlock {
     }
 
     /**
-     * An unlit lamp emits no light, a lit one emits its light level.
+     * An unlit lamp emits no light, a lit one emits {@link #LIGHT_LEVEL}.
      */
     public static int emittedLight(BlockState state) {
-        return state.getValue(BlockStateProperties.LIT) ? state.getValue(LIGHT) : 0;
+        return state.getValue(BlockStateProperties.LIT) ? LIGHT_LEVEL : 0;
     }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new GlazedLampBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return LibationUtils.ticker(level, type, BlockEntityTypeRegistry.GLAZED_LAMP.get(), GlazedLampBlockEntity::tick, null);
     }
 
     /**
@@ -143,12 +136,5 @@ public class GlazedLampBlock extends BaseEntityBlock {
         if (random.nextInt(24) == 0) {
             level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.62, pos.getZ() + 0.08, 0.0, 0.04, 0.0);
         }
-    }
-
-    /**
-     * @return the light the placed item with this imbuement would emit if placed as a lamp; used by tests and the kiln scan helpers.
-     */
-    public static int lightFor(Imbuement imbuement) {
-        return GlazedLampBlockEntity.lightLevel(imbuement);
     }
 }

@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
@@ -74,6 +75,10 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
     private final LibationTank tank;
     private final LibationDrain drain;
     private final ProgressTracker pass = new ProgressTracker(this.sync);
+    /**
+     * The kiln boost of the nearby Ash lamps, applied to the pass rate after the light check, see {@link KilnBoost}.
+     */
+    private final KilnBoost kiln = new KilnBoost();
     /**
      * Client-only: the volume shown, eased towards the synced volume, see {@link #getDisplayedVolume}.
      */
@@ -303,12 +308,12 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
                 return;
             }
             this.setBlocked(null);
-            this.pass.advance(light / (float) VesselProperties.FULL_LIGHT, time, this::completePass);
+            this.pass.advance(light / (float) VesselProperties.FULL_LIGHT * this.kiln.multiplier(this.level, this.worldPosition), time, this::completePass);
             return;
         }
 
         this.setBlocked(null);
-        this.pass.advance(1.0F, time, this::completePass);
+        this.pass.advance(this.kiln.multiplier(this.level, this.worldPosition), time, this::completePass);
     }
 
     /**

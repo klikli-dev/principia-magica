@@ -23,6 +23,7 @@ import com.klikli_dev.principiamagica.content.libation.RecipeCache;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
@@ -76,6 +77,10 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
      * The imbuing of the input item. Its rate is one per tick, it is not driven by the light.
      */
     private final ProgressTracker process = new ProgressTracker(this.sync);
+    /**
+     * The kiln boost of the nearby Ash lamps, applied to the rate of both the imbuing and the crystallisation, see {@link KilnBoost}.
+     */
+    private final KilnBoost kiln = new KilnBoost();
     /**
      * The imbuing recipe of the input item in the libation, see {@link LibationUtils#imbuing}.
      */
@@ -322,7 +327,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         }
 
         this.setStatus(null);
-        this.process.advance(1.0F, recipe.time(), () -> this.completeImbuing(level, pos, recipe));
+        this.process.advance(this.kiln.multiplier(level, pos), recipe.time(), () -> this.completeImbuing(level, pos, recipe));
     }
 
     /**
@@ -387,7 +392,8 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         }
 
         this.setStatus(null);
-        this.process.advance(light / (float) LibationFlow.FULL_LIGHT, recipe.time(), () -> this.completeCrystallisation(level, pos, recipe));
+        this.process.advance(light / (float) LibationFlow.FULL_LIGHT * this.kiln.multiplier(level, pos), recipe.time(),
+                () -> this.completeCrystallisation(level, pos, recipe));
     }
 
     /**

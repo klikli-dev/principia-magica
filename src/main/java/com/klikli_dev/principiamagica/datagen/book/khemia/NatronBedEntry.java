@@ -23,6 +23,7 @@ public class NatronBedEntry extends PrincipiaEntryProvider {
     protected void generatePages() {
         this.scribePage("scribe", "the bed of salt draws out what is foul");
         this.notebookPage("notebook", "Purification: one unit is taken from the last link of the chain and split off as a byproduct (Silt, Ash becomes Silt with Ash split off); both parts lose 10% Ka, and the main chain may not become empty (a single link of one is refused). The byproduct settles into a dregs jar set directly below the bed, or is lost if there is none or it will not fit.");
+        this.notebookPage("kiln", "A lit glazed lamp with Ash within 4 blocks speeds up the pass by 25% per Ash, up to twice as fast.");
         this.craftingTab("recipe", "Natron Bed", "natron_bed");
         this.craftingTab("recipe_dregs", "Dregs Jar", "dregs_jar");
     }

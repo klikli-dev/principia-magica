@@ -664,6 +664,86 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_RIGHT_CLICK_TOGGLES =
             TEST_FUNCTIONS.register("glazed_lamp_right_click_toggles", () -> GlazedLampGameTests::glazedLampRightClickToggles);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_GLEAM_REPELS_WITHIN_EIGHT_BLOCKS =
+            TEST_FUNCTIONS.register("glazed_lamp_gleam_repels_within_eight_blocks", () -> GlazedLampGameTests::glazedLampGleamRepelsWithinEightBlocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_GLEAM_TWO_REPELS_WITHIN_TEN_BLOCKS =
+            TEST_FUNCTIONS.register("glazed_lamp_gleam_two_repels_within_ten_blocks", () -> GlazedLampGameTests::glazedLampGleamTwoRepelsWithinTenBlocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_KEEPS_ZOMBIE_OUT =
+            TEST_FUNCTIONS.register("glazed_lamp_keeps_zombie_out", () -> GlazedLampGameTests::glazedLampKeepsZombieOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_LETS_ZOMBIE_IN =
+            TEST_FUNCTIONS.register("glazed_lamp_unlit_lets_zombie_in", () -> GlazedLampGameTests::glazedLampUnlitLetsZombieIn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_KEEPS_BABY_ZOMBIE_OUT =
+            TEST_FUNCTIONS.register("glazed_lamp_keeps_baby_zombie_out", () -> GlazedLampGameTests::glazedLampKeepsBabyZombieOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_LETS_BABY_ZOMBIE_IN =
+            TEST_FUNCTIONS.register("glazed_lamp_unlit_lets_baby_zombie_in", () -> GlazedLampGameTests::glazedLampUnlitLetsBabyZombieIn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_KEEPS_SPIDER_OUT =
+            TEST_FUNCTIONS.register("glazed_lamp_keeps_spider_out", () -> GlazedLampGameTests::glazedLampKeepsSpiderOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_LETS_SPIDER_IN =
+            TEST_FUNCTIONS.register("glazed_lamp_unlit_lets_spider_in", () -> GlazedLampGameTests::glazedLampUnlitLetsSpiderIn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_MOVES_MOB_INSIDE_OUT =
+            TEST_FUNCTIONS.register("glazed_lamp_moves_mob_inside_out", () -> GlazedLampGameTests::glazedLampMovesMobInsideOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_AT_NIGHT =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_ash_burns_undead_at_night", () -> GlazedLampGameTests::glazedLampTierTwoAshBurnsUndeadAtNight);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DECODES_OLD_LIGHT_STATE =
+            TEST_FUNCTIONS.register("glazed_lamp_decodes_old_light_state", () -> GlazedLampGameTests::glazedLampDecodesOldLightState);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_DOES_NOT_REPEL =
+            TEST_FUNCTIONS.register("glazed_lamp_unlit_does_not_repel", () -> GlazedLampGameTests::glazedLampUnlitDoesNotRepel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_WITHOUT_GLEAM_DOES_NOT_REPEL =
+            TEST_FUNCTIONS.register("glazed_lamp_without_gleam_does_not_repel", () -> GlazedLampGameTests::glazedLampWithoutGleamDoesNotRepel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DOES_NOT_REPEL_TAGGED_OR_PASSIVE_MOBS =
+            TEST_FUNCTIONS.register("glazed_lamp_does_not_repel_tagged_or_passive_mobs", () -> GlazedLampGameTests::glazedLampDoesNotRepelTaggedOrPassiveMobs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DOES_NOT_PUSH_RIDERS =
+            TEST_FUNCTIONS.register("glazed_lamp_does_not_push_riders", () -> GlazedLampGameTests::glazedLampDoesNotPushRiders);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DOES_NOT_DEFLECT_ARROWS =
+            TEST_FUNCTIONS.register("glazed_lamp_does_not_deflect_arrows", () -> GlazedLampGameTests::glazedLampDoesNotDeflectArrows);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DOES_NOT_PUSH_PLAYERS =
+            TEST_FUNCTIONS.register("glazed_lamp_does_not_push_players", () -> GlazedLampGameTests::glazedLampDoesNotPushPlayers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_REPEL_HANDLES_MOB_AT_THE_CENTRE =
+            TEST_FUNCTIONS.register("glazed_lamp_repel_handles_mob_at_the_centre", () -> GlazedLampGameTests::glazedLampRepelHandlesMobAtTheCentre);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_IN_RANGE =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_ash_burns_undead_in_range", () -> GlazedLampGameTests::glazedLampTierTwoAshBurnsUndeadInRange);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_ONE_ASH_DOES_NOT_BURN_UNDEAD =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_one_ash_does_not_burn_undead", () -> GlazedLampGameTests::glazedLampTierOneAshDoesNotBurnUndead);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_WITHOUT_ASH_DOES_NOT_BURN_UNDEAD =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_without_ash_does_not_burn_undead", () -> GlazedLampGameTests::glazedLampTierTwoWithoutAshDoesNotBurnUndead);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_HELMET_PROTECTS =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_helmet_protects", () -> GlazedLampGameTests::glazedLampTierTwoHelmetProtects);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_unlit_does_not_burn", () -> GlazedLampGameTests::glazedLampTierTwoUnlitDoesNotBurn);
+
+    // --- Kiln boost of the Ash lamps on the timed alchemy ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_DRYING_SLAB =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_drying_slab", () -> KilnBoostGameTests::kilnBoostSpeedsUpDryingSlab);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_LIBATION_SLAB =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_libation_slab", () -> KilnBoostGameTests::kilnBoostSpeedsUpLibationSlab);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_WABET_BASIN =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_wabet_basin", () -> KilnBoostGameTests::kilnBoostSpeedsUpWabetBasin);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_STEEPING_JAR =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_steeping_jar", () -> KilnBoostGameTests::kilnBoostSpeedsUpSteepingJar);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_NATRON_BED =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_natron_bed", () -> KilnBoostGameTests::kilnBoostSpeedsUpNatronBed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_ALEMBIC =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_alembic", () -> KilnBoostGameTests::kilnBoostSpeedsUpAlembic);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_IMBUING_TROUGH_IMBUING =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_imbuing_trough_imbuing", () -> KilnBoostGameTests::kilnBoostSpeedsUpImbuingTroughImbuing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_IMBUING_TROUGH_CRYSTALLISATION =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_imbuing_trough_crystallisation", () -> KilnBoostGameTests::kilnBoostSpeedsUpImbuingTroughCrystallisation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_STACKS_LAMPS_BY_SUM =
+            TEST_FUNCTIONS.register("kiln_boost_stacks_lamps_by_sum", () -> KilnBoostGameTests::kilnBoostStacksLampsBySum);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_CAPS_AT_TWICE =
+            TEST_FUNCTIONS.register("kiln_boost_caps_at_twice", () -> KilnBoostGameTests::kilnBoostCapsAtTwice);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_NEEDS_LIT_LAMP =
+            TEST_FUNCTIONS.register("kiln_boost_needs_lit_lamp", () -> KilnBoostGameTests::kilnBoostNeedsLitLamp);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_STOPS_WHEN_LAMP_IS_REMOVED =
+            TEST_FUNCTIONS.register("kiln_boost_stops_when_lamp_is_removed", () -> KilnBoostGameTests::kilnBoostStopsWhenLampIsRemoved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_DOES_NOT_REPLACE_DARKNESS =
+            TEST_FUNCTIONS.register("kiln_boost_does_not_replace_darkness", () -> KilnBoostGameTests::kilnBoostDoesNotReplaceDarkness);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_LOOKS_AT_AT_MOST_FOUR_CHUNKS =
+            TEST_FUNCTIONS.register("kiln_boost_looks_at_at_most_four_chunks", () -> KilnBoostGameTests::kilnBoostLooksAtAtMostFourChunks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_DOES_NOT_REPLACE_DARKNESS_IN_BASIN =
+            TEST_FUNCTIONS.register("kiln_boost_does_not_replace_darkness_in_basin", () -> KilnBoostGameTests::kilnBoostDoesNotReplaceDarknessInBasin);
+
     // --- Principle gauge ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS =
@@ -1677,6 +1757,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
+        registerGlazedLampNightTests(event);
         registerProgressionTests(event);
         registerChainTests(event);
         registerReadingsTests(event);
@@ -1910,6 +1991,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GOLEM_MILESTONES_ARE_HIDDEN_ROOTS, environment, structure, 40, 0);
         registerTest(event, BOOK_CATEGORIES_AND_MOVED_ENTRIES_LOAD, environment, structure, 40, 0);
         registerTest(event, LOST_KNOWLEDGE_ROOTS_LOCKED_UNTIL_DISCOVERY_STAGES, environment, structure, 40, 0);
+    }
+
+    /**
+     * The night test runs in its own batch, whose environment sets the overworld clock to midnight and restores it afterwards.
+     */
+    private static void registerGlazedLampNightTests(RegisterGameTestsEvent event) {
+        var midnight = event.registerEnvironment(PrincipiaMagica.loc("glazed_lamp_midnight"), new GlazedLampGameTests.Midnight());
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_AT_NIGHT, midnight, structure, 1600, 0);
     }
 
     private static void registerGolemTests(RegisterGameTestsEvent event) {
@@ -2161,6 +2252,43 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CENSER_DOUSED_CONE_KEEPS_REMAINING_BURN, environment, structure, 200, 0);
         registerTest(event, CENSER_SNEAK_CLICK_KEEPS_THE_CONE_BURNING, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_RIGHT_CLICK_TOGGLES, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_GLEAM_REPELS_WITHIN_EIGHT_BLOCKS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_GLEAM_TWO_REPELS_WITHIN_TEN_BLOCKS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_KEEPS_ZOMBIE_OUT, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_UNLIT_LETS_ZOMBIE_IN, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_KEEPS_BABY_ZOMBIE_OUT, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_UNLIT_LETS_BABY_ZOMBIE_IN, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_KEEPS_SPIDER_OUT, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_UNLIT_LETS_SPIDER_IN, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_MOVES_MOB_INSIDE_OUT, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DECODES_OLD_LIGHT_STATE, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_UNLIT_DOES_NOT_REPEL, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_WITHOUT_GLEAM_DOES_NOT_REPEL, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DOES_NOT_REPEL_TAGGED_OR_PASSIVE_MOBS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DOES_NOT_PUSH_RIDERS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DOES_NOT_DEFLECT_ARROWS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DOES_NOT_PUSH_PLAYERS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_REPEL_HANDLES_MOB_AT_THE_CENTRE, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_IN_RANGE, environment, structure, 1600, 0);
+        registerTest(event, GLAZED_LAMP_TIER_ONE_ASH_DOES_NOT_BURN_UNDEAD, environment, structure, 400, 0);
+        registerTest(event, GLAZED_LAMP_TIER_TWO_WITHOUT_ASH_DOES_NOT_BURN_UNDEAD, environment, structure, 400, 0);
+        registerTest(event, GLAZED_LAMP_TIER_TWO_HELMET_PROTECTS, environment, structure, 1600, 0);
+        registerTest(event, GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN, environment, structure, 400, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_DRYING_SLAB, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_LIBATION_SLAB, environment, structure, 80, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_WABET_BASIN, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_STEEPING_JAR, environment, structure, 400, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_NATRON_BED, environment, structure, 300, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_ALEMBIC, environment, structure, 200, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_IMBUING_TROUGH_IMBUING, environment, structure, 400, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_IMBUING_TROUGH_CRYSTALLISATION, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_STACKS_LAMPS_BY_SUM, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_CAPS_AT_TWICE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_NEEDS_LIT_LAMP, environment, structure, 900 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_STOPS_WHEN_LAMP_IS_REMOVED, environment, structure, 900 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_DOES_NOT_REPLACE_DARKNESS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_DOES_NOT_REPLACE_DARKNESS_IN_BASIN, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_LOOKS_AT_AT_MOST_FOUR_CHUNKS, environment, structure, 40, 0);
         registerTest(event, SEEP_JAR_SUPPLIES_BLOCK_BELOW, environment, structure, 200, 0);
         registerTest(event, SEEP_JAR_SUPPLIES_NEARBY_SLAB_WITHIN_RANGE, environment, structure, 400, 0);
         registerTest(event, SEEP_JAR_OUT_OF_RANGE_GETS_NOTHING, environment, structure, 300, 0);

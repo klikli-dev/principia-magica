@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.LiftStatus;
@@ -261,26 +262,38 @@ public final class LibationInfo {
     }
 
     /**
-     * The rows of the Glazed Lamp: whether it is on and its light level while it is, the kiln light it gives nearby Drying Slabs
-     * while it is on, and the right-click that switches it. An unlit lamp gives no light and no kiln light.
+     * The rows of the Glazed Lamp: whether it is on, with its light while it is, and its active effects: the repel range of Gleam, the
+     * alchemy boost of Ash and the burning of a tier 2 lamp. Unlit, the lamp says it is off and each effect says it is off too. The
+     * right-click that switches the lamp is the last row.
      *
      * @return the rows of the lamp.
      */
     private static List<InfoRow> lampRows(GlazedLampBlockEntity lamp, BlockState state) {
         List<InfoRow> rows = new ArrayList<>();
         boolean lit = state.getValue(BlockStateProperties.LIT);
-        int light = state.getValue(GlazedLampBlock.LIGHT);
         if (lit) {
-            rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.lamp.lit", light), light / 15.0F, LIGHT_COLOR));
+            rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.lamp.lit", GlazedLampBlock.LIGHT_LEVEL),
+                    GlazedLampBlock.LIGHT_LEVEL / 15.0F, LIGHT_COLOR));
         } else {
             rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lamp.unlit")));
         }
 
-        int ash = Math.min(lamp.ashStrength(), 4);
+        int range = lamp.repelRange();
+        if (range > 0) {
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.lamp.repel", range)
+                    : Component.translatable("hud.principiamagica.lamp.repel_off")));
+        }
+        int ash = Math.min(lamp.ashStrength(), KilnBoost.MAX_ASH);
         if (ash > 0) {
             rows.add(InfoRow.plain(lit
-                    ? Component.translatable("hud.principiamagica.lamp.kiln", ash * 25)
+                    ? Component.translatable("hud.principiamagica.lamp.kiln", ash * 25, KilnBoost.RANGE)
                     : Component.translatable("hud.principiamagica.lamp.kiln_off")));
+        }
+        if (lamp.burnsUndead()) {
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.lamp.burn", KilnBoost.RANGE)
+                    : Component.translatable("hud.principiamagica.lamp.burn_off")));
         }
         rows.add(InfoRow.colored(Component.translatable(lit
                 ? "hud.principiamagica.lamp.hint.switch_off"

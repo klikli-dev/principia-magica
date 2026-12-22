@@ -19,6 +19,7 @@ import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.seep.SeepJarIndex;
 import com.klikli_dev.principiamagica.content.item.SandalsItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
@@ -127,6 +128,7 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(RecipeTypeRegistry::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(KilnBoost::onServerStopped);
         modEventBus.addListener(GameTestRegistry::onRegisterGameTests);
         modEventBus.addListener(LibationSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(DryingSlabBlockEntity::onRegisterCapabilities);

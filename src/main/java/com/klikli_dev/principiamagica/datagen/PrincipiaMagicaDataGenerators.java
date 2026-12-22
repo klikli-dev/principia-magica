@@ -29,6 +29,7 @@ import com.klikli_dev.principiamagica.datagen.recipe.OreKernelRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.PrincipleRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.sound.PrincipiaMagicaSoundDefinitionsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaBlockTagsProvider;
+import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaEntityTypeTagsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaItemTagsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaStructureTagsProvider;
 import net.minecraft.core.RegistrySetBuilder;
@@ -50,6 +51,7 @@ public class PrincipiaMagicaDataGenerators {
         generator.addProvider(true, new PrincipiaMagicaBlockTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaItemTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaStructureTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new PrincipiaMagicaEntityTypeTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new LootTableProvider(generator.getPackOutput(), Set.of(), List.of(
                 new LootTableProvider.SubProviderEntry(PrincipiaMagicaBlockLootSubProvider::new, LootContextParamSets.BLOCK)
         ), event.getLookupProvider()));

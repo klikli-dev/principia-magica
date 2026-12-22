@@ -102,7 +102,7 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.addTooltip(ItemRegistry.DRYING_SLAB,
                 "Dries the item placed on it while it is in the light.");
         this.addTooltip(ItemRegistry.GLAZED_LAMP,
-                "A glazed clay lamp that lights up its surroundings. Right-click to turn it on or off.");
+                "A glazed clay lamp that lights up its surroundings with no fuel. Right-click to turn it on or off.");
         this.addTooltip(ItemRegistry.CENSER,
                 "Burns incense cones so nearby crops grow faster and nearby players regenerate.");
         this.addTooltip(ItemRegistry.SEEP_JAR,
@@ -280,9 +280,13 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.censer.hint.douse", "%s empty-handed: douse it and take the cone back");
         this.add("hud.principiamagica.censer.hint.range", "%s: show the range");
         this.add("hud.principiamagica.lamp.lit", "On: light %s");
-        this.add("hud.principiamagica.lamp.unlit", "Off: no light");
-        this.add("hud.principiamagica.lamp.kiln", "Kiln light: nearby drying %s%% faster");
-        this.add("hud.principiamagica.lamp.kiln_off", "Kiln light off: no drying boost");
+        this.add("hud.principiamagica.lamp.unlit", "Off: no light, no effects");
+        this.add("hud.principiamagica.lamp.repel", "Repels hostile mobs within %s blocks");
+        this.add("hud.principiamagica.lamp.repel_off", "Repel off");
+        this.add("hud.principiamagica.lamp.kiln", "Alchemy +%s%% speed within %s blocks");
+        this.add("hud.principiamagica.lamp.kiln_off", "Alchemy boost off");
+        this.add("hud.principiamagica.lamp.burn", "Burns undead within %s blocks");
+        this.add("hud.principiamagica.lamp.burn_off", "Burning off");
         this.add("hud.principiamagica.lamp.hint.switch_off", "%s: switch off");
         this.add("hud.principiamagica.lamp.hint.switch_on", "%s: switch on");
         this.add("block.principiamagica.black_earth", "Black Earth");
@@ -792,8 +796,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.sandals.silt", "Softer landings from greater falls");
         this.add("tooltip.principiamagica.unguent_salve.sap", "Heals more");
         this.add("tooltip.principiamagica.unguent_salve.silt", "Grants Absorption");
-        this.add("tooltip.principiamagica.glazed_lamp.gleam", "Burns brighter");
-        this.add("tooltip.principiamagica.glazed_lamp.ash", "A kiln light that speeds nearby Drying Slabs");
+        this.add("tooltip.principiamagica.glazed_lamp.gleam", "Repels hostile mobs while lit: 8 blocks, 10 with two Gleam");
+        this.add("tooltip.principiamagica.glazed_lamp.ash", "Speeds up alchemy within 4 blocks while lit");
         this.add("tooltip.principiamagica.myrrh_incense_cone.sap", "Grows crops faster");
         this.add("tooltip.principiamagica.myrrh_incense_cone.gleam", "Effects reach farther");
         this.add("tooltip.principiamagica.myrrh_incense_cone.silt", "Burns longer");

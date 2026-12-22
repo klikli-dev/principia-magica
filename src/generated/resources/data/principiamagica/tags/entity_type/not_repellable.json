@@ -1,0 +1,14 @@
+{
+  "values": [
+    {
+      "id": "#c:capturing_not_supported",
+      "required": false
+    },
+    {
+      "id": "#c:bosses",
+      "required": false
+    },
+    "minecraft:warden",
+    "minecraft:elder_guardian"
+  ]
+}

@@ -450,7 +450,7 @@ public class ImbuingGameTests {
         });
     }
 
-    private static int recipeTime(GameTestHelper helper, String id) {
+    static int recipeTime(GameTestHelper helper, String id) {
         Recipe<?> recipe = helper.getLevel().getServer().getRecipeManager()
                 .byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc(id))).orElseThrow().value();
         if (recipe instanceof ImbuingRecipe imbuing) {

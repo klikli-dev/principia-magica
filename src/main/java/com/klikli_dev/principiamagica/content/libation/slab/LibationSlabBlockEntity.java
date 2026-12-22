@@ -19,6 +19,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationTank;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
+import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutHost;
@@ -93,6 +94,10 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     private final ResourceHandler<ItemResource> itemInput = new InsertOnlyResourceHandler<>(this.queue);
     private int dissolveSlot = NO_SLOT;
     private final ProgressTracker dissolve = new ProgressTracker(this.sync);
+    /**
+     * The kiln boost of the nearby Ash lamps, applied to the dissolving rate, see {@link KilnBoost}.
+     */
+    private final KilnBoost kiln = new KilnBoost();
     private int dissolveColor = Libation.EMPTY.chain().representativeColor();
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync);
     private final ResourceHandler<FluidResource> fluidCapability = new CombinedResourceHandler<>(this.waterInput, this.tank);
@@ -412,7 +417,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
             return;
         }
 
-        this.dissolve.advance(1.0F, DISSOLVE_TIME, this::finishDissolve);
+        this.dissolve.advance(this.kiln.multiplier(this.level, this.worldPosition), DISSOLVE_TIME, this::finishDissolve);
     }
 
     private void tryStartDissolve() {
