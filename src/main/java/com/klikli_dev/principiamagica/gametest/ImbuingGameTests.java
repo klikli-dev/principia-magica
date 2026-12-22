@@ -360,18 +360,18 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Raw gold crystallises into two gold ingots from Glaze Gleam: the refining chain of gold, with its 1000 Ka.
+     * Raw gold crystallises into two gold kernels from Glaze Gleam: the refining chain of gold, with its base Ka of 500.
      */
     public static void crystallisationGoldWithGlazeAndGleam(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            slab.libationTank().set(Libation.fromKa(GLAZE_GLEAM, 1000));
+            slab.libationTank().set(Libation.fromKa(GLAZE_GLEAM, 500));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_GOLD));
 
             helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_gold_from_raw") + 10, () -> {
                 ItemStack output = slab.getOutput();
                 helper.assertTrue(output.is(kernel("gold")) && output.getCount() == 2, "Raw gold should crystallise into two gold kernels, output is " + output);
-                helper.assertTrue(slab.getLibation().isEmpty(), "1000 Ka should use all of the Glaze Gleam, holds " + slab.getLibation());
+                helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all of the Glaze Gleam, holds " + slab.getLibation());
                 helper.succeed();
             });
         });

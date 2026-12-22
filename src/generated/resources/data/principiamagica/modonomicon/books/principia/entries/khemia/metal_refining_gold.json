@@ -32,10 +32,6 @@
       "entry": "principiamagica:khemia/metal_refining"
     },
     {
-      "entry": "principiamagica:khemia/sema_table",
-      "line_enabled": false
-    },
-    {
       "entry": "principiamagica:khemia/wabet_basin",
       "line_enabled": false
     }

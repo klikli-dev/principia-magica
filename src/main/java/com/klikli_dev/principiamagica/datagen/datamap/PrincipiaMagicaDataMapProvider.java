@@ -68,6 +68,8 @@ public class PrincipiaMagicaDataMapProvider extends DataMapProvider {
         offerings.add(Items.GLASS.builtInRegistryHolder(), offering(ValueTier.BASIC, link(silt, 1), link(ash, 1), link(gleam, 1)), false);
         offerings.add(Items.FEATHER.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1), link(ash, 1)), false);
         offerings.add(Items.GOLD_NUGGET.builtInRegistryHolder(), offering(ValueTier.TRACE, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
+        // The plain torch only: soul, redstone and copper torches have no offering. Three of them make the Gleam Ash Gleam of the gold route.
+        offerings.add(Items.TORCH.builtInRegistryHolder(), offering(ValueTier.BASIC, link(gleam, 1), link(ash, 1), link(gleam, 1)), false);
 
         offerings.add(ItemTags.SAPLINGS, offering(ValueTier.COMMON, link(sap, 1), link(silt, 1)), false);
         offerings.add(ItemTags.LEAVES, offering(ValueTier.TRACE, link(gleam, 1), link(sap, 1), link(silt, 1)), false);

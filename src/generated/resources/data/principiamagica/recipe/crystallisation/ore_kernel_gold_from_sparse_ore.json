@@ -29,7 +29,7 @@
       "principle": "principiamagica:gleam"
     }
   ],
-  "ka": 500,
+  "ka": 250,
   "result": {
     "count": 1,
     "id": "principiamagica:ore_kernel_gold"

@@ -83,39 +83,41 @@ public class MetalRefiningGameTests {
     }
 
     /**
-     * Gold: twenty feathers stack in a slab into Gleam Ash at Ka 1000, the base of the sema table. One glowstone dust dissolves into Gleam at Ka 500,
-     * the addition. Five measures of 100 mB from each vase join into Gleam Ash Gleam at Ka 1500, which fills the output of 500 mB. The light union
-     * unites Gleam and Ash into Glaze, 20% dissipated: Glaze Gleam at Ka 1200. The trough crystallises it from raw gold (1000 Ka) into two gold kernels.
+     * Gold: three torches stack in a slab into Gleam Ash Gleam at Ka 750, 250 Ka each. The light union of the Wabet Basin unites Gleam and Ash into
+     * Glaze, 20% dissipated: Glaze Gleam at Ka 600. The trough crystallises it from raw gold (500 Ka) into two gold kernels and keeps 100 Ka.
      */
     public static void metalFreeGoldRouteCrystallisesGold(GameTestHelper helper) {
-        Libation base = Libation.EMPTY;
-        for (int i = 0; i < 20; i++) {
-            base = settle(helper, base, dissolve(Items.FEATHER), "feather " + (i + 1));
-        }
-        expectLibation(helper, base, Libation.fromKa(Chain.of(new Link(PrincipleRegistry.GLEAM, 1), new Link(PrincipleRegistry.ASH, 1)), 1000),
-                "twenty feathers in the lotus vase");
+        Libation torches = settleTorches(helper, 3);
+        expectLibation(helper, torches, Libation.fromKa(GLEAM_ASH_GLEAM, 750), "three torches");
 
-        Libation addition = dissolve(Items.GLOWSTONE_DUST);
-        expectLibation(helper, addition, Libation.fromKa(Chain.of(new Link(PrincipleRegistry.GLEAM, 1)), 500), "glowstone dust in the papyrus vase");
-
-        // The sema table joins a measure from each vase every cycle, the same way its plan does, and puts the result in its output of 500 mB.
-        Libation output = Libation.EMPTY;
-        for (int cycle = 0; cycle < 5; cycle++) {
-            Libation basePortion = base.portion(Libation.MEASURE);
-            Libation additionPortion = addition.portion(Libation.MEASURE);
-            Libation joined = expectOk(helper, Settling.combine(basePortion, additionPortion, VesselLimits.T1), "sema join " + (cycle + 1)).libation();
-            helper.assertTrue(Libation.accepted(output, joined, 500).equals(joined), "The sema output should take the join " + (cycle + 1));
-            output = output.isEmpty() ? joined : Libation.fromKa(output.chain(), output.ka() + joined.ka());
-            base = base.minus(basePortion);
-            addition = addition.minus(additionPortion);
-        }
-        helper.assertTrue(base.isEmpty() && addition.isEmpty(), "Five measures should use up both vases, holds " + base + " and " + addition);
-        expectLibation(helper, output, Libation.fromKa(GLEAM_ASH_GLEAM, 1500), "five measures in the sema output");
-
-        Libation glazeGleam = expectOk(helper, Operations.union(output, Principle.Polarity.LIGHT, VesselLimits.T1), "light union of the sema output");
-        expectLibation(helper, glazeGleam, Libation.fromKa(GLAZE_GLEAM, 1200), "sema output in the basin");
+        Libation glazeGleam = expectOk(helper, Operations.union(torches, Principle.Polarity.LIGHT, VesselLimits.T1), "light union of the torches");
+        expectLibation(helper, glazeGleam, Libation.fromKa(GLAZE_GLEAM, 600), "torches in the basin");
 
         crystallise(helper, glazeGleam, Items.RAW_GOLD, "crystallisation/ore_kernel_gold_from_raw", kernel("gold"), 2);
+    }
+
+    /**
+     * Silver and platinum take 1000 Ka of Glaze Gleam, which five torches make exactly: they stack into Gleam Ash Gleam at Ka 1250, and the light
+     * union dissipates 20%, leaving Glaze Gleam at Ka 1000 with none over.
+     */
+    public static void fiveTorchesMakeExactlyThousandGlazeGleam(GameTestHelper helper) {
+        Libation torches = settleTorches(helper, 5);
+        expectLibation(helper, torches, Libation.fromKa(GLEAM_ASH_GLEAM, 1250), "five torches");
+
+        Libation glazeGleam = expectOk(helper, Operations.union(torches, Principle.Polarity.LIGHT, VesselLimits.T1), "light union of five torches");
+        expectLibation(helper, glazeGleam, Libation.fromKa(GLAZE_GLEAM, 1000), "five torches in the basin");
+        helper.succeed();
+    }
+
+    /**
+     * Settles the given number of torches onto one libation, the way a slab stacks them.
+     */
+    private static Libation settleTorches(GameTestHelper helper, int count) {
+        Libation torches = Libation.EMPTY;
+        for (int i = 0; i < count; i++) {
+            torches = settle(helper, torches, dissolve(Items.TORCH), "torch " + (i + 1));
+        }
+        return torches;
     }
 
     /**

@@ -309,8 +309,9 @@ public class OreKernelRecipeProvider implements DataProvider {
     }
 
     /**
-     * The kernels of all metals. The base metals refine in the light union of Silt and Ash, shard. Copper refines in Loam and Ash, and the
-     * precious metals in Glaze and Gleam, which costs twice the Ka. Each byproduct is a kernel of another metal that the refining can yield.
+     * The kernels of all metals. The base metals refine in the light union of Silt and Ash, shard. Copper refines in Loam and Ash, and gold in Glaze
+     * and Gleam. Silver and platinum refine in Glaze and Gleam too, but their base Ka is 1000, twice that of the others. Each byproduct is a kernel
+     * of another metal that the refining can yield.
      */
     private static List<Kernel> kernels() {
         Chain shard = Chain.of(link(PrincipleRegistry.SHARD, 1));
@@ -319,7 +320,7 @@ public class OreKernelRecipeProvider implements DataProvider {
         List<Kernel> kernels = new ArrayList<>();
         kernels.add(new Kernel(metal("iron"), shard, 500, List.of("nickel", "copper", "osmium")));
         kernels.add(new Kernel(metal("copper"), loamAsh, 500, List.of("gold")));
-        kernels.add(new Kernel(metal("gold"), glazeGleam, 1000, List.of("silver", "copper")));
+        kernels.add(new Kernel(metal("gold"), glazeGleam, 500, List.of("silver", "copper")));
         kernels.add(new Kernel(metal("tin"), shard, 500, List.of("iron")));
         kernels.add(new Kernel(metal("lead"), shard, 500, List.of("silver")));
         kernels.add(new Kernel(metal("silver"), glazeGleam, 1000, List.of("lead")));

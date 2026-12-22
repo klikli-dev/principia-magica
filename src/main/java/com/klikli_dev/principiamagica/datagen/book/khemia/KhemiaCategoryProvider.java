@@ -107,8 +107,8 @@ y=8                                                natron_bed            sema_ta
         this.layout().entry(metalRefining).at(4, -6);
         metalRefining.withParent(crystallisation);
 
-        // The routes of the vanilla metals hang off metal refining. Iron and copper need the wabet basin, gold the sema table and the basin,
-        // so those are parents without lines, as the brass entry does.
+        // The routes of the vanilla metals hang off metal refining. Iron, copper and gold need the wabet basin, so those are parents without lines,
+        // as the brass entry does.
         var metalRefiningIron = this.add(new MetalRefiningIronEntry(this).generate());
         this.layout().entry(metalRefiningIron).at(6, -8);
         metalRefiningIron.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
@@ -119,9 +119,7 @@ y=8                                                natron_bed            sema_ta
 
         var metalRefiningGold = this.add(new MetalRefiningGoldEntry(this).generate());
         this.layout().entry(metalRefiningGold).at(6, -4);
-        metalRefiningGold.withParent(metalRefining)
-                .withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/sema_table")))
-                .withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
+        metalRefiningGold.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
 
         var brass = this.add(new BrassEntry(this).generate());
         this.layout().entry(brass).at(4, -8);
