@@ -1,0 +1,23 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "minecraft:glowstone_dust"
+  },
+  "id": "recipe_glowstone",
+  "page": {
+    "type": "principiamagica:libation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_glowstone",
+    "recipe_id_1": "minecraft:glowstone_dust"
+  },
+  "side": "left",
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.metal_refining_gold.tab.recipe_glowstone.title"
+  }
+}

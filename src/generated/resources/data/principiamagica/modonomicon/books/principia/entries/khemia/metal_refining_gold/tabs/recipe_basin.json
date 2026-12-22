@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_basin",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_basin",
+    "recipe_id_1": "principiamagica:wabet_basin"
+  },
+  "sort_number": 3,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.metal_refining_gold.tab.recipe_basin.title"
+  }
+}

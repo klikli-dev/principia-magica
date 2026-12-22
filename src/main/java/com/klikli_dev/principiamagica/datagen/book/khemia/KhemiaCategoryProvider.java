@@ -36,9 +36,9 @@ public class KhemiaCategoryProvider extends CategoryProvider {
      * vessel entries stay cross-parents without lines, as lined parents would draw long lines across the whole tree.
      *
              x=-4              x=-2                   x=0                  x=2                x=4        x=6              x=8
-y=-8                                                natron_pellets                          brass
-y=-6                natron_sponge         natron                                            metal_refining
-y=-4                natron_preserving                        crystallisation
+y=-8                                                natron_pellets                          brass              iron
+y=-6                natron_sponge         natron                                            metal_refining                                   copper
+y=-4                natron_preserving                        crystallisation                   gold
 y=-2                                                drying_slab         imbuing_trough       pitch          pitch_cake
 y=0                 offerings             libation_slab       spout_and_jar
 y=2   nemset_jar                                            clay_phial                                          alembic
@@ -106,6 +106,22 @@ y=8                                                natron_bed            sema_ta
         var metalRefining = this.add(new MetalRefiningEntry(this).generate());
         this.layout().entry(metalRefining).at(4, -6);
         metalRefining.withParent(crystallisation);
+
+        // The routes of the vanilla metals hang off metal refining. Iron and copper need the wabet basin, gold the sema table and the basin,
+        // so those are parents without lines, as the brass entry does.
+        var metalRefiningIron = this.add(new MetalRefiningIronEntry(this).generate());
+        this.layout().entry(metalRefiningIron).at(6, -8);
+        metalRefiningIron.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
+
+        var metalRefiningCopper = this.add(new MetalRefiningCopperEntry(this).generate());
+        this.layout().entry(metalRefiningCopper).at(6, -6);
+        metalRefiningCopper.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
+
+        var metalRefiningGold = this.add(new MetalRefiningGoldEntry(this).generate());
+        this.layout().entry(metalRefiningGold).at(6, -4);
+        metalRefiningGold.withParent(metalRefining)
+                .withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/sema_table")))
+                .withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
 
         var brass = this.add(new BrassEntry(this).generate());
         this.layout().entry(brass).at(4, -8);

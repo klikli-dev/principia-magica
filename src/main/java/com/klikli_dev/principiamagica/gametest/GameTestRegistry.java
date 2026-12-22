@@ -1066,6 +1066,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM =
             TEST_FUNCTIONS.register("imbuing_crystallisation_gold_with_glaze_and_gleam", () -> ImbuingGameTests::crystallisationGoldWithGlazeAndGleam);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> METAL_FREE_IRON_ROUTE =
+            TEST_FUNCTIONS.register("metal_free_iron_route", () -> MetalRefiningGameTests::metalFreeIronRouteCrystallisesIron);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> METAL_FREE_COPPER_ROUTE =
+            TEST_FUNCTIONS.register("metal_free_copper_route", () -> MetalRefiningGameTests::metalFreeCopperRouteCrystallisesCopper);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> METAL_FREE_GOLD_ROUTE =
+            TEST_FUNCTIONS.register("metal_free_gold_route", () -> MetalRefiningGameTests::metalFreeGoldRouteCrystallisesGold);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED =
             TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed", () -> ImbuingGameTests::vesselBreakKeepsProcessed);
 
@@ -2269,6 +2278,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_CRYSTALLISATION_BRASS_FROM_COPPER, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_COPPER_WITH_LOAM_AND_ASH, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, METAL_FREE_IRON_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, METAL_FREE_COPPER_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, METAL_FREE_GOLD_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
     }
 

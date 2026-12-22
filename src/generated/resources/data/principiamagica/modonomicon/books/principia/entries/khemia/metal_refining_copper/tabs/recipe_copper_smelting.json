@@ -16,8 +16,8 @@
     "recipe_id_1": "principiamagica:smelting/ore_kernel_copper",
     "recipe_id_2": "principiamagica:blasting/ore_kernel_copper"
   },
-  "sort_number": 5,
+  "sort_number": 3,
   "title": {
-    "translate": "book.principiamagica.principia.khemia.metal_refining.tab.recipe_copper_smelting.title"
+    "translate": "book.principiamagica.principia.khemia.metal_refining_copper.tab.recipe_copper_smelting.title"
   }
 }

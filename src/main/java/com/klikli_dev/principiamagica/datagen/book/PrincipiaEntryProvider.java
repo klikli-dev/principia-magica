@@ -6,8 +6,11 @@ package com.klikli_dev.principiamagica.datagen.book;
 
 import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.EntryProvider;
+import com.klikli_dev.modonomicon.api.datagen.book.BookEntryModel;
+import com.klikli_dev.modonomicon.api.datagen.book.BookEntryTabModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchFactRef;
+import com.klikli_dev.modonomicon.book.entries.EntryTabSide;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.datagen.book.page.BookCrystallisationRecipePageModel;
 import com.klikli_dev.principiamagica.datagen.book.page.BookDryingRecipePageModel;
@@ -18,6 +21,12 @@ import com.klikli_dev.principiamagica.datagen.seshta.SeshtaPapyrus;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.phys.Vec2;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Base for entries of the Principia book. Every entry consists of a notebook passage (the player's own observations)
@@ -32,8 +41,40 @@ public abstract class PrincipiaEntryProvider extends EntryProvider {
     public static final String NOTEBOOK_TITLE = "Notebook";
     public static final String SCRIBE_TITLE = "Scribe";
 
+    /**
+     * A page with more tabs than this has them split between the left and the right edge, see {@link #generate(Vec2)}.
+     */
+    public static final int TAB_SPLIT_THRESHOLD = 4;
+
     public PrincipiaEntryProvider(CategoryProvider parent) {
         super(parent);
+    }
+
+    /**
+     * Generates the entry like {@link EntryProvider#generate(Vec2)}, then splits the tabs of every page that has more than
+     * {@link #TAB_SPLIT_THRESHOLD} tabs between the left and the right edge. The first half, in the order the tabs were declared,
+     * goes to the left edge and the rest to the right, so each edge reads top to bottom in the order of the tabs. Pages with
+     * fewer tabs keep their tabs on the right edge.
+     */
+    @Override
+    public BookEntryModel generate(Vec2 location) {
+        BookEntryModel entry = super.generate(location);
+
+        Map<String, List<BookEntryTabModel>> tabsByPage = new LinkedHashMap<>();
+        for (BookEntryTabModel tab : entry.getTabs()) {
+            tabsByPage.computeIfAbsent(tab.getAnchor(), anchor -> new ArrayList<>()).add(tab);
+        }
+
+        for (List<BookEntryTabModel> tabs : tabsByPage.values()) {
+            if (tabs.size() <= TAB_SPLIT_THRESHOLD) {
+                continue;
+            }
+            int leftCount = (tabs.size() + 1) / 2;
+            for (int i = 0; i < tabs.size(); i++) {
+                tabs.get(i).withSide(i < leftCount ? EntryTabSide.LEFT : EntryTabSide.RIGHT);
+            }
+        }
+        return entry;
     }
 
     /**

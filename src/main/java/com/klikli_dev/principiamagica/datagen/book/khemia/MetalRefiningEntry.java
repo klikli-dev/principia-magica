@@ -11,8 +11,11 @@ import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.principiamagica.content.kernel.OreKernelItem;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
-import net.minecraft.world.item.Items;
 
+/**
+ * The general entry of metal refining. The routes of the metals are in their sub-entries, see {@link MetalRefiningIronEntry},
+ * {@link MetalRefiningCopperEntry} and {@link MetalRefiningGoldEntry}.
+ */
 public class MetalRefiningEntry extends PrincipiaEntryProvider {
 
     public static final String ENTRY_ID = "metal_refining";
@@ -24,22 +27,37 @@ public class MetalRefiningEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "ore given to water comes back as metal");
-        this.notebookPage("notebook", "Iron dissolves as Silt and Ash; its kernels crystallise from Shard, the light union of those. Copper dissolves as Sap, Silt and Ash; its kernels crystallise from Loam and Ash, the light union of those. Gold dissolves as Gleam, Ash and Gleam; its kernels crystallise from Glaze and Gleam, the light union of those. Crystallise raw metal or ore in the Imbuing Trough, in the light: raw metal and ore give 2 kernels each, dense ore 7 and sparse ore 1. Each kernel smelts or blasts into one ingot. A crystallisation may also make a kernel of another metal, with its chance on the recipe.");
-        this.libationTab("recipe_iron_offering", "Iron Ingot Offering", "minecraft:iron_ingot", Items.IRON_INGOT);
-        this.crystallisationTab("recipe_iron", "Iron Ore Kernel", "crystallisation/ore_kernel_iron_from_raw", oreKernel("iron"));
-        this.recipesTab("recipe_iron_smelting", "Iron Ingot", Items.IRON_INGOT, "smelting/ore_kernel_iron", "blasting/ore_kernel_iron");
-        this.libationTab("recipe_copper_offering", "Copper Ingot Offering", "minecraft:copper_ingot", Items.COPPER_INGOT);
-        this.crystallisationTab("recipe_copper", "Copper Ore Kernel", "crystallisation/ore_kernel_copper_from_raw", oreKernel("copper"));
-        this.recipesTab("recipe_copper_smelting", "Copper Ingot", Items.COPPER_INGOT, "smelting/ore_kernel_copper", "blasting/ore_kernel_copper");
-        this.libationTab("recipe_gold_offering", "Gold Ingot Offering", "minecraft:gold_ingot", Items.GOLD_INGOT);
-        this.crystallisationTab("recipe_gold", "Gold Ore Kernel", "crystallisation/ore_kernel_gold_from_raw", oreKernel("gold"));
-        this.recipesTab("recipe_gold_smelting", "Gold Ingot", Items.GOLD_INGOT, "smelting/ore_kernel_gold", "blasting/ore_kernel_gold");
+        this.notebookPage("notebook", "A metal refines in three steps. First its chain is built from other matter: offerings dissolved in a libation slab, "
+                + "united in a " + this.khemiaLink("Wabet Basin", "wabet_basin") + ", joined in a " + this.khemiaLink("Sema Table", "sema_table")
+                + " or purified in a " + this.khemiaLink("Natron Bed", "natron_bed") + ". Then the chain is "
+                + this.khemiaLink("crystallised", "crystallisation") + " in an " + this.khemiaLink("Imbuing Trough", "imbuing_trough")
+                + ", in the light, seeded with raw metal or ore of that metal. Then each kernel smelts or blasts into one ingot. "
+                + "The raw metal is only the seed, so no ingot is ever dissolved.");
+        this.notebookPage("chains", "The chain of each vanilla metal is that of its kernel: iron crystallises from Shard, copper from Loam and Ash, "
+                + "gold from Glaze and Gleam. Each has its route in " + this.khemiaLink("Iron Refining", MetalRefiningIronEntry.ENTRY_ID) + ", "
+                + this.khemiaLink("Copper Refining", MetalRefiningCopperEntry.ENTRY_ID) + " and "
+                + this.khemiaLink("Gold Refining", MetalRefiningGoldEntry.ENTRY_ID) + ", built from ingredients that are not the metal. "
+                + "The vessels that build chains are described in " + this.khemiaLink("Separation", "separation") + ".");
+        this.notebookPage("other", "Metals from other mods refine the same way when their mod is installed. Their ingots have no offering, so read "
+                + "the chain on the kernel's crystallisation recipe, which JEI shows. Tin, lead, nickel, zinc, osmium, uranium and aluminum crystallise "
+                + "from Shard: build it with the " + this.khemiaLink("Iron Refining", MetalRefiningIronEntry.ENTRY_ID) + " route. Silver and platinum "
+                + "crystallise from Glaze and Gleam: build it with the " + this.khemiaLink("Gold Refining", MetalRefiningGoldEntry.ENTRY_ID)
+                + " route. Both routes give more Ka than these recipes take.");
+        this.notebookPage("kernels", "Raw metal and ore give 2 kernels each, dense ore 7 and sparse ore 1. Each kernel smelts or blasts into one ingot. "
+                + "A crystallisation may also make a kernel of another metal, with its chance on the recipe.");
+    }
+
+    /**
+     * A link to an entry of the khemia category, which holds metal refining and its sub-entries. Uses the book's entryLink helper.
+     */
+    private String khemiaLink(String text, String entry) {
+        return this.entryLink(text, KhemiaCategoryProvider.CATEGORY_ID, entry);
     }
 
     /**
      * @return the ore kernel of the metal, the icon of its tab.
      */
-    private static OreKernelItem oreKernel(String metal) {
+    static OreKernelItem oreKernel(String metal) {
         return ItemRegistry.ORE_KERNELS.stream()
                 .map(kernel -> kernel.get())
                 .filter(kernel -> kernel.metal().name().equals(metal))

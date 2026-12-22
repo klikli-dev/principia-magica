@@ -687,6 +687,28 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_metal_refining_iron",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_metal_refining",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_metal_refining_copper",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_metal_refining",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_metal_refining_gold",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_metal_refining",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_sema_table",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_brass",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/khemia_metal_refining",
