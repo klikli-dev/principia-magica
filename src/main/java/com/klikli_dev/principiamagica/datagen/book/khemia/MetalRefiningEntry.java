@@ -40,9 +40,9 @@ public class MetalRefiningEntry extends PrincipiaEntryProvider {
                 + "The vessels that build chains are described in " + this.khemiaLink("Separation", "separation") + ".");
         this.notebookPage("other", "Metals from other mods refine the same way when their mod is installed. Their ingots have no offering, so read "
                 + "the chain on the kernel's crystallisation recipe, which JEI shows. Tin, lead, nickel, zinc, osmium, uranium and aluminum crystallise "
-                + "from Shard: build it with the " + this.khemiaLink("Iron Refining", MetalRefiningIronEntry.ENTRY_ID) + " route, which gives more Ka "
-                + "than their raw recipes take. Silver and platinum crystallise from Glaze and Gleam at Ka 1000 from raw metal: build it with the "
-                + this.khemiaLink("Gold Refining", MetalRefiningGoldEntry.ENTRY_ID) + " route with five torches instead of three, which gives exactly that Ka.");
+                + "from Shard: build it with the " + this.khemiaLink("Iron Refining", MetalRefiningIronEntry.ENTRY_ID) + " route. Silver and platinum "
+                + "crystallise from Glaze and Gleam: build it with the " + this.khemiaLink("Gold Refining", MetalRefiningGoldEntry.ENTRY_ID)
+                + " route. Both routes give more Ka than the raw recipes take.");
         this.notebookPage("kernels", "Raw metal and ore give 2 kernels each, dense ore 7 and sparse ore 1. Each kernel smelts or blasts into one ingot. "
                 + "A crystallisation may also make a kernel of another metal, with its chance on the recipe.");
     }

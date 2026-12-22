@@ -309,9 +309,8 @@ public class OreKernelRecipeProvider implements DataProvider {
     }
 
     /**
-     * The kernels of all metals. The base metals refine in the light union of Silt and Ash, shard. Copper refines in Loam and Ash, and gold in Glaze
-     * and Gleam. Silver and platinum refine in Glaze and Gleam too, but their base Ka is 1000, twice that of the others. Each byproduct is a kernel
-     * of another metal that the refining can yield.
+     * The kernels of all metals. The base metals refine in the light union of Silt and Ash, shard. Copper refines in Loam and Ash, and gold, silver
+     * and platinum in Glaze and Gleam. Every metal has the same base Ka of 500. Each byproduct is a kernel of another metal that the refining can yield.
      */
     private static List<Kernel> kernels() {
         Chain shard = Chain.of(link(PrincipleRegistry.SHARD, 1));
@@ -323,14 +322,14 @@ public class OreKernelRecipeProvider implements DataProvider {
         kernels.add(new Kernel(metal("gold"), glazeGleam, 500, List.of("silver", "copper")));
         kernels.add(new Kernel(metal("tin"), shard, 500, List.of("iron")));
         kernels.add(new Kernel(metal("lead"), shard, 500, List.of("silver")));
-        kernels.add(new Kernel(metal("silver"), glazeGleam, 1000, List.of("lead")));
+        kernels.add(new Kernel(metal("silver"), glazeGleam, 500, List.of("lead")));
         kernels.add(new Kernel(metal("nickel"), shard, 500, List.of("platinum", "iron")));
         kernels.add(new Kernel(metal("zinc"), shard, 500, List.of("lead")));
         // Iridium is not shipped, so osmium has no byproduct.
         kernels.add(new Kernel(metal("osmium"), shard, 500, List.of()));
         kernels.add(new Kernel(metal("uranium"), shard, 500, List.of("lead")));
         kernels.add(new Kernel(metal("aluminum"), shard, 500, List.of("iron")));
-        kernels.add(new Kernel(metal("platinum"), glazeGleam, 1000, List.of("nickel")));
+        kernels.add(new Kernel(metal("platinum"), glazeGleam, 500, List.of("nickel")));
         return kernels;
     }
 

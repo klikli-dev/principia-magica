@@ -1200,9 +1200,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> METAL_FREE_GOLD_ROUTE =
             TEST_FUNCTIONS.register("metal_free_gold_route", () -> MetalRefiningGameTests::metalFreeGoldRouteCrystallisesGold);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> METAL_FREE_FIVE_TORCHES_MAKE_THOUSAND_KA =
-            TEST_FUNCTIONS.register("metal_free_five_torches_make_thousand_ka", () -> MetalRefiningGameTests::fiveTorchesMakeExactlyThousandGlazeGleam);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED =
             TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed", () -> ImbuingGameTests::vesselBreakKeepsProcessed);
 
@@ -2472,7 +2469,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, METAL_FREE_IRON_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, METAL_FREE_COPPER_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, METAL_FREE_GOLD_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
-        registerTest(event, METAL_FREE_FIVE_TORCHES_MAKE_THOUSAND_KA, environment, structure, 40, 0);
         registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
     }
 

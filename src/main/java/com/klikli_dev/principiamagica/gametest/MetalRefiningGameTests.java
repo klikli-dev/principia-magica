@@ -87,37 +87,16 @@ public class MetalRefiningGameTests {
      * Glaze, 20% dissipated: Glaze Gleam at Ka 600. The trough crystallises it from raw gold (500 Ka) into two gold kernels and keeps 100 Ka.
      */
     public static void metalFreeGoldRouteCrystallisesGold(GameTestHelper helper) {
-        Libation torches = settleTorches(helper, 3);
+        Libation torches = Libation.EMPTY;
+        for (int i = 0; i < 3; i++) {
+            torches = settle(helper, torches, dissolve(Items.TORCH), "torch " + (i + 1));
+        }
         expectLibation(helper, torches, Libation.fromKa(GLEAM_ASH_GLEAM, 750), "three torches");
 
         Libation glazeGleam = expectOk(helper, Operations.union(torches, Principle.Polarity.LIGHT, VesselLimits.T1), "light union of the torches");
         expectLibation(helper, glazeGleam, Libation.fromKa(GLAZE_GLEAM, 600), "torches in the basin");
 
         crystallise(helper, glazeGleam, Items.RAW_GOLD, "crystallisation/ore_kernel_gold_from_raw", kernel("gold"), 2);
-    }
-
-    /**
-     * Silver and platinum take 1000 Ka of Glaze Gleam, which five torches make exactly: they stack into Gleam Ash Gleam at Ka 1250, and the light
-     * union dissipates 20%, leaving Glaze Gleam at Ka 1000 with none over.
-     */
-    public static void fiveTorchesMakeExactlyThousandGlazeGleam(GameTestHelper helper) {
-        Libation torches = settleTorches(helper, 5);
-        expectLibation(helper, torches, Libation.fromKa(GLEAM_ASH_GLEAM, 1250), "five torches");
-
-        Libation glazeGleam = expectOk(helper, Operations.union(torches, Principle.Polarity.LIGHT, VesselLimits.T1), "light union of five torches");
-        expectLibation(helper, glazeGleam, Libation.fromKa(GLAZE_GLEAM, 1000), "five torches in the basin");
-        helper.succeed();
-    }
-
-    /**
-     * Settles the given number of torches onto one libation, the way a slab stacks them.
-     */
-    private static Libation settleTorches(GameTestHelper helper, int count) {
-        Libation torches = Libation.EMPTY;
-        for (int i = 0; i < count; i++) {
-            torches = settle(helper, torches, dissolve(Items.TORCH), "torch " + (i + 1));
-        }
-        return torches;
     }
 
     /**
