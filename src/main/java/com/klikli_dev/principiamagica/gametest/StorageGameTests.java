@@ -93,13 +93,14 @@ public class StorageGameTests {
     }
 
     /**
-     * A chest with the given stacks in its first slots.
+     * A chest with the given stacks in its first slots. Each slot gets its own copy: a container never shares a stack between slots, so the
+     * caller may pass one stack several times.
      */
     static void chest(GameTestHelper helper, BlockPos rel, ItemStack... stacks) {
         helper.setBlock(rel, Blocks.CHEST);
         Container container = ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(rel));
         for (int i = 0; i < stacks.length; i++) {
-            container.setItem(i, stacks[i]);
+            container.setItem(i, stacks[i].copy());
         }
     }
 
