@@ -14,12 +14,15 @@ import com.klikli_dev.principiamagica.content.seal.SealEdits;
 import com.klikli_dev.principiamagica.content.seal.SealEntry;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.klikli_dev.principiamagica.content.seal.SealText;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -212,6 +215,37 @@ public class SealSettingsGameTests {
 
         menu.apply(player, action(SealAction.Kind.REMOVE_RULE, 0, 0, ItemStack.EMPTY));
         helper.assertTrue(current(helper).attributes().rules().isEmpty(), "The rule should be removed");
+        helper.succeed();
+    }
+
+    private static String keyOf(Component line) {
+        return ((TranslatableContents) line.getContents()).getKey();
+    }
+
+    /**
+     * The tooltip says what the seal does: Contents by default, the entry count for Items, the rule count for Attributes, and the component
+     * option when it is on. A mode without entries or rules falls back to Contents, which is what the seal does.
+     */
+    public static void sealTooltipShowsConfiguration(GameTestHelper helper) {
+        List<Component> contents = SealText.lines(SealConfig.DEFAULT);
+        helper.assertTrue(contents.size() == 1 && keyOf(contents.get(0)).equals("tooltip.principiamagica.clay_seal.contents"),
+                "A default seal should say it shows its contents, lines are " + contents);
+
+        helper.assertTrue(SealText.lines(SealConfig.DEFAULT.withMode(SealMode.ITEMS)).size() == 1
+                        && keyOf(SealText.lines(SealConfig.DEFAULT.withMode(SealMode.ITEMS)).get(0)).equals("tooltip.principiamagica.clay_seal.contents"),
+                "Items without entries should fall back to the contents line");
+        helper.assertTrue(keyOf(SealText.lines(SealConfig.DEFAULT.withMode(SealMode.ATTRIBUTES)).get(0)).equals("tooltip.principiamagica.clay_seal.contents"),
+                "Attributes without rules should fall back to the contents line");
+
+        SealConfig items = SealGameTests.itemsConfig(Items.COBBLESTONE, Items.DIRT);
+        List<Component> itemLines = SealText.lines(items);
+        helper.assertTrue(itemLines.size() == 1 && keyOf(itemLines.get(0)).equals("tooltip.principiamagica.clay_seal.items"),
+                "Items with entries should say so, lines are " + itemLines);
+        helper.assertTrue(((TranslatableContents) itemLines.get(0).getContents()).getArgs()[0].equals(2), "The items line should count two entries");
+
+        List<Component> exactLines = SealText.lines(items.withRespectComponents(true));
+        helper.assertTrue(exactLines.size() == 2 && keyOf(exactLines.get(1)).equals("tooltip.principiamagica.clay_seal.exact"),
+                "The component option should add its line, lines are " + exactLines);
         helper.succeed();
     }
 

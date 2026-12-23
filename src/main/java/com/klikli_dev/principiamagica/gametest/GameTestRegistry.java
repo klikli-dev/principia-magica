@@ -418,6 +418,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ATTRIBUTE_RULES_FOLLOW_REFERENCE =
             TEST_FUNCTIONS.register("seal_menu_attribute_rules_follow_reference", () -> SealSettingsGameTests::sealMenuAttributeRulesFollowReference);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TOOLTIP_SHOWS_CONFIGURATION =
+            TEST_FUNCTIONS.register("seal_tooltip_shows_configuration", () -> SealSettingsGameTests::sealTooltipShowsConfiguration);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER =
             TEST_FUNCTIONS.register("seal_stylus_with_golem_acts_on_container", () -> SealSettingsGameTests::stylusOnSealWithGolemActsOnContainer);
 
@@ -2548,6 +2551,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_MENU_TAG_ENTRIES_FOLLOW_THEIR_ITEM, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_ATTRIBUTE_RULES_FOLLOW_REFERENCE, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER, environment, structure, 100, 0);
+        registerTest(event, SEAL_TOOLTIP_SHOWS_CONFIGURATION, environment, structure, 100, 0);
         registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
         registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);
         registerTest(event, STORAGE_DEATH_DROPS_EXTRA_STACKS, environment, structure, 60, 0);
