@@ -17,6 +17,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * Resolves the pattern of a Recipe Tablet to a crafting recipe on the server, and the ingredients a golem needs for it. The client never decides
@@ -88,23 +89,28 @@ public final class TabletRecipes {
     }
 
     /**
-     * The ingredient each filled cell of the pattern needs: the first ingredient of the recipe that accepts the cell's item, or the exact item when
-     * the recipe has no fixed ingredients.
+     * The items each filled cell of the pattern may take from storage. A recipe with fixed ingredients accepts any item that an ingredient accepting
+     * the cell's item accepts, so a planks cell takes any planks. A special recipe accepts the cell's item with its components. Several cells may
+     * accept the same item; the recipe check on the picks decides the assignment, see {@link CraftPlanner#pick}.
      *
-     * @return one entry per cell, empty for an empty cell
+     * @return one predicate per cell, empty for an empty cell
      */
-    public static List<Optional<Ingredient>> cellIngredients(CraftingRecipe recipe, List<ItemStack> pattern) {
+    public static List<Optional<Predicate<ItemStack>>> cellPredicates(CraftingRecipe recipe, List<ItemStack> pattern) {
         List<Ingredient> fixed = recipe.isSpecial() ? List.of() : recipe.placementInfo().ingredients();
-        List<Optional<Ingredient>> cells = new ArrayList<>(pattern.size());
+        List<Optional<Predicate<ItemStack>>> cells = new ArrayList<>(pattern.size());
         for (ItemStack cell : pattern) {
             if (cell.isEmpty()) {
                 cells.add(Optional.empty());
-                continue;
+            } else if (recipe.isSpecial()) {
+                cells.add(Optional.of(stack -> ItemStack.isSameItemSameComponents(stack, cell)));
+            } else {
+                List<Ingredient> accepting = fixed.stream().filter(ingredient -> ingredient.test(cell)).toList();
+                if (accepting.isEmpty()) {
+                    cells.add(Optional.of(stack -> stack.is(cell.getItem())));
+                } else {
+                    cells.add(Optional.of(stack -> accepting.stream().anyMatch(ingredient -> ingredient.test(stack))));
+                }
             }
-
-            Ingredient match = fixed.stream().filter(ingredient -> ingredient.test(cell)).findFirst()
-                    .orElseGet(() -> Ingredient.of(cell.getItem()));
-            cells.add(Optional.of(match));
         }
         return cells;
     }

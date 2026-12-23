@@ -17,16 +17,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
- * Starts a run when a container needs a craft, and gathers the ingredients of the batch into the pouch. Each interaction takes the first missing
+ * Starts a run when a container needs a craft, and gathers the ingredients of the batch into the pouch. A run starts only with a batch the
+ * containers can supply, see {@link CraftPlanning#plan}; otherwise the golem touches nothing and reports why. Each interaction takes the missing
  * ingredient from the nearest linked container that holds one it may take, see {@link CraftPlanning#gatherFrom}. When the pouch holds the whole
  * batch, the run moves on to the craft stage. When nothing more can be gathered, the batch is cut to what the pouch holds, or ended if it holds
  * nothing for a craft.
@@ -71,7 +71,7 @@ public class GatherIngredients extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        Optional<Ingredient> missing = this.missing(level, golem, run);
+        Optional<Predicate<ItemStack>> missing = CraftPlanning.shortfall(level, golem, run).missing();
         if (missing.isEmpty()) {
             return Optional.empty();
         }
@@ -84,36 +84,39 @@ public class GatherIngredients extends MoveToAndInteract {
     }
 
     /**
-     * Starts a run for the nearest sorted container that is short of the tablet's result. The batch is cut to {@link CraftPlanning#BATCH_MAX}.
+     * Starts a run for the nearest sorted container that is short of the tablet's result, with the largest batch the containers can supply. A batch
+     * that no container can supply starts nothing: the golem reports the blocker and waits.
      *
-     * @return the new run, or null if no container needs a craft or the tablet does not resolve
+     * @return the new run, or null if no container needs a craft, the tablet does not resolve, or no batch fits
      */
     private @Nullable CraftRun start(ServerLevel level, GolemEntity golem, Workplace workplace) {
-        Optional<TabletRecipes.Resolved> resolved = CraftPlanning.resolveTablet(level, golem);
-        if (resolved.isEmpty()) {
+        Optional<CraftPlanning.CraftSetup> setup = CraftPlanning.setupOf(level, golem);
+        if (setup.isEmpty()) {
             return null;
         }
 
-        return CraftPlanning.findGoal(level, golem, workplace, resolved.get().result())
-                .map(goal -> new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(goal.container().key()), resolved.get().result(), goal.crafts()))
-                .map(run -> {
-                    golem.setCraftRun(run);
-                    return run;
-                })
-                .orElse(null);
+        ItemStack result = setup.get().resolved().result();
+        Optional<CraftPlanning.Goal> goal = CraftPlanning.findGoal(level, golem, workplace, result);
+        if (goal.isEmpty()) {
+            return null;
+        }
+
+        CraftPlanner.Plan plan = CraftPlanning.plan(level, golem, workplace, goal.get().container(), setup.get(), goal.get().crafts());
+        if (plan.crafts() <= 0) {
+            golem.reportBlocker(plan.blocker().orElse(GolemStatus.MISSING_INGREDIENT));
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
+            return null;
+        }
+
+        CraftRun run = new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(goal.get().container().key()), result, plan.crafts());
+        golem.setCraftRun(run);
+        return run;
     }
 
-    /**
-     * @return the first ingredient the pouch lacks for the run's batch, or empty if it holds all of it
-     */
-    private Optional<Ingredient> missing(ServerLevel level, GolemEntity golem, CraftRun run) {
-        return CraftPlanning.cellsOf(level, golem)
-                .flatMap(cells -> CraftPlanning.shortfall(golem.getPouch(), cells, run.crafts()).missing());
-    }
-
-    private static boolean canGive(ServerLevel level, StorageContainer container, Ingredient ingredient) {
+    private static boolean canGive(ServerLevel level, StorageContainer container, Predicate<ItemStack> ingredient) {
         for (int slot = 0; slot < container.handler().size(); slot++) {
             ItemStack stack = container.handler().getResource(slot).toStack();
+
             if (!stack.isEmpty() && ingredient.test(stack) && CraftPlanning.takeable(level, container, stack) > 0) {
                 return true;
             }
@@ -137,32 +140,32 @@ public class GatherIngredients extends MoveToAndInteract {
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
         CraftRun run = golem.getCraftRun();
         Optional<StorageContainer> container = this.linkedAt(level, golem, pos);
-        Optional<Ingredient> missing = run == null ? Optional.empty() : this.missing(level, golem, run);
+        Optional<Predicate<ItemStack>> missing = run == null ? Optional.empty() : CraftPlanning.shortfall(level, golem, run).missing();
         if (run == null || container.isEmpty() || missing.isEmpty()) {
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
             return;
         }
 
-        int moved = CraftPlanning.gatherFrom(level, container.get(), missing.get(), run.crafts(), golem.getPouch());
+        int moved = CraftPlanning.gather(level, golem, run, container.get(), missing.get());
         if (moved == 0) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
             golem.reportBlocker(golem.getPouch().isFull() ? GolemStatus.NO_ROOM : GolemStatus.MISSING_INGREDIENT);
         }
     }
 
     /**
-     * Nothing more to gather. A run that holds some crafts' ingredients goes on with those; one that holds none ends, and its pouch goes back to
-     * the storage. Without a run, the golem reports why it has nothing to do.
+     * Nothing more to gather. A run that holds some crafts' ingredients goes on with those; one that holds none ends, and its pouch stays with the
+     * golem. Without a run, the golem reports why it has nothing to do.
      */
     @Override
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
         if (run == null) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
             // Nothing to do is only a stuck reason when no sorted container keeps the tablet's result in stock at all. A container that is full
             // is not reported here: the craft stage reports what it runs into.
-            Optional<TabletRecipes.Resolved> resolved = CraftPlanning.resolveTablet(level, golem);
-            if (resolved.isPresent() && golem.getWorkplace(level).map(workplace -> !CraftPlanning.anyStockTarget(level, workplace, resolved.get().result())).orElse(true)) {
+            Optional<ItemStack> result = CraftPlanning.setupOf(level, golem).map(setup -> setup.resolved().result());
+            if (result.isPresent() && golem.getWorkplace(level).map(workplace -> !CraftPlanning.anyStockTarget(level, workplace, result.get())).orElse(true)) {
                 golem.reportBlocker(GolemStatus.NO_TARGET);
             }
             return;
@@ -172,9 +175,7 @@ public class GatherIngredients extends MoveToAndInteract {
             return;
         }
 
-        Optional<List<Optional<Ingredient>>> cells = CraftPlanning.cellsOf(level, golem);
-        Shortfall shortfall = cells.map(list -> CraftPlanning.shortfall(golem.getPouch(), list, run.crafts()))
-                .orElse(new Shortfall(0, Optional.empty()));
+        Shortfall shortfall = CraftPlanning.shortfall(level, golem, run);
         if (shortfall.achievable() > 0) {
             golem.setCraftRun(run.withStage(CraftStage.CRAFT).withCrafts(shortfall.achievable()));
             return;

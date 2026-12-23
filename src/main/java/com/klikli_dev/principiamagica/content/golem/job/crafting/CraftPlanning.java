@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -31,6 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 /**
  * The rules of the crafting job that do not depend on the golem's behaviour: what a stock target asks for, how much of a container may leave it,
@@ -60,6 +60,12 @@ public final class CraftPlanning {
     public static final int COOLDOWN_TICKS = 100;
 
     /**
+     * Ticks a behaviour waits after it reported a stuck reason. Shorter than the time a blocker stays shown, so the reason does not flicker
+     * between scans.
+     */
+    public static final int BLOCKED_RESCAN_TICKS = 20;
+
+    /**
      * The return tier of a container that has no room for a leftover, see {@link #returnTier}.
      */
     public static final int NO_TIER = Integer.MAX_VALUE;
@@ -77,18 +83,19 @@ public final class CraftPlanning {
      * What a pouch can do for a batch.
      *
      * @param achievable how many crafts the pouch holds the ingredients for
-     * @param missing    the ingredient that stops the next craft, empty if the whole batch is achievable
+     * @param missing    the predicate of the cell that stops the next craft, empty if the whole batch is achievable or no cell can be named
      */
-    public record Shortfall(int achievable, Optional<Ingredient> missing) {
+    public record Shortfall(int achievable, Optional<Predicate<ItemStack>> missing) {
     }
 
     /**
-     * The items picked for one craft.
+     * What a run's tablet makes: the recipe, the predicate of each cell and the craft check of the recipe, see {@link CraftPlanner}.
      *
-     * @param picked      one item per cell, empty for empty cells
-     * @param missingCell the first cell no item could be picked for, or -1 if every cell is filled
+     * @param resolved the recipe the tablet names and its result
+     * @param cells    the predicate of each cell, empty for an empty cell
+     * @param crafting the craft check
      */
-    public record Picks(List<ItemStack> picked, int missingCell) {
+    public record CraftSetup(TabletRecipes.Resolved resolved, List<Optional<Predicate<ItemStack>>> cells, CraftPlanner.Crafting crafting) {
     }
 
     /**
@@ -100,7 +107,7 @@ public final class CraftPlanning {
          */
         CRAFTED,
         /**
-         * The pouch does not hold the ingredients for the craft.
+         * The pouch does not hold the ingredients for a craft that makes the run's result. Picked items that make another result count as missing.
          */
         MISSING,
         /**
@@ -108,7 +115,7 @@ public final class CraftPlanning {
          */
         NO_ROOM,
         /**
-         * The tablet's recipe no longer exists, or no longer makes the tablet's result from the picked items.
+         * The tablet's recipe no longer exists, or no longer makes the tablet's result from its pattern.
          */
         RECIPE_GONE
     }
@@ -213,64 +220,41 @@ public final class CraftPlanning {
     }
 
     /**
-     * Picks one item per cell from the pool, cell by cell: each cell takes the first stack of the pool its ingredient accepts. The pool's stacks
-     * are changed; pass copies.
+     * How many of the kind the batch still needs in the pouch: each craft takes one from every cell the kind fits, and the pouch's own items count
+     * towards that. Gathering takes no more than this, so the pouch never fills with more than the batch.
      */
-    public static Picks pick(List<ItemStack> pool, List<Optional<Ingredient>> cells) {
-        List<ItemStack> picked = new ArrayList<>(cells.size());
-        for (int cell = 0; cell < cells.size(); cell++) {
-            Optional<Ingredient> ingredient = cells.get(cell);
-            if (ingredient.isEmpty()) {
-                picked.add(ItemStack.EMPTY);
-                continue;
-            }
-
-            int slot = findAccepting(pool, ingredient.get());
-            if (slot < 0) {
-                return new Picks(picked, cell);
-            }
-
-            ItemStack stack = pool.get(slot);
-            picked.add(stack.copyWithCount(1));
-            stack.shrink(1);
-        }
-        return new Picks(picked, -1);
-    }
-
-    private static int findAccepting(List<ItemStack> pool, Ingredient ingredient) {
-        for (int index = 0; index < pool.size(); index++) {
-            ItemStack stack = pool.get(index);
-            if (!stack.isEmpty() && ingredient.test(stack)) {
-                return index;
+    public static int stillNeeded(List<Optional<Predicate<ItemStack>>> cells, int crafts, CraftPouch pouch, ItemStack kind) {
+        int cellsPerCraft = 0;
+        for (Optional<Predicate<ItemStack>> wanted : cells) {
+            if (wanted.isPresent() && wanted.get().test(kind)) {
+                cellsPerCraft++;
             }
         }
-        return -1;
+        return Math.max(0, cellsPerCraft * crafts - pouch.count(stack -> ItemStack.isSameItemSameComponents(stack, kind)));
     }
 
     /**
-     * How many crafts of the batch the pouch holds the ingredients for, and what stops the next one. Simulates on a copy of the pouch.
-     */
-    public static Shortfall shortfall(CraftPouch pouch, List<Optional<Ingredient>> cells, int crafts) {
-        List<ItemStack> pool = pouch.stacks();
-        for (int craft = 0; craft < crafts; craft++) {
-            Picks picks = pick(pool, cells);
-            if (picks.missingCell() >= 0) {
-                return new Shortfall(craft, cells.get(picks.missingCell()));
-            }
-        }
-        return new Shortfall(crafts, Optional.empty());
-    }
-
-    /**
-     * Moves up to the amount of the missing ingredient from the container into the pouch. Only what the stock floor of the container allows
-     * leaves it, and only what fits into the pouch.
+     * Gathers for the run from one container: the missing ingredient, up to what the batch still needs of each kind, see {@link #stillNeeded}.
+     * Only what the stock floor of the container allows leaves it, and only what fits into the pouch.
      *
      * @return how many items moved
      */
-    public static int gatherFrom(ServerLevel level, StorageContainer container, Ingredient missing, int amount, CraftPouch pouch) {
+    public static int gather(ServerLevel level, GolemEntity golem, CraftRun run, StorageContainer container, Predicate<ItemStack> missing) {
+        List<Optional<Predicate<ItemStack>>> cells = setupOf(level, golem).map(CraftSetup::cells).orElse(List.of());
+        CraftPouch pouch = golem.getPouch();
+        return gatherFrom(level, container, missing, kind -> stillNeeded(cells, run.crafts(), pouch, kind), pouch);
+    }
+
+    /**
+     * Moves what the wanted amount of each kind allows from the container into the pouch, for the stacks the missing predicate accepts.
+     *
+     * @return how many items moved
+     */
+    public static int gatherFrom(ServerLevel level, StorageContainer container, Predicate<ItemStack> missing, ToIntFunction<ItemStack> wanted,
+                                 CraftPouch pouch) {
         int moved = 0;
         ResourceHandler<ItemResource> handler = container.handler();
-        for (int slot = 0; slot < handler.size() && moved < amount; slot++) {
+        for (int slot = 0; slot < handler.size(); slot++) {
             ItemResource resource = handler.getResource(slot);
             if (resource.isEmpty()) {
                 continue;
@@ -281,7 +265,7 @@ public final class CraftPlanning {
                 continue;
             }
 
-            int take = Math.min(amount - moved, Math.min(takeable(level, container, stack), pouch.room(stack)));
+            int take = Math.min(wanted.applyAsInt(stack), Math.min(takeable(level, container, stack), pouch.room(stack)));
             take = Math.min(take, handler.getAmountAsInt(slot));
             if (take <= 0) {
                 continue;
@@ -306,54 +290,29 @@ public final class CraftPlanning {
      * @return the outcome
      */
     public static Outcome craftOnce(ServerLevel level, GolemEntity golem, CraftRun run) {
-        TabletRecipe tablet = RecipeTabletItem.recipeOf(golem.getTablet());
-        Optional<TabletRecipes.Resolved> resolved = TabletRecipes.stillResolves(level, tablet);
-        if (resolved.isEmpty()) {
+        Optional<CraftSetup> setup = setupOf(level, golem);
+        if (setup.isEmpty()) {
             return Outcome.RECIPE_GONE;
         }
 
-        CraftingRecipe recipe = resolved.get().recipe();
-        List<Optional<Ingredient>> cells = TabletRecipes.cellIngredients(recipe, tablet.pattern());
         CraftPouch pouch = golem.getPouch();
-        Picks picks = pick(pouch.stacks(), cells);
-        if (picks.missingCell() >= 0) {
+        List<ItemStack> pool = CraftPlanner.pool(pouch.stacks(), run.result());
+        Optional<CraftPlanner.Craft> craft = CraftPlanner.pick(pool, setup.get().cells(), setup.get().crafting());
+        if (craft.isEmpty()) {
             return Outcome.MISSING;
         }
 
-        CraftingInput input = CraftingInput.of(3, 3, picks.picked());
-        if (!recipe.matches(input, level)) {
-            return Outcome.RECIPE_GONE;
+        // The ingredients are already in the pouch, so the fit check only has to see the result and the remainders find their slots.
+        if (!CraftPlanner.fits(pouch, List.of(craft.get()))) {
+            return Outcome.NO_ROOM;
         }
 
-        ItemStack result = recipe.assemble(input);
-        if (result.isEmpty() || !ItemStack.isSameItemSameComponents(result, run.result()) || result.getCount() != run.result().getCount()) {
-            return Outcome.RECIPE_GONE;
-        }
-
-        // The room is checked on a trial pouch: the ingredients leave first, then the result and the remainders must fit.
-        CraftPouch trial = pouch.copy();
-        for (ItemStack stack : picks.picked()) {
-            if (!stack.isEmpty()) {
-                trial.removeKind(stack, 1);
+        for (ItemStack pick : craft.get().picks()) {
+            if (!pick.isEmpty()) {
+                pouch.removeKind(pick, 1);
             }
         }
-        List<ItemStack> remainders = recipe.getRemainingItems(input);
-        List<ItemStack> outputs = new ArrayList<>();
-        outputs.add(result);
-        remainders.stream().filter(stack -> !stack.isEmpty()).forEach(outputs::add);
-        for (ItemStack output : outputs) {
-            if (trial.room(output) < output.getCount()) {
-                return Outcome.NO_ROOM;
-            }
-            trial.insert(output);
-        }
-
-        for (ItemStack stack : picks.picked()) {
-            if (!stack.isEmpty()) {
-                pouch.removeKind(stack, 1);
-            }
-        }
-        for (ItemStack output : outputs) {
+        for (ItemStack output : craft.get().outputs()) {
             pouch.insert(output);
         }
         return Outcome.CRAFTED;
@@ -527,17 +486,103 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return the ingredient of each cell of the tablet's resolved recipe, see {@link TabletRecipes#cellIngredients}, or empty if the tablet does not resolve
+     * @return what the golem's tablet makes, if its recipe still exists and still makes the pattern's result: the cells and the craft check
      */
-    public static Optional<List<Optional<Ingredient>>> cellsOf(ServerLevel level, GolemEntity golem) {
+    public static Optional<CraftSetup> setupOf(ServerLevel level, GolemEntity golem) {
         TabletRecipe tablet = RecipeTabletItem.recipeOf(golem.getTablet());
-        return TabletRecipes.stillResolves(level, tablet).map(resolved -> TabletRecipes.cellIngredients(resolved.recipe(), tablet.pattern()));
+        return TabletRecipes.stillResolves(level, tablet).map(resolved -> new CraftSetup(resolved,
+                TabletRecipes.cellPredicates(resolved.recipe(), tablet.pattern()),
+                crafting(level, resolved.recipe(), resolved.result())));
     }
 
     /**
-     * @return the tablet's recipe, resolved on the server, or empty if the tablet is blank or its recipe no longer exists
+     * The craft check of a recipe for a run: the picks, in cell order, must make the run's result with the recipe's own assembly. The outputs are
+     * the result, then the remainders.
      */
-    public static Optional<TabletRecipes.Resolved> resolveTablet(ServerLevel level, GolemEntity golem) {
-        return TabletRecipes.stillResolves(level, RecipeTabletItem.recipeOf(golem.getTablet()));
+    public static CraftPlanner.Crafting crafting(ServerLevel level, CraftingRecipe recipe, ItemStack result) {
+        return picks -> {
+            CraftingInput input = CraftingInput.of(3, 3, picks);
+            if (!recipe.matches(input, level)) {
+                return Optional.empty();
+            }
+
+            ItemStack made = recipe.assemble(input);
+            if (made.isEmpty() || !ItemStack.isSameItemSameComponents(made, result) || made.getCount() != result.getCount()) {
+                return Optional.empty();
+            }
+
+            List<ItemStack> outputs = new ArrayList<>();
+            outputs.add(made);
+            for (ItemStack remainder : recipe.getRemainingItems(input)) {
+                if (!remainder.isEmpty()) {
+                    outputs.add(remainder);
+                }
+            }
+            return Optional.of(outputs);
+        };
+    }
+
+    /**
+     * @return the items the golem may take for its runs: its pouch, and the surplus of every linked container. The results of the run are not in
+     * the pool, see {@link CraftPlanner#pool}.
+     */
+    public static List<ItemStack> poolOf(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack result) {
+        List<ItemStack> stacks = new ArrayList<>(golem.getPouch().stacks());
+        for (StorageContainer container : linked(level, workplace)) {
+            stacks.addAll(surplus(level, container));
+        }
+        return CraftPlanner.pool(stacks, result);
+    }
+
+    /**
+     * @return one stack per kind in the container with the amount that may leave it, see {@link #takeable}
+     */
+    public static List<ItemStack> surplus(Level level, StorageContainer container) {
+        List<ItemStack> kinds = new ArrayList<>();
+        ResourceHandler<ItemResource> handler = container.handler();
+        for (int slot = 0; slot < handler.size(); slot++) {
+            ItemResource resource = handler.getResource(slot);
+            if (!resource.isEmpty()) {
+                CraftPlanner.addTo(kinds, resource.toStack(), handler.getAmountAsInt(slot));
+            }
+        }
+
+        List<ItemStack> surplus = new ArrayList<>();
+        for (ItemStack kind : kinds) {
+            int amount = Math.max(0, kind.getCount() - targetOf(level, container, kind));
+            if (amount > 0) {
+                surplus.add(kind.copyWithCount(amount));
+            }
+        }
+        return surplus;
+    }
+
+    /**
+     * Plans the batch a run starts with, from the pouch and the containers: the largest batch that the items may supply, that the target has room
+     * for, and that fits the pouch. Touches nothing; see {@link CraftPlanner#plan}.
+     *
+     * @param target the sorted container the results go to
+     */
+    public static CraftPlanner.Plan plan(ServerLevel level, GolemEntity golem, Workplace workplace, StorageContainer target, CraftSetup setup,
+                                         int maxCrafts) {
+        ItemStack result = setup.resolved().result();
+        int perCraft = Math.max(1, result.getCount());
+        List<ItemStack> pool = poolOf(level, golem, workplace, result);
+        // The room is asked for the largest batch, since a simulated insert stops at the amount it is given.
+        int room = StorageItems.simulateInsert(target.handler(), result, BATCH_MAX * perCraft);
+        return CraftPlanner.plan(pool, golem.getPouch(), setup.cells(), setup.crafting(), maxCrafts, room, perCraft);
+    }
+
+    /**
+     * How many crafts of the run the pouch holds the ingredients for, in a row, and the predicate of the cell that stops the next one. The run's
+     * results are not counted as ingredients.
+     */
+    public static Shortfall shortfall(ServerLevel level, GolemEntity golem, CraftRun run) {
+        return setupOf(level, golem).map(setup -> {
+            List<ItemStack> pool = CraftPlanner.pool(golem.getPouch().stacks(), run.result());
+            CraftPlanner.Progress progress = CraftPlanner.progress(pool, setup.cells(), setup.crafting(), run.crafts());
+            Optional<Predicate<ItemStack>> missing = progress.missingCell() < 0 ? Optional.empty() : setup.cells().get(progress.missingCell());
+            return new Shortfall(progress.achievable(), missing);
+        }).orElse(new Shortfall(0, Optional.empty()));
     }
 }

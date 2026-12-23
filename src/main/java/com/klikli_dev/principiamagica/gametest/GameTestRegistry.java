@@ -723,6 +723,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("craft_no_walking_without_coal", () -> CraftingGameTests::noWalkingWithoutCoal);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND =
             TEST_FUNCTIONS.register("craft_crafting_golem_at_chest_does_not_block_second", () -> CraftingGameTests::craftingGolemAtChestDoesNotBlockSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS =
+            TEST_FUNCTIONS.register("craft_pick_backtracks_overlapping_cells", () -> CraftingGameTests::pickBacktracksOverlappingCells);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICK_FAILURE_LEAVES_POOL_UNCHANGED =
+            TEST_FUNCTIONS.register("craft_pick_failure_leaves_pool_unchanged", () -> CraftingGameTests::pickFailureLeavesPoolUnchanged);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_POOL_LEAVES_OUT_THE_RUNS_RESULTS =
+            TEST_FUNCTIONS.register("craft_pool_leaves_out_the_runs_results", () -> CraftingGameTests::poolLeavesOutTheRunsResults);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STOCK_STATE_DISTINGUISHES_PAUSED_FROM_GONE =
             TEST_FUNCTIONS.register("craft_stock_state_distinguishes_paused_from_gone", () -> CraftingGameTests::stockStateDistinguishesPausedFromGone);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE =
@@ -3037,6 +3043,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_IRON_BLOCK_STOCK_OF_SIXTY_FOUR_FINISHES, environment, structure, 12000, 0);
         registerTest(event, CRAFT_NO_WALKING_WITHOUT_COAL, environment, structure, 500, 0);
         registerTest(event, CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND, environment, structure, 4000, 0);
+        registerTest(event, CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS, environment, structure, 40, 0);
+        registerTest(event, CRAFT_PICK_FAILURE_LEAVES_POOL_UNCHANGED, environment, structure, 40, 0);
+        registerTest(event, CRAFT_POOL_LEAVES_OUT_THE_RUNS_RESULTS, environment, structure, 40, 0);
         registerTest(event, CRAFT_STOCK_STATE_DISTINGUISHES_PAUSED_FROM_GONE, environment, structure, 40, 0);
         registerTest(event, CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE, environment, structure, 200, 0);
         registerTest(event, CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS, environment, structure, 100, 0);

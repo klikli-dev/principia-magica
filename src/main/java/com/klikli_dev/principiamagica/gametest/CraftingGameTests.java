@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanner;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
@@ -66,6 +67,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Gametests of the crafting golem: keeping items in stock with one or two containers, tags and bucket remainders, sharing a storage without
@@ -528,6 +530,8 @@ public class CraftingGameTests {
         helper.assertTrue(player.getInventory().countItem(ItemRegistry.RECIPE_TABLET.get()) == 1, "The old tablet should go back to the player");
         helper.assertTrue(RecipeTabletItem.recipeOf(golem.getTablet()).pattern().stream().anyMatch(stack -> stack.is(Items.OAK_PLANKS)),
                 "The golem should hold the new tablet");
+        // The golem walks on for the rest of the test: the player must leave the level, or the golem's arm swings reach its fake connection.
+        player.discard();
         helper.succeedWhen(() -> helper.assertTrue(countIn(helper, CATCH_ALL_POS, Items.COAL) == 2 && golem.getPouch().isEmpty(),
                 "The leftover coal should walk back to the storage, the chest has " + countIn(helper, CATCH_ALL_POS, Items.COAL)));
     }
@@ -550,6 +554,7 @@ public class CraftingGameTests {
         helper.assertTrue(RecipeTabletItem.recipeOf(golem.getTablet()).pattern().stream().anyMatch(stack -> stack.is(Items.OAK_PLANKS)),
                 "The golem should hold the new tablet");
         helper.assertTrue(player.getInventory().countItem(ItemRegistry.RECIPE_TABLET.get()) == 1, "The old tablet should go back to the player");
+        player.discard();
         helper.succeed();
     }
 
@@ -787,6 +792,51 @@ public class CraftingGameTests {
             helper.assertTrue(second[0].getCraftRun() != null,
                     "A second golem should start a run while the first crafts at the chest, its status is " + second[0].getStatus());
         });
+    }
+
+    // --- the pick of one craft ---
+
+    /**
+     * Two cells: the first takes a planks or a stick, the second only a planks. The pool holds one planks and one stick. A greedy pick gives the
+     * planks to the first cell and leaves the second empty-handed, so the pick has to backtrack and give the stick to the first cell.
+     */
+    public static void pickBacktracksOverlappingCells(GameTestHelper helper) {
+        List<ItemStack> pool = new ArrayList<>(List.of(new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.STICK)));
+        Predicate<ItemStack> either = stack -> stack.is(Items.OAK_PLANKS) || stack.is(Items.STICK);
+        Predicate<ItemStack> planks = stack -> stack.is(Items.OAK_PLANKS);
+        List<Optional<Predicate<ItemStack>>> cells = List.of(Optional.of(either), Optional.of(planks));
+        CraftPlanner.Crafting crafting = picks -> picks.get(0).is(Items.STICK) && picks.get(1).is(Items.OAK_PLANKS)
+                ? Optional.of(List.of(new ItemStack(Items.ARROW)))
+                : Optional.empty();
+
+        Optional<CraftPlanner.Craft> craft = CraftPlanner.pick(pool, cells, crafting);
+        helper.assertTrue(craft.isPresent(), "The stick should go to the first cell and the planks to the second, the pick found nothing");
+        helper.assertTrue(pool.stream().allMatch(ItemStack::isEmpty), "Both picked items should leave the pool, it still holds " + pool);
+        helper.succeed();
+    }
+
+    /**
+     * A pool that a craft has taken no items from stays as it was: a pick that finds no set of picks changes nothing, so a blocked craft can wait.
+     */
+    public static void pickFailureLeavesPoolUnchanged(GameTestHelper helper) {
+        List<ItemStack> pool = new ArrayList<>(List.of(new ItemStack(Items.STICK, 2)));
+        Predicate<ItemStack> stick = stack -> stack.is(Items.STICK);
+        CraftPlanner.Crafting never = picks -> Optional.empty();
+
+        helper.assertTrue(CraftPlanner.pick(pool, List.of(Optional.of(stick)), never).isEmpty(), "A rejected craft should not be picked");
+        helper.assertTrue(pool.get(0).getCount() == 2, "A rejected craft should leave the pool as it was, it holds " + pool.get(0).getCount());
+        helper.succeed();
+    }
+
+    /**
+     * The run's own results are no ingredients: the pool of a craft leaves them out, whether they are in the pouch or not.
+     */
+    public static void poolLeavesOutTheRunsResults(GameTestHelper helper) {
+        ItemStack arrows = new ItemStack(Items.ARROW);
+        List<ItemStack> pool = CraftPlanner.pool(List.of(new ItemStack(Items.ARROW, 4), new ItemStack(Items.STICK, 2)), arrows);
+        helper.assertTrue(pool.size() == 1 && pool.get(0).is(Items.STICK) && pool.get(0).getCount() == 2,
+                "Only the sticks should be in the pool, it holds " + pool);
+        helper.succeed();
     }
 
     // --- unloaded and gone containers ---

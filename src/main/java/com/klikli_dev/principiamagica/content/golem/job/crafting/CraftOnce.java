@@ -65,7 +65,7 @@ public class CraftOnce extends MoveToAndInteract {
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
-        if (run == null || run.stage() != CraftStage.CRAFT || run.crafts() <= 0 || !this.canCraftOnce(level, golem)) {
+        if (run == null || run.stage() != CraftStage.CRAFT || run.crafts() <= 0 || !this.canCraftOnce(level, golem, run)) {
             return Optional.empty();
         }
 
@@ -75,10 +75,8 @@ public class CraftOnce extends MoveToAndInteract {
     /**
      * @return true if the pouch holds the ingredients of the next craft
      */
-    private boolean canCraftOnce(ServerLevel level, GolemEntity golem) {
-        return CraftPlanning.cellsOf(level, golem)
-                .map(cells -> CraftPlanning.shortfall(golem.getPouch(), cells, 1).achievable() > 0)
-                .orElse(false);
+    private boolean canCraftOnce(ServerLevel level, GolemEntity golem, CraftRun run) {
+        return CraftPlanning.shortfall(level, golem, run.withCrafts(1)).achievable() > 0;
     }
 
     @Override
@@ -140,7 +138,7 @@ public class CraftOnce extends MoveToAndInteract {
                 golem.reportBlocker(GolemStatus.CONTAINER_UNREACHABLE);
             }
             case PRESENT -> {
-                if (this.canCraftOnce(level, golem)) {
+                if (this.canCraftOnce(level, golem, run)) {
                     golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
                 } else {
                     golem.setCraftRun(run.withStage(CraftStage.GATHER));
