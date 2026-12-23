@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
@@ -27,8 +28,9 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Sorts items. The player dumps items into a catch-all container, and the golem moves each item it can to a sorted container that
- * already holds that kind of item and has room for it. Items without such a home stay where they are.
+ * Sorts items. The player dumps items into an intake or a catch-all container. The golem empties intake containers first: each item goes to a
+ * sorted container that already holds that kind of item and has room for it, else to a catch-all container with room, else it stays. It then
+ * moves catch-all items on to a sorted container that holds their kind. Items without such a home stay where they are.
  * <p>
  * The job works on linked containers only: it needs no work zone, and its Sap widens the golem's carry instead of duplicating drops,
  * see {@link SapEffect#CARRY_STACKS}. The shared logistics do not run for it, as nothing here is kept in the hand for a workplace.
@@ -37,9 +39,9 @@ public final class StorageJob implements GolemJob {
     public static final ResourceKey<GolemJob> KEY = ResourceKey.create(PrincipiaMagicaRegistries.Keys.GOLEM_JOB, PrincipiaMagica.loc("storage"));
 
     /**
-     * The roles a stylus click cycles through for this job: sorted, then catch-all.
+     * The roles a stylus click cycles through for this job: intake, sorted, then catch-all.
      */
-    public static final List<ContainerRole> LINK_ROLES = List.of(ContainerRole.SORTED, ContainerRole.CATCH_ALL);
+    public static final List<ContainerRole> LINK_ROLES = List.of(ContainerRole.INTAKE, ContainerRole.SORTED, ContainerRole.CATCH_ALL);
 
     private StorageJob() {
     }
@@ -104,10 +106,30 @@ public final class StorageJob implements GolemJob {
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
         Optional<Workplace> workplace = golem.getWorkplace(level);
         if (workplace.map(current -> StorageItems.hasUsableLinks(level, current)).orElse(false)) {
-            return workplace.filter(current -> hasUnreachableContainer(level, golem, current)).map(current -> GolemStatus.CONTAINER_UNREACHABLE);
+            if (workplace.map(current -> hasUnreachableContainer(level, golem, current)).orElse(false)) {
+                return Optional.of(GolemStatus.CONTAINER_UNREACHABLE);
+            }
+
+            return workplace.filter(current -> hasStuckIntake(level, golem, current)).map(current -> GolemStatus.INTAKE_STUCK);
         }
 
         return Optional.of(GolemStatus.NO_STORAGE);
+    }
+
+    /**
+     * @return true if an intake container holds an item that has no sorted home and no catch-all with room, so it waits there
+     */
+    private static boolean hasStuckIntake(ServerLevel level, GolemEntity golem, Workplace workplace) {
+        for (StorageContainer container : StorageItems.containers(level, workplace, StorageRank.INTAKE)) {
+            for (int slot = 0; slot < container.handler().size(); slot++) {
+                ItemResource resource = container.handler().getResource(slot);
+                if (!resource.isEmpty() && !StorageItems.hasDestination(level, golem, workplace, resource.toStack(container.handler().getAmountAsInt(slot)))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -136,6 +158,7 @@ public final class StorageJob implements GolemJob {
 
     @Override
     public List<BehaviorControl<? super GolemEntity>> createJobBehaviours() {
-        return List.of(new CollectSorted(), new DeliverSorted());
+        // Intake is served before the catch-alls are tidied, see the class comment
+        return List.of(new CollectSorted(StorageRank.INTAKE), new CollectSorted(), new CollectSorted(StorageRank.SORTED), new DeliverSorted());
     }
 }

@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -25,31 +26,54 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
- * Takes items out of storage into the golem's carry, when they have a better home:
+ * Takes items out of a source container into the golem's carry, when they have a place to go. Fills the whole carry in one visit, as several
+ * kinds if the container holds them. The items it takes are carried on by {@link DeliverSorted}. The sources are:
  * <ul>
- * <li>from a catch-all container, every item that has a sorted home with room;</li>
- * <li>from a sealed sorted container, every misplaced item its seals do not admit, when it has a sorted home with room or a catch-all with
- * room. The items it takes are carried on by {@link DeliverSorted}.</li>
+ * <li>{@link StorageRank#INTAKE}: every item that has a sorted home, else a catch-all container with room. An intake never takes items back.</li>
+ * <li>{@link StorageRank#CATCH_ALL}: every item that has a sorted home with room. Items there only move on for a sorted home.</li>
+ * <li>{@link StorageRank#SORTED} with a filtering seal: only misplaced items the seals do not admit, when they have a sorted home with room or a
+ * catch-all with room. Admitted items stay.</li>
  * </ul>
- * It fills the whole carry in one visit, as several kinds if the container holds them.
  */
 public class CollectSorted extends MoveToAndInteract {
     private static final int PAUSE_TICKS = 2;
     private static final int IDLE_COOLDOWN_TICKS = 100;
 
+    private final StorageRank source;
+    private final MemoryModuleType<Integer> cooldown;
     private @Nullable Container openContainer;
 
+    /**
+     * Collects from the catch-all containers.
+     */
     public CollectSorted() {
+        this(StorageRank.CATCH_ALL);
+    }
+
+    /**
+     * @param source the rank of the containers the golem takes items from: intake, catch-all, or sorted (only sealed ones are sources)
+     */
+    public CollectSorted(StorageRank source) {
         super(Map.of(
                 MemoryModuleTypeRegistry.STORAGE_PAUSE.value(), MemoryStatus.VALUE_ABSENT,
-                MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value(), MemoryStatus.VALUE_ABSENT
-        ), 0.6F);
+                cooldownOf(source), MemoryStatus.VALUE_ABSENT
+        ), 1.0F); // full walking speed: storage trips are meant to be convenient, see DeliverSorted
+        this.source = source;
+        this.cooldown = cooldownOf(source);
+    }
+
+    /**
+     * Each source has its own cooldown, so an idle intake does not hold back the catch-all tidying, and the other way round. Sealed
+     * containers share the catch-all cooldown.
+     */
+    private static MemoryModuleType<Integer> cooldownOf(StorageRank source) {
+        return source == StorageRank.INTAKE
+                ? MemoryModuleTypeRegistry.STORAGE_INTAKE_COOLDOWN.value()
+                : MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value();
     }
 
     @Override
@@ -73,21 +97,16 @@ public class CollectSorted extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        return golem.getWorkplace(level).flatMap(workplace -> {
-            Stream<StorageContainer> catchAll = StorageItems.containers(level, workplace, StorageRank.CATCH_ALL).stream();
-            Stream<StorageContainer> sealed = StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
-                    .filter(container -> !container.filters().isEmpty());
-            return Stream.concat(catchAll, sealed)
-                    .filter(container -> isAvailable(level, golem, container.pos()))
-                    .filter(container -> this.hasCollectable(level, golem, workplace, container))
-                    .map(StorageContainer::pos)
-                    .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
-        });
+        return golem.getWorkplace(level).flatMap(workplace -> StorageItems.containers(level, workplace, this.source).stream()
+                .filter(container -> this.source != StorageRank.SORTED || !container.filters().isEmpty())
+                .filter(container -> isAvailable(level, golem, container.pos()))
+                .filter(container -> this.hasCollectable(level, golem, workplace, container))
+                .map(StorageContainer::pos)
+                .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition()))));
     }
 
     /**
-     * @return true if the container holds an item the golem can carry, and that has a destination: a sorted home with room, and for a
-     * misplaced item also a catch-all with room
+     * @return true if the container holds an item the golem can carry, and that has a place to go
      */
     private boolean hasCollectable(ServerLevel level, GolemEntity golem, Workplace workplace, StorageContainer container) {
         for (int slot = 0; slot < container.handler().size(); slot++) {
@@ -103,7 +122,7 @@ public class CollectSorted extends MoveToAndInteract {
             }
 
             int amount = Math.min(room, container.handler().getAmountAsInt(slot));
-            if (this.destinationRoom(level, golem, workplace, container, stack, amount) > 0) {
+            if (destinationRoom(level, golem, workplace, container, stack, amount) > 0) {
                 return true;
             }
         }
@@ -112,21 +131,15 @@ public class CollectSorted extends MoveToAndInteract {
     }
 
     /**
-     * How much of the stack, up to the amount, can leave the container for a destination. Zero if the item stays. A catch-all item needs a
-     * sorted home. A misplaced item needs a sorted home, or else a catch-all with room. Other items stay.
+     * How much of the stack, up to the amount, can leave the container for a destination. Zero if the item stays. An intake item or a
+     * misplaced item needs a sorted home, or else a catch-all with room. A catch-all item needs a sorted home. Admitted items stay.
      */
     private static int destinationRoom(ServerLevel level, GolemEntity golem, Workplace workplace, StorageContainer container, ItemStack stack, int amount) {
-        StorageRank rank = StorageItems.rankOf(level, container, stack);
-        if (rank == StorageRank.CATCH_ALL) {
-            return StorageItems.home(level, golem, workplace, stack, amount, container.key()).map(Home::room).orElse(0);
-        }
-
-        if (rank == StorageRank.MISPLACED) {
-            int sorted = StorageItems.home(level, golem, workplace, stack, amount, container.key()).map(Home::room).orElse(0);
-            return sorted > 0 ? sorted : StorageItems.catchAllRoom(level, golem, workplace, stack, amount, container.key());
-        }
-
-        return 0;
+        return switch (StorageItems.rankOf(level, container, stack)) {
+            case INTAKE, MISPLACED -> StorageItems.destination(level, golem, workplace, stack, amount, container.key(), true).map(Home::room).orElse(0);
+            case CATCH_ALL -> StorageItems.destination(level, golem, workplace, stack, amount, container.key(), false).map(Home::room).orElse(0);
+            default -> 0;
+        };
     }
 
     @Override
@@ -142,10 +155,10 @@ public class CollectSorted extends MoveToAndInteract {
     }
 
     /**
-     * Catch-all containers, and sorted containers, which are only sources when a seal filters them.
+     * @return true if the link role is this behaviour's source rank
      */
     private boolean isSource(ContainerRole role) {
-        return StorageRank.ofRole(role) != null;
+        return StorageRank.ofRole(role) == this.source;
     }
 
     /**
@@ -154,7 +167,7 @@ public class CollectSorted extends MoveToAndInteract {
     @Override
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
         if (StorageCarry.hasFreeSlot(golem)) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value(), IDLE_COOLDOWN_TICKS);
+            golem.getBrain().setMemory(this.cooldown, IDLE_COOLDOWN_TICKS);
         }
     }
 
@@ -182,11 +195,11 @@ public class CollectSorted extends MoveToAndInteract {
         ContainerLink link = workplace == null ? null : ContainerAccess.linkAt(workplace, pos, role -> this.isSource(role)).orElse(null);
         ResourceHandler<ItemResource> handler = link == null ? null : ContainerAccess.itemHandler(level, link);
         if (workplace == null || handler == null) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value(), IDLE_COOLDOWN_TICKS);
+            golem.getBrain().setMemory(this.cooldown, IDLE_COOLDOWN_TICKS);
             return;
         }
 
-        StorageContainer source = StorageItems.containerOf(level, link, StorageRank.ofRole(link.role()), handler);
+        StorageContainer container = StorageItems.containerOf(level, link, StorageRank.ofRole(link.role()), handler);
         int moved = 0;
         for (int slot = 0; slot < handler.size(); slot++) {
             ItemResource resource = handler.getResource(slot);
@@ -202,7 +215,7 @@ public class CollectSorted extends MoveToAndInteract {
 
             // The amount is capped by the carry and by the room of the destination, so everything taken has a place to go.
             int amount = Math.min(room, handler.getAmountAsInt(slot));
-            amount = Math.min(amount, this.destinationRoom(level, golem, workplace, source, template, amount));
+            amount = Math.min(amount, destinationRoom(level, golem, workplace, container, template, amount));
             if (amount <= 0) {
                 continue;
             }
@@ -221,7 +234,7 @@ public class CollectSorted extends MoveToAndInteract {
         if (moved > 0) {
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_PAUSE.value(), PAUSE_TICKS);
         } else {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value(), IDLE_COOLDOWN_TICKS);
+            golem.getBrain().setMemory(this.cooldown, IDLE_COOLDOWN_TICKS);
         }
     }
 }

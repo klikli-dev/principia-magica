@@ -215,6 +215,12 @@ public final class WorkplaceGeometry {
                 this.segment(this.ribbons, corners[i], corners[(i + 1) % corners.length], width, argb);
             }
         }
+        if (glyph == Glyph.SQUARE) {
+            Vec3[] corners = {centre.add(-half, -half, 0.0), centre.add(half, -half, 0.0), centre.add(half, half, 0.0), centre.add(-half, half, 0.0)};
+            for (int i = 0; i < corners.length; i++) {
+                this.segment(this.ribbons, corners[i], corners[(i + 1) % corners.length], width, argb);
+            }
+        }
     }
 
     private float width(Vec3 point) {
@@ -264,6 +270,8 @@ public final class WorkplaceGeometry {
         /** Two parallel bars, the sorted containers. */
         BARS,
         /** A diamond, the catch-all containers. */
-        DIAMOND
+        DIAMOND,
+        /** A square, the intake containers. */
+        SQUARE
     }
 }

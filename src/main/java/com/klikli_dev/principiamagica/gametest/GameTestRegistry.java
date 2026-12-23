@@ -553,6 +553,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_RETURNS_UNSORTED_CARRY_TO_CATCH_ALL =
             TEST_FUNCTIONS.register("storage_returns_unsorted_carry_to_catch_all", () -> StorageGameTests::storageReturnsUnsortedCarryToCatchAll);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_SORTS_INTO_SORTED_HOME =
+            TEST_FUNCTIONS.register("storage_intake_sorts_into_sorted_home", () -> StorageGameTests::storageIntakeSortsIntoSortedHome);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_FALLS_BACK_TO_CATCH_ALL =
+            TEST_FUNCTIONS.register("storage_intake_falls_back_to_catch_all", () -> StorageGameTests::storageIntakeFallsBackToCatchAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_STAYS_WITHOUT_DESTINATION =
+            TEST_FUNCTIONS.register("storage_intake_stays_without_destination", () -> StorageGameTests::storageIntakeStaysWithoutDestination);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_NEVER_RETURNS_CARRY_TO_INTAKE =
+            TEST_FUNCTIONS.register("storage_never_returns_carry_to_intake", () -> StorageGameTests::storageNeverReturnsCarryToIntake);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_RETURNS_CARRY_ONCE =
+            TEST_FUNCTIONS.register("storage_intake_returns_carry_once_without_looping", () -> StorageGameTests::storageIntakeReturnsCarryOnceWithoutLooping);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_REPORTS_NO_STORAGE =
             TEST_FUNCTIONS.register("storage_reports_no_storage", () -> StorageGameTests::storageReportsNoStorage);
 
@@ -2654,6 +2665,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING, environment, structure, 100, 0);
         registerTest(event, SEAL_TOOLTIP_SHOWS_CONFIGURATION, environment, structure, 100, 0);
+        registerTest(event, STORAGE_INTAKE_SORTS_INTO_SORTED_HOME, environment, structure, 600, 0);
+        registerTest(event, STORAGE_INTAKE_FALLS_BACK_TO_CATCH_ALL, environment, structure, 600, 0);
+        registerTest(event, STORAGE_INTAKE_STAYS_WITHOUT_DESTINATION, environment, structure, 400, 0);
+        registerTest(event, STORAGE_NEVER_RETURNS_CARRY_TO_INTAKE, environment, structure, 600, 0);
+        registerTest(event, STORAGE_INTAKE_RETURNS_CARRY_ONCE, environment, structure, 400, 0);
         registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
         registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);
         registerTest(event, STORAGE_DEATH_DROPS_EXTRA_STACKS, environment, structure, 60, 0);

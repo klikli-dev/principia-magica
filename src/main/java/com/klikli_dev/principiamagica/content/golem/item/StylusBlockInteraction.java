@@ -216,7 +216,7 @@ final class StylusBlockInteraction {
             case DEPOSIT -> SoundRegistry.STYLUS_LINK_DEPOSIT.get();
             case BOTH -> SoundRegistry.STYLUS_LINK_BOTH.get();
             case SORTED -> SoundRegistry.STYLUS_LINK_SORTED.get();
-            case CATCH_ALL -> SoundRegistry.STYLUS_LINK_CATCH_ALL.get();
+            case CATCH_ALL, INTAKE -> SoundRegistry.STYLUS_LINK_CATCH_ALL.get();
         };
     }
 }

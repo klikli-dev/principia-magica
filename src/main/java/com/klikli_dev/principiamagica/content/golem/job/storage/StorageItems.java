@@ -213,15 +213,15 @@ public final class StorageItems {
     }
 
     /**
-     * @return the rank an item of the stack has in the container: {@link StorageRank#MISPLACED} if the container is sealed and its seals do
-     * not admit the stack, otherwise the rank of the container.
+     * @return the rank an item of the stack has in the container: {@link StorageRank#SEALED} or {@link StorageRank#MISPLACED} in a sealed
+     * sorted container, depending on whether the seals admit it, otherwise the rank of the container.
      */
     public static StorageRank rankOf(Level level, StorageContainer container, ItemStack stack) {
-        if (container.rank() == StorageRank.SORTED && !container.filters().isEmpty() && !SealConfig.anyMatches(container.filters(), stack, level)) {
-            return StorageRank.MISPLACED;
+        if (container.rank() != StorageRank.SORTED || container.filters().isEmpty()) {
+            return container.rank();
         }
 
-        return container.rank();
+        return SealConfig.anyMatches(container.filters(), stack, level) ? StorageRank.SEALED : StorageRank.MISPLACED;
     }
 
     /**
@@ -280,6 +280,31 @@ public final class StorageItems {
                 .mapToInt(container -> simulateInsert(container.handler(), stack, amount))
                 .max()
                 .orElse(0);
+    }
+
+    /**
+     * Where an item taken out of an intake container goes: the nearest sorted home, and if there is none and the caller allows it, the nearest
+     * catch-all container with room. The container at excludeKey is never a destination.
+     */
+    public static Optional<Home> destination(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack stack, int amount, BlockPos excludeKey, boolean allowCatchAll) {
+        Optional<Home> sorted = home(level, golem, workplace, stack, amount, excludeKey);
+        if (sorted.isPresent() || !allowCatchAll) {
+            return sorted;
+        }
+
+        return containers(level, workplace, StorageRank.CATCH_ALL).stream()
+                .filter(container -> !container.key().equals(excludeKey))
+                .filter(container -> MoveToAndInteract.isAvailable(level, golem, container.pos()))
+                .map(container -> new Home(container.pos(), simulateInsert(container.handler(), stack, amount)))
+                .filter(home -> home.room() > 0)
+                .min(Comparator.comparingDouble(home -> home.pos().distSqr(golem.blockPosition())));
+    }
+
+    /**
+     * @return true if the stack has a sorted home or a catch-all container with room right now, see {@link #destination}
+     */
+    public static boolean hasDestination(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack stack) {
+        return destination(level, golem, workplace, stack, stack.getCount(), null, true).isPresent();
     }
 
     /**

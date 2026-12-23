@@ -181,7 +181,7 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.addTooltip(ItemRegistry.WET_AXIOM_OF_STORAGE,
                 "A wet Axiom of Storage. Dry it on a Drying Slab to finish it.");
         this.addTooltip(ItemRegistry.AXIOM_OF_STORAGE,
-                "Right-click a golem with it to make it sort items from catch-all containers into sorted ones.");
+                "Right-click a golem with it to make it empty intake containers and sort items from catch-all containers into sorted ones.");
         this.addTooltip(ItemRegistry.SANDALS,
                 "Leather boots that make you move slightly faster.");
         this.addTooltip(ItemRegistry.UNGUENT_SALVE,
@@ -732,10 +732,12 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_status.principiamagica.needs_supplies", "Needs supplies");
         this.add("golem_status.principiamagica.no_storage", "No storage containers");
         this.add("golem_status.principiamagica.storage_full", "Storage full");
-        this.add("golem_status.principiamagica.no_storage.description", "Link a sorted and a catch-all container for it to sort items between.");
+        this.add("golem_status.principiamagica.no_storage.description", "Link a sorted container and a catch-all or intake container for it to sort items between.");
         this.add("golem_status.principiamagica.storage_full.description", "It holds items that no sorted container has room for.");
         this.add("golem_status.principiamagica.container_unreachable", "Container unreachable");
         this.add("golem_status.principiamagica.container_unreachable.description", "A container with items has no free side the golem can reach.");
+        this.add("golem_status.principiamagica.intake_stuck", "Intake stuck");
+        this.add("golem_status.principiamagica.intake_stuck.description", "An item in an intake has no sorted container or catch-all with room.");
         this.add("golem_status.principiamagica.other_dimension", "Links in another dimension");
         this.add("golem_status.principiamagica.other_dimension.description", "Its container links belong to another dimension. They are kept, but not used here.");
         this.add("golem_status.principiamagica.ok.description", "The golem is working on its job.");
@@ -802,6 +804,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("gui.principiamagica.golem.sorted.description", "Containers that hold a kind of item and take more of it while they have room");
         this.add("gui.principiamagica.golem.catch_all.title", "Catch-all");
         this.add("gui.principiamagica.golem.catch_all.description", "Containers the golem takes items from to sort into the sorted containers");
+        this.add("gui.principiamagica.golem.intake.title", "Intake");
+        this.add("gui.principiamagica.golem.intake.description", "Containers the golem empties first: into a sorted container, else a catch-all with room");
         this.add("gui.principiamagica.golem.mode.work.tooltip", "The golem works its job");
         this.add("gui.principiamagica.golem.mode.work.disabled", "Work needs an axiom");
         this.add("gui.principiamagica.golem.mode.follow.tooltip", "The golem follows you");
@@ -811,6 +815,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.role.both", "Both");
         this.add("hud.principiamagica.stylus.role.sorted", "Sorted");
         this.add("hud.principiamagica.stylus.role.catch_all", "Catch-all");
+        this.add("hud.principiamagica.stylus.role.intake", "Intake");
         this.add("hud.principiamagica.stylus.not_linked", "Not linked");
         this.add("hud.principiamagica.stylus.pending_corner", "Corner pending");
         this.add("hud.principiamagica.stylus.moving_corner", "Moving corner");
@@ -997,6 +1002,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("golem_role.principiamagica.both", "Supply and deposit");
         this.add("golem_role.principiamagica.sorted", "Sorted: holds the items it already contains");
         this.add("golem_role.principiamagica.catch_all", "Catch-all: takes any item");
+        this.add("golem_role.principiamagica.intake", "Intake: the golem empties it into sorted or catch-all containers");
 
         this.add("message.principiamagica.golem.job_removed", "Axiom removed");
         this.add("message.principiamagica.golem.job_swapped", "Axiom swapped, previous axiom returned");

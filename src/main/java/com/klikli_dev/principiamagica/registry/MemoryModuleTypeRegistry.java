@@ -43,5 +43,9 @@ public class MemoryModuleTypeRegistry {
      * Set when the storage job carries items with no destination, so the sorted and catch-all containers are rescanned only now and then.
      */
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> STORAGE_DELIVER_COOLDOWN = MEMORY_MODULE_TYPES.register("storage_deliver_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * Set when the storage job found nothing to take from the intake containers. Separate from the catch-all cooldown, so an idle intake does not hold back the catch-all tidying.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> STORAGE_INTAKE_COOLDOWN = MEMORY_MODULE_TYPES.register("storage_intake_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Map<BlockPos, Integer>>> SAPLING_BONEMEAL_ATTEMPTS = MEMORY_MODULE_TYPES.register("sapling_bonemeal_attempts", () -> new MemoryModuleType<>(Optional.empty()));
 }

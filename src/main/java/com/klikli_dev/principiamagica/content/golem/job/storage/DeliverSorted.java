@@ -30,6 +30,9 @@ import java.util.Optional;
  * Carries the golem's items to their sorted homes. A sorted container takes the carried stacks it already holds the kind of. Only when no
  * sorted container has room for a carried stack does the golem return it to a catch-all container, which is the fallback that keeps the
  * carry free. Items never move back into the sorted containers from a catch-all, so every move is to a strictly better rank.
+ * <p>
+ * An intake container is never a destination, with one exception: a carried stack with no sorted home and no catch-all with room goes back to
+ * an intake container with room. It is not collected from there again unless such a place appears.
  */
 public class DeliverSorted extends MoveToAndInteract {
     private static final int PAUSE_TICKS = 2;
@@ -69,8 +72,33 @@ public class DeliverSorted extends MoveToAndInteract {
                 return sorted;
             }
 
-            return nearestAccepting(level, golem, workplace, StorageItems.containers(level, workplace, StorageRank.CATCH_ALL), true);
+            Optional<BlockPos> catchAll = nearestAccepting(level, golem, workplace, StorageItems.containers(level, workplace, StorageRank.CATCH_ALL), true);
+            if (catchAll.isPresent()) {
+                return catchAll;
+            }
+
+            // Last resort: a carried stack with nowhere else to go returns to an intake container, which the golem does not collect it from again
+            // unless a place for it appears. Intake never takes anything else.
+            return StorageItems.containers(level, workplace, StorageRank.INTAKE).stream()
+                    .filter(container -> isAvailable(level, golem, container.pos()))
+                    .filter(container -> acceptsAsReturn(level, golem, workplace, container))
+                    .map(StorageContainer::pos)
+                    .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
         });
+    }
+
+    /**
+     * @return true if the intake takes a carried stack that has no sorted home and no catch-all with room
+     */
+    private static boolean acceptsAsReturn(ServerLevel level, GolemEntity golem, Workplace workplace, StorageContainer container) {
+        for (int slot = 0; slot < golem.carrySlotCount(); slot++) {
+            ItemStack stack = golem.getCarriedSlot(slot);
+            if (!stack.isEmpty() && simulate(container.handler(), stack) > 0 && !StorageItems.hasDestination(level, golem, workplace, stack)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -141,7 +169,16 @@ public class DeliverSorted extends MoveToAndInteract {
         int moved = 0;
         for (int slot = 0; slot < golem.carrySlotCount(); slot++) {
             ItemStack stack = golem.getCarriedSlot(slot);
-            if (stack.isEmpty() || !StorageItems.accepts(level, target, stack)) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+
+            if (rank == StorageRank.INTAKE) {
+                // An intake only takes what has nowhere else to go, see acceptsAsReturn
+                if (StorageItems.hasDestination(level, golem, workplace, stack)) {
+                    continue;
+                }
+            } else if (!StorageItems.accepts(level, target, stack)) {
                 continue;
             }
 

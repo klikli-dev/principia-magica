@@ -63,6 +63,7 @@ public class StorageGameTests {
     private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
     private static final BlockPos SECOND_GOLEM_POS = new BlockPos(0, 2, 2);
     private static final BlockPos CATCH_ALL_POS = new BlockPos(2, 2, 0);
+    private static final BlockPos INTAKE_POS = new BlockPos(2, 2, 2);
     private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
     private static final BlockPos FAR_SORTED_POS = new BlockPos(6, 2, 0);
     private static final BlockPos DOUBLE_LEFT = new BlockPos(2, 2, 4);
@@ -285,6 +286,98 @@ public class StorageGameTests {
     }
 
     /**
+     * An intake container is emptied into the sorted container that already holds the kind, before anything else.
+     */
+    public static void storageIntakeSortsIntoSortedHome(GameTestHelper helper) {
+        buildFloor(helper);
+        chest(helper, INTAKE_POS, new ItemStack(Items.COBBLESTONE, 5));
+        chest(helper, SORTED_POS, new ItemStack(Items.COBBLESTONE, 1));
+        GolemEntity golem = spawnStorage(helper, GOLEM_POS,
+                List.of(link(helper, INTAKE_POS, ContainerRole.INTAKE), link(helper, SORTED_POS, ContainerRole.SORTED)), 0);
+
+        helper.succeedWhen(() -> {
+            int sorted = countIn(helper, SORTED_POS, Items.COBBLESTONE);
+            int intake = countIn(helper, INTAKE_POS, Items.COBBLESTONE);
+            helper.assertTrue(sorted == 6 && intake == 0,
+                    "All 6 cobblestone should end in the sorted chest, sorted has " + sorted + ", intake has " + intake + ", carried " + carried(golem, Items.COBBLESTONE));
+        });
+    }
+
+    /**
+     * An intake item with no sorted home goes to a catch-all container with room, and stays there.
+     */
+    public static void storageIntakeFallsBackToCatchAll(GameTestHelper helper) {
+        buildFloor(helper);
+        chest(helper, INTAKE_POS, new ItemStack(Items.DIRT, 4));
+        chest(helper, CATCH_ALL_POS);
+        chest(helper, SORTED_POS, new ItemStack(Items.COBBLESTONE, 1));
+        spawnStorage(helper, GOLEM_POS,
+                List.of(link(helper, INTAKE_POS, ContainerRole.INTAKE), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), 0);
+
+        helper.succeedWhen(() -> {
+            int catchAll = countIn(helper, CATCH_ALL_POS, Items.DIRT);
+            int intake = countIn(helper, INTAKE_POS, Items.DIRT);
+            helper.assertTrue(catchAll == 4 && intake == 0,
+                    "The dirt should move from the intake to the catch-all, catch-all has " + catchAll + ", intake has " + intake);
+        });
+    }
+
+    /**
+     * An intake item with no sorted home and no catch-all with room stays in the intake, and the golem reports why.
+     */
+    public static void storageIntakeStaysWithoutDestination(GameTestHelper helper) {
+        buildFloor(helper);
+        chest(helper, INTAKE_POS, new ItemStack(Items.DIRT, 3));
+        chest(helper, SORTED_POS, new ItemStack(Items.COBBLESTONE, 1));
+        GolemEntity golem = spawnStorage(helper, GOLEM_POS,
+                List.of(link(helper, INTAKE_POS, ContainerRole.INTAKE), link(helper, SORTED_POS, ContainerRole.SORTED)), 0);
+
+        helper.succeedWhen(() -> {
+            int intake = countIn(helper, INTAKE_POS, Items.DIRT);
+            helper.assertTrue(intake == 3 && golem.getStatus() == GolemStatus.INTAKE_STUCK,
+                    "The dirt should stay in the intake and the golem should report it stuck, intake has " + intake + ", status " + golem.getStatus());
+        });
+    }
+
+    /**
+     * A carried item never goes into an intake container while a catch-all container has room for it.
+     */
+    public static void storageNeverReturnsCarryToIntake(GameTestHelper helper) {
+        buildFloor(helper);
+        chest(helper, INTAKE_POS);
+        chest(helper, CATCH_ALL_POS);
+        GolemEntity golem = spawnStorage(helper, GOLEM_POS,
+                List.of(link(helper, INTAKE_POS, ContainerRole.INTAKE), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), 0);
+        golem.setHandItem(new ItemStack(Items.DIRT, 3));
+
+        helper.succeedWhen(() -> {
+            int catchAll = countIn(helper, CATCH_ALL_POS, Items.DIRT);
+            int intake = countIn(helper, INTAKE_POS, Items.DIRT);
+            helper.assertTrue(catchAll == 3 && intake == 0 && carried(golem, Items.DIRT) == 0,
+                    "The carried dirt should return to the catch-all, not the intake; catch-all has " + catchAll + ", intake has " + intake);
+        });
+    }
+
+    /**
+     * A carried item with nowhere else to go returns to the intake once, and is not picked up from there again while nothing takes it.
+     */
+    public static void storageIntakeReturnsCarryOnceWithoutLooping(GameTestHelper helper) {
+        buildFloor(helper);
+        chest(helper, INTAKE_POS);
+        chest(helper, SORTED_POS, new ItemStack(Items.COBBLESTONE, 1));
+        GolemEntity golem = spawnStorage(helper, GOLEM_POS,
+                List.of(link(helper, INTAKE_POS, ContainerRole.INTAKE), link(helper, SORTED_POS, ContainerRole.SORTED)), 0);
+        golem.setHandItem(new ItemStack(Items.DIRT, 3));
+
+        helper.runAfterDelay(300, () -> {
+            int intake = countIn(helper, INTAKE_POS, Items.DIRT);
+            helper.assertTrue(intake == 3 && carried(golem, Items.DIRT) == 0,
+                    "The unplaceable dirt should rest in the intake once, intake has " + intake + ", carried " + carried(golem, Items.DIRT));
+            helper.succeed();
+        });
+    }
+
+    /**
      * Without a usable storage link the golem reports that it has nowhere to sort to.
      */
     public static void storageReportsNoStorage(GameTestHelper helper) {
@@ -378,25 +471,28 @@ public class StorageGameTests {
     }
 
     /**
-     * The stylus cycles a storage golem's links through sorted and catch-all, then removes them, and a link of another role moves into the cycle.
-     * Other jobs keep their supply, deposit and both cycle.
+     * The stylus cycles a storage golem's links through intake, sorted and catch-all, then removes them, and a link of another role moves into
+     * the cycle. Other jobs keep their supply, deposit and both cycle.
      */
     public static void storageStylusCyclesStorageRoles(GameTestHelper helper) {
         List<ContainerRole> roles = StorageJob.LINK_ROLES;
-        helper.assertTrue(StylusClick.nextRole(null, roles) == ContainerRole.SORTED, "A plain click on a new storage link should set Sorted");
+        helper.assertTrue(StylusClick.nextRole(null, roles) == ContainerRole.INTAKE, "A plain click on a new storage link should set Intake");
+        helper.assertTrue(StylusClick.nextRole(ContainerRole.INTAKE, roles) == ContainerRole.SORTED, "Intake should cycle to Sorted");
         helper.assertTrue(StylusClick.nextRole(ContainerRole.SORTED, roles) == ContainerRole.CATCH_ALL, "Sorted should cycle to Catch-all");
         helper.assertTrue(StylusClick.nextRole(ContainerRole.CATCH_ALL, roles) == null, "Catch-all should unlink");
-        helper.assertTrue(StylusClick.nextRole(ContainerRole.SUPPLY, roles) == ContainerRole.SORTED, "A supply link should move into the storage cycle");
+        helper.assertTrue(StylusClick.nextRole(ContainerRole.SUPPLY, roles) == ContainerRole.INTAKE, "A supply link should move into the storage cycle");
         helper.assertTrue(StylusClick.nextRole(null, ContainerRole.DEFAULT_CYCLE) == ContainerRole.SUPPLY, "Other jobs should still start at Supply");
         helper.assertTrue(StylusClick.nextRole(ContainerRole.BOTH, ContainerRole.DEFAULT_CYCLE) == null, "Other jobs should still unlink after Both");
 
         BlockPos pos = new BlockPos(1, 1, 1);
         Workplace workplace = StylusActions.cycleLink(Workplace.EMPTY, pos, Direction.UP, roles);
-        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.SORTED, "The first storage click should store Sorted");
+        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.INTAKE, "The first storage click should store Intake");
         workplace = StylusActions.cycleLink(workplace, pos, Direction.UP, roles);
-        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.CATCH_ALL, "The second storage click should store Catch-all");
+        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.SORTED, "The second storage click should store Sorted");
         workplace = StylusActions.cycleLink(workplace, pos, Direction.UP, roles);
-        helper.assertTrue(workplace.links().isEmpty(), "The third storage click should remove the link");
+        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.CATCH_ALL, "The third storage click should store Catch-all");
+        workplace = StylusActions.cycleLink(workplace, pos, Direction.UP, roles);
+        helper.assertTrue(workplace.links().isEmpty(), "The fourth storage click should remove the link");
         helper.succeed();
     }
 

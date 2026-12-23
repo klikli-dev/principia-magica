@@ -24,7 +24,8 @@ public enum ContainerRole implements StringRepresentable {
     DEPOSIT,
     BOTH,
     SORTED,
-    CATCH_ALL;
+    CATCH_ALL,
+    INTAKE;
 
     /**
      * The roles a stylus click cycles through when the job declares no roles of its own: none, supply, deposit, both, removed.
