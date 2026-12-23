@@ -431,6 +431,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_TIERS_HAVE_THEIR_SLOTS_AND_ITEM_HANDLER =
             TEST_FUNCTIONS.register("coffer_tiers_have_their_slots_and_item_handler", () -> CofferGameTests::cofferTiersHaveTheirSlotsAndItemHandler);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_LAYOUT_FITS_EVERY_TIER =
+            TEST_FUNCTIONS.register("coffer_layout_fits_every_tier", () -> CofferGameTests::cofferLayoutFitsEveryTier);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_DROPS_CONTENTS_ONCE_ON_BREAK =
             TEST_FUNCTIONS.register("coffer_drops_contents_once_on_break", () -> CofferGameTests::cofferDropsContentsOnceOnBreak);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_OPENS_FOR_PLAYER_AND_CLOSES =
@@ -2089,6 +2092,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     private static void registerCofferTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, COFFER_TIERS_HAVE_THEIR_SLOTS_AND_ITEM_HANDLER, environment, structure, 40, 0);
+        registerTest(event, COFFER_LAYOUT_FITS_EVERY_TIER, environment, structure, 40, 0);
         registerTest(event, COFFER_DROPS_CONTENTS_ONCE_ON_BREAK, environment, structure, 40, 0);
         registerTest(event, COFFER_OPENS_FOR_PLAYER_AND_CLOSES, environment, structure, 40, 0);
         registerTest(event, COFFER_OPENS_WITH_SOLID_BLOCK_ABOVE_AND_IN_FRONT, environment, structure, 40, 0);

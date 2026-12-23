@@ -12,11 +12,14 @@ import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Offering;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
+import com.klikli_dev.principiamagica.content.coffer.CofferLayout;
+import com.klikli_dev.principiamagica.content.coffer.CofferLayout.Box;
 import com.klikli_dev.principiamagica.content.coffer.CofferMenu;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
+import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
@@ -122,6 +125,77 @@ public class CofferGameTests {
                 ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), side);
                 helper.assertTrue(handler != null, tier + " should expose an item handler on " + side);
             }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Every tier fits the 427x240 scaled screen. The grid has the same padding on its left, right and bottom, and from the title band to its top
+     * row. Each slot's frame lies inside its panel, the title band lies inside the coffer panel, and the panels have a gap and do not overlap.
+     * The player inventory panel is the golem's: same size, and the same padding around its slots. Clicks outside the panels are outside.
+     */
+    public static void cofferLayoutFitsEveryTier(GameTestHelper helper) {
+        for (CofferTier tier : CofferTier.values()) {
+            String name = tier.id();
+            int width = CofferLayout.width(tier);
+            int height = CofferLayout.height(tier);
+            helper.assertTrue(width <= 427 && height <= 240, name + " should fit 427x240, is " + width + "x" + height);
+
+            Box grid = CofferLayout.gridPanel(tier);
+            Box title = CofferLayout.titleBand(tier);
+            Box inventory = CofferLayout.inventoryPanel(tier);
+            int gridRight = CofferLayout.containerFrameX(tier.columns() - 1) + CofferLayout.SLOT_SIZE;
+            int gridBottom = CofferLayout.containerFrameY(tier.rows() - 1) + CofferLayout.SLOT_SIZE;
+
+            helper.assertTrue(CofferLayout.containerFrameX(0) == CofferLayout.PADDING, name + " grid should have the padding on its left");
+            helper.assertTrue(grid.width() - gridRight == CofferLayout.PADDING, name + " grid should have the padding on its right");
+            helper.assertTrue(grid.height() - gridBottom == CofferLayout.PADDING, name + " grid should have the padding at its bottom");
+            helper.assertTrue(CofferLayout.containerFrameY(0) - (title.y() + title.height()) == CofferLayout.PADDING,
+                    name + " grid should have the padding below its title band");
+
+            for (int column = 0; column < tier.columns(); column++) {
+                for (int row = 0; row < tier.rows(); row++) {
+                    int frameX = CofferLayout.containerFrameX(column);
+                    int frameY = CofferLayout.containerFrameY(row);
+                    helper.assertTrue(CofferLayout.containerX(column) - frameX == CofferLayout.ITEM_OFFSET
+                            && CofferLayout.containerY(row) - frameY == CofferLayout.ITEM_OFFSET, name + " items should sit inside their frames");
+                    helper.assertTrue(frameX >= 0 && frameY >= 0 && frameX + CofferLayout.SLOT_SIZE <= grid.width()
+                            && frameY + CofferLayout.SLOT_SIZE <= grid.height(), name + " frame " + column + "," + row + " should lie in the coffer panel");
+                }
+            }
+
+            helper.assertTrue(title.x() >= CofferLayout.BORDER && title.x() + title.width() <= grid.width() - CofferLayout.BORDER
+                    && title.y() >= CofferLayout.BORDER && title.y() + title.height() <= grid.height() - CofferLayout.BORDER,
+                    name + " title band should lie inside the coffer panel's border");
+            helper.assertTrue(title.width() - 2 * CofferLayout.TITLE_TEXT_PADDING >= 100, name + " title should have room for a name");
+
+            helper.assertTrue(inventory.y() - (grid.y() + grid.height()) == CofferLayout.PANEL_GAP && CofferLayout.PANEL_GAP >= 2,
+                    name + " panels should have a gap between them");
+            helper.assertTrue(inventory.x() >= 0 && inventory.x() + inventory.width() <= width, name + " inventory panel should lie within the screen");
+            helper.assertTrue(inventory.y() + inventory.height() == height, name + " inventory panel should end the screen");
+
+            helper.assertTrue(inventory.width() == GolemMenuLayout.INVENTORY_PANEL_WIDTH && inventory.height() == GolemMenuLayout.INVENTORY_PANEL_HEIGHT,
+                    name + " inventory panel should be the golem's size");
+            helper.assertTrue(CofferLayout.playerX(tier) - inventory.x() == GolemMenuLayout.PLAYER_INVENTORY_X - GolemMenuLayout.INVENTORY_PANEL_X
+                    && CofferLayout.playerY(tier) - inventory.y() == GolemMenuLayout.PLAYER_MAIN_Y - GolemMenuLayout.INVENTORY_PANEL_Y,
+                    name + " player items should sit where the golem's do in its panel");
+            helper.assertTrue(CofferLayout.hotbarY(tier) - CofferLayout.playerY(tier) == GolemMenuLayout.PLAYER_HOTBAR_Y - GolemMenuLayout.PLAYER_MAIN_Y,
+                    name + " hotbar should follow the main inventory as in the golem's");
+
+            int playerFrameLeft = CofferLayout.playerX(tier) - CofferLayout.ITEM_OFFSET;
+            int playerFrameTop = CofferLayout.playerY(tier) - CofferLayout.ITEM_OFFSET;
+            int playerFrameRight = CofferLayout.playerX(tier) + CofferLayout.PLAYER_COLUMNS * CofferLayout.SLOT_SIZE - CofferLayout.ITEM_OFFSET;
+            int playerFrameBottom = CofferLayout.hotbarY(tier) - CofferLayout.ITEM_OFFSET + CofferLayout.SLOT_SIZE;
+            helper.assertTrue(playerFrameLeft - inventory.x() == CofferLayout.PLAYER_PADDING
+                    && playerFrameTop - inventory.y() == CofferLayout.PLAYER_PADDING
+                    && inventory.x() + inventory.width() - playerFrameRight == CofferLayout.PLAYER_PADDING
+                    && inventory.y() + inventory.height() - playerFrameBottom == CofferLayout.PLAYER_PADDING,
+                    name + " player panel should pad its slots by the golem's padding on every side");
+
+            int gapY = grid.height() + 1;
+            int gapX = inventory.x() + 10;
+            helper.assertTrue(!grid.contains(gapX, gapY) && !inventory.contains(gapX, gapY), name + " the gap between the panels should be outside both");
+            helper.assertTrue(grid.contains(0, 0) && !grid.contains(width, 0) && !grid.contains(0, grid.height()), name + " the grid panel's edges should be inclusive at the top left only");
         }
         helper.succeed();
     }
