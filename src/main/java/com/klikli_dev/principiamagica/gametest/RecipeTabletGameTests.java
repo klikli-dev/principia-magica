@@ -11,11 +11,13 @@ import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletMenu;
 import com.klikli_dev.principiamagica.content.golem.item.TabletAction;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -272,6 +274,9 @@ public final class RecipeTabletGameTests {
      */
     public static void tabletWriteKeepsTheTabletWithAFullInventory(GameTestHelper helper) {
         ServerPlayer player = MockPlayers.serverPlayer(helper);
+        // Inside the test area, so the dropped tablets land in loaded chunks where the check can see them
+        Vec3 spot = Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 2, 1)));
+        player.setPos(spot.x, spot.y, spot.z);
         // A creative player's inventory voids what does not fit, so the player is a survival one: the overflow has to drop
         player.setGameMode(GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
