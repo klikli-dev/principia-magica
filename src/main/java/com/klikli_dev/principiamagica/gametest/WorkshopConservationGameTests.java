@@ -55,9 +55,10 @@ public class WorkshopConservationGameTests {
      */
     private static final int CHECK_TICKS = 300;
     /**
-     * The window of the release tests: the change at tick 60, then a few ticks of checks. It ends before the test's teardown, which clears the area.
+     * The window of the release and death tests: the change at tick 60, then checks on every tick until tick {@link #RELEASE_CHECK_TICKS}. The window
+     * is long enough that a golem dying or items vanishing in the time after the change would show, and the test's time limit is above it.
      */
-    private static final int RELEASE_CHECK_TICKS = 80;
+    private static final int RELEASE_CHECK_TICKS = 400;
 
     /**
      * A connected golem and its workshop, with a sorted chest of coal and sticks, and an order for sixteen torches.
@@ -190,7 +191,10 @@ public class WorkshopConservationGameTests {
         });
         // The last check is one tick before the end: the test's end clears its structure in the same tick, so a check on the end tick sees nothing
         for (int tick = 2; tick < RELEASE_CHECK_TICKS; tick++) {
-            helper.runAfterDelay(tick, () -> assertInvariants(helper, board));
+            helper.runAfterDelay(tick, () -> {
+                helper.assertTrue(board.golem().isAlive(), "The golem should stay alive while its job is gone");
+                assertInvariants(helper, board);
+            });
         }
         helper.runAfterDelay(RELEASE_CHECK_TICKS, helper::succeed);
     }
@@ -250,7 +254,14 @@ public class WorkshopConservationGameTests {
             }
         });
         for (int tick = 2; tick < RELEASE_CHECK_TICKS; tick++) {
-            helper.runAfterDelay(tick, () -> assertInvariants(helper, board));
+            int checkedAt = tick;
+            helper.runAfterDelay(tick, () -> {
+                // The golem dies at tick 60, see above: before that it is alive, after the change it must stay dead
+                if (checkedAt > 61) {
+                    helper.assertTrue(!board.golem().isAlive(), "The golem stays dead once it has died");
+                }
+                assertInvariants(helper, board);
+            });
         }
         helper.runAfterDelay(RELEASE_CHECK_TICKS, helper::succeed);
     }

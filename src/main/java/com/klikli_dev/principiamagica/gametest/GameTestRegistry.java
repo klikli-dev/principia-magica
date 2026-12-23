@@ -3375,9 +3375,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SECOND_RECIPE_INGREDIENTS, environment, structure, 400, 0);
         registerTest(event, COUNTS_PAUSE_THEN_RESCAN, environment, structure, 200, 0);
         registerTest(event, COUNTS_UNREACHABLE, environment, structure, 200, 0);
-        registerTest(event, RELEASE_JOB_CHANGE, environment, structure, 200, 0);
-        registerTest(event, RELEASE_AXIOM_REMOVAL, environment, structure, 200, 0);
-        registerTest(event, CONSERVATION_GOLEM_DEATH, environment, structure, 200, 0);
+        registerTest(event, RELEASE_JOB_CHANGE, environment, structure, 500, 0);
+        registerTest(event, RELEASE_AXIOM_REMOVAL, environment, structure, 500, 0);
+        registerTest(event, CONSERVATION_GOLEM_DEATH, environment, structure, 500, 0);
         registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
