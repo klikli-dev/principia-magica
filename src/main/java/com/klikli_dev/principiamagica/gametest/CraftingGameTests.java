@@ -569,7 +569,7 @@ public class CraftingGameTests {
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
         golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 1));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         ItemStack newTablet = tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, null, Items.OAK_PLANKS, Items.OAK_PLANKS, null, null, null, null);
         player.setItemInHand(InteractionHand.MAIN_HAND, newTablet);
@@ -594,7 +594,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         ItemStack newTablet = tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, null, Items.OAK_PLANKS, Items.OAK_PLANKS, null, null, null, null);
         player.setItemInHand(InteractionHand.MAIN_HAND, newTablet);
@@ -958,7 +958,7 @@ public class CraftingGameTests {
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
         golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 1));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         player.setPos(golem.getX(), golem.getY(), golem.getZ());
         GolemMenu menu = new GolemMenu(0, player.getInventory(), golem.getId());
@@ -978,7 +978,7 @@ public class CraftingGameTests {
     public static void tabletSlotPutInReplacesWithoutDuplicating(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         player.setPos(golem.getX(), golem.getY(), golem.getZ());
         GolemMenu menu = new GolemMenu(0, player.getInventory(), golem.getId());
@@ -1003,7 +1003,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         golem.takeJob();
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         player.setPos(golem.getX(), golem.getY(), golem.getZ());
         GolemMenu menu = new GolemMenu(0, player.getInventory(), golem.getId());

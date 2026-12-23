@@ -76,7 +76,7 @@ public class WorkshopGapGameTests {
     public static void shelfCreativeKeepsTheHandsTablet(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         WorkshopLinkGameTests.placeShelf(helper, SHELF_POS);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.setGameMode(GameType.CREATIVE);
         ServerLevel level = helper.getLevel();
         player.setItemInHand(InteractionHand.MAIN_HAND, CraftingGameTests.torchTablet(helper));
@@ -95,7 +95,7 @@ public class WorkshopGapGameTests {
     public static void shelfPassesOnAStackInHand(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         WorkshopLinkGameTests.placeShelf(helper, SHELF_POS);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ServerLevel level = helper.getLevel();
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 4));
         ItemStack hand = player.getItemInHand(InteractionHand.MAIN_HAND);
@@ -114,7 +114,7 @@ public class WorkshopGapGameTests {
         StorageGameTests.buildFloor(helper);
         WorkshopLinkGameTests.placeShelf(helper, SHELF_POS);
         // Survival: a creative player's full inventory swallows a pickup, so only survival shows the drop
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.setGameMode(GameType.SURVIVAL);
         player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))));
         ServerLevel level = helper.getLevel();

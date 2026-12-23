@@ -62,7 +62,7 @@ public class WorkshopSelectionGameTests {
         helper.assertTrue(WorkshopBoards.connect(player, level, board, golem) == WorkshopBoards.ConnectResult.CONNECTED, "The golem connects to the board");
         UUID workshop = WorkshopBoards.at(level, board).orElseThrow().id();
 
-        ServerPlayer other = helper.makeMockServerPlayerInLevel();
+        ServerPlayer other = MockPlayers.serverPlayer(helper);
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
         player.getInventory().setItem(0, stylus);
         helper.assertTrue(!WorkshopSelection.holds(player, workshop), "A stylus with no selection holds nothing");
@@ -83,7 +83,7 @@ public class WorkshopSelectionGameTests {
         StorageGameTests.buildFloor(helper);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
-        helper.assertTrue(WorkshopSelection.toggle(helper.getLevel(), helper.makeMockServerPlayerInLevel(), stylus, helper.absolutePos(BOARD_POS)).isEmpty(),
+        helper.assertTrue(WorkshopSelection.toggle(helper.getLevel(), MockPlayers.serverPlayer(helper), stylus, helper.absolutePos(BOARD_POS)).isEmpty(),
                 "A board with no workshop has nothing to select");
         helper.assertTrue(!stylus.has(DataComponentRegistry.STYLUS_WORKSHOP.get()), "The stylus keeps no selection for it");
         helper.succeed();

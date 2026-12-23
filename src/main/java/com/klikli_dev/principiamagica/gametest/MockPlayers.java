@@ -7,6 +7,9 @@ package com.klikli_dev.principiamagica.gametest;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.gametest.framework.GameTestListener;
+import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,12 +17,13 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
+import java.lang.reflect.Field;
 import java.util.UUID;
 
 /**
- * The mock players of the game tests. A mock player stays in the level after its test, so later tests of the batch are sent its packets: a golem
- * tracked by it sends its animations to it. Its connection is therefore configured as a NeoForge client's connection is, with every payload of the
- * mods, so that the packets of the mods can be sent to it.
+ * The mock players of the game tests. A golem tracked by a mock player sends its animations to it, so the mock player's connection is configured
+ * as a NeoForge client's connection is, with every payload of the mods, so that the packets of the mods can be sent to it. A mock player is
+ * discarded when its test passes or fails, so a player of an earlier test does not track the golems of a later one.
  */
 public final class MockPlayers {
 
@@ -48,6 +52,42 @@ public final class MockPlayers {
         new EmbeddedChannel(connection);
         NetworkRegistry.configureMockConnection(connection);
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        discardWhenTestEnds(helper, player);
         return player;
+    }
+
+    private static void discardWhenTestEnds(GameTestHelper helper, ServerPlayer player) {
+        testInfo(helper).addListener(new GameTestListener() {
+            @Override
+            public void testStructureLoaded(GameTestInfo testInfo) {
+            }
+
+            @Override
+            public void testPassed(GameTestInfo testInfo, GameTestRunner runner) {
+                player.discard();
+            }
+
+            @Override
+            public void testFailed(GameTestInfo testInfo, GameTestRunner runner) {
+                player.discard();
+            }
+
+            @Override
+            public void testAddedForRerun(GameTestInfo original, GameTestInfo copy, GameTestRunner runner) {
+            }
+        });
+    }
+
+    /**
+     * The helper keeps its test info privately, and the test info is the only place where a test's end is announced.
+     */
+    private static GameTestInfo testInfo(GameTestHelper helper) {
+        try {
+            Field field = GameTestHelper.class.getDeclaredField("testInfo");
+            field.setAccessible(true);
+            return (GameTestInfo) field.get(helper);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("The gametest helper does not expose its test info", exception);
+        }
     }
 }

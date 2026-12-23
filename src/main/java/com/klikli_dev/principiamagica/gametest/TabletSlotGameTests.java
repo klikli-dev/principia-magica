@@ -278,7 +278,7 @@ public class TabletSlotGameTests {
     public static void golemTabletSlotConservesTablets(GameTestHelper helper) {
         List<String> failures = new ArrayList<>();
         for (GolemPath path : golemPaths()) {
-            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            ServerPlayer player = MockPlayers.serverPlayer(helper);
             GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(), path.golemTablet().apply(helper));
             golem.setOwnerUUID(player.getUUID());
             player.setPos(golem.getX(), golem.getY(), golem.getZ());
@@ -319,7 +319,7 @@ public class TabletSlotGameTests {
     public static void lockedTabletSlotConservesTablets(GameTestHelper helper) {
         List<String> failures = new ArrayList<>();
         for (LockedPath path : lockedPaths()) {
-            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            ServerPlayer player = MockPlayers.serverPlayer(helper);
             player.getInventory().setItem(0, torch(helper));
             RecipeTabletMenu menu = new RecipeTabletMenu(0, player.getInventory(), 0);
             BlockPos at = helper.absolutePos(GOLEM_POS);

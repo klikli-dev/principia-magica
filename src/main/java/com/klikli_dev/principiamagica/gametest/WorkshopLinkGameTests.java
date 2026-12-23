@@ -71,7 +71,7 @@ public class WorkshopLinkGameTests {
      * A mock player that owns the golems, so they can be connected by it.
      */
     static ServerPlayer owner(GameTestHelper helper, GolemEntity... golems) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         for (GolemEntity golem : golems) {
             golem.setOwnerUUID(player.getUUID());
         }
@@ -199,7 +199,7 @@ public class WorkshopLinkGameTests {
         placeShelf(helper, SHELF_POS);
         GolemEntity golem = golem(helper, GOLEM_POS);
         ServerPlayer player = owner(helper, golem);
-        ServerPlayer stranger = helper.makeMockServerPlayerInLevel();
+        ServerPlayer stranger = MockPlayers.serverPlayer(helper);
         ServerLevel level = helper.getLevel();
         BlockPos board = helper.absolutePos(BOARD_POS);
         BlockPos shelf = helper.absolutePos(SHELF_POS);
@@ -260,7 +260,7 @@ public class WorkshopLinkGameTests {
     public static void shelfTakesWrittenTabletsThroughUse(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         placeShelf(helper, SHELF_POS);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ServerLevel level = helper.getLevel();
         BlockPos shelf = helper.absolutePos(SHELF_POS);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(shelf), Direction.UP, shelf, false);

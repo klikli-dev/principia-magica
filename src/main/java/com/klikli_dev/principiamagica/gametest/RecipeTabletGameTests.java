@@ -64,7 +64,7 @@ public final class RecipeTabletGameTests {
      * Without a Stylus the pattern does not change, whatever the edit: the screen is read-only, and the server refuses.
      */
     public static void tabletWriteNeedsStylus(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(0, blank(1));
         RecipeTabletMenu menu = new RecipeTabletMenu(0, player.getInventory(), 0);
         menu.apply(player, set(0, new ItemStack(Items.COAL)));
@@ -79,7 +79,7 @@ public final class RecipeTabletGameTests {
      * grid does nothing.
      */
     public static void tabletWriteResolvesTheRecipe(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(0, blank(1));
         player.getInventory().setItem(1, stylus());
         RecipeTabletMenu menu = new RecipeTabletMenu(0, player.getInventory(), 0);
@@ -100,7 +100,7 @@ public final class RecipeTabletGameTests {
      * Clearing the grid drops the recipe component: the tablet is blank, not written, and blank tablets stack again.
      */
     public static void tabletClearBlanksAndStacks(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(0, blank(1));
         player.getInventory().setItem(1, stylus());
         RecipeTabletMenu menu = new RecipeTabletMenu(0, player.getInventory(), 0);
@@ -123,7 +123,7 @@ public final class RecipeTabletGameTests {
      * lost and no blank stays behind the written one.
      */
     public static void tabletWriteChangesOneOfAStack(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(0, blank(3));
         player.getInventory().setItem(1, stylus());
         RecipeTabletMenu menu = new RecipeTabletMenu(0, player.getInventory(), 0);
@@ -141,7 +141,7 @@ public final class RecipeTabletGameTests {
      * The tablet left its slot, and a stylus took it: an edit for the old tablet does nothing to the stylus.
      */
     public static void tabletWriteIgnoresAStaleSlot(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(0, blank(1));
         RecipeTabletMenu menu = new RecipeTabletMenu(0, player.getInventory(), 0);
         player.getInventory().setItem(0, stylus());
@@ -197,7 +197,7 @@ public final class RecipeTabletGameTests {
         helper.assertTrue(RecipeTabletLayout.playerX(RecipeTabletLayout.PLAYER_COLUMNS - 1) + slot <= RecipeTabletLayout.WIDTH,
                 "The inventory columns should be on the screen");
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         RecipeTabletMenu menu = new RecipeTabletMenu(0, player.getInventory(), 0);
         helper.assertTrue(menu.slots.get(0).x == RecipeTabletLayout.playerX(0) && menu.slots.get(0).y == RecipeTabletLayout.mainY(0),
                 "The first inventory slot should sit at the layout's position");
@@ -211,7 +211,7 @@ public final class RecipeTabletGameTests {
      * shift-click on other items moves them between the inventory and the hotbar, and loses none.
      */
     public static void tabletLockRefusesMovesOfTheTablet(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         Inventory inventory = player.getInventory();
         inventory.setItem(2, blank(1));
         inventory.setItem(3, new ItemStack(Items.DIRT, 5));
@@ -248,7 +248,7 @@ public final class RecipeTabletGameTests {
      * blank ones away, so every later edit goes to the same tablet. The result is one tablet with the full recipe and two blanks, none lost.
      */
     public static void tabletWriteKeepsTheWrittenTabletBound(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(0, blank(3));
         player.getInventory().setItem(1, stylus());
         RecipeTabletMenu menu = new RecipeTabletMenu(0, player.getInventory(), 0);
@@ -271,7 +271,7 @@ public final class RecipeTabletGameTests {
      * The same edits with a full inventory: the two blank tablets that fit nowhere drop at the player, and none is lost.
      */
     public static void tabletWriteKeepsTheTabletWithAFullInventory(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         // A creative player's inventory voids what does not fit, so the player is a survival one: the overflow has to drop
         player.setGameMode(GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
