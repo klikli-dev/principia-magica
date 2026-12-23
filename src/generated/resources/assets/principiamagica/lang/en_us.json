@@ -18,6 +18,8 @@
   "block.principiamagica.censer.tooltip": "Burns incense cones so nearby crops grow faster and nearby players regenerate.",
   "block.principiamagica.clay_coffer": "Clay Coffer",
   "block.principiamagica.clay_coffer.tooltip": "A coffer of fired clay with 36 slots. Golems can sort items into it.",
+  "block.principiamagica.clay_seal": "Clay Seal",
+  "block.principiamagica.clay_seal.tooltip": "A thin clay label. Mount it on the side of a container, and clicking it works like clicking the container.",
   "block.principiamagica.dregs_jar": "Dregs Jar",
   "block.principiamagica.dregs_jar.tooltip": "Collects the byproduct a Natron Bed above it splits off.",
   "block.principiamagica.drying_slab": "Drying Slab",
