@@ -1493,6 +1493,27 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_FAVOURITES_PIN_AND_UNPIN =
             TEST_FUNCTIONS.register("workshop_favourites_pin_and_unpin", () -> WorkshopGameTests::favouritesPinAndUnpin);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_AMOUNT_ROUNDS_TO_CRAFTS =
+            TEST_FUNCTIONS.register("order_amount_rounds_to_crafts", () -> WorkshopOrderGameTests::amountRoundsToWholeCrafts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_PLACING_NEEDS_RECIPE_AND_ROOM =
+            TEST_FUNCTIONS.register("order_placing_needs_recipe_and_room", () -> WorkshopOrderGameTests::placingNeedsARecipeAndRoom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_MOVE_TO_TOP_AND_CANCEL =
+            TEST_FUNCTIONS.register("order_move_to_top_and_cancel", () -> WorkshopOrderGameTests::moveToTopAndCancelKeepTheOthers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_CLAIMS_TAKE_THEIR_SHARE =
+            TEST_FUNCTIONS.register("order_claims_take_their_share", () -> WorkshopOrderGameTests::claimsTakeTheirShareOfTheFreeAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_STATE_NAMES_THE_REASON =
+            TEST_FUNCTIONS.register("order_state_names_the_reason", () -> WorkshopOrderGameTests::stateNamesTheReason);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_CANCEL_RETURNS_THE_POUCH =
+            TEST_FUNCTIONS.register("order_cancel_returns_the_pouch", () -> WorkshopOrderGameTests::cancelReturnsThePouchToStorage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_RUN_DELIVERS_EXACTLY =
+            TEST_FUNCTIONS.register("order_run_delivers_exactly", () -> WorkshopOrderGameTests::orderRunDeliversExactlyTheAmount);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS =
             TEST_FUNCTIONS.register("workshop_link_board_connects_and_disconnects", () -> WorkshopLinkGameTests::boardConnectsAndDisconnectsAGolem);
 
@@ -3210,6 +3231,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     private static void registerCraftingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_ONE_CHEST, environment, structure, 2400, 0);
+        registerTest(event, ORDER_AMOUNT_ROUNDS_TO_CRAFTS, environment, structure, 40, 0);
+        registerTest(event, ORDER_PLACING_NEEDS_RECIPE_AND_ROOM, environment, structure, 40, 0);
+        registerTest(event, ORDER_MOVE_TO_TOP_AND_CANCEL, environment, structure, 40, 0);
+        registerTest(event, ORDER_CLAIMS_TAKE_THEIR_SHARE, environment, structure, 40, 0);
+        registerTest(event, ORDER_STATE_NAMES_THE_REASON, environment, structure, 40, 0);
+        registerTest(event, ORDER_CANCEL_RETURNS_THE_POUCH, environment, structure, 2400, 0);
+        registerTest(event, ORDER_RUN_DELIVERS_EXACTLY, environment, structure, 2400, 0);
         registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS, environment, structure, 2400, 0);
         registerTest(event, CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS, environment, structure, 1200, 0);
         registerTest(event, CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE, environment, structure, 2400, 0);

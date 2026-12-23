@@ -121,6 +121,7 @@ public final class CraftingJob implements GolemJob {
     @Override
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
         repairLegacyRun(level, golem);
+        CraftPlanning.endIfOrderGone(level, golem);
         if (golem.getCraftRun() == null && WorkshopRecipes.sourceFor(level, golem).isEmpty()) {
             // No open run and nothing to craft from: no tablet at all, or tablets whose recipes are gone
             return Optional.of(WorkshopRecipes.hasAnyTablet(level, golem) ? GolemStatus.RECIPE_GONE : GolemStatus.NO_RECIPE);

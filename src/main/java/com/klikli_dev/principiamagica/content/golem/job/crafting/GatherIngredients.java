@@ -96,7 +96,7 @@ public class GatherIngredients extends MoveToAndInteract {
         }
 
         ItemStack result = setup.get().resolved().result();
-        Optional<CraftPlanning.Goal> goal = CraftPlanning.findGoal(level, golem, workplace, result);
+        Optional<CraftPlanning.Goal> goal = CraftPlanning.chooseGoal(level, golem, workplace, result);
         if (goal.isEmpty()) {
             return null;
         }
@@ -108,7 +108,7 @@ public class GatherIngredients extends MoveToAndInteract {
             return null;
         }
 
-        CraftRun run = new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(goal.get().container().key()), setup.get().tablet(), plan.crafts());
+        CraftRun run = new CraftRun(CraftStage.GATHER, goal.get().purpose(), setup.get().tablet(), plan.crafts());
         golem.setCraftRun(run);
         return run;
     }

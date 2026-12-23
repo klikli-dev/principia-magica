@@ -58,6 +58,11 @@ public class DeliverCrafted extends MoveToAndInteract {
             return Optional.empty();
         }
 
+        // An order that is gone or finished ends the run: its results go back to storage as leftovers.
+        if (CraftPlanning.endIfOrderGone(level, golem)) {
+            return Optional.empty();
+        }
+
         // A gone container ends the run, and the golem says so. An unloaded one is paused: the results stay in the pouch until the chunk loads.
         if (CraftPlanning.stockState(level, golem, run.purpose()) == CraftPlanning.TargetState.GONE) {
             golem.endCraftRun();
@@ -83,10 +88,14 @@ public class DeliverCrafted extends MoveToAndInteract {
             return;
         }
 
-        int moved = CraftPlanning.deliverInto(level, stock.get(), golem.getPouch(), run.result());
+        int moved = CraftPlanning.deliverInto(level, stock.get(), golem.getPouch(), run.result(), CraftPlanning.deliveryLimit(level, golem, run.purpose()));
         if (moved > 0) {
+            CraftPlanning.recordDelivered(level, golem, run.purpose(), moved);
             if (golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result())) == 0) {
                 golem.endCraftRun();
+            } else if (CraftPlanning.endIfOrderGone(level, golem)) {
+                // The order is finished: the rest of the results are surplus, and go back to storage
+                return;
             } else {
                 golem.syncCraftClaim();
             }

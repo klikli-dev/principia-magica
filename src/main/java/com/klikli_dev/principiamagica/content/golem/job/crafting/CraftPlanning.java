@@ -12,6 +12,10 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import net.minecraft.core.BlockPos;
@@ -77,7 +81,7 @@ public final class CraftPlanning {
      * @param container the container
      * @param crafts    the crafts needed to reach the stock target, within the batch maximum
      */
-    public record Goal(StorageContainer container, int crafts) {
+    public record Goal(StorageContainer container, int crafts, CraftPurpose purpose) {
     }
 
     /**
@@ -236,10 +240,118 @@ public final class CraftPlanning {
                             - countKind(container.handler(), result)
                             - claimedByOthers(level, golem, container.key(), result);
                     int crafts = deficit <= 0 ? 0 : (deficit + perCraft - 1) / perCraft;
-                    return new Goal(container, Math.min(BATCH_MAX, crafts));
+                    return new Goal(container, Math.min(BATCH_MAX, crafts), new CraftPurpose.Stock(container.key()));
                 })
                 .filter(goal -> goal.crafts() > 0)
                 .min(Comparator.comparingDouble(goal -> goal.container().pos().distSqr(golem.blockPosition())));
+    }
+
+    /**
+     * The goal of a new run: the order or the stock that comes first, by the workshop's setting. Orders come first unless the setting says not. A
+     * golem with no workshop has no orders, so its goal is the stock goal.
+     */
+    public static Optional<Goal> chooseGoal(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack result) {
+        Optional<Goal> stock = findGoal(level, golem, workplace, result);
+        Optional<Goal> order = findOrderGoal(level, golem, workplace, result);
+        boolean ordersFirst = WorkshopBoards.boardWorkshopOf(level, golem).map(workshop -> workshop.settings().ordersFirst()).orElse(true);
+        return ordersFirst ? order.or(() -> stock) : stock.or(() -> order);
+    }
+
+    /**
+     * The order the golem's workshop takes next for the result: the first order in priority order that the workshop has free for crafting (see
+     * {@link OrderAccounting#free}), and that a sorted container of the workplace can take. The container is the order's target, else the
+     * workshop's delivery setting, else the nearest sorted container that accepts the result.
+     *
+     * @return the goal with the order's purpose and the container the run delivers to, or empty if no order can start
+     */
+    public static Optional<Goal> findOrderGoal(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack result) {
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        if (workshop.isEmpty()) {
+            return Optional.empty();
+        }
+
+        int perCraft = Math.max(1, result.getCount());
+        for (Order order : workshop.get().orders()) {
+            if (order.finished() || !ItemStack.isSameItemSameComponents(order.result(), result)) {
+                continue;
+            }
+
+            int crafts = Math.min(BATCH_MAX, OrderAccounting.free(level, workshop.get(), order) / perCraft);
+            if (crafts <= 0) {
+                continue;
+            }
+
+            Optional<StorageContainer> container = deliveryFor(level, golem, workplace, order, workshop.get().settings().delivery(), result);
+            if (container.isPresent()) {
+                return Optional.of(new Goal(container.get(), crafts, new CraftPurpose.Order(order.id(), container.get().key())));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Ends the golem's run if it is for an order that is gone: no workshop, no such order, or the order is finished. The run's pouch stays, and goes
+     * back to storage as leftovers. A stock run is never ended here.
+     *
+     * @return true if the run was ended
+     */
+    public static boolean endIfOrderGone(ServerLevel level, GolemEntity golem) {
+        CraftRun run = golem.getCraftRun();
+        if (run == null || !(run.purpose() instanceof CraftPurpose.Order order)) {
+            return false;
+        }
+
+        boolean gone = WorkshopBoards.boardWorkshopOf(level, golem)
+                .flatMap(workshop -> workshop.order(order.order()))
+                .map(Order::finished)
+                .orElse(true);
+        if (gone) {
+            golem.endCraftRun();
+        }
+        return gone;
+    }
+
+    /**
+     * @return how many results the run may hand into its purpose's container: the order's remaining amount for an order, which keeps an order from
+     * taking surplus, and no limit for stock
+     */
+    public static int deliveryLimit(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
+        if (!(purpose instanceof CraftPurpose.Order order)) {
+            return Integer.MAX_VALUE;
+        }
+
+        return WorkshopBoards.boardWorkshopOf(level, golem)
+                .flatMap(workshop -> workshop.order(order.order()))
+                .map(Order::remaining)
+                .orElse(0);
+    }
+
+    /**
+     * Records what a container accepted from the golem's run: for an order, the order's delivered count grows by it. Stock runs have no accounting.
+     */
+    public static void recordDelivered(ServerLevel level, GolemEntity golem, CraftPurpose purpose, int moved) {
+        if (!(purpose instanceof CraftPurpose.Order order)) {
+            return;
+        }
+
+        WorkshopBoards.boardWorkshopOf(level, golem)
+                .ifPresent(workshop -> OrderAccounting.recordDelivery(level, workshop.id(), order.order(), moved));
+    }
+
+    /**
+     * @return the sorted container an order delivers to: its target, else the delivery setting, else the nearest sorted container that accepts the item
+     */
+    private static Optional<StorageContainer> deliveryFor(ServerLevel level, GolemEntity golem, Workplace workplace, Order order,
+                                                          Optional<BlockPos> delivery, ItemStack result) {
+        List<StorageContainer> sorted = StorageItems.containers(level, workplace, StorageRank.SORTED);
+        Optional<BlockPos> wanted = order.target().or(() -> delivery);
+        if (wanted.isPresent()) {
+            return sorted.stream().filter(container -> container.key().equals(wanted.get())).findFirst();
+        }
+
+        return sorted.stream()
+                .filter(container -> StorageItems.accepts(level, container, result))
+                .min(Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition())));
     }
 
     /**
@@ -355,8 +467,18 @@ public final class CraftPlanning {
      * @return how many results went into the container
      */
     public static int deliverInto(ServerLevel level, StorageContainer container, CraftPouch pouch, ItemStack result) {
+        return deliverInto(level, container, pouch, result, Integer.MAX_VALUE);
+    }
+
+    /**
+     * Like {@link #deliverInto(ServerLevel, StorageContainer, CraftPouch, ItemStack)}, but at most {@code limit} of the results go in. An order
+     * delivers no more than it still needs, so the rest of the pouch goes back to storage: surplus protection.
+     *
+     * @return how many results went into the container
+     */
+    public static int deliverInto(ServerLevel level, StorageContainer container, CraftPouch pouch, ItemStack result, int limit) {
         int moved = 0;
-        for (int slot = 0; slot < CraftPouch.SIZE; slot++) {
+        for (int slot = 0; slot < CraftPouch.SIZE && moved < limit; slot++) {
             ItemStack stack = pouch.get(slot);
             if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, result) || !StorageItems.accepts(level, container, stack)) {
                 continue;
@@ -364,7 +486,7 @@ public final class CraftPlanning {
 
             ItemStack kind = stack.copy();
             try (Transaction transaction = Transaction.openRoot()) {
-                int inserted = container.handler().insert(ItemResource.of(kind), kind.getCount(), transaction);
+                int inserted = container.handler().insert(ItemResource.of(kind), Math.min(kind.getCount(), limit - moved), transaction);
                 if (inserted > 0) {
                     transaction.commit();
                     pouch.removeKind(kind, inserted);
