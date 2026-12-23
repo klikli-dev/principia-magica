@@ -73,23 +73,21 @@ public class CofferScreen extends AbstractContainerScreen<CofferMenu> {
     }
 
     /**
-     * A click outside both panels is outside the screen. The gap between the panels is outside too, so the screen's outline is the two panels,
-     * not the rectangle that holds them.
+     * A click outside the screen's outline is outside. The outline is both panels and the gap strip between them, see
+     * {@link CofferLayout#contains}, so a click in the gap keeps the held stack.
      */
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        CofferTier tier = this.menu.tier();
-        double x = mouseX - left;
-        double y = mouseY - top;
-        return !CofferLayout.gridPanel(tier).contains(x, y) && !CofferLayout.inventoryPanel(tier).contains(x, y);
+        return !CofferLayout.contains(this.menu.tier(), mouseX - left, mouseY - top);
     }
 
     /**
-     * The two panels, on the screen. JEI's recipe overlays keep off both, and the gap between them stays free.
+     * The panels and the gap strip, on the screen. JEI's recipe overlays keep off all of them.
      */
     public List<Rect2i> jeiExtraAreas() {
         CofferTier tier = this.menu.tier();
-        return List.of(this.screenRect(CofferLayout.gridPanel(tier)), this.screenRect(CofferLayout.inventoryPanel(tier)));
+        return List.of(this.screenRect(CofferLayout.gridPanel(tier)), this.screenRect(CofferLayout.gapStrip(tier)),
+                this.screenRect(CofferLayout.inventoryPanel(tier)));
     }
 
     private Rect2i screenRect(Box box) {

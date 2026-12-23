@@ -140,6 +140,27 @@ public final class CofferLayout {
     }
 
     /**
+     * The strip between the two panels. It spans the width of the player inventory panel, the narrower of the two, so it lies under the coffer
+     * panel. Its height is {@link #PANEL_GAP}.
+     */
+    public static Box gapStrip(CofferTier tier) {
+        Box inventory = inventoryPanel(tier);
+        return new Box(inventory.x(), gridPanelHeight(tier), inventory.width(), PANEL_GAP);
+    }
+
+    /**
+     * The screen's outline for clicks: both panels and the gap strip between them. A point beside the inventory panel, in the gap's rows, is
+     * outside, so a click there does not drop the held stack.
+     *
+     * @param x the point, relative to the menu's top left corner
+     * @param y the point, relative to the menu's top left corner
+     * @return whether the point is on the screen's outline
+     */
+    public static boolean contains(CofferTier tier, double x, double y) {
+        return gridPanel(tier).contains(x, y) || gapStrip(tier).contains(x, y) || inventoryPanel(tier).contains(x, y);
+    }
+
+    /**
      * @return the x of the frame of the coffer slot in the given column.
      */
     public static int containerFrameX(int column) {

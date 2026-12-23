@@ -193,10 +193,18 @@ public class CofferGameTests {
                     && inventory.y() + inventory.height() - playerFrameBottom == CofferLayout.PLAYER_PADDING,
                     name + " player panel should pad its slots by the golem's padding on every side");
 
-            int gapY = grid.height() + 1;
-            int gapX = inventory.x() + 10;
-            helper.assertTrue(!grid.contains(gapX, gapY) && !inventory.contains(gapX, gapY), name + " the gap between the panels should be outside both");
-            helper.assertTrue(grid.contains(0, 0) && !grid.contains(width, 0) && !grid.contains(0, grid.height()), name + " the grid panel's edges should be inclusive at the top left only");
+            // Clicks: the gap strip between the panels is on the screen, over the width of the narrower inventory panel. Beside it, in the gap's
+            // rows, is outside.
+            Box strip = CofferLayout.gapStrip(tier);
+            helper.assertTrue(strip.x() == inventory.x() && strip.width() == inventory.width() && strip.y() == grid.height()
+                    && strip.height() == CofferLayout.PANEL_GAP, name + " gap strip should span the inventory panel's width between the panels");
+            int gapY = grid.height() + CofferLayout.PANEL_GAP / 2;
+            helper.assertTrue(CofferLayout.contains(tier, inventory.x(), gapY) && CofferLayout.contains(tier, inventory.x() + inventory.width() - 1, gapY)
+                    && CofferLayout.contains(tier, inventory.x() + 10, gapY), name + " the gap strip should count as inside for clicks");
+            helper.assertTrue(!CofferLayout.contains(tier, inventory.x() - 1, gapY) && !CofferLayout.contains(tier, inventory.x() + inventory.width(), gapY)
+                    && !CofferLayout.contains(tier, 0, gapY), name + " beside the inventory panel in the gap should be outside");
+            helper.assertTrue(CofferLayout.contains(tier, 0, 0) && !CofferLayout.contains(tier, -1, 0) && !CofferLayout.contains(tier, width, 0)
+                    && !CofferLayout.contains(tier, 0, height), name + " the outline's edges should be inclusive at the top left only");
         }
         helper.succeed();
     }
