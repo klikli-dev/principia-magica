@@ -18,7 +18,6 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemTagAttributeTy
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -38,7 +37,7 @@ import java.util.Optional;
  * inverted or removed. The server accepts a rule only if the library offers it for the reference.
  * <p>
  * The display choice sits at the reference panel's right. Its popup is the chooser: the container option first, then a searchable grid of the items
- * that pass the rules. The chooser replaces the page, with a back button, as the tag chooser does.
+ * that pass the rules. The chooser replaces the page, with a back button.
  */
 final class SealAttributesPage extends SealPage {
 
@@ -216,6 +215,9 @@ final class SealAttributesPage extends SealPage {
     /**
      * The display chooser: the search, the container option, one line of hint, and the grid of items that pass the rules. The grid's entries
      * come from the screen, which matches them over ticks while the chooser is open.
+     * <p>
+     * The container option and the items are one radio group: the current choice is highlighted, and a click applies it and keeps the chooser
+     * open. The seal's display then updates from the server's config, and Back or Escape closes the chooser.
      */
     private void buildChooser(SealScreen screen, SealScreen.Ui ui) {
         SealConfig config = this.config();
@@ -225,7 +227,7 @@ final class SealAttributesPage extends SealPage {
         this.addFrame(SealLayout.PAGE);
 
         SealLayout.Box search = SealLayout.CHOOSER_SEARCH;
-        EditBox box = this.add(new EditBox(Minecraft.getInstance().font, this.x(search.x()), this.y(search.y()), search.width(), search.height(),
+        EditBox box = this.add(new SealSearchField(this.x(search.x()), this.y(search.y()), search.width(), search.height(),
                 Component.translatable("gui.principiamagica.seal.display.search")));
         box.setHint(Component.translatable("gui.principiamagica.seal.display.search.hint"));
         box.setMaxLength(48);
@@ -235,10 +237,7 @@ final class SealAttributesPage extends SealPage {
         SealLayout.Box option = SealLayout.CHOOSER_OPTION;
         this.add(new SealChoice(this.x(option.x()), this.y(option.y()), option.width(), option.height(), () -> ItemStack.EMPTY,
                 GuiStyles.sprite("icon_contents"), null, Component.translatable("gui.principiamagica.seal.display.container"),
-                config.shown().isEmpty(), () -> {
-            this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0, ItemStack.EMPTY));
-            screen.update(state -> state.displayChooser = false);
-        }))
+                config.shown().isEmpty(), () -> this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0, ItemStack.EMPTY))))
                 .explain(Component.translatable("gui.principiamagica.seal.display.container.tooltip"));
 
         SealLayout.Box hint = SealLayout.CHOOSER_HINT;
@@ -251,10 +250,7 @@ final class SealAttributesPage extends SealPage {
         int gridX = this.x(grid.x());
         int gridY = this.y(grid.y());
         SealItemGrid items = screen.keepScrolling(SealScreen.Scrolling.CHOOSER, gridX, gridY, () -> new SealItemGrid(gridX, gridY,
-                SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> {
-            this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0, stack));
-            screen.update(state -> state.displayChooser = false);
-        }));
+                SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0, stack))));
         items.setHighlighted(stack -> !shown.isEmpty() && ItemStack.isSameItemSameComponents(stack, shown));
         items.setEntries(screen.chooserEntries());
         items.widgets().forEach(this::add);
