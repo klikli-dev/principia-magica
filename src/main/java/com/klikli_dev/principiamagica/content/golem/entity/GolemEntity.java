@@ -20,9 +20,11 @@ import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceDefaults;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceSource;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityDataSerializerRegistry;
@@ -222,6 +224,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     public void setSpec(GolemSpec spec) {
+        // The own copy of a shared storage is refreshed while the old job still decides whether the links are shared
+        this.refreshSharedCopy();
         boolean jobChanged = !this.getSpec().job().equals(spec.job());
         this.entityData.set(DATA_SPEC, spec);
         this.applySpec();
@@ -273,12 +277,71 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         this.getBrain().setMemory(MemoryModuleTypeRegistry.ANCHOR.value(), anchor);
     }
 
+    /**
+     * @return the workplace the golem works with. A member of a shared storage reads the storage's links, but only if its job shares storage.
+     * Other jobs keep their own links.
+     */
     public Optional<Workplace> getWorkplace(ServerLevel level) {
+        if (this.workplaceSource instanceof WorkplaceSource.Shared shared && !this.usesSharedLinks()) {
+            return Optional.of(shared.workplace());
+        }
         return this.workplaceSource.resolve(level);
     }
 
+    /**
+     * Applies an edit. For a member whose job shares storage, the container links are written to the shared storage, so every member sees
+     * them, and the golem's own copy keeps them too. Everything else is written to the golem's own copy.
+     */
     public void updateWorkplace(UnaryOperator<Workplace> operator) {
+        if (this.workplaceSource instanceof WorkplaceSource.Shared shared && this.usesSharedLinks() && this.level() instanceof ServerLevel level) {
+            Workplace updated = operator.apply(shared.resolve(level).orElse(shared.workplace()));
+            SharedStorages.of(level).setLinks(shared.storage(), updated.links());
+            this.workplaceSource = new WorkplaceSource.Shared(shared.storage(), updated);
+            return;
+        }
         this.workplaceSource = this.workplaceSource.update(operator);
+    }
+
+    /**
+     * @return whether the golem's job reads and writes the container links of its shared storage, see {@link GolemJob#sharesStorage()}
+     */
+    public boolean usesSharedLinks() {
+        return this.getJob().map(GolemJob::sharesStorage).orElse(false);
+    }
+
+    /**
+     * @return the id of the shared storage this golem is a member of, if any
+     */
+    public Optional<UUID> sharedStorage() {
+        return this.workplaceSource instanceof WorkplaceSource.Shared shared ? Optional.of(shared.storage()) : Optional.empty();
+    }
+
+    /**
+     * Makes this golem a member of the shared storage. Its own copy of the links becomes the given links.
+     */
+    public void attachSharedStorage(UUID storage, List<ContainerLink> lastKnownLinks) {
+        this.workplaceSource = new WorkplaceSource.Shared(storage, this.workplaceSource.own().withLinks(lastKnownLinks));
+    }
+
+    /**
+     * Disconnects this golem from its shared storage. It keeps its own copy of the links, as the storage last had them, and its other
+     * state, so it keeps working with the same container links on its own.
+     */
+    public void leaveSharedStorage() {
+        if (this.workplaceSource instanceof WorkplaceSource.Shared) {
+            this.refreshSharedCopy();
+            this.workplaceSource = new WorkplaceSource.Inline(this.workplaceSource.own());
+        }
+    }
+
+    /**
+     * Copies the storage's links into the golem's own copy while it is a member that shares storage. The copy is what the golem falls back to
+     * when the storage is unknown, so it is refreshed before the golem saves, changes job or leaves.
+     */
+    public void refreshSharedCopy() {
+        if (this.workplaceSource instanceof WorkplaceSource.Shared shared && this.usesSharedLinks() && this.level() instanceof ServerLevel level) {
+            this.workplaceSource = new WorkplaceSource.Shared(shared.storage(), shared.resolve(level).orElse(shared.workplace()));
+        }
     }
 
     public GolemStatus getStatus() {
@@ -806,7 +869,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         super.addAdditionalSaveData(output);
         output.store("Spec", GolemSpec.CODEC, this.getSpec());
         output.putString("Mode", this.getMode().name());
+        this.refreshSharedCopy();
         output.store("Workplace", WorkplaceSource.CODEC, this.workplaceSource);
+        this.sharedStorage().ifPresent(storage -> output.store("SharedStorage", UUIDUtil.CODEC, storage));
         if (this.getOwnerUUID() != null) {
             output.store("Owner", UUIDUtil.CODEC, this.getOwnerUUID());
         }
@@ -830,6 +895,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         input.read("Anchor", GlobalPos.CODEC).ifPresent(this::setAnchor);
         this.entityData.set(DATA_MODE, GolemMode.valueOf(input.getStringOr("Mode", GolemMode.WORK.name())).ordinal());
         input.read("Workplace", WorkplaceSource.CODEC).ifPresent(source -> this.workplaceSource = source);
+        input.read("SharedStorage", UUIDUtil.CODEC).ifPresent(storage -> this.workplaceSource = new WorkplaceSource.Shared(storage, this.workplaceSource.own()));
         input.read("BackItem", ItemStack.CODEC).ifPresent(this::setBackItem);
         input.read("ExtraCarry", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(this::setExtraCarry);
     }

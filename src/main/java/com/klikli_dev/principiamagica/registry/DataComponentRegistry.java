@@ -53,6 +53,14 @@ public class DataComponentRegistry {
     );
 
     /**
+     * The shared storage a golem picked up with the stylus was a member of, so placing it again keeps it a member.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> GOLEM_SHARED_STORAGE = DATA_COMPONENTS.registerComponentType("golem_shared_storage", builder -> builder
+            .persistent(UUIDUtil.CODEC)
+            .networkSynchronized(UUIDUtil.STREAM_CODEC)
+    );
+
+    /**
      * Inventory and equipment of a golem that died or was picked up, restored when the golem is placed again.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GolemStorage>> GOLEM_STORAGE = DATA_COMPONENTS.registerComponentType("golem_storage", builder -> builder

@@ -62,6 +62,11 @@ public final class StorageJob implements GolemJob {
     }
 
     @Override
+    public boolean sharesStorage() {
+        return true;
+    }
+
+    @Override
     public SapEffect sapEffect() {
         return SapEffect.CARRY_STACKS;
     }

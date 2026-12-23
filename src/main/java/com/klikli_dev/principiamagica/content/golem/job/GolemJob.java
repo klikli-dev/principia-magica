@@ -60,6 +60,14 @@ public interface GolemJob {
     }
 
     /**
+     * Whether the golem's container links are read from and written to its shared storage, when it is a member of one. Only a job that
+     * works on the container links as a storage does. Other jobs keep their own links, even when the golem is a member.
+     */
+    default boolean sharesStorage() {
+        return false;
+    }
+
+    /**
      * What the Sap of the job's axiom does, see {@link SapEffect}.
      */
     default SapEffect sapEffect() {
