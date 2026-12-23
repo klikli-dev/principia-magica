@@ -88,6 +88,24 @@ public final class OrderAccounting {
     }
 
     /**
+     * @return how many of the order's results the golems of the workshop's storage claim, except the golem's own claim
+     */
+    public static int claimedByOthers(ServerLevel level, Workshop workshop, UUID order, UUID golem) {
+        Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
+        if (storage.isEmpty()) {
+            return 0;
+        }
+
+        int total = 0;
+        for (Map.Entry<UUID, CraftClaim> entry : SharedStorages.of(level).claims(storage.get()).entrySet()) {
+            if (!entry.getKey().equals(golem) && entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)) {
+                total += entry.getValue().remaining();
+            }
+        }
+        return total;
+    }
+
+    /**
      * @return how many of the order's results are still free to start: the amount, minus what is delivered, minus what the golems claim. Never
      * negative.
      */

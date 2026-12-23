@@ -266,6 +266,58 @@ public final class CraftPlanning {
     }
 
     /**
+     * Trims the golem's run to what is still free for it, so a run restored after a pickup or a save never claims more than the order or the stock still
+     * needs. An order run may claim what the order has left after the other golems' claims; a stock run may craft what the container still misses.
+     * A run that no longer fits drops the crafts that do not fit; results in the pouch that do not fit end the run, and go back to storage as leftovers.
+     * A run with nothing left to craft or deliver ends.
+     */
+    public static void trimRun(ServerLevel level, GolemEntity golem) {
+        CraftRun run = golem.getCraftRun();
+        if (run == null) {
+            return;
+        }
+
+        Optional<Integer> free = freeFor(level, golem, run);
+        if (free.isEmpty()) {
+            return;
+        }
+
+        if (run.remaining(golem.getPouch()) <= free.get()) {
+            return;
+        }
+
+        ItemStack result = run.result();
+        int pouch = golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, result));
+        int room = free.get() - pouch;
+        if (room < 0) {
+            golem.endCraftRun();
+            return;
+        }
+
+        int crafts = room / Math.max(1, result.getCount());
+        if (crafts == 0 && pouch == 0) {
+            golem.endCraftRun();
+            return;
+        }
+        golem.setCraftRun(run.withCrafts(crafts));
+    }
+
+    /**
+     * @return how many results the run may still make, not counting its own claim: for an order what the order has left after the other claims, for a
+     * stock target what the container still misses after the other claims. Empty if the purpose has no accounting now, the run's end is decided elsewhere.
+     */
+    private static Optional<Integer> freeFor(ServerLevel level, GolemEntity golem, CraftRun run) {
+        if (run.purpose() instanceof CraftPurpose.Order order) {
+            return WorkshopBoards.boardWorkshopOf(level, golem).flatMap(workshop -> workshop.order(order.order())
+                    .map(open -> open.remaining() - OrderAccounting.claimedByOthers(level, workshop, order.order(), golem.getUUID())));
+        }
+
+        return stockOf(level, golem, run.purpose()).map(container -> Math.max(0,
+                targetOf(level, container, run.result()) - countKind(container.handler(), run.result())
+                        - claimedByOthers(level, golem, container.key(), run.result())));
+    }
+
+    /**
      * @return how many results the run may hand into its purpose's container: the order's remaining amount for an order, which keeps an order from
      * taking surplus, and no limit for stock
      */

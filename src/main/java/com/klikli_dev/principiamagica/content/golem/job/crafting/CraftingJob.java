@@ -122,6 +122,7 @@ public final class CraftingJob implements GolemJob {
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
         repairLegacyRun(level, golem);
         CraftPlanning.endIfOrderGone(level, golem);
+        CraftPlanning.trimRun(level, golem);
         if (golem.getCraftRun() == null) {
             // Idle: any recipe the golem can craft from is enough, the run is chosen when the golem gathers
             if (WorkshopRecipes.sourcesFor(level, golem).isEmpty()) {
