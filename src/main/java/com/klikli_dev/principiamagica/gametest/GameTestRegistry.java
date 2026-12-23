@@ -672,6 +672,64 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING =
             TEST_FUNCTIONS.register("seal_stylus_redirect_denied_links_nothing", () -> SealSettingsGameTests::stylusRedirectDeniedByProtectionLinksNothing);
 
+    // --- Crafting ---
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_KEEP_TORCHES_ONE_GOLEM_ONE_CHEST =
+            TEST_FUNCTIONS.register("craft_keep_torches_one_golem_one_chest", () -> CraftingGameTests::keepTorchesOneGolemOneChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS =
+            TEST_FUNCTIONS.register("craft_keep_torches_one_golem_two_chests", () -> CraftingGameTests::keepTorchesOneGolemTwoChests);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS =
+            TEST_FUNCTIONS.register("craft_tag_ingredient_accepts_any_planks", () -> CraftingGameTests::tagIngredientAcceptsAnyPlanks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE =
+            TEST_FUNCTIONS.register("craft_bucket_remainders_return_to_storage", () -> CraftingGameTests::bucketRemaindersReturnToStorage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TWO_SHARING_GOLEMS_NEVER_OVERSHOOT =
+            TEST_FUNCTIONS.register("craft_two_sharing_golems_never_overshoot", () -> CraftingGameTests::twoSharingGolemsNeverOvershoot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SURPLUS_INGOT_BLOCK_SETTLES =
+            TEST_FUNCTIONS.register("craft_surplus_ingot_block_settles", () -> CraftingGameTests::surplusIngotBlockSettles);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SURPLUS_NEVER_TAKES_BELOW_STOCK =
+            TEST_FUNCTIONS.register("craft_surplus_never_takes_below_stock", () -> CraftingGameTests::surplusNeverTakesBelowStock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DENY_LIST_KEEPS_NOTHING =
+            TEST_FUNCTIONS.register("craft_deny_list_keeps_nothing", () -> CraftingGameTests::denyListKeepsNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CATCH_ALL_TARGET_IS_IGNORED =
+            TEST_FUNCTIONS.register("craft_catch_all_target_is_ignored", () -> CraftingGameTests::catchAllTargetIsIgnored);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_NO_RECIPE =
+            TEST_FUNCTIONS.register("craft_stuck_no_recipe", () -> CraftingGameTests::stuckNoRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_RECIPE_GONE =
+            TEST_FUNCTIONS.register("craft_stuck_recipe_gone", () -> CraftingGameTests::stuckRecipeGone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_NO_TARGET =
+            TEST_FUNCTIONS.register("craft_stuck_no_target", () -> CraftingGameTests::stuckNoTarget);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_MISSING_INGREDIENT =
+            TEST_FUNCTIONS.register("craft_stuck_missing_ingredient", () -> CraftingGameTests::stuckMissingIngredient);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_NO_ROOM =
+            TEST_FUNCTIONS.register("craft_stuck_no_room", () -> CraftingGameTests::stuckNoRoom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CONTAINER_BROKEN_MID_RUN_CONSERVES =
+            TEST_FUNCTIONS.register("craft_container_broken_mid_run_conserves", () -> CraftingGameTests::containerBrokenMidRunConserves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STORAGE_GOLEM_DOES_NOT_CARRY_STOCK_OUT =
+            TEST_FUNCTIONS.register("craft_storage_golem_does_not_carry_stock_out", () -> CraftingGameTests::storageGolemDoesNotCarryStockOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SAVE_LOAD_KEEPS_RUN_IN_EVERY_STAGE =
+            TEST_FUNCTIONS.register("craft_save_load_keeps_run_in_every_stage", () -> CraftingGameTests::saveLoadKeepsRunInEveryStage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICKUP_RESTORE_CARRIES_STATE =
+            TEST_FUNCTIONS.register("craft_pickup_restore_carries_state", () -> CraftingGameTests::pickupRestoreCarriesState);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DEATH_DROPS_TABLET_AND_POUCH =
+            TEST_FUNCTIONS.register("craft_death_drops_tablet_and_pouch", () -> CraftingGameTests::deathDropsTabletAndPouch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SWAP_RETURNS_POUCH_AND_OLD_TABLET =
+            TEST_FUNCTIONS.register("craft_tablet_swap_returns_pouch_and_old_tablet", () -> CraftingGameTests::tabletSwapReturnsPouchAndOldTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SWAP_REFUSED_WITHOUT_STORAGE =
+            TEST_FUNCTIONS.register("craft_tablet_swap_refused_without_storage", () -> CraftingGameTests::tabletSwapRefusedWithoutStorage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS =
+            TEST_FUNCTIONS.register("craft_axiom_removal_ends_run_keeps_items", () -> CraftingGameTests::axiomRemovalEndsRunKeepsItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CLAIMS_FOLLOW_RUN_AND_MEMBERSHIP =
+            TEST_FUNCTIONS.register("craft_claims_follow_run_and_membership", () -> CraftingGameTests::claimsFollowTheRunAndTheMembership);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_OLD_GOLEM_STORAGE_DECODES =
+            TEST_FUNCTIONS.register("craft_old_golem_storage_decodes", () -> CraftingGameTests::oldGolemStorageDecodes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_OLD_SHARED_STORAGE_DECODES_WITHOUT_CLAIMS =
+            TEST_FUNCTIONS.register("craft_old_shared_storage_decodes_without_claims", () -> CraftingGameTests::oldSharedStorageDecodesWithoutClaims);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STOCK_LIST_IS_BOUNDED_ON_DECODE =
+            TEST_FUNCTIONS.register("craft_stock_list_is_bounded_on_decode", () -> CraftingGameTests::stockListIsBoundedOnDecode);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STOCK_FOLLOWS_ITS_ENTRY =
+            TEST_FUNCTIONS.register("craft_stock_follows_its_entry", () -> CraftingGameTests::stockFollowsItsEntry);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_POUCH_MERGES_AND_HOLDS_NINE_STACKS =
+            TEST_FUNCTIONS.register("craft_pouch_merges_and_holds_nine_stacks", () -> CraftingGameTests::pouchMergesAndHoldsNineStacks);
+
     // --- Storage ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SORTS_INTO_SORTED_CONTAINER =
@@ -2721,6 +2779,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerFarmingTests(event, environment, structure);
         registerLumberjackTests(event, environment, structure);
         registerStorageTests(event, environment, structure);
+        registerCraftingTests(event, environment, structure);
         registerLibationTests(event, environment, structure);
         registerAlchemyTests(event, environment, structure);
         registerImbuingTests(event, environment, structure);
@@ -2937,6 +2996,37 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LUMBERJACK_STALLED_SAPLING_STOPS_BONEMEAL, environment, structure, 1000, 0);
         registerTest(event, LUMBERJACK_CARVING_LEAF_DROPS_DO_NOT_STALL_FELLING, environment, structure, 800, 0);
         registerTest(event, LUMBERJACK_STRAY_ITEMS_DO_NOT_INTERRUPT_FELLING, environment, structure, 800, 0);
+    }
+
+    private static void registerCraftingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_ONE_CHEST, environment, structure, 2400, 0);
+        registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS, environment, structure, 2400, 0);
+        registerTest(event, CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS, environment, structure, 1200, 0);
+        registerTest(event, CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE, environment, structure, 2400, 0);
+        registerTest(event, CRAFT_TWO_SHARING_GOLEMS_NEVER_OVERSHOOT, environment, structure, 4600, 0);
+        registerTest(event, CRAFT_SURPLUS_INGOT_BLOCK_SETTLES, environment, structure, 4600, 0);
+        registerTest(event, CRAFT_SURPLUS_NEVER_TAKES_BELOW_STOCK, environment, structure, 4600, 0);
+        registerTest(event, CRAFT_DENY_LIST_KEEPS_NOTHING, environment, structure, 400, 0);
+        registerTest(event, CRAFT_CATCH_ALL_TARGET_IS_IGNORED, environment, structure, 400, 0);
+        registerTest(event, CRAFT_STUCK_NO_RECIPE, environment, structure, 400, 0);
+        registerTest(event, CRAFT_STUCK_RECIPE_GONE, environment, structure, 400, 0);
+        registerTest(event, CRAFT_STUCK_NO_TARGET, environment, structure, 400, 0);
+        registerTest(event, CRAFT_STUCK_MISSING_INGREDIENT, environment, structure, 600, 0);
+        registerTest(event, CRAFT_STUCK_NO_ROOM, environment, structure, 800, 0);
+        registerTest(event, CRAFT_CONTAINER_BROKEN_MID_RUN_CONSERVES, environment, structure, 800, 0);
+        registerTest(event, CRAFT_STORAGE_GOLEM_DOES_NOT_CARRY_STOCK_OUT, environment, structure, 1000, 0);
+        registerTest(event, CRAFT_SAVE_LOAD_KEEPS_RUN_IN_EVERY_STAGE, environment, structure, 200, 0);
+        registerTest(event, CRAFT_PICKUP_RESTORE_CARRIES_STATE, environment, structure, 100, 0);
+        registerTest(event, CRAFT_DEATH_DROPS_TABLET_AND_POUCH, environment, structure, 100, 0);
+        registerTest(event, CRAFT_TABLET_SWAP_RETURNS_POUCH_AND_OLD_TABLET, environment, structure, 100, 0);
+        registerTest(event, CRAFT_TABLET_SWAP_REFUSED_WITHOUT_STORAGE, environment, structure, 100, 0);
+        registerTest(event, CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS, environment, structure, 100, 0);
+        registerTest(event, CRAFT_CLAIMS_FOLLOW_RUN_AND_MEMBERSHIP, environment, structure, 100, 0);
+        registerTest(event, CRAFT_OLD_GOLEM_STORAGE_DECODES, environment, structure, 40, 0);
+        registerTest(event, CRAFT_OLD_SHARED_STORAGE_DECODES_WITHOUT_CLAIMS, environment, structure, 40, 0);
+        registerTest(event, CRAFT_STOCK_LIST_IS_BOUNDED_ON_DECODE, environment, structure, 40, 0);
+        registerTest(event, CRAFT_STOCK_FOLLOWS_ITS_ENTRY, environment, structure, 40, 0);
+        registerTest(event, CRAFT_POUCH_MERGES_AND_HOLDS_NINE_STACKS, environment, structure, 40, 0);
     }
 
     private static void registerStorageTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
