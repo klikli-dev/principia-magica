@@ -149,6 +149,20 @@ public class PrincipleRecipeProvider implements DataProvider {
                 new ImbuingRecipe.Cost.PerItem(50),
                 ItemRegistry.BLACK_EARTH.get());
 
+        // Coffers are imbued one tier at a time, each with its exact chain. The pitch lining takes Bitumen then Silt, the glazed coffer takes
+        // Loam, Bitumen then Glaze, and both are the coffer of the previous tier. The result is the recipe's template, so a name is not kept.
+        consumer.accept(PrincipiaMagica.loc("imbuing/pitch_lined_coffer"),
+                new ImbuingRecipe(Ingredient.of(ItemRegistry.CLAY_COFFER.get()),
+                        Chain.of(link(PrincipleRegistry.BITUMEN, 1), link(PrincipleRegistry.SILT, 1)),
+                        new ItemStackTemplate(ItemRegistry.PITCH_LINED_COFFER.get(), 1),
+                        new ImbuingRecipe.Cost.PerItem(100), IMBUING_TIME));
+
+        consumer.accept(PrincipiaMagica.loc("imbuing/glazed_coffer"),
+                new ImbuingRecipe(Ingredient.of(ItemRegistry.PITCH_LINED_COFFER.get()),
+                        Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.BITUMEN, 1), link(PrincipleRegistry.GLAZE, 1)),
+                        new ItemStackTemplate(ItemRegistry.GLAZED_COFFER.get(), 1),
+                        new ImbuingRecipe.Cost.PerItem(200), IMBUING_TIME * 2));
+
         // Seeking Scarab recharges with pure Gleam at the Imbuing Trough.
         DataComponentPatch fullScarab = DataComponentPatch.builder()
                 .set(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.FULL)

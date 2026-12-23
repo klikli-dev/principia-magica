@@ -143,6 +143,13 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         scribesDeskBlockState(blockModels, BlockRegistry.SCRIBES_DESK.get());
         itemModels.itemModelOutput.accept(ItemRegistry.SCRIBES_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("item/scribes_desk")));
 
+        cofferBlockState(blockModels, BlockRegistry.CLAY_COFFER.get(), "clay_coffer");
+        cofferBlockState(blockModels, BlockRegistry.PITCH_LINED_COFFER.get(), "pitch_lined_coffer");
+        cofferBlockState(blockModels, BlockRegistry.GLAZED_COFFER.get(), "glazed_coffer");
+        itemModels.itemModelOutput.accept(ItemRegistry.CLAY_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_coffer")));
+        itemModels.itemModelOutput.accept(ItemRegistry.PITCH_LINED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_lined_coffer")));
+        itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_coffer")));
+
         spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
         channelBlockState(blockModels, BlockRegistry.LIBATION_CHANNEL.get());
@@ -233,6 +240,19 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             VariantMutator rotation = yRotation(facing);
             generator.with(facingCondition(facing).term(ScribesDeskBlock.PART, DeskPart.SCRIBE), plainVariant("scribes_desk_scribe").with(rotation));
             generator.with(facingCondition(facing).term(ScribesDeskBlock.PART, DeskPart.OFFERING), plainVariant("scribes_desk_offering").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * A coffer is modelled for north, with its front at north, and turns to its facing. The open model swaps in while the OPEN state is set.
+     */
+    private static void cofferBlockState(BlockModelGenerators blockModels, Block block, String id) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(id).with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(id + "_open").with(rotation));
         }
         blockModels.blockStateOutput.accept(generator);
     }

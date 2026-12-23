@@ -209,6 +209,12 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "An unsolved research text. Solve it at a Scribe's Desk.");
         this.addTooltip(ItemRegistry.SCRIBES_DESK,
                 "A desk for solving seshta papyruses.");
+        this.addTooltip(ItemRegistry.CLAY_COFFER,
+                "A coffer of fired clay with 36 slots. Golems can sort items into it.");
+        this.addTooltip(ItemRegistry.PITCH_LINED_COFFER,
+                "A coffer lined with pitch with 54 slots. Golems can sort items into it.");
+        this.addTooltip(ItemRegistry.GLAZED_COFFER,
+                "A glazed coffer with 78 slots. Golems can sort items into it.");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -230,6 +236,9 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
 this.add("block.principiamagica.alembic", "Alembic");
 this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.scribes_desk", "Scribe's Desk");
+        this.add("block.principiamagica.clay_coffer", "Clay Coffer");
+        this.add("block.principiamagica.pitch_lined_coffer", "Pitch-Lined Coffer");
+        this.add("block.principiamagica.glazed_coffer", "Glazed Coffer");
         this.add("block.principiamagica.dregs_jar", "Dregs Jar");
         this.add("block.principiamagica.nemset_jar", "Nemset Jar");
         this.add("block.principiamagica.lotus_vase", "Lotus Vase");
@@ -356,6 +365,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("subtitles.principiamagica.drying_slab.dried", "Item dries");
         this.add("subtitles.principiamagica.drying_slab.place_item", "Item placed");
         this.add("subtitles.principiamagica.drying_slab.take_item", "Item taken");
+        this.add("subtitles.principiamagica.coffer.open", "Coffer opens");
+        this.add("subtitles.principiamagica.coffer.close", "Coffer closes");
         this.add("subtitles.principiamagica.phial.fill", "Phial fills");
         this.add("subtitles.principiamagica.phial.empty", "Phial pours");
         this.add("subtitles.principiamagica.natron_sponge.blot", "Natron sponge blots");

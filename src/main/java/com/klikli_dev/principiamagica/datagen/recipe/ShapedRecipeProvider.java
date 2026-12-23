@@ -135,6 +135,11 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("TTT", "T T", "TTT"),
                 Map.of('T', Items.TERRACOTTA));
 
+        // A ring of fired clay around a plank centre. The ring is eight bricks, so no jar recipe matches it.
+        this.shaped(consumer, ItemRegistry.CLAY_COFFER.get(),
+                List.of("BBB", "BPB", "BBB"),
+                Map.of('B', Items.BRICK, 'P', Items.OAK_PLANKS));
+
         this.shaped(consumer, ItemRegistry.DREGS_JAR.get(),
                 List.of("TCT", "T T", "TTT"),
                 Map.of('T', Items.TERRACOTTA, 'C', Items.COAL));

@@ -35,7 +35,7 @@ public class GolemsCategoryProvider extends CategoryProvider {
 y=-2                                                       axiom_of_harvest
 y=0         quickened_clay    axiom_tablet    axioms       axiom_of_gathering(planned)
 y=2         the_body          purpose                      axiom_of_felling
-y=4         imprint_tablet    kudurru                      axiom_of_storage
+y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
      */
     @Override
     protected void generateEntries() {
@@ -81,6 +81,10 @@ y=4         imprint_tablet    kudurru                      axiom_of_storage
         var imprintTablet = this.add(new ImprintTabletEntry(this).generate());
         this.layout().entry(imprintTablet).at(0, 4);
         imprintTablet.withParent(kudurru);
+
+        var coffer = this.add(new CofferEntry(this).generate());
+        this.layout().entry(coffer).at(4, 4);
+        coffer.withParent(axiomOfStorage);
     }
 
     @Override

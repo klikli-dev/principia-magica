@@ -392,6 +392,12 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_of_storage",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_of_storage_hook",
+    "trigger_target": "principiamagica:golems/axiom_of_storage",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_scribes_desk",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_scribes_desk_hook",
     "trigger_target": "principiamagica:lost_knowledge/scribes_desk",

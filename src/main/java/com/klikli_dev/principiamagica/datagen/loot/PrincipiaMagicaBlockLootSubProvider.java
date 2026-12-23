@@ -4,11 +4,13 @@
 
 package com.klikli_dev.principiamagica.datagen.loot;
 
+import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +37,9 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
         this.dropSelf(BlockRegistry.DRYING_SLAB.get());
         this.add(BlockRegistry.SCRIBES_DESK.get(), this.createScribesDeskTable());
+        this.add(BlockRegistry.CLAY_COFFER.get(), this.createCofferTable(BlockRegistry.CLAY_COFFER.get()));
+        this.add(BlockRegistry.PITCH_LINED_COFFER.get(), this.createCofferTable(BlockRegistry.PITCH_LINED_COFFER.get()));
+        this.add(BlockRegistry.GLAZED_COFFER.get(), this.createCofferTable(BlockRegistry.GLAZED_COFFER.get()));
         this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.IMBUING_TROUGH.get()));
         this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
         this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
@@ -130,6 +135,18 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     /**
+     * Drops the coffer with its name only. Its items are dropped by the block entity when the coffer is removed, see {@link CofferBlockEntity}.
+     */
+    private LootTable.Builder createCofferTable(Block block) {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(block)
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponents.CUSTOM_NAME))));
+    }
+
+    /**
      * Drops the slab with the water, the libation and the queue it holds, stored in {@link DataComponentRegistry#STORED_WATER},
      * {@link DataComponentRegistry#STORED_LIBATION} and {@link DataComponentRegistry#STORED_QUEUE}. They are restored when the item is placed again.
      */
@@ -148,6 +165,9 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
     protected Iterable<Block> getKnownBlocks() {
         return List.of(
                 BlockRegistry.SCRIBES_DESK.get(),
+                BlockRegistry.CLAY_COFFER.get(),
+                BlockRegistry.PITCH_LINED_COFFER.get(),
+                BlockRegistry.GLAZED_COFFER.get(),
                 BlockRegistry.LIBATION_SLAB.get(),
                 BlockRegistry.LIBATION_SPOUT.get(),
                 BlockRegistry.LIBATION_RISER.get(),

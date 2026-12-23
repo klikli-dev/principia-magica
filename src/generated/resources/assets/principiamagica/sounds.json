@@ -1,4 +1,43 @@
 {
+  "coffer.close": {
+    "sounds": [
+      {
+        "name": "block/stone/place4",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "block/stone/place1",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "block/stone/place2",
+        "pitch": 0.75,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.coffer.close"
+  },
+  "coffer.open": {
+    "sounds": [
+      {
+        "name": "block/stone/place1",
+        "pitch": 1.1,
+        "volume": 0.6
+      },
+      {
+        "name": "block/stone/place2",
+        "pitch": 1.2,
+        "volume": 0.6
+      },
+      {
+        "name": "block/stone/place3",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.coffer.open"
+  },
   "cylinder_seal.impress": {
     "sounds": [
       {
