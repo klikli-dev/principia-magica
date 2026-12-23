@@ -572,6 +572,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BOXES_KEEP_PADDING =
             TEST_FUNCTIONS.register("seal_boxes_keep_padding", () -> SealLayoutGameTests::sealBoxesKeepPadding);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FONT_WIDTHS_MATCH_THE_DEFAULT_FONT =
+            TEST_FUNCTIONS.register("seal_font_widths_match_the_default_font", () -> SealFontGameTests::sealFontWidthsMatchTheDefaultFont);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_LABELS_FIT_THEIR_BOXES_IN_ENGLISH =
+            TEST_FUNCTIONS.register("seal_labels_fit_their_boxes_in_english", () -> SealFontGameTests::sealLabelsFitTheirBoxesInEnglish);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEMS_COLUMN_IS_CENTRED_AND_STACKED =
             TEST_FUNCTIONS.register("seal_items_column_is_centred_and_stacked", () -> SealLayoutGameTests::sealItemsColumnIsCentredAndStacked);
 
@@ -2974,6 +2980,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_TITLES_STOP_BEFORE_THEIR_BUTTONS, environment, structure, 100, 0);
         registerTest(event, SEAL_BOXES_KEEP_PADDING, environment, structure, 100, 0);
         registerTest(event, SEAL_ITEMS_COLUMN_IS_CENTRED_AND_STACKED, environment, structure, 100, 0);
+        registerTest(event, SEAL_FONT_WIDTHS_MATCH_THE_DEFAULT_FONT, environment, structure, 100, 0);
+        registerTest(event, SEAL_LABELS_FIT_THEIR_BOXES_IN_ENGLISH, environment, structure, 100, 0);
         registerTest(event, SEAL_ATTRIBUTE_COLUMNS_FIT_THEIR_BUTTONS, environment, structure, 100, 0);
         registerTest(event, SEAL_COLUMNS_ARE_BALANCED_AND_READABLE, environment, structure, 100, 0);
         registerTest(event, SEAL_REFERENCE_PANEL_FITS, environment, structure, 100, 0);

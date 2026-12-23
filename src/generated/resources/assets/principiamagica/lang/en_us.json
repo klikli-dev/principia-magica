@@ -296,7 +296,7 @@
   "book.principiamagica.principia.golems.clay_seal.notebook.title": "Notebook",
   "book.principiamagica.principia.golems.clay_seal.scribe.text": "*Placeholder lore: a thin label for a container*",
   "book.principiamagica.principia.golems.clay_seal.scribe.title": "Scribe",
-  "book.principiamagica.principia.golems.clay_seal.sorting.text": "Placeholder: On a container that a golem keeps as sorted, a seal with Items or Attributes set decides what the container accepts. Items it does not match move only to a place that fits them better. Items sets which items the seal matches: the listed items, or every item but them, with or without their data. On any other container the seal is a label only, and a seal without items or rules does not sort.",
+  "book.principiamagica.principia.golems.clay_seal.sorting.text": "Placeholder: On a container that a golem keeps as sorted, a seal with Items or Attributes set decides what the container accepts. Items it does not match move only to a place that fits them better. Items sets which items the seal matches: the listed items, or with Exclude these items on, every item but them. With Match item data on, the match also compares their data, such as enchantments or names. On any other container the seal is a label only, and a seal without items or rules does not sort.",
   "book.principiamagica.principia.golems.clay_seal.sorting.title": "Notebook",
   "book.principiamagica.principia.golems.clay_seal.tab.recipe.title": "Clay Seal",
   "book.principiamagica.principia.golems.coffer.description": "",
