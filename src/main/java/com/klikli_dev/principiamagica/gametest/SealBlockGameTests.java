@@ -8,11 +8,12 @@ import com.klikli_dev.codedefinedgui.CodeDefinedGui;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterState;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealDisplay;
-import com.klikli_dev.principiamagica.content.seal.SealEntry;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -30,13 +31,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -66,6 +67,22 @@ public class SealBlockGameTests {
 
     private static SealConfig items(Item... items) {
         return SealGameTests.itemsConfig(items);
+    }
+
+    /**
+     * An Items configuration in allow mode with one entry per stack, the entries matched as the library's list filter matches them.
+     */
+    private static SealConfig itemsOf(ItemStack... stacks) {
+        return SealConfig.DEFAULT.withMode(SealMode.ITEMS)
+                .withItems(new ListFilterState(ItemContainerContents.fromItems(List.of(stacks)), ListFilterMode.ALLOW, false));
+    }
+
+    /**
+     * The configuration with the Items filter's respect option set.
+     */
+    private static SealConfig respecting(SealConfig config, boolean respect) {
+        ListFilterState items = config.items();
+        return config.withItems(new ListFilterState(items.entries(), items.mode(), respect));
     }
 
     /**
@@ -118,7 +135,7 @@ public class SealBlockGameTests {
     public static void sealPlacementRestoresConfig(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         helper.setBlock(CHEST_POS, Blocks.CHEST);
-        SealConfig config = items(Items.DIRT).withRespectComponents(true);
+        SealConfig config = respecting(items(Items.DIRT), true);
         ItemStack stack = new ItemStack(ItemRegistry.CLAY_SEAL.get());
         stack.set(DataComponentRegistry.SEAL_CONFIG.get(), config);
 
@@ -164,29 +181,31 @@ public class SealBlockGameTests {
     }
 
     /**
-     * A tag entry matches every item of the tag, not only the icon item.
-     */
-    public static void sealTagEntryMatchesEveryItemOfTag(GameTestHelper helper) {
-        SealConfig config = SealConfig.DEFAULT.withMode(SealMode.ITEMS)
-                .withEntries(List.of(SealEntry.ofTag(ItemTags.PLANKS, new ItemStack(Items.OAK_PLANKS))));
-        helper.assertTrue(config.matches(new ItemStack(Items.SPRUCE_PLANKS), helper.getLevel()), "A spruce plank is in the planks tag");
-        helper.assertTrue(!config.matches(new ItemStack(Items.COBBLESTONE), helper.getLevel()), "Cobblestone is not in the planks tag");
-        helper.succeed();
-    }
-
-    /**
-     * An item entry matches its item alone without the component option, and the item with its components with it.
+     * An Items entry matches its item alone when the data is ignored, and the item with its data too when the data is respected.
      */
     public static void sealComponentOptionIsRespected(GameTestHelper helper) {
         ItemStack named = new ItemStack(Items.IRON_SWORD);
         named.set(DataComponents.CUSTOM_NAME, Component.literal("Bob"));
-        SealConfig strict = SealConfig.DEFAULT.withMode(SealMode.ITEMS).withEntries(List.of(SealEntry.ofItem(named))).withRespectComponents(true);
-        SealConfig loose = strict.withRespectComponents(false);
+        SealConfig strict = respecting(itemsOf(named), true);
+        SealConfig loose = respecting(strict, false);
         ItemStack plain = new ItemStack(Items.IRON_SWORD);
 
         helper.assertTrue(strict.matches(named, helper.getLevel()), "The named sword matches the named entry");
-        helper.assertTrue(!strict.matches(plain, helper.getLevel()), "With components respected, a plain sword does not match the named entry");
-        helper.assertTrue(loose.matches(plain, helper.getLevel()), "Without components respected, any sword matches");
+        helper.assertTrue(!strict.matches(plain, helper.getLevel()), "With data respected, a plain sword does not match the named entry");
+        helper.assertTrue(loose.matches(plain, helper.getLevel()), "With data ignored, any sword matches");
+        helper.succeed();
+    }
+
+    /**
+     * Items in deny mode admit what the entries do not match: with planks listed, dirt is admitted and planks are not.
+     */
+    public static void sealItemsDenyAdmitsOnlyListed(GameTestHelper helper) {
+        SealConfig deny = SealConfig.DEFAULT.withMode(SealMode.ITEMS).withItems(new ListFilterState(
+                ItemContainerContents.fromItems(List.of(new ItemStack(Items.OAK_PLANKS))), ListFilterMode.DENY, false));
+
+        helper.assertTrue(deny.filters(), "A deny with an entry filters");
+        helper.assertTrue(!deny.matches(new ItemStack(Items.OAK_PLANKS), helper.getLevel()), "Listed planks are denied");
+        helper.assertTrue(deny.matches(new ItemStack(Items.DIRT), helper.getLevel()), "Unlisted dirt is not denied");
         helper.succeed();
     }
 
@@ -407,14 +426,13 @@ public class SealBlockGameTests {
     }
 
     /**
-     * The configuration round-trips through its save codec and its network codec, for every entry kind and the component option.
+     * The configuration round-trips through its save codec and its network codec, with entries, the deny mode and the data option.
      */
     public static void sealConfigCodecRoundTrip(GameTestHelper helper) {
         ItemStack named = new ItemStack(Items.IRON_SWORD);
         named.set(DataComponents.CUSTOM_NAME, Component.literal("Bob"));
-        SealConfig config = SealConfig.DEFAULT.withMode(SealMode.ITEMS)
-                .withEntries(List.of(SealEntry.ofItem(named), SealEntry.ofTag(ItemTags.PLANKS, new ItemStack(Items.OAK_PLANKS))))
-                .withRespectComponents(true);
+        SealConfig config = SealConfig.DEFAULT.withMode(SealMode.ITEMS).withItems(new ListFilterState(
+                ItemContainerContents.fromItems(List.of(named, new ItemStack(Items.OAK_PLANKS))), ListFilterMode.DENY, true));
 
         var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
         Tag saved = SealConfig.CODEC.encodeStart(ops, config).getOrThrow();
@@ -430,15 +448,18 @@ public class SealBlockGameTests {
      * Compares a read-back configuration part by part, so a failure names the part that differs.
      */
     private static void assertSameConfig(GameTestHelper helper, SealConfig written, SealConfig read, String label) {
-        helper.assertTrue(read.mode() == written.mode() && read.respectComponents() == written.respectComponents(), label + ": the mode and the component option should read back");
+        helper.assertTrue(read.mode() == written.mode(), label + ": the mode should read back");
+        helper.assertTrue(read.items().mode() == written.items().mode()
+                && read.items().respectDataComponents() == written.items().respectDataComponents(), label + ": the items options should read back");
         helper.assertTrue(read.attributes().equals(written.attributes()), label + ": the attributes should read back equal, read " + read.attributes() + " wrote " + written.attributes());
-        helper.assertTrue(read.entries().size() == written.entries().size(), label + ": the entries should read back in number");
-        for (int index = 0; index < written.entries().size(); index++) {
-            SealEntry expected = written.entries().get(index);
-            SealEntry actual = read.entries().get(index);
-            helper.assertTrue(ItemStack.isSameItemSameComponents(expected.stack(), actual.stack()) && expected.stack().getCount() == actual.stack().getCount(),
-                    label + ": entry " + index + " should read back the same item, wrote " + expected.stack() + ", read " + actual.stack());
-            helper.assertTrue(expected.tag().equals(actual.tag()), label + ": entry " + index + " should read back its tag");
+        List<ItemStack> expectedSlots = SealConfig.itemSlots(written.items());
+        List<ItemStack> actualSlots = SealConfig.itemSlots(read.items());
+        for (int index = 0; index < expectedSlots.size(); index++) {
+            ItemStack expected = expectedSlots.get(index);
+            ItemStack actual = actualSlots.get(index);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(expected, actual),
+                    label + ": slot " + index + " should read back the same item, wrote " + expected + ", read " + actual);
         }
+        helper.assertTrue(read.equals(written), label + ": the configuration should read back equal");
     }
 }

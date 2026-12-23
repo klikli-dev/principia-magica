@@ -10,14 +10,13 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterSta
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributeType;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributes;
-
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
-import com.klikli_dev.principiamagica.content.seal.SealEdits;
-import com.klikli_dev.principiamagica.content.seal.SealEntry;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.content.seal.SealTarget;
@@ -31,15 +30,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
@@ -49,6 +44,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -59,8 +55,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Tests of the seal's settings: the edits the screen sends are applied on the server, invalid edits change nothing, the tag and icon choices
- * are checked against the item and its tag, attribute rules are the library's own, the limits hold, and configs saved earlier still load.
+ * Tests of the seal's settings: the edits the screen sends are applied on the server, invalid edits change nothing, attribute rules are the
+ * library's own, and the limits hold.
  */
 public class SealSettingsGameTests {
     private static final BlockPos CHEST_POS = new BlockPos(4, 2, 0);
@@ -133,11 +129,11 @@ public class SealSettingsGameTests {
         ItemStack stack = heldSeal(player, 0);
         SealMenu menu = heldMenuFor(player, 0);
 
-        menu.apply(player, addItem(Items.COBBLESTONE));
-        helper.assertTrue(heldConfig(player, 0).entries().size() == 1 && heldConfig(player, 0).entries().get(0).stack().is(Items.COBBLESTONE),
+        menu.apply(player, addItem(0, Items.COBBLESTONE));
+        helper.assertTrue(entryCount(heldConfig(player, 0)) == 1 && slot(heldConfig(player, 0), 0).is(Items.COBBLESTONE),
                 "The held seal's edit should be stored on the item, it has " + heldConfig(player, 0));
         helper.assertTrue(player.getInventory().getItem(0).getCount() == 4, "The edit should keep the stack's count");
-        helper.assertTrue(menu.config().entries().size() == 1, "The menu should show the new config");
+        helper.assertTrue(entryCount(menu.config()) == 1, "The menu should show the new config");
         helper.assertTrue(stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "The stack in the slot should carry the config");
         helper.succeed();
     }
@@ -151,7 +147,7 @@ public class SealSettingsGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         ItemStack stack = heldSeal(player, 0);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        heldMenuFor(player, 0).apply(player, addItem(Items.DIRT));
+        heldMenuFor(player, 0).apply(player, addItem(0, Items.DIRT));
         SealConfig config = heldConfig(player, 0);
 
         BlockPos chest = helper.absolutePos(CHEST_POS);
@@ -173,10 +169,10 @@ public class SealSettingsGameTests {
         SealMenu menu = heldMenuFor(player, 0);
 
         menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
-        menu.apply(player, addItem(Items.COBBLESTONE));
+        menu.apply(player, addItem(0, Items.COBBLESTONE));
         helper.assertTrue(player.getInventory().getItem(0).has(DataComponentRegistry.SEAL_CONFIG.get()), "A configured seal should carry its config");
 
-        menu.apply(player, action(SealAction.Kind.REMOVE_ENTRY, 0, 0, ItemStack.EMPTY));
+        menu.apply(player, action(SealAction.Kind.SET_ITEM, 0, 0, ItemStack.EMPTY));
         ItemStack stack = player.getInventory().getItem(0);
         helper.assertTrue(!stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "A default config should be removed from the item, the item has " + stack.getComponents());
         helper.assertTrue(ItemStack.isSameItemSameComponents(stack, new ItemStack(ItemRegistry.CLAY_SEAL.get())), "The item should be a plain seal again");
@@ -195,7 +191,7 @@ public class SealSettingsGameTests {
 
         player.getInventory().setItem(0, ItemStack.EMPTY);
         helper.assertTrue(!menu.stillValid(player), "The menu should be invalid once the seal left its slot");
-        menu.apply(player, addItem(Items.COBBLESTONE));
+        menu.apply(player, addItem(0, Items.COBBLESTONE));
         helper.assertTrue(!stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "An edit should not reach the seal that left the slot");
         helper.assertTrue(player.getInventory().getItem(0).isEmpty(), "An edit should not put a seal back into the slot");
         helper.succeed();
@@ -280,8 +276,22 @@ public class SealSettingsGameTests {
         return new SealAction(kind, index, value, stack);
     }
 
-    private static SealAction addItem(Item item) {
-        return action(SealAction.Kind.ADD_ITEM, 0, 0, new ItemStack(item));
+    private static SealAction addItem(int index, Item item) {
+        return action(SealAction.Kind.SET_ITEM, index, 0, new ItemStack(item));
+    }
+
+    /**
+     * @return the number of entry slots of the config that hold an item
+     */
+    static int entryCount(SealConfig config) {
+        return (int) SealConfig.itemSlots(config.items()).stream().filter(stack -> !stack.isEmpty()).count();
+    }
+
+    /**
+     * @return the item of the entry slot at the index, empty if the slot is empty
+     */
+    static ItemStack slot(SealConfig config, int index) {
+        return SealConfig.itemSlots(config.items()).get(index);
     }
 
     private static SealAction addRule(AttributeRule rule) {
@@ -317,15 +327,15 @@ public class SealSettingsGameTests {
         menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
         helper.assertTrue(current(helper).mode() == SealMode.ITEMS, "The mode edit should set the mode, it is " + current(helper).mode());
 
-        menu.apply(player, addItem(Items.COBBLESTONE));
-        helper.assertTrue(current(helper).entries().size() == 1, "The item edit should add one entry");
-        helper.assertTrue(current(helper).entries().get(0).stack().is(Items.COBBLESTONE), "The entry should be cobblestone");
+        menu.apply(player, addItem(0, Items.COBBLESTONE));
+        helper.assertTrue(entryCount(current(helper)) == 1, "The item edit should add one entry");
+        helper.assertTrue(slot(current(helper), 0).is(Items.COBBLESTONE), "The entry should be cobblestone");
 
-        menu.apply(player, action(SealAction.Kind.RESPECT_COMPONENTS, 0, 0, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).respectComponents(), "The components edit should turn the component option on");
+        menu.apply(player, action(SealAction.Kind.RESPECT_DATA, 0, 1, ItemStack.EMPTY));
+        helper.assertTrue(current(helper).items().respectDataComponents(), "The components edit should turn the component option on");
 
-        menu.apply(player, action(SealAction.Kind.REMOVE_ENTRY, 0, 0, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).entries().isEmpty(), "The remove edit should remove the entry");
+        menu.apply(player, action(SealAction.Kind.SET_ITEM, 0, 0, ItemStack.EMPTY));
+        helper.assertTrue(entryCount(current(helper)) == 0, "The remove edit should remove the entry");
         helper.succeed();
     }
 
@@ -343,13 +353,13 @@ public class SealSettingsGameTests {
         helper.assertTrue(current(helper).mode() == SealMode.ITEMS, "An unknown mode should be refused");
 
         menu.apply(player, action(SealAction.Kind.NONE, 0, 0, ItemStack.EMPTY));
-        menu.apply(player, action(SealAction.Kind.ADD_ITEM, 0, 0, ItemStack.EMPTY));
-        menu.apply(player, action(SealAction.Kind.REMOVE_ENTRY, 3, 0, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).entries().isEmpty(), "No-op, empty and out-of-range edits should change nothing");
+        menu.apply(player, action(SealAction.Kind.SET_ITEM, 0, 0, ItemStack.EMPTY));
+        menu.apply(player, action(SealAction.Kind.SET_ITEM, SealConfig.MAX_ENTRIES, 0, new ItemStack(Items.COBBLESTONE)));
+        helper.assertTrue(entryCount(current(helper)) == 0, "No-op, empty and out-of-range edits should change nothing");
 
-        menu.apply(player, addItem(Items.COBBLESTONE));
-        menu.apply(player, addItem(Items.COBBLESTONE));
-        helper.assertTrue(current(helper).entries().size() == 1, "A duplicate item should be refused");
+        menu.apply(player, addItem(0, Items.COBBLESTONE));
+        menu.apply(player, addItem(1, Items.COBBLESTONE));
+        helper.assertTrue(entryCount(current(helper)) == 2, "A slot may hold an item another slot holds, as the library's filter allows");
 
         menu.apply(player, action(SealAction.Kind.ATTRIBUTE_MODE, 0, 7, ItemStack.EMPTY));
         helper.assertTrue(current(helper).attributes().mode() == AttributeFilterMode.MATCH_ANY, "An unknown attribute mode should be refused");
@@ -369,11 +379,13 @@ public class SealSettingsGameTests {
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
 
-        for (Item item : DISTINCT_ITEMS) {
-            menu.apply(player, addItem(item));
+        for (int index = 0; index < DISTINCT_ITEMS.size(); index++) {
+            menu.apply(player, addItem(index, DISTINCT_ITEMS.get(index)));
         }
-        helper.assertTrue(current(helper).entries().size() == SealConfig.MAX_ENTRIES,
-                "Eighteen distinct items should fit, the seal holds " + current(helper).entries().size());
+        helper.assertTrue(entryCount(current(helper)) == SealConfig.MAX_ENTRIES,
+                "Eighteen distinct items should fit, the seal holds " + entryCount(current(helper)));
+        menu.apply(player, addItem(SealConfig.MAX_ENTRIES, Items.STONE));
+        helper.assertTrue(entryCount(current(helper)) == SealConfig.MAX_ENTRIES, "A slot past the eighteenth should be refused");
         helper.succeed();
     }
 
@@ -388,68 +400,6 @@ public class SealSettingsGameTests {
 
         menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ATTRIBUTES.ordinal(), ItemStack.EMPTY));
         helper.assertTrue(current(helper).mode() == SealMode.ITEMS, "A player far from the seal should not change it");
-        helper.succeed();
-    }
-
-    /**
-     * An item becomes a tag entry of its first tag. The player then picks any other tag of the item, and a tag the item does not have is refused.
-     * Toggling back gives the item.
-     */
-    public static void sealMenuTagChoice(GameTestHelper helper) {
-        sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        standNear(helper, player, 2);
-        SealMenu menu = menuFor(helper, player);
-        List<TagKey<Item>> tags = SealEdits.referenceTags(new ItemStack(Items.OAK_PLANKS));
-        TagKey<Item> planks = ItemTags.PLANKS;
-        helper.assertTrue(tags.contains(planks), "Oak planks should be in the planks tag");
-
-        menu.apply(player, addItem(Items.OAK_PLANKS));
-        menu.apply(player, action(SealAction.Kind.TOGGLE_TAG, 0, 0, ItemStack.EMPTY));
-        SealEntry tagged = current(helper).entries().get(0);
-        helper.assertTrue(tagged.tag().isPresent() && tagged.tag().get().equals(tags.get(0)), "Toggling should take the item's first tag");
-
-        menu.apply(player, action(SealAction.Kind.SET_ENTRY_TAG, 0, tags.indexOf(planks), ItemStack.EMPTY));
-        helper.assertTrue(current(helper).entries().get(0).tag().orElseThrow().equals(planks), "The player should be able to pick the planks tag");
-
-        menu.apply(player, action(SealAction.Kind.SET_ENTRY_TAG, 0, 999, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).entries().get(0).tag().orElseThrow().equals(planks), "A tag index out of range should be refused");
-
-        menu.apply(player, action(SealAction.Kind.TOGGLE_TAG, 0, 0, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).entries().get(0).tag().isEmpty(), "Toggling a tag entry should give back an item entry");
-        menu.apply(player, action(SealAction.Kind.SET_ENTRY_TAG, 0, tags.indexOf(planks), ItemStack.EMPTY));
-        helper.assertTrue(current(helper).entries().get(0).tag().isEmpty(), "A tag cannot be set on an item entry");
-        helper.succeed();
-    }
-
-    /**
-     * The icon of a tag entry must be an item of its tag. Other items, empty stacks, and icons of item entries are refused.
-     */
-    public static void sealMenuIconMustBelongToTag(GameTestHelper helper) {
-        sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        standNear(helper, player, 2);
-        SealMenu menu = menuFor(helper, player);
-
-        menu.apply(player, addItem(Items.OAK_PLANKS));
-        menu.apply(player, action(SealAction.Kind.SET_ICON, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
-        helper.assertTrue(current(helper).entries().get(0).tag().isEmpty(), "An icon on an item entry should be refused");
-
-        menu.apply(player, action(SealAction.Kind.TOGGLE_TAG, 0, 0, ItemStack.EMPTY));
-        menu.apply(player, action(SealAction.Kind.SET_ENTRY_TAG, 0, SealEdits.referenceTags(new ItemStack(Items.OAK_PLANKS)).indexOf(ItemTags.PLANKS), ItemStack.EMPTY));
-        helper.assertTrue(current(helper).entries().get(0).tag().orElseThrow().equals(ItemTags.PLANKS), "The planks tag should be chosen before the icon is picked");
-        menu.apply(player, action(SealAction.Kind.SET_ICON, 0, 0, new ItemStack(Items.COBBLESTONE)));
-        helper.assertTrue(current(helper).entries().get(0).stack().is(Items.OAK_PLANKS), "Cobblestone is not in the planks tag and should be refused");
-
-        menu.apply(player, action(SealAction.Kind.SET_ICON, 0, 0, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).entries().get(0).stack().is(Items.OAK_PLANKS), "An empty icon should be refused");
-
-        menu.apply(player, action(SealAction.Kind.SET_ICON, 0, 0, new ItemStack(Items.BIRCH_PLANKS)));
-        helper.assertTrue(current(helper).entries().get(0).stack().is(Items.BIRCH_PLANKS), "Birch planks are in the planks tag and should be accepted");
-        helper.assertTrue(current(helper).entries().get(0).tag().orElseThrow().equals(ItemTags.PLANKS), "Choosing an icon should keep the tag");
-
-        List<Item> members = SealEdits.tagItems(ItemTags.PLANKS);
-        helper.assertTrue(members.size() > 1 && members.contains(Items.BIRCH_PLANKS), "The icon picker should list the planks tag's items");
         helper.succeed();
     }
 
@@ -522,37 +472,6 @@ public class SealSettingsGameTests {
                 "The seal should stop at sixteen rules, it holds " + current(helper).attributes().rules().size());
         helper.succeed();
     }
-    /**
-     * Configs saved before the limits, the icon picker and the library's attribute types grew still load: entries with their tags, the
-     * components option, the mode, and a config with no attributes field at all.
-     */
-    public static void oldConfigsStillLoad(GameTestHelper helper) {
-        CompoundTag legacy = new CompoundTag();
-        legacy.putString("mode", "items");
-        legacy.putBoolean("respect_components", true);
-        ListTag entries = new ListTag();
-        CompoundTag item = new CompoundTag();
-        item.put("stack", ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, new ItemStack(Items.COBBLESTONE)).getOrThrow());
-        entries.add(item);
-        CompoundTag tagged = new CompoundTag();
-        tagged.put("stack", ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, new ItemStack(Items.OAK_PLANKS)).getOrThrow());
-        tagged.putString("tag", "minecraft:planks");
-        entries.add(tagged);
-        legacy.put("entries", entries);
-
-        SealConfig config = SealConfig.CODEC.parse(NbtOps.INSTANCE, legacy).getOrThrow();
-        helper.assertTrue(config.mode() == SealMode.ITEMS, "The saved mode should load, it is " + config.mode());
-        helper.assertTrue(config.respectComponents(), "The saved components option should load");
-        helper.assertTrue(config.entries().size() == 2, "Both saved entries should load, there are " + config.entries().size());
-        helper.assertTrue(config.entries().get(1).tag().orElseThrow().equals(ItemTags.PLANKS), "The saved tag should load");
-        helper.assertTrue(config.attributes().rules().isEmpty() && config.attributes().mode() == AttributeFilterMode.MATCH_ANY,
-                "A config without attributes should load with no rules");
-
-        SealConfig bare = SealConfig.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow();
-        helper.assertTrue(bare.mode() == SealMode.ITEMS && bare.entries().isEmpty(), "An empty saved config should load as the default");
-        helper.succeed();
-    }
-
     /**
      * A stylus click on a seal with a golem selected acts on the container behind the seal: it links the chest to the golem.
      */
@@ -641,9 +560,15 @@ public class SealSettingsGameTests {
                 "Items with entries should say so, lines are " + itemLines);
         helper.assertTrue(((TranslatableContents) itemLines.get(0).getContents()).getArgs()[0].equals(2), "The items line should count two entries");
 
-        List<Component> exactLines = SealText.lines(items.withRespectComponents(true));
-        helper.assertTrue(exactLines.size() == 2 && keyOf(exactLines.get(1)).equals("tooltip.principiamagica.clay_seal.exact"),
-                "The component option should add its line, lines are " + exactLines);
+        SealConfig respect = items.withItems(new ListFilterState(items.items().entries(), ListFilterMode.ALLOW, true));
+        List<Component> respectLines = SealText.lines(respect);
+        helper.assertTrue(respectLines.size() == 2 && keyOf(respectLines.get(1)).equals("tooltip.principiamagica.clay_seal.respect_data"),
+                "The data option should add its line, lines are " + respectLines);
+
+        SealConfig deny = items.withItems(new ListFilterState(items.items().entries(), ListFilterMode.DENY, false));
+        List<Component> denyLines = SealText.lines(deny);
+        helper.assertTrue(denyLines.size() == 1 && keyOf(denyLines.get(0)).equals("tooltip.principiamagica.clay_seal.items.deny"),
+                "A deny filter should say so, lines are " + denyLines);
         helper.succeed();
     }
 
@@ -654,7 +579,7 @@ public class SealSettingsGameTests {
      */
     public static void sealOpenDataRoundTrips(GameTestHelper helper) {
         SealConfig config = new SealConfig(SealMode.ATTRIBUTES,
-                List.of(new SealEntry(new ItemStack(Items.IRON_INGOT), Optional.empty())), false,
+                new ListFilterState(ItemContainerContents.fromItems(List.of(new ItemStack(Items.IRON_INGOT))), ListFilterMode.DENY, true),
                 new AttributeFilterState(new ItemStack(Items.OAK_PLANKS), AttributeFilterMode.MATCH_ANY, List.of()),
                 new ItemStack(Items.OAK_PLANKS));
         List<SealTarget> targets = List.of(new SealTarget.Held(4), new SealTarget.Placed(new BlockPos(12, 64, -7)));

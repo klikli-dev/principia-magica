@@ -51,7 +51,8 @@ public class SealLayoutGameTests {
      */
     private static final Box TITLE = new Box(0, 0, SealLayout.TITLE_WIDTH, SealLayout.BUTTON_HEIGHT);
     private static final Box TAG_TITLE = new Box(0, 0, SealLayout.BACK_BUTTON.x() - SealLayout.PAD, SealLayout.BUTTON_HEIGHT);
-    private static final List<Box> ITEMS_PAGE = List.of(TITLE, SealLayout.ITEMS_MODE, SealLayout.GRID_INSET, SealLayout.DETAIL);
+    private static final List<Box> ITEMS_PAGE = List.of(TITLE, SealLayout.ITEMS_ALLOW, SealLayout.ITEMS_DENY, SealLayout.ITEMS_RESPECT,
+            SealLayout.ITEMS_IGNORE, SealLayout.GRID_INSET, SealLayout.ITEMS_HINT);
     private static final List<Box> TAG_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ICON_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ATTRIBUTES_PAGE = List.of(TITLE, SealLayout.ATTRIBUTE_MODE, SealLayout.REFERENCE_PANEL,
@@ -116,7 +117,6 @@ public class SealLayoutGameTests {
      * Back button fits the width left of it.
      */
     public static void sealTitlesStopBeforeTheirButtons(GameTestHelper helper) {
-        helper.assertTrue(TITLE.right() + SealLayout.PAD <= SealLayout.ITEMS_MODE.x(), "The items title should stop a pad before the Any or Exact toggle");
         helper.assertTrue(TITLE.right() + SealLayout.PAD <= SealLayout.ATTRIBUTE_MODE.x(),
                 "The attributes title should stop a pad before the mode button");
         helper.assertTrue(TAG_TITLE.width() >= 150, "The tag and icon page titles should keep room for their names, they have " + TAG_TITLE.width());
@@ -124,7 +124,7 @@ public class SealLayoutGameTests {
     }
 
     /**
-     * The entry grid and the detail panel keep their boxes inside the content area with {@link SealLayout#PAD} pixels to every edge.
+     * The entry grid keeps its box around the slots with {@link SealLayout#PAD} pixels to every edge, and the hint sits a pad under it.
      */
     public static void sealBoxesKeepPadding(GameTestHelper helper) {
         Box inset = SealLayout.GRID_INSET;
@@ -136,29 +136,7 @@ public class SealLayoutGameTests {
                 "The entry grid should keep " + SealLayout.PAD + " pixels on every side, it has left " + left + ", top " + top + ", right " + right
                         + ", bottom " + bottom);
 
-        Box detail = SealLayout.DETAIL;
-        Box detailInner = SealLayout.DETAIL_INNER;
-        helper.assertTrue(detailInner.x() - detail.x() == SealLayout.PAD && detailInner.y() - detail.y() == SealLayout.PAD
-                        && detail.right() - detailInner.right() == SealLayout.PAD && detail.bottom() - detailInner.bottom() == SealLayout.PAD,
-                "The detail panel's inner area should keep " + SealLayout.PAD + " pixels on every side");
-        for (Box part : List.of(SealLayout.DETAIL_ICON, SealLayout.DETAIL_NAME, SealLayout.DETAIL_MATCH, SealLayout.ACTION_MODE,
-                SealLayout.ACTION_TAG, SealLayout.ACTION_ICON, SealLayout.ACTION_REMOVE)) {
-            helper.assertTrue(detailInner.contains(part), "A detail part should sit inside the detail panel's inner area: " + part);
-        }
-        helper.succeed();
-    }
-
-    /**
-     * The detail actions do not overlap and fit the detail panel's inner area.
-     */
-    public static void sealDetailActionsFitTheirPanel(GameTestHelper helper) {
-        List<Box> actions = List.of(SealLayout.ACTION_MODE, SealLayout.ACTION_TAG, SealLayout.ACTION_ICON, SealLayout.ACTION_REMOVE);
-        for (int first = 0; first < actions.size(); first++) {
-            for (int second = first + 1; second < actions.size(); second++) {
-                helper.assertTrue(!actions.get(first).overlaps(actions.get(second)), "The detail actions should not overlap");
-            }
-        }
-        helper.assertTrue(SealLayout.DETAIL_INNER.contains(SealLayout.ACTION_REMOVE), "The Remove action should fit the detail panel");
+        helper.assertTrue(SealLayout.ITEMS_HINT.y() - inset.bottom() >= SealLayout.PAD, "The items hint should keep a pad under the entry grid");
         helper.succeed();
     }
 
@@ -266,8 +244,8 @@ public class SealLayoutGameTests {
      * with a tooltip, so this is a floor, not a fit.
      */
     public static void sealButtonsFitTheirBoxes(GameTestHelper helper) {
-        List<Box> buttons = List.of(SealLayout.BACK_BUTTON, SealLayout.ITEMS_MODE, SealLayout.ATTRIBUTE_MODE, SealLayout.ACTION_MODE,
-                SealLayout.ACTION_TAG, SealLayout.ACTION_ICON, SealLayout.ACTION_REMOVE, SealLayout.CANDIDATE_ADD, SealLayout.CANDIDATE_NOT,
+        List<Box> buttons = List.of(SealLayout.BACK_BUTTON, SealLayout.ITEMS_ALLOW, SealLayout.ITEMS_DENY, SealLayout.ITEMS_RESPECT,
+                SealLayout.ITEMS_IGNORE, SealLayout.ATTRIBUTE_MODE, SealLayout.CANDIDATE_ADD, SealLayout.CANDIDATE_NOT,
                 SealLayout.RULE_INVERT, SealLayout.RULE_REMOVE, SealLayout.RULE_CLEAR);
         for (Box button : buttons) {
             helper.assertTrue(button.height() == SealLayout.BUTTON_HEIGHT, "A button should be " + SealLayout.BUTTON_HEIGHT + " pixels tall: " + button);

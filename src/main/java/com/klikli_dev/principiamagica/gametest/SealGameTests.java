@@ -4,10 +4,11 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
-import com.klikli_dev.principiamagica.content.seal.SealEntry;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -48,8 +50,9 @@ public class SealGameTests {
      * An Items configuration with one entry per item, matched by item.
      */
     static SealConfig itemsConfig(Item... items) {
-        List<SealEntry> entries = Arrays.stream(items).map(item -> SealEntry.ofItem(new ItemStack(item))).toList();
-        return SealConfig.DEFAULT.withMode(SealMode.ITEMS).withEntries(entries);
+        List<ItemStack> stacks = Arrays.stream(items).map(ItemStack::new).toList();
+        return SealConfig.DEFAULT.withMode(SealMode.ITEMS).withItems(new ListFilterState(ItemContainerContents.fromItems(stacks),
+                ListFilterMode.ALLOW, false));
     }
 
     /**

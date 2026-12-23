@@ -21,11 +21,10 @@ import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.logging.LogUtils;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
 
@@ -36,7 +35,7 @@ import java.util.Optional;
 /**
  * Tests of the attribute filter's display choice and of clearing the rules. The display is a single item that must pass the rules, the server
  * checks it, it stays separate from the reference item, and it falls back to the container when the rules no longer pass it. Clearing the rules
- * is one edit. Configs saved before the Contents mode was removed still load, and fresh seals still stack.
+ * is one edit. Fresh seals still stack.
  */
 public class SealDisplayGameTests {
 
@@ -201,31 +200,6 @@ public class SealDisplayGameTests {
     }
 
     /**
-     * A saved config in the removed Contents mode loads as an Items seal with no entries, and a saved attribute config without a display loads with
-     * the container shown.
-     */
-    public static void sealDisplayOldConfigsLoad(GameTestHelper helper) {
-        CompoundTag legacy = new CompoundTag();
-        legacy.putString("mode", "contents");
-        ListTag entries = new ListTag();
-        CompoundTag item = new CompoundTag();
-        item.put("stack", ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, new ItemStack(Items.COBBLESTONE)).getOrThrow());
-        entries.add(item);
-        legacy.put("entries", entries);
-        SealConfig contents = SealConfig.CODEC.parse(NbtOps.INSTANCE, legacy).getOrThrow();
-        helper.assertTrue(contents.mode() == SealMode.ITEMS, "A saved Contents seal should load as an Items seal, it loads as " + contents.mode());
-        helper.assertTrue(contents.entries().isEmpty(), "The entries of a saved Contents seal never applied and should not load");
-        helper.assertTrue(!contents.filters(), "A saved Contents seal should count as unconfigured");
-
-        CompoundTag attributes = new CompoundTag();
-        attributes.putString("mode", "attributes");
-        SealConfig noDisplay = SealConfig.CODEC.parse(NbtOps.INSTANCE, attributes).getOrThrow();
-        helper.assertTrue(noDisplay.mode() == SealMode.ATTRIBUTES, "The attribute mode should load");
-        helper.assertTrue(noDisplay.shown().isEmpty(), "A saved attribute config without a display should show the container");
-        helper.succeed();
-    }
-
-    /**
      * Measures what the display chooser's matching costs. It builds the candidate universe, then matches it against an any-match rule and against a
      * deny rule, which passes almost every item. The matching runs in slices of at most two milliseconds, as the client runs it, and the test logs the
      * universe size, the matches, the total time, and the worst slice. The deny rule must pass more items than the any-match rule.
@@ -261,6 +235,47 @@ public class SealDisplayGameTests {
         LOGGER.info("Seal display: {} over {} candidates: {} matches, {} ms in {} slices, worst slice {} ms", label, job.total(),
                 job.matched().size(), total / 1_000_000.0, slices, worst / 1_000_000.0);
         return job.matched().size();
+    }
+
+    /**
+     * The chooser's matching as the screen runs it: the job is made when the chooser opens, advanced by a slice each tick, and its matches fill the
+     * grid. A rule that some items pass fills the grid, a rule that no item passes ends with no matches, and both end: the progress text always
+     * goes away. The job is kept while the rules stay the same.
+     */
+    public static void sealChooserMatchingFillsAndEnds(GameTestHelper helper) {
+        AttributeRule planks = planksTagRule(helper);
+        SealCandidates.Job filled = matchUntilDone(helper, jobOpenedWith(helper, planks));
+        helper.assertTrue(!filled.matched().isEmpty(), "A rule that planks pass should fill the chooser's grid, the matching found none");
+
+        CompoundTag payload = new CompoundTag();
+        payload.putString("id", "minecraft:no_such_tag");
+        AttributeRule nothing = new AttributeRule(planks.typeId(), CustomData.of(payload), false);
+        SealCandidates.Job empty = matchUntilDone(helper, jobOpenedWith(helper, nothing));
+        helper.assertTrue(empty.matched().isEmpty(), "A rule no item passes should leave the chooser empty, it matched " + empty.matched().size());
+
+        SealCandidates.Job kept = SealCandidates.jobFor(filled, new AttributeFilterState(ItemStack.EMPTY, AttributeFilterMode.MATCH_ANY, List.of(planks)),
+                helper.getLevel());
+        helper.assertTrue(kept == filled, "The same rules should keep the finished job, so the chooser does not match again");
+        helper.succeed();
+    }
+
+    /**
+     * The job for the attribute rules, as the screen makes it when the chooser opens with rules.
+     */
+    private static SealCandidates.Job jobOpenedWith(GameTestHelper helper, AttributeRule rule) {
+        return SealCandidates.jobFor(null, new AttributeFilterState(ItemStack.EMPTY, AttributeFilterMode.MATCH_ANY, List.of(rule)), helper.getLevel());
+    }
+
+    /**
+     * Advances the job by slices, as one slice per game tick, until it is done. It fails if the matching does not end.
+     */
+    private static SealCandidates.Job matchUntilDone(GameTestHelper helper, SealCandidates.Job job) {
+        int ticks = 0;
+        while (!job.done()) {
+            job.advance(MATCH_SLICE_NANOS);
+            helper.assertTrue(++ticks < 10_000, "The matching should end, it is at " + job.checked() + " of " + job.total());
+        }
+        return job;
     }
 
     /**

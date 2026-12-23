@@ -376,14 +376,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CLICK_OPENS_DOUBLE_CHEST =
             TEST_FUNCTIONS.register("seal_click_opens_double_chest", () -> SealBlockGameTests::sealClickOpensDoubleChest);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TAG_ENTRY_MATCHES_EVERY_ITEM_OF_TAG =
-            TEST_FUNCTIONS.register("seal_tag_entry_matches_every_item_of_tag", () -> SealBlockGameTests::sealTagEntryMatchesEveryItemOfTag);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COMPONENT_OPTION_IS_RESPECTED =
             TEST_FUNCTIONS.register("seal_component_option_is_respected", () -> SealBlockGameTests::sealComponentOptionIsRespected);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DENY_ADMITS_ONLY_UNLISTED =
             TEST_FUNCTIONS.register("seal_deny_admits_only_unlisted", () -> SealBlockGameTests::sealDenyAdmitsOnlyUnlisted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEMS_DENY_ADMITS_ONLY_LISTED =
+            TEST_FUNCTIONS.register("seal_items_deny_admits_only_listed", () -> SealBlockGameTests::sealItemsDenyAdmitsOnlyListed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_MATCHING_FILLS_AND_ENDS =
+            TEST_FUNCTIONS.register("seal_chooser_matching_fills_and_ends", () -> SealDisplayGameTests::sealChooserMatchingFillsAndEnds);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS =
             TEST_FUNCTIONS.register("seal_unconfigured_modes_count_as_contents", () -> SealBlockGameTests::sealUnconfiguredModesCountAsContents);
@@ -472,12 +475,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REFUSES_FAR_PLAYER =
             TEST_FUNCTIONS.register("seal_menu_refuses_far_player", () -> SealSettingsGameTests::sealMenuRefusesFarPlayer);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_TAG_CHOICE =
-            TEST_FUNCTIONS.register("seal_menu_tag_choice", () -> SealSettingsGameTests::sealMenuTagChoice);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ICON_MUST_BELONG_TO_TAG =
-            TEST_FUNCTIONS.register("seal_menu_icon_must_belong_to_tag", () -> SealSettingsGameTests::sealMenuIconMustBelongToTag);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ATTRIBUTE_RULES_ARE_THE_LIBRARYS_OWN =
             TEST_FUNCTIONS.register("seal_menu_attribute_rules_are_the_librarys_own", () -> SealSettingsGameTests::sealMenuAttributeRulesAreTheLibrarysOwn);
 
@@ -486,9 +483,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_RULE_LIMIT_IS_SIXTEEN =
             TEST_FUNCTIONS.register("seal_menu_rule_limit_is_sixteen", () -> SealSettingsGameTests::sealMenuRuleLimitIsSixteen);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_OLD_CONFIGS_STILL_LOAD =
-            TEST_FUNCTIONS.register("seal_old_configs_still_load", () -> SealSettingsGameTests::oldConfigsStillLoad);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_PICK_IS_ACCEPTED_WHEN_IT_PASSES =
             TEST_FUNCTIONS.register("seal_display_pick_is_accepted_when_it_passes", () -> SealDisplayGameTests::sealDisplayPickIsAcceptedWhenItPasses);
@@ -510,9 +504,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_PAYLOAD_CARRIES_ONLY_THE_PICK =
             TEST_FUNCTIONS.register("seal_display_payload_carries_only_the_pick", () -> SealDisplayGameTests::sealDisplayPayloadCarriesOnlyThePick);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_OLD_CONFIGS_LOAD =
-            TEST_FUNCTIONS.register("seal_display_old_configs_load", () -> SealDisplayGameTests::sealDisplayOldConfigsLoad);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FRESH_STACKS_STACK =
             TEST_FUNCTIONS.register("seal_fresh_stacks_stack", () -> SealDisplayGameTests::sealFreshStacksStack);
@@ -571,9 +562,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BOXES_KEEP_PADDING =
             TEST_FUNCTIONS.register("seal_boxes_keep_padding", () -> SealLayoutGameTests::sealBoxesKeepPadding);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DETAIL_ACTIONS_FIT_THEIR_PANEL =
-            TEST_FUNCTIONS.register("seal_detail_actions_fit_their_panel", () -> SealLayoutGameTests::sealDetailActionsFitTheirPanel);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ATTRIBUTE_COLUMNS_FIT_THEIR_BUTTONS =
             TEST_FUNCTIONS.register("seal_attribute_columns_fit_their_buttons", () -> SealLayoutGameTests::sealAttributeColumnsFitTheirButtons);
@@ -2904,9 +2892,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_PLACEMENT_RESTORES_CONFIG, environment, structure, 100, 0);
         registerTest(event, SEAL_CLICK_OPENS_SINGLE_CHEST, environment, structure, 100, 0);
         registerTest(event, SEAL_CLICK_OPENS_DOUBLE_CHEST, environment, structure, 100, 0);
-        registerTest(event, SEAL_TAG_ENTRY_MATCHES_EVERY_ITEM_OF_TAG, environment, structure, 100, 0);
         registerTest(event, SEAL_COMPONENT_OPTION_IS_RESPECTED, environment, structure, 100, 0);
         registerTest(event, SEAL_DENY_ADMITS_ONLY_UNLISTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_ITEMS_DENY_ADMITS_ONLY_LISTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_CHOOSER_MATCHING_FILLS_AND_ENDS, environment, structure, 100, 0);
         registerTest(event, SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS, environment, structure, 200, 0);
         registerTest(event, SEAL_DISPLAY_FOLLOWS_ENTRIES, environment, structure, 200, 0);
@@ -2945,12 +2934,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REFUSES_FAR_PLAYER, environment, structure, 100, 0);
-        registerTest(event, SEAL_MENU_TAG_CHOICE, environment, structure, 100, 0);
-        registerTest(event, SEAL_MENU_ICON_MUST_BELONG_TO_TAG, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_ATTRIBUTE_RULES_ARE_THE_LIBRARYS_OWN, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_ENTRY_LIMIT_IS_EIGHTEEN, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_RULE_LIMIT_IS_SIXTEEN, environment, structure, 100, 0);
-        registerTest(event, SEAL_OLD_CONFIGS_STILL_LOAD, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_PICK_IS_ACCEPTED_WHEN_IT_PASSES, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_PICK_IS_REJECTED_WHEN_IT_FAILS, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_PICK_NEEDS_RULES, environment, structure, 100, 0);
@@ -2958,7 +2944,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_DISPLAY_FALLS_BACK_AFTER_RULE_CHANGE, environment, structure, 100, 0);
         registerTest(event, SEAL_CLEAR_RULES_REMOVES_EVERY_RULE, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_PAYLOAD_CARRIES_ONLY_THE_PICK, environment, structure, 100, 0);
-        registerTest(event, SEAL_DISPLAY_OLD_CONFIGS_LOAD, environment, structure, 100, 0);
         registerTest(event, SEAL_FRESH_STACKS_STACK, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_MATCHING_COST, environment, structure, 600, 0);
         registerTest(event, SEAL_KEPT_SCROLLING_KEEPS_ITS_PLACE, environment, structure, 100, 0);
@@ -2973,7 +2958,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_PAGES_FIT_AND_DO_NOT_OVERLAP, environment, structure, 100, 0);
         registerTest(event, SEAL_TITLES_STOP_BEFORE_THEIR_BUTTONS, environment, structure, 100, 0);
         registerTest(event, SEAL_BOXES_KEEP_PADDING, environment, structure, 100, 0);
-        registerTest(event, SEAL_DETAIL_ACTIONS_FIT_THEIR_PANEL, environment, structure, 100, 0);
         registerTest(event, SEAL_ATTRIBUTE_COLUMNS_FIT_THEIR_BUTTONS, environment, structure, 100, 0);
         registerTest(event, SEAL_COLUMNS_ARE_BALANCED_AND_READABLE, environment, structure, 100, 0);
         registerTest(event, SEAL_REFERENCE_PANEL_FITS, environment, structure, 100, 0);
