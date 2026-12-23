@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.datagen.lang;
 
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
+import com.klikli_dev.principiamagica.content.libation.lamp.LampType;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
@@ -101,8 +102,14 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "Collects the byproduct a Natron Bed above it splits off.");
         this.addTooltip(ItemRegistry.DRYING_SLAB,
                 "Dries the item placed on it while it is in the light.");
-        this.addTooltip(ItemRegistry.GLAZED_LAMP,
-                "A glazed clay lamp that lights up its surroundings with no fuel. Right-click to turn it on or off.");
+        // The base key of the item, which the Glazed Lamp type uses, see LampType#tooltipKey
+        this.addTooltip(ItemRegistry.GLAZED_LAMP, "Gives light without fuel.");
+        this.add(LampType.WARDING.tooltipKey(), "Repels hostile mobs within 8 blocks.");
+        this.add(LampType.GREATER_WARDING.tooltipKey(), "Repels hostile mobs within 10 blocks.");
+        this.add(LampType.KILN.tooltipKey(), "Speeds up alchemy within 4 blocks.");
+        this.add(LampType.GREATER_KILN.tooltipKey(), "Greatly speeds up alchemy within 4 blocks.");
+        this.add(LampType.WARDING_KILN.tooltipKey(), "Repels hostile mobs within 8 blocks and speeds up alchemy within 4.");
+        this.add(LampType.SUNFIRE.tooltipKey(), "Burns undead and greatly speeds up alchemy within 4 blocks.");
         this.addTooltip(ItemRegistry.CENSER,
                 "Burns incense cones so nearby crops grow faster and nearby players regenerate.");
         this.addTooltip(ItemRegistry.SEEP_JAR,
@@ -808,8 +815,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.sandals.silt", "Softer landings from greater falls");
         this.add("tooltip.principiamagica.unguent_salve.sap", "Heals more");
         this.add("tooltip.principiamagica.unguent_salve.silt", "Grants Absorption");
-        this.add("tooltip.principiamagica.glazed_lamp.gleam", "Repels hostile mobs while lit: 8 blocks, 10 with two Gleam");
-        this.add("tooltip.principiamagica.glazed_lamp.ash", "Speeds up alchemy within 4 blocks while lit");
         this.add("tooltip.principiamagica.myrrh_incense_cone.sap", "Grows crops faster, heals more nearby");
         this.add("tooltip.principiamagica.myrrh_incense_cone.gleam", "Effects reach farther");
         this.add("tooltip.principiamagica.myrrh_incense_cone.silt", "Burns longer");

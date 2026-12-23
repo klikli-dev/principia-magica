@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation.lamp;
 
+import com.klikli_dev.principiamagica.PrincipiaMagicaConstants;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import net.minecraft.network.chat.Component;
@@ -66,6 +67,14 @@ public enum LampType {
      */
     public String translationKey() {
         return this.translationKey;
+    }
+
+    /**
+     * @return the translation key of the summary line of the type: the key of the name with the tooltip suffix, so the name and the
+     * summary of a type stay parallel. The summary is the one function line of the lamp's tooltip, see {@link GlazedLampItem}.
+     */
+    public String tooltipKey() {
+        return this.translationKey + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX;
     }
 
     /**

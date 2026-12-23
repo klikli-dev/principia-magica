@@ -29,7 +29,8 @@ import java.util.Optional;
 
 /**
  * Adds the tooltip lines of this mod's items. An item opts in to a summary by having the lang key
- * {@code <descriptionId>.tooltip}; the summary is shown on every tooltip of the item.
+ * {@code <descriptionId>.tooltip}; the summary is shown on every tooltip of the item. An item that implements
+ * {@link StackTooltipItem} gives the key of its summary per stack instead.
  * <p>
  * The lines are, in order: the summary, the offering line (see below), then the dynamic lines of
  * {@link PrincipleTooltips}: the imbuement and axiom effect lines and the stored libation line.
@@ -54,9 +55,10 @@ public final class TooltipHandler {
         String descriptionId = stack.getItem().getDescriptionId();
         List<Component> tooltip = event.getToolTip();
 
-        if (modItem && I18n.exists(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX)) {
+        String summaryKey = summaryKey(stack, descriptionId);
+        if (modItem && I18n.exists(summaryKey)) {
             Object[] additionalTooltipData = getAdditionalTooltipData(stack).toArray();
-            tooltip.add(Component.translatable(descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX, additionalTooltipData)
+            tooltip.add(Component.translatable(summaryKey, additionalTooltipData)
                     .withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
         }
 
@@ -82,6 +84,17 @@ public final class TooltipHandler {
         if (modItem) {
             splitMultiLineTooltips(tooltip);
         }
+    }
+
+    /**
+     * @return the key of the summary line of the stack: the key the item gives for the stack, see {@link StackTooltipItem}, or else
+     * {@code <descriptionId>.tooltip}.
+     */
+    private static String summaryKey(ItemStack stack, String descriptionId) {
+        if (stack.getItem() instanceof StackTooltipItem item) {
+            return item.summaryKey(stack);
+        }
+        return descriptionId + PrincipiaMagicaConstants.I18n.Tooltip.SUFFIX;
     }
 
     private static Component offeringLine(Component chain) {

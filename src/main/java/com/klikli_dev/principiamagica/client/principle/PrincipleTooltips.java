@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.client.principle;
 
 import com.klikli_dev.principiamagica.PrincipiaMagicaConstants;
+import com.klikli_dev.principiamagica.client.tooltip.StackTooltipItem;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.chain.Libation;
@@ -38,6 +39,9 @@ import java.util.List;
  * The generic offering line (what an item dissolves into) is not part of these lines: the central tooltip handler
  * ({@code TooltipHandler}) owns it and its {@code SHOW_PRINCIPLE_TOOLTIPS} setting. The imbuement, axiom effect and
  * stored libation lines are not controlled by that config.
+ * <p>
+ * An item that implements {@link StackTooltipItem} may leave out the imbuement and axiom effect lines of its stacks, see
+ * {@link StackTooltipItem#showsImbuementLines}. The stored libation line is shown regardless.
  */
 public final class PrincipleTooltips {
 
@@ -49,7 +53,7 @@ public final class PrincipleTooltips {
 
     public static void appendDynamicLines(ItemStack stack, List<Component> tooltip) {
         TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-        if (display.shows(DataComponentRegistry.IMBUEMENT.get())) {
+        if (display.shows(DataComponentRegistry.IMBUEMENT.get()) && showsImbuementLines(stack)) {
             Imbuement imbuement = stack.get(DataComponentRegistry.IMBUEMENT.get());
             if (imbuement != null) {
                 tooltip.addAll(isAxiom(stack.getItem()) ? AxiomEffects.tooltip(imbuement) : variantTooltip(stack, imbuement));
@@ -63,6 +67,10 @@ public final class PrincipleTooltips {
             return;
         }
         tooltip.add(Component.translatable(PrincipiaMagicaConstants.I18n.Tooltip.LIBATION, libation.chain().text(), libation.volume(), libation.ka()));
+    }
+
+    private static boolean showsImbuementLines(ItemStack stack) {
+        return !(stack.getItem() instanceof StackTooltipItem item) || item.showsImbuementLines(stack);
     }
 
     private static boolean isAxiom(Item item) {
