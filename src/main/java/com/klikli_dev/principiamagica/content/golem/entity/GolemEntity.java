@@ -305,6 +305,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
         if (jobChanged) {
             this.supplyWants.clear();
+            // A craft run belongs to the crafting job: a golem that changes its job drops the run, its pouch stays with it
+            this.endCraftRun();
         }
 
         if (jobChanged && this.level() instanceof ServerLevel serverLevel) {
