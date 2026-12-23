@@ -175,7 +175,8 @@ public class WorkshopConservationGameTests {
      * After the golem leaves its crafting job, from the next tick on: its pouch is empty, and the items of the pouch lie on the ground at its position.
      */
     private static void checkReleased(GameTestHelper helper, Board board, List<ItemStack> held) {
-        helper.runAfterDelay(1, () -> {
+        // The change happens at tick 60, so the checks of the change run one tick after it
+        helper.runAfterDelay(61, () -> {
             helper.assertTrue(heldBy(board.golem()).isEmpty(), "The golem without a job holds no pouch, it holds " + heldBy(board.golem()));
             for (ItemStack stack : held) {
                 int onGround = 0;
@@ -187,7 +188,8 @@ public class WorkshopConservationGameTests {
                 helper.assertTrue(onGround >= stack.getCount(), "The items should lie on the ground, " + stack + " is missing, found " + onGround);
             }
         });
-        for (int tick = 2; tick <= RELEASE_CHECK_TICKS; tick++) {
+        // The last check is one tick before the end: the test's end clears its structure in the same tick, so a check on the end tick sees nothing
+        for (int tick = 2; tick < RELEASE_CHECK_TICKS; tick++) {
             helper.runAfterDelay(tick, () -> assertInvariants(helper, board));
         }
         helper.runAfterDelay(RELEASE_CHECK_TICKS, helper::succeed);
