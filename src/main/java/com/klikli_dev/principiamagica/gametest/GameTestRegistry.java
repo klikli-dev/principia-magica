@@ -400,6 +400,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_TAG_CARRIES_ONLY_DISPLAY =
             TEST_FUNCTIONS.register("seal_update_tag_carries_only_display", () -> SealBlockGameTests::sealUpdateTagCarriesOnlyDisplay);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_TAG_IS_NEVER_EMPTY =
+            TEST_FUNCTIONS.register("seal_update_tag_is_never_empty", () -> SealBlockGameTests::sealUpdateTagIsNeverEmpty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_PACKET_CARRIES_ONLY_DISPLAY =
+            TEST_FUNCTIONS.register("seal_update_packet_carries_only_display", () -> SealBlockGameTests::sealUpdatePacketCarriesOnlyDisplay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_PACKET_FOLLOWS_NEW_KIND_AND_CONFIG =
+            TEST_FUNCTIONS.register("seal_update_packet_follows_new_kind_and_config", () -> SealBlockGameTests::sealUpdatePacketFollowsNewKindAndConfig);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_PACKET_CLEARS_WHEN_EMPTIED =
+            TEST_FUNCTIONS.register("seal_update_packet_clears_when_emptied", () -> SealBlockGameTests::sealUpdatePacketClearsWhenEmptied);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_REFRESH_SENDS_ONLY_DISPLAY_CHANGES =
+            TEST_FUNCTIONS.register("seal_refresh_sends_only_display_changes", () -> SealBlockGameTests::sealRefreshSendsOnlyDisplayChanges);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONFIG_CODEC_ROUND_TRIP =
             TEST_FUNCTIONS.register("seal_config_codec_round_trip", () -> SealBlockGameTests::sealConfigCodecRoundTrip);
 
@@ -2755,6 +2770,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_DISPLAY_FOLLOWS_ENTRIES, environment, structure, 200, 0);
         registerTest(event, SEAL_DISPLAY_FOLLOWS_CONTAINER_CHANGES, environment, structure, 300, 0);
         registerTest(event, SEAL_UPDATE_TAG_CARRIES_ONLY_DISPLAY, environment, structure, 100, 0);
+        registerTest(event, SEAL_UPDATE_TAG_IS_NEVER_EMPTY, environment, structure, 100, 0);
+        registerTest(event, SEAL_UPDATE_PACKET_CARRIES_ONLY_DISPLAY, environment, structure, 100, 0);
+        registerTest(event, SEAL_UPDATE_PACKET_FOLLOWS_NEW_KIND_AND_CONFIG, environment, structure, 100, 0);
+        registerTest(event, SEAL_UPDATE_PACKET_CLEARS_WHEN_EMPTIED, environment, structure, 100, 0);
+        registerTest(event, SEAL_REFRESH_SENDS_ONLY_DISPLAY_CHANGES, environment, structure, 100, 0);
         registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);

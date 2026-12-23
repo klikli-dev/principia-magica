@@ -8,6 +8,9 @@ import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -94,17 +97,20 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     /**
-     * Recomputes the display from the support, and sends it to the clients if it changed.
+     * Recomputes the display from the support. If it changed, the seal's block is marked as updated, which sends the display to the
+     * clients that track the chunk, see {@link #getUpdatePacket}.
+     *
+     * @return true if the display changed
      */
-    public void refreshDisplay() {
+    public boolean refreshDisplay() {
         if (this.level == null || this.level.isClientSide()) {
-            return;
+            return false;
         }
 
         BlockState state = this.getBlockState();
         SealDisplay next = SealDisplay.of(this.config, supportHandler(this.level, this.worldPosition, state));
         if (next.equals(this.display)) {
-            return;
+            return false;
         }
 
         this.display = next;
@@ -114,7 +120,10 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
         if (updated != state) {
             this.level.setBlock(this.worldPosition, updated, Block.UPDATE_CLIENTS);
         }
+        // Both calls mark the same position, and the chunk collects positions in a set: one change sends one block entity packet per tick,
+        // built from the display at that time.
         this.level.sendBlockUpdated(this.worldPosition, updated, updated, Block.UPDATE_CLIENTS);
+        return true;
     }
 
     /**
@@ -144,12 +153,22 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
 
     /**
      * Only the display is sent to the clients. The configuration is sent when the menu opens.
+     * <p>
+     * The display key is always present, even when the display is empty, so the tag is never empty: an empty tag is not sent with the chunk.
      */
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         output.store(DISPLAY_KEY, SealDisplay.CODEC, this.display);
         return output.buildResult();
+    }
+
+    /**
+     * Sent when the display changed, see {@link #refreshDisplay}. The packet carries the same tag as the chunk, so only the display is sent.
+     */
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

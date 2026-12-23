@@ -27,9 +27,11 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,6 +41,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -278,6 +281,129 @@ public class SealBlockGameTests {
         helper.assertTrue(tag.contains("display"), "The update tag should carry the display");
         helper.assertTrue(!tag.contains("config"), "The update tag should not carry the configuration");
         helper.succeed();
+    }
+
+    /**
+     * The chunk gets the display in the update tag even when it is empty. An empty tag is not sent with the chunk, so the key must stay.
+     */
+    public static void sealUpdateTagIsNeverEmpty(GameTestHelper helper) {
+        sealOnChest(helper, SealConfig.DEFAULT);
+        CompoundTag tag = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).getUpdateTag(helper.getLevel().registryAccess());
+        helper.assertTrue(!tag.isEmpty() && tag.contains("display"), "An empty display should still be in the update tag, got " + tag);
+        helper.succeed();
+    }
+
+    /**
+     * The block entity data packet of a seal carries only the display: its position, and a tag with the display alone.
+     */
+    public static void sealUpdatePacketCarriesOnlyDisplay(GameTestHelper helper) {
+        sealOnChest(helper, items(Items.STONE, Items.DIRT, Items.SAND));
+        var packet = updatePacket(helper);
+        helper.assertTrue(packet.getPos().equals(helper.absolutePos(SEAL_POS)), "The packet should be for the seal, got " + packet.getPos());
+        CompoundTag tag = packet.getTag();
+        helper.assertTrue(tag.keySet().size() == 1 && tag.contains("display"), "The packet should carry the display alone, got " + tag);
+
+        SealDisplay shown = clientSeal(helper, tag).display();
+        helper.assertTrue(shown.icons().size() == 2 && shown.more(), "The client should show two icons and the more mark, got " + shown);
+        helper.succeed();
+    }
+
+    /**
+     * The clients follow the display of a seal: a new kind in the container, and a new configuration, both reach the client's copy.
+     */
+    public static void sealUpdatePacketFollowsNewKindAndConfig(GameTestHelper helper) {
+        sealOnChest(helper, SealConfig.DEFAULT);
+        StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.DIRT, 1));
+
+        helper.runAfterDelay(2, () -> {
+            helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).refreshDisplay();
+            SealBlockEntity client = clientSeal(helper, updatePacket(helper).getTag());
+            helper.assertTrue(client.display().icons().get(0).is(Items.DIRT), "The client should show the dirt of the chest, got " + client.display());
+
+            helper.getBlockEntity(CHEST_POS, ChestBlockEntity.class).setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+            helper.runAfterDelay(SealBlockEntity.REFRESH_INTERVAL_TICKS + 1, () -> {
+                applyUpdate(helper, client, updatePacket(helper).getTag());
+                helper.assertTrue(client.display().icons().size() == 1 && client.display().icons().get(0).is(Items.COBBLESTONE),
+                        "The client should follow the new kind within one interval, got " + client.display());
+
+                helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).setConfig(items(Items.STONE));
+                applyUpdate(helper, client, updatePacket(helper).getTag());
+                helper.assertTrue(client.display().icons().size() == 1 && client.display().icons().get(0).is(Items.STONE),
+                        "The client should follow a new configuration at once, got " + client.display());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * When the container empties, the client's copy of the display clears, the empty display is sent and loaded over the old one.
+     */
+    public static void sealUpdatePacketClearsWhenEmptied(GameTestHelper helper) {
+        sealOnChest(helper, SealConfig.DEFAULT);
+        StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.DIRT, 1));
+
+        helper.runAfterDelay(2, () -> {
+            helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).refreshDisplay();
+            SealBlockEntity client = clientSeal(helper, updatePacket(helper).getTag());
+            helper.assertTrue(client.display().icons().size() == 1, "The client should show the dirt first, got " + client.display());
+
+            helper.getBlockEntity(CHEST_POS, ChestBlockEntity.class).clearContent();
+            helper.runAfterDelay(SealBlockEntity.REFRESH_INTERVAL_TICKS + 1, () -> {
+                CompoundTag empty = updatePacket(helper).getTag();
+                helper.assertTrue(empty.contains("display"), "The emptied display should still be sent, got " + empty);
+                applyUpdate(helper, client, empty);
+                helper.assertTrue(client.display().icons().isEmpty() && !client.display().more(), "The client should clear its display, got " + client.display());
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Refreshing reports a change only when the display changed: a count change sends nothing, a new kind and an emptied chest send.
+     */
+    public static void sealRefreshSendsOnlyDisplayChanges(GameTestHelper helper) {
+        sealOnChest(helper, SealConfig.DEFAULT);
+        StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.DIRT, 1));
+
+        helper.runAfterDelay(2, () -> {
+            SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
+            ChestBlockEntity chest = helper.getBlockEntity(CHEST_POS, ChestBlockEntity.class);
+            seal.refreshDisplay();
+
+            chest.setItem(0, new ItemStack(Items.DIRT, 5));
+            helper.assertTrue(!seal.refreshDisplay(), "A count change should send nothing");
+            chest.setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+            helper.assertTrue(seal.refreshDisplay(), "A new kind should send the display");
+            helper.assertTrue(!seal.refreshDisplay(), "The same display again should send nothing");
+            chest.clearContent();
+            helper.assertTrue(seal.refreshDisplay(), "An emptied container should send the display");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The seal's block entity data packet, which must be there for the clients to get the display.
+     */
+    private static ClientboundBlockEntityDataPacket updatePacket(GameTestHelper helper) {
+        var packet = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).getUpdatePacket();
+        helper.assertTrue(packet instanceof ClientboundBlockEntityDataPacket, "The seal should send a block entity data packet, got " + packet);
+        return (ClientboundBlockEntityDataPacket) packet;
+    }
+
+    /**
+     * A new seal as a client has it before any update: loaded from the same way the client loads a packet or a chunk.
+     */
+    private static SealBlockEntity clientSeal(GameTestHelper helper, CompoundTag tag) {
+        SealBlockEntity client = new SealBlockEntity(helper.absolutePos(SEAL_POS), BlockRegistry.CLAY_SEAL.get().defaultBlockState());
+        applyUpdate(helper, client, tag);
+        return client;
+    }
+
+    /**
+     * Loads a tag into a client's seal, the way the client applies a block entity data packet.
+     */
+    private static void applyUpdate(GameTestHelper helper, SealBlockEntity client, CompoundTag tag) {
+        client.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
     }
 
     /**
