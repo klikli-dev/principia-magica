@@ -10,6 +10,7 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterSta
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.core.FilterMatchContext;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterDefinition;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -45,9 +46,22 @@ public sealed interface SealConfig permits SealConfig.ItemsSettings, SealConfig.
     int MAX_RULES = 16;
 
     /**
+     * The most items an Items entry can keep in stock.
+     */
+    int MAX_STOCK = 4096;
+
+    /**
      * @return the kind of seal this config is for
      */
     SealKind kind();
+
+    /**
+     * @return the stock target that applies to the item, the largest amount of an Items entry whose item matches it, zero if none. Only an item
+     * seal keeps items in stock, see {@link ItemsSettings#stockFor}.
+     */
+    default int stockFor(ItemStack kind, Level level) {
+        return 0;
+    }
 
     /**
      * @return true if the seal's filter has something set, so the seal filters the items of its container
@@ -152,22 +166,101 @@ public sealed interface SealConfig permits SealConfig.ItemsSettings, SealConfig.
      * The settings of an item seal: its Items filter, the library's list filter. Its entries, its allow or deny mode (Invert Filter), and whether
      * entries match the item's data components (Match item data). A filter with no entries does not filter.
      *
+     * The stock targets are per entry slot of the Items filter: a non-zero amount at an index keeps that many of the entry's item in the container,
+     * see {@link #stockFor}. A target only counts in a sorted container, with the Items filter on an allow list. Entries without an amount hold no
+     * target, and a config saved before targets existed loads with none.
+     *
      * @param items the Items filter
+     * @param stock the amount to keep in stock per Items entry slot, zero for none. Always {@link #MAX_ENTRIES} long.
      */
-    record ItemsSettings(ListFilterState items) implements SealConfig {
+    record ItemsSettings(ListFilterState items, List<Integer> stock) implements SealConfig {
 
         public static final ItemsSettings EMPTY = new ItemsSettings(ListFilterState.EMPTY);
 
         public static final Codec<ItemsSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ListFilterState.CODEC.optionalFieldOf("items", ListFilterState.EMPTY).forGetter(ItemsSettings::items)
+                ListFilterState.CODEC.optionalFieldOf("items", ListFilterState.EMPTY).forGetter(ItemsSettings::items),
+                Codec.INT.listOf().optionalFieldOf("stock", List.of()).forGetter(ItemsSettings::stock)
         ).apply(instance, ItemsSettings::new));
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, ItemsSettings> STREAM_CODEC =
-                ListFilterState.STREAM_CODEC.map(ItemsSettings::new, ItemsSettings::items);
+        public static final StreamCodec<RegistryFriendlyByteBuf, ItemsSettings> STREAM_CODEC = StreamCodec.composite(
+                ListFilterState.STREAM_CODEC,
+                ItemsSettings::items,
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(MAX_ENTRIES)),
+                ItemsSettings::stock,
+                ItemsSettings::new
+        );
+
+        /**
+         * An Items filter without stock targets, which is every config saved before they existed.
+         */
+        public ItemsSettings(ListFilterState items) {
+            this(items, List.of());
+        }
+
+        /**
+         * The stock list is kept at {@link #MAX_ENTRIES} entries, zero where no target is set. Values are clamped to the stock limit.
+         */
+        public ItemsSettings {
+            List<Integer> slots = new ArrayList<>(MAX_ENTRIES);
+            for (int index = 0; index < MAX_ENTRIES; index++) {
+                int amount = stock != null && index < stock.size() ? stock.get(index) : 0;
+                slots.add(Math.max(0, Math.min(MAX_STOCK, amount)));
+            }
+            stock = List.copyOf(slots);
+        }
 
         @Override
         public SealKind kind() {
             return SealKind.ITEMS;
+        }
+
+        /**
+         * @return the amount the entry slot keeps in stock, zero if it holds no target
+         */
+        public int stockAt(int index) {
+            return index >= 0 && index < MAX_ENTRIES ? this.stock.get(index) : 0;
+        }
+
+        /**
+         * @return the stock target that applies to the item, in the Items filter: the largest amount of an entry whose item matches it, zero if no
+         * entry keeps it in stock. Matching follows the filter: by item, or by its data components when the filter respects them. Only an allow
+         * list keeps items in stock. Callers check the container is sorted, see the crafting job.
+         */
+        @Override
+        public int stockFor(ItemStack kind, Level level) {
+            if (this.items.mode() != ListFilterMode.ALLOW || kind.isEmpty()) {
+                return 0;
+            }
+
+            int amount = 0;
+            for (int index = 0; index < MAX_ENTRIES; index++) {
+                int target = this.stockAt(index);
+                if (target <= 0 || index >= this.items.entries().getSlots()) {
+                    continue;
+                }
+
+                ItemStack entry = this.items.entries().getStackInSlot(index);
+                if (entry.isEmpty()) {
+                    continue;
+                }
+
+                boolean same = this.items.respectDataComponents()
+                        ? ItemStack.isSameItemSameComponents(entry, kind)
+                        : ItemStack.isSameItem(entry, kind);
+                if (same) {
+                    amount = Math.max(amount, target);
+                }
+            }
+            return amount;
+        }
+
+        /**
+         * @return a copy of this config with the stock target of the entry slot set, zero clears it
+         */
+        public ItemsSettings withStock(int index, int amount) {
+            List<Integer> slots = new ArrayList<>(this.stock);
+            slots.set(index, amount);
+            return new ItemsSettings(this.items, slots);
         }
 
         /**
@@ -195,7 +288,7 @@ public sealed interface SealConfig permits SealConfig.ItemsSettings, SealConfig.
          * @return a copy of this config with the Items filter set
          */
         public ItemsSettings withItems(ListFilterState newItems) {
-            return new ItemsSettings(newItems);
+            return new ItemsSettings(newItems, this.stock);
         }
     }
 

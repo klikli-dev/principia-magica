@@ -52,7 +52,24 @@ public final class SealEdits {
             case INVERT_RULE -> config instanceof AttributeSettings attributes ? invertRule(attributes, action.index()) : Optional.empty();
             case SET_DISPLAY -> config instanceof AttributeSettings attributes ? setDisplay(attributes, action.stack(), level) : Optional.empty();
             case CLEAR_RULES -> config instanceof AttributeSettings attributes ? clearRules(attributes) : Optional.empty();
+            case SET_STOCK -> config instanceof ItemsSettings items ? setStock(items, action.index(), action.value()) : Optional.empty();
         };
+    }
+
+    /**
+     * Sets the amount an Items entry keeps in stock. The entry must hold an item, so a target never points at an empty slot, and the amount must
+     * be within the stock limit. Zero clears the target.
+     */
+    private static Optional<SealConfig> setStock(ItemsSettings config, int index, int amount) {
+        if (!inRange(index, SealConfig.MAX_ENTRIES) || !inRange(amount, SealConfig.MAX_STOCK + 1)) {
+            return Optional.empty();
+        }
+
+        if (amount > 0 && SealConfig.itemSlots(config.items()).get(index).isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(config.withStock(index, amount));
     }
 
     /**
@@ -110,7 +127,9 @@ public final class SealEdits {
             return Optional.empty();
         }
 
-        return Optional.of(config.withItems(SealConfig.withItemSlot(config.items(), index, stack)));
+        // A cleared entry takes its stock target with it, so a target never outlives its entry
+        ItemsSettings changed = config.withItems(SealConfig.withItemSlot(config.items(), index, stack));
+        return Optional.of(stack.isEmpty() ? changed.withStock(index, 0) : changed);
     }
 
     private static ItemStack withReference(ItemStack stack) {

@@ -73,7 +73,12 @@ public record SealAction(Kind kind, int index, int value, ItemStack stack, Optio
         /**
          * Removes every attribute rule of an attribute seal. The reference item and the match mode stay.
          */
-        CLEAR_RULES(SealKind.ATTRIBUTES);
+        CLEAR_RULES(SealKind.ATTRIBUTES),
+        /**
+         * Sets the amount to keep in stock for the Items entry at the index; the value is the amount, zero clears the target. Only an entry that
+         * holds an item can have a target. An item seal's edit.
+         */
+        SET_STOCK(SealKind.ITEMS);
 
         private final SealKind sealKind;
 
