@@ -87,10 +87,6 @@ public final class CraftPouch {
         return this.slots.get(index);
     }
 
-    public void set(int index, ItemStack stack) {
-        this.slots.set(index, stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
-    }
-
     public boolean isEmpty() {
         return this.slots.stream().allMatch(ItemStack::isEmpty);
     }
@@ -164,43 +160,6 @@ public final class CraftPouch {
     }
 
     /**
-     * Takes one item out of the first slot whose stack matches, preferring the slot that matches first. The taken item is a copy of one item.
-     *
-     * @return the item taken, or empty if no slot matches
-     */
-    public ItemStack takeOne(Predicate<ItemStack> matches) {
-        for (int index = 0; index < SIZE; index++) {
-            ItemStack slot = this.slots.get(index);
-            if (!slot.isEmpty() && matches.test(slot)) {
-                ItemStack taken = slot.copyWithCount(1);
-                slot.shrink(1);
-                if (slot.isEmpty()) {
-                    this.slots.set(index, ItemStack.EMPTY);
-                }
-                return taken;
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
-    /**
-     * Removes every slot whose stack matches, and returns the stacks removed. Used to hand a pouch's results to a container.
-     *
-     * @return copies of the stacks removed, one per slot
-     */
-    public List<ItemStack> takeAll(Predicate<ItemStack> matches) {
-        List<ItemStack> taken = new ArrayList<>();
-        for (int index = 0; index < SIZE; index++) {
-            ItemStack slot = this.slots.get(index);
-            if (!slot.isEmpty() && matches.test(slot)) {
-                taken.add(slot.copy());
-                this.slots.set(index, ItemStack.EMPTY);
-            }
-        }
-        return taken;
-    }
-
-    /**
      * Removes up to amount items of the stack's kind from the pouch and returns the removed count.
      */
     public int removeKind(ItemStack kind, int amount) {
@@ -219,15 +178,4 @@ public final class CraftPouch {
         return removed;
     }
 
-    /**
-     * @return the first non-empty slot's stack, a copy, or empty
-     */
-    public ItemStack firstStack() {
-        for (ItemStack slot : this.slots) {
-            if (!slot.isEmpty()) {
-                return slot.copy();
-            }
-        }
-        return ItemStack.EMPTY;
-    }
 }
