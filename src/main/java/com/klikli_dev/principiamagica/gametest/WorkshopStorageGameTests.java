@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
@@ -20,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -37,6 +39,15 @@ public class WorkshopStorageGameTests {
     private static final BlockPos SECOND_POS = new BlockPos(0, 2, 2);
     private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
     private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
+    private static final int EVERY_TICK_CHECKS = 600;
+
+    /**
+     * The workshop's order accounting holds after every tick of the run: see {@link WorkshopOrderGameTests}, which has the same check.
+     */
+    private static void assertBalanced(GameTestHelper helper, UUID workshop) {
+        Workshop found = Workshops.of(helper.getLevel()).get(workshop).orElseThrow();
+        helper.assertTrue(OrderAccounting.balanced(helper.getLevel(), found), "The orders should stay balanced, they are " + found.orders());
+    }
 
     /**
      * Two golems that share a storage of their own, with a chest as their link.
@@ -78,6 +89,73 @@ public class WorkshopStorageGameTests {
         helper.assertTrue(first.getCraftRun() == null, "The disconnected golem's order run ends");
         helper.assertTrue(Workshops.of(level).get(workshop.id()).orElseThrow().storage().isEmpty(), "The workshop loses its storage tie");
         helper.succeed();
+    }
+
+    /**
+     * A golem picked up mid-run keeps its run, but gives up its claim. The other golem delivers part of the order meanwhile. Placed again, the golem's
+     * run is trimmed to what is still free: the amount never goes beyond delivered plus claimed, and the run ends with the order.
+     * <p>
+     * The other golem's delivery is recorded directly, rather than by a second golem's run, to keep the timing of the test fixed.
+     */
+    public static void pickedUpOrderRunIsTrimmedWhenPlacedAgain(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
+                new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
+        GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        GolemEntity second = CraftingGameTests.craftingGolem(helper, SECOND_POS, links, CraftingGameTests.torchTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, first, second);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        UUID storage = sharedPair(helper, first, second, links);
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(player, level, board, first) == WorkshopBoards.ConnectResult.CONNECTED, "The golem connects to the board");
+        UUID workshop = WorkshopBoards.at(level, board).orElseThrow().id();
+        UUID orderId = WorkshopOrders.place(level, workshop, new ItemStack(Items.TORCH), 8, Optional.empty(), Optional.empty()).order().orElseThrow().id();
+        first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Order(orderId, helper.absolutePos(SORTED_POS)),
+                WorkshopRecipes.sourceFor(level, first).orElseThrow().tablet(), 2));
+
+        first.leaveSharedStorage();
+        OrderAccounting.recordDelivery(level, workshop, orderId, 4);
+        first.attachSharedStorage(storage, links);
+
+        // succeedWhen passes on the first tick its condition holds, so the invariant is checked on every tick by its own delayed check
+        for (int tick = 1; tick <= EVERY_TICK_CHECKS; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                assertBalanced(helper, workshop);
+                CraftRun run = first.getCraftRun();
+                helper.assertTrue(run == null || run.crafts() <= 1, "The restored run should be trimmed to the four free torches, it has "
+                        + (run == null ? 0 : run.crafts()) + " crafts");
+            });
+        }
+        helper.succeedWhen(() -> helper.assertTrue(Workshops.of(level).get(workshop).orElseThrow().finishedOrder(orderId).isPresent(),
+                "The order should be delivered in full"));
+    }
+
+    /**
+     * A golem picked up mid-run comes back when the stock target is met: its run ends, and the chest keeps its four torches.
+     */
+    public static void pickedUpStockRunEndsWhenTheTargetIsMet(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 4),
+                new ItemStack(Items.TORCH, 4), new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
+        GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        GolemEntity second = CraftingGameTests.craftingGolem(helper, SECOND_POS, links, CraftingGameTests.torchTablet(helper));
+        WorkshopLinkGameTests.owner(helper, first, second);
+        UUID storage = sharedPair(helper, first, second, links);
+        first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)),
+                WorkshopRecipes.sourceFor(helper.getLevel(), first).orElseThrow().tablet(), 2));
+
+        first.leaveSharedStorage();
+        first.attachSharedStorage(storage, links);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(first.getCraftRun() == null, "The run of a met stock target should end");
+            helper.assertTrue(CraftingGameTests.countIn(helper, SORTED_POS, Items.TORCH) == 4, "The chest should keep its four torches, it holds "
+                    + CraftingGameTests.countIn(helper, SORTED_POS, Items.TORCH));
+        });
     }
 
     /**
