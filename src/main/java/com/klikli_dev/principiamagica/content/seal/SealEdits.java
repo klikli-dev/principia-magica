@@ -127,9 +127,11 @@ public final class SealEdits {
             return Optional.empty();
         }
 
-        // A cleared entry takes its stock target with it, so a target never outlives its entry
+        // A cleared or retyped entry takes its stock target with it: the target was for the item it held. Setting the same item keeps it.
+        ItemStack previous = SealConfig.itemSlots(config.items()).get(index);
         ItemsSettings changed = config.withItems(SealConfig.withItemSlot(config.items(), index, stack));
-        return Optional.of(stack.isEmpty() ? changed.withStock(index, 0) : changed);
+        boolean sameItem = !stack.isEmpty() && ItemStack.isSameItem(previous, stack);
+        return Optional.of(sameItem ? changed : changed.withStock(index, 0));
     }
 
     private static ItemStack withReference(ItemStack stack) {
