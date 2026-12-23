@@ -358,6 +358,51 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CATCH_ALL_SEAL_IS_LABEL_ONLY =
             TEST_FUNCTIONS.register("seal_catch_all_seal_is_label_only", () -> SealGameTests::sealCatchAllSealIsLabelOnly);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_POPS_OFF_WHEN_SUPPORT_LOSES_HANDLER =
+            TEST_FUNCTIONS.register("seal_pops_off_when_support_loses_handler", () -> SealBlockGameTests::sealPopsOffWhenSupportLosesHandler);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BREAK_KEEPS_CONFIG_ON_ITEM =
+            TEST_FUNCTIONS.register("seal_break_keeps_config_on_item", () -> SealBlockGameTests::sealBreakKeepsConfigOnItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DEFAULT_DROP_STACKS =
+            TEST_FUNCTIONS.register("seal_default_drop_stacks", () -> SealBlockGameTests::sealDefaultDropStacks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PLACEMENT_RESTORES_CONFIG =
+            TEST_FUNCTIONS.register("seal_placement_restores_config", () -> SealBlockGameTests::sealPlacementRestoresConfig);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CLICK_OPENS_SINGLE_CHEST =
+            TEST_FUNCTIONS.register("seal_click_opens_single_chest", () -> SealBlockGameTests::sealClickOpensSingleChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CLICK_OPENS_DOUBLE_CHEST =
+            TEST_FUNCTIONS.register("seal_click_opens_double_chest", () -> SealBlockGameTests::sealClickOpensDoubleChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TAG_ENTRY_MATCHES_EVERY_ITEM_OF_TAG =
+            TEST_FUNCTIONS.register("seal_tag_entry_matches_every_item_of_tag", () -> SealBlockGameTests::sealTagEntryMatchesEveryItemOfTag);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COMPONENT_OPTION_IS_RESPECTED =
+            TEST_FUNCTIONS.register("seal_component_option_is_respected", () -> SealBlockGameTests::sealComponentOptionIsRespected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DENY_ADMITS_ONLY_UNLISTED =
+            TEST_FUNCTIONS.register("seal_deny_admits_only_unlisted", () -> SealBlockGameTests::sealDenyAdmitsOnlyUnlisted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS =
+            TEST_FUNCTIONS.register("seal_unconfigured_modes_count_as_contents", () -> SealBlockGameTests::sealUnconfiguredModesCountAsContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS =
+            TEST_FUNCTIONS.register("seal_display_shows_first_kinds_of_contents", () -> SealBlockGameTests::sealDisplayShowsFirstKindsOfContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_FOLLOWS_ENTRIES =
+            TEST_FUNCTIONS.register("seal_display_follows_entries", () -> SealBlockGameTests::sealDisplayFollowsEntries);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_FOLLOWS_CONTAINER_CHANGES =
+            TEST_FUNCTIONS.register("seal_display_follows_container_changes", () -> SealBlockGameTests::sealDisplayFollowsContainerChanges);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_TAG_CARRIES_ONLY_DISPLAY =
+            TEST_FUNCTIONS.register("seal_update_tag_carries_only_display", () -> SealBlockGameTests::sealUpdateTagCarriesOnlyDisplay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONFIG_CODEC_ROUND_TRIP =
+            TEST_FUNCTIONS.register("seal_config_codec_round_trip", () -> SealBlockGameTests::sealConfigCodecRoundTrip);
+
     // --- Storage ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SORTS_INTO_SORTED_CONTAINER =
@@ -2464,6 +2509,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_TWO_MATCHING_SEALED_CONTAINERS_DO_NOT_LOOP, environment, structure, 800, 0);
         registerTest(event, SEAL_UNCONFIGURED_DOES_NOT_FILTER, environment, structure, 600, 0);
         registerTest(event, SEAL_CATCH_ALL_SEAL_IS_LABEL_ONLY, environment, structure, 600, 0);
+        registerTest(event, SEAL_POPS_OFF_WHEN_SUPPORT_LOSES_HANDLER, environment, structure, 100, 0);
+        registerTest(event, SEAL_BREAK_KEEPS_CONFIG_ON_ITEM, environment, structure, 100, 0);
+        registerTest(event, SEAL_DEFAULT_DROP_STACKS, environment, structure, 100, 0);
+        registerTest(event, SEAL_PLACEMENT_RESTORES_CONFIG, environment, structure, 100, 0);
+        registerTest(event, SEAL_CLICK_OPENS_SINGLE_CHEST, environment, structure, 100, 0);
+        registerTest(event, SEAL_CLICK_OPENS_DOUBLE_CHEST, environment, structure, 100, 0);
+        registerTest(event, SEAL_TAG_ENTRY_MATCHES_EVERY_ITEM_OF_TAG, environment, structure, 100, 0);
+        registerTest(event, SEAL_COMPONENT_OPTION_IS_RESPECTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_DENY_ADMITS_ONLY_UNLISTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS, environment, structure, 200, 0);
+        registerTest(event, SEAL_DISPLAY_FOLLOWS_ENTRIES, environment, structure, 200, 0);
+        registerTest(event, SEAL_DISPLAY_FOLLOWS_CONTAINER_CHANGES, environment, structure, 300, 0);
+        registerTest(event, SEAL_UPDATE_TAG_CARRIES_ONLY_DISPLAY, environment, structure, 100, 0);
+        registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
         registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
         registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);
         registerTest(event, STORAGE_DEATH_DROPS_EXTRA_STACKS, environment, structure, 60, 0);
