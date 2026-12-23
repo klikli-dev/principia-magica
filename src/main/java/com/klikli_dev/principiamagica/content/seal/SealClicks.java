@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -40,6 +41,17 @@ public final class SealClicks {
      */
     public static BlockHitResult supportHit(BlockPos sealPos, Direction facing, BlockHitResult hit) {
         return new BlockHitResult(hit.getLocation(), facing, supportOf(sealPos, facing), hit.isInside());
+    }
+
+    /**
+     * Checks the opening of a placed seal's settings: the seal's own position and the container behind it must both allow the click, the same
+     * checks a forwarded click gets, so a claim that blocks interaction also blocks the settings.
+     *
+     * @return true if the settings may be opened
+     */
+    public static boolean mayOpenSettings(Level level, Player player, InteractionHand hand, BlockPos sealPos, Direction facing) {
+        BlockHitResult sealHit = new BlockHitResult(Vec3.atCenterOf(sealPos), facing, sealPos, false);
+        return mayForward(level, player, hand, sealHit) && mayForward(level, player, hand, supportHit(sealPos, facing, sealHit));
     }
 
     /**

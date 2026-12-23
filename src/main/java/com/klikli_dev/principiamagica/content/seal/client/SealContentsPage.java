@@ -41,8 +41,8 @@ final class SealContentsPage extends SealPage {
         }
 
         SealLayout.Box hint = SealLayout.CONTENTS_HINT;
-        this.add(new LabelWidget(this.x(hint.x()), this.y(hint.y()), hint.width(), hint.height(),
-                () -> Component.translatable("gui.principiamagica.seal.contents.hint"))
+        Component text = Component.translatable(screen.held() ? "gui.principiamagica.seal.contents.held_hint" : "gui.principiamagica.seal.contents.hint");
+        this.add(new LabelWidget(this.x(hint.x()), this.y(hint.y()), hint.width(), hint.height(), () -> text)
                 .withStyle(style));
     }
 }

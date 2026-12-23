@@ -20,7 +20,9 @@ import com.klikli_dev.principiamagica.content.seal.SealEdits;
 import com.klikli_dev.principiamagica.content.seal.SealEntry;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.klikli_dev.principiamagica.content.seal.SealTarget;
 import com.klikli_dev.principiamagica.content.seal.SealText;
+import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -38,6 +40,9 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -85,7 +90,185 @@ public class SealSettingsGameTests {
      */
     static SealMenu menuFor(GameTestHelper helper, ServerPlayer player) {
         SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
-        return new SealMenu(0, player.getInventory(), helper.absolutePos(SEAL_POS), seal.config(), seal);
+        return new SealMenu(0, player.getInventory(), new SealTarget.Placed(helper.absolutePos(SEAL_POS)), seal.config(), seal);
+    }
+
+    /**
+     * A clay seal item of four in the inventory slot, and the menu its settings open in: the held seal's menu, over the item's config.
+     */
+    static ItemStack heldSeal(ServerPlayer player, int slot) {
+        player.getInventory().setItem(slot, new ItemStack(ItemRegistry.CLAY_SEAL.get(), 4));
+        return player.getInventory().getItem(slot);
+    }
+
+    static SealMenu heldMenuFor(ServerPlayer player, int slot) {
+        SealConfig config = player.getInventory().getItem(slot).getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT);
+        return new SealMenu(0, player.getInventory(), new SealTarget.Held(slot), config, null);
+    }
+
+    static SealConfig heldConfig(ServerPlayer player, int slot) {
+        return player.getInventory().getItem(slot).getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT);
+    }
+
+    /**
+     * The menu slot of an inventory slot, or -1 if the menu does not show it.
+     */
+    static int menuSlotOf(SealMenu menu, ServerPlayer player, int inventorySlot) {
+        for (int id = 0; id < menu.slots.size(); id++) {
+            Slot slot = menu.slots.get(id);
+            if (slot.container == player.getInventory() && slot.getContainerSlot() == inventorySlot) {
+                return id;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Edits of a seal item in the hand apply to the item, for the whole stack, and the stack keeps its count.
+     */
+    public static void sealHeldEditsWriteTheItem(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack stack = heldSeal(player, 0);
+        SealMenu menu = heldMenuFor(player, 0);
+
+        menu.apply(player, addItem(Items.COBBLESTONE));
+        helper.assertTrue(heldConfig(player, 0).entries().size() == 1 && heldConfig(player, 0).entries().get(0).stack().is(Items.COBBLESTONE),
+                "The held seal's edit should be stored on the item, it has " + heldConfig(player, 0));
+        helper.assertTrue(player.getInventory().getItem(0).getCount() == 4, "The edit should keep the stack's count");
+        helper.assertTrue(menu.config().entries().size() == 1, "The menu should show the new config");
+        helper.assertTrue(stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "The stack in the slot should carry the config");
+        helper.succeed();
+    }
+
+    /**
+     * A held seal's configuration is carried onto the seal when it is placed by the item's own use, the way the item places in the game.
+     */
+    public static void sealHeldConfigCarriedOntoPlacement(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        helper.setBlock(CHEST_POS, Blocks.CHEST);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack stack = heldSeal(player, 0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        heldMenuFor(player, 0).apply(player, addItem(Items.DIRT));
+        SealConfig config = heldConfig(player, 0);
+
+        BlockPos chest = helper.absolutePos(CHEST_POS);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(chest), Direction.EAST, chest, false);
+        InteractionResult result = player.getItemInHand(InteractionHand.MAIN_HAND).useOn(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, player.getItemInHand(InteractionHand.MAIN_HAND), hit));
+        helper.assertTrue(result.consumesAction(), "Placing the held seal should succeed, the result is " + result);
+        helper.assertTrue(helper.getBlockState(SEAL_POS).is(BlockRegistry.CLAY_SEAL.get()), "The seal should be placed beside the chest");
+        helper.assertTrue(config.equals(helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).config()),
+                "The placed seal should take the held seal's configuration, it has " + helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).config());
+        helper.succeed();
+    }
+
+    /**
+     * A held seal whose config is back to the default loses its component, so it stacks with fresh seals again.
+     */
+    public static void sealHeldDefaultStacksAgain(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        heldSeal(player, 0);
+        SealMenu menu = heldMenuFor(player, 0);
+
+        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
+        menu.apply(player, addItem(Items.COBBLESTONE));
+        helper.assertTrue(player.getInventory().getItem(0).has(DataComponentRegistry.SEAL_CONFIG.get()), "A configured seal should carry its config");
+
+        menu.apply(player, action(SealAction.Kind.REMOVE_ENTRY, 0, 0, ItemStack.EMPTY));
+        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.CONTENTS.ordinal(), ItemStack.EMPTY));
+        ItemStack stack = player.getInventory().getItem(0);
+        helper.assertTrue(!stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "A default config should be removed from the item, the item has " + stack.getComponents());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(stack, new ItemStack(ItemRegistry.CLAY_SEAL.get())), "The item should be a plain seal again");
+        helper.assertTrue(stack.getMaxStackSize() > 1, "A plain seal should stack");
+        helper.succeed();
+    }
+
+    /**
+     * Once the held seal is gone from its slot, the menu is no longer valid and its edits change nothing, even to a stack that was put there after.
+     */
+    public static void sealHeldClosesWhenStackIsGone(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack stack = heldSeal(player, 0);
+        SealMenu menu = heldMenuFor(player, 0);
+        helper.assertTrue(menu.stillValid(player), "The menu should be valid while the seal is in its slot");
+
+        player.getInventory().setItem(0, ItemStack.EMPTY);
+        helper.assertTrue(!menu.stillValid(player), "The menu should be invalid once the seal left its slot");
+        menu.apply(player, addItem(Items.COBBLESTONE));
+        helper.assertTrue(!stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "An edit should not reach the seal that left the slot");
+        helper.assertTrue(player.getInventory().getItem(0).isEmpty(), "An edit should not put a seal back into the slot");
+        helper.succeed();
+    }
+
+    /**
+     * The held seal's slot is locked while its settings are open: no pickup, throw, copy of a creative player, or swap with its hotbar slot moves it.
+     */
+    public static void sealHeldSlotIsLocked(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack stack = heldSeal(player, 0);
+        SealMenu menu = heldMenuFor(player, 0);
+        int locked = menuSlotOf(menu, player, 0);
+        helper.assertTrue(locked >= 0, "The menu should show the held seal's slot");
+
+        menu.clicked(locked, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getCarried().isEmpty() && player.getInventory().getItem(0) == stack, "A pickup should not take the held seal");
+
+        menu.clicked(locked, 0, ContainerInput.THROW, player);
+        helper.assertTrue(player.getInventory().getItem(0).getCount() == 4, "A throw should not drop the held seal");
+
+        player.getAbilities().instabuild = true;
+        try {
+            menu.clicked(locked, 0, ContainerInput.CLONE, player);
+        } finally {
+            player.getAbilities().instabuild = false;
+        }
+        helper.assertTrue(menu.getCarried().isEmpty(), "A creative copy should not duplicate the held seal");
+
+        menu.clicked(menuSlotOf(menu, player, 9), 0, ContainerInput.SWAP, player);
+        helper.assertTrue(player.getInventory().getItem(0) == stack, "A swap with the held seal's hotbar slot should not move it");
+        helper.succeed();
+    }
+
+    /**
+     * A seal in the offhand is not shown in the menu, but its swap key is still a swap with the locked slot: the swap is refused.
+     */
+    public static void sealHeldOffhandSwapIsRefused(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.getInventory().setItem(Inventory.SLOT_OFFHAND, new ItemStack(ItemRegistry.CLAY_SEAL.get(), 4));
+        ItemStack offhand = player.getInventory().getItem(Inventory.SLOT_OFFHAND);
+        SealMenu menu = new SealMenu(0, player.getInventory(), new SealTarget.Held(Inventory.SLOT_OFFHAND), SealConfig.DEFAULT, null);
+
+        menu.clicked(menuSlotOf(menu, player, 9), Inventory.SLOT_OFFHAND, ContainerInput.SWAP, player);
+        helper.assertTrue(player.getInventory().getItem(Inventory.SLOT_OFFHAND) == offhand, "A swap with the offhand should not move the held seal");
+        helper.assertTrue(player.getInventory().getItem(9).isEmpty(), "The refused swap should not move anything else");
+        helper.succeed();
+    }
+
+    /**
+     * A plain use of the seal in the hand is passed on, and opens nothing. The crouched use opens the settings through a menu packet, which the
+     * mock player cannot receive, so that open is checked in game.
+     */
+    public static void sealHeldPlainUseIsPassed(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack stack = heldSeal(player, 0);
+        player.getInventory().setSelectedSlot(0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+
+        InteractionResult plain = stack.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(plain == InteractionResult.PASS && !(player.containerMenu instanceof SealMenu), "A plain use of the held seal should pass, it is " + plain);
+        helper.succeed();
+    }
+
+    /**
+     * A held seal's settings reopen with the config the item carries, so the menu shows the item's own settings.
+     */
+    public static void sealHeldMenuShowsItsOwnConfig(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        heldSeal(player, 0);
+        heldMenuFor(player, 0).apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
+        SealMenu reopened = heldMenuFor(player, 0);
+        helper.assertTrue(reopened.config().mode() == SealMode.ITEMS, "The reopened menu should show the item's mode, it is " + reopened.config().mode());
+        helper.succeed();
     }
 
     static SealConfig current(GameTestHelper helper) {

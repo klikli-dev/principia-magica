@@ -415,6 +415,36 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_REFRESH_SENDS_ONLY_DISPLAY_CHANGES =
             TEST_FUNCTIONS.register("seal_refresh_sends_only_display_changes", () -> SealBlockGameTests::sealRefreshSendsOnlyDisplayChanges);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_EDITS_WRITE_THE_ITEM =
+            TEST_FUNCTIONS.register("seal_held_edits_write_the_item", () -> SealSettingsGameTests::sealHeldEditsWriteTheItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_CONFIG_CARRIED_ONTO_PLACEMENT =
+            TEST_FUNCTIONS.register("seal_held_config_carried_onto_placement", () -> SealSettingsGameTests::sealHeldConfigCarriedOntoPlacement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_DEFAULT_STACKS_AGAIN =
+            TEST_FUNCTIONS.register("seal_held_default_stacks_again", () -> SealSettingsGameTests::sealHeldDefaultStacksAgain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_CLOSES_WHEN_STACK_IS_GONE =
+            TEST_FUNCTIONS.register("seal_held_closes_when_stack_is_gone", () -> SealSettingsGameTests::sealHeldClosesWhenStackIsGone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SLOT_IS_LOCKED =
+            TEST_FUNCTIONS.register("seal_held_slot_is_locked", () -> SealSettingsGameTests::sealHeldSlotIsLocked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_OFFHAND_SWAP_IS_REFUSED =
+            TEST_FUNCTIONS.register("seal_held_offhand_swap_is_refused", () -> SealSettingsGameTests::sealHeldOffhandSwapIsRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_PLAIN_USE_IS_PASSED =
+            TEST_FUNCTIONS.register("seal_held_plain_use_is_passed", () -> SealSettingsGameTests::sealHeldPlainUseIsPassed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_MENU_SHOWS_ITS_OWN_CONFIG =
+            TEST_FUNCTIONS.register("seal_held_menu_shows_its_own_config", () -> SealSettingsGameTests::sealHeldMenuShowsItsOwnConfig);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_ON_PLACED_MAY_OPEN_SETTINGS =
+            TEST_FUNCTIONS.register("seal_sneak_on_placed_may_open_settings", () -> SealClickGameTests::sneakOnPlacedSealMayOpenSettings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_DENIED_BY_PROTECTION_OPENS_NOTHING =
+            TEST_FUNCTIONS.register("seal_sneak_denied_by_protection_opens_nothing", () -> SealClickGameTests::sneakDeniedByProtectionOpensNothing);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONFIG_CODEC_ROUND_TRIP =
             TEST_FUNCTIONS.register("seal_config_codec_round_trip", () -> SealBlockGameTests::sealConfigCodecRoundTrip);
 
@@ -2775,6 +2805,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_UPDATE_PACKET_FOLLOWS_NEW_KIND_AND_CONFIG, environment, structure, 100, 0);
         registerTest(event, SEAL_UPDATE_PACKET_CLEARS_WHEN_EMPTIED, environment, structure, 100, 0);
         registerTest(event, SEAL_REFRESH_SENDS_ONLY_DISPLAY_CHANGES, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_EDITS_WRITE_THE_ITEM, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_CONFIG_CARRIED_ONTO_PLACEMENT, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_DEFAULT_STACKS_AGAIN, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_CLOSES_WHEN_STACK_IS_GONE, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SLOT_IS_LOCKED, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_OFFHAND_SWAP_IS_REFUSED, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_PLAIN_USE_IS_PASSED, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_MENU_SHOWS_ITS_OWN_CONFIG, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_ON_PLACED_MAY_OPEN_SETTINGS, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_DENIED_BY_PROTECTION_OPENS_NOTHING, environment, structure, 100, 0);
         registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);

@@ -7,67 +7,138 @@ package com.klikli_dev.principiamagica.content.seal;
 import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealConfig;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The menu of a clay seal's settings. It has no item slots of its own: the settings are edited by {@link SealAction}s, which the screen sends
- * and the server applies with {@link SealEdits}. The menu only shows the player inventory, in the golem's layout.
+ * The menu of a clay seal's settings, for a placed seal or for a seal item in the player's inventory, see {@link SealTarget}. It has no item
+ * slots of its own: the settings are edited by {@link SealAction}s, which the screen sends and the server applies with {@link SealEdits}. The
+ * menu only shows the player inventory, in the golem's layout.
  * <p>
- * The seal's block entity is only set on the server, where it is the source of truth. The client's copy of the config is kept up to date by
- * {@link MessageSealConfig}.
+ * The held seal's slot is locked: the item cannot be picked up, swapped, thrown or copied while its settings are open. The menu is closed
+ * on the client, and its edits are refused on the server, once the item is no longer in that slot.
+ * <p>
+ * The config is the server's source of truth. The client's copy is kept up to date by {@link MessageSealConfig}.
  */
 public class SealMenu extends AbstractContainerMenu {
 
     /**
-     * How far a player may be from the seal to use its settings, squared.
+     * How far a player may be from a placed seal to use its settings, squared.
      */
     private static final double MAX_DISTANCE_SQR = 8.0 * 8.0;
 
-    private final BlockPos pos;
+    private final SealTarget target;
     private final @Nullable SealBlockEntity seal;
     private SealConfig config;
+    private int lockedSlotId = -1;
 
-    public SealMenu(int containerId, Inventory playerInventory, BlockPos pos, SealConfig config, @Nullable SealBlockEntity seal) {
+    public SealMenu(int containerId, Inventory playerInventory, SealTarget target, SealConfig config, @Nullable SealBlockEntity seal) {
         super(MenuRegistry.SEAL.get(), containerId);
-        this.pos = pos;
+        this.target = target;
         this.config = config;
         this.seal = seal;
 
         for (int row = 0; row < SealLayout.PLAYER_MAIN_ROWS; row++) {
             for (int column = 0; column < SealLayout.PLAYER_COLUMNS; column++) {
-                this.addSlot(new Slot(playerInventory, column + row * SealLayout.PLAYER_COLUMNS + SealLayout.PLAYER_COLUMNS,
-                        SealLayout.PLAYER_INVENTORY_X + column * SealLayout.SLOT,
-                        SealLayout.PLAYER_MAIN_Y + row * SealLayout.SLOT));
+                this.addPlayerSlot(playerInventory, column + row * SealLayout.PLAYER_COLUMNS + SealLayout.PLAYER_COLUMNS,
+                        SealLayout.PLAYER_INVENTORY_X + column * SealLayout.SLOT, SealLayout.PLAYER_MAIN_Y + row * SealLayout.SLOT);
             }
         }
 
         for (int column = 0; column < SealLayout.PLAYER_COLUMNS; column++) {
-            this.addSlot(new Slot(playerInventory, column, SealLayout.PLAYER_INVENTORY_X + column * SealLayout.SLOT, SealLayout.PLAYER_HOTBAR_Y));
+            this.addPlayerSlot(playerInventory, column, SealLayout.PLAYER_INVENTORY_X + column * SealLayout.SLOT, SealLayout.PLAYER_HOTBAR_Y);
         }
     }
 
     /**
-     * Reads the menu from the buffer written by the seal's {@link SealBlockEntity#createMenu}: the position, then the config.
+     * Adds the player's slot of the inventory index. The held seal's slot is locked.
      */
-    public static SealMenu fromNetwork(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
-        BlockPos pos = buf.readBlockPos();
-        SealConfig config = SealConfig.STREAM_CODEC.decode(buf);
-        SealBlockEntity seal = playerInventory.player.level().getBlockEntity(pos) instanceof SealBlockEntity found ? found : null;
-        return new SealMenu(containerId, playerInventory, pos, config, seal);
+    private void addPlayerSlot(Inventory playerInventory, int index, int x, int y) {
+        if (this.target instanceof SealTarget.Held held && held.slot() == index) {
+            this.lockedSlotId = this.slots.size();
+            this.addSlot(new LockedSlot(playerInventory, index, x, y));
+        } else {
+            this.addSlot(new Slot(playerInventory, index, x, y));
+        }
     }
 
-    public BlockPos pos() {
-        return this.pos;
+    /**
+     * A slot whose item cannot be taken out, put in, or changed: the held seal's slot while its settings are open.
+     */
+    private static final class LockedSlot extends Slot {
+        private LockedSlot(Inventory inventory, int index, int x, int y) {
+            super(inventory, index, x, y);
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+    }
+
+    /**
+     * Reads the menu from the buffer written by {@link SealBlockEntity#openSettings} or {@link #openHeld}: the target, then the config.
+     */
+    public static SealMenu fromNetwork(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
+        SealTarget target = SealTarget.STREAM_CODEC.decode(buf);
+        SealConfig config = SealConfig.STREAM_CODEC.decode(buf);
+        SealBlockEntity seal = target instanceof SealTarget.Placed placed
+                && playerInventory.player.level().getBlockEntity(placed.pos()) instanceof SealBlockEntity found ? found : null;
+        return new SealMenu(containerId, playerInventory, target, config, seal);
+    }
+
+    /**
+     * Opens the settings of a seal item in the player's inventory. The item's config is what the screen shows, and the edits go to the item.
+     */
+    public static void openHeld(ServerPlayer player, int slot) {
+        ItemStack stack = player.getInventory().getItem(slot);
+        if (!(stack.getItem() instanceof SealItem)) {
+            return;
+        }
+
+        SealTarget target = new SealTarget.Held(slot);
+        SealConfig config = stack.getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT);
+        player.openMenu(new HeldProvider(target, config), buf -> {
+            SealTarget.STREAM_CODEC.encode(buf, target);
+            SealConfig.STREAM_CODEC.encode(buf, config);
+        });
+    }
+
+    /**
+     * The menu provider of a held seal: its menu has no block entity, only the slot.
+     */
+    private record HeldProvider(SealTarget target, SealConfig config) implements MenuProvider {
+        @Override
+        public Component getDisplayName() {
+            return Component.translatable("block.principiamagica.clay_seal");
+        }
+
+        @Override
+        public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+            return new SealMenu(containerId, playerInventory, this.target, this.config, null);
+        }
+    }
+
+    public SealTarget target() {
+        return this.target;
     }
 
     /**
@@ -85,31 +156,87 @@ public class SealMenu extends AbstractContainerMenu {
     }
 
     /**
-     * The seal's settings are open while the player is near the seal and the seal is still there.
+     * The settings are open while the seal is still there: a placed seal while the player is near it, a held seal while the item is in its slot.
      */
     @Override
     public boolean stillValid(Player player) {
+        if (this.target instanceof SealTarget.Held held) {
+            return player.getInventory().getItem(held.slot()).getItem() instanceof SealItem;
+        }
+
         if (this.seal == null) {
             return true;
         }
 
-        return player.level().getBlockEntity(this.pos) == this.seal && player.distanceToSqr(Vec3.atCenterOf(this.pos)) <= MAX_DISTANCE_SQR;
+        SealTarget.Placed placed = (SealTarget.Placed) this.target;
+        return player.level().getBlockEntity(placed.pos()) == this.seal && player.distanceToSqr(Vec3.atCenterOf(placed.pos())) <= MAX_DISTANCE_SQR;
     }
 
     /**
-     * Applies an edit from the screen. Server side only: the edit is validated against the seal's current config, and the result is sent back
-     * to the player. An invalid edit does nothing.
+     * Applies an edit from the screen. Server side only: the edit is validated against the current config, stored on the seal or on the item,
+     * and the result is sent back to the player. An invalid edit, or an edit once the seal is gone, does nothing.
      */
     public void apply(ServerPlayer player, SealAction action) {
-        if (this.seal == null || !this.stillValid(player)) {
+        if (!this.stillValid(player)) {
             return;
         }
 
-        SealEdits.apply(this.seal.config(), action, this.seal.getLevel()).ifPresent(next -> {
-            this.seal.setConfig(next);
+        SealConfig current = this.serverConfig(player);
+        if (current == null) {
+            return;
+        }
+
+        SealEdits.apply(current, action, player.level()).ifPresent(next -> {
+            this.store(player, next);
             this.config = next;
-            Networking.sendTo(player, new MessageSealConfig(this.pos, next));
+            Networking.sendTo(player, new MessageSealConfig(this.target, next));
         });
+    }
+
+    /**
+     * @return the config the server holds for the target, or null if the target is not there
+     */
+    private @Nullable SealConfig serverConfig(ServerPlayer player) {
+        if (this.target instanceof SealTarget.Held held) {
+            ItemStack stack = player.getInventory().getItem(held.slot());
+            return stack.getItem() instanceof SealItem ? stack.getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT) : null;
+        }
+
+        return this.seal == null ? null : this.seal.config();
+    }
+
+    /**
+     * Stores the config on the target. A held seal's default config is removed from the item, so the item stacks with fresh seals again.
+     */
+    private void store(ServerPlayer player, SealConfig next) {
+        if (this.target instanceof SealTarget.Held held) {
+            ItemStack stack = player.getInventory().getItem(held.slot());
+            if (next.equals(SealConfig.DEFAULT)) {
+                stack.remove(DataComponentRegistry.SEAL_CONFIG.get());
+            } else {
+                stack.set(DataComponentRegistry.SEAL_CONFIG.get(), next);
+            }
+            player.getInventory().setChanged();
+        } else if (this.seal != null) {
+            this.seal.setConfig(next);
+        }
+    }
+
+    /**
+     * A click that would move, copy, or throw the held seal is ignored: clicks on its slot, and swaps with its hotbar slot, which include the
+     * offhand the menu does not show. The locked slot already refuses pickups and placements; this also refuses the copy of a creative player.
+     */
+    @Override
+    public void clicked(int slotIndex, int buttonNum, ContainerInput containerInput, Player player) {
+        if (this.target instanceof SealTarget.Held held) {
+            boolean onHeld = slotIndex >= 0 && slotIndex == this.lockedSlotId;
+            boolean swapsHeld = containerInput == ContainerInput.SWAP && buttonNum == held.slot();
+            if (onHeld || swapsHeld) {
+                return;
+            }
+        }
+
+        super.clicked(slotIndex, buttonNum, containerInput, player);
     }
 
     /**

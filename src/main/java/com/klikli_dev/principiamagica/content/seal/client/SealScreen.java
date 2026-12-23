@@ -23,6 +23,7 @@ import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealDisplay;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.klikli_dev.principiamagica.content.seal.SealTarget;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealAction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -141,11 +142,17 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * The seal's display changes with its container, so the page is rebuilt when it does. Other changes come with a new config.
+     * The seal's display changes with its container, so the page is rebuilt when it does. Other changes come with a new config. The screen closes
+     * when its seal is gone: a held seal that left the slot, or a placed seal that is broken or too far away.
      */
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (this.minecraft != null && this.minecraft.player != null && !this.menu.stillValid(this.minecraft.player)) {
+            this.onClose();
+            return;
+        }
+
         if (!this.display().equals(this.builtDisplay)) {
             this.rebuildWidgets();
         }
@@ -221,11 +228,23 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * @return the display of the seal as the client has it, or empty while the seal is not in the level
+     * @return the display of the seal as the client has it, or empty while a placed seal is not in the level. A held seal has no container, so its
+     * display is what its config shows without one.
      */
     SealDisplay display() {
-        BlockEntity blockEntity = this.minecraft == null || this.minecraft.level == null ? null : this.minecraft.level.getBlockEntity(this.menu.pos());
-        return blockEntity instanceof SealBlockEntity seal ? seal.display() : SealDisplay.EMPTY;
+        if (this.menu.target() instanceof SealTarget.Placed placed) {
+            BlockEntity blockEntity = this.minecraft == null || this.minecraft.level == null ? null : this.minecraft.level.getBlockEntity(placed.pos());
+            return blockEntity instanceof SealBlockEntity seal ? seal.display() : SealDisplay.EMPTY;
+        }
+
+        return SealDisplay.of(this.menu.config(), null);
+    }
+
+    /**
+     * @return whether the settings are those of a seal in the player's inventory, not of a placed one
+     */
+    boolean held() {
+        return this.menu.target() instanceof SealTarget.Held;
     }
 
     /**

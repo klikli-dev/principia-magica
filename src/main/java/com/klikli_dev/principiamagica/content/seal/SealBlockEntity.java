@@ -130,20 +130,20 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
      * The settings menu, opened by the stylus. The menu is given the config, so the screen shows it at once.
      */
     /**
-     * Opens the settings for the player, the menu's position and config are sent with the open.
+     * Opens the settings for the player, the menu's target and config are sent with the open. The caller checks that the player may use the seal.
      */
     public void openSettings(ServerPlayer player) {
-        BlockPos pos = this.worldPosition;
+        SealTarget target = new SealTarget.Placed(this.worldPosition);
         SealConfig current = this.config();
         player.openMenu(this, buf -> {
-            buf.writeBlockPos(pos);
+            SealTarget.STREAM_CODEC.encode(buf, target);
             SealConfig.STREAM_CODEC.encode(buf, current);
         });
     }
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new SealMenu(containerId, playerInventory, this.worldPosition, this.config, this);
+        return new SealMenu(containerId, playerInventory, new SealTarget.Placed(this.worldPosition), this.config, this);
     }
 
     @Override

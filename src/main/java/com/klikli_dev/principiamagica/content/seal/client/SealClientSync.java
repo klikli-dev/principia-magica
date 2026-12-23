@@ -6,8 +6,8 @@ package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
+import com.klikli_dev.principiamagica.content.seal.SealTarget;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 
 /**
  * Client side of the seal's config sync: a config the server sends for the seal the player has open is applied to its menu, and the
@@ -18,8 +18,8 @@ public final class SealClientSync {
     private SealClientSync() {
     }
 
-    public static void applyConfig(Minecraft minecraft, BlockPos pos, SealConfig config) {
-        if (minecraft.player == null || !(minecraft.player.containerMenu instanceof SealMenu menu) || !menu.pos().equals(pos)) {
+    public static void applyConfig(Minecraft minecraft, SealTarget target, SealConfig config) {
+        if (minecraft.player == null || !(minecraft.player.containerMenu instanceof SealMenu menu) || !menu.target().equals(target)) {
             return;
         }
 

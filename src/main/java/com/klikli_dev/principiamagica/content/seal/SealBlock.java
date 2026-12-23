@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -143,9 +144,25 @@ public class SealBlock extends BaseEntityBlock {
         return level.getBlockState(containerHit.getBlockPos()).useItemOn(stack, level, player, hand, containerHit);
     }
 
+    /**
+     * A use with an empty hand forwards to the container, except when the player is sneaking: then it opens the seal's settings. Vanilla only
+     * calls this use when both hands are empty, so the sneak is only seen with an empty hand.
+     */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        BlockHitResult containerHit = SealClicks.supportHit(pos, state.getValue(BlockStateProperties.HORIZONTAL_FACING), hit);
+        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        if (player.isShiftKeyDown()) {
+            if (!SealClicks.mayOpenSettings(level, player, InteractionHand.MAIN_HAND, pos, facing)) {
+                return InteractionResult.CONSUME;
+            }
+
+            if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof SealBlockEntity seal) {
+                seal.openSettings(serverPlayer);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        BlockHitResult containerHit = SealClicks.supportHit(pos, facing, hit);
         if (!SealClicks.mayForward(level, player, InteractionHand.MAIN_HAND, containerHit)) {
             return InteractionResult.CONSUME;
         }

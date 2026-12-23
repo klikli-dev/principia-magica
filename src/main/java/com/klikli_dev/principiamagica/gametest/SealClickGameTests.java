@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.seal.SealClicks;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
+import com.klikli_dev.principiamagica.content.seal.SealTarget;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
@@ -19,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import java.util.List;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -175,6 +177,50 @@ public class SealClickGameTests {
         helper.assertTrue(((CofferBlock) target.getBlock()).tier() == CofferTier.CLAY, "The coffer behind the seal should be the clay coffer");
         helper.assertTrue(SealClicks.mayForward(helper.getLevel(), player, InteractionHand.MAIN_HAND, forwarded),
                 "A coffer behind a seal should accept the forwarded click when nothing protects it");
+        helper.succeed();
+    }
+
+    /**
+     * A crouched right-click on a placed seal may open its settings when nothing protects the seal or the container behind it. The open itself
+     * sends a menu packet, which the mock player cannot receive, so it is checked in game; this checks the decision.
+     */
+    public static void sneakOnPlacedSealMayOpenSettings(GameTestHelper helper) {
+        ProtectionProbe.install();
+        sealOnChest(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SealSettingsGameTests.standNear(helper, player, 2);
+
+        BlockPos seal = helper.absolutePos(SEAL_POS);
+        helper.assertTrue(SealClicks.mayOpenSettings(helper.getLevel(), player, InteractionHand.MAIN_HAND, seal, Direction.EAST),
+                "Unprotected settings of a placed seal may open");
+        helper.assertTrue(!(player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu), "Checking the decision should not open the chest");
+        helper.succeed();
+    }
+
+    /**
+     * Protection that refuses the click at the seal or at the container behind it refuses the settings too, and nothing opens.
+     */
+    public static void sneakDeniedByProtectionOpensNothing(GameTestHelper helper) {
+        ProtectionProbe.install();
+        sealOnChest(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SealSettingsGameTests.standNear(helper, player, 2);
+        player.setShiftKeyDown(true);
+
+        BlockPos seal = helper.absolutePos(SEAL_POS);
+        BlockPos chest = helper.absolutePos(CHEST_POS);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(seal), Direction.EAST, seal, false);
+        try {
+            for (BlockPos denied : List.of(seal, chest)) {
+                ProtectionProbe.denied = denied;
+                InteractionResult result = helper.getLevel().getBlockState(seal).useWithoutItem(helper.getLevel(), player, hit);
+                helper.assertTrue(result == InteractionResult.CONSUME, "A denied crouched use should be consumed at " + denied + ", it is " + result);
+                helper.assertTrue(!(player.containerMenu instanceof SealMenu), "A denied crouched use should not open the settings, denied " + denied);
+            }
+        } finally {
+            ProtectionProbe.denied = null;
+            player.setShiftKeyDown(false);
+        }
         helper.succeed();
     }
 }
