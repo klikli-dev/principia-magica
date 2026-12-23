@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -68,6 +69,27 @@ public final class SealClicks {
 
         BlockHitResult sealHit = new BlockHitResult(Vec3.atCenterOf(sealPos), facing, sealPos, false);
         return mayForward(level, player, hand, supportHit(sealPos, facing, sealHit));
+    }
+
+    /**
+     * Whether a crouched click with a seal in hand, on this block, opens the seal's settings instead of placing the seal. It does for a block that
+     * no seal can be placed on, such as grass. A block with an item handler on a horizontal side is a container a seal can go on, so the click never
+     * opens the settings there, even when this particular click cannot place the seal: the top or bottom face, or a side that is taken. A click on a
+     * placed seal is not decided here: it keeps the use the item has everywhere else.
+     *
+     * @return true if the click opens the settings of the seal in hand
+     */
+    public static boolean opensHeldSettingsOn(Level level, BlockPos clicked) {
+        if (level.getBlockState(clicked).getBlock() instanceof SealBlock) {
+            return false;
+        }
+
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (level.getCapability(Capabilities.Item.BLOCK, clicked, side) != null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

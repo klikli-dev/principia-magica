@@ -18,8 +18,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.function.Consumer;
 
@@ -27,8 +30,8 @@ import java.util.function.Consumer;
  * The item of a clay seal. A seal with a configuration carries it as {@link DataComponentRegistry#SEAL_CONFIG}, and the tooltip shows it, see
  * {@link SealText}. A default seal has no such component, so it stacks.
  * <p>
- * Crouching and right-clicking the air with the seal in hand opens its settings, which apply to the whole stack. Placing the seal carries the
- * configuration onto the placed seal.
+ * Crouching and right-clicking the air, or a block no seal can be placed on, with the seal in hand opens its settings, which apply to the whole
+ * stack. Placing the seal carries the configuration onto the placed seal.
  */
 public class SealItem extends BlockItem {
 
@@ -50,11 +53,51 @@ public class SealItem extends BlockItem {
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
-            Inventory inventory = serverPlayer.getInventory();
-            int slot = hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : inventory.getSelectedSlot();
-            SealMenu.openHeld(serverPlayer, slot);
+            openHeld(serverPlayer, hand);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * A crouched click on a block a seal cannot be placed on opens the settings of the seal in hand, the same as a crouched use in the air. Vanilla
+     * only uses an item after its click on a block has passed, and a block use that fails stops the click there, so this is the point where the
+     * click on the block is decided. A block with a container a seal can go on is placed on as before, or does nothing, see
+     * {@link SealClicks#opensHeldSettingsOn}.
+     * <p>
+     * The client predicts the click and places nothing; the server opens the settings once. Another mod's cancellation of the item use, the
+     * right-click event for the item, is honoured: a cancelled click is consumed without effect.
+     */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Player player = context.getPlayer();
+        Level level = context.getLevel();
+        if (player == null || !player.isShiftKeyDown() || !SealClicks.opensHeldSettingsOn(level, context.getClickedPos())) {
+            return super.useOn(context);
+        }
+
+        PlayerInteractEvent.RightClickItem event = new PlayerInteractEvent.RightClickItem(player, context.getHand());
+        NeoForge.EVENT_BUS.post(event);
+        if (event.isCanceled()) {
+            return InteractionResult.CONSUME;
+        }
+
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (player instanceof ServerPlayer serverPlayer) {
+            openHeld(serverPlayer, context.getHand());
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Opens the settings of the seal in the hand's slot: the selected slot for the main hand, the offhand slot for the offhand.
+     */
+    private static void openHeld(ServerPlayer player, InteractionHand hand) {
+        Inventory inventory = player.getInventory();
+        int slot = hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : inventory.getSelectedSlot();
+        SealMenu.openHeld(player, slot);
     }
 
     @Override

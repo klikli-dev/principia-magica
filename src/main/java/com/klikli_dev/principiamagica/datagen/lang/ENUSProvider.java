@@ -243,7 +243,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("tooltip.principiamagica.clay_seal.items", "Sorts by %s items");
         this.add("tooltip.principiamagica.clay_seal.attributes", "Sorts by %s attribute rules");
         this.add("tooltip.principiamagica.clay_seal.exact", "Components must match exactly");
-        this.add("tooltip.principiamagica.clay_seal.hint_held", "%s in the air: edit the settings of the seal in your hand, for the whole stack.");
+        this.add("tooltip.principiamagica.clay_seal.hint_held", "%s in the air or on a block no seal can go on: edit the settings of the seal in your hand, for the whole stack.");
         this.add("tooltip.principiamagica.clay_seal.hint_placed", "%s a placed seal with an empty hand: edit its settings.");
         this.add("gui.principiamagica.seal.tab.items", "Items");
         this.add("gui.principiamagica.seal.tab.attributes", "Attributes");
@@ -921,7 +921,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.trough.hint.put_in", "%s with an item: put it in");
         this.add("hud.principiamagica.crystallising", "Crystallising: %s%%");
         this.add("tooltip.principiamagica.imbuement.extra_principles", "Extra principles: %s");
-        this.add("tooltip.principiamagica.axiom.effect", "%s â€” %s");
+        this.add("tooltip.principiamagica.axiom.effect", "%s — %s");
         this.add("tooltip.principiamagica.axiom.effect.silt", "+%s Max Health");
         this.add("tooltip.principiamagica.axiom.effect.gleam", "+%s%% movement speed, +%s%% work speed");
         this.add("tooltip.principiamagica.axiom.effect.sap", "+%s%% chance of a duplicate drop");

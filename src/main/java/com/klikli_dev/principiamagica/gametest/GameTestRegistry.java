@@ -517,11 +517,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_MATCHING_COST =
             TEST_FUNCTIONS.register("seal_display_matching_cost", () -> SealDisplayGameTests::sealDisplayMatchingCost);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_GRASS_OPENS_SETTINGS =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_grass_opens_settings", () -> SealHeldClickGameTests::sealHeldSneakOnGrassOpensSettings);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_CONTAINER_SIDE_PLACES_SEAL =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_container_side_places_seal", () -> SealHeldClickGameTests::sealHeldSneakOnContainerSidePlacesSeal);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_CONTAINER_TOP_DOES_NOT_OPEN =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_container_top_does_not_open", () -> SealHeldClickGameTests::sealHeldSneakOnContainerTopDoesNotOpen);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_OCCUPIED_CONTAINER_SIDE_DOES_NOT_OPEN =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_occupied_container_side_does_not_open",
+                    () -> SealHeldClickGameTests::sealHeldSneakOnOccupiedContainerSideDoesNotOpen);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_NOT_SNEAKING_ON_GRASS_DOES_NOT_OPEN =
+            TEST_FUNCTIONS.register("seal_held_not_sneaking_on_grass_does_not_open", () -> SealHeldClickGameTests::sealHeldNotSneakingOnGrassDoesNotOpen);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_PLACED_SEAL_IS_UNCHANGED =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_placed_seal_is_unchanged", () -> SealHeldClickGameTests::sealHeldSneakOnPlacedSealIsUnchanged);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_OUTCOMES_ON_BLOCKS =
             TEST_FUNCTIONS.register("seal_stylus_never_opens_settings", () -> SealClickGameTests::stylusNeverOpensSettings);
@@ -2909,6 +2922,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_SNEAK_OFFHAND_DENIED_OPENS_NOTHING, offhandClicks, structure, 100, 0);
         registerTest(event, SEAL_SNEAK_MAIN_HAND_ITEM_IS_UNAFFECTED, offhandClicks, structure, 100, 0);
         registerTest(event, SEAL_PLAIN_CLICK_OFFHAND_OPENS_CHEST, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_GRASS_OPENS_SETTINGS, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_CONTAINER_SIDE_PLACES_SEAL, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_CONTAINER_TOP_DOES_NOT_OPEN, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_OCCUPIED_CONTAINER_SIDE_DOES_NOT_OPEN, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_HELD_NOT_SNEAKING_ON_GRASS_DOES_NOT_OPEN, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_PLACED_SEAL_IS_UNCHANGED, offhandClicks, structure, 100, 0);
         registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);

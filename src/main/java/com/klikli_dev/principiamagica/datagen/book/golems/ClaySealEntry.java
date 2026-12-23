@@ -22,7 +22,7 @@ public class ClaySealEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a thin label for a container");
-        this.notebookPage("notebook", "A clay seal is a thin label that sits on the side of an item container, such as a chest or a coffer. Clicking the seal works like clicking the container behind it. Crouch and right-click a placed seal with an empty hand to edit its settings. Crouch and right-click the air with a seal in hand to edit it before it is placed: the settings go onto the placed seal. A stylus click on a seal always acts on the container behind it.");
+        this.notebookPage("notebook", "A clay seal is a thin label that sits on the side of an item container, such as a chest or a coffer. Clicking the seal works like clicking the container behind it. Crouch and right-click a placed seal with an empty hand to edit its settings. Crouch and right-click the air, or a block no seal can go on, with a seal in hand to edit it before it is placed: the settings go onto the placed seal. A stylus click on a seal always acts on the container behind it.");
         this.craftingTab("recipe", "Clay Seal", "clay_seal");
         this.notebookPage("sorting", "On a container that a golem keeps as sorted, a seal with Items or Attributes set decides what the container accepts. Items it does not match move only to a place that fits them better. On any other container the seal is a label only, and a seal without entries does not sort.");
     }
