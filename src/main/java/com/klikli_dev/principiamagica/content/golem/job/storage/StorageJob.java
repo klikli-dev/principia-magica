@@ -159,6 +159,6 @@ public final class StorageJob implements GolemJob {
     @Override
     public List<BehaviorControl<? super GolemEntity>> createJobBehaviours() {
         // Intake is served before the catch-alls are tidied, see the class comment
-        return List.of(new CollectSorted(StorageRank.INTAKE), new CollectSorted(), new CollectSorted(StorageRank.SORTED), new DeliverSorted());
+        return List.of(new CollectSorted(StorageRank.INTAKE), new CollectSorted(), new DeliverSorted());
     }
 }

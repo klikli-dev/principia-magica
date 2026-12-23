@@ -26,17 +26,19 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Takes items out of a source container into the golem's carry, when they have a place to go. Fills the whole carry in one visit, as several
  * kinds if the container holds them. The items it takes are carried on by {@link DeliverSorted}. The sources are:
  * <ul>
  * <li>{@link StorageRank#INTAKE}: every item that has a sorted home, else a catch-all container with room. An intake never takes items back.</li>
- * <li>{@link StorageRank#CATCH_ALL}: every item that has a sorted home with room. Items there only move on for a sorted home.</li>
- * <li>{@link StorageRank#SORTED} with a filtering seal: only misplaced items the seals do not admit, when they have a sorted home with room or a
- * catch-all with room. Admitted items stay.</li>
+ * <li>{@link StorageRank#CATCH_ALL}: every item that has a sorted home with room. Items there only move on for a sorted home. The same behaviour
+ * also takes misplaced items out of sealed sorted containers, when they have a sorted home with room or a catch-all with room. Items a seal
+ * admits stay.</li>
  * </ul>
  */
 public class CollectSorted extends MoveToAndInteract {
@@ -97,12 +99,25 @@ public class CollectSorted extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        return golem.getWorkplace(level).flatMap(workplace -> StorageItems.containers(level, workplace, this.source).stream()
-                .filter(container -> this.source != StorageRank.SORTED || !container.filters().isEmpty())
+        return golem.getWorkplace(level).flatMap(workplace -> sourceContainers(level, workplace).stream()
                 .filter(container -> isAvailable(level, golem, container.pos()))
                 .filter(container -> this.hasCollectable(level, golem, workplace, container))
                 .map(StorageContainer::pos)
                 .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition()))));
+    }
+
+    /**
+     * The containers this behaviour takes from. The catch-all behaviour also takes from sealed sorted containers, for their misplaced items.
+     * They share its cooldown: a second behaviour with its own cooldown would never run while the catch-all one sits idle.
+     */
+    private List<StorageContainer> sourceContainers(ServerLevel level, Workplace workplace) {
+        List<StorageContainer> containers = StorageItems.containers(level, workplace, this.source);
+        if (this.source != StorageRank.CATCH_ALL) {
+            return containers;
+        }
+
+        return Stream.concat(containers.stream(), StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
+                .filter(container -> !container.filters().isEmpty())).toList();
     }
 
     /**
@@ -155,10 +170,11 @@ public class CollectSorted extends MoveToAndInteract {
     }
 
     /**
-     * @return true if the link role is this behaviour's source rank
+     * @return true if the link role is this behaviour's source: its rank, and for the catch-all behaviour also a sorted container
      */
     private boolean isSource(ContainerRole role) {
-        return StorageRank.ofRole(role) == this.source;
+        StorageRank rank = StorageRank.ofRole(role);
+        return rank == this.source || (this.source == StorageRank.CATCH_ALL && rank == StorageRank.SORTED);
     }
 
     /**
