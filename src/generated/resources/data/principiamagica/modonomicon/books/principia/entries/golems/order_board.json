@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:golems",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_order_board",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.golems.order_board.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.golems.order_board.description",
+  "icon": {
+    "id": "principiamagica:order_board"
+  },
+  "id": "principiamagica:golems/order_board",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.golems.order_board.name",
+  "parents": [
+    {
+      "entry": "principiamagica:golems/tablet_shelves"
+    }
+  ],
+  "sort_number": 16,
+  "x": 10,
+  "y": 4
+}

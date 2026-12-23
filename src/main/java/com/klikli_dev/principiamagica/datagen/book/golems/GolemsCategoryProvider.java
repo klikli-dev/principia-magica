@@ -31,11 +31,12 @@ public class GolemsCategoryProvider extends CategoryProvider {
     /*
      * Layout per the book spec. Coordinates are (x, y) with y growing downwards; entries sit on an even grid, two units apart.
      *
-            x=0               x=2             x=4          x=6
+            x=0               x=2             x=4          x=6                x=8             x=10
 y=-2                                                       axiom_of_harvest
 y=0         quickened_clay    axiom_tablet    axioms       axiom_of_gathering(planned)
 y=2         the_body          purpose                      axiom_of_felling
-y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
+y=4         imprint_tablet    kudurru           coffer     axiom_of_storage                   order_board
+y=6                                           clay_seal    axiom_of_crafting  recipe_tablet   tablet_shelves
      */
     @Override
     protected void generateEntries() {
@@ -96,6 +97,14 @@ y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
         var claySeal = this.add(new ClaySealEntry(this).generate());
         this.layout().entry(claySeal).at(4, 6);
         claySeal.withParent(coffer);
+
+        var tabletShelves = this.add(new TabletShelvesEntry(this).generate());
+        this.layout().entry(tabletShelves).at(10, 6);
+        tabletShelves.withParent(recipeTablet);
+
+        var orderBoard = this.add(new OrderBoardEntry(this).generate());
+        this.layout().entry(orderBoard).at(10, 4);
+        orderBoard.withParent(tabletShelves);
     }
 
     @Override

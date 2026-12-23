@@ -976,6 +976,18 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_tablet_shelves",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_recipe_tablet"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_order_board",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_tablet_shelves"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_seshta",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_scribes_desk"
