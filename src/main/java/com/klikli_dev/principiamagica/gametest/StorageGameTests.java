@@ -71,7 +71,7 @@ public class StorageGameTests {
     /**
      * Stone under the whole area, so the golems walk on it.
      */
-    private static void buildFloor(GameTestHelper helper) {
+    static void buildFloor(GameTestHelper helper) {
         for (int x = 0; x <= 7; x++) {
             for (int z = 0; z <= 7; z++) {
                 helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
@@ -79,14 +79,14 @@ public class StorageGameTests {
         }
     }
 
-    private static ContainerLink link(GameTestHelper helper, BlockPos rel, ContainerRole role) {
+    static ContainerLink link(GameTestHelper helper, BlockPos rel, ContainerRole role) {
         return new ContainerLink(helper.absolutePos(rel), Direction.UP, role);
     }
 
     /**
      * A chest with the given stacks in its first slots.
      */
-    private static void chest(GameTestHelper helper, BlockPos rel, ItemStack... stacks) {
+    static void chest(GameTestHelper helper, BlockPos rel, ItemStack... stacks) {
         helper.setBlock(rel, Blocks.CHEST);
         Container container = ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(rel));
         for (int i = 0; i < stacks.length; i++) {
@@ -108,12 +108,12 @@ public class StorageGameTests {
     /**
      * Two halves of a double chest facing north: the left half connects to the east, the right half to the west.
      */
-    private static void doubleChest(GameTestHelper helper) {
+    static void doubleChest(GameTestHelper helper) {
         helper.setBlock(DOUBLE_LEFT, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT));
         helper.setBlock(DOUBLE_RIGHT, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.RIGHT));
     }
 
-    private static GolemEntity spawnStorage(GameTestHelper helper, BlockPos rel, List<ContainerLink> links, int sap) {
+    static GolemEntity spawnStorage(GameTestHelper helper, BlockPos rel, List<ContainerLink> links, int sap) {
         ServerLevel level = helper.getLevel();
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), rel);
         Imbuement imbuement = sap > 0 ? new Imbuement(List.of(new Link(PrincipleRegistry.SAP, sap))) : null;
@@ -127,7 +127,7 @@ public class StorageGameTests {
     /**
      * @return how many of the item the container at rel holds, counted through its item handler, so both halves of a double chest count
      */
-    private static int countIn(GameTestHelper helper, BlockPos rel, Item item) {
+    static int countIn(GameTestHelper helper, BlockPos rel, Item item) {
         ResourceHandler<ItemResource> handler = ContainerAccess.itemHandler(helper.getLevel(), link(helper, rel, ContainerRole.SUPPLY));
         if (handler == null) {
             return -1;
@@ -144,7 +144,7 @@ public class StorageGameTests {
         return count;
     }
 
-    private static int carried(GolemEntity golem, Item item) {
+    static int carried(GolemEntity golem, Item item) {
         int count = 0;
         for (int slot = 0; slot < golem.carrySlotCount(); slot++) {
             ItemStack stack = golem.getCarriedSlot(slot);

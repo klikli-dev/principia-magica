@@ -329,6 +329,35 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FARMING_OBSTRUCTIONS_STAY_WHEN_OPTION_OFF =
             TEST_FUNCTIONS.register("farming_obstructions_stay_when_option_off", () -> FarmingGameTests::obstructionsStayWhenOptionOff);
 
+    // --- Seal ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SORTED_ACCEPTS_MATCHING_WHEN_EMPTY =
+            TEST_FUNCTIONS.register("seal_sorted_accepts_matching_when_empty", () -> SealGameTests::sealSortedAcceptsMatchingWhenEmpty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SORTED_REJECTS_NON_MATCHING =
+            TEST_FUNCTIONS.register("seal_sorted_rejects_non_matching", () -> SealGameTests::sealSortedRejectsNonMatching);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MISPLACED_MOVES_TO_CATCH_ALL =
+            TEST_FUNCTIONS.register("seal_misplaced_moves_to_catch_all", () -> SealGameTests::sealMisplacedMovesToCatchAll);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MISPLACED_MOVES_TO_MATCHING_SEALED_HOME =
+            TEST_FUNCTIONS.register("seal_misplaced_moves_to_matching_sealed_home", () -> SealGameTests::sealMisplacedMovesToMatchingSealedHome);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MISPLACED_STAYS_WITHOUT_DESTINATION =
+            TEST_FUNCTIONS.register("seal_misplaced_stays_without_destination", () -> SealGameTests::sealMisplacedStaysWithoutDestination);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DOUBLE_CHEST_HALVES_COMBINE_WITH_ANY =
+            TEST_FUNCTIONS.register("seal_double_chest_halves_combine_with_any", () -> SealGameTests::sealDoubleChestHalvesCombineWithAny);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TWO_MATCHING_SEALED_CONTAINERS_DO_NOT_LOOP =
+            TEST_FUNCTIONS.register("seal_two_matching_sealed_containers_do_not_loop", () -> SealGameTests::sealTwoMatchingSealedContainersDoNotLoop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UNCONFIGURED_DOES_NOT_FILTER =
+            TEST_FUNCTIONS.register("seal_unconfigured_does_not_filter", () -> SealGameTests::sealUnconfiguredDoesNotFilter);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CATCH_ALL_SEAL_IS_LABEL_ONLY =
+            TEST_FUNCTIONS.register("seal_catch_all_seal_is_label_only", () -> SealGameTests::sealCatchAllSealIsLabelOnly);
+
     // --- Storage ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SORTS_INTO_SORTED_CONTAINER =
@@ -2426,6 +2455,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, STORAGE_DOUBLE_CHEST_BOTH_HALVES_LINKED_DOES_NOT_LOOP, environment, structure, 500, 0);
         registerTest(event, STORAGE_TWO_GOLEMS_KEEP_EVERY_ITEM, environment, structure, 600, 0);
         registerTest(event, STORAGE_RETURNS_UNSORTED_CARRY_TO_CATCH_ALL, environment, structure, 400, 0);
+        registerTest(event, SEAL_SORTED_ACCEPTS_MATCHING_WHEN_EMPTY, environment, structure, 600, 0);
+        registerTest(event, SEAL_SORTED_REJECTS_NON_MATCHING, environment, structure, 600, 0);
+        registerTest(event, SEAL_MISPLACED_MOVES_TO_CATCH_ALL, environment, structure, 600, 0);
+        registerTest(event, SEAL_MISPLACED_MOVES_TO_MATCHING_SEALED_HOME, environment, structure, 700, 0);
+        registerTest(event, SEAL_MISPLACED_STAYS_WITHOUT_DESTINATION, environment, structure, 600, 0);
+        registerTest(event, SEAL_DOUBLE_CHEST_HALVES_COMBINE_WITH_ANY, environment, structure, 700, 0);
+        registerTest(event, SEAL_TWO_MATCHING_SEALED_CONTAINERS_DO_NOT_LOOP, environment, structure, 800, 0);
+        registerTest(event, SEAL_UNCONFIGURED_DOES_NOT_FILTER, environment, structure, 600, 0);
+        registerTest(event, SEAL_CATCH_ALL_SEAL_IS_LABEL_ONLY, environment, structure, 600, 0);
         registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
         registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);
         registerTest(event, STORAGE_DEATH_DROPS_EXTRA_STACKS, environment, structure, 60, 0);

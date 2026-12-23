@@ -9,12 +9,19 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.seal.SealBlock;
+import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
+import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -29,7 +36,7 @@ import java.util.Set;
 
 /**
  * The rules of the storage job that do not depend on the golem's behaviour: what counts as the same kind of item, which containers
- * the workplace storage links resolve to, and where a stack has a home.
+ * the workplace storage links resolve to, which seals filter a sorted container, and where a stack has a home.
  * <p>
  * Kinds: two stacks are the same kind when they are the same item with the same data components, except the damage. Damaged tools
  * therefore group by type, while enchanted books and potions group by their content. A carried stack only merges with an exactly equal one,
@@ -39,7 +46,11 @@ import java.util.Set;
  * the canonical position of the chest, so the two halves of one chest are the same container. Items never move between halves, and linking
  * both halves gives one container, not two.
  * <p>
- * Chunks are never loaded: a link in an unloaded chunk is skipped.
+ * Seals: a sorted container with a seal that filters (see {@link SealConfig#filters}) admits exactly what the seals admit, combined with any,
+ * even when it is empty. Its items the seals do not admit are {@link StorageRank#MISPLACED}. A sorted container without such a seal admits the
+ * kinds it holds. Seals on a catch-all container are a label only.
+ * <p>
+ * Chunks are never loaded: a link or a seal in an unloaded chunk is skipped.
  */
 public final class StorageItems {
 
@@ -69,8 +80,9 @@ public final class StorageItems {
      * @param key     the canonical position: the same for both halves of a double chest
      * @param rank    the rank of the links the container was found by
      * @param handler the item handler of the container
+     * @param filters the filtering seals of the container, empty unless it is sorted and some seal filters. Several combine with any.
      */
-    public record StorageContainer(BlockPos pos, BlockPos key, StorageRank rank, ResourceHandler<ItemResource> handler) {
+    public record StorageContainer(BlockPos pos, BlockPos key, StorageRank rank, ResourceHandler<ItemResource> handler, List<SealConfig> filters) {
     }
 
     /**
@@ -78,12 +90,56 @@ public final class StorageItems {
      */
     public static BlockPos canonical(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof ChestBlock && state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+        if (isDoubleChest(state)) {
             BlockPos other = ChestBlock.getConnectedBlockPos(pos, state);
             return pos.compareTo(other) <= 0 ? pos : other;
         }
 
         return pos;
+    }
+
+    private static boolean isDoubleChest(BlockState state) {
+        return state.getBlock() instanceof ChestBlock && state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE;
+    }
+
+    /**
+     * The positions a container occupies: both halves of a double chest, or the key alone.
+     */
+    public static List<BlockPos> halves(ServerLevel level, BlockPos key) {
+        BlockState state = level.getBlockState(key);
+        if (isDoubleChest(state)) {
+            return List.of(key, ChestBlock.getConnectedBlockPos(key, state));
+        }
+
+        return List.of(key);
+    }
+
+    /**
+     * The filtering seals of a container: every seal on an outward side of a half of the container, whose mode currently filters. Seals
+     * look at their own block entity, so a seal's configuration is read as it is now. Only loaded chunks are read.
+     */
+    public static List<SealConfig> filtersOf(ServerLevel level, BlockPos key) {
+        List<SealConfig> filters = new ArrayList<>();
+        for (BlockPos half : halves(level, key)) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockPos sealPos = half.relative(facing);
+                if (!level.isLoaded(sealPos)) {
+                    continue;
+                }
+
+                BlockState state = level.getBlockState(sealPos);
+                if (!(state.getBlock() instanceof SealBlock) || state.getValue(BlockStateProperties.HORIZONTAL_FACING) != facing) {
+                    continue;
+                }
+
+                BlockEntity blockEntity = level.getBlockEntity(sealPos);
+                if (blockEntity instanceof SealBlockEntity seal && seal.config().filters()) {
+                    filters.add(seal.config());
+                }
+            }
+        }
+
+        return filters;
     }
 
     /**
@@ -103,13 +159,22 @@ public final class StorageItems {
                 continue;
             }
 
-            BlockPos key = canonical(level, link.pos());
-            if (keys.add(key)) {
-                containers.add(new StorageContainer(link.pos(), key, rank, handler));
+            StorageContainer container = containerOf(level, link, rank, handler);
+            if (keys.add(container.key())) {
+                containers.add(container);
             }
         }
 
         return containers;
+    }
+
+    /**
+     * The container a link resolves to, with its filtering seals. Seals only filter sorted containers: a catch-all seal is a label only.
+     */
+    public static StorageContainer containerOf(ServerLevel level, ContainerLink link, StorageRank rank, ResourceHandler<ItemResource> handler) {
+        BlockPos key = canonical(level, link.pos());
+        List<SealConfig> filters = rank == StorageRank.SORTED ? filtersOf(level, key) : List.of();
+        return new StorageContainer(link.pos(), key, rank, handler, filters);
     }
 
     /**
@@ -131,6 +196,32 @@ public final class StorageItems {
         }
 
         return false;
+    }
+
+    /**
+     * @return true if the container admits the stack in principle, ignoring its room. A catch-all admits anything. A sorted container
+     * admits what its filtering seals admit, combined with any, or, without such a seal, the kinds it holds.
+     */
+    public static boolean accepts(Level level, StorageContainer container, ItemStack stack) {
+        return switch (container.rank()) {
+            case CATCH_ALL -> true;
+            case SORTED -> container.filters().isEmpty()
+                    ? containsKind(container.handler(), stack)
+                    : SealConfig.anyMatches(container.filters(), stack, level);
+            default -> false;
+        };
+    }
+
+    /**
+     * @return the rank an item of the stack has in the container: {@link StorageRank#MISPLACED} if the container is sealed and its seals do
+     * not admit the stack, otherwise the rank of the container.
+     */
+    public static StorageRank rankOf(Level level, StorageContainer container, ItemStack stack) {
+        if (container.rank() == StorageRank.SORTED && !container.filters().isEmpty() && !SealConfig.anyMatches(container.filters(), stack, level)) {
+            return StorageRank.MISPLACED;
+        }
+
+        return container.rank();
     }
 
     /**
@@ -165,7 +256,7 @@ public final class StorageItems {
         return containers(level, workplace, StorageRank.SORTED).stream()
                 .filter(container -> !container.key().equals(excludeKey))
                 .filter(container -> MoveToAndInteract.isAvailable(level, golem, container.pos()))
-                .filter(container -> container.rank().wants(container.handler(), stack))
+                .filter(container -> accepts(level, container, stack))
                 .map(container -> new Home(container.pos(), simulateInsert(container.handler(), stack, amount)))
                 .filter(home -> home.room() > 0)
                 .min(Comparator.comparingDouble(home -> home.pos().distSqr(golem.blockPosition())));
@@ -176,6 +267,19 @@ public final class StorageItems {
      */
     public static boolean hasSortedRoom(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack stack) {
         return home(level, golem, workplace, stack, stack.getMaxStackSize(), null).isPresent();
+    }
+
+    /**
+     * @return the most of the stack (up to the amount) that one reachable catch-all container other than the one at excludeKey takes right now.
+     * Zero if there is none. Used for items that leave a sealed container: they may only leave when a catch-all has room for them.
+     */
+    public static int catchAllRoom(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack stack, int amount, BlockPos excludeKey) {
+        return containers(level, workplace, StorageRank.CATCH_ALL).stream()
+                .filter(container -> !container.key().equals(excludeKey))
+                .filter(container -> MoveToAndInteract.isAvailable(level, golem, container.pos()))
+                .mapToInt(container -> simulateInsert(container.handler(), stack, amount))
+                .max()
+                .orElse(0);
     }
 
     /**

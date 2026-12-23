@@ -82,7 +82,7 @@ public class DeliverSorted extends MoveToAndInteract {
     private static boolean accepts(ServerLevel level, GolemEntity golem, Workplace workplace, StorageContainer container, boolean fallback) {
         for (int slot = 0; slot < golem.carrySlotCount(); slot++) {
             ItemStack stack = golem.getCarriedSlot(slot);
-            if (stack.isEmpty() || !container.rank().wants(container.handler(), stack)) {
+            if (stack.isEmpty() || !StorageItems.accepts(level, container, stack)) {
                 continue;
             }
 
@@ -125,17 +125,18 @@ public class DeliverSorted extends MoveToAndInteract {
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
         Workplace workplace = golem.getWorkplace(level).orElse(null);
         ContainerLink link = workplace == null ? null : ContainerAccess.linkAt(workplace, pos, role -> StorageRank.ofRole(role) != null).orElse(null);
-        StorageRank rank = link == null ? null : StorageRank.ofRole(link.role());
         ResourceHandler<ItemResource> handler = link == null ? null : ContainerAccess.itemHandler(level, link);
         if (workplace == null || handler == null) {
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value(), IDLE_COOLDOWN_TICKS);
             return;
         }
 
+        StorageRank rank = StorageRank.ofRole(link.role());
+        StorageItems.StorageContainer target = StorageItems.containerOf(level, link, rank, handler);
         int moved = 0;
         for (int slot = 0; slot < golem.carrySlotCount(); slot++) {
             ItemStack stack = golem.getCarriedSlot(slot);
-            if (stack.isEmpty() || !rank.wants(handler, stack)) {
+            if (stack.isEmpty() || !StorageItems.accepts(level, target, stack)) {
                 continue;
             }
 
