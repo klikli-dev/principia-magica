@@ -1449,6 +1449,32 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_LIT_WITH_ASH_CUTS_HARMFUL_EFFECT =
             TEST_FUNCTIONS.register("censer_lit_with_ash_cuts_harmful_effect", () -> CenserGameTests::litCenserWithAshCutsHarmfulEffect);
 
+    // --- Workshop ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ROUND_TRIP_KEEPS_EVERYTHING =
+            TEST_FUNCTIONS.register("workshop_round_trip_keeps_everything", () -> WorkshopGameTests::workshopRoundTripKeepsEverything);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ORDER_ROUND_TRIP_KEEPS_ITEM_AND_AMOUNT =
+            TEST_FUNCTIONS.register("workshop_order_round_trip_keeps_item_and_amount", () -> WorkshopGameTests::orderRoundTripKeepsItemAndAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_PARTS_ARE_BOUNDED_ON_DECODE =
+            TEST_FUNCTIONS.register("workshop_parts_are_bounded_on_decode", () -> WorkshopGameTests::partsAreBoundedOnDecode);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_OLD_SAVE_LOADS_WITH_DEFAULTS =
+            TEST_FUNCTIONS.register("workshop_old_save_loads_with_defaults", () -> WorkshopGameTests::oldWorkshopSaveLoadsWithDefaults);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_EMPTY_WORLD_AND_DUPLICATE_IDS_LOAD =
+            TEST_FUNCTIONS.register("workshop_empty_world_and_duplicate_ids_load", () -> WorkshopGameTests::emptyWorldAndDuplicateIdsLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ORDER_LIST_KEEPS_PRIORITY =
+            TEST_FUNCTIONS.register("workshop_order_list_keeps_priority", () -> WorkshopGameTests::orderListKeepsPriority);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ORDER_DELIVERED_NEVER_EXCEEDS_AMOUNT =
+            TEST_FUNCTIONS.register("workshop_order_delivered_never_exceeds_amount", () -> WorkshopGameTests::orderDeliveredNeverExceedsAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_FAVOURITES_PIN_AND_UNPIN =
+            TEST_FUNCTIONS.register("workshop_favourites_pin_and_unpin", () -> WorkshopGameTests::favouritesPinAndUnpin);
+
     // --- Test environments ---
 
     public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDNIGHT_ENVIRONMENT =
@@ -2869,7 +2895,19 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerScribesBrushTests(event, environment, structure);
         registerRelicTests(event, environment, structure);
         registerCofferTests(event, environment, structure);
+        registerWorkshopTests(event, environment, structure);
         registerHaulTests(event);
+    }
+
+    private static void registerWorkshopTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, WORKSHOP_ROUND_TRIP_KEEPS_EVERYTHING, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_ORDER_ROUND_TRIP_KEEPS_ITEM_AND_AMOUNT, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_PARTS_ARE_BOUNDED_ON_DECODE, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_OLD_SAVE_LOADS_WITH_DEFAULTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_EMPTY_WORLD_AND_DUPLICATE_IDS_LOAD, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_ORDER_LIST_KEEPS_PRIORITY, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_ORDER_DELIVERED_NEVER_EXCEEDS_AMOUNT, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_FAVOURITES_PIN_AND_UNPIN, environment, structure, 40, 0);
     }
 
     /**
