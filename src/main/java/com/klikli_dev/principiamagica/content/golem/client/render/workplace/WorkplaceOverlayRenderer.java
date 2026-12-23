@@ -155,6 +155,17 @@ public class WorkplaceOverlayRenderer {
         SelectedGolemRenderer.render(geometry, feet, golem.getBbWidth(), alpha, time);
 
         ClientGolemWorkplaceCache.latest(golem.getId()).ifPresent(entry -> {
+            // Other loaded members of the shared storage get a smaller amber ring, so the storage's members are visible at a glance
+            for (UUID member : entry.sharedMembers()) {
+                GolemEntity other = member.equals(golem.getUUID()) ? null : WorkplaceTargeting.findGolem(level, member);
+                if (other != null) {
+                    Vec3 otherFeet = other.getPosition(partialTick);
+                    if (WorkplaceGeometry.isWithin(otherFeet, camera, rangeSqr)) {
+                        SelectedGolemRenderer.renderMember(geometry, otherFeet, other.getBbWidth(), alpha, time);
+                    }
+                }
+            }
+
             entry.anchor().ifPresent(anchor -> AnchorRenderer.render(geometry, anchor.pos(), alpha, time));
 
             @Nullable

@@ -197,7 +197,9 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
                 workplace,
                 golem != null ? golem.getMode() : GolemMode.WORK,
                 golem != null ? golem.getSpec().job() : Optional.empty(),
-                golem != null ? golem.getStatus() : GolemStatus.OK
+                golem != null ? golem.getStatus() : GolemStatus.OK,
+                entry.flatMap(Entry::sharedStorage),
+                entry.map(Entry::sharedMembers).orElse(List.of())
         );
     }
 

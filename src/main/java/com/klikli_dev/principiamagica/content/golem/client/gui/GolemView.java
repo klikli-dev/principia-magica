@@ -12,7 +12,9 @@ import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.core.Holder;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * A snapshot of the golem state the golem GUI shows. The screen rebuilds it every tick; pages and tabs read it on demand.
@@ -25,6 +27,8 @@ import java.util.Optional;
  * @param mode the current mode
  * @param job the job's axiom, if an axiom is inserted
  * @param status the current status of the golem
+ * @param sharedStorage the shared storage of the golem, if it is a member
+ * @param sharedMembers the ids of all members of the shared storage, including the golem. Empty if the golem is not a member
  */
 public record GolemView(
         int golemId,
@@ -33,6 +37,8 @@ public record GolemView(
         Workplace workplace,
         GolemMode mode,
         Optional<Holder<GolemJob>> job,
-        GolemStatus status
+        GolemStatus status,
+        Optional<UUID> sharedStorage,
+        List<UUID> sharedMembers
 ) {
 }

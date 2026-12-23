@@ -26,6 +26,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageClearContainerLinks;
+import com.klikli_dev.principiamagica.network.messages.MessageLeaveSharedStorage;
 import com.klikli_dev.principiamagica.network.messages.MessageSetJobOption;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.Minecraft;
@@ -142,6 +143,12 @@ final class JobTab extends GolemTab {
     private final ContainerCells catchAll = new ContainerCells(role -> role == ContainerRole.CATCH_ALL, SUPPLY_X, SUPPLY_CELLS_X, "icon_supply",
             "gui.principiamagica.golem.catch_all.title", "gui.principiamagica.golem.catch_all.description");
     private ScaledIconButtonWidget clearLinksButton;
+    /**
+     * The shared storage row. A storage job has no zone, so the zone's place in the strip shows the member count and a leave button.
+     */
+    private WrappedTextWidget sharedLabel;
+    private TooltipAreaWidget sharedHint;
+    private ScaledIconButtonWidget leaveSharedButton;
 
     JobTab(Supplier<GolemView> viewSupplier) {
         super(viewSupplier);
@@ -195,6 +202,17 @@ final class JobTab extends GolemTab {
                 CLEAR_BUTTON_SIZE, GuiStyles.sprite("icon_unlink"), CLEAR_ICON_SIZE,
                 CLEAR_ICON_INK_LEFT, CLEAR_ICON_INK_TOP, CLEAR_ICON_INK_RIGHT, CLEAR_ICON_INK_BOTTOM, clearTooltip, this::clearLinks));
         this.clearLinksButton.withStyle(this.style);
+
+        this.sharedLabel = this.add(new WrappedTextWidget(bounds.x() + ZONE_LABEL_X, bounds.y() + ZONE_LABEL_Y, ZONE_LABEL_WIDTH, this::sharedText)
+                .withStyle(this.style).withMaxLines(1));
+        this.sharedHint = this.add(new TooltipAreaWidget(bounds.x() + ZONE_X, bounds.y() + STRIP_Y, 60, STRIP_HEIGHT, Component.empty()));
+        MutableComponent leaveTooltip = Component.empty()
+                .append(Component.translatable("gui.principiamagica.golem.shared.leave.title").withStyle(Style.EMPTY.withColor(HEADING_COLOR).withBold(true)))
+                .append(line(Component.translatable("gui.principiamagica.golem.shared.leave.description"), Style.EMPTY.withColor(EXPLANATION_COLOR)));
+        this.leaveSharedButton = this.add(new ScaledIconButtonWidget(bounds.x() + ZONE_X, bounds.y() + CLEAR_BUTTON_Y,
+                CLEAR_BUTTON_SIZE, GuiStyles.sprite("icon_unlink"), CLEAR_ICON_SIZE,
+                CLEAR_ICON_INK_LEFT, CLEAR_ICON_INK_TOP, CLEAR_ICON_INK_RIGHT, CLEAR_ICON_INK_BOTTOM, leaveTooltip, this::leaveSharedStorage));
+        this.leaveSharedButton.withStyle(this.style);
     }
 
     @Override
@@ -221,6 +239,16 @@ final class JobTab extends GolemTab {
             int zones = this.view().workplace().footprints().size();
             this.zoneHint.setText(hint(Plurals.of("gui.principiamagica.golem.zones.title", zones),
                     "gui.principiamagica.golem.zones.description", null));
+        }
+
+        // A member of a shared storage shows its member count and the leave button in the zone's place
+        boolean shared = !zoned && this.view().sharedStorage().isPresent();
+        this.sharedLabel.visible = shared;
+        this.sharedHint.visible = shared;
+        this.leaveSharedButton.visible = shared;
+        this.leaveSharedButton.active = shared;
+        if (shared) {
+            this.sharedHint.setText(sharedTooltip());
         }
 
         this.deposit.tick(links, zoned);
@@ -267,6 +295,26 @@ final class JobTab extends GolemTab {
 
     private void toggleOption(JobOption option) {
         Networking.sendToServer(new MessageSetJobOption(this.golemId(), option.key(), !this.isOn(option)));
+    }
+
+    /**
+     * @return the member count of the shared storage, e.g. "Shared by 3", counting the golem itself
+     */
+    private Component sharedText() {
+        return Component.translatable("gui.principiamagica.golem.shared.count", this.view().sharedMembers().size());
+    }
+
+    private Component sharedTooltip() {
+        return Component.empty()
+                .append(Component.translatable("gui.principiamagica.golem.shared.title").withStyle(Style.EMPTY.withColor(HEADING_COLOR).withBold(true)))
+                .append(line(Component.translatable("gui.principiamagica.golem.shared.description"), Style.EMPTY.withColor(EXPLANATION_COLOR)));
+    }
+
+    /**
+     * Asks the server to disconnect this golem from its shared storage. The golem keeps the links it had.
+     */
+    private void leaveSharedStorage() {
+        Networking.sendToServer(new MessageLeaveSharedStorage(this.golemId()));
     }
 
     /**
