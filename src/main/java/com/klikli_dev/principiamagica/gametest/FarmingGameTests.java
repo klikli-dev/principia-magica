@@ -77,7 +77,7 @@ public class FarmingGameTests {
         }
     }
 
-    private static void buildFarmland(GameTestHelper helper) {
+    static void buildFarmland(GameTestHelper helper) {
         buildFloor(helper);
         for (BlockPos spot : farmSpots()) {
             helper.setBlock(spot.below(), Blocks.FARMLAND);

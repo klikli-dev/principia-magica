@@ -553,6 +553,54 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_RETURNS_UNSORTED_CARRY_TO_CATCH_ALL =
             TEST_FUNCTIONS.register("storage_returns_unsorted_carry_to_catch_all", () -> StorageGameTests::storageReturnsUnsortedCarryToCatchAll);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_CONTROL =
+            TEST_FUNCTIONS.register("farming_restock_control", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.CONTROL));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_BETWEEN_SOLIDS =
+            TEST_FUNCTIONS.register("farming_restock_between_solids", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.BETWEEN_SOLIDS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_WALL_FRONT =
+            TEST_FUNCTIONS.register("farming_restock_wall_front", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.WALL_FRONT));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("farming_restock_wall_bottom", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.WALL_BOTTOM));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("farming_restock_wall_middle", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.WALL_MIDDLE));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_WALL_TOP =
+            TEST_FUNCTIONS.register("farming_restock_wall_top", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.WALL_TOP));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_CONTROL =
+            TEST_FUNCTIONS.register("farming_deposit_control", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.CONTROL));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_BETWEEN_SOLIDS =
+            TEST_FUNCTIONS.register("farming_deposit_between_solids", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.BETWEEN_SOLIDS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_WALL_FRONT =
+            TEST_FUNCTIONS.register("farming_deposit_wall_front", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.WALL_FRONT));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("farming_deposit_wall_bottom", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.WALL_BOTTOM));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("farming_deposit_wall_middle", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.WALL_MIDDLE));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_WALL_TOP =
+            TEST_FUNCTIONS.register("farming_deposit_wall_top", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.WALL_TOP));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_CONTROL =
+            TEST_FUNCTIONS.register("lumberjack_restock_control", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.CONTROL));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_BETWEEN_SOLIDS =
+            TEST_FUNCTIONS.register("lumberjack_restock_between_solids", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.BETWEEN_SOLIDS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_WALL_FRONT =
+            TEST_FUNCTIONS.register("lumberjack_restock_wall_front", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.WALL_FRONT));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("lumberjack_restock_wall_bottom", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.WALL_BOTTOM));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("lumberjack_restock_wall_middle", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.WALL_MIDDLE));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_WALL_TOP =
+            TEST_FUNCTIONS.register("lumberjack_restock_wall_top", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.WALL_TOP));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_CONTROL =
+            TEST_FUNCTIONS.register("lumberjack_deposit_control", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.CONTROL));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_BETWEEN_SOLIDS =
+            TEST_FUNCTIONS.register("lumberjack_deposit_between_solids", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.BETWEEN_SOLIDS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_WALL_FRONT =
+            TEST_FUNCTIONS.register("lumberjack_deposit_wall_front", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.WALL_FRONT));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("lumberjack_deposit_wall_bottom", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.WALL_BOTTOM));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("lumberjack_deposit_wall_middle", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.WALL_MIDDLE));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_WALL_TOP =
+            TEST_FUNCTIONS.register("lumberjack_deposit_wall_top", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.WALL_TOP));
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_MIXED_INTAKE_SORTS_EVERY_KIND =
             TEST_FUNCTIONS.register("storage_mixed_intake_sorts_every_kind", () -> StorageCombinedGameTests::mixedIntakeSortsIntoEveryKind);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_TWO_GOLEMS_SHARE_INTAKE =
@@ -2590,6 +2638,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     }
 
     private static void registerFarmingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, REACH_FARMING_RESTOCK_CONTROL, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_BETWEEN_SOLIDS, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_WALL_FRONT, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_WALL_BOTTOM, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_WALL_MIDDLE, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_WALL_TOP, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_CONTROL, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_BETWEEN_SOLIDS, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_WALL_FRONT, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_WALL_BOTTOM, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_WALL_MIDDLE, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_WALL_TOP, environment, structure, 1000, 0);
         registerTest(event, FARMING_HARVEST_AND_REPLANT, environment, structure, 4800, 0);
         registerTest(event, STACKED_FARM_VOLUME_COVERS_EVERY_LAYER, environment, structure, 40, 0);
         registerTest(event, FARMING_DEPOSIT_FULL_INVENTORY, environment, structure, 800, 0);
@@ -2615,6 +2675,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     }
 
     private static void registerLumberjackTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_CONTROL, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_BETWEEN_SOLIDS, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_WALL_FRONT, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_WALL_BOTTOM, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_WALL_MIDDLE, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_WALL_TOP, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_CONTROL, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_BETWEEN_SOLIDS, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_WALL_FRONT, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_WALL_BOTTOM, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_WALL_MIDDLE, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_WALL_TOP, environment, structure, 1000, 0);
         registerTest(event, LUMBERJACK_FELLS_NATURAL_TREE, environment, structure, 800, 0);
         registerTest(event, LUMBERJACK_AXE_BREAKING_STOPS_FELLING, environment, structure, 800, 0);
         registerTest(event, LUMBERJACK_FELLING_CHARGES_ONE_USE_PER_LOG, environment, structure, 800, 0);
