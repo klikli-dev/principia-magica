@@ -1,0 +1,177 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.item;
+
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipes;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import com.klikli_dev.principiamagica.registry.MenuRegistry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The menu of a Recipe Tablet's pattern, for a tablet in the player's inventory. The grid is not a set of slots: the pattern is the tablet's own
+ * data, and the screen edits it with {@link TabletAction}s. The server applies an edit only while the player holds a Stylus, and the tablet is
+ * still in the slot the menu opened for.
+ * <p>
+ * A stack of tablets is written one at a time: one tablet leaves the stack, takes the edit, and goes back to the slot if the slot is empty, or
+ * into the player's inventory (or the world) otherwise. Nothing is lost.
+ */
+public class RecipeTabletMenu extends AbstractContainerMenu {
+
+    private final Inventory inventory;
+    private final int slot;
+
+    public RecipeTabletMenu(int containerId, Inventory inventory, int slot) {
+        super(MenuRegistry.RECIPE_TABLET.get(), containerId);
+        this.inventory = inventory;
+        this.slot = slot;
+    }
+
+    /**
+     * Reads the menu from the buffer written by {@link #openHeld}: the inventory slot of the tablet.
+     */
+    public static RecipeTabletMenu fromNetwork(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
+        return new RecipeTabletMenu(containerId, inventory, buf.readVarInt());
+    }
+
+    /**
+     * Opens the tablet's pattern for the tablet in the slot. Nothing opens if the slot holds no tablet.
+     */
+    public static void openHeld(ServerPlayer player, int slot) {
+        if (!(player.getInventory().getItem(slot).getItem() instanceof RecipeTabletItem)) {
+            return;
+        }
+
+        player.openMenu(new HeldProvider(slot), buf -> buf.writeVarInt(slot));
+    }
+
+    private record HeldProvider(int slot) implements MenuProvider {
+        @Override
+        public Component getDisplayName() {
+            return Component.translatable(ItemRegistry.RECIPE_TABLET.get().getDescriptionId());
+        }
+
+        @Override
+        public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+            return new RecipeTabletMenu(containerId, playerInventory, this.slot);
+        }
+    }
+
+    /**
+     * @return the inventory slot of the tablet the menu edits
+     */
+    public int slot() {
+        return this.slot;
+    }
+
+    /**
+     * @return the tablet the menu edits, as the inventory holds it now
+     */
+    public ItemStack tablet() {
+        return this.inventory.getItem(this.slot);
+    }
+
+    /**
+     * @return the pattern of the tablet, as the inventory holds it now
+     */
+    public List<ItemStack> pattern() {
+        return RecipeTabletItem.recipeOf(this.tablet()).pattern();
+    }
+
+    /**
+     * @return true if the inventory holds a Stylus, which is what writes a pattern. Both the screen and the server check it.
+     */
+    public static boolean hasStylus(Inventory inventory) {
+        return inventory.contains(stack -> stack.getItem() instanceof StylusItem);
+    }
+
+    /**
+     * @return true if the player holds a Stylus, see {@link #hasStylus}
+     */
+    public boolean hasStylus() {
+        return hasStylus(this.inventory);
+    }
+
+    /**
+     * The menu is open while the slot still holds a tablet.
+     */
+    @Override
+    public boolean stillValid(Player player) {
+        return player.getInventory() == this.inventory && this.tablet().getItem() instanceof RecipeTabletItem;
+    }
+
+    /**
+     * Applies an edit from the screen. Server side only. An edit without a Stylus, once the tablet is gone from its slot, or with a cell out of range
+     * does nothing.
+     */
+    public void apply(ServerPlayer player, TabletAction action) {
+        if (!this.stillValid(player) || !hasStylus(this.inventory)) {
+            return;
+        }
+
+        List<ItemStack> pattern = new ArrayList<>(this.pattern());
+        switch (action.kind()) {
+            case SET_CELL -> {
+                if (action.index() < 0 || action.index() >= TabletRecipe.SIZE) {
+                    return;
+                }
+                pattern.set(action.index(), action.stack().isEmpty() ? ItemStack.EMPTY : action.stack().copyWithCount(1));
+            }
+            case CLEAR -> pattern.replaceAll(stack -> ItemStack.EMPTY);
+            default -> {
+                return;
+            }
+        }
+
+        this.write(player, pattern);
+    }
+
+    /**
+     * Writes the pattern to one tablet of the slot's stack. A blank pattern removes the recipe component, so the tablet is blank again and stacks
+     * with the other blank tablets. The recipe key and result come from the pattern, see {@link TabletRecipes#resolve}.
+     */
+    private void write(ServerPlayer player, List<ItemStack> pattern) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        ItemStack held = this.inventory.getItem(this.slot);
+        ItemStack tablet = held.split(1);
+        if (pattern.stream().allMatch(ItemStack::isEmpty)) {
+            tablet.remove(DataComponentRegistry.RECIPE_TABLET.get());
+        } else {
+            TabletRecipe written = TabletRecipes.resolve(level, new TabletRecipe(pattern, Optional.empty(), ItemStack.EMPTY));
+            tablet.set(DataComponentRegistry.RECIPE_TABLET.get(), written);
+        }
+
+        if (held.isEmpty()) {
+            this.inventory.setItem(this.slot, tablet);
+        } else if (!this.inventory.add(tablet) && !tablet.isEmpty()) {
+            player.drop(tablet, false);
+        }
+        this.inventory.setChanged();
+    }
+
+    /**
+     * The menu has no slots of its own to move stacks between, so shift-click does nothing.
+     */
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        return ItemStack.EMPTY;
+    }
+}

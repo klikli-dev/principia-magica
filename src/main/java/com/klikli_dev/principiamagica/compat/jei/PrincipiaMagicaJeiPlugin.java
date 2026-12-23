@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
+import com.klikli_dev.principiamagica.content.golem.item.client.RecipeTabletScreen;
 import com.klikli_dev.principiamagica.content.seal.client.SealScreen;
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -202,6 +203,14 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         });
         registration.addGlobalGuiHandler(new EyeSlotGuiHandler());
         registration.addGhostIngredientHandler(SealScreen.class, new SealGhostHandler());
+        registration.addGuiContainerHandler(RecipeTabletScreen.class, new IGuiContainerHandler<RecipeTabletScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(RecipeTabletScreen screen) {
+                RecipeTabletScreen.Rect bounds = screen.bounds();
+                return List.of(new Rect2i(bounds.x(), bounds.y(), bounds.width(), bounds.height()));
+            }
+        });
+        registration.addGhostIngredientHandler(RecipeTabletScreen.class, new RecipeTabletGhostHandler());
     }
 
     @Override

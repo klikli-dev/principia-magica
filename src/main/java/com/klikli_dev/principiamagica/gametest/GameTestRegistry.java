@@ -739,6 +739,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("codec_golem_storage_with_blank_tablet_round_trips", () -> CodecGameTests::golemStorageWithBlankTabletRoundTrips);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_SEAL_CONFIG_WITH_STOCK_ROUND_TRIPS =
             TEST_FUNCTIONS.register("codec_seal_config_with_stock_round_trips", () -> CodecGameTests::sealConfigWithStockRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_NEEDS_STYLUS =
+            TEST_FUNCTIONS.register("tablet_write_needs_stylus", () -> RecipeTabletGameTests::tabletWriteNeedsStylus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_RESOLVES_THE_RECIPE =
+            TEST_FUNCTIONS.register("tablet_write_resolves_the_recipe", () -> RecipeTabletGameTests::tabletWriteResolvesTheRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_CLEAR_BLANKS_AND_STACKS =
+            TEST_FUNCTIONS.register("tablet_clear_blanks_and_stacks", () -> RecipeTabletGameTests::tabletClearBlanksAndStacks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_CHANGES_ONE_OF_A_STACK =
+            TEST_FUNCTIONS.register("tablet_write_changes_one_of_a_stack", () -> RecipeTabletGameTests::tabletWriteChangesOneOfAStack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_IGNORES_A_STALE_SLOT =
+            TEST_FUNCTIONS.register("tablet_write_ignores_a_stale_slot", () -> RecipeTabletGameTests::tabletWriteIgnoresAStaleSlot);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE =
             TEST_FUNCTIONS.register("craft_count_mismatch_pick_is_missing_not_gone", () -> CraftingGameTests::countMismatchPickIsMissingNotGone);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS =
@@ -3063,6 +3073,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_IRON_BLOCK_STOCK_OF_SIXTY_FOUR_FINISHES, environment, structure, 12000, 0);
         registerTest(event, CRAFT_NO_WALKING_WITHOUT_COAL, environment, structure, 500, 0);
         registerTest(event, CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND, environment, structure, 4000, 0);
+        registerTest(event, TABLET_WRITE_NEEDS_STYLUS, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_RESOLVES_THE_RECIPE, environment, structure, 40, 0);
+        registerTest(event, TABLET_CLEAR_BLANKS_AND_STACKS, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_CHANGES_ONE_OF_A_STACK, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_IGNORES_A_STALE_SLOT, environment, structure, 40, 0);
         registerTest(event, CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE, environment, structure, 40, 0);
         registerTest(event, CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS, environment, structure, 40, 0);
         registerTest(event, CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS, environment, structure, 40, 0);

@@ -6,12 +6,26 @@ package com.klikli_dev.principiamagica.content.golem.item;
 
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.Level;
+
+import java.util.function.Consumer;
 
 /**
  * A Recipe Tablet: one crafting recipe, written on it with a Stylus, or dragged onto it from JEI. Give it to a crafting golem to make the golem
  * craft the recipe. The recipe itself is kept in the {@link DataComponentRegistry#RECIPE_TABLET} component, see {@link TabletRecipe}.
+ * <p>
+ * A blank tablet has no component, so blank tablets stack. A written tablet is opened with a right-click, see {@link RecipeTabletMenu}.
  */
 public class RecipeTabletItem extends Item {
 
@@ -31,5 +45,38 @@ public class RecipeTabletItem extends Item {
      */
     public static boolean isWritten(ItemStack stack) {
         return stack.has(DataComponentRegistry.RECIPE_TABLET.get());
+    }
+
+    /**
+     * A right-click opens the pattern of the tablet in hand, on the server. The tablet's slot is the selected slot for the main hand and the
+     * offhand slot for the offhand.
+     */
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (player instanceof ServerPlayer serverPlayer) {
+            Inventory inventory = serverPlayer.getInventory();
+            int slot = hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : inventory.getSelectedSlot();
+            RecipeTabletMenu.openHeld(serverPlayer, slot);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Shows what the tablet makes, or that it is blank, and how to write it.
+     */
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
+        TabletRecipe recipe = recipeOf(stack);
+        if (recipe.result().isEmpty()) {
+            adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.blank").withStyle(ChatFormatting.GRAY));
+        } else {
+            adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.makes", recipe.result().getHoverName(), recipe.result().getCount())
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.hint_write").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

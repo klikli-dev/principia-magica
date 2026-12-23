@@ -330,7 +330,7 @@ public class ItemRegistry {
     /**
      * A Recipe Tablet, see {@link RecipeTabletItem}. Blank until a recipe is written on it.
      */
-    public static final DeferredItem<RecipeTabletItem> RECIPE_TABLET = ITEMS.registerItem("recipe_tablet", p -> new RecipeTabletItem(p.stacksTo(1)));
+    public static final DeferredItem<RecipeTabletItem> RECIPE_TABLET = ITEMS.registerItem("recipe_tablet", p -> new RecipeTabletItem(p.stacksTo(16)));
 
     public static final DeferredItem<SeekingScarabItem> SEEKING_SCARAB = ITEMS.registerItem("seeking_scarab",
             p -> new SeekingScarabItem(p.stacksTo(1).component(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.EMPTY)));
