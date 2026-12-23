@@ -42,7 +42,7 @@ public class DeliverSorted extends MoveToAndInteract {
         super(Map.of(
                 MemoryModuleTypeRegistry.STORAGE_PAUSE.value(), MemoryStatus.VALUE_ABSENT,
                 MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value(), MemoryStatus.VALUE_ABSENT
-        ), 0.6F);
+        ), 1.0F); // storage trips walk at full speed, other jobs keep the work speed of 0.6
     }
 
     @Override
