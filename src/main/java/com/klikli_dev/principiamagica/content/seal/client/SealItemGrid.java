@@ -5,7 +5,9 @@
 package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -39,10 +41,11 @@ public final class SealItemGrid extends AbstractWidget {
 
     private final int columns;
     private final int rows;
-    private final Consumer<ItemStack> onPick;
     private final List<Cell> cells;
+    private Consumer<ItemStack> onPick;
     private List<ItemStack> entries = List.of();
     private Predicate<ItemStack> highlighted = stack -> false;
+    private @Nullable Component message;
     private int firstRow;
     private boolean dragging;
 
@@ -76,6 +79,20 @@ public final class SealItemGrid extends AbstractWidget {
         widgets.add(this);
         widgets.addAll(this.cells);
         return widgets;
+    }
+
+    /**
+     * Sets what a click on an item does. The page sets it on every build, so a kept grid acts on the current state.
+     */
+    public void setOnPick(Consumer<ItemStack> pick) {
+        this.onPick = pick;
+    }
+
+    /**
+     * Sets the message drawn in the middle of the grid while it has no items, or null for none.
+     */
+    public void setMessage(@Nullable Component text) {
+        this.message = text;
     }
 
     /**
@@ -222,10 +239,15 @@ public final class SealItemGrid extends AbstractWidget {
     }
 
     /**
-     * Draws the scrollbar: a track over the rows, and a thumb sized and placed by the scroll. Nothing is drawn while everything fits.
+     * Draws the message centred in the cells while the grid is empty, then the scrollbar: a track over the rows, and a thumb sized and placed by
+     * the scroll. Nothing is drawn for the scrollbar while everything fits.
      */
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        if (this.message != null && this.entries.isEmpty()) {
+            this.extractMessage(graphics);
+        }
+
         int maxRow = this.maxFirstRow();
         if (maxRow <= 0) {
             return;
@@ -240,6 +262,17 @@ public final class SealItemGrid extends AbstractWidget {
         int thumbTravel = trackHeight - thumbHeight;
         int thumbY = this.getY() + thumbTravel * this.firstRow / maxRow;
         graphics.fill(barX, thumbY, barX + BAR_WIDTH, thumbY + thumbHeight, GuiStyles.TEXT_SECONDARY);
+    }
+
+    /**
+     * Draws the message in the middle of the cells, cut to their width.
+     */
+    private void extractMessage(GuiGraphicsExtractor graphics) {
+        Font font = Minecraft.getInstance().font;
+        int width = this.columns * SealLayout.SLOT;
+        int height = this.rows * SealLayout.SLOT;
+        String shown = font.plainSubstrByWidth(this.message.getString(), width - 8);
+        graphics.text(font, shown, this.getX() + (width - font.width(shown)) / 2, this.getY() + (height - 8) / 2, GuiStyles.TEXT_SECONDARY, false);
     }
 
     @Override
@@ -264,12 +297,23 @@ public final class SealItemGrid extends AbstractWidget {
         }
 
         /**
-         * Shows the item in the cell, with its name as the tooltip.
+         * Shows the item in the cell. The tooltip is its name; a selected cell adds a grey line saying that a second click clears the selection.
          */
         void show(ItemStack shown, boolean selected) {
             this.stack = shown;
             this.highlight = selected;
-            this.setTooltip(shown.isEmpty() ? null : Tooltip.create(shown.getHoverName()));
+            this.setTooltip(shown.isEmpty() ? null : Tooltip.create(tooltip(shown, selected)));
+        }
+
+        private static Component tooltip(ItemStack shown, boolean selected) {
+            Component name = shown.getHoverName();
+            if (!selected) {
+                return name;
+            }
+
+            return Component.empty().append(name)
+                    .append(Component.literal("\n"))
+                    .append(Component.translatable("gui.principiamagica.seal.display.clear").withStyle(ChatFormatting.GRAY));
         }
 
         @Override

@@ -120,13 +120,11 @@ public final class SealLayout {
     public static final int SCROLL_GAP = 4;
     public static final int SCROLL_BAR_WIDTH = 4;
     public static final int PICKER_COLUMNS = 11;
-    public static final int PICKER_ROWS = 5;
     public static final int PICKER_WIDTH = PICKER_COLUMNS * SLOT + SCROLL_GAP + SCROLL_BAR_WIDTH;
     /**
      * The scrolling grid is centred in the page, with its scrollbar at the right.
      */
     public static final int PICKER_X = PAGE_INNER.x() + (PAGE_INNER.width() - PICKER_WIDTH) / 2;
-    public static final int PICKER_Y = PAGE_INNER.y();
 
     // --- Items: the options of the library's list filter, the entry grid, and a line of hint
 
@@ -178,7 +176,7 @@ public final class SealLayout {
 
     public static final Box REFERENCE_PANEL = new Box(0, 16, CONTENT_WIDTH, 26);
     public static final Box REFERENCE_SLOT = new Box(2 * PAD, REFERENCE_PANEL.y() + (REFERENCE_PANEL.height() - SLOT) / 2, SLOT, SLOT);
-    public static final Box REFERENCE_NAME = new Box(REFERENCE_SLOT.right() + PAD, REFERENCE_PANEL.y() + 3, 136, TEXT_HEIGHT);
+    public static final Box REFERENCE_NAME = new Box(REFERENCE_SLOT.right() + PAD, REFERENCE_PANEL.y() + 3, 108, TEXT_HEIGHT);
     public static final Box REFERENCE_COUNT = new Box(REFERENCE_NAME.x(), REFERENCE_PANEL.y() + 14, REFERENCE_NAME.width(), TEXT_HEIGHT);
     /**
      * The display choice: the item or the container the seal shows, a button at the right of the reference panel. Its height fits the icon.
@@ -211,22 +209,17 @@ public final class SealLayout {
             BUTTON_HEIGHT);
     public static final Box RULE_CLEAR = new Box(RULE_PANEL.x() + PAD, RULE_INVERT.bottom() + PAD, RULE_PANEL.width() - 2 * PAD, BUTTON_HEIGHT);
 
-    // --- The display chooser: the search, the container option, a hint, and the grid of items that pass the rules
+    // --- The display chooser: the search, then the grid of items that pass the rules
 
     /**
      * The search box at the top of the chooser, under its title band.
      */
     public static final Box CHOOSER_SEARCH = new Box(PAD, PAGE_INNER.y(), CONTENT_WIDTH - 2 * PAD, BUTTON_HEIGHT);
     /**
-     * The container option, always offered. It is as tall as an icon, so the icon is not cut.
+     * The rows the chooser's grid shows. The grid sits a pad under the search box.
      */
-    public static final Box CHOOSER_OPTION = new Box(PAD, CHOOSER_SEARCH.bottom() + 2, CONTENT_WIDTH - 2 * PAD, ICON);
-    /**
-     * One line of hint: why nothing can be picked, or that a held seal has no container to show.
-     */
-    public static final Box CHOOSER_HINT = new Box(PAD, CHOOSER_OPTION.bottom() + 2, CONTENT_WIDTH - 2 * PAD, TEXT_HEIGHT);
-    public static final int CHOOSER_ROWS = 3;
-    public static final Box CHOOSER_GRID = new Box(PICKER_X, CHOOSER_HINT.bottom() + 2, PICKER_WIDTH, CHOOSER_ROWS * SLOT);
+    public static final int CHOOSER_ROWS = 4;
+    public static final Box CHOOSER_GRID = new Box(PICKER_X, CHOOSER_SEARCH.bottom() + PAD, PICKER_WIDTH, CHOOSER_ROWS * SLOT);
 
     private SealLayout() {
     }

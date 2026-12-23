@@ -58,8 +58,7 @@ public class SealLayoutGameTests {
     private static final List<Box> ATTRIBUTES_PAGE = List.of(TITLE, SealLayout.ATTRIBUTE_MODE, SealLayout.REFERENCE_PANEL,
             SealLayout.CANDIDATE_PANEL, SealLayout.RULE_PANEL);
     private static final List<Box> CHOOSER_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
-    private static final List<Box> CHOOSER_PARTS = List.of(SealLayout.CHOOSER_SEARCH, SealLayout.CHOOSER_OPTION, SealLayout.CHOOSER_HINT,
-            SealLayout.CHOOSER_GRID);
+    private static final List<Box> CHOOSER_PARTS = List.of(SealLayout.CHOOSER_SEARCH, SealLayout.CHOOSER_GRID);
 
     /**
      * The padding between the panel's inner edge and the content is the same on every side, and the content sits inside the panel's bevel.
@@ -196,32 +195,25 @@ public class SealLayoutGameTests {
         }
         helper.assertTrue(SealLayout.DISPLAY_CHOICE.right() <= panel.right() - SealLayout.PAD, "The display choice should keep the pad to the panel's right");
         helper.assertTrue(SealLayout.DISPLAY_CHOICE.height() >= SealLayout.ICON, "The display choice should be tall enough for its icon");
+        helper.assertTrue(SealLayout.DISPLAY_CHOICE.width() >= 114, "The display button should be 114 pixels wide for its label, it is " + SealLayout.DISPLAY_CHOICE.width());
         helper.assertTrue(inner.width() >= 200, "The reference panel should keep room for its name and the display choice");
         helper.succeed();
     }
 
     /**
-     * The entry grid and the icon grid take their pages, and their cells fit the page. The icon grid is centred in the page.
+     * The chooser's grid is centred in the page, and it fits the page's inner area.
      */
     public static void sealGridsFillTheirPage(GameTestHelper helper) {
         Box page = SealLayout.PAGE_INNER;
-        int pickerRight = SealLayout.PICKER_X + SealLayout.PICKER_WIDTH;
-        int pickerBottom = SealLayout.PICKER_Y + SealLayout.PICKER_ROWS * SealLayout.SLOT;
-        helper.assertTrue(page.contains(new Box(SealLayout.PICKER_X, SealLayout.PICKER_Y, SealLayout.PICKER_WIDTH,
-                        SealLayout.PICKER_ROWS * SealLayout.SLOT)),
-                "The icon grid should sit inside the page");
-        helper.assertTrue(SealLayout.PICKER_X - page.x() == page.right() - pickerRight, "The icon grid should be centred in the page");
-        helper.assertTrue(pickerBottom <= page.bottom(), "The icon grid should not run past the page");
-
-        helper.assertTrue(page.contains(SealLayout.CHOOSER_GRID), "The chooser's grid should sit inside the page");
-        helper.assertTrue(SealLayout.PICKER_X - page.x() == page.right() - (SealLayout.PICKER_X + SealLayout.PICKER_WIDTH),
-                "The grids should share the centre of the page");
+        Box grid = SealLayout.CHOOSER_GRID;
+        helper.assertTrue(page.contains(grid), "The chooser's grid should sit inside the page");
+        helper.assertTrue(grid.x() - page.x() == page.right() - grid.right(), "The chooser's grid should be centred in the page");
         helper.succeed();
     }
 
     /**
-     * The chooser's parts sit inside the page's inner area, do not overlap, and keep the pad between them. The container option is tall enough
-     * for its icon, and the grid shows whole rows.
+     * The chooser is the search and then the grid, with a pad between them, the grid shows four whole rows, and both fit the page's inner area and do
+     * not overlap. The page's inner area has room for the search, the pad and the grid.
      */
     public static void sealChooserPageFits(GameTestHelper helper) {
         Box inner = SealLayout.PAGE_INNER;
@@ -233,9 +225,11 @@ public class SealLayoutGameTests {
                 helper.assertTrue(!CHOOSER_PARTS.get(first).overlaps(CHOOSER_PARTS.get(second)), "The chooser parts should not overlap");
             }
         }
-        helper.assertTrue(SealLayout.CHOOSER_OPTION.height() >= SealLayout.ICON, "The container option should be tall enough for its icon");
+        helper.assertTrue(SealLayout.CHOOSER_GRID.y() - SealLayout.CHOOSER_SEARCH.bottom() == SealLayout.PAD,
+                "The grid should sit a pad under the search");
+        helper.assertTrue(SealLayout.CHOOSER_ROWS == 4, "The chooser's grid should show four rows, it shows " + SealLayout.CHOOSER_ROWS);
         helper.assertTrue(SealLayout.CHOOSER_GRID.height() == SealLayout.CHOOSER_ROWS * SealLayout.SLOT, "The chooser's grid should show whole rows");
-        helper.assertTrue(SealLayout.CHOOSER_GRID.width() == SealLayout.PICKER_WIDTH, "The chooser's grid should keep the width of the icon grid");
+        helper.assertTrue(SealLayout.CHOOSER_GRID.width() == SealLayout.PICKER_WIDTH, "The chooser's grid should keep the width of the scrolling grid");
         helper.succeed();
     }
 

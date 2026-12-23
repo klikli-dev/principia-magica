@@ -56,7 +56,7 @@ public class SealScrollGameTests {
      */
     public static void itemGridKeepsItsScrollWhenItsEntriesChange(GameTestHelper helper) {
         int columns = SealLayout.PICKER_COLUMNS;
-        int rows = SealLayout.PICKER_ROWS;
+        int rows = SealLayout.CHOOSER_ROWS;
         SealItemGrid grid = grid(10, 10);
         grid.setEntries(items((rows + 8) * columns));
 
@@ -115,7 +115,7 @@ public class SealScrollGameTests {
     }
 
     private static SealItemGrid grid(int x, int y) {
-        return new SealItemGrid(x, y, SealLayout.PICKER_COLUMNS, SealLayout.PICKER_ROWS, stack -> {
+        return new SealItemGrid(x, y, SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> {
         });
     }
 

@@ -18,7 +18,7 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemTagAttributeTy
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
-import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -36,8 +36,8 @@ import java.util.Optional;
  * attribute type. Add takes the selected candidate, and Not takes it inverted. The rules are a scrolling list, and the selected rule can be
  * inverted or removed. The server accepts a rule only if the library offers it for the reference.
  * <p>
- * The display choice sits at the reference panel's right. Its popup is the chooser: the container option first, then a searchable grid of the items
- * that pass the rules. The chooser replaces the page, with a back button.
+ * The display choice sits at the reference panel's right. Its popup is the chooser: a search, then a grid of the items that pass the rules. The
+ * chooser replaces the page, with a back button.
  */
 final class SealAttributesPage extends SealPage {
 
@@ -109,15 +109,23 @@ final class SealAttributesPage extends SealPage {
         this.addText(SealLayout.REFERENCE_COUNT, count, Component.translatable("gui.principiamagica.seal.attributes.count.tooltip"));
 
         ItemStack picked = screen.pickedDisplay().orElse(ItemStack.EMPTY);
-        boolean held = screen.held();
-        Component label = picked.isEmpty()
-                ? Component.translatable(held ? "gui.principiamagica.seal.display.held_label" : "gui.principiamagica.seal.display.container")
-                : picked.getHoverName();
         SealChoice choice = this.add(new SealChoice(this.x(SealLayout.DISPLAY_CHOICE.x()), this.y(SealLayout.DISPLAY_CHOICE.y()),
-                SealLayout.DISPLAY_CHOICE.width(), SealLayout.DISPLAY_CHOICE.height(), () -> picked, GuiStyles.sprite("icon_contents"),
-                Component.translatable("gui.principiamagica.seal.display.caption"), label, false,
-                () -> screen.update(state -> state.displayChooser = true)));
-        choice.explain(Component.translatable(held ? "gui.principiamagica.seal.display.tooltip.held" : "gui.principiamagica.seal.display.tooltip"));
+                SealLayout.DISPLAY_CHOICE.width(), SealLayout.DISPLAY_CHOICE.height(), picked, GuiStyles.sprite("icon_contents"),
+                Component.translatable("gui.principiamagica.seal.display.title"), screen::openDisplayChooser));
+        choice.explain(displayTooltip(picked));
+    }
+
+    /**
+     * The display button's tooltip: its title, what the seal shows now, and how to change it.
+     */
+    private static Component displayTooltip(ItemStack picked) {
+        Component shown = picked.isEmpty() ? Component.translatable("gui.principiamagica.seal.display.shows_container") : picked.getHoverName();
+        return Component.empty()
+                .append(Component.translatable("gui.principiamagica.seal.display.title").withStyle(ChatFormatting.BOLD))
+                .append(Component.literal("\n"))
+                .append(shown)
+                .append(Component.literal("\n"))
+                .append(Component.translatable("gui.principiamagica.seal.display.choose"));
     }
 
     /**
@@ -213,45 +221,40 @@ final class SealAttributesPage extends SealPage {
     }
 
     /**
-     * The display chooser: the search, the container option, one line of hint, and the grid of items that pass the rules. The grid's entries
-     * come from the screen, which matches them over ticks while the chooser is open.
+     * The display chooser: the search, then the grid of items that pass the rules. The grid's entries and its message come from the screen,
+     * which matches the candidates over ticks while the chooser is open.
      * <p>
-     * The container option and the items are one radio group: the current choice is highlighted, and a click applies it and keeps the chooser
-     * open. The seal's display then updates from the server's config, and Back or Escape closes the chooser.
+     * A click on an item shows it, and a click on the item that is shown already clears the choice, so the seal shows the container again. The
+     * chooser stays open; Back or Escape closes it. The search keeps its text, cursor and focus across the rebuild that the new display brings.
      */
     private void buildChooser(SealScreen screen, SealScreen.Ui ui) {
-        SealConfig config = this.config();
+        ItemStack shown = this.config().shown();
         this.addTitle(Component.translatable("gui.principiamagica.seal.display.title"), SealLayout.BACK_BUTTON.x() - SealLayout.PAD);
         this.textButton(SealLayout.BACK_BUTTON, Component.translatable("gui.principiamagica.seal.nav.back"),
                 Component.translatable("gui.principiamagica.seal.nav.back.tooltip"), true, () -> screen.update(state -> state.displayChooser = false));
         this.addFrame(SealLayout.PAGE);
 
         SealLayout.Box search = SealLayout.CHOOSER_SEARCH;
-        EditBox box = this.add(new SealSearchField(this.x(search.x()), this.y(search.y()), search.width(), search.height(),
+        SealSearchField box = this.add(new SealSearchField(this.x(search.x()), this.y(search.y()), search.width(), search.height(),
                 Component.translatable("gui.principiamagica.seal.display.search")));
         box.setHint(Component.translatable("gui.principiamagica.seal.display.search.hint"));
         box.setMaxLength(48);
         box.setValue(ui.search);
+        box.setCursorPosition(Math.min(ui.searchCursor, box.getValue().length()));
         box.setResponder(screen::searchChanged);
-
-        SealLayout.Box option = SealLayout.CHOOSER_OPTION;
-        this.add(new SealChoice(this.x(option.x()), this.y(option.y()), option.width(), option.height(), () -> ItemStack.EMPTY,
-                GuiStyles.sprite("icon_contents"), null, Component.translatable("gui.principiamagica.seal.display.container"),
-                config.shown().isEmpty(), () -> this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0, ItemStack.EMPTY))))
-                .explain(Component.translatable("gui.principiamagica.seal.display.container.tooltip"));
-
-        SealLayout.Box hint = SealLayout.CHOOSER_HINT;
-        this.add(new LabelWidget(this.x(hint.x()), this.y(hint.y()), hint.width(), hint.height(), () -> screen.chooserHint())
-                .withStyle(this.style)
-                .withMaxLines(1));
+        screen.setSearchField(box);
 
         SealLayout.Box grid = SealLayout.CHOOSER_GRID;
-        ItemStack shown = config.shown();
         int gridX = this.x(grid.x());
         int gridY = this.y(grid.y());
         SealItemGrid items = screen.keepScrolling(SealScreen.Scrolling.CHOOSER, gridX, gridY, () -> new SealItemGrid(gridX, gridY,
-                SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0, stack))));
+                SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> {
+                }));
+        // The kept grid keeps its scroll, but takes the current pick and highlight with every build.
+        items.setOnPick(stack -> this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0,
+                ItemStack.isSameItemSameComponents(stack, shown) ? ItemStack.EMPTY : stack)));
         items.setHighlighted(stack -> !shown.isEmpty() && ItemStack.isSameItemSameComponents(stack, shown));
+        items.setMessage(screen.chooserMessage());
         items.setEntries(screen.chooserEntries());
         items.widgets().forEach(this::add);
         screen.setChooserGrid(items);

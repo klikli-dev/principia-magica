@@ -19,9 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A button that shows a choice: an icon at its left, a label next to it, and an optional caption above the label. The icon is an item, or
- * the golem GUI's sprite for a choice that is no item. A selected choice is highlighted. The label is cut to the button's width, and the
- * tooltip shows the full text.
+ * A button with an icon at its left and a label next to it: the item the choice shows, or the golem GUI's sprite when the item is empty. The
+ * label is cut to the button's width, and the tooltip shows the full text.
  */
 final class SealChoice extends AbstractWidget {
 
@@ -34,57 +33,38 @@ final class SealChoice extends AbstractWidget {
      */
     static final int INSET = 4;
 
-    private final IconSource stack;
+    private final ItemStack shown;
     private final @Nullable GuiSprite sprite;
-    private final @Nullable Component caption;
     private final Component label;
-    private final boolean selected;
     private final Runnable onPress;
 
     /**
-     * The icon of a choice: an item, or a sprite when the item is empty.
+     * @param x       the left edge
+     * @param y       the top edge
+     * @param width   the width
+     * @param height  the height
+     * @param shown   the item the button shows, or empty for {@code sprite}
+     * @param sprite  the sprite the button shows when the item is empty, or null
+     * @param label   the button's text
+     * @param onPress what a click does
      */
-    @FunctionalInterface
-    interface IconSource {
-        ItemStack get();
-    }
-
-    /**
-     * @param x        the left edge
-     * @param y        the top edge
-     * @param width    the width
-     * @param height   the height
-     * @param stack    the item the choice shows, or empty for {@code sprite}
-     * @param sprite   the sprite the choice shows when the item is empty, or null
-     * @param caption  a small line above the label, or null for none
-     * @param label    the choice's text
-     * @param selected whether the choice is the current one
-     * @param onPress  what a click does
-     */
-    SealChoice(int x, int y, int width, int height, IconSource stack, @Nullable GuiSprite sprite, @Nullable Component caption, Component label,
-               boolean selected, Runnable onPress) {
+    SealChoice(int x, int y, int width, int height, ItemStack shown, @Nullable GuiSprite sprite, Component label, Runnable onPress) {
         super(x, y, width, height, label);
-        this.stack = stack;
+        this.shown = shown;
         this.sprite = sprite;
-        this.caption = caption;
         this.label = label;
-        this.selected = selected;
         this.onPress = onPress;
     }
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        boolean hovered = this.active && this.isMouseOver(mouseX, mouseY);
-        GuiSprite background = !this.active ? GuiStyles.sprite("button_disabled") : hovered ? GuiStyles.sprite("button_hover") : GuiStyles.sprite("button");
+        boolean hovered = this.isMouseOver(mouseX, mouseY);
+        GuiSprite background = hovered ? GuiStyles.sprite("button_hover") : GuiStyles.sprite("button");
         background.extractRenderState(graphics, this.getX(), this.getY(), this.getWidth(), this.getHeight());
-        if (this.selected) {
-            graphics.fill(this.getX() + 1, this.getY() + 1, this.getX() + this.getWidth() - 1, this.getY() + this.getHeight() - 1, GuiStyles.ROW_HIGHLIGHT);
-        }
 
         int iconY = this.getY() + (this.getHeight() - ICON) / 2;
-        ItemStack shown = this.stack.get();
-        if (!shown.isEmpty()) {
-            graphics.item(shown, this.getX() + INSET, iconY);
+        if (!this.shown.isEmpty()) {
+            graphics.item(this.shown, this.getX() + INSET, iconY);
         } else if (this.sprite != null) {
             this.sprite.extractRenderState(graphics, this.getX() + INSET, iconY, ICON, ICON);
         }
@@ -92,23 +72,13 @@ final class SealChoice extends AbstractWidget {
         Font font = Minecraft.getInstance().font;
         int textX = this.getX() + INSET + ICON + INSET;
         int textWidth = this.getX() + this.getWidth() - INSET - textX;
-        int color = this.active ? GuiStyles.TEXT_PRIMARY : GuiStyles.TEXT_DISABLED;
-        if (this.caption == null) {
-            String shownLabel = font.plainSubstrByWidth(this.label.getString(), textWidth);
-            graphics.text(font, shownLabel, textX, this.getY() + (this.getHeight() - 8) / 2, color, false);
-        } else {
-            String shownCaption = font.plainSubstrByWidth(this.caption.getString(), textWidth);
-            String shownLabel = font.plainSubstrByWidth(this.label.getString(), textWidth);
-            graphics.text(font, shownCaption, textX, this.getY() + 3, GuiStyles.TEXT_SECONDARY, false);
-            graphics.text(font, shownLabel, textX, this.getY() + this.getHeight() - 3 - 8, color, false);
-        }
+        String shownLabel = font.plainSubstrByWidth(this.label.getString(), textWidth);
+        graphics.text(font, shownLabel, textX, this.getY() + (this.getHeight() - 8) / 2, GuiStyles.TEXT_PRIMARY, false);
     }
 
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        if (this.active) {
-            this.onPress.run();
-        }
+        this.onPress.run();
     }
 
     /**

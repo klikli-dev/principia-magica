@@ -90,6 +90,14 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
          */
         String search = "";
         /**
+         * The cursor of the search field, kept across rebuilds. A large value puts it at the end of the text.
+         */
+        int searchCursor;
+        /**
+         * Whether the search field had the focus, so the rebuilt chooser gives it back. A click on an item focuses the grid, which counts too.
+         */
+        boolean searchFocused;
+        /**
          * The number of rules the Attributes list last showed. A rule added since then is scrolled into view.
          */
         int seenRules;
@@ -115,6 +123,10 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      * The grid of the open display chooser, which the matching refreshes. Null while the chooser is closed.
      */
     private @Nullable SealItemGrid chooserGrid;
+    /**
+     * The search field of the open chooser. Null while the chooser is closed, and the field is new with every build of the chooser.
+     */
+    private @Nullable SealSearchField searchField;
 
     public SealScreen(SealMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, WIDTH, HEIGHT);
@@ -125,6 +137,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     @Override
     protected void init() {
         super.init();
+        this.captureSearch();
         this.pages.clear();
         this.chooserGrid = null;
         this.builtDisplay = this.display();
@@ -159,6 +172,42 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
 
         this.tabs = new TabHost(this, panel, tabs, this::selectTab, style);
         this.tabs.select(this.ui.tab);
+        if (this.ui.displayChooser && this.ui.searchFocused && this.searchField != null) {
+            this.setFocused(this.searchField);
+        }
+    }
+
+    /**
+     * Keeps the open chooser's search before the screen is rebuilt: its text, its cursor and whether it had the focus. The grid counts as the
+     * field's focus, since a click on an item focuses the grid, and the field takes the focus back after the rebuild.
+     */
+    private void captureSearch() {
+        if (this.searchField == null) {
+            return;
+        }
+
+        this.ui.search = this.searchField.getValue();
+        this.ui.searchCursor = this.searchField.getCursorPosition();
+        this.ui.searchFocused = this.getFocused() == this.searchField || this.getFocused() == this.chooserGrid;
+        this.searchField = null;
+    }
+
+    /**
+     * Sets the search field of the chooser that is being built, so it can keep its focus and cursor.
+     */
+    void setSearchField(SealSearchField field) {
+        this.searchField = field;
+    }
+
+    /**
+     * Opens the display chooser with its search focused, at the end of the search text.
+     */
+    void openDisplayChooser() {
+        this.update(state -> {
+            state.displayChooser = true;
+            state.searchFocused = true;
+            state.searchCursor = Integer.MAX_VALUE;
+        });
     }
 
     /**
@@ -203,6 +252,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     private void refreshChooser() {
         if (this.chooserGrid != null) {
             this.chooserGrid.setEntries(this.chooserEntries());
+            this.chooserGrid.setMessage(this.chooserMessage());
         }
     }
 
@@ -226,26 +276,20 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * @return the chooser's hint: why nothing can be picked, or nothing while items are shown
+     * The message the chooser's grid shows while it has no items to show. It decides by the matches, not by the search: a search that filters
+     * every match out shows nothing, since the matches exist.
+     *
+     * @return why there is nothing to pick, or null when the matches exist
      */
-    Component chooserHint() {
-        if (this.held()) {
-            return Component.translatable("gui.principiamagica.seal.display.hint.held");
-        }
-
-        if (this.config().attributes().rules().isEmpty()) {
-            return Component.translatable("gui.principiamagica.seal.display.hint.no_rules");
-        }
-
-        if (this.matchJob != null && !this.matchJob.done()) {
-            return Component.translatable("gui.principiamagica.seal.display.hint.matching");
-        }
-
-        if (this.chooserEntries().isEmpty()) {
-            return Component.translatable("gui.principiamagica.seal.display.hint.no_match");
-        }
-
-        return Component.empty();
+    @Nullable Component chooserMessage() {
+        boolean hasMatches = this.matchJob != null && !this.matchJob.matched().isEmpty();
+        boolean finished = this.matchJob != null && this.matchJob.done();
+        return switch (SealChooserMessage.of(!this.config().attributes().rules().isEmpty(), hasMatches, finished)) {
+            case NONE -> null;
+            case NO_RULES -> Component.translatable("gui.principiamagica.seal.display.hint.no_rules");
+            case CHECKING -> Component.translatable("gui.principiamagica.seal.display.hint.matching");
+            case NO_MATCH -> Component.translatable("gui.principiamagica.seal.display.hint.no_match");
+        };
     }
 
     /**
@@ -356,13 +400,6 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * @return whether the settings are those of a seal in the player's inventory, not of a placed one
-     */
-    boolean held() {
-        return this.menu.target() instanceof SealTarget.Held;
-    }
-
-    /**
      * An area of the screen that takes a dropped item: a slot cell that takes items, and the edit the drop becomes.
      *
      * @param area the area of the cell, in screen coordinates
@@ -420,7 +457,12 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             }
         }
 
-        return super.mouseClicked(event, doubleClick);
+        boolean handled = super.mouseClicked(event, doubleClick);
+        if (handled && this.ui.displayChooser && this.searchField != null && this.chooserGrid != null && this.chooserGrid.isMouseOver(event.x(), event.y())) {
+            // A click on the grid focuses the grid, so the search field takes the focus back: typing goes on in the search.
+            this.setFocused(this.searchField);
+        }
+        return handled;
     }
 
     /**

@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.seal.SealDisplay;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.content.seal.client.SealCandidates;
+import com.klikli_dev.principiamagica.content.seal.client.SealChooserMessage;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.logging.LogUtils;
@@ -256,6 +257,20 @@ public class SealDisplayGameTests {
         SealCandidates.Job kept = SealCandidates.jobFor(filled, new AttributeFilterState(ItemStack.EMPTY, AttributeFilterMode.MATCH_ANY, List.of(planks)),
                 helper.getLevel());
         helper.assertTrue(kept == filled, "The same rules should keep the finished job, so the chooser does not match again");
+        helper.succeed();
+    }
+
+    /**
+     * The chooser's grid says why it is empty: no rules, still checking, or no match. It says nothing while the matches exist, even when the
+     * search filters them all out, since the search is not part of the decision.
+     */
+    public static void sealChooserMessageFollowsTheMatches(GameTestHelper helper) {
+        helper.assertTrue(SealChooserMessage.of(false, false, false) == SealChooserMessage.NO_RULES, "Without rules the chooser says to add a rule");
+        helper.assertTrue(SealChooserMessage.of(false, true, true) == SealChooserMessage.NO_RULES, "Without rules the chooser says to add a rule, whatever the matches");
+        helper.assertTrue(SealChooserMessage.of(true, false, false) == SealChooserMessage.CHECKING, "While the matching runs with nothing found, the chooser says it is checking");
+        helper.assertTrue(SealChooserMessage.of(true, false, true) == SealChooserMessage.NO_MATCH, "A finished matching with nothing found says no item passes");
+        helper.assertTrue(SealChooserMessage.of(true, true, false) == SealChooserMessage.NONE, "Matches found while checking show no message");
+        helper.assertTrue(SealChooserMessage.of(true, true, true) == SealChooserMessage.NONE, "Matches found show no message");
         helper.succeed();
     }
 
