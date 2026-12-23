@@ -114,17 +114,17 @@ public class StylusGameTests {
     public static void containerLinkCycles(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 2, 1);
 
-        Workplace workplace = StylusActions.cycleLink(Workplace.EMPTY, pos, Direction.UP);
+        Workplace workplace = StylusActions.cycleLink(Workplace.EMPTY, pos, Direction.UP, ContainerRole.DEFAULT_CYCLE);
         helper.assertTrue(workplace.links().size() == 1, "First cycle should add a link");
         helper.assertTrue(workplace.links().get(0).role() == ContainerRole.SUPPLY, "New link should start as SUPPLY");
 
-        workplace = StylusActions.cycleLink(workplace, pos, Direction.NORTH);
+        workplace = StylusActions.cycleLink(workplace, pos, Direction.NORTH, ContainerRole.DEFAULT_CYCLE);
         helper.assertTrue(workplace.links().get(0).role() == ContainerRole.DEPOSIT, "Second cycle should be DEPOSIT");
 
-        workplace = StylusActions.cycleLink(workplace, pos, Direction.UP);
+        workplace = StylusActions.cycleLink(workplace, pos, Direction.UP, ContainerRole.DEFAULT_CYCLE);
         helper.assertTrue(workplace.links().get(0).role() == ContainerRole.BOTH, "Third cycle should be BOTH");
 
-        workplace = StylusActions.cycleLink(workplace, pos, Direction.UP);
+        workplace = StylusActions.cycleLink(workplace, pos, Direction.UP, ContainerRole.DEFAULT_CYCLE);
         helper.assertTrue(workplace.links().isEmpty(), "Fourth cycle should remove the link");
         helper.assertTrue(workplace.initialized(), "Link edits should mark the workplace initialized");
 
@@ -137,7 +137,7 @@ public class StylusGameTests {
      */
     public static void removeLinkKeepsFootprint(GameTestHelper helper) {
         BlockPos chest = helper.absolutePos(new BlockPos(2, 2, 1));
-        Workplace workplace = StylusActions.cycleLink(Workplace.EMPTY, chest, Direction.UP)
+        Workplace workplace = StylusActions.cycleLink(Workplace.EMPTY, chest, Direction.UP, ContainerRole.DEFAULT_CYCLE)
                 .withFootprints(List.of(WorkFootprint.ofBox(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(4, 1, 4)))));
 
         Optional<Workplace> removed = StylusActions.removeLink(workplace, chest);
@@ -572,8 +572,8 @@ public class StylusGameTests {
         Workplace workplace = Workplace.EMPTY;
         ContainerRole expected = null;
         for (int step = 0; step < 4; step++) {
-            ContainerRole next = StylusClick.nextRole(expected);
-            workplace = StylusActions.cycleLink(workplace, pos, Direction.UP);
+            ContainerRole next = StylusClick.nextRole(expected, ContainerRole.DEFAULT_CYCLE);
+            workplace = StylusActions.cycleLink(workplace, pos, Direction.UP, ContainerRole.DEFAULT_CYCLE);
             ContainerRole stored = workplace.links().isEmpty() ? null : workplace.links().get(0).role();
             helper.assertTrue(stored == next, "Step " + step + " should store " + next + ", got " + stored);
             expected = next;

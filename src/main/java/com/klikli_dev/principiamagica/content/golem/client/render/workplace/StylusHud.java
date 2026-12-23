@@ -166,7 +166,7 @@ public final class StylusHud {
         }
 
         if (container != null) {
-            return containerHints(container);
+            return containerHints(container, StylusClick.linkRoles(golem.getJob()));
         }
 
         if (WorkplaceTargeting.targetedZone(minecraft) != null) {
@@ -180,13 +180,13 @@ public final class StylusHud {
      * The hints of a container under the crosshair, in the order of the click: the missing warning if it is gone, the plain click
      * (sets the next role, or unlinks after both), and the sneak-click that unlinks if it is linked.
      */
-    private static List<InfoRow> containerHints(TargetedContainer container) {
+    private static List<InfoRow> containerHints(TargetedContainer container, List<ContainerRole> roles) {
         List<InfoRow> hints = new ArrayList<>();
         if (container.missing()) {
             hints.add(problem(Component.translatable("gui.principiamagica.golem.missing_container")));
         }
 
-        ContainerRole next = StylusClick.nextRole(container.role());
+        ContainerRole next = StylusClick.nextRole(container.role(), roles);
         if (next == null) {
             hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.unlink", KeyCombo.RIGHT_CLICK.component())));
         } else {

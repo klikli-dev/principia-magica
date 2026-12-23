@@ -373,6 +373,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("subtitles.principiamagica.stylus.link_supply", "Supply container linked");
         this.add("subtitles.principiamagica.stylus.link_deposit", "Deposit container linked");
         this.add("subtitles.principiamagica.stylus.link_both", "Container linked");
+        this.add("subtitles.principiamagica.stylus.link_sorted", "Sorted container linked");
+        this.add("subtitles.principiamagica.stylus.link_catch_all", "Catch-all container linked");
         this.add("subtitles.principiamagica.stylus.unlink", "Container unlinked");
         this.add("subtitles.principiamagica.stylus.fail", "Stylus fails");
         this.add("subtitles.principiamagica.libation_slab.dissolving", "Item dissolving");
@@ -705,6 +707,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.role.supply", "Supply");
         this.add("hud.principiamagica.stylus.role.deposit", "Deposit");
         this.add("hud.principiamagica.stylus.role.both", "Both");
+        this.add("hud.principiamagica.stylus.role.sorted", "Sorted");
+        this.add("hud.principiamagica.stylus.role.catch_all", "Catch-all");
         this.add("hud.principiamagica.stylus.not_linked", "Not linked");
         this.add("hud.principiamagica.stylus.pending_corner", "Corner pending");
         this.add("hud.principiamagica.stylus.moving_corner", "Moving corner");
@@ -888,6 +892,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("golem_role.principiamagica.supply", "Supply");
         this.add("golem_role.principiamagica.deposit", "Deposit");
         this.add("golem_role.principiamagica.both", "Supply and deposit");
+        this.add("golem_role.principiamagica.sorted", "Sorted: holds the items it already contains");
+        this.add("golem_role.principiamagica.catch_all", "Catch-all: takes any item");
 
         this.add("message.principiamagica.golem.job_removed", "Axiom removed");
         this.add("message.principiamagica.golem.job_swapped", "Axiom swapped, previous axiom returned");

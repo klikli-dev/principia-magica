@@ -16,6 +16,8 @@ public final class LinkRenderer {
     public static final int SUPPLY_COLOR = 0x3366FF;
     public static final int DEPOSIT_COLOR = 0xFF8800;
     public static final int BOTH_COLOR = 0x33FF55;
+    public static final int SORTED_COLOR = 0xB35CFF;
+    public static final int CATCH_ALL_COLOR = 0xFFE14D;
     public static final int MISSING_COLOR = 0xFF5555;
 
     private LinkRenderer() {
@@ -52,6 +54,8 @@ public final class LinkRenderer {
             case SUPPLY -> SUPPLY_COLOR;
             case DEPOSIT -> DEPOSIT_COLOR;
             case BOTH -> BOTH_COLOR;
+            case SORTED -> SORTED_COLOR;
+            case CATCH_ALL -> CATCH_ALL_COLOR;
         };
     }
 
@@ -60,6 +64,8 @@ public final class LinkRenderer {
             case SUPPLY -> WorkplaceGeometry.Glyph.PLUS;
             case DEPOSIT -> WorkplaceGeometry.Glyph.CROSS;
             case BOTH -> WorkplaceGeometry.Glyph.STAR;
+            case SORTED -> WorkplaceGeometry.Glyph.BARS;
+            case CATCH_ALL -> WorkplaceGeometry.Glyph.DIAMOND;
         };
     }
 }

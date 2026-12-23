@@ -205,6 +205,16 @@ public final class WorkplaceGeometry {
             this.segment(this.ribbons, centre.add(-diagonal, -diagonal, 0.0), centre.add(diagonal, diagonal, 0.0), width, argb);
             this.segment(this.ribbons, centre.add(-diagonal, diagonal, 0.0), centre.add(diagonal, -diagonal, 0.0), width, argb);
         }
+        if (glyph == Glyph.BARS) {
+            this.segment(this.ribbons, centre.add(-half, -half * 0.4, 0.0), centre.add(half, -half * 0.4, 0.0), width, argb);
+            this.segment(this.ribbons, centre.add(-half, half * 0.4, 0.0), centre.add(half, half * 0.4, 0.0), width, argb);
+        }
+        if (glyph == Glyph.DIAMOND) {
+            Vec3[] corners = {centre.add(-half, 0.0, 0.0), centre.add(0.0, -half, 0.0), centre.add(half, 0.0, 0.0), centre.add(0.0, half, 0.0)};
+            for (int i = 0; i < corners.length; i++) {
+                this.segment(this.ribbons, corners[i], corners[(i + 1) % corners.length], width, argb);
+            }
+        }
     }
 
     private float width(Vec3 point) {
@@ -250,6 +260,10 @@ public final class WorkplaceGeometry {
     public enum Glyph {
         PLUS,
         CROSS,
-        STAR
+        STAR,
+        /** Two parallel bars, the sorted containers. */
+        BARS,
+        /** A diamond, the catch-all containers. */
+        DIAMOND
     }
 }

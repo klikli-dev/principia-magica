@@ -77,6 +77,10 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_SUPPLY = register("stylus.link_supply");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_DEPOSIT = register("stylus.link_deposit");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_BOTH = register("stylus.link_both");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_SORTED = register("stylus.link_sorted");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_CATCH_ALL = register("stylus.link_catch_all");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_UNLINK = register("stylus.unlink");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_FAIL = register("stylus.fail");
 

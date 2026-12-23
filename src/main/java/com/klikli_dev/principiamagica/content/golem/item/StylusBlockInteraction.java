@@ -120,7 +120,7 @@ final class StylusBlockInteraction {
                 : workplace;
         int removed = workplace.links().size() - pruned.links().size();
 
-        Workplace updated = StylusActions.cycleLink(pruned, pos, side);
+        Workplace updated = StylusActions.cycleLink(pruned, pos, side, StylusClick.linkRoles(golem.getJob()));
         golem.updateWorkplace(current -> updated);
         golem.getBrain().eraseMemory(MemoryModuleTypeRegistry.RESTOCK_COOLDOWN.value());
         golem.getBrain().eraseMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value());
@@ -198,6 +198,8 @@ final class StylusBlockInteraction {
             case SUPPLY -> SoundRegistry.STYLUS_LINK_SUPPLY.get();
             case DEPOSIT -> SoundRegistry.STYLUS_LINK_DEPOSIT.get();
             case BOTH -> SoundRegistry.STYLUS_LINK_BOTH.get();
+            case SORTED -> SoundRegistry.STYLUS_LINK_SORTED.get();
+            case CATCH_ALL -> SoundRegistry.STYLUS_LINK_CATCH_ALL.get();
         };
     }
 }

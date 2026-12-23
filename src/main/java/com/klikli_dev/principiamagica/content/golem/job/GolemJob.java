@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.job;
 import com.google.common.collect.ImmutableList;
 import com.klikli_dev.principiamagica.content.golem.ai.JobBehaviours;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.server.level.ServerLevel;
 import com.mojang.datafixers.util.Pair;
@@ -32,6 +33,14 @@ public interface GolemJob {
      */
     default List<JobOption> options() {
         return List.of();
+    }
+
+    /**
+     * The container roles a stylus click cycles through for this job, in click order. A link of another role is not used by the job, and
+     * the next click moves it into this cycle, see {@link ContainerRole#cycleNext}.
+     */
+    default List<ContainerRole> linkRoles() {
+        return ContainerRole.DEFAULT_CYCLE;
     }
 
     /**

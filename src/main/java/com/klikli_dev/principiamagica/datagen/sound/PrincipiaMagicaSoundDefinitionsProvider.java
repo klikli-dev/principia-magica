@@ -243,6 +243,14 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                 .subtitle("subtitles.principiamagica.stylus.link_both")
                 .with(event(SoundEvents.NOTE_BLOCK_CHIME.value())));
 
+        add(SoundRegistry.STYLUS_LINK_SORTED, definition()
+                .subtitle("subtitles.principiamagica.stylus.link_sorted")
+                .with(event(SoundEvents.ITEM_FRAME_ADD_ITEM)));
+
+        add(SoundRegistry.STYLUS_LINK_CATCH_ALL, definition()
+                .subtitle("subtitles.principiamagica.stylus.link_catch_all")
+                .with(event(SoundEvents.CHEST_OPEN)));
+
         add(SoundRegistry.STYLUS_UNLINK, definition()
                 .subtitle("subtitles.principiamagica.stylus.unlink")
                 .with(event(SoundEvents.NOTE_BLOCK_BASS.value()).pitch(0.6F)));
