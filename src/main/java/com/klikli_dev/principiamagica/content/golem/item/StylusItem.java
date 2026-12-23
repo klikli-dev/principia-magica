@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -77,7 +78,16 @@ public class StylusItem extends Item {
         }
 
         // The held stack, not the one passed in: in creative vanilla passes a copy, and changes to it are lost
-        return StylusEntityInteraction.interact(player.getItemInHand(hand), serverPlayer, golem);
+        ItemStack held = player.getItemInHand(hand);
+        if (player.isShiftKeyDown()) {
+            // Sneaking on another golem while one is selected shares storage with it, see SharedStorageActions
+            Optional<GolemEntity> selected = findSelectedGolem(serverPlayer, held);
+            if (selected.isPresent() && !selected.get().getUUID().equals(golem.getUUID())) {
+                return SharedStorageActions.toggle(serverPlayer, selected.get(), golem);
+            }
+        }
+
+        return StylusEntityInteraction.interact(held, serverPlayer, golem);
     }
 
     @Override
@@ -326,6 +336,7 @@ public class StylusItem extends Item {
 
         ItemStack stack = golem.toItemStack();
         stack.set(DataComponentRegistry.GOLEM_WORKPLACE.get(), StylusActions.stampDimension(workplace, level.dimension()));
+        golem.sharedStorage().ifPresent(storage -> stack.set(DataComponentRegistry.GOLEM_SHARED_STORAGE.get(), storage));
 
         level.playSound(null, golem.blockPosition(), golem.getSpec().material().value().sounds().pickUp().value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         golem.discard();
@@ -434,5 +445,6 @@ public class StylusItem extends Item {
 
         adder.accept(Component.translatable("tooltip.principiamagica.copper_stylus.hint_select", KeyCombo.RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
         adder.accept(Component.translatable("tooltip.principiamagica.copper_stylus.hint_pickup", KeyCombo.CROUCH_LEFT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
+        adder.accept(Component.translatable("tooltip.principiamagica.copper_stylus.hint_share", KeyCombo.CROUCH_RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

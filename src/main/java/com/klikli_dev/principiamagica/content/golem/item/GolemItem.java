@@ -40,6 +40,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
+import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
@@ -118,6 +119,12 @@ public class GolemItem extends Item implements GeoItem {
         Workplace stored = stack.get(DataComponentRegistry.GOLEM_WORKPLACE.get());
         if (stored != null) {
             golem.updateWorkplace(current -> StylusActions.forDimension(stored, serverLevel.dimension()));
+        }
+
+        // A golem that was a member of a shared storage when it was picked up is a member again
+        UUID sharedStorage = stack.get(DataComponentRegistry.GOLEM_SHARED_STORAGE.get());
+        if (sharedStorage != null) {
+            golem.attachSharedStorage(sharedStorage, golem.getWorkplace(serverLevel).orElse(Workplace.EMPTY).links());
         }
 
         GolemStorage storage = stack.get(DataComponentRegistry.GOLEM_STORAGE.get());
