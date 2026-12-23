@@ -115,11 +115,27 @@ public final class StorageItems {
     }
 
     /**
+     * A filtering seal of a container, with its position: the seal is where a standing order's amount is set.
+     *
+     * @param pos    the seal's block position
+     * @param config the seal's configuration, as it is now
+     */
+    public record FilteringSeal(BlockPos pos, SealConfig config) {
+    }
+
+    /**
      * The filtering seals of a container: every seal on an outward side of a half of the container, whose mode currently filters. Seals
      * look at their own block entity, so a seal's configuration is read as it is now. Only loaded chunks are read.
      */
     public static List<SealConfig> filtersOf(ServerLevel level, BlockPos key) {
-        List<SealConfig> filters = new ArrayList<>();
+        return filteringSeals(level, key).stream().map(FilteringSeal::config).toList();
+    }
+
+    /**
+     * The same seals as {@link #filtersOf}, each with its position, in the same order.
+     */
+    public static List<FilteringSeal> filteringSeals(ServerLevel level, BlockPos key) {
+        List<FilteringSeal> filters = new ArrayList<>();
         for (BlockPos half : halves(level, key)) {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 BlockPos sealPos = half.relative(facing);
@@ -134,7 +150,7 @@ public final class StorageItems {
 
                 BlockEntity blockEntity = level.getBlockEntity(sealPos);
                 if (blockEntity instanceof SealBlockEntity seal && seal.config().filters()) {
-                    filters.add(seal.config());
+                    filters.add(new FilteringSeal(sealPos.immutable(), seal.config()));
                 }
             }
         }

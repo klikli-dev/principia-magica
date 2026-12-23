@@ -1,0 +1,51 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.workshop;
+
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The containers a workshop's orders may deliver to: the links of its shared storage, which the golems of the workshop share. The links are saved
+ * with the storage, so they are known while the golems are unloaded. A delivery place must be one of these links; an order or a setting that names
+ * another position is refused.
+ */
+public final class WorkshopDelivery {
+
+    private WorkshopDelivery() {
+    }
+
+    /**
+     * @return the linked container positions of the workshop's storage, in link order. Empty if the workshop has no live storage.
+     */
+    public static List<BlockPos> targets(ServerLevel level, Workshop workshop) {
+        return WorkshopBoards.liveStorage(level, workshop)
+                .flatMap(storage -> SharedStorages.of(level).links(storage))
+                .orElse(List.of())
+                .stream()
+                .map(ContainerLink::pos)
+                .distinct()
+                .toList();
+    }
+
+    /**
+     * @return whether the position is a delivery place of the workshop: one of its linked containers
+     */
+    public static boolean linked(ServerLevel level, Workshop workshop, BlockPos pos) {
+        return targets(level, workshop).contains(pos);
+    }
+
+    /**
+     * @return whether a delivery place is valid for the workshop: empty means the storage rules choose, and a position must be a linked container
+     */
+    public static boolean valid(ServerLevel level, Workshop workshop, Optional<BlockPos> delivery) {
+        return delivery.isEmpty() || linked(level, workshop, delivery.get());
+    }
+}

@@ -36,7 +36,9 @@ public final class WorkshopOrders {
         /** The workshop keeps as many orders as it can. */
         FULL,
         /** No tablet of the workshop, neither a loaded golem's nor a shelf's, makes the item. */
-        NO_RECIPE
+        NO_RECIPE,
+        /** The target is not a linked container of the workshop. Nothing was placed. */
+        BAD_TARGET
     }
 
     /**
@@ -69,6 +71,10 @@ public final class WorkshopOrders {
 
         if (found.get().orders().size() >= Workshop.MAX_ORDERS) {
             return new Placement(PlaceResult.FULL, Optional.empty());
+        }
+
+        if (!WorkshopDelivery.valid(level, found.get(), target)) {
+            return new Placement(PlaceResult.BAD_TARGET, Optional.empty());
         }
 
         OptionalInt perCraft = perCraftOf(level, found.get(), result);

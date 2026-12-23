@@ -1,0 +1,212 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.workshop.board;
+
+import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+
+/**
+ * The server side of the order board's actions. Each action is checked here before anything changes: the board must be in reach of the player, the
+ * board's workshop must exist, and the action must be one the player may take. Anyone who can use the board may order, cancel and pin favourites;
+ * only the workshop's owner may change its delivery place and its priority. Stale ids, unlinked containers and changed standing orders are refused,
+ * and nothing changes then.
+ */
+public final class WorkshopBoardActions {
+
+    /**
+     * How far a player may stand from a board to use it, squared. The same reach as a clay seal's settings.
+     */
+    public static final double MAX_DISTANCE_SQR = 8.0 * 8.0;
+
+    /**
+     * The outcome of an action.
+     */
+    public enum Outcome {
+        /** The action was done. */
+        DONE,
+        /** The action was NONE, or it does nothing. Nothing changed. */
+        NONE,
+        /** The player is not at the board, or the board is gone. Nothing changed. */
+        NO_BOARD,
+        /** The board has no workshop, so there is nothing to change. */
+        NO_WORKSHOP,
+        /** Only the workshop's owner may do this. Nothing changed. */
+        NOT_OWNER,
+        /** The order, or the standing order, is not there any more. Nothing changed. */
+        NOT_FOUND,
+        /** The action's values are not valid, for example an item that is no craftable of the workshop. Nothing changed. */
+        REFUSED,
+        /** No tablet of the workshop makes the item. Nothing changed. */
+        NO_RECIPE,
+        /** The workshop keeps as many orders as it can. Nothing changed. */
+        FULL,
+        /** The container is not a linked container of the workshop. Nothing changed. */
+        BAD_TARGET,
+        /** The standing order changed since the player saw it. Nothing changed. */
+        CHANGED,
+        /** The standing order's seal is not loaded or not there now. Nothing changed. */
+        UNLOADED
+    }
+
+    private WorkshopBoardActions() {
+    }
+
+    /**
+     * @return whether the player may use the board now: the board is an order board of the player's level, and the player is within reach of it
+     */
+    public static boolean inReach(ServerPlayer player, BlockPos board) {
+        return player.level().getBlockEntity(board) instanceof OrderBoardBlockEntity
+                && player.distanceToSqr(Vec3.atCenterOf(board)) <= MAX_DISTANCE_SQR;
+    }
+
+    /**
+     * Applies an action of the player at the board. Validates the board and the action, then changes the workshop, or changes nothing.
+     *
+     * @param player the player who asks
+     * @param board  the position of the board the player uses
+     * @param action the action
+     * @return the outcome
+     */
+    public static Outcome apply(ServerPlayer player, BlockPos board, WorkshopAction action) {
+        if (action.kind() == WorkshopAction.Kind.NONE) {
+            return Outcome.NONE;
+        }
+
+        if (!inReach(player, board)) {
+            return Outcome.NO_BOARD;
+        }
+
+        ServerLevel level = (ServerLevel) player.level();
+        Optional<Workshop> found = WorkshopBoards.at(level, board);
+        if (found.isEmpty()) {
+            return Outcome.NO_WORKSHOP;
+        }
+
+        Workshop workshop = found.get();
+        return switch (action.kind()) {
+            case NONE -> Outcome.NONE;
+            case PLACE_ORDER -> place(player, level, workshop, action);
+            case CANCEL_ORDER -> cancel(level, workshop, action);
+            case MOVE_TOP -> moveToTop(level, workshop, action);
+            case SET_FAVOURITE -> favourite(level, workshop, action);
+            case SET_DELIVERY -> delivery(player, level, workshop, action);
+            case SET_ORDERS_FIRST -> ordersFirst(player, level, workshop, action);
+            case SET_STANDING_AMOUNT -> standing(level, workshop, action);
+        };
+    }
+
+    private static Outcome place(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (action.item().isEmpty() || action.amount() < 1) {
+            return Outcome.REFUSED;
+        }
+
+        return switch (WorkshopOrders.place(level, workshop.id(), action.item(), action.amount(), action.pos(), Optional.of(player.getUUID())).result()) {
+            case PLACED -> Outcome.DONE;
+            case NO_WORKSHOP -> Outcome.NO_WORKSHOP;
+            case FULL -> Outcome.FULL;
+            case NO_RECIPE -> Outcome.NO_RECIPE;
+            case BAD_TARGET -> Outcome.BAD_TARGET;
+        };
+    }
+
+    private static Outcome cancel(ServerLevel level, Workshop workshop, WorkshopAction action) {
+        Optional<Order> open = openOrder(workshop, action);
+        if (open.isEmpty()) {
+            return Outcome.NOT_FOUND;
+        }
+
+        WorkshopOrders.cancel(level, workshop.id(), open.get().id());
+        return Outcome.DONE;
+    }
+
+    private static Outcome moveToTop(ServerLevel level, Workshop workshop, WorkshopAction action) {
+        Optional<Order> open = openOrder(workshop, action);
+        if (open.isEmpty()) {
+            return Outcome.NOT_FOUND;
+        }
+
+        WorkshopOrders.moveToTop(level, workshop.id(), open.get().id());
+        return Outcome.DONE;
+    }
+
+    /**
+     * Pins or unpins a favourite. Unpinning always works; pinning needs an item the workshop makes, so the list holds only what can be ordered.
+     */
+    private static Outcome favourite(ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (action.item().isEmpty()) {
+            return Outcome.REFUSED;
+        }
+
+        if (action.flag() && CraftableCounts.results(level, workshop).stream()
+                .noneMatch(result -> ItemStack.isSameItemSameComponents(result, action.item().copyWithCount(1)))) {
+            return Outcome.REFUSED;
+        }
+
+        Workshops.of(level).update(workshop.id(), current -> current.withSettings(current.settings().withFavourite(action.item().getItem(), action.flag())));
+        return Outcome.DONE;
+    }
+
+    private static Outcome delivery(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (!isOwner(player, workshop)) {
+            return Outcome.NOT_OWNER;
+        }
+
+        if (!WorkshopDelivery.valid(level, workshop, action.pos())) {
+            return Outcome.BAD_TARGET;
+        }
+
+        Workshops.of(level).update(workshop.id(), current -> current.withSettings(current.settings().withDelivery(action.pos())));
+        return Outcome.DONE;
+    }
+
+    private static Outcome ordersFirst(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (!isOwner(player, workshop)) {
+            return Outcome.NOT_OWNER;
+        }
+
+        Workshops.of(level).update(workshop.id(), current -> current.withSettings(current.settings().withOrdersFirst(action.flag())));
+        return Outcome.DONE;
+    }
+
+    private static Outcome standing(ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (action.pos().isEmpty() || action.item().isEmpty()) {
+            return Outcome.REFUSED;
+        }
+
+        return switch (StandingOrders.setAmount(level, workshop, action.pos().get(), action.index(), action.item(), action.expected(), action.amount())) {
+            case CHANGED -> Outcome.DONE;
+            case NOT_FOUND -> Outcome.UNLOADED;
+            case CHANGED_MEANWHILE -> Outcome.CHANGED;
+            case REFUSED -> Outcome.REFUSED;
+        };
+    }
+
+    /**
+     * Only the owner of the workshop changes its delivery and its priority. A workshop without an owner has no one who may.
+     */
+    public static boolean isOwner(ServerPlayer player, Workshop workshop) {
+        return workshop.owner().isPresent() && workshop.owner().get().equals(player.getUUID());
+    }
+
+    /**
+     * @return the open order the action names, or empty if it is not open: a finished order or an unknown id
+     */
+    private static Optional<Order> openOrder(Workshop workshop, WorkshopAction action) {
+        return action.order().flatMap(workshop::order);
+    }
+}

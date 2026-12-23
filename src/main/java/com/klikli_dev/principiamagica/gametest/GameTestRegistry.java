@@ -1613,6 +1613,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_CLICK =
             TEST_FUNCTIONS.register("selection_board_click", () -> WorkshopSelectionGameTests::boardClickSelectsAndClears);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_ORDER_TARGET =
+            TEST_FUNCTIONS.register("action_order_target_linked", () -> WorkshopActionGameTests::orderTargetMustBeLinked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_OWNER_ONLY =
+            TEST_FUNCTIONS.register("action_delivery_owner_only", () -> WorkshopActionGameTests::deliveryAndPriorityAreOwnerOnly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_FAVOURITES =
+            TEST_FUNCTIONS.register("action_favourites_bounded", () -> WorkshopActionGameTests::favouritesAreBoundedAndCraftable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STALE_AND_REACH =
+            TEST_FUNCTIONS.register("action_stale_ids_and_reach", () -> WorkshopActionGameTests::staleIdsAndReachAreRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_AMOUNT =
+            TEST_FUNCTIONS.register("action_standing_amount_checked", () -> WorkshopActionGameTests::standingAmountIsCheckedAgainstTheSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_UNLOADED =
+            TEST_FUNCTIONS.register("action_standing_unloaded_refused", () -> WorkshopActionGameTests::standingEditRefusedWhenGolemsUnloaded);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_ONLY_HOLDERS =
             TEST_FUNCTIONS.register("selection_only_holders", () -> WorkshopSelectionGameTests::onlyHoldersGetTheSelection);
 
@@ -3379,6 +3397,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, RELEASE_AXIOM_REMOVAL, environment, structure, 500, 0);
         registerTest(event, CONSERVATION_GOLEM_DEATH, environment, structure, 500, 0);
         registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
+        registerTest(event, ACTION_ORDER_TARGET, environment, structure, 40, 0);
+        registerTest(event, ACTION_OWNER_ONLY, environment, structure, 40, 0);
+        registerTest(event, ACTION_FAVOURITES, environment, structure, 40, 0);
+        registerTest(event, ACTION_STALE_AND_REACH, environment, structure, 60, 0);
+        registerTest(event, ACTION_STANDING_AMOUNT, environment, structure, 40, 0);
+        registerTest(event, ACTION_STANDING_UNLOADED, environment, structure, 40, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, SELECTION_HIGHLIGHT_CONTENTS, environment, structure, 40, 0);
