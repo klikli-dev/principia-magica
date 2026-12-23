@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.item.ImprintTabletItem;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
@@ -325,6 +326,11 @@ public class ItemRegistry {
     public static final DeferredItem<AxiomItem> AXIOM_OF_STORAGE = ITEMS.registerItem("axiom_of_storage", p -> new AxiomItem(p.stacksTo(1), StorageJob.KEY));
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_CRAFTING = ITEMS.registerItem("axiom_of_crafting", p -> new AxiomItem(p.stacksTo(1), CraftingJob.KEY));
+
+    /**
+     * A Recipe Tablet, see {@link RecipeTabletItem}. Blank until a recipe is written on it.
+     */
+    public static final DeferredItem<RecipeTabletItem> RECIPE_TABLET = ITEMS.registerItem("recipe_tablet", p -> new RecipeTabletItem(p.stacksTo(1)));
 
     public static final DeferredItem<SeekingScarabItem> SEEKING_SCARAB = ITEMS.registerItem("seeking_scarab",
             p -> new SeekingScarabItem(p.stacksTo(1).component(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.EMPTY)));

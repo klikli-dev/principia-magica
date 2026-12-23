@@ -170,6 +170,8 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "Copies a golem's workplace and container links onto other golems.");
         this.addTooltip(ItemRegistry.AXIOM_TABLET,
                 "A blank tablet that is imbued into an axiom.");
+        this.addTooltip(ItemRegistry.RECIPE_TABLET,
+                "Holds one crafting recipe. Write it with a Stylus, or drag a recipe onto it from JEI.");
         this.addTooltip(ItemRegistry.WET_AXIOM_OF_HARVEST,
                 "A wet Axiom of Harvest. Dry it on a Drying Slab to finish it.");
         this.addTooltip(ItemRegistry.WET_AXIOM_OF_FELLING,
@@ -722,6 +724,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_task.principiamagica.deliver", "Delivering %s");
         this.add("golem_task.principiamagica.follow", "Following you");
         this.add("golem_task.principiamagica.stay", "Staying");
+        this.add("golem_task.principiamagica.craft", "Crafting %s");
+        this.add("golem_task.principiamagica.gather", "Gathering %s");
         this.add("golem_task.principiamagica.work_area", "the work area");
         this.add("message.principiamagica.golem.slots_full", "Both of the golem's slots are full");
         this.add("golem_status.principiamagica.ok", "Working");
@@ -740,6 +744,16 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("message.principiamagica.stylus.no_work_area", "The storage golem works from its containers, it has no work area");
         this.add("golem_status.principiamagica.intake_stuck", "Intake stuck");
         this.add("golem_status.principiamagica.intake_stuck.description", "An item in an intake has no sorted container or catch-all with room.");
+        this.add("golem_status.principiamagica.no_recipe", "Blank recipe tablet");
+        this.add("golem_status.principiamagica.no_recipe.description", "Write a recipe on the Recipe Tablet with a Stylus in your inventory.");
+        this.add("golem_status.principiamagica.recipe_gone", "Recipe gone");
+        this.add("golem_status.principiamagica.recipe_gone.description", "The recipe on the Recipe Tablet no longer exists. Write a new one.");
+        this.add("golem_status.principiamagica.no_target", "Nothing kept in stock");
+        this.add("golem_status.principiamagica.no_target.description", "No container has a stock target for this item. Set one on a Clay Seal.");
+        this.add("golem_status.principiamagica.missing_ingredient", "Missing ingredient");
+        this.add("golem_status.principiamagica.missing_ingredient.description", "No linked container holds an ingredient it may take.");
+        this.add("golem_status.principiamagica.no_room", "No room");
+        this.add("golem_status.principiamagica.no_room.description", "The container that keeps the item in stock is full.");
         this.add("golem_status.principiamagica.other_dimension", "Links in another dimension");
         this.add("golem_status.principiamagica.other_dimension.description", "Its container links belong to another dimension. They are kept, but not used here.");
         this.add("golem_status.principiamagica.ok.description", "The golem is working on its job.");

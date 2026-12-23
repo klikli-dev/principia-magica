@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "component": "principiamagica:recipe_tablet",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "principiamagica:item/recipe_tablet"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "principiamagica:item/recipe_tablet_written"
+    },
+    "property": "minecraft:has_component"
+  }
+}

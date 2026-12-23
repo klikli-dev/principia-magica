@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -243,5 +244,13 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> INCENSE_REMAINING = DATA_COMPONENTS.registerComponentType("incense_remaining", builder -> builder
             .persistent(Codec.INT)
             .networkSynchronized(ByteBufCodecs.VAR_INT)
+    );
+
+    /**
+     * The pattern of a recipe tablet and the recipe it makes. A blank tablet has no component, so it stacks and looks blank.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<TabletRecipe>> RECIPE_TABLET = DATA_COMPONENTS.registerComponentType("recipe_tablet", builder -> builder
+            .persistent(TabletRecipe.CODEC)
+            .networkSynchronized(TabletRecipe.STREAM_CODEC)
     );
 }

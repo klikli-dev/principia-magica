@@ -75,6 +75,9 @@ public class ShapelessRecipeProvider implements DataProvider {
 
         this.shapeless(consumer, ItemRegistry.AXIOM_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), ItemRegistry.QUICKENED_CLAY.get()));
 
+        // The earliest tablet: the stylus and two clay balls, no iron, like the other tablets of the golems.
+        this.shapeless(consumer, ItemRegistry.RECIPE_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), Items.CLAY_BALL, Items.CLAY_BALL));
+
         // Two clay balls for four seals: the cheapest way to label a container, from the first clay anyone gets.
         this.shapeless(consumer, ItemRegistry.CLAY_SEAL.get(), 4, List.of(Items.CLAY_BALL, Items.CLAY_BALL));
 

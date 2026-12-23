@@ -24,6 +24,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -76,6 +77,16 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         Identifier axiomTabletModel = ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(ItemRegistry.AXIOM_TABLET.get()),
                 TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/axiom_unfired"))), itemModels.modelOutput);
         itemModels.itemModelOutput.accept(ItemRegistry.AXIOM_TABLET.get(), ItemModelUtils.plainModel(axiomTabletModel));
+
+        // A blank tablet has no recipe component, see RecipeTabletItem: the written look is kept while the component is there.
+        Identifier blankTablet = ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(ItemRegistry.RECIPE_TABLET.get()),
+                TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/recipe_tablet"))), itemModels.modelOutput);
+        Identifier writtenTablet = ModelTemplates.FLAT_ITEM.create(PrincipiaMagica.loc("item/recipe_tablet_written"),
+                TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/recipe_tablet_written"))), itemModels.modelOutput);
+        itemModels.itemModelOutput.accept(ItemRegistry.RECIPE_TABLET.get(), ItemModelUtils.conditional(
+                ItemModelUtils.hasComponent(DataComponentRegistry.RECIPE_TABLET.get()),
+                ItemModelUtils.plainModel(writtenTablet),
+                ItemModelUtils.plainModel(blankTablet)));
         itemModels.generateFlatItem(ItemRegistry.QUICKENED_CLAY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON_PELLETS.get(), ModelTemplates.FLAT_ITEM);

@@ -52,7 +52,9 @@ public record GolemTask(TaskType type, Optional<BlockPos> target, ItemStack disp
         COLLECT,
         DELIVER,
         FOLLOW,
-        STAY
+        STAY,
+        CRAFT,
+        GATHER
     }
 
     /**

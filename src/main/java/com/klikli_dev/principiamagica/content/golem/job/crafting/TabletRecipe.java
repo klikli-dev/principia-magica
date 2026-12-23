@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.job.crafting;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * What a Recipe Tablet holds: the 3x3 pattern of the recipe, the key of the recipe the server resolved from it, and the result of that recipe.
+ * The pattern's stacks have a count of one, or are empty. The key and the result are only set by the server, see {@link TabletRecipes}.
+ *
+ * @param pattern the nine cells of the 3x3 grid, row by row
+ * @param recipe  the key of the crafting recipe the pattern makes, empty while the tablet is blank or the pattern makes nothing
+ * @param result  the item the recipe makes, empty while the tablet is blank
+ */
+public record TabletRecipe(List<ItemStack> pattern, Optional<ResourceKey<Recipe<?>>> recipe, ItemStack result) {
+
+    public static final int SIZE = 9;
+
+    public static final TabletRecipe EMPTY = new TabletRecipe(emptyPattern(), Optional.empty(), ItemStack.EMPTY);
+
+    private static final Codec<List<ItemStack>> PATTERN_CODEC = ItemStack.OPTIONAL_CODEC.listOf().comapFlatMap(
+            stacks -> stacks.size() == SIZE ? DataResult.success(stacks) : DataResult.error(() -> "A recipe tablet holds " + SIZE + " cells"),
+            stacks -> stacks);
+
+    public static final Codec<TabletRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            PATTERN_CODEC.optionalFieldOf("pattern", emptyPattern()).forGetter(TabletRecipe::pattern),
+            ResourceKey.codec(Registries.RECIPE).optionalFieldOf("recipe").forGetter(TabletRecipe::recipe),
+            ItemStack.OPTIONAL_CODEC.optionalFieldOf("result", ItemStack.EMPTY).forGetter(TabletRecipe::result)
+    ).apply(instance, TabletRecipe::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, TabletRecipe> STREAM_CODEC = StreamCodec.composite(
+            ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(SIZE)), TabletRecipe::pattern,
+            ByteBufCodecs.optional(ResourceKey.streamCodec(Registries.RECIPE)), TabletRecipe::recipe,
+            ItemStack.OPTIONAL_STREAM_CODEC, TabletRecipe::result,
+            TabletRecipe::new
+    );
+
+    public TabletRecipe {
+        List<ItemStack> cells = new ArrayList<>(SIZE);
+        for (int index = 0; index < SIZE; index++) {
+            ItemStack cell = index < pattern.size() ? pattern.get(index) : ItemStack.EMPTY;
+            cells.add(cell.isEmpty() ? ItemStack.EMPTY : cell.copyWithCount(1));
+        }
+        pattern = List.copyOf(cells);
+        recipe = recipe == null ? Optional.empty() : recipe;
+        result = result == null || result.isEmpty() ? ItemStack.EMPTY : result.copy();
+    }
+
+    private static List<ItemStack> emptyPattern() {
+        List<ItemStack> cells = new ArrayList<>(SIZE);
+        for (int index = 0; index < SIZE; index++) {
+            cells.add(ItemStack.EMPTY);
+        }
+        return List.copyOf(cells);
+    }
+
+    /**
+     * @return a copy of this tablet with the cell at the index set to one item of the stack, or emptied if the stack is empty
+     */
+    public TabletRecipe withCell(int index, ItemStack stack) {
+        List<ItemStack> cells = new ArrayList<>(this.pattern);
+        cells.set(index, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+        return new TabletRecipe(cells, Optional.empty(), ItemStack.EMPTY);
+    }
+
+    /**
+     * @return true if no cell of the pattern holds an item
+     */
+    public boolean isBlankPattern() {
+        return this.pattern.stream().allMatch(ItemStack::isEmpty);
+    }
+
+    /**
+     * @return the number of cells that hold an item
+     */
+    public int filledCells() {
+        return (int) this.pattern.stream().filter(stack -> !stack.isEmpty()).count();
+    }
+
+    /**
+     * @return the cell at index, as a stack of one, or empty
+     */
+    public ItemStack cell(int index) {
+        return this.pattern.get(index);
+    }
+}

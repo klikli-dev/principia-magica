@@ -38,7 +38,27 @@ public enum GolemStatus {
      * An intake container holds an item that has no sorted home and no catch-all container with room, so it waits in the intake.
      */
     INTAKE_STUCK,
-    NEEDS_SUPPLIES;
+    NEEDS_SUPPLIES,
+    /**
+     * The crafting golem's tablet is blank: no pattern is written on it yet.
+     */
+    NO_RECIPE,
+    /**
+     * The crafting golem's tablet names a recipe that no longer exists, or no longer makes the tablet's result.
+     */
+    RECIPE_GONE,
+    /**
+     * The crafting golem has a recipe, but no container keeps its item in stock.
+     */
+    NO_TARGET,
+    /**
+     * The crafting golem is short of an ingredient: no linked container holds one it may take.
+     */
+    MISSING_INGREDIENT,
+    /**
+     * The crafting golem cannot put its results into the container that keeps them in stock: the container is full.
+     */
+    NO_ROOM;
 
     /**
      * How a status is shown to the player. Both the golem GUI and the icon above the golem in the world derive their icon from this.
@@ -76,8 +96,9 @@ public enum GolemStatus {
         return switch (this) {
             case OK -> Severity.OK;
             case NO_PURPOSE -> Severity.IDLE;
-            case MISSING_TOOL, NEEDS_SUPPLIES -> Severity.WARNING;
-            case NO_ZONE, OTHER_DIMENSION, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL, CONTAINER_UNREACHABLE, INTAKE_STUCK -> Severity.PROBLEM;
+            case MISSING_TOOL, NEEDS_SUPPLIES, NO_RECIPE, NO_TARGET -> Severity.WARNING;
+            case NO_ZONE, OTHER_DIMENSION, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL, CONTAINER_UNREACHABLE, INTAKE_STUCK,
+                 RECIPE_GONE, MISSING_INGREDIENT, NO_ROOM -> Severity.PROBLEM;
         };
     }
 
