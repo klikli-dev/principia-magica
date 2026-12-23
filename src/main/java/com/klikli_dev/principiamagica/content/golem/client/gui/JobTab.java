@@ -116,10 +116,11 @@ final class JobTab extends GolemTab {
     private static final int CLEAR_ICON_INK_BOTTOM = 15;
 
     /**
-     * The storage header's controls sit in one row of 17px, from y 25 to 41, just above the inset. The clear button is right aligned with the
+     * The storage header's controls sit in one row of 17px, from y 24 to 40, just above the inset. The clear button is right aligned with the
      * inset's right edge, x 196. The leave button and the shared count sit 2px to its left, for a shared member, and the title stops before them.
+     * The whole row moves together, so the leave button stays level with the clear button.
      */
-    private static final int HEADER_CONTROL_Y = 25;
+    private static final int HEADER_CONTROL_Y = 24;
     private static final int STORAGE_CLEAR_X = 8 + 188 - CLEAR_BUTTON_SIZE;
     private static final int STORAGE_LEAVE_X = STORAGE_CLEAR_X - 2 - CLEAR_BUTTON_SIZE;
     private static final int STORAGE_SHARED_X = STORAGE_LEAVE_X - 2 - ZONE_LABEL_WIDTH;
