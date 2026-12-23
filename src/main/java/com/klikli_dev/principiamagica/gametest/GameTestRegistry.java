@@ -334,6 +334,39 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SORTS_INTO_SORTED_CONTAINER =
             TEST_FUNCTIONS.register("storage_sorts_into_sorted_container", () -> StorageGameTests::storageSortsIntoSortedContainer);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_TIERS_HAVE_THEIR_SLOTS_AND_ITEM_HANDLER =
+            TEST_FUNCTIONS.register("coffer_tiers_have_their_slots_and_item_handler", () -> CofferGameTests::cofferTiersHaveTheirSlotsAndItemHandler);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_DROPS_CONTENTS_ONCE_ON_BREAK =
+            TEST_FUNCTIONS.register("coffer_drops_contents_once_on_break", () -> CofferGameTests::cofferDropsContentsOnceOnBreak);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_OPENS_FOR_PLAYER_AND_CLOSES =
+            TEST_FUNCTIONS.register("coffer_opens_for_player_and_closes", () -> CofferGameTests::cofferOpensForPlayerAndCloses);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_OPENS_WITH_SOLID_BLOCK_ABOVE_AND_IN_FRONT =
+            TEST_FUNCTIONS.register("coffer_opens_with_solid_block_above_and_in_front", () -> CofferGameTests::cofferOpensWithSolidBlockAboveAndInFront);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_OPEN_WITH_GOLEM_RECHECKS_STALE_OPENERS =
+            TEST_FUNCTIONS.register("coffer_open_with_golem_rechecks_stale_openers", () -> CofferGameTests::cofferOpenWithGolemRechecksStaleOpeners);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_COMPARATOR_READS_FULLNESS =
+            TEST_FUNCTIONS.register("coffer_comparator_reads_fullness", () -> CofferGameTests::cofferComparatorReadsFullness);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEIGHBOURING_COFFERS_STAY_SEPARATE =
+            TEST_FUNCTIONS.register("neighbouring_coffers_stay_separate", () -> CofferGameTests::neighbouringCoffersStaySeparate);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_MENU_SHIFT_CLICK_KEEPS_EVERY_STACK =
+            TEST_FUNCTIONS.register("coffer_menu_shift_click_keeps_every_stack", () -> CofferGameTests::cofferMenuShiftClickKeepsEveryStack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SORTS_INTO_COFFER =
+            TEST_FUNCTIONS.register("golem_sorts_into_coffer", () -> CofferGameTests::golemSortsIntoCoffer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_RECIPES_HAVE_THEIR_CHAINS =
+            TEST_FUNCTIONS.register("coffer_recipes_have_their_chains", () -> CofferGameTests::cofferRecipesHaveTheirChains);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PITCH_LINED_COFFER_FROM_GRAVEL_THROUGH_STEEPING_JAR =
+            TEST_FUNCTIONS.register("pitch_lined_coffer_from_gravel_through_steeping_jar", () -> CofferGameTests::pitchLinedCofferFromGravelThroughSteepingJar);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOAM_FROM_DIRT_IN_WABET_BASIN =
+            TEST_FUNCTIONS.register("loam_from_dirt_in_wabet_basin", () -> CofferGameTests::loamFromDirtInWabetBasin);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BITUMEN_FROM_FLINT_IN_STEEPING_JAR =
+            TEST_FUNCTIONS.register("bitumen_from_flint_in_steeping_jar", () -> CofferGameTests::bitumenFromFlintInSteepingJar);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZE_FROM_FEATHER_IN_WABET_BASIN =
+            TEST_FUNCTIONS.register("glaze_from_feather_in_wabet_basin", () -> CofferGameTests::glazeFromFeatherInWabetBasin);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_TABLE_JOINS_LOAM_BITUMEN_GLAZE_IN_ORDER =
+            TEST_FUNCTIONS.register("sema_table_joins_loam_bitumen_glaze_in_order", () -> CofferGameTests::semaTableJoinsLoamBitumenGlazeInOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_COFFER_FROM_LOAM_BITUMEN_GLAZE =
+            TEST_FUNCTIONS.register("glazed_coffer_from_loam_bitumen_glaze", () -> CofferGameTests::glazedCofferFromLoamBitumenGlaze);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_LEAVES_UNMATCHED_ITEMS =
             TEST_FUNCTIONS.register("storage_leaves_unmatched_items", () -> StorageGameTests::storageLeavesUnmatchedItems);
 
@@ -1902,6 +1935,25 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         }
     }
 
+    private static void registerCofferTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, COFFER_TIERS_HAVE_THEIR_SLOTS_AND_ITEM_HANDLER, environment, structure, 40, 0);
+        registerTest(event, COFFER_DROPS_CONTENTS_ONCE_ON_BREAK, environment, structure, 40, 0);
+        registerTest(event, COFFER_OPENS_FOR_PLAYER_AND_CLOSES, environment, structure, 40, 0);
+        registerTest(event, COFFER_OPENS_WITH_SOLID_BLOCK_ABOVE_AND_IN_FRONT, environment, structure, 40, 0);
+        registerTest(event, COFFER_OPEN_WITH_GOLEM_RECHECKS_STALE_OPENERS, environment, structure, 120, 0);
+        registerTest(event, COFFER_COMPARATOR_READS_FULLNESS, environment, structure, 40, 0);
+        registerTest(event, NEIGHBOURING_COFFERS_STAY_SEPARATE, environment, structure, 40, 0);
+        registerTest(event, COFFER_MENU_SHIFT_CLICK_KEEPS_EVERY_STACK, environment, structure, 40, 0);
+        registerTest(event, GOLEM_SORTS_INTO_COFFER, environment, structure, 800, 0);
+        registerTest(event, COFFER_RECIPES_HAVE_THEIR_CHAINS, environment, structure, 40, 0);
+        registerTest(event, PITCH_LINED_COFFER_FROM_GRAVEL_THROUGH_STEEPING_JAR, environment, structure, 800, 0);
+        registerTest(event, LOAM_FROM_DIRT_IN_WABET_BASIN, environment, structure, 600, 0);
+        registerTest(event, BITUMEN_FROM_FLINT_IN_STEEPING_JAR, environment, structure, 400, 0);
+        registerTest(event, GLAZE_FROM_FEATHER_IN_WABET_BASIN, environment, structure, 600, 0);
+        registerTest(event, SEMA_TABLE_JOINS_LOAM_BITUMEN_GLAZE_IN_ORDER, environment, structure, 400, 0);
+        registerTest(event, GLAZED_COFFER_FROM_LOAM_BITUMEN_GLAZE, environment, structure, 600, 0);
+    }
+
     private static void registerDeskTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(PrincipiaMagica.loc("desk"));
         var structure = PrincipiaMagica.loc("golem_test");
@@ -2143,6 +2195,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerScarabTests(event, environment, structure);
         registerScribesBrushTests(event, environment, structure);
         registerRelicTests(event, environment, structure);
+        registerCofferTests(event, environment, structure);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
