@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.ai;
 
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.TreeDetector;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.BlockGetter;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Ground navigation that keeps golems off natural leaves. Vanilla treats a cell standing on leaves as open ground, so a
@@ -52,8 +54,14 @@ public class GolemPathNavigation extends GroundPathNavigation {
         @Override
         public PathType getPathType(PathfindingContext context, int x, int y, int z) {
             PathType type = super.getPathType(context, x, y, z);
-            if ((type == PathType.OPEN || type == PathType.WALKABLE) && isNaturalLeaf(context.level(), new BlockPos(x, y - 1, z))) {
-                return this.standingOnLeaves ? ON_LEAVES : PathType.BLOCKED;
+            if (type == PathType.OPEN || type == PathType.WALKABLE) {
+                if (isRimAboveStep(context.level(), new BlockPos(x, y, z), this.mob)) {
+                    return PathType.BLOCKED;
+                }
+
+                if (isNaturalLeaf(context.level(), new BlockPos(x, y - 1, z))) {
+                    return this.standingOnLeaves ? ON_LEAVES : PathType.BLOCKED;
+                }
             }
 
             return type;
@@ -61,6 +69,15 @@ public class GolemPathNavigation extends GroundPathNavigation {
 
         private static boolean isNaturalLeaf(BlockGetter level, BlockPos pos) {
             return TreeDetector.isNaturalLeaf(level.getBlockState(pos));
+        }
+
+        /**
+         * A block whose collision shape rises above the step height is a wall for the golem at that cell, even if vanilla counts the cell
+         * as open. Lotus vases have a rim like this: the golem would stand against it and never get past.
+         */
+        private static boolean isRimAboveStep(BlockGetter level, BlockPos pos, Mob mob) {
+            VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+            return !shape.isEmpty() && shape.max(Direction.Axis.Y) > mob.maxUpStep();
         }
     }
 }

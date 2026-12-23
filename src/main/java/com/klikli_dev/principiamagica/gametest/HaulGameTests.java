@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
@@ -31,6 +32,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -53,6 +56,7 @@ public class HaulGameTests {
 
     private static final BlockPos GOLEM_POS = new BlockPos(2, 2, 8);
     private static final BlockPos INTAKE = new BlockPos(4, 2, 8);
+    private static final BlockPos VASE = new BlockPos(2, 2, 8);
     /** The sorted container is 32 blocks east of the intake. */
     private static final int SORTED_X = 36;
     private static final int LOGS = 20;
@@ -124,6 +128,34 @@ public class HaulGameTests {
      */
     public static void haulToTopRowOfChestWall(GameTestHelper helper) {
         haul(helper, Layout.CHEST_WALL, SORTED_X, 4, "chest_wall_top");
+    }
+
+    /**
+     * The golem of a save stood with its north face on the rim of a lotus vase, and the vase lay on the shortest path to its intake.
+     * The planned path must not step onto the rim: it has to go around the vase.
+     */
+    public static void pathAroundLotusVaseRim(GameTestHelper helper) {
+        buildFloor(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        GolemEntity golem = placeGolem(helper, player);
+        // The rim of the vase reaches z 8.9375 at most. A golem 0.7 wide at z 9.2875 has its north face at z 8.9375, on the rim.
+        golem.setPos(helper.absoluteVec(new Vec3(2.5, 2, 9.2875)));
+        helper.setBlock(VASE, BlockRegistry.LOTUS_VASE.get());
+
+        BlockPos vase = helper.absolutePos(VASE);
+        BlockPos stand = helper.absolutePos(new BlockPos(2, 2, 5));
+        helper.runAfterDelay(20, () -> {
+            Path path = golem.getNavigation().createPath(stand, 0);
+            String state = path == null ? "no path" : path.getNodeCount() + " nodes, reaches " + path.canReach() + ", on ground " + golem.onGround();
+            LOGGER.info("HAUL path around vase: {}", state);
+            helper.assertTrue(path != null && path.canReach(), "The golem should find a path to the intake past the vase, " + state);
+            for (int i = 0; i < path.getNodeCount(); i++) {
+                Node node = path.getNode(i);
+                helper.assertTrue(node.x != vase.getX() || node.y != vase.getY() || node.z != vase.getZ(),
+                        "The path should not step onto the rim of the vase at " + vase + ", " + state);
+            }
+            helper.succeed();
+        });
     }
 
     private static void walkThirtyTwoBlocks(GameTestHelper helper, float speed) {
