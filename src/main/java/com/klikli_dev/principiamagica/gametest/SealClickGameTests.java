@@ -8,7 +8,9 @@ import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.seal.SealClicks;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -16,13 +18,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.minecraft.world.item.ItemStack;
 
 /**
  * The decisions behind a click on a seal, tested apart from the packets: which stylus clicks open settings and which act on the container, where
@@ -69,13 +72,22 @@ public class SealClickGameTests {
     }
 
     /**
-     * The stylus outcome table: a seal with no golem opens its settings, with a golem it acts on the container, and any other block is not a seal.
+     * A stylus click on a seal never opens its settings. With no golem selected it fails the way a click on the bare container does, and the
+     * player keeps the screen they had.
      */
-    public static void stylusOutcomesOnBlocks(GameTestHelper helper) {
-        helper.assertTrue(SealClicks.stylusOnBlock(false, false) == SealClicks.StylusOutcome.NOT_A_SEAL, "A plain block without a golem is not a seal");
-        helper.assertTrue(SealClicks.stylusOnBlock(false, true) == SealClicks.StylusOutcome.NOT_A_SEAL, "A plain block with a golem is not a seal");
-        helper.assertTrue(SealClicks.stylusOnBlock(true, false) == SealClicks.StylusOutcome.OPEN_SETTINGS, "A seal without a golem opens its settings");
-        helper.assertTrue(SealClicks.stylusOnBlock(true, true) == SealClicks.StylusOutcome.ACT_ON_CONTAINER, "A seal with a golem acts on its container");
+    public static void stylusNeverOpensSettings(GameTestHelper helper) {
+        sealOnChest(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SealSettingsGameTests.standNear(helper, player, 2);
+
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+        BlockPos seal = helper.absolutePos(SEAL_POS);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(seal), Direction.EAST, seal, false);
+
+        InteractionResult result = ItemRegistry.COPPER_STYLUS.get().useOn(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, stylus, hit));
+        helper.assertTrue(result == InteractionResult.FAIL, "Without a golem the stylus click on a seal should fail like on a container, it is " + result);
+        helper.assertTrue(!(player.containerMenu instanceof SealMenu), "A stylus click should never open the seal's settings, menu is " + player.containerMenu);
         helper.succeed();
     }
 

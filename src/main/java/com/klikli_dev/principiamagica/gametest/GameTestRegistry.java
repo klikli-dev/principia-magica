@@ -446,7 +446,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("seal_old_configs_still_load", () -> SealSettingsGameTests::oldConfigsStillLoad);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_OUTCOMES_ON_BLOCKS =
-            TEST_FUNCTIONS.register("seal_stylus_outcomes_on_blocks", () -> SealClickGameTests::stylusOutcomesOnBlocks);
+            TEST_FUNCTIONS.register("seal_stylus_never_opens_settings", () -> SealClickGameTests::stylusNeverOpensSettings);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FORWARDED_CLICK_REACHES_CONTAINER =
             TEST_FUNCTIONS.register("seal_forwarded_click_reaches_container", () -> SealClickGameTests::forwardedClickReachesTheContainerBehindTheSeal);

@@ -12,7 +12,6 @@ import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
-import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealClicks;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
@@ -109,16 +108,9 @@ public class StylusItem extends Item {
         ItemStack stack = context.getItemInHand();
         BlockPos clicked = context.getClickedPos();
 
-        // A seal is the container behind it. Without a golem selected, the click opens the seal's settings; with one, it acts on the container
+        // A seal is the container behind it: a stylus click on it acts on that container, with a golem selected or not
         boolean onSeal = serverLevel.getBlockState(clicked).getBlock() instanceof SealBlock;
         boolean golemSelected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) != null;
-        if (SealClicks.stylusOnBlock(onSeal, golemSelected) == SealClicks.StylusOutcome.OPEN_SETTINGS) {
-            if (serverLevel.getBlockEntity(clicked) instanceof SealBlockEntity seal) {
-                seal.openSettings(player);
-            }
-            return InteractionResult.SUCCESS;
-        }
-
         if (!golemSelected) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_golem_selected"));
