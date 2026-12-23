@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageCarry;
@@ -162,6 +163,81 @@ public class HaulGameTests {
             }
             helper.succeed();
         });
+    }
+
+    private static final BlockPos WALLED_INTAKE = new BlockPos(6, 2, 8);
+    private static final BlockPos WALLED_SORTED = new BlockPos(10, 2, 4);
+
+    /**
+     * An intake holding logs that the golem cannot reach. The walls around it leave no cell beside the chest to stand on, so the walk falls
+     * back to the chest, the golem gives up, and the status has to say that the intake is unreachable. Opening the walls makes it reachable,
+     * and the status clears once the golem tries again.
+     */
+    public static void reportsUnreachableIntakeThatHoldsItems(GameTestHelper helper) {
+        GolemEntity golem = walledIntakeSetup(helper, LOGS);
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(golem.getStatus() == GolemStatus.CONTAINER_UNREACHABLE,
+                    "The golem should report the unreachable intake, it reports " + describe(helper, golem));
+            setIntakeWalls(helper, Blocks.AIR.defaultBlockState());
+        });
+        helper.runAfterDelay(800, () -> helper.assertTrue(golem.getStatus() != GolemStatus.CONTAINER_UNREACHABLE,
+                "The status should clear once the intake is reachable again, it reports " + describe(helper, golem)));
+        helper.succeedWhen(() -> helper.assertTrue(count(helper, WALLED_SORTED) == LOGS + 1,
+                "The golem should carry the logs to the sorted container once the intake is reachable"));
+    }
+
+    /**
+     * The same unreachable intake, but empty. Nothing is waiting there, so the golem must not report a problem.
+     */
+    public static void emptyUnreachableIntakeIsNotReported(GameTestHelper helper) {
+        GolemEntity golem = walledIntakeSetup(helper, 0);
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(golem.getStatus() != GolemStatus.CONTAINER_UNREACHABLE,
+                    "An empty intake should not be reported as unreachable, it reports " + describe(helper, golem));
+            helper.succeed();
+        });
+    }
+
+    private static GolemEntity walledIntakeSetup(GameTestHelper helper, int logs) {
+        buildFloor(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(20, 2, 15))));
+        GolemEntity golem = placeGolem(helper, player);
+        golem.installJob(PrincipiaMagicaRegistries.GOLEM_JOB.get(StorageJob.KEY).orElseThrow(), null, player);
+        helper.setBlock(WALLED_INTAKE, Blocks.CHEST);
+        helper.setBlock(WALLED_SORTED, Blocks.CHEST);
+
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+        ((StylusItem) stylus.getItem()).interactLivingEntity(player.getMainHandItem(), player, golem, InteractionHand.MAIN_HAND);
+        click(helper, player, WALLED_INTAKE, ContainerRole.INTAKE);
+        click(helper, player, WALLED_SORTED, ContainerRole.SORTED);
+
+        if (logs > 0) {
+            // The sorted chest holds a log, so the logs in the intake have a destination and the golem tries to move them.
+            ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(WALLED_SORTED)).setItem(0, new ItemStack(Items.OAK_LOG, 1));
+            ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(WALLED_INTAKE)).setItem(0, new ItemStack(Items.OAK_LOG, logs));
+        }
+
+        setIntakeWalls(helper, Blocks.STONE.defaultBlockState());
+        return golem;
+    }
+
+    /**
+     * Sets the two-high ring of cells around the intake chest, except the chest itself.
+     */
+    private static void setIntakeWalls(GameTestHelper helper, BlockState walls) {
+        for (int x = 5; x <= 7; x++) {
+            for (int y = 2; y <= 3; y++) {
+                for (int z = 7; z <= 9; z++) {
+                    if (x == WALLED_INTAKE.getX() && y == WALLED_INTAKE.getY() && z == WALLED_INTAKE.getZ()) {
+                        continue;
+                    }
+
+                    helper.setBlock(new BlockPos(x, y, z), walls);
+                }
+            }
+        }
     }
 
     private record Lane(String name, BlockState block, BlockState above, BlockState ground, boolean passable) {

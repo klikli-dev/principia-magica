@@ -694,6 +694,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("haul_past_lotus_vase_rim", () -> HaulGameTests::pathAroundLotusVaseRim);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_PATH_THROUGH_LOW_BLOCKS =
             TEST_FUNCTIONS.register("haul_path_through_low_blocks", () -> HaulGameTests::pathThroughLowBlocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_UNREACHABLE_INTAKE_REPORTED =
+            TEST_FUNCTIONS.register("haul_unreachable_intake_reported", () -> HaulGameTests::reportsUnreachableIntakeThatHoldsItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_EMPTY_UNREACHABLE_INTAKE_NOT_REPORTED =
+            TEST_FUNCTIONS.register("haul_empty_unreachable_intake_not_reported", () -> HaulGameTests::emptyUnreachableIntakeIsNotReported);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_ERASE_REFUSED_WITHOUT_WORK_AREA =
             TEST_FUNCTIONS.register("storage_erase_refused_without_work_area", () -> StorageGameTests::storageEraseRefusedWithoutWorkArea);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_RETURNS_CARRY_ONCE =
@@ -2603,6 +2607,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, HAUL_CHEST_WALL_TOP, environment, structure, 3000, 0);
         registerTest(event, HAUL_PAST_LOTUS_VASE_RIM, environment, structure, 3000, 0);
         registerTest(event, HAUL_PATH_THROUGH_LOW_BLOCKS, environment, structure, 3000, 0);
+        registerTest(event, HAUL_UNREACHABLE_INTAKE_REPORTED, environment, structure, 3000, 0);
+        registerTest(event, HAUL_EMPTY_UNREACHABLE_INTAKE_NOT_REPORTED, environment, structure, 3000, 0);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
