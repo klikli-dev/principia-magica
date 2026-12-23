@@ -20,17 +20,18 @@ import net.minecraft.world.item.ItemStack;
 public record CraftClaim(BlockPos container, ItemStack result, int remaining) {
 
     /**
-     * The largest claim a saved storage keeps. Bounds decoding only.
+     * The largest remaining amount a claim keeps. Anything above it is clamped when the claim is made, so every claim saves and loads.
      */
     public static final int MAX_REMAINING = 4096;
 
     public static final Codec<CraftClaim> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.fieldOf("container").forGetter(CraftClaim::container),
-            ItemStack.CODEC.fieldOf("result").forGetter(CraftClaim::result),
+            ItemStack.OPTIONAL_CODEC.fieldOf("result").forGetter(CraftClaim::result),
             Codec.intRange(0, MAX_REMAINING).fieldOf("remaining").forGetter(CraftClaim::remaining)
     ).apply(instance, CraftClaim::new));
 
     public CraftClaim {
-        result = result.copyWithCount(1);
+        result = result.isEmpty() ? ItemStack.EMPTY : result.copyWithCount(1);
+        remaining = Math.max(0, Math.min(remaining, MAX_REMAINING));
     }
 }

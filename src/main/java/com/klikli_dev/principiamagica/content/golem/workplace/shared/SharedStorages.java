@@ -13,6 +13,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -105,10 +106,18 @@ public class SharedStorages extends SavedData {
      */
     public void setClaim(UUID storage, UUID member, CraftClaim claim) {
         Storage found = this.storages.get(storage);
-        if (found != null && found.members.contains(member) && !claim.equals(found.claims.get(member))) {
+        if (found != null && found.members.contains(member) && !sameClaim(claim, found.claims.get(member))) {
             found.claims.put(member, claim);
             this.setDirty();
         }
+    }
+
+    /**
+     * Compares the fields of two claims. Record equality is not enough: an item stack compares by identity.
+     */
+    private static boolean sameClaim(CraftClaim claim, CraftClaim other) {
+        return other != null && claim.container().equals(other.container()) && claim.remaining() == other.remaining()
+                && ItemStack.isSameItemSameComponents(claim.result(), other.result());
     }
 
     /**
@@ -205,11 +214,11 @@ public class SharedStorages extends SavedData {
         for (Entry entry : entries) {
             // Claims of members that are not listed any more are dropped, as a claim belongs to a member
             Map<UUID, CraftClaim> claims = new HashMap<>();
-            entry.claims().forEach((member, claim) -> {
-                if (entry.members().contains(member)) {
-                    claims.put(member, claim);
+            for (ClaimEntry claim : entry.claims()) {
+                if (entry.members().contains(claim.member())) {
+                    claims.put(claim.member(), claim.claim());
                 }
-            });
+            }
             data.storages.put(entry.id(), new Storage(List.copyOf(entry.links()), new LinkedHashSet<>(entry.members()), entry.dimension(), 0, claims));
         }
         return data;
@@ -218,7 +227,7 @@ public class SharedStorages extends SavedData {
     private static List<Entry> toEntries(SharedStorages data) {
         return data.storages.entrySet().stream()
                 .map(entry -> new Entry(entry.getKey(), entry.getValue().links, List.copyOf(entry.getValue().members), entry.getValue().dimension,
-                        Map.copyOf(entry.getValue().claims)))
+                        entry.getValue().claims.entrySet().stream().map(claim -> new ClaimEntry(claim.getKey(), claim.getValue())).toList()))
                 .toList();
     }
 
@@ -249,13 +258,23 @@ public class SharedStorages extends SavedData {
         }
     }
 
-    private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension, Map<UUID, CraftClaim> claims) {
+    /**
+     * One member's claim in the saved form. Saved as a list of entries: saved map keys must be strings, and a member id is not one.
+     */
+    private record ClaimEntry(UUID member, CraftClaim claim) {
+        static final Codec<ClaimEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                UUIDUtil.CODEC.fieldOf("member").forGetter(ClaimEntry::member),
+                CraftClaim.CODEC.fieldOf("claim").forGetter(ClaimEntry::claim)
+        ).apply(instance, ClaimEntry::new));
+    }
+
+    private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension, List<ClaimEntry> claims) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Entry::id),
                 ContainerLink.CODEC.listOf().fieldOf("links").forGetter(Entry::links),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Entry::members),
                 Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(Entry::dimension),
-                Codec.unboundedMap(UUIDUtil.CODEC, CraftClaim.CODEC).optionalFieldOf("claims", Map.of()).forGetter(Entry::claims)
+                ClaimEntry.CODEC.listOf().optionalFieldOf("claims", List.of()).forGetter(Entry::claims)
         ).apply(instance, Entry::new));
     }
 }
