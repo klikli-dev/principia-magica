@@ -37,6 +37,7 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -196,6 +197,37 @@ public class HaulGameTests {
                     "An empty intake should not be reported as unreachable, it reports " + describe(helper, golem));
             helper.succeed();
         });
+    }
+
+    /**
+     * A chest with a lotus vase on its north side, the side nearest the golem. The golem must stand on another side, not on the vase.
+     */
+    public static void standsBesideContainerOnFreeSide(GameTestHelper helper) {
+        standsBesideContainerNotOnBlocker(helper, BlockRegistry.LOTUS_VASE.get().defaultBlockState(), "the vase");
+    }
+
+    /**
+     * The same with a vanilla ladder on the north side. A ladder is a plate as tall as a block, and vanilla leaves it pathable, so only the
+     * step-height rule keeps the golem off it.
+     */
+    public static void standsBesideContainerNotOnLadder(GameTestHelper helper) {
+        standsBesideContainerNotOnBlocker(helper, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH), "the ladder");
+    }
+
+    private static void standsBesideContainerNotOnBlocker(GameTestHelper helper, BlockState blocker, String name) {
+        buildFloor(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        GolemEntity golem = placeGolem(helper, player);
+        BlockPos chest = new BlockPos(6, 2, 8);
+        helper.setBlock(chest, Blocks.CHEST);
+        helper.setBlock(new BlockPos(6, 2, 7), blocker);
+        golem.setPos(helper.absoluteVec(new Vec3(6.5, 2, 5.5)));
+
+        BlockPos stand = ContainerAccess.standBeside(helper.getLevel(), golem, helper.absolutePos(chest));
+        BlockPos blocked = helper.absolutePos(new BlockPos(6, 2, 7));
+        helper.assertTrue(!stand.equals(blocked) && !stand.equals(helper.absolutePos(chest)),
+                "The golem should stand on a free side of the chest, not on " + name + ", it picked " + stand);
+        helper.succeed();
     }
 
     private static GolemEntity walledIntakeSetup(GameTestHelper helper, int logs) {

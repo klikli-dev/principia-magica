@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -110,7 +111,7 @@ public final class ContainerAccess {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             for (int drop = 0; drop <= MAX_STAND_DROP; drop++) {
                 BlockPos cell = container.relative(side).below(drop);
-                if (!isStandable(level, cell) || !MoveToAndInteract.isAvailable(level, golem, cell)) {
+                if (!isStandable(level, golem, cell) || !MoveToAndInteract.isAvailable(level, golem, cell)) {
                     continue;
                 }
 
@@ -125,10 +126,14 @@ public final class ContainerAccess {
         return best != null ? best : container;
     }
 
-    private static boolean isStandable(ServerLevel level, BlockPos cell) {
+    /**
+     * A cell the golem can stand in: open for the golem's body, with a sturdy floor, and no block in it that is taller than the golem can step.
+     */
+    private static boolean isStandable(ServerLevel level, GolemEntity golem, BlockPos cell) {
         BlockPos below = cell.below();
         return level.getBlockState(cell).isPathfindable(PathComputationType.LAND)
                 && level.getBlockState(cell.above()).isPathfindable(PathComputationType.LAND)
-                && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
+                && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)
+                && !PathingShapes.isTallerThanStep(level.getBlockState(cell), level, cell, golem.maxUpStep());
     }
 }

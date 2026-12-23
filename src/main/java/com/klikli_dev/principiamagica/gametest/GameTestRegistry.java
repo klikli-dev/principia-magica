@@ -698,6 +698,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("haul_unreachable_intake_reported", () -> HaulGameTests::reportsUnreachableIntakeThatHoldsItems);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_EMPTY_UNREACHABLE_INTAKE_NOT_REPORTED =
             TEST_FUNCTIONS.register("haul_empty_unreachable_intake_not_reported", () -> HaulGameTests::emptyUnreachableIntakeIsNotReported);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_STANDS_ON_FREE_SIDE =
+            TEST_FUNCTIONS.register("haul_stands_on_free_side", () -> HaulGameTests::standsBesideContainerOnFreeSide);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_STANDS_NOT_ON_LADDER =
+            TEST_FUNCTIONS.register("haul_stands_not_on_ladder", () -> HaulGameTests::standsBesideContainerNotOnLadder);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PATHING_TALL_BLOCKS_NOT_PATHABLE =
             TEST_FUNCTIONS.register("pathing_tall_blocks_not_pathable", () -> PathingGameTests::tallModBlocksAreNotPathable);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PATHING_VANILLA_MOB_AROUND_LOTUS_VASE =
@@ -2613,6 +2617,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, HAUL_PATH_THROUGH_LOW_BLOCKS, environment, structure, 3000, 0);
         registerTest(event, HAUL_UNREACHABLE_INTAKE_REPORTED, environment, structure, 3000, 0);
         registerTest(event, HAUL_EMPTY_UNREACHABLE_INTAKE_NOT_REPORTED, environment, structure, 3000, 0);
+        registerTest(event, HAUL_STANDS_ON_FREE_SIDE, environment, structure, 3000, 0);
+        registerTest(event, HAUL_STANDS_NOT_ON_LADDER, environment, structure, 3000, 0);
         registerTest(event, PATHING_TALL_BLOCKS_NOT_PATHABLE, environment, structure, 3000, 0);
         registerTest(event, PATHING_VANILLA_MOB_AROUND_LOTUS_VASE, environment, structure, 3000, 0);
     }
