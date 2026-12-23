@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +38,18 @@ public final class ContainerAccess {
     }
 
     public static @Nullable ResourceHandler<ItemResource> itemHandler(ServerLevel level, ContainerLink link) {
+        if (isWorkshopPart(level, link.pos())) {
+            return null;
+        }
         return level.getCapability(Capabilities.Item.BLOCK, link.pos(), link.side());
+    }
+
+    /**
+     * @return whether the loaded block at pos is a workshop part, such as a tablet shelf. A part has an item capability for pipes, but it is never a
+     * container of the golems' storage, see {@link WorkshopParts#isPart}. Never loads a chunk.
+     */
+    public static boolean isWorkshopPart(Level level, BlockPos pos) {
+        return level.hasChunkAt(pos) && WorkshopParts.isPart(level.getBlockState(pos));
     }
 
     /**
@@ -61,6 +73,9 @@ public final class ContainerAccess {
      * @see #resolveSide(Direction, Predicate)
      */
     public static @Nullable Direction usableSide(Level level, BlockPos pos, @Nullable Direction preferred) {
+        if (isWorkshopPart(level, pos)) {
+            return null;
+        }
         return resolveSide(preferred, side -> level.getCapability(Capabilities.Item.BLOCK, pos, side) != null);
     }
 

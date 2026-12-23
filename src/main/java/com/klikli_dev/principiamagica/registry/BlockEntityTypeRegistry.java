@@ -21,6 +21,8 @@ import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import net.minecraft.core.registries.Registries;
@@ -66,6 +68,18 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScribesDeskBlockEntity>> SCRIBES_DESK = BLOCK_ENTITY_TYPES.register("scribes_desk",
             () -> new BlockEntityType<>(ScribesDeskBlockEntity::new, BlockRegistry.SCRIBES_DESK.get()));
+
+    /**
+     * The order board: holds the id of its workshop, see {@link OrderBoardBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OrderBoardBlockEntity>> ORDER_BOARD = BLOCK_ENTITY_TYPES.register("order_board",
+            () -> new BlockEntityType<>(OrderBoardBlockEntity::new, BlockRegistry.ORDER_BOARD.get()));
+
+    /**
+     * The tablet shelf: nine Recipe Tablets, see {@link TabletShelfBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TabletShelfBlockEntity>> TABLET_SHELF = BLOCK_ENTITY_TYPES.register("tablet_shelf",
+            () -> new BlockEntityType<>(TabletShelfBlockEntity::new, BlockRegistry.TABLET_SHELF.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CofferBlockEntity>> COFFER = BLOCK_ENTITY_TYPES.register("coffer",
             () -> new BlockEntityType<>(CofferBlockEntity::new,

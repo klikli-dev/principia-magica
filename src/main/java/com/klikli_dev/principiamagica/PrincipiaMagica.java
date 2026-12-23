@@ -31,6 +31,7 @@ import com.klikli_dev.principiamagica.registry.ActivityRegistry;
 import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -142,6 +143,7 @@ public class PrincipiaMagica {
         modEventBus.addListener(VesselBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ImbuingTroughBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(CofferBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(TabletShelfBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ClayPhialItem::onRegisterCapabilities);
         modEventBus.addListener(FireLiftBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(PrincipiaMagicaDataGenerators::onGatherData);

@@ -155,6 +155,8 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> CLAY_COFFER = ITEMS.registerSimpleBlockItem("clay_coffer", BlockRegistry.CLAY_COFFER);
     public static final DeferredItem<BlockItem> PITCH_LINED_COFFER = ITEMS.registerSimpleBlockItem("pitch_lined_coffer", BlockRegistry.PITCH_LINED_COFFER);
     public static final DeferredItem<BlockItem> GLAZED_COFFER = ITEMS.registerSimpleBlockItem("glazed_coffer", BlockRegistry.GLAZED_COFFER);
+    public static final DeferredItem<BlockItem> ORDER_BOARD = ITEMS.registerSimpleBlockItem("order_board", BlockRegistry.ORDER_BOARD);
+    public static final DeferredItem<BlockItem> TABLET_SHELF = ITEMS.registerSimpleBlockItem("tablet_shelf", BlockRegistry.TABLET_SHELF);
 
     public static final DeferredItem<SealItem> CLAY_SEAL = ITEMS.registerItem("clay_seal", p -> new SealItem(BlockRegistry.CLAY_SEAL.get(), SealKind.ITEMS, p));
 

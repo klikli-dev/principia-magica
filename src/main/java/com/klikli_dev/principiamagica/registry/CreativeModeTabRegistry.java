@@ -52,6 +52,8 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.CLAY_COFFER.get());
                 output.accept(ItemRegistry.PITCH_LINED_COFFER.get());
                 output.accept(ItemRegistry.GLAZED_COFFER.get());
+                output.accept(ItemRegistry.ORDER_BOARD.get());
+                output.accept(ItemRegistry.TABLET_SHELF.get());
                 output.accept(ItemRegistry.CLAY_SEAL.get());
                 output.accept(ItemRegistry.CLAY_ATTRIBUTE_SEAL.get());
                 output.accept(ItemRegistry.NATRON_BED.get());

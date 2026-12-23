@@ -22,6 +22,8 @@ import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
@@ -150,6 +152,26 @@ public class BlockRegistry {
                     .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
                     .strength(HARDNESS)
                     .sound(SoundType.STONE));
+
+    /**
+     * The order board of a workshop, see {@link OrderBoardBlock}. A thin board on a wall: not a full cube, so it does not occlude.
+     */
+    public static final DeferredBlock<OrderBoardBlock> ORDER_BOARD = BLOCKS.registerBlock("order_board", OrderBoardBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
+
+    /**
+     * The tablet shelf of a workshop, holding nine Recipe Tablets, see {@link TabletShelfBlock}. A thin plate on a wall, not a full cube.
+     */
+    public static final DeferredBlock<TabletShelfBlock> TABLET_SHELF = BLOCKS.registerBlock("tablet_shelf", TabletShelfBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
 
     /**
      * The clay seal, a thin label mounted on a horizontal face of a container, see {@link SealBlock}. It is clay, so it breaks with the rest of the clay.

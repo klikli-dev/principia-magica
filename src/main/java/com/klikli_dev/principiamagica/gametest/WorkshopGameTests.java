@@ -42,7 +42,7 @@ public class WorkshopGameTests {
         WorkshopSettings settings = new WorkshopSettings(Optional.of(new BlockPos(7, 8, 9)), false, List.of(Items.TORCH, Items.STICK));
         return new Workshop(id, Optional.of(board), Optional.of(UUID.randomUUID()),
                 List.of(new WorkshopPart(new BlockPos(10, 2, 10), PartKind.SHELF)),
-                List.of(torches, sticks), settings);
+                List.of(torches, sticks), settings, Optional.of(UUID.randomUUID()));
     }
 
     /**

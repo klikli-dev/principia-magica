@@ -23,13 +23,14 @@ import java.util.UUID;
  *
  * @param id       the id of the workshop, the key it is saved with
  * @param board    the board's position, empty while the workshop has none (a storage of golems without a board is not a workshop with orders)
- * @param storage  the id of the shared storage of the golems, empty if none is set yet
+ * @param storage  the id of the shared storage of the golems, empty if none is set yet, or if its golems have all left
  * @param parts    the linked parts, in link order
  * @param orders   the orders, in priority order: the first one is taken first
  * @param settings the settings, see {@link WorkshopSettings}
+ * @param owner    the player whose golems and board these are: only the owner connects, links and disconnects. Empty until a golem connects.
  */
 public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storage, List<WorkshopPart> parts, List<Order> orders,
-                       WorkshopSettings settings) {
+                       WorkshopSettings settings, Optional<UUID> owner) {
 
     /**
      * The most parts one workshop links. Bounds the saved form.
@@ -51,7 +52,8 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
             Order.CODEC.listOf()
                     .validate(orders -> orders.size() > MAX_ORDERS ? DataResult.error(() -> "Too many orders") : DataResult.success(orders))
                     .optionalFieldOf("orders", List.of()).forGetter(Workshop::orders),
-            WorkshopSettings.CODEC.optionalFieldOf("settings", WorkshopSettings.DEFAULT).forGetter(Workshop::settings)
+            WorkshopSettings.CODEC.optionalFieldOf("settings", WorkshopSettings.DEFAULT).forGetter(Workshop::settings),
+            UUIDUtil.CODEC.optionalFieldOf("owner").forGetter(Workshop::owner)
     ).apply(instance, Workshop::new));
 
     public Workshop {
@@ -60,33 +62,38 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
         parts = List.copyOf(parts == null ? List.of() : parts);
         orders = List.copyOf(orders == null ? List.of() : orders);
         settings = settings == null ? WorkshopSettings.DEFAULT : settings;
+        owner = owner == null ? Optional.empty() : owner;
     }
 
     /**
-     * @return a new workshop with the given id, no board, no storage and no parts, orders or favourites
+     * @return a new workshop with the given id, no board, no storage, no owner and no parts, orders or favourites
      */
     public static Workshop empty(UUID id) {
-        return new Workshop(id, Optional.empty(), Optional.empty(), List.of(), List.of(), WorkshopSettings.DEFAULT);
+        return new Workshop(id, Optional.empty(), Optional.empty(), List.of(), List.of(), WorkshopSettings.DEFAULT, Optional.empty());
     }
 
     public Workshop withBoard(Optional<GlobalPos> newBoard) {
-        return new Workshop(this.id, newBoard, this.storage, this.parts, this.orders, this.settings);
+        return new Workshop(this.id, newBoard, this.storage, this.parts, this.orders, this.settings, this.owner);
     }
 
     public Workshop withStorage(Optional<UUID> newStorage) {
-        return new Workshop(this.id, this.board, newStorage, this.parts, this.orders, this.settings);
+        return new Workshop(this.id, this.board, newStorage, this.parts, this.orders, this.settings, this.owner);
     }
 
     public Workshop withParts(List<WorkshopPart> newParts) {
-        return new Workshop(this.id, this.board, this.storage, newParts, this.orders, this.settings);
+        return new Workshop(this.id, this.board, this.storage, newParts, this.orders, this.settings, this.owner);
     }
 
     public Workshop withOrders(List<Order> newOrders) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, newOrders, this.settings);
+        return new Workshop(this.id, this.board, this.storage, this.parts, newOrders, this.settings, this.owner);
     }
 
     public Workshop withSettings(WorkshopSettings newSettings) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, newSettings);
+        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, newSettings, this.owner);
+    }
+
+    public Workshop withOwner(Optional<UUID> newOwner) {
+        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.settings, newOwner);
     }
 
     /**
