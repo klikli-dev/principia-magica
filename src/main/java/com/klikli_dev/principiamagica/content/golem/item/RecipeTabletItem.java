@@ -41,6 +41,25 @@ public class RecipeTabletItem extends Item {
     }
 
     /**
+     * What a tablet holds: nothing at all, a pattern that makes nothing, or a result.
+     */
+    public enum Status {
+        BLANK,
+        MAKES_NOTHING,
+        MAKES
+    }
+
+    /**
+     * @return the tablet's status: blank if the pattern holds no item, makes nothing if the pattern holds items but no result, else makes
+     */
+    public static Status statusOf(TabletRecipe recipe) {
+        if (recipe.pattern().stream().allMatch(ItemStack::isEmpty)) {
+            return Status.BLANK;
+        }
+        return recipe.result().isEmpty() ? Status.MAKES_NOTHING : Status.MAKES;
+    }
+
+    /**
      * @return true if the stack is a tablet with a written recipe, i.e. one that has the component
      */
     public static boolean isWritten(ItemStack stack) {
@@ -71,11 +90,11 @@ public class RecipeTabletItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
         TabletRecipe recipe = recipeOf(stack);
-        if (recipe.result().isEmpty()) {
-            adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.blank").withStyle(ChatFormatting.GRAY));
-        } else {
-            adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.makes", recipe.result().getHoverName(), recipe.result().getCount())
-                    .withStyle(ChatFormatting.GRAY));
+        switch (statusOf(recipe)) {
+            case BLANK -> adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.blank").withStyle(ChatFormatting.GRAY));
+            case MAKES_NOTHING -> adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.makes_nothing").withStyle(ChatFormatting.GRAY));
+            case MAKES -> adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.makes", recipe.result().getHoverName(),
+                    recipe.result().getCount()).withStyle(ChatFormatting.GRAY));
         }
         adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.hint_write").withStyle(ChatFormatting.DARK_GRAY));
     }

@@ -747,6 +747,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("tablet_clear_blanks_and_stacks", () -> RecipeTabletGameTests::tabletClearBlanksAndStacks);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_CHANGES_ONE_OF_A_STACK =
             TEST_FUNCTIONS.register("tablet_write_changes_one_of_a_stack", () -> RecipeTabletGameTests::tabletWriteChangesOneOfAStack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_KEEPS_THE_WRITTEN_TABLET_BOUND =
+            TEST_FUNCTIONS.register("tablet_write_keeps_the_written_tablet_bound", () -> RecipeTabletGameTests::tabletWriteKeepsTheWrittenTabletBound);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_KEEPS_THE_TABLET_WITH_A_FULL_INVENTORY =
+            TEST_FUNCTIONS.register("tablet_write_keeps_the_tablet_with_a_full_inventory", () -> RecipeTabletGameTests::tabletWriteKeepsTheTabletWithAFullInventory);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_LOCK_REFUSES_MOVES_OF_THE_TABLET =
+            TEST_FUNCTIONS.register("tablet_lock_refuses_moves_of_the_tablet", () -> RecipeTabletGameTests::tabletLockRefusesMovesOfTheTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_STATUS_TELLS_BLANK_FROM_MAKES_NOTHING =
+            TEST_FUNCTIONS.register("tablet_status_tells_blank_from_makes_nothing", () -> RecipeTabletGameTests::tabletStatusTellsBlankFromMakesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_LAYOUT_FITS_THE_SCREEN =
+            TEST_FUNCTIONS.register("tablet_layout_fits_the_screen", () -> RecipeTabletGameTests::tabletLayoutFitsTheScreen);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_IGNORES_A_STALE_SLOT =
             TEST_FUNCTIONS.register("tablet_write_ignores_a_stale_slot", () -> RecipeTabletGameTests::tabletWriteIgnoresAStaleSlot);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE =
@@ -3077,6 +3087,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TABLET_WRITE_RESOLVES_THE_RECIPE, environment, structure, 40, 0);
         registerTest(event, TABLET_CLEAR_BLANKS_AND_STACKS, environment, structure, 40, 0);
         registerTest(event, TABLET_WRITE_CHANGES_ONE_OF_A_STACK, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_KEEPS_THE_WRITTEN_TABLET_BOUND, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_KEEPS_THE_TABLET_WITH_A_FULL_INVENTORY, environment, structure, 40, 0);
+        registerTest(event, TABLET_LOCK_REFUSES_MOVES_OF_THE_TABLET, environment, structure, 40, 0);
+        registerTest(event, TABLET_LAYOUT_FITS_THE_SCREEN, environment, structure, 40, 0);
+        registerTest(event, TABLET_STATUS_TELLS_BLANK_FROM_MAKES_NOTHING, environment, structure, 40, 0);
         registerTest(event, TABLET_WRITE_IGNORES_A_STALE_SLOT, environment, structure, 40, 0);
         registerTest(event, CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE, environment, structure, 40, 0);
         registerTest(event, CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS, environment, structure, 40, 0);

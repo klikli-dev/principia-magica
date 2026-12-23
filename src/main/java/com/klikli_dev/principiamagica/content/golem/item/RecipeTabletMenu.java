@@ -17,6 +17,8 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -33,13 +35,62 @@ import java.util.Optional;
  */
 public class RecipeTabletMenu extends AbstractContainerMenu {
 
+    /**
+     * The first menu slot of the player's hotbar. The inventory rows come before it, the hotbar after.
+     */
+    private static final int HOTBAR_START = RecipeTabletLayout.PLAYER_COLUMNS * RecipeTabletLayout.PLAYER_ROWS;
+    private static final int PLAYER_SLOTS = HOTBAR_START + RecipeTabletLayout.PLAYER_COLUMNS;
+
     private final Inventory inventory;
     private final int slot;
+    private int lockedSlotId = -1;
 
     public RecipeTabletMenu(int containerId, Inventory inventory, int slot) {
         super(MenuRegistry.RECIPE_TABLET.get(), containerId);
         this.inventory = inventory;
         this.slot = slot;
+
+        for (int row = 0; row < RecipeTabletLayout.PLAYER_ROWS; row++) {
+            for (int column = 0; column < RecipeTabletLayout.PLAYER_COLUMNS; column++) {
+                this.addPlayerSlot(inventory, column + row * RecipeTabletLayout.PLAYER_COLUMNS + RecipeTabletLayout.PLAYER_COLUMNS,
+                        RecipeTabletLayout.playerX(column), RecipeTabletLayout.mainY(row));
+            }
+        }
+        for (int column = 0; column < RecipeTabletLayout.PLAYER_COLUMNS; column++) {
+            this.addPlayerSlot(inventory, column, RecipeTabletLayout.playerX(column), RecipeTabletLayout.HOTBAR_Y);
+        }
+    }
+
+    /**
+     * Adds the player's slot of the inventory index. The tablet's own slot is locked, see {@link LockedSlot}.
+     */
+    private void addPlayerSlot(Inventory inventory, int index, int x, int y) {
+        if (index == this.slot) {
+            this.lockedSlotId = this.slots.size();
+            this.addSlot(new LockedSlot(inventory, index, x, y));
+        } else {
+            this.addSlot(new Slot(inventory, index, x, y));
+        }
+    }
+
+    /**
+     * The slot of the tablet being written. Its item cannot be picked up, placed, thrown, or collected by a double click, so the tablet stays
+     * where it is while the screen is open.
+     */
+    private static final class LockedSlot extends Slot {
+        private LockedSlot(Inventory inventory, int index, int x, int y) {
+            super(inventory, index, x, y);
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
     }
 
     /**
@@ -150,28 +201,71 @@ public class RecipeTabletMenu extends AbstractContainerMenu {
             return;
         }
 
+        // The bound slot keeps one tablet, which is the one written. The rest of a stack leaves the slot first, so every later edit goes to the
+        // same tablet, and it is written in place before the rest comes back, so the rest cannot merge into it while it is written.
         ItemStack held = this.inventory.getItem(this.slot);
-        ItemStack tablet = held.split(1);
+        ItemStack rest = held.getCount() > 1 ? held.split(held.getCount() - 1) : ItemStack.EMPTY;
         if (pattern.stream().allMatch(ItemStack::isEmpty)) {
-            tablet.remove(DataComponentRegistry.RECIPE_TABLET.get());
+            held.remove(DataComponentRegistry.RECIPE_TABLET.get());
         } else {
             TabletRecipe written = TabletRecipes.resolve(level, new TabletRecipe(pattern, Optional.empty(), ItemStack.EMPTY));
-            tablet.set(DataComponentRegistry.RECIPE_TABLET.get(), written);
+            held.set(DataComponentRegistry.RECIPE_TABLET.get(), written);
         }
 
-        if (held.isEmpty()) {
-            this.inventory.setItem(this.slot, tablet);
-        } else if (!this.inventory.add(tablet) && !tablet.isEmpty()) {
-            player.drop(tablet, false);
+        if (!rest.isEmpty()) {
+            this.inventory.add(rest);
+            if (!rest.isEmpty()) {
+                player.drop(rest, false);
+            }
         }
         this.inventory.setChanged();
     }
 
     /**
-     * The menu has no slots of its own to move stacks between, so shift-click does nothing.
+     * A click that would move the tablet is ignored: a click on its slot (pick up, throw, drag, shift-click, double-click collect), and a swap
+     * with its hotbar slot or the offhand, where the tablet is in the offhand. Every other click works as usual.
+     */
+    @Override
+    public void clicked(int slotIndex, int buttonNum, ContainerInput containerInput, Player player) {
+        boolean onTablet = slotIndex >= 0 && slotIndex == this.lockedSlotId;
+        boolean swapsTablet = containerInput == ContainerInput.SWAP && buttonNum == this.slot;
+        if (onTablet || swapsTablet) {
+            return;
+        }
+
+        super.clicked(slotIndex, buttonNum, containerInput, player);
+    }
+
+    /**
+     * Shift-click moves a stack between the inventory and the hotbar, like the other menus. The tablet's slot is not a source, and nothing moves
+     * into it, so a shift-click never moves the tablet.
      */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return ItemStack.EMPTY;
+        if (index < 0 || index >= this.slots.size() || index == this.lockedSlotId) {
+            return ItemStack.EMPTY;
+        }
+
+        Slot source = this.slots.get(index);
+        if (!source.hasItem()) {
+            return ItemStack.EMPTY;
+        }
+
+        ItemStack stack = source.getItem();
+        ItemStack copy = stack.copy();
+        if (index < HOTBAR_START) {
+            if (!this.moveItemStackTo(stack, HOTBAR_START, PLAYER_SLOTS, false)) {
+                return ItemStack.EMPTY;
+            }
+        } else if (!this.moveItemStackTo(stack, 0, HOTBAR_START, false)) {
+            return ItemStack.EMPTY;
+        }
+
+        if (stack.isEmpty()) {
+            source.setByPlayer(ItemStack.EMPTY);
+        } else {
+            source.setChanged();
+        }
+        return copy;
     }
 }
