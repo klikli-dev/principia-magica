@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -32,8 +33,7 @@ import org.jspecify.annotations.Nullable;
  * The order board: the place where a workshop's orders are placed, and where its golems and parts are connected with the stylus. It is a thin
  * board on a wall, its back against the wall; the front faces the player who placed it.
  * <p>
- * Breaking the board ends its workshop, see {@link OrderBoardBlockEntity}. A right-click does nothing yet; the order screen comes with the board's
- * screens.
+ * Breaking the board ends its workshop, see {@link OrderBoardBlockEntity}. A right-click opens the order screen, see {@link OrderBoardMenu}.
  */
 public class OrderBoardBlock extends BaseEntityBlock {
 
@@ -92,9 +92,20 @@ public class OrderBoardBlock extends BaseEntityBlock {
         return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
     }
 
+    /**
+     * A right-click opens the order screen. Anyone who can use blocks may order from the board; only the owner of the workshop changes its settings,
+     * and the server checks each action.
+     */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return InteractionResult.PASS;
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof OrderBoardBlockEntity) {
+            OrderBoardMenu.open(serverPlayer, pos);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override

@@ -19,7 +19,9 @@ import com.klikli_dev.principiamagica.network.messages.MessageTabletAction;
 import com.klikli_dev.principiamagica.network.messages.MessageSetGolemMode;
 import com.klikli_dev.principiamagica.network.messages.MessageSetJobOption;
 import com.klikli_dev.principiamagica.network.messages.MessageSightPreview;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopAction;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopHighlights;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopSnapshot;
 import com.klikli_dev.principiamagica.network.messages.MessageSightPreviewRequest;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead;
 import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskAction;
@@ -44,6 +46,7 @@ public class Networking {
         registrar.playToClient(MessageScarabFeedback.TYPE, MessageScarabFeedback.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSightPreview.TYPE, MessageSightPreview.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageWorkshopHighlights.TYPE, MessageWorkshopHighlights.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageWorkshopSnapshot.TYPE, MessageWorkshopSnapshot.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageScribesDeskAction.TYPE, MessageScribesDeskAction.STREAM_CODEC, MessageHandler::handle);
 
         //to server
@@ -62,6 +65,7 @@ public class Networking {
         registrar.playToServer(MessageSealAction.TYPE, MessageSealAction.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageTabletAction.TYPE, MessageTabletAction.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSealConfig.TYPE, MessageSealConfig.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageWorkshopAction.TYPE, MessageWorkshopAction.STREAM_CODEC, MessageHandler::handle);
     }
 
     public static <T extends Message> void sendTo(ServerPlayer player, T message) {

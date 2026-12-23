@@ -1634,6 +1634,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_FULL_TARGET =
             TEST_FUNCTIONS.register("state_full_target_waits", () -> WorkshopStateGameTests::fullExplicitTargetWaitsEvenWithRoomElsewhere);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_VIEWER =
+            TEST_FUNCTIONS.register("menu_counts_while_open", () -> WorkshopMenuGameTests::menuCountsTheWorkshopWhileOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_REACH =
+            TEST_FUNCTIONS.register("menu_ends_out_of_reach", () -> WorkshopMenuGameTests::menuEndsOutOfReach);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_SNAPSHOT =
+            TEST_FUNCTIONS.register("menu_snapshot_bounded_round_trip", () -> WorkshopMenuGameTests::snapshotIsBoundedAndSurvivesTheNetwork);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_SHELF_CACHE =
             TEST_FUNCTIONS.register("state_shelf_cache_decision", () -> WorkshopStateGameTests::shelfCacheAnswersOnlyForTheShelvesItWasResolvedWith);
 
@@ -3411,6 +3420,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ACTION_STANDING_UNLOADED, environment, structure, 40, 0);
         registerTest(event, STATE_FULL_TARGET, environment, structure, 400, 0);
         registerTest(event, STATE_SHELF_CACHE, environment, structure, 40, 0);
+        registerTest(event, MENU_VIEWER, environment, structure, 60, 0);
+        registerTest(event, MENU_REACH, environment, structure, 60, 0);
+        registerTest(event, MENU_SNAPSHOT, environment, structure, 60, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, SELECTION_HIGHLIGHT_CONTENTS, environment, structure, 40, 0);

@@ -1,0 +1,159 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Gametests of the order board's menu: the workshop is counted only while the menu is open, the menu ends out of reach, and the snapshot the
+ * server sends is bounded and survives the network unchanged.
+ */
+public class WorkshopMenuGameTests {
+    private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
+    private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
+    private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
+
+    /**
+     * A connected golem with its sorted chest and a board, and the owner standing next to the board.
+     */
+    private record Setup(ServerLevel level, ServerPlayer owner, Workshop workshop, BlockPos board) {
+    }
+
+    private static Setup setup(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
+                new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(owner, level, helper.absolutePos(BOARD_POS), golem) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The golem connects to the board");
+        Workshop workshop = WorkshopBoards.at(level, helper.absolutePos(BOARD_POS)).orElseThrow();
+        moveTo(helper, owner, 0.5, 1.5);
+        return new Setup(level, owner, workshop, helper.absolutePos(BOARD_POS));
+    }
+
+    /**
+     * Moves the player to the given offset from the board's corner, in the test's space.
+     */
+    private static void moveTo(GameTestHelper helper, ServerPlayer player, double dx, double dz) {
+        Vec3 spot = helper.absoluteVec(new Vec3(BOARD_POS.getX() + dx, 2, BOARD_POS.getZ() + dz));
+        player.teleportTo(helper.getLevel(), spot.x, spot.y, spot.z, Set.of(), 0F, 0F, false);
+    }
+
+    /**
+     * The workshop is counted while its board's menu is open, and stops being counted when the menu closes.
+     */
+    public static void menuCountsTheWorkshopWhileOpen(GameTestHelper helper) {
+        Setup setup = setup(helper);
+        helper.assertTrue(!CraftableCounts.isOpen(setup.workshop().id()), "Nothing counts before the board is opened");
+
+        OrderBoardMenu.open(setup.owner(), setup.board());
+        helper.assertTrue(setup.owner().containerMenu instanceof OrderBoardMenu, "The board's menu is open");
+        helper.assertTrue(CraftableCounts.isOpen(setup.workshop().id()), "The workshop is counted while the menu is open");
+
+        setup.owner().closeContainer();
+        helper.assertTrue(!CraftableCounts.isOpen(setup.workshop().id()), "Closing the menu stops the count");
+        helper.succeed();
+    }
+
+    /**
+     * The menu is valid while the player stands near the board, and not once the player is out of reach.
+     */
+    public static void menuEndsOutOfReach(GameTestHelper helper) {
+        Setup setup = setup(helper);
+        OrderBoardMenu.open(setup.owner(), setup.board());
+        OrderBoardMenu menu = (OrderBoardMenu) setup.owner().containerMenu;
+        helper.assertTrue(menu.stillValid(setup.owner()), "The menu is valid within reach");
+
+        moveTo(helper, setup.owner(), 40.5, 40.5);
+        helper.assertTrue(!menu.stillValid(setup.owner()), "The menu is not valid out of reach");
+        setup.owner().closeContainer();
+        helper.assertTrue(!CraftableCounts.isOpen(setup.workshop().id()), "Leaving the menu stops the count");
+        helper.succeed();
+    }
+
+    /**
+     * The snapshot lists are bounded, and the snapshot is the same after it goes over the network: the encoded form decodes to an equal snapshot.
+     */
+    public static void snapshotIsBoundedAndSurvivesTheNetwork(GameTestHelper helper) {
+        Setup setup = setup(helper);
+        WorkshopOrders.place(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+
+        WorkshopSnapshot snapshot = WorkshopSnapshot.build(setup.level(), saved(setup));
+        helper.assertTrue(snapshot.active().size() == 1, "The open order is listed, there are " + snapshot.active().size());
+        helper.assertTrue(snapshot.active().size() <= WorkshopSnapshot.MAX_ACTIVE, "The open orders are bounded");
+        helper.assertTrue(snapshot.finished().size() <= WorkshopSnapshot.MAX_FINISHED, "The finished orders are bounded");
+        helper.assertTrue(snapshot.craftables().size() <= WorkshopSnapshot.MAX_CRAFTABLES, "The craftables are bounded");
+        helper.assertTrue(snapshot.standing().size() <= WorkshopSnapshot.MAX_STANDING, "The standing orders are bounded");
+        helper.assertTrue(snapshot.info().linked().size() <= WorkshopSnapshot.MAX_LINKED, "The linked containers are bounded");
+
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), setup.level().registryAccess());
+        WorkshopSnapshot.STREAM_CODEC.encode(buf, snapshot);
+        WorkshopSnapshot decoded = WorkshopSnapshot.STREAM_CODEC.decode(buf);
+        helper.assertTrue(decoded.settings().equals(snapshot.settings()), "The settings survive the network");
+        helper.assertTrue(decoded.info().equals(snapshot.info()), "The info survives the network");
+        helper.assertTrue(sameRows(decoded.active(), snapshot.active()), "The open orders survive the network");
+        helper.assertTrue(sameRows(decoded.finished(), snapshot.finished()), "The finished orders survive the network");
+        helper.assertTrue(decoded.unreachable() == snapshot.unreachable(), "The unreachable count survives the network");
+        helper.assertTrue(decoded.standing().equals(snapshot.standing()), "The standing orders survive the network");
+        helper.succeed();
+    }
+
+    /**
+     * Two lists of order rows show the same orders: the same ids, the same item and count, and the same amounts, target, state and missing items.
+     * The items are compared as the board compares them, by item and components, not by the stack's full equality.
+     */
+    private static boolean sameRows(List<WorkshopSnapshot.OrderRow> a, List<WorkshopSnapshot.OrderRow> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+
+        for (int i = 0; i < a.size(); i++) {
+            WorkshopSnapshot.OrderRow x = a.get(i);
+            WorkshopSnapshot.OrderRow y = b.get(i);
+            boolean sameMissing = x.missing().size() == y.missing().size();
+            for (int m = 0; sameMissing && m < x.missing().size(); m++) {
+                sameMissing = ItemStack.isSameItemSameComponents(x.missing().get(m), y.missing().get(m))
+                        && x.missing().get(m).getCount() == y.missing().get(m).getCount();
+            }
+            if (!x.id().equals(y.id()) || !ItemStack.isSameItemSameComponents(x.result(), y.result()) || x.result().getCount() != y.result().getCount()
+                    || x.amount() != y.amount() || x.delivered() != y.delivered() || !x.target().equals(y.target()) || x.state() != y.state()
+                    || !sameMissing) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static Workshop saved(Setup setup) {
+        return Workshops.of(setup.level()).get(setup.workshop().id()).orElseThrow();
+    }
+}
