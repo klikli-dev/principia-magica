@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "keep_in_stock",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.golems.clay_seal.keep_in_stock.text",
+  "title": "book.principiamagica.principia.golems.clay_seal.keep_in_stock.title"
+}

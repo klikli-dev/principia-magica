@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "keep_ingredients",
+  "show_title_separator": true,
+  "sort_number": 6,
+  "text": "book.principiamagica.principia.golems.axiom_of_crafting.keep_ingredients.text",
+  "title": "book.principiamagica.principia.golems.axiom_of_crafting.keep_ingredients.title"
+}
