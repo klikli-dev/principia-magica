@@ -366,6 +366,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("sema_table_joins_loam_bitumen_glaze_in_order", () -> CofferGameTests::semaTableJoinsLoamBitumenGlazeInOrder);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_COFFER_FROM_LOAM_BITUMEN_GLAZE =
             TEST_FUNCTIONS.register("glazed_coffer_from_loam_bitumen_glaze", () -> CofferGameTests::glazedCofferFromLoamBitumenGlaze);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_KEEPS_ITS_NAME_ON_PLACE_AND_BREAK =
+            TEST_FUNCTIONS.register("coffer_keeps_its_name_on_place_and_break", () -> CofferGameTests::cofferKeepsItsNameOnPlaceAndBreak);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_FRONT_FACES_PLACING_PLAYER =
+            TEST_FUNCTIONS.register("coffer_front_faces_placing_player", () -> CofferGameTests::cofferFrontFacesPlacingPlayer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PITCH_LINED_COFFER_KEEPS_NAME_WHEN_IMBUED =
+            TEST_FUNCTIONS.register("pitch_lined_coffer_keeps_name_when_imbued", () -> CofferGameTests::pitchLinedCofferKeepsNameWhenImbued);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SORTS_MIXED_ITEMS_INTO_COFFERS_OF_THEIR_TIER =
+            TEST_FUNCTIONS.register("golem_sorts_mixed_items_into_coffers_of_their_tier", () -> CofferGameTests::golemSortsMixedItemsIntoCoffersOfTheirTier);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_COFFER_FROM_REAL_OPERATIONS =
+            TEST_FUNCTIONS.register("glazed_coffer_from_real_operations", () -> CofferGameTests::glazedCofferFromRealOperations);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_LEAVES_UNMATCHED_ITEMS =
             TEST_FUNCTIONS.register("storage_leaves_unmatched_items", () -> StorageGameTests::storageLeavesUnmatchedItems);
@@ -1952,6 +1962,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GLAZE_FROM_FEATHER_IN_WABET_BASIN, environment, structure, 600, 0);
         registerTest(event, SEMA_TABLE_JOINS_LOAM_BITUMEN_GLAZE_IN_ORDER, environment, structure, 400, 0);
         registerTest(event, GLAZED_COFFER_FROM_LOAM_BITUMEN_GLAZE, environment, structure, 600, 0);
+        registerTest(event, COFFER_KEEPS_ITS_NAME_ON_PLACE_AND_BREAK, environment, structure, 40, 0);
+        registerTest(event, COFFER_FRONT_FACES_PLACING_PLAYER, environment, structure, 40, 0);
+        registerTest(event, PITCH_LINED_COFFER_KEEPS_NAME_WHEN_IMBUED, environment, structure, 600, 0);
+        registerTest(event, GOLEM_SORTS_MIXED_ITEMS_INTO_COFFERS_OF_THEIR_TIER, environment, structure, 800, 0);
+        registerTest(event, GLAZED_COFFER_FROM_REAL_OPERATIONS, environment, structure, 1600, 0);
     }
 
     private static void registerDeskTests(RegisterGameTestsEvent event) {

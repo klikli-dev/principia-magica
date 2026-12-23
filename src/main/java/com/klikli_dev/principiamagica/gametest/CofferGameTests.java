@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Offering;
+import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.coffer.CofferMenu;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
@@ -37,20 +38,27 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -74,6 +82,13 @@ public class CofferGameTests {
     private static final BlockPos SORT_GOLEM_POS = new BlockPos(0, 2, 0);
     private static final BlockPos CATCH_ALL_POS = new BlockPos(2, 2, 0);
     private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
+    private static final BlockPos GLAZED_SORTED_POS = new BlockPos(6, 2, 0);
+
+    private static final BlockPos LOAM_BASIN = new BlockPos(1, 2, 5);
+    private static final BlockPos GLAZE_BASIN = new BlockPos(5, 2, 5);
+    private static final BlockPos BITUMEN_JAR = new BlockPos(3, 2, 5);
+
+    private static final String COFFER_NAME = "Grain Store";
 
     private static final BlockPos JAR = new BlockPos(3, 2, 3);
     private static final BlockPos TROUGH = new BlockPos(6, 2, 3);
@@ -414,7 +429,201 @@ public class CofferGameTests {
         });
     }
 
+    /**
+     * A named coffer keeps its name when it is placed, and when it is broken and dropped again.
+     */
+    public static void cofferKeepsItsNameOnPlaceAndBreak(GameTestHelper helper) {
+        buildFloor(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        placeWithItem(helper, player, named(ItemRegistry.CLAY_COFFER.get(), COFFER_NAME), CLAY_POS);
+
+        BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(CLAY_POS));
+        helper.assertTrue(blockEntity instanceof CofferBlockEntity coffer && coffer.getCustomName() != null
+                && coffer.getCustomName().getString().equals(COFFER_NAME), "A placed coffer should keep the name, got " + blockEntity);
+
+        helper.getLevel().destroyBlock(helper.absolutePos(CLAY_POS), true);
+        int dropped = 0;
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(CLAY_POS)).inflate(3))) {
+            ItemStack stack = entity.getItem();
+            if (stack.is(ItemRegistry.CLAY_COFFER.get()) && stack.get(DataComponents.CUSTOM_NAME) != null
+                    && stack.get(DataComponents.CUSTOM_NAME).getString().equals(COFFER_NAME)) {
+                dropped += stack.getCount();
+            }
+        }
+        helper.assertTrue(dropped == 1, "The broken coffer should drop once with its name, dropped " + dropped);
+        helper.succeed();
+    }
+
+    /**
+     * The front of a placed coffer faces the player who placed it: a player looking west gets the front to the east, one looking south
+     * gets it to the north.
+     */
+    public static void cofferFrontFacesPlacingPlayer(GameTestHelper helper) {
+        buildFloor(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+
+        player.setYRot(90F);
+        placeWithItem(helper, player, new ItemStack(ItemRegistry.CLAY_COFFER.get()), CLAY_POS);
+        Direction west = facingOf(helper, CLAY_POS);
+        helper.assertTrue(west == Direction.EAST, "A player looking west should get the front to the east, got " + west);
+
+        player.setYRot(0F);
+        placeWithItem(helper, player, new ItemStack(ItemRegistry.CLAY_COFFER.get()), PITCH_POS);
+        Direction south = facingOf(helper, PITCH_POS);
+        helper.assertTrue(south == Direction.NORTH, "A player looking south should get the front to the north, got " + south);
+        helper.succeed();
+    }
+
+    /**
+     * Imbuing a named coffer keeps the name on the pitch-lined coffer.
+     */
+    public static void pitchLinedCofferKeepsNameWhenImbued(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, TROUGH);
+        trough.libationTank().set(Libation.ofVolume(BITUMEN_SILT, 100));
+        insert(helper, TROUGH, named(ItemRegistry.CLAY_COFFER.get(), COFFER_NAME));
+
+        helper.runAfterDelay(ImbuingGameTests.recipeTime(helper, "imbuing/pitch_lined_coffer") + 10, () -> {
+            ItemStack output = trough.getOutput();
+            helper.assertTrue(output.is(ItemRegistry.PITCH_LINED_COFFER.get()), "The named coffer should imbue into a pitch-lined coffer, output is " + output);
+            helper.assertTrue(output.get(DataComponents.CUSTOM_NAME) != null && output.get(DataComponents.CUSTOM_NAME).getString().equals(COFFER_NAME),
+                    "The imbued coffer should keep the name, got " + output.get(DataComponents.CUSTOM_NAME));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A golem sorts mixed items into coffers of different tiers: cobblestone into the clay coffer, dirt into the glazed one, and each item
+     * ends only in the coffer that sorts it.
+     */
+    public static void golemSortsMixedItemsIntoCoffersOfTheirTier(GameTestHelper helper) {
+        buildFloor(helper);
+        helper.setBlock(CATCH_ALL_POS, Blocks.CHEST);
+        Container catchAll = ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(CATCH_ALL_POS));
+        catchAll.setItem(0, new ItemStack(Items.COBBLESTONE, 5));
+        catchAll.setItem(1, new ItemStack(Items.DIRT, 4));
+
+        CofferBlockEntity clay = coffer(helper, SORTED_POS, CofferTier.CLAY);
+        clay.setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+        CofferBlockEntity glazed = coffer(helper, GLAZED_SORTED_POS, CofferTier.GLAZED);
+        glazed.setItem(0, new ItemStack(Items.DIRT, 1));
+        spawnStorage(helper, SORT_GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL),
+                link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, GLAZED_SORTED_POS, ContainerRole.SORTED)));
+
+        helper.succeedWhen(() -> {
+            int cobblestone = count(clay, Items.COBBLESTONE);
+            int dirt = count(glazed, Items.DIRT);
+            helper.assertTrue(cobblestone == 6 && dirt == 5,
+                    "The clay coffer should hold 6 cobblestone and the glazed coffer 5 dirt, got " + cobblestone + " and " + dirt);
+            helper.assertTrue(count(clay, Items.DIRT) == 0 && count(glazed, Items.COBBLESTONE) == 0,
+                    "Each coffer should hold only the item it sorts");
+            helper.assertTrue(count(catchAll, Items.COBBLESTONE) == 0 && count(catchAll, Items.DIRT) == 0,
+                    "The catch-all should be empty");
+        });
+    }
+
+    /**
+     * The glazed coffer from real operations, end to end: a Wabet Basin makes Loam from dirt and one makes Glaze from a feather, a Steeping
+     * Jar makes Bitumen from flint, the Sema Table joins them into Loam Bitumen Glaze, and the Imbuing Trough makes the glazed coffer from
+     * the Sema output. One Sema output holds enough Ka for the 200 Ka cost.
+     */
+    public static void glazedCofferFromRealOperations(GameTestHelper helper) {
+        Libation dirt = Offerings.get(Items.DIRT).map(Offering::dissolve).orElseThrow();
+        Libation feather = Offerings.get(Items.FEATHER).map(Offering::dissolve).orElseThrow();
+        Libation flint = Offerings.get(Items.FLINT).map(Offering::dissolve).orElseThrow();
+
+        VesselBlockEntity loamBasin = wabetBasin(helper, LOAM_BASIN);
+        VesselBlockEntity glazeBasin = wabetBasin(helper, GLAZE_BASIN);
+        helper.setBlock(BITUMEN_JAR, BlockRegistry.STEEPING_JAR.get().defaultBlockState());
+        ImbuingGameTests.enclose(helper, BITUMEN_JAR);
+        VesselBlockEntity bitumenJar = (VesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BITUMEN_JAR));
+        SemaTableBlockEntity table = semaTable(helper);
+        VesselBlockEntity lotus = vessel(helper, LOTUS, BlockRegistry.LOTUS_VASE.get());
+        VesselBlockEntity papyrus = vessel(helper, PAPYRUS, BlockRegistry.PAPYRUS_VASE.get());
+        ImbuingTroughBlockEntity trough = trough(helper, TROUGH);
+
+        bitumenJar.libationTank().fill(flint, false);
+        LightSettle.then(helper, LOAM_BASIN.above(), LibationFlow.FULL_LIGHT, () -> {
+            loamBasin.libationTank().fill(Libation.fromKa(dirt.chain(), 2 * dirt.ka()), false);
+            LightSettle.then(helper, GLAZE_BASIN.above(), LibationFlow.FULL_LIGHT, () -> {
+                glazeBasin.libationTank().fill(Libation.fromKa(feather.chain(), 2 * feather.ka()), false);
+
+                helper.runAfterDelay(450, () -> {
+                    Libation loam = loamBasin.libationTank().libation();
+                    Libation glaze = glazeBasin.libationTank().libation();
+                    Libation bitumen = bitumenJar.libationTank().libation();
+                    helper.assertTrue(loam.chain().equals(LOAM), "The basin should make Loam from dirt, got " + loam.chain().text().getString());
+                    helper.assertTrue(glaze.chain().equals(GLAZE), "The basin should make Glaze from a feather, got " + glaze.chain().text().getString());
+                    helper.assertTrue(bitumen.chain().equals(BITUMEN), "The jar should make Bitumen from flint, got " + bitumen.chain().text().getString());
+                    loamBasin.libationTank().set(Libation.EMPTY);
+                    glazeBasin.libationTank().set(Libation.EMPTY);
+                    bitumenJar.libationTank().set(Libation.EMPTY);
+
+                    // Each pour is a full measure of the real chain, the way the Sema Table test pours one.
+                    NemsetJarGameTests.pour(helper, lotus, Libation.ofVolume(loam.chain(), 100));
+                    NemsetJarGameTests.pour(helper, papyrus, Libation.ofVolume(bitumen.chain(), 100));
+                    helper.runAfterDelay(SemaTableBlockEntity.CYCLE_TICKS + 20, () -> {
+                        helper.assertTrue(table.libationTank().libation().chain().equals(LOAM_BITUMEN),
+                                "Loam joined with Bitumen should give Loam Bitumen, got " + table.libationTank().libation().chain().text().getString());
+                        Libation joined = table.libationTank().libation();
+                        table.libationTank().set(Libation.EMPTY);
+                        NemsetJarGameTests.pour(helper, lotus, joined);
+                        NemsetJarGameTests.pour(helper, papyrus, Libation.ofVolume(glaze.chain(), 100));
+
+                        helper.runAfterDelay(SemaTableBlockEntity.CYCLE_TICKS + 20, () -> {
+                            Libation sema = table.libationTank().libation();
+                            helper.assertTrue(sema.chain().equals(LOAM_BITUMEN_GLAZE),
+                                    "The Sema output should be Loam Bitumen Glaze, got " + sema.chain().text().getString());
+                            helper.assertTrue(sema.ka() >= 200, "One Sema output should hold at least the 200 Ka of the glazed coffer, holds " + sema.ka());
+                            table.libationTank().set(Libation.EMPTY);
+                            trough.libationTank().set(sema);
+                            int ka = sema.ka();
+                            insert(helper, TROUGH, new ItemStack(ItemRegistry.PITCH_LINED_COFFER.get()));
+
+                            helper.runAfterDelay(ImbuingGameTests.recipeTime(helper, "imbuing/glazed_coffer") + 10, () -> {
+                                ItemStack output = trough.getOutput();
+                                helper.assertTrue(output.is(ItemRegistry.GLAZED_COFFER.get()), "The pitch-lined coffer should imbue into a glazed coffer, output is " + output);
+                                helper.assertTrue(trough.getLibation().ka() == ka - 200, "The imbuing should take 200 Ka, the trough holds " + trough.getLibation().ka());
+                                helper.succeed();
+                            });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
     // Helpers
+
+    private static ItemStack named(Item item, String name) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        return stack;
+    }
+
+    /**
+     * Places the stack on the block at rel, the way a player does with a right click on the floor below it.
+     */
+    private static void placeWithItem(GameTestHelper helper, Player player, ItemStack stack, BlockPos rel) {
+        BlockPos clicked = helper.absolutePos(rel.below());
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false);
+        // The use context reads the held item, so the stack must be in the hand
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        helper.assertTrue(helper.getLevel().getBlockState(helper.absolutePos(rel)).getBlock() instanceof CofferBlock,
+                "The coffer should be placed at " + rel);
+    }
+
+    private static Direction facingOf(GameTestHelper helper, BlockPos rel) {
+        return helper.getLevel().getBlockState(helper.absolutePos(rel)).getValue(BlockStateProperties.HORIZONTAL_FACING);
+    }
+
+    private static VesselBlockEntity wabetBasin(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, BlockRegistry.WABET_BASIN.get().defaultBlockState());
+        helper.setBlock(pos.above(), Blocks.GLOWSTONE);
+        BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+        helper.assertTrue(blockEntity instanceof VesselBlockEntity, "A Wabet Basin should be at " + pos);
+        return (VesselBlockEntity) blockEntity;
+    }
 
     private static BlockPos positionOf(CofferTier tier) {
         return switch (tier) {
