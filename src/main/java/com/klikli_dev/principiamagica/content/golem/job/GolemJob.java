@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.job;
 import com.google.common.collect.ImmutableList;
 import com.klikli_dev.principiamagica.content.golem.ai.JobBehaviours;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.server.level.ServerLevel;
@@ -110,6 +111,14 @@ public interface GolemJob {
      */
     default boolean wantsSupply(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack template) {
         return true;
+    }
+
+    /**
+     * A setup problem specific to the job, e.g. the storage job without any storage container. Empty if the job is set up.
+     * Checked after the zone and tool checks.
+     */
+    default Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
+        return Optional.empty();
     }
 
     WorkTargetFinder targetFinder();

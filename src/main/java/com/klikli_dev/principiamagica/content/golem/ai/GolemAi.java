@@ -84,6 +84,9 @@ public class GolemAi {
                         MemoryModuleTypeRegistry.RESTOCK_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.DEPOSIT_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.PICKUP_COOLDOWN.value(),
+                        MemoryModuleTypeRegistry.STORAGE_PAUSE.value(),
+                        MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value(),
+                        MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.SAPLING_BONEMEAL_ATTEMPTS.value()
                 ),
                 List.of(
@@ -143,6 +146,8 @@ public class GolemAi {
             setupProblem = GolemStatus.NO_ZONE;
         } else if (job.get().requiredTool().isPresent() && !golem.isTool(golem.getHandItem()) && !golem.isTool(golem.getBackItem())) {
             setupProblem = GolemStatus.MISSING_TOOL;
+        } else if (job.get().setupProblem(level, golem).isPresent()) {
+            setupProblem = job.get().setupProblem(level, golem).orElseThrow();
         } else if (isWaitingForDeposit(level, golem)) {
             setupProblem = GolemStatus.NO_DEPOSIT;
         }
@@ -171,7 +176,10 @@ public class GolemAi {
                 InteractWithDoor.create(),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.RESTOCK_COOLDOWN.value()),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.DEPOSIT_COOLDOWN.value()),
-                new CountDownCooldownTicks(MemoryModuleTypeRegistry.PICKUP_COOLDOWN.value())
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.PICKUP_COOLDOWN.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_PAUSE.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value())
         )));
 
         activities.add(activity(Activity.IDLE, Set.of(), List.of(

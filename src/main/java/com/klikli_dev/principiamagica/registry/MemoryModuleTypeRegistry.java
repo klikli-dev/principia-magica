@@ -31,5 +31,17 @@ public class MemoryModuleTypeRegistry {
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> RESTOCK_COOLDOWN = MEMORY_MODULE_TYPES.register("restock_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> DEPOSIT_COOLDOWN = MEMORY_MODULE_TYPES.register("deposit_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> PICKUP_COOLDOWN = MEMORY_MODULE_TYPES.register("pickup_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * A short pause between two storage interactions, so the brain re-evaluates the next haul without a long idle.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> STORAGE_PAUSE = MEMORY_MODULE_TYPES.register("storage_pause", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * Set when the storage job found nothing to collect, so the catch-all containers are rescanned only now and then.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> STORAGE_COLLECT_COOLDOWN = MEMORY_MODULE_TYPES.register("storage_collect_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * Set when the storage job carries items with no destination, so the sorted and catch-all containers are rescanned only now and then.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> STORAGE_DELIVER_COOLDOWN = MEMORY_MODULE_TYPES.register("storage_deliver_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Map<BlockPos, Integer>>> SAPLING_BONEMEAL_ATTEMPTS = MEMORY_MODULE_TYPES.register("sapling_bonemeal_attempts", () -> new MemoryModuleType<>(Optional.empty()));
 }

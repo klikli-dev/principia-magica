@@ -49,6 +49,8 @@ public record GolemTask(TaskType type, Optional<BlockPos> target, ItemStack disp
         PICKUP,
         DEPOSIT,
         RESTOCK,
+        COLLECT,
+        DELIVER,
         FOLLOW,
         STAY
     }

@@ -1,0 +1,187 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.job.storage;
+
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * The rules of the storage job that do not depend on the golem's behaviour: what counts as the same kind of item, which containers
+ * the workplace storage links resolve to, and where a stack has a home.
+ * <p>
+ * Kinds: two stacks are the same kind when they are the same item with the same data components, except the damage. Damaged tools
+ * therefore group by type, while enchanted books and potions group by their content. A carried stack only merges with an exactly equal one,
+ * so a damaged tool never takes the damage of another.
+ * <p>
+ * Containers: a double chest is one container with two halves, and each half exposes the handler of the whole chest. Links are resolved to
+ * the canonical position of the chest, so the two halves of one chest are the same container. Items never move between halves, and linking
+ * both halves gives one container, not two.
+ * <p>
+ * Chunks are never loaded: a link in an unloaded chunk is skipped.
+ */
+public final class StorageItems {
+
+    private StorageItems() {
+    }
+
+    /**
+     * @return the kind of the stack: a single item with the stack's data components minus the damage, see the class comment
+     */
+    public static ItemStack kindOf(ItemStack stack) {
+        ItemStack kind = stack.copyWithCount(1);
+        kind.remove(DataComponents.DAMAGE);
+        return kind;
+    }
+
+    /**
+     * @return true if both stacks are the same kind of item, see {@link #kindOf}
+     */
+    public static boolean sameKind(ItemStack a, ItemStack b) {
+        return ItemStack.isSameItemSameComponents(kindOf(a), kindOf(b));
+    }
+
+    /**
+     * A usable container of the workplace storage links, resolved to its canonical position.
+     *
+     * @param pos     the position of the link the container was found by, which is the position the golem walks to
+     * @param key     the canonical position: the same for both halves of a double chest
+     * @param rank    the rank of the links the container was found by
+     * @param handler the item handler of the container
+     */
+    public record StorageContainer(BlockPos pos, BlockPos key, StorageRank rank, ResourceHandler<ItemResource> handler) {
+    }
+
+    /**
+     * @return the canonical position of the container at pos: the lower of the two halves of a double chest, or pos itself. Requires a loaded pos.
+     */
+    public static BlockPos canonical(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof ChestBlock && state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            BlockPos other = ChestBlock.getConnectedBlockPos(pos, state);
+            return pos.compareTo(other) <= 0 ? pos : other;
+        }
+
+        return pos;
+    }
+
+    /**
+     * The usable containers of the given rank in the workplace, one per canonical position, in link order. Links in unloaded chunks
+     * and links without an item handler are skipped.
+     */
+    public static List<StorageContainer> containers(ServerLevel level, Workplace workplace, StorageRank rank) {
+        List<StorageContainer> containers = new ArrayList<>();
+        Set<BlockPos> keys = new HashSet<>();
+        for (ContainerLink link : workplace.links()) {
+            if (StorageRank.ofRole(link.role()) != rank || !level.isLoaded(link.pos())) {
+                continue;
+            }
+
+            var handler = ContainerAccess.itemHandler(level, link);
+            if (handler == null) {
+                continue;
+            }
+
+            BlockPos key = canonical(level, link.pos());
+            if (keys.add(key)) {
+                containers.add(new StorageContainer(link.pos(), key, rank, handler));
+            }
+        }
+
+        return containers;
+    }
+
+    /**
+     * @return true if the workplace has a usable sorted or catch-all container. Used for the NO_STORAGE status.
+     */
+    public static boolean hasUsableLinks(ServerLevel level, Workplace workplace) {
+        return !containers(level, workplace, StorageRank.SORTED).isEmpty() || !containers(level, workplace, StorageRank.CATCH_ALL).isEmpty();
+    }
+
+    /**
+     * @return true if the handler holds a stack of the same kind as the stack, see {@link #sameKind}
+     */
+    public static boolean containsKind(ResourceHandler<ItemResource> handler, ItemStack stack) {
+        for (int slot = 0; slot < handler.size(); slot++) {
+            ItemResource resource = handler.getResource(slot);
+            if (!resource.isEmpty() && sameKind(resource.toStack(), stack)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return how many of the stack the handler would take, up to the amount. The insert is simulated, nothing moves.
+     */
+    public static int simulateInsert(ResourceHandler<ItemResource> handler, ItemStack stack, int amount) {
+        if (amount <= 0) {
+            return 0;
+        }
+
+        try (Transaction transaction = Transaction.openRoot()) {
+            // Closing a transaction without committing it aborts the insert.
+            return handler.insert(ItemResource.of(stack), amount, transaction);
+        }
+    }
+
+    /**
+     * The sorted container that takes the stack, see {@link #home}.
+     *
+     * @param pos  the position of the container
+     * @param room how many of the stack it takes
+     */
+    public record Home(BlockPos pos, int room) {
+    }
+
+    /**
+     * The nearest sorted container of the workplace that takes some of the stack, up to the amount. The container at excludeKey is never a
+     * home, so items do not move within one container (e.g. between the halves of a double chest). Only containers the golem can reach
+     * (not reserved by another golem) are considered.
+     */
+    public static Optional<Home> home(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack stack, int amount, BlockPos excludeKey) {
+        return containers(level, workplace, StorageRank.SORTED).stream()
+                .filter(container -> !container.key().equals(excludeKey))
+                .filter(container -> MoveToAndInteract.isAvailable(level, golem, container.pos()))
+                .filter(container -> container.rank().wants(container.handler(), stack))
+                .map(container -> new Home(container.pos(), simulateInsert(container.handler(), stack, amount)))
+                .filter(home -> home.room() > 0)
+                .min(Comparator.comparingDouble(home -> home.pos().distSqr(golem.blockPosition())));
+    }
+
+    /**
+     * @return true if some sorted container of the workplace takes the stack right now, see {@link #home}
+     */
+    public static boolean hasSortedRoom(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack stack) {
+        return home(level, golem, workplace, stack, stack.getMaxStackSize(), null).isPresent();
+    }
+
+    /**
+     * The link role check of the storage job: whether a position is linked as the given rank in the workplace, see {@link StorageRank#ofRole}.
+     */
+    public static boolean isLinkedAs(Workplace workplace, BlockPos pos, StorageRank rank) {
+        return workplace.links().stream().anyMatch(link -> link.pos().equals(pos) && StorageRank.ofRole(link.role()) == rank);
+    }
+}

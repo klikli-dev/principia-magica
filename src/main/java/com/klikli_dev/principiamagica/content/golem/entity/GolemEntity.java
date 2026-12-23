@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SupplyWantCache;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression;
+import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceDefaults;
@@ -224,6 +225,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         boolean jobChanged = !this.getSpec().job().equals(spec.job());
         this.entityData.set(DATA_SPEC, spec);
         this.applySpec();
+        this.fitExtraCarry(true);
 
         if (jobChanged) {
             this.supplyWants.clear();
@@ -401,6 +403,75 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     public ItemStack getBackItem() {
         return this.entityData.get(DATA_BACK);
+    }
+
+    /**
+     * The extra carried stacks a Sap-widened job gives the golem beyond its hand and back, see {@link AxiomEffects#extraCarrySlots}.
+     * Server state: it is saved with the golem and kept on the golem item, not synced to the client.
+     */
+    private final List<ItemStack> extraCarry = new ArrayList<>();
+
+    /**
+     * @return the number of carry slots: slot 0 is the hand, slot 1 the back, the rest are the extra stacks, see {@link #getCarriedSlot}
+     */
+    public int carrySlotCount() {
+        return 2 + this.extraCarry.size();
+    }
+
+    /**
+     * @return the stack in a carry slot: 0 the hand, 1 the back, 2 and up the extra stacks. Empty stacks are empty, never null.
+     */
+    public ItemStack getCarriedSlot(int slot) {
+        return switch (slot) {
+            case 0 -> this.getHandItem();
+            case 1 -> this.getBackItem();
+            default -> this.extraCarry.get(slot - 2);
+        };
+    }
+
+    /**
+     * Sets a carry slot, see {@link #getCarriedSlot}. The stack is copied.
+     */
+    public void setCarriedSlot(int slot, ItemStack stack) {
+        switch (slot) {
+            case 0 -> this.setHandItem(stack.copy());
+            case 1 -> this.setBackItem(stack.copy());
+            default -> this.extraCarry.set(slot - 2, stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
+        }
+    }
+
+    /**
+     * @return the extra carry stacks, see {@link #extraCarry}. The list is a snapshot, use {@link #setCarriedSlot} to change a stack.
+     */
+    public List<ItemStack> getExtraCarry() {
+        return List.copyOf(this.extraCarry);
+    }
+
+    /**
+     * Replaces the extra carry stacks, fitted to the capacity of the job: stacks beyond it are spilled at the golem.
+     */
+    public void setExtraCarry(List<ItemStack> stacks) {
+        this.extraCarry.clear();
+        stacks.forEach(stack -> this.extraCarry.add(stack.copy()));
+        this.fitExtraCarry(true);
+    }
+
+    /**
+     * Fits the extra carry to the capacity of the spec: missing stacks are added empty, surplus stacks are removed, from the end. A removed
+     * stack is dropped at the golem if spill is true and the golem is in a server level, otherwise it is lost, which only happens without a level.
+     */
+    private void fitExtraCarry(boolean spill) {
+        int capacity = AxiomEffects.extraCarrySlots(this.getSpec());
+        while (this.extraCarry.size() > capacity) {
+            ItemStack surplus = this.extraCarry.removeLast();
+            if (spill && !surplus.isEmpty() && this.level() instanceof ServerLevel level) {
+                this.spawnAtLocation(level, surplus);
+            }
+        }
+
+        while (this.extraCarry.size() < capacity) {
+            this.extraCarry.add(ItemStack.EMPTY);
+        }
     }
 
     public void setBackItem(ItemStack stack) {
@@ -603,6 +674,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             this.setItemSlot(slot, ItemStack.EMPTY);
         }
 
+        drops.addAll(this.extraCarry);
+        this.extraCarry.replaceAll(stack -> ItemStack.EMPTY);
+
         this.getSpec().job().ifPresent(job -> drops.add(AxiomItem.createStack(job, this.getSpec().imbuement().orElse(null))));
 
         for (ItemStack stack : drops) {
@@ -742,6 +816,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (!this.getBackItem().isEmpty()) {
             output.store("BackItem", ItemStack.CODEC, this.getBackItem());
         }
+        if (this.extraCarry.stream().anyMatch(stack -> !stack.isEmpty())) {
+            output.store("ExtraCarry", ItemStack.OPTIONAL_CODEC.listOf(), this.extraCarry);
+        }
     }
 
     @Override
@@ -754,5 +831,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         this.entityData.set(DATA_MODE, GolemMode.valueOf(input.getStringOr("Mode", GolemMode.WORK.name())).ordinal());
         input.read("Workplace", WorkplaceSource.CODEC).ifPresent(source -> this.workplaceSource = source);
         input.read("BackItem", ItemStack.CODEC).ifPresent(this::setBackItem);
+        input.read("ExtraCarry", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(this::setExtraCarry);
     }
 }
