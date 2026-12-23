@@ -110,6 +110,12 @@ public class GlazedLampGameTests {
      */
     public record Midnight() implements TestEnvironmentDefinition<Long> {
 
+        /**
+         * One codec for every Midnight. The test environment codec finds the codec of a definition by identity in the registry of codecs,
+         * see {@link GameTestRegistry}, so a new codec per call would not be found.
+         */
+        public static final MapCodec<Midnight> CODEC = MapCodec.unit(new Midnight());
+
         @Override
         public Long setup(ServerLevel level) {
             ServerClockManager clocks = level.clockManager();
@@ -126,7 +132,7 @@ public class GlazedLampGameTests {
 
         @Override
         public MapCodec<? extends TestEnvironmentDefinition<Long>> codec() {
-            return MapCodec.unit(this);
+            return CODEC;
         }
 
         private static Holder<WorldClock> overworld(ServerLevel level) {

@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -27,6 +28,13 @@ public class GameTestRegistry {
 
     public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
             DeferredRegister.create(BuiltInRegistries.TEST_FUNCTION, PrincipiaMagica.MODID);
+
+    /**
+     * The codecs of the test environment definitions of this mod. A definition is saved and synced by its codec, and the codec is found by
+     * identity in this registry, so each definition returns one codec registered here.
+     */
+    public static final DeferredRegister<MapCodec<? extends TestEnvironmentDefinition<?>>> TEST_ENVIRONMENT_DEFINITION_TYPES =
+            DeferredRegister.create(BuiltInRegistries.TEST_ENVIRONMENT_DEFINITION_TYPE, PrincipiaMagica.MODID);
 
     /**
      * The ids of the test functions a {@code registerTest} call has wired to a test in this JVM. Checked at the end of
@@ -691,6 +699,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_LIT_WITH_ASH_CUTS_HARMFUL_EFFECT =
             TEST_FUNCTIONS.register("censer_lit_with_ash_cuts_harmful_effect", () -> CenserGameTests::litCenserWithAshCutsHarmfulEffect);
+
+    // --- Test environments ---
+
+    public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDNIGHT_ENVIRONMENT =
+            TEST_ENVIRONMENT_DEFINITION_TYPES.register("glazed_lamp_midnight", () -> GlazedLampGameTests.Midnight.CODEC);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TEST_ENVIRONMENTS_ENCODE =
+            TEST_FUNCTIONS.register("test_environments_encode", () -> TestEnvironmentGameTests::everyEnvironmentEncodes);
 
     // --- Glazed lamp ---
 
@@ -1803,6 +1819,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
+        registerTestEnvironmentTests(event);
         registerProgressionTests(event);
         registerChainTests(event);
         registerReadingsTests(event);
@@ -2046,6 +2063,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var structure = PrincipiaMagica.loc("golem_test");
 
         registerTest(event, GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_AT_NIGHT, midnight, structure, 1600, 0);
+    }
+
+    private static void registerTestEnvironmentTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("test_environments"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, TEST_ENVIRONMENTS_ENCODE, environment, structure, 40, 0);
     }
 
     private static void registerGolemTests(RegisterGameTestsEvent event) {

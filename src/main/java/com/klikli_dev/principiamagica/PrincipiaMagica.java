@@ -95,6 +95,7 @@ public class PrincipiaMagica {
         SensorTypeRegistry.SENSOR_TYPES.register(modEventBus);
         ActivityRegistry.ACTIVITIES.register(modEventBus);
         GameTestRegistry.TEST_FUNCTIONS.register(modEventBus);
+        GameTestRegistry.TEST_ENVIRONMENT_DEFINITION_TYPES.register(modEventBus);
 
         GolemMaterialRegistry.GOLEM_MATERIALS.register(modEventBus);
         GolemJobRegistry.GOLEM_JOBS.register(modEventBus);
