@@ -51,10 +51,11 @@ public class CofferScreen extends AbstractContainerScreen<CofferMenu> {
         GuiSprite inventorySprite = style.sprite(BuiltinGuiParts.PLAYER_INVENTORY_BACKGROUND, GuiStyles.sprite("inventory_panel"));
         this.addRenderableWidget(this.panel(CofferLayout.inventoryPanel(tier), inventorySprite));
 
-        // The name in the title band, centred on the band and cut with an ellipsis if the name is too long for one line.
+        // The name on the cartouche plate in the title band, centred on the plate both ways, and cut with an ellipsis if it is too long for one line.
         Box title = CofferLayout.titleBand(tier);
         this.addRenderableWidget(new LabelWidget(this.leftPos + title.x(), this.topPos + title.y(), title.width(), title.height(), () -> this.title)
                 .withStyle(style)
+                .withBackground(this.sprite(style, "cartouche"))
                 .withPadding(CofferLayout.TITLE_TEXT_PADDING, 0)
                 .withAlignment(HorizontalAlignment.CENTER, VerticalAlignment.MIDDLE)
                 .withMaxLines(1));

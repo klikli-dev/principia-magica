@@ -150,8 +150,11 @@ public class CofferGameTests {
             helper.assertTrue(CofferLayout.containerFrameX(0) == CofferLayout.PADDING, name + " grid should have the padding on its left");
             helper.assertTrue(grid.width() - gridRight == CofferLayout.PADDING, name + " grid should have the padding on its right");
             helper.assertTrue(grid.height() - gridBottom == CofferLayout.PADDING, name + " grid should have the padding at its bottom");
-            helper.assertTrue(CofferLayout.containerFrameY(0) - (title.y() + title.height()) == CofferLayout.PADDING,
-                    name + " grid should have the padding below its title band");
+            // The plate is centred in the free rows between the border and the top row of frames.
+            int plateGapAbove = title.y() - CofferLayout.BORDER;
+            int plateGapBelow = CofferLayout.containerFrameY(0) - (title.y() + title.height());
+            helper.assertTrue(plateGapAbove == plateGapBelow && plateGapAbove > 0,
+                    name + " title plate should sit centred between the border and the grid, gaps " + plateGapAbove + " and " + plateGapBelow);
 
             for (int column = 0; column < tier.columns(); column++) {
                 for (int row = 0; row < tier.rows(); row++) {
@@ -168,7 +171,8 @@ public class CofferGameTests {
                     && title.y() >= CofferLayout.BORDER && title.y() + title.height() <= grid.height() - CofferLayout.BORDER,
                     name + " title band should lie inside the coffer panel's border");
             helper.assertTrue(title.width() - 2 * CofferLayout.TITLE_TEXT_PADDING >= 100, name + " title should have room for a name");
-            helper.assertTrue(title.height() >= 9, name + " title band should hold one 9 pixel line of text");
+            helper.assertTrue(title.height() == CofferLayout.TITLE_HEIGHT && title.height() >= 9,
+                    name + " title plate should be the golem's 17 pixel cartouche, which holds one 9 pixel line");
 
             helper.assertTrue(inventory.y() - (grid.y() + grid.height()) == CofferLayout.PANEL_GAP && CofferLayout.PANEL_GAP >= 2,
                     name + " panels should have a gap between them");
