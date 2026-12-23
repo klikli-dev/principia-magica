@@ -17,6 +17,7 @@ import net.minecraft.world.item.crafting.Recipe;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -59,6 +60,23 @@ public record TabletRecipe(List<ItemStack> pattern, Optional<ResourceKey<Recipe<
         pattern = List.copyOf(cells);
         recipe = recipe == null ? Optional.empty() : recipe;
         result = result == null || result.isEmpty() ? ItemStack.EMPTY : result.copy();
+    }
+
+    /**
+     * Stacks compare by their item and components, see {@link ItemStack#matches}: {@link ItemStack} itself keeps identity equality, so a record of
+     * stacks needs this to compare as values, for component equality and for tests.
+     */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof TabletRecipe that
+                && ItemStack.listMatches(this.pattern, that.pattern)
+                && this.recipe.equals(that.recipe)
+                && ItemStack.matches(this.result, that.result);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.pattern.stream().map(ItemStack::getItem).toList(), this.recipe, this.result.getItem());
     }
 
     private static List<ItemStack> emptyPattern() {

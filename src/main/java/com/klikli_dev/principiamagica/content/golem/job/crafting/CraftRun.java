@@ -12,6 +12,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Objects;
+
 /**
  * One run of a crafting golem: a batch of crafts of the tablet's recipe, for a purpose. The stages are gather, craft and deliver, in that order.
  * <p>
@@ -51,6 +53,23 @@ public record CraftRun(CraftStage stage, CraftPurpose purpose, ItemStack result,
     public CraftRun {
         result = result.copyWithCount(Math.max(1, result.getCount()));
         crafts = Math.max(0, Math.min(MAX_CRAFTS, crafts));
+    }
+
+    /**
+     * The result compares by {@link ItemStack#matches}, see {@link TabletRecipe#equals}: a record of stacks compares by identity otherwise.
+     */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof CraftRun that
+                && this.stage == that.stage
+                && this.purpose.equals(that.purpose)
+                && ItemStack.matches(this.result, that.result)
+                && this.crafts == that.crafts;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.stage, this.purpose, this.result.getItem(), this.crafts);
     }
 
     /**
