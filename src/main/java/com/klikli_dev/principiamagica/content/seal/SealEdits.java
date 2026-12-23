@@ -51,6 +51,7 @@ public final class SealEdits {
             case REMOVE_RULE -> removeRule(config, action.index());
             case INVERT_RULE -> invertRule(config, action.index());
             case SET_DISPLAY -> setDisplay(config, action.stack(), level);
+            case CLEAR_RULES -> clearRules(config);
         };
     }
 
@@ -224,6 +225,19 @@ public final class SealEdits {
         List<AttributeRule> rules = new ArrayList<>(attributes.rules());
         rules.remove(index);
         return Optional.of(config.withAttributes(new AttributeFilterState(attributes.referenceStack(), attributes.mode(), rules)));
+    }
+
+    /**
+     * Removes every rule in one edit. Without rules the display falls back to the container, and a shown item is kept dormant, see
+     * {@link SealConfig#pickedDisplay}. Clearing a seal that has no rules changes nothing.
+     */
+    private static Optional<SealConfig> clearRules(SealConfig config) {
+        AttributeFilterState attributes = config.attributes();
+        if (attributes.rules().isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(config.withAttributes(new AttributeFilterState(attributes.referenceStack(), attributes.mode(), List.of())));
     }
 
     private static Optional<SealConfig> invertRule(SealConfig config, int index) {

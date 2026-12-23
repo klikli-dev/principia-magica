@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.seal.client;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
 
 /**
- * The positions of the seal screen, in pure numbers, so the screen and the preview tool draw the same layout.
+ * The positions of the seal screen, in pure numbers, so the screen and the layout tests use the same layout.
  * <p>
  * The seal screen uses the golem's look with a larger panel. The panel's bevel sits inside its sprite border: 8 pixels from the left, top and right
  * edges and 6 from the bottom. The inner area is what remains inside the bevel, and {@link #CONTENT} is the inner area with {@link #PAD} pixels
@@ -49,7 +49,10 @@ public final class SealLayout {
     public static final int RAIL_WIDTH = GolemMenuLayout.RAIL_WIDTH;
     public static final int PANEL_X = RAIL_WIDTH;
     public static final int PANEL_Y = 0;
-    public static final int PANEL_WIDTH = 252;
+    /**
+     * The panel's width: with the rail, the screen is 316 pixels wide, which fits Minecraft's smallest GUI size of 320 by 240.
+     */
+    public static final int PANEL_WIDTH = 288;
     public static final int PANEL_HEIGHT = 144;
 
     public static final int INVENTORY_PANEL_WIDTH = 176;
@@ -99,18 +102,35 @@ public final class SealLayout {
     public static final Box TITLE_BAND = new Box(0, 0, CONTENT_WIDTH, BUTTON_HEIGHT);
     public static final int TITLE_WIDTH = 140;
 
-    // --- Contents: the showcase inset and the hint under it
+    /**
+     * The buttons of a full page's title band, at the right end of the band: Back.
+     */
+    public static final Box BACK_BUTTON = new Box(CONTENT_WIDTH - 40, 0, 40, BUTTON_HEIGHT);
 
-    public static final Box SHOWCASE = new Box(0, 16, CONTENT_WIDTH, 48);
-    public static final int SHOWCASE_ICON_GAP = 8;
-    public static final int SHOWCASE_ICON_Y = SHOWCASE.y() + (SHOWCASE.height() - ICON) / 2;
-    public static final int SHOWCASE_FIRST_ICON_X = (CONTENT_WIDTH - (2 * ICON + SHOWCASE_ICON_GAP)) / 2;
-    public static final int SHOWCASE_SECOND_ICON_X = SHOWCASE_FIRST_ICON_X + ICON + SHOWCASE_ICON_GAP;
-    public static final Box MORE_LABEL = new Box(SHOWCASE_SECOND_ICON_X + ICON + PAD, SHOWCASE_ICON_Y + 3,
-            SHOWCASE.right() - PAD - (SHOWCASE_SECOND_ICON_X + ICON + PAD), TEXT_HEIGHT);
-    public static final Box CONTENTS_HINT = new Box(PAD, 70, CONTENT_WIDTH - 2 * PAD, 48);
+    /**
+     * The area of a full page under its title band: the icon picker and the display chooser. Its inner area is one pad inside.
+     */
+    public static final Box PAGE = new Box(0, 16, CONTENT_WIDTH, CONTENT_HEIGHT - 16);
+    public static final Box PAGE_INNER = new Box(PAD, PAGE.y() + PAD, PAGE.width() - 2 * PAD, PAGE.height() - 2 * PAD);
+    public static final int LIST_ROW_HEIGHT = 14;
 
-    // --- Items: the entry grid and the panel of the selected entry, and the full pages of the tag list and icon picker
+    // --- The scrolling item grid: the icon picker and the display chooser
+
+    /**
+     * The gap between the cells of a scrolling grid and its scrollbar, and the scrollbar's width.
+     */
+    public static final int SCROLL_GAP = 4;
+    public static final int SCROLL_BAR_WIDTH = 4;
+    public static final int PICKER_COLUMNS = 11;
+    public static final int PICKER_ROWS = 5;
+    public static final int PICKER_WIDTH = PICKER_COLUMNS * SLOT + SCROLL_GAP + SCROLL_BAR_WIDTH;
+    /**
+     * The scrolling grid is centred in the page, with its scrollbar at the right.
+     */
+    public static final int PICKER_X = PAGE_INNER.x() + (PAGE_INNER.width() - PICKER_WIDTH) / 2;
+    public static final int PICKER_Y = PAGE_INNER.y();
+
+    // --- Items: the entry grid and the panel of the selected entry, and the tag list
 
     /**
      * The Any and Exact toggle, at the right end of the title band.
@@ -130,6 +150,20 @@ public final class SealLayout {
     public static final int GRID_Y = GRID_INSET.y() + PAD;
 
     /**
+     * @return the content-relative x of the entry grid's slot with the index, which fills the grid row by row
+     */
+    public static int gridCellX(int index) {
+        return GRID_X + (index % GRID_COLUMNS) * SLOT;
+    }
+
+    /**
+     * @return the content-relative y of the entry grid's slot with the index, which fills the grid row by row
+     */
+    public static int gridCellY(int index) {
+        return GRID_Y + (index / GRID_COLUMNS) * SLOT;
+    }
+
+    /**
      * The panel of the selected entry, with its inner area one pad inside.
      */
     public static final Box DETAIL = new Box(0, 66, CONTENT_WIDTH, CONTENT_HEIGHT - 66);
@@ -147,97 +181,62 @@ public final class SealLayout {
     public static final Box ACTION_ICON = new Box(ACTION_TAG.right() + PAD, ACTION_Y, 56, BUTTON_HEIGHT);
     public static final Box ACTION_REMOVE = new Box(ACTION_ICON.right() + PAD, ACTION_Y, DETAIL_INNER.right() - (ACTION_ICON.right() + PAD), BUTTON_HEIGHT);
 
-    /**
-     * The area of a full page under its title band: the tag list, or the icon grid. Its inner area is one pad inside.
-     */
-    public static final Box PAGE = new Box(0, 16, CONTENT_WIDTH, CONTENT_HEIGHT - 16);
-    public static final Box PAGE_INNER = new Box(PAD, PAGE.y() + PAD, PAGE.width() - 2 * PAD, PAGE.height() - 2 * PAD);
-    public static final int LIST_ROW_HEIGHT = 14;
-
-    public static final int PICKER_COLUMNS = 12;
-    public static final int PICKER_ROWS = 5;
-    public static final int PICKER_CAPACITY = PICKER_COLUMNS * PICKER_ROWS;
-    public static final int PICKER_WIDTH = PICKER_COLUMNS * SLOT;
-    public static final int PICKER_X = PAGE_INNER.x() + (PAGE_INNER.width() - PICKER_WIDTH) / 2;
-    public static final int PICKER_Y = PAGE_INNER.y();
-
-    /**
-     * The buttons of a full page's title band, at the right end of the band, from the right: Back, then Down and Up for a grid.
-     */
-    public static final Box BACK_BUTTON = new Box(CONTENT_WIDTH - 40, 0, 40, BUTTON_HEIGHT);
-    public static final Box DOWN_BUTTON = new Box(BACK_BUTTON.x() - PAD - 34, 0, 34, BUTTON_HEIGHT);
-    public static final Box UP_BUTTON = new Box(DOWN_BUTTON.x() - PAD - 34, 0, 34, BUTTON_HEIGHT);
-
-    // --- Attributes: the reference panel, then the candidate column and the rule column
+    // --- Attributes: the reference panel with the display choice, then the candidate column and the rule column
 
     public static final Box ATTRIBUTE_MODE = new Box(CONTENT_WIDTH - 80, 0, 80, BUTTON_HEIGHT);
 
-    public static final Box REFERENCE_PANEL = new Box(0, 16, CONTENT_WIDTH, 30);
+    public static final Box REFERENCE_PANEL = new Box(0, 16, CONTENT_WIDTH, 26);
     public static final Box REFERENCE_SLOT = new Box(2 * PAD, REFERENCE_PANEL.y() + (REFERENCE_PANEL.height() - SLOT) / 2, SLOT, SLOT);
-    public static final Box REFERENCE_NAME = new Box(REFERENCE_SLOT.right() + PAD, REFERENCE_PANEL.y() + (REFERENCE_PANEL.height() - TEXT_HEIGHT) / 2,
-            130, TEXT_HEIGHT);
-    public static final Box REFERENCE_COUNT = new Box(REFERENCE_NAME.right() + PAD, REFERENCE_NAME.y(),
-            CONTENT_WIDTH - PAD - (REFERENCE_NAME.right() + PAD), TEXT_HEIGHT);
+    public static final Box REFERENCE_NAME = new Box(REFERENCE_SLOT.right() + PAD, REFERENCE_PANEL.y() + 3, 136, TEXT_HEIGHT);
+    public static final Box REFERENCE_COUNT = new Box(REFERENCE_NAME.x(), REFERENCE_PANEL.y() + 14, REFERENCE_NAME.width(), TEXT_HEIGHT);
+    /**
+     * The display choice: the item or the container the seal shows, a button at the right of the reference panel. Its height fits the icon.
+     */
+    public static final Box DISPLAY_CHOICE = new Box(REFERENCE_NAME.right() + PAD * 2, REFERENCE_PANEL.y() + 2,
+            CONTENT_WIDTH - PAD - (REFERENCE_NAME.right() + PAD * 2), REFERENCE_PANEL.height() - 4);
 
+    /**
+     * The two columns below the reference panel. Both end with a row of buttons on the bottom pad.
+     */
     public static final int COLUMN_GAP = 4;
-    public static final int COLUMN_Y = 50;
-    public static final Box CANDIDATE_PANEL = new Box(0, COLUMN_Y, 100, CONTENT_HEIGHT - COLUMN_Y);
+    public static final int COLUMN_Y = REFERENCE_PANEL.bottom() + PAD;
+    public static final Box CANDIDATE_PANEL = new Box(0, COLUMN_Y, 120, CONTENT_HEIGHT - COLUMN_Y);
     public static final Box CANDIDATE_LIST = new Box(CANDIDATE_PANEL.x() + PAD, CANDIDATE_PANEL.y() + PAD,
-            CANDIDATE_PANEL.width() - 2 * PAD, 48);
+            CANDIDATE_PANEL.width() - 2 * PAD, 52);
     public static final Box CANDIDATE_ADD = new Box(CANDIDATE_PANEL.x() + PAD, CANDIDATE_PANEL.bottom() - PAD - BUTTON_HEIGHT, 44, BUTTON_HEIGHT);
     public static final Box CANDIDATE_NOT = new Box(CANDIDATE_ADD.right() + PAD, CANDIDATE_ADD.y(), 44, BUTTON_HEIGHT);
     public static final int CANDIDATE_ROW_HEIGHT = 12;
 
     public static final Box RULE_PANEL = new Box(CANDIDATE_PANEL.right() + COLUMN_GAP, COLUMN_Y,
             CONTENT_WIDTH - CANDIDATE_PANEL.right() - COLUMN_GAP, CONTENT_HEIGHT - COLUMN_Y);
-    public static final int RULE_ROWS = 4;
-    public static final int RULE_ROW_STEP = 12;
-    public static final int RULE_ROW_HEIGHT = 11;
-    public static final int RULE_X = RULE_PANEL.x() + PAD;
-    public static final int RULE_LABEL_WIDTH = 64;
-    public static final int RULE_INVERT_X = RULE_X + RULE_LABEL_WIDTH + 2;
-    public static final int RULE_INVERT_WIDTH = 34;
-    public static final int RULE_REMOVE_X = RULE_INVERT_X + RULE_INVERT_WIDTH + 2;
-    public static final int RULE_REMOVE_WIDTH = RULE_PANEL.right() - PAD - RULE_REMOVE_X;
-    public static final int RULE_Y = RULE_PANEL.y() + PAD;
-    public static final Box RULE_UP = new Box(RULE_X, RULE_PANEL.bottom() - PAD - BUTTON_HEIGHT, 54, BUTTON_HEIGHT);
-    public static final Box RULE_DOWN = new Box(RULE_UP.right() + PAD, RULE_UP.y(), RULE_PANEL.right() - PAD - (RULE_UP.right() + PAD), BUTTON_HEIGHT);
+    /**
+     * The rule list scrolls with the wheel and its scrollbar. Below it, the selected rule's Is or Is not and Remove share one row, and Remove all
+     * clears every rule on the row under them.
+     */
+    public static final Box RULE_LIST = new Box(RULE_PANEL.x() + PAD, RULE_PANEL.y() + PAD, RULE_PANEL.width() - 2 * PAD, 36);
+    public static final int RULE_ROW_HEIGHT = 12;
+    public static final Box RULE_INVERT = new Box(RULE_PANEL.x() + PAD, RULE_LIST.bottom() + PAD, 66, BUTTON_HEIGHT);
+    public static final Box RULE_REMOVE = new Box(RULE_INVERT.right() + PAD, RULE_INVERT.y(), RULE_PANEL.right() - PAD - (RULE_INVERT.right() + PAD),
+            BUTTON_HEIGHT);
+    public static final Box RULE_CLEAR = new Box(RULE_PANEL.x() + PAD, RULE_INVERT.bottom() + PAD, RULE_PANEL.width() - 2 * PAD, BUTTON_HEIGHT);
+
+    // --- The display chooser: the search, the container option, a hint, and the grid of items that pass the rules
+
+    /**
+     * The search box at the top of the chooser, under its title band.
+     */
+    public static final Box CHOOSER_SEARCH = new Box(PAD, PAGE_INNER.y(), CONTENT_WIDTH - 2 * PAD, BUTTON_HEIGHT);
+    /**
+     * The container option, always offered. It is as tall as an icon, so the icon is not cut.
+     */
+    public static final Box CHOOSER_OPTION = new Box(PAD, CHOOSER_SEARCH.bottom() + 2, CONTENT_WIDTH - 2 * PAD, ICON);
+    /**
+     * One line of hint: why nothing can be picked, or that a held seal has no container to show.
+     */
+    public static final Box CHOOSER_HINT = new Box(PAD, CHOOSER_OPTION.bottom() + 2, CONTENT_WIDTH - 2 * PAD, TEXT_HEIGHT);
+    public static final int CHOOSER_ROWS = 3;
+    public static final Box CHOOSER_GRID = new Box(PICKER_X, CHOOSER_HINT.bottom() + 2, PICKER_WIDTH, CHOOSER_ROWS * SLOT);
 
     private SealLayout() {
-    }
-
-    /**
-     * @return the y of the rule row at the index within the visible rows
-     */
-    public static int ruleRowY(int visibleIndex) {
-        return RULE_Y + visibleIndex * RULE_ROW_STEP;
-    }
-
-    /**
-     * @return the x of the entry cell at the index of the entry grid, in content coordinates
-     */
-    public static int gridCellX(int index) {
-        return GRID_X + (index % GRID_COLUMNS) * SLOT;
-    }
-
-    /**
-     * @return the y of the entry cell at the index of the entry grid, in content coordinates
-     */
-    public static int gridCellY(int index) {
-        return GRID_Y + (index / GRID_COLUMNS) * SLOT;
-    }
-
-    /**
-     * @return the x of the icon cell at the visible index of the icon picker, in content coordinates
-     */
-    public static int pickerCellX(int index) {
-        return PICKER_X + (index % PICKER_COLUMNS) * SLOT;
-    }
-
-    /**
-     * @return the y of the icon cell at the visible index of the icon picker, in content coordinates
-     */
-    public static int pickerCellY(int index) {
-        return PICKER_Y + (index / PICKER_COLUMNS) * SLOT;
     }
 }

@@ -43,6 +43,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -58,6 +59,10 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
 
     public static final int WIDTH = SealLayout.WIDTH;
     public static final int HEIGHT = SealLayout.HEIGHT;
+    /**
+     * The time the display chooser's matching may spend per tick, in nanoseconds.
+     */
+    private static final long MATCH_BUDGET_NANOS = 2_000_000L;
 
     /**
      * What the player has open on the screen, kept across rebuilds. Client side only.
@@ -80,37 +85,56 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
          */
         boolean iconPicker;
         /**
-         * The first row of the icon picker's grid that is shown.
-         */
-        int iconRow;
-        /**
          * The selected candidate of the Attributes list, or -1.
          */
         int candidate = -1;
         /**
-         * The first rule shown on the Attributes page.
+         * The selected rule of the Attributes list, or -1.
          */
-        int ruleScroll;
+        int rule = -1;
+        /**
+         * Whether the display chooser is open on the Attributes page.
+         */
+        boolean displayChooser;
+        /**
+         * The text of the display chooser's search.
+         */
+        String search = "";
     }
 
     private final Ui ui = new Ui();
     private @Nullable TabHost tabs;
     private final List<SealPage> pages = new ArrayList<>();
     private SealDisplay builtDisplay = SealDisplay.EMPTY;
+    /**
+     * The matching of the candidates against the current rules, kept while the rules stay the same. Null until the chooser opens.
+     */
+    private SealCandidates.@Nullable Job matchJob;
+    /**
+     * The grid of the open display chooser, which the matching refreshes. Null while the chooser is closed.
+     */
+    private @Nullable SealItemGrid chooserGrid;
 
     public SealScreen(SealMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, WIDTH, HEIGHT);
+        this.ui.tab = menu.config().mode() == SealMode.ATTRIBUTES ? 1 : 0;
     }
 
     @Override
     protected void init() {
         super.init();
         this.pages.clear();
+        this.chooserGrid = null;
         this.builtDisplay = this.display();
 
         int entries = this.menu.config().entries().size();
         if (this.ui.selected >= entries) {
             this.ui.selected = -1;
+        }
+
+        Level level = this.level();
+        if (this.ui.displayChooser && level != null && !this.config().attributes().rules().isEmpty()) {
+            this.matchJob = SealCandidates.jobFor(this.matchJob, this.config().attributes(), level);
         }
 
         ContentRect screen = new ContentRect(this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
@@ -132,7 +156,6 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             playerSlots.add(GolemSlotWidgets.background(screen, playerSlot, slot, -1, -1));
         }
 
-        this.pages.add(new SealContentsPage(this, content, style));
         this.pages.add(new SealItemsPage(this, content, style));
         this.pages.add(new SealAttributesPage(this, content, style));
         List<Tab> tabs = List.copyOf(this.pages);
@@ -156,6 +179,90 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         if (!this.display().equals(this.builtDisplay)) {
             this.rebuildWidgets();
         }
+
+        this.advanceMatching();
+    }
+
+    /**
+     * Checks the next candidates of an open display chooser, within a small time budget, so the matching never stalls a tick. The grid is
+     * refreshed when the matches change, and when the matching finishes.
+     */
+    private void advanceMatching() {
+        if (!this.ui.displayChooser || this.matchJob == null || this.matchJob.done()) {
+            return;
+        }
+
+        int before = this.matchJob.matched().size();
+        this.matchJob.advance(MATCH_BUDGET_NANOS);
+        if (this.matchJob.matched().size() != before || this.matchJob.done()) {
+            this.refreshChooser();
+        }
+    }
+
+    /**
+     * Gives the open chooser's grid the matches the search allows.
+     */
+    private void refreshChooser() {
+        if (this.chooserGrid != null) {
+            this.chooserGrid.setEntries(this.chooserEntries());
+        }
+    }
+
+    /**
+     * @return the matches the chooser shows: none without rules, otherwise those whose name contains the search
+     */
+    List<ItemStack> chooserEntries() {
+        if (this.matchJob == null || this.config().attributes().rules().isEmpty()) {
+            return List.of();
+        }
+
+        return SealCandidates.filter(this.matchJob.matched(), this.ui.search);
+    }
+
+    /**
+     * Refreshes the chooser's grid for the search text. The page is not rebuilt, so the search field keeps its focus.
+     */
+    void searchChanged(String text) {
+        this.ui.search = text;
+        this.refreshChooser();
+    }
+
+    /**
+     * @return the chooser's hint: why nothing can be picked, or nothing while items are shown
+     */
+    Component chooserHint() {
+        if (this.held()) {
+            return Component.translatable("gui.principiamagica.seal.display.hint.held");
+        }
+
+        if (this.config().attributes().rules().isEmpty()) {
+            return Component.translatable("gui.principiamagica.seal.display.hint.no_rules");
+        }
+
+        if (this.matchJob != null && !this.matchJob.done()) {
+            return Component.translatable("gui.principiamagica.seal.display.hint.matching");
+        }
+
+        if (this.chooserEntries().isEmpty()) {
+            return Component.translatable("gui.principiamagica.seal.display.hint.no_match");
+        }
+
+        return Component.empty();
+    }
+
+    /**
+     * @param grid the grid of the open chooser, so the matching can refresh it
+     */
+    void setChooserGrid(SealItemGrid grid) {
+        this.chooserGrid = grid;
+    }
+
+    /**
+     * @return the item the seal shows as its display choice, if the choice passes the rules now; empty otherwise
+     */
+    Optional<ItemStack> pickedDisplay() {
+        Level level = this.level();
+        return level == null ? Optional.empty() : this.config().pickedDisplay(level);
     }
 
     /**
@@ -180,7 +287,8 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         this.ui.tab = index;
         this.ui.tagChooser = false;
         this.ui.iconPicker = false;
-        SealMode mode = index == 1 ? SealMode.ITEMS : SealMode.ATTRIBUTES;
+        this.ui.displayChooser = false;
+        SealMode mode = index == 0 ? SealMode.ITEMS : SealMode.ATTRIBUTES;
         if (this.menu.config().mode() != mode) {
             this.send(new SealAction(SealAction.Kind.MODE, 0, mode.ordinal(), ItemStack.EMPTY));
         }
@@ -194,7 +302,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             state.selected = index;
             state.tagChooser = false;
             state.iconPicker = false;
-            state.iconRow = 0;
+            state.displayChooser = false;
         });
     }
 
@@ -314,10 +422,11 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      */
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_ESCAPE && (this.ui.tagChooser || this.ui.iconPicker)) {
+        if (event.key() == InputConstants.KEY_ESCAPE && (this.ui.tagChooser || this.ui.iconPicker || this.ui.displayChooser)) {
             this.update(state -> {
                 state.tagChooser = false;
                 state.iconPicker = false;
+                state.displayChooser = false;
             });
             return true;
         }
@@ -326,7 +435,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * The wheel scrolls the list under it: the tag list, the candidates, or the icon grid by rows. Other scrolls are handled as usual.
+     * The wheel scrolls the list or grid under it: a scroll list, or an item grid. Other scrolls are handled as usual.
      */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -334,12 +443,9 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             if (child instanceof ScrollListWidget<?> list && list.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
                 return true;
             }
-        }
-
-        if (this.ui.iconPicker && scrollY != 0) {
-            int step = scrollY < 0 ? 1 : -1;
-            this.update(state -> state.iconRow = Math.max(0, state.iconRow + step));
-            return true;
+            if (child instanceof SealItemGrid grid && grid.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+                return true;
+            }
         }
 
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);

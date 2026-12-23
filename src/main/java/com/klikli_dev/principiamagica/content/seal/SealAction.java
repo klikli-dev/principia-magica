@@ -84,7 +84,11 @@ public record SealAction(Kind kind, int index, int value, ItemStack stack, Optio
         /**
          * Sets the item the attribute filter shows: a single item that passes the rules. An empty stack shows the container's contents again.
          */
-        SET_DISPLAY
+        SET_DISPLAY,
+        /**
+         * Removes every attribute rule. The reference item and the match mode stay.
+         */
+        CLEAR_RULES
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SealAction> STREAM_CODEC = StreamCodec.composite(

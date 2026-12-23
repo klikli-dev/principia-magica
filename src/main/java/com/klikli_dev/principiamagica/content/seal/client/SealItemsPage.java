@@ -139,7 +139,6 @@ final class SealItemsPage extends SealPage {
                 () -> screen.update(ui -> {
                     ui.iconPicker = true;
                     ui.tagChooser = false;
-                    ui.iconRow = 0;
                 }));
 
         this.textButton(SealLayout.ACTION_REMOVE, Component.translatable("gui.principiamagica.seal.items.remove"),
@@ -188,46 +187,30 @@ final class SealItemsPage extends SealPage {
     }
 
     /**
-     * The icon picker: the items of the entry's tag, in a grid of {@link SealLayout#PICKER_COLUMNS} columns that scrolls by rows. Clicking an item
-     * sets the entry's icon, and the picker closes.
+     * The icon picker: the items of the entry's tag, in a scrolling grid. Clicking an item sets the entry's icon, and the picker closes. The
+     * icon the entry has is highlighted.
      */
     private void buildIconPage(SealEntry entry, SealScreen.Ui ui, SealScreen screen) {
         TagKey<Item> tag = entry.tag().orElseThrow();
-        List<Item> items = SealEdits.tagItems(tag);
-        int columns = SealLayout.PICKER_COLUMNS;
-        int rows = (items.size() + columns - 1) / columns;
-        int maxRow = Math.max(0, rows - SealLayout.PICKER_ROWS);
-        int row = Math.min(Math.max(0, ui.iconRow), maxRow);
+        List<ItemStack> items = new ArrayList<>();
+        for (Item item : SealEdits.tagItems(tag)) {
+            items.add(new ItemStack(item));
+        }
 
         this.addTitle(Component.translatable("gui.principiamagica.seal.items.icon_page", SealTags.text(tag.location())),
-                SealLayout.UP_BUTTON.x() - SealLayout.PAD);
+                SealLayout.BACK_BUTTON.x() - SealLayout.PAD);
         this.textButton(SealLayout.BACK_BUTTON, Component.translatable("gui.principiamagica.seal.nav.back"),
                 Component.translatable("gui.principiamagica.seal.nav.back.tooltip"), true, () -> screen.update(state -> state.iconPicker = false));
-        this.textButton(SealLayout.DOWN_BUTTON, Component.translatable("gui.principiamagica.seal.nav.down"),
-                Component.translatable("gui.principiamagica.seal.nav.down.tooltip"), row < maxRow, () -> screen.update(state -> state.iconRow = row + 1));
-        this.textButton(SealLayout.UP_BUTTON, Component.translatable("gui.principiamagica.seal.nav.up"),
-                Component.translatable("gui.principiamagica.seal.nav.up.tooltip"), row > 0, () -> screen.update(state -> state.iconRow = row - 1));
 
         this.addFrame(SealLayout.PAGE);
 
-        for (int visible = 0; visible < SealLayout.PICKER_CAPACITY; visible++) {
-            int cellX = SealLayout.pickerCellX(visible);
-            int cellY = SealLayout.pickerCellY(visible);
-            int itemIndex = row * columns + visible;
-            if (itemIndex >= items.size()) {
-                this.add(new GuiSpriteWidget(this.x(cellX), this.y(cellY), GuiStyles.sprite("slot")));
-                continue;
-            }
-
-            Item item = items.get(itemIndex);
-            if (entry.stack().is(item)) {
-                this.add(new GuiSpriteWidget(this.x(cellX), this.y(cellY), SealLayout.SLOT, SealLayout.SLOT, GuiStyles.sprite("button_selected")));
-            }
-            this.addSlot(this.cell(cellX, cellY, null, () -> {
-                        this.send(new SealAction(SealAction.Kind.SET_ICON, ui.selected, 0, new ItemStack(item)));
-                        screen.update(state -> state.iconPicker = false);
-                    }),
-                    () -> new ItemStack(item));
-        }
+        SealItemGrid grid = new SealItemGrid(this.x(SealLayout.PICKER_X), this.y(SealLayout.PICKER_Y), SealLayout.PICKER_COLUMNS,
+                SealLayout.PICKER_ROWS, stack -> {
+            this.send(new SealAction(SealAction.Kind.SET_ICON, ui.selected, 0, new ItemStack(stack.getItem())));
+            screen.update(state -> state.iconPicker = false);
+        });
+        grid.setHighlighted(stack -> entry.stack().is(stack.getItem()));
+        grid.setEntries(items);
+        grid.widgets().forEach(this::add);
     }
 }

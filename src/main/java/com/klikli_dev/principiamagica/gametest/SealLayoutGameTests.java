@@ -9,15 +9,34 @@ import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.klikli_dev.principiamagica.content.seal.client.SealLayout.Box;
 import net.minecraft.gametest.framework.GameTestHelper;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 /**
- * Checks the seal screen's layout numbers and the sprites it draws. The layout is pure numbers shared by the screen and the preview tool, so
+ * Checks the seal screen's layout numbers and the sprites it draws. The layout is pure numbers shared by the screen and the layout tests, so
  * these tests need no client. They check that every page sits inside the content area, that the parts of a page do not overlap, that every
- * box that holds parts keeps {@link SealLayout#PAD} pixels to its own edge, that the screen fits the golem GUI's limits, and that every sprite the
- * screen asks for is registered and has its texture file in the jar.
+ * box that holds parts keeps {@link SealLayout#PAD} pixels to its own edge, that the screen fits Minecraft's smallest GUI size, that the
+ * columns and buttons fit their text, and that every sprite the screen asks for is registered and has its texture file in the jar.
  */
 public class SealLayoutGameTests {
+
+    /**
+     * The smallest GUI size Minecraft guarantees, which the screen must fit at.
+     */
+    private static final int MIN_GUI_WIDTH = 320;
+    private static final int MIN_GUI_HEIGHT = 240;
+
+    /**
+     * The library's tab geometry: its icon is drawn at this offset into the tab, a tab is 32 pixels wide and its icon 16, and an unselected tab is
+     * clipped at the panel's edge, which is 28 pixels in. These are the library's constants, copied here.
+     */
+    private static final int LIBRARY_TAB_ICON_X = 6;
+    private static final int LIBRARY_TAB_ICON_Y = 6;
+    private static final int ICON_SIZE = 16;
+    private static final int TAB_CLIP_X = 28;
 
     /**
      * The sprite names the seal screen and its pages draw, all of them through {@link GuiStyles#sprite(String)}.
@@ -26,17 +45,18 @@ public class SealLayoutGameTests {
             "icon_contents", "icon_items", "inset", "inventory_panel", "panel", "slot");
 
     /**
-     * The panels of each page, in content coordinates. Every one must sit in the content area and must not overlap its siblings.
+     * The parts of each page, in content coordinates. Every one must sit in the content area and must not overlap its siblings.
      */
     private static final Box TITLE = new Box(0, 0, SealLayout.TITLE_WIDTH, SealLayout.BUTTON_HEIGHT);
     private static final Box TAG_TITLE = new Box(0, 0, SealLayout.BACK_BUTTON.x() - SealLayout.PAD, SealLayout.BUTTON_HEIGHT);
-    private static final Box ICON_TITLE = new Box(0, 0, SealLayout.UP_BUTTON.x() - SealLayout.PAD, SealLayout.BUTTON_HEIGHT);
-    private static final List<Box> CONTENTS_PAGE = List.of(TITLE, SealLayout.SHOWCASE, SealLayout.CONTENTS_HINT);
     private static final List<Box> ITEMS_PAGE = List.of(TITLE, SealLayout.ITEMS_MODE, SealLayout.GRID_INSET, SealLayout.DETAIL);
     private static final List<Box> TAG_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
-    private static final List<Box> ICON_PAGE = List.of(ICON_TITLE, SealLayout.UP_BUTTON, SealLayout.DOWN_BUTTON, SealLayout.BACK_BUTTON, SealLayout.PAGE);
+    private static final List<Box> ICON_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ATTRIBUTES_PAGE = List.of(TITLE, SealLayout.ATTRIBUTE_MODE, SealLayout.REFERENCE_PANEL,
             SealLayout.CANDIDATE_PANEL, SealLayout.RULE_PANEL);
+    private static final List<Box> CHOOSER_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
+    private static final List<Box> CHOOSER_PARTS = List.of(SealLayout.CHOOSER_SEARCH, SealLayout.CHOOSER_OPTION, SealLayout.CHOOSER_HINT,
+            SealLayout.CHOOSER_GRID);
 
     /**
      * The padding between the panel's inner edge and the content is the same on every side, and the content sits inside the panel's bevel.
@@ -53,26 +73,30 @@ public class SealLayoutGameTests {
     }
 
     /**
-     * The screen fits the 427 by 240 limit, and the panel and the player's inventory panel sit inside the screen.
+     * The whole screen, with the tab rail, fits Minecraft's smallest GUI size. The panel and the player's inventory panel sit inside the screen,
+     * and the inventory panel is centred under the main panel.
      */
-    public static void sealScreenFitsTheGuiLimits(GameTestHelper helper) {
-        helper.assertTrue(SealLayout.WIDTH <= 427 && SealLayout.HEIGHT <= 240,
-                "The seal screen should fit 427 by 240, it is " + SealLayout.WIDTH + " by " + SealLayout.HEIGHT);
+    public static void sealScreenFitsTheSmallestGui(GameTestHelper helper) {
+        helper.assertTrue(SealLayout.WIDTH <= MIN_GUI_WIDTH && SealLayout.HEIGHT <= MIN_GUI_HEIGHT,
+                "The seal screen should fit " + MIN_GUI_WIDTH + " by " + MIN_GUI_HEIGHT + ", it is " + SealLayout.WIDTH + " by " + SealLayout.HEIGHT);
         Box screen = new Box(0, 0, SealLayout.WIDTH, SealLayout.HEIGHT);
         helper.assertTrue(screen.contains(new Box(SealLayout.PANEL_X, SealLayout.PANEL_Y, SealLayout.PANEL_WIDTH, SealLayout.PANEL_HEIGHT)),
                 "The main panel should sit inside the screen");
         helper.assertTrue(screen.contains(new Box(SealLayout.INVENTORY_PANEL_X, SealLayout.INVENTORY_PANEL_Y,
                         SealLayout.INVENTORY_PANEL_WIDTH, SealLayout.INVENTORY_PANEL_HEIGHT)),
                 "The inventory panel should sit inside the screen");
+        int leftGap = SealLayout.INVENTORY_PANEL_X - SealLayout.PANEL_X;
+        int rightGap = (SealLayout.PANEL_X + SealLayout.PANEL_WIDTH) - (SealLayout.INVENTORY_PANEL_X + SealLayout.INVENTORY_PANEL_WIDTH);
+        helper.assertTrue(leftGap == rightGap, "The inventory panel should be centred under the main panel, its gaps are " + leftGap + " and " + rightGap);
         helper.succeed();
     }
 
     /**
-     * Every page's panels fit the content area, and no two of a page's panels overlap.
+     * Every page's parts fit the content area, and no two of a page's parts overlap.
      */
     public static void sealPagesFitAndDoNotOverlap(GameTestHelper helper) {
         Box content = new Box(0, 0, SealLayout.CONTENT_WIDTH, SealLayout.CONTENT_HEIGHT);
-        for (List<Box> page : List.of(CONTENTS_PAGE, ITEMS_PAGE, TAG_PAGE, ICON_PAGE, ATTRIBUTES_PAGE)) {
+        for (List<Box> page : List.of(ITEMS_PAGE, TAG_PAGE, ICON_PAGE, ATTRIBUTES_PAGE, CHOOSER_PAGE)) {
             for (int first = 0; first < page.size(); first++) {
                 Box a = page.get(first);
                 helper.assertTrue(content.contains(a), "A part should sit inside the content area: " + a);
@@ -86,18 +110,19 @@ public class SealLayoutGameTests {
     }
 
     /**
-     * The title's text ends before the first button of its band, on every page that has buttons in the band.
+     * The title's text ends before the first button of its band, on every page that has buttons in the band, and the title of a page with a
+     * Back button fits the width left of it.
      */
     public static void sealTitlesStopBeforeTheirButtons(GameTestHelper helper) {
         helper.assertTrue(TITLE.right() + SealLayout.PAD <= SealLayout.ITEMS_MODE.x(), "The items title should stop a pad before the Any or Exact toggle");
-        helper.assertTrue(TITLE.right() + SealLayout.PAD <= SealLayout.ATTRIBUTE_MODE.x(), "The attributes title should stop a pad before the mode button");
-        helper.assertTrue(ICON_TITLE.width() >= 100, "The icon page's title should keep room for its name, it has " + ICON_TITLE.width());
-        helper.assertTrue(TAG_TITLE.width() >= 150, "The tag page's title should keep room for its name, it has " + TAG_TITLE.width());
+        helper.assertTrue(TITLE.right() + SealLayout.PAD <= SealLayout.ATTRIBUTE_MODE.x(),
+                "The attributes title should stop a pad before the mode button");
+        helper.assertTrue(TAG_TITLE.width() >= 150, "The tag and icon page titles should keep room for their names, they have " + TAG_TITLE.width());
         helper.succeed();
     }
 
     /**
-     * The Contents, the Items and the Attributes pages keep their boxes inside the content area with {@link SealLayout#PAD} pixels to every edge.
+     * The entry grid and the detail panel keep their boxes inside the content area with {@link SealLayout#PAD} pixels to every edge.
      */
     public static void sealBoxesKeepPadding(GameTestHelper helper) {
         Box inset = SealLayout.GRID_INSET;
@@ -122,9 +147,9 @@ public class SealLayoutGameTests {
     }
 
     /**
-     * The detail actions and the attribute buttons sit inside their panels and do not run into each other.
+     * The detail actions do not overlap and fit the detail panel's inner area.
      */
-    public static void sealActionsFitTheirPanels(GameTestHelper helper) {
+    public static void sealDetailActionsFitTheirPanel(GameTestHelper helper) {
         List<Box> actions = List.of(SealLayout.ACTION_MODE, SealLayout.ACTION_TAG, SealLayout.ACTION_ICON, SealLayout.ACTION_REMOVE);
         for (int first = 0; first < actions.size(); first++) {
             for (int second = first + 1; second < actions.size(); second++) {
@@ -132,55 +157,175 @@ public class SealLayoutGameTests {
             }
         }
         helper.assertTrue(SealLayout.DETAIL_INNER.contains(SealLayout.ACTION_REMOVE), "The Remove action should fit the detail panel");
-
-        Box candidates = SealLayout.CANDIDATE_PANEL;
-        Box addInner = SealLayout.CANDIDATE_ADD;
-        helper.assertTrue(addInner.x() - candidates.x() == SealLayout.PAD && candidates.bottom() - addInner.bottom() == SealLayout.PAD
-                        && SealLayout.CANDIDATE_NOT.right() <= candidates.right() - SealLayout.PAD,
-                "The candidate buttons should keep the pad inside the candidate panel");
-        helper.assertTrue(SealLayout.CANDIDATE_LIST.bottom() + SealLayout.PAD <= SealLayout.CANDIDATE_ADD.y(),
-                "The candidate list should end a pad above the Add button");
         helper.succeed();
     }
 
     /**
-     * The tag list and the icon grid take the full page and their rows and cells fit it.
+     * The attribute columns and their buttons keep the pad to their panels, the buttons do not overlap, and the list ends a pad above the buttons.
      */
-    public static void sealListsFillTheirPage(GameTestHelper helper) {
-        Box page = SealLayout.PAGE_INNER;
-        helper.assertTrue(page.height() / SealLayout.LIST_ROW_HEIGHT >= 5, "The tag list should show at least five rows");
-        helper.assertTrue(page.width() >= 200, "The tag list should use the full page width, it has " + page.width());
+    public static void sealAttributeColumnsFitTheirButtons(GameTestHelper helper) {
+        Box candidates = SealLayout.CANDIDATE_PANEL;
+        Box add = SealLayout.CANDIDATE_ADD;
+        helper.assertTrue(add.x() - candidates.x() == SealLayout.PAD && candidates.bottom() - add.bottom() == SealLayout.PAD
+                        && SealLayout.CANDIDATE_NOT.right() <= candidates.right() - SealLayout.PAD,
+                "The candidate buttons should keep the pad inside the candidate panel");
+        helper.assertTrue(SealLayout.CANDIDATE_LIST.bottom() + SealLayout.PAD <= add.y(), "The candidate list should end a pad above the Add button");
 
-        int pickerRight = SealLayout.pickerCellX(SealLayout.PICKER_COLUMNS - 1) + SealLayout.SLOT;
-        int pickerBottom = SealLayout.pickerCellY(SealLayout.PICKER_CAPACITY - 1) + SealLayout.SLOT;
+        Box rules = SealLayout.RULE_PANEL;
+        helper.assertTrue(SealLayout.RULE_LIST.bottom() + SealLayout.PAD <= SealLayout.RULE_INVERT.y(), "The rule list should end a pad above the rule buttons");
+        helper.assertTrue(SealLayout.RULE_CLEAR.bottom() <= rules.bottom() - SealLayout.PAD,
+                "The Remove all button should keep the pad to the bottom of the rule panel");
+        helper.assertTrue(SealLayout.RULE_CLEAR.x() - rules.x() == SealLayout.PAD && rules.right() - SealLayout.RULE_CLEAR.right() == SealLayout.PAD,
+                "The Remove all button should keep the pad to both sides of the rule panel");
+        helper.assertTrue(!SealLayout.RULE_INVERT.overlaps(SealLayout.RULE_REMOVE) && !SealLayout.RULE_INVERT.overlaps(SealLayout.RULE_CLEAR)
+                        && !SealLayout.RULE_REMOVE.overlaps(SealLayout.RULE_CLEAR),
+                "The rule buttons should not overlap");
+        helper.succeed();
+    }
+
+    /**
+     * The rule list and the candidate list show at least three rows, and the columns are balanced: the rule column is at most twice the width of
+     * the candidate column, and both fit their text at the smallest width of the screen.
+     */
+    public static void sealColumnsAreBalancedAndReadable(GameTestHelper helper) {
+        int rows = SealLayout.RULE_LIST.height() / SealLayout.RULE_ROW_HEIGHT;
+        helper.assertTrue(rows >= 3, "The rule list should show at least three rows, it shows " + rows);
+        int candidateRows = SealLayout.CANDIDATE_LIST.height() / SealLayout.CANDIDATE_ROW_HEIGHT;
+        helper.assertTrue(candidateRows >= 3, "The candidate list should show at least three rows, it shows " + candidateRows);
+        helper.assertTrue(SealLayout.RULE_PANEL.width() <= 2 * SealLayout.CANDIDATE_PANEL.width(), "The rule column should not be more than twice the candidate column");
+        helper.assertTrue(SealLayout.RULE_LIST.width() >= 120, "The rule list should keep 120 pixels for its text, it has " + SealLayout.RULE_LIST.width());
+        helper.assertTrue(SealLayout.CANDIDATE_LIST.width() >= 100, "The candidate list should keep 100 pixels for its text, it has " + SealLayout.CANDIDATE_LIST.width());
+        helper.succeed();
+    }
+
+    /**
+     * The reference panel: the slot, the name and the count, and the display choice at its right, all inside the panel with the pad, and the
+     * display choice tall enough for its icon.
+     */
+    public static void sealReferencePanelFits(GameTestHelper helper) {
+        Box panel = SealLayout.REFERENCE_PANEL;
+        Box inner = new Box(panel.x() + SealLayout.PAD, panel.y(), panel.width() - 2 * SealLayout.PAD, panel.height());
+        List<Box> parts = List.of(SealLayout.REFERENCE_SLOT, SealLayout.REFERENCE_NAME, SealLayout.REFERENCE_COUNT, SealLayout.DISPLAY_CHOICE);
+        for (Box part : parts) {
+            helper.assertTrue(panel.contains(part), "A reference part should sit inside the reference panel: " + part);
+        }
+        for (int first = 0; first < parts.size(); first++) {
+            for (int second = first + 1; second < parts.size(); second++) {
+                helper.assertTrue(!parts.get(first).overlaps(parts.get(second)), "The reference parts should not overlap");
+            }
+        }
+        helper.assertTrue(SealLayout.DISPLAY_CHOICE.right() <= panel.right() - SealLayout.PAD, "The display choice should keep the pad to the panel's right");
+        helper.assertTrue(SealLayout.DISPLAY_CHOICE.height() >= SealLayout.ICON, "The display choice should be tall enough for its icon");
+        helper.assertTrue(inner.width() >= 200, "The reference panel should keep room for its name and the display choice");
+        helper.succeed();
+    }
+
+    /**
+     * The entry grid and the icon grid take their pages, and their cells fit the page. The icon grid is centred in the page.
+     */
+    public static void sealGridsFillTheirPage(GameTestHelper helper) {
+        Box page = SealLayout.PAGE_INNER;
+        int pickerRight = SealLayout.PICKER_X + SealLayout.PICKER_WIDTH;
+        int pickerBottom = SealLayout.PICKER_Y + SealLayout.PICKER_ROWS * SealLayout.SLOT;
         helper.assertTrue(page.contains(new Box(SealLayout.PICKER_X, SealLayout.PICKER_Y, SealLayout.PICKER_WIDTH,
                         SealLayout.PICKER_ROWS * SealLayout.SLOT)),
                 "The icon grid should sit inside the page");
-        helper.assertTrue(pickerRight <= page.right() && pickerBottom <= page.bottom(), "The icon grid should not run past the page");
         helper.assertTrue(SealLayout.PICKER_X - page.x() == page.right() - pickerRight, "The icon grid should be centred in the page");
+        helper.assertTrue(pickerBottom <= page.bottom(), "The icon grid should not run past the page");
+
+        helper.assertTrue(page.contains(SealLayout.CHOOSER_GRID), "The chooser's grid should sit inside the page");
+        helper.assertTrue(SealLayout.PICKER_X - page.x() == page.right() - (SealLayout.PICKER_X + SealLayout.PICKER_WIDTH),
+                "The grids should share the centre of the page");
         helper.succeed();
     }
 
     /**
-     * The attribute rules: the rows and the scroll buttons sit inside the rule panel's inner area, and the row's parts do not overlap.
+     * The chooser's parts sit inside the page's inner area, do not overlap, and keep the pad between them. The container option is tall enough
+     * for its icon, and the grid shows whole rows.
      */
-    public static void sealRulesFitTheirColumn(GameTestHelper helper) {
-        Box rules = SealLayout.RULE_PANEL;
-        Box inner = new Box(rules.x() + SealLayout.PAD, rules.y() + SealLayout.PAD, rules.width() - 2 * SealLayout.PAD,
-                rules.height() - 2 * SealLayout.PAD);
-        for (int row = 0; row < SealLayout.RULE_ROWS; row++) {
-            int y = SealLayout.ruleRowY(row);
-            Box label = new Box(SealLayout.RULE_X, y, SealLayout.RULE_LABEL_WIDTH, SealLayout.RULE_ROW_HEIGHT);
-            Box invert = new Box(SealLayout.RULE_INVERT_X, y, SealLayout.RULE_INVERT_WIDTH, SealLayout.RULE_ROW_HEIGHT);
-            Box remove = new Box(SealLayout.RULE_REMOVE_X, y, SealLayout.RULE_REMOVE_WIDTH, SealLayout.RULE_ROW_HEIGHT);
-            helper.assertTrue(inner.contains(label) && inner.contains(invert) && inner.contains(remove),
-                    "Rule row " + row + " should sit inside the rule panel's inner area");
-            helper.assertTrue(!label.overlaps(invert) && !invert.overlaps(remove), "The parts of rule row " + row + " should not overlap");
-            helper.assertTrue(y + SealLayout.RULE_ROW_HEIGHT <= SealLayout.RULE_UP.y(), "Rule row " + row + " should sit above the scroll buttons");
+    public static void sealChooserPageFits(GameTestHelper helper) {
+        Box inner = SealLayout.PAGE_INNER;
+        for (Box part : CHOOSER_PARTS) {
+            helper.assertTrue(inner.contains(part), "A chooser part should sit inside the page's inner area: " + part);
         }
-        helper.assertTrue(inner.contains(SealLayout.RULE_UP) && inner.contains(SealLayout.RULE_DOWN),
-                "The scroll buttons should sit inside the rule panel's inner area");
+        for (int first = 0; first < CHOOSER_PARTS.size(); first++) {
+            for (int second = first + 1; second < CHOOSER_PARTS.size(); second++) {
+                helper.assertTrue(!CHOOSER_PARTS.get(first).overlaps(CHOOSER_PARTS.get(second)), "The chooser parts should not overlap");
+            }
+        }
+        helper.assertTrue(SealLayout.CHOOSER_OPTION.height() >= SealLayout.ICON, "The container option should be tall enough for its icon");
+        helper.assertTrue(SealLayout.CHOOSER_GRID.height() == SealLayout.CHOOSER_ROWS * SealLayout.SLOT, "The chooser's grid should show whole rows");
+        helper.assertTrue(SealLayout.CHOOSER_GRID.width() == SealLayout.PICKER_WIDTH, "The chooser's grid should keep the width of the icon grid");
         helper.succeed();
+    }
+
+    /**
+     * Every text button of the screen is as tall as a button and wide enough for a short label. The labels themselves are cut to the button's width
+     * with a tooltip, so this is a floor, not a fit.
+     */
+    public static void sealButtonsFitTheirBoxes(GameTestHelper helper) {
+        List<Box> buttons = List.of(SealLayout.BACK_BUTTON, SealLayout.ITEMS_MODE, SealLayout.ATTRIBUTE_MODE, SealLayout.ACTION_MODE,
+                SealLayout.ACTION_TAG, SealLayout.ACTION_ICON, SealLayout.ACTION_REMOVE, SealLayout.CANDIDATE_ADD, SealLayout.CANDIDATE_NOT,
+                SealLayout.RULE_INVERT, SealLayout.RULE_REMOVE, SealLayout.RULE_CLEAR);
+        for (Box button : buttons) {
+            helper.assertTrue(button.height() == SealLayout.BUTTON_HEIGHT, "A button should be " + SealLayout.BUTTON_HEIGHT + " pixels tall: " + button);
+            helper.assertTrue(button.width() >= 40, "A button should be at least 40 pixels wide: " + button);
+        }
+        helper.assertTrue(SealLayout.RULE_CLEAR.width() >= 100, "The Remove all button should span the rule column, it is " + SealLayout.RULE_CLEAR.width() + " wide");
+        helper.succeed();
+    }
+
+    /**
+     * The tab icon is centred on the visible part of its tab in both states. The library draws the icon 6 pixels into the tab and clips an
+     * unselected tab at the panel's edge, 28 pixels in; the selected tab is not clipped. The mod shifts the icon by {@link GuiStyles#TAB_ICON_SHIFT}.
+     * The icon's centre must be within half a pixel of the visible centre, horizontally and vertically, and the icon art itself is measured too.
+     */
+    public static void sealTabIconsAreCentred(GameTestHelper helper) {
+        int[] selected = opaqueBounds(helper, "tab_selected", Integer.MAX_VALUE);
+        int[] unselected = opaqueBounds(helper, "tab", TAB_CLIP_X);
+        double iconCentreX = LIBRARY_TAB_ICON_X + GuiStyles.TAB_ICON_SHIFT + (ICON_SIZE - 1) / 2.0;
+        double iconCentreY = LIBRARY_TAB_ICON_Y + (ICON_SIZE - 1) / 2.0;
+
+        for (int[] bounds : List.of(selected, unselected)) {
+            double visibleX = (bounds[0] + bounds[1]) / 2.0;
+            double visibleY = (bounds[2] + bounds[3]) / 2.0;
+            helper.assertTrue(Math.abs(visibleX - iconCentreX) <= 0.5,
+                    "The tab icon's centre should be within half a pixel of the tab's visible centre: icon " + iconCentreX + ", tab " + visibleX);
+            helper.assertTrue(Math.abs(visibleY - iconCentreY) <= 0.5,
+                    "The tab icon should be vertically centred on the tab: icon " + iconCentreY + ", tab " + visibleY);
+        }
+
+        for (String icon : List.of("icon_contents", "icon_items", "icon_attributes")) {
+            int[] art = opaqueBounds(helper, icon, Integer.MAX_VALUE);
+            double artCentreX = (art[0] + art[1]) / 2.0;
+            helper.assertTrue(Math.abs(artCentreX - (ICON_SIZE - 1) / 2.0) <= 0.5, "The icon art " + icon + " should be centred on its 16 pixels");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The opaque pixel bounds of a golem sprite, as {minX, maxX, minY, maxY}, counting only the columns left of the clip.
+     */
+    private static int[] opaqueBounds(GameTestHelper helper, String name, int clipX) {
+        String path = "assets/principiamagica/textures/gui/sprites/golem/" + name + ".png";
+        helper.assertTrue(SealLayoutGameTests.class.getClassLoader().getResource(path) != null, "The texture " + path + " should exist");
+        try (InputStream stream = SealLayoutGameTests.class.getClassLoader().getResourceAsStream(path)) {
+            BufferedImage image = ImageIO.read(stream);
+            int[] bounds = {Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE};
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < Math.min(image.getWidth(), clipX); x++) {
+                    if (((image.getRGB(x, y) >>> 24) & 0xFF) > 0) {
+                        bounds[0] = Math.min(bounds[0], x);
+                        bounds[1] = Math.max(bounds[1], x);
+                        bounds[2] = Math.min(bounds[2], y);
+                        bounds[3] = Math.max(bounds[3], y);
+                    }
+                }
+            }
+            return bounds;
+        } catch (IOException e) {
+            throw new IllegalStateException("The texture " + path + " should be readable", e);
+        }
     }
 
     /**

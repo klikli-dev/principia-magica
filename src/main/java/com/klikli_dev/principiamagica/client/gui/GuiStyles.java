@@ -13,6 +13,7 @@ import com.klikli_dev.codedefinedgui.api.style.GuiStyleProperties;
 import com.klikli_dev.codedefinedgui.api.style.GuiStyleRegistry;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
+import com.klikli_dev.codedefinedgui.api.widget.tab.TabIcon;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 
 import java.util.LinkedHashMap;
@@ -92,6 +93,22 @@ public final class GuiStyles {
 
     private static void sprite(String name, int width, int height) {
         SPRITES.put(name, new GuiSprite(PrincipiaMagica.loc("golem/" + name), width, height));
+    }
+
+    /**
+     * The horizontal shift of a tab's icon from the library's position, which is 6 pixels into the tab. The selected tab's sprite is visible over
+     * pixels 0 to 31, so its icon centre belongs at 15.5, and the library's 6 leaves it 2 pixels left of that. The unselected tab's sprite is
+     * visible over pixels 3 to 27, centre 15, and is clipped at the panel. With the shift of 2 the icon sits at 8, centre 15.5: exact for the
+     * selected tab and half a pixel right for the unselected one.
+     */
+    public static final int TAB_ICON_SHIFT = 2;
+
+    /**
+     * @return a tab icon of the sprite, drawn at the mod's tab position, see {@link #TAB_ICON_SHIFT}
+     */
+    public static TabIcon tabIcon(GuiSprite sprite) {
+        TabIcon icon = TabIcon.sprite(sprite);
+        return (graphics, x, y) -> icon.extract(graphics, x + TAB_ICON_SHIFT, y);
     }
 
     /**

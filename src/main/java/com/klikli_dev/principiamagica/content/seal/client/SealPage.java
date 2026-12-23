@@ -66,7 +66,7 @@ abstract class SealPage implements Tab {
         this.bounds = bounds;
         this.style = style;
         this.title = title;
-        this.icon = TabIcon.sprite(icon);
+        this.icon = GuiStyles.tabIcon(icon);
     }
 
     @Override

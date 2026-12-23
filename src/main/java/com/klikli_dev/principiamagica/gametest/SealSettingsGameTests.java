@@ -71,7 +71,7 @@ public class SealSettingsGameTests {
             Items.OAK_PLANKS, Items.SPRUCE_PLANKS, Items.BIRCH_PLANKS, Items.IRON_INGOT, Items.GOLD_INGOT, Items.COAL, Items.DIAMOND,
             Items.EMERALD, Items.REDSTONE, Items.LAPIS_LAZULI, Items.QUARTZ, Items.BRICK, Items.SLIME_BALL);
 
-    private static void sealOnChest(GameTestHelper helper) {
+    static void sealOnChest(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         helper.setBlock(CHEST_POS, Blocks.CHEST);
         SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.DEFAULT);
