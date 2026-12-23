@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/tablet_shelf_tablet",
+    "tablet": "principiamagica:block/tablet_shelf_tablet"
+  },
+  "elements": [
+    {
+      "name": "tablet_6",
+      "from": [1.8, 6, 10.5],
+      "to": [5.4, 9.6, 11.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 5, 5],
+          "texture": "#tablet"
+        },
+        "east": {
+          "uv": [10, 5, 11, 10],
+          "texture": "#tablet"
+        },
+        "south": {
+          "uv": [0, 10, 5, 15],
+          "texture": "#tablet"
+        },
+        "west": {
+          "uv": [5, 5, 6, 10],
+          "texture": "#tablet"
+        },
+        "up": {
+          "uv": [0, 5, 5, 6],
+          "texture": "#tablet"
+        }
+      }
+    }
+  ]
+}
