@@ -33,7 +33,12 @@ public final class JadeUids {
      */
     public static final Identifier SEAL = PrincipiaMagica.loc("seal");
 
-    public static final List<Identifier> ALL = List.of(LIBATION, SEAL);
+    /**
+     * The order board's workshop, its open orders and its loaded golems, shown in Jade. Listed in {@link #ALL}, so Jade's config screen has a title.
+     */
+    public static final Identifier ORDER_BOARD = PrincipiaMagica.loc("order_board");
+
+    public static final List<Identifier> ALL = List.of(LIBATION, SEAL, ORDER_BOARD);
 
     private JadeUids() {
     }

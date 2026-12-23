@@ -467,6 +467,10 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");
         this.add(JadeUids.configKey(JadeUids.SEAL), "Clay seal");
+        this.add(JadeUids.configKey(JadeUids.ORDER_BOARD), "Order board");
+        this.add("jade.principiamagica.order_board.unconnected", "Not connected to a workshop");
+        this.add("jade.principiamagica.order_board.open", "Open orders: %s");
+        this.add("jade.principiamagica.order_board.golems", "Golems loaded: %s");
         this.add("config.principiamagica.block_hud", "Block info in HUD");
         this.add("config.principiamagica.jade_info", "Libation info in Jade");
         this.add("config.principiamagica.sight_eye_scroll_slot", "Scroll to the Sight eye slot");

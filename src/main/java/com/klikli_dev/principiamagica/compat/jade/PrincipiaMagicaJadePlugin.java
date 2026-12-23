@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -38,6 +39,7 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerItemStorage(HiddenItemStorage.INSTANCE, ImbuingTroughBlock.class);
         registration.registerItemStorage(HiddenItemStorage.INSTANCE, FireLiftBlock.class);
         registration.registerBlockDataProvider(new SealJadeDataProvider(), SealBlock.class);
+        registration.registerBlockDataProvider(new OrderBoardJadeDataProvider(), OrderBoardBlock.class);
     }
 
     @Override
@@ -56,5 +58,6 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerFluidStorageClient(HiddenFluidStorage.INSTANCE);
         registration.registerItemStorageClient(HiddenItemStorage.INSTANCE);
         registration.registerBlockComponent(new SealJadeProvider(), SealBlock.class);
+        registration.registerBlockComponent(new OrderBoardJadeProvider(), OrderBoardBlock.class);
     }
 }
