@@ -45,7 +45,14 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
      * The duration vanilla's Behavior is constructed with. It is never enforced, see {@link #timedOut(long)}.
      */
     private static final int VANILLA_DURATION_TICKS = 60;
-    private static final int MAX_TRAVEL_TICKS = 400;
+    /**
+     * A walk may take this many ticks plus {@link #TRAVEL_TICKS_PER_BLOCK} for every block of distance to the stand cell. A golem at work
+     * speed walks about 0.08 blocks per tick, so 32 blocks take about 420 ticks, and a detour around a wall needs more time than that.
+     * A golem that is actually stuck is caught earlier, by {@link #hasStalled}.
+     */
+    private static final int MIN_TRAVEL_TICKS = 400;
+    private static final int TRAVEL_BASE_TICKS = 200;
+    private static final int TRAVEL_TICKS_PER_BLOCK = 24;
     private static final int PATH_GRACE_TICKS = 20;
     private static final double HORIZONTAL_REACH = 1.5;
     private static final double VERTICAL_REACH = 2.5;
@@ -63,6 +70,7 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     private @Nullable BlockPos breakPos;
     private int breakStage = -1;
     private int travelTicks;
+    private int travelLimit;
     private int stillTicks;
     private Vec3 progressPos = Vec3.ZERO;
     private int workTicks;
@@ -227,6 +235,8 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
         this.workTicks = 0;
         this.interactionPos = null;
         this.approach = this.target == null ? null : this.approachPos(level, golem, this.target);
+        Vec3 stand = this.approach != null ? Vec3.atCenterOf(this.approach) : golem.position();
+        this.travelLimit = Math.max(MIN_TRAVEL_TICKS, TRAVEL_BASE_TICKS + (int) (golem.position().distanceTo(stand) * TRAVEL_TICKS_PER_BLOCK));
         if (this.target != null && this.reserveTarget() && WorkReservations.tryReserve(level, this.target, golem.getUUID(), RESERVATION_TICKS)) {
             this.reservedPos = this.target;
         }
@@ -302,7 +312,7 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     private void tickTravel(GolemEntity golem, BlockPos pos) {
         this.travelTicks++;
         BlockPos stand = this.approach != null ? this.approach : pos;
-        if (this.hasRunOutOfTime(golem) || this.hasStalled(golem)) {
+        if (this.hasRunOutOfTime(golem, stand) || this.hasStalled(golem)) {
             this.giveUp(golem, stand);
             return;
         }
@@ -315,10 +325,21 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     }
 
     /**
-     * @return true if the walk took too long, or the path ended without the golem reaching the target
+     * The navigation drops its path a few blocks early, before the golem reaches the stand cell, while the path itself is still valid.
+     * When that happens, a new path is planned from where the golem is now. Only a walk that finds no path at all counts as failed.
+     *
+     * @return true if the walk took longer than its limit, or no path to the stand cell can be planned
      */
-    private boolean hasRunOutOfTime(GolemEntity golem) {
-        return this.travelTicks > MAX_TRAVEL_TICKS || (this.travelTicks > PATH_GRACE_TICKS && golem.getNavigation().isDone());
+    private boolean hasRunOutOfTime(GolemEntity golem, BlockPos stand) {
+        if (this.travelTicks > this.travelLimit) {
+            return true;
+        }
+
+        if (this.travelTicks > PATH_GRACE_TICKS && golem.getNavigation().isDone()) {
+            return !golem.getNavigation().moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, this.speed);
+        }
+
+        return false;
     }
 
     /**
