@@ -9,6 +9,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Objects;
+
 /**
  * A golem's claim on the stock of a container, or on an order, while its run is open. Kept in the shared storage per member, so the other golems
  * of the storage see the items that are on their way, and an unloaded golem's claim still counts. A golem that runs alone keeps its claim in its
@@ -62,5 +64,21 @@ public record CraftClaim(CraftPurpose purpose, ItemStack result, int remaining) 
      */
     public BlockPos container() {
         return this.purpose.container();
+    }
+
+    /**
+     * An item stack compares by identity in a record, so the claim compares its item by kind and components, see {@link ItemStack#isSameItemSameComponents}.
+     */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof CraftClaim that
+                && this.purpose.equals(that.purpose)
+                && this.remaining == that.remaining
+                && ItemStack.isSameItemSameComponents(this.result, that.result);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.purpose, this.result.getItem(), this.remaining);
     }
 }

@@ -159,6 +159,29 @@ public class WorkshopOrderGameTests {
     }
 
     /**
+     * A golem that leaves its storage mid-run releases its claim: the order's free amount comes back, and the invariant holds at once.
+     */
+    public static void disconnectingReleasesTheClaim(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = connected(helper, golem, player);
+        UUID orderId = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.TORCH), 8, Optional.empty(), Optional.empty()).order().orElseThrow().id();
+
+        golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Order(orderId, helper.absolutePos(SORTED_POS)),
+                WorkshopRecipes.sourceFor(level, golem).orElseThrow().tablet(), 2));
+        assertBalanced(helper, workshop.id());
+
+        golem.leaveSharedStorage();
+        assertBalanced(helper, workshop.id());
+        helper.assertTrue(OrderAccounting.claimed(level, workshop, orderId) == 0, "A golem that left no longer claims for the order");
+        helper.assertTrue(OrderAccounting.free(level, workshop, orderOf(level, workshop.id(), orderId)) == 8, "The whole amount is free again");
+        helper.succeed();
+    }
+
+    /**
      * The state of an order names its reason in a fixed order: finished, in progress, no golem, no storage, no recipe, no target, queued.
      */
     public static void stateNamesTheReason(GameTestHelper helper) {

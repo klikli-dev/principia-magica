@@ -1505,6 +1505,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_CLAIMS_TAKE_THEIR_SHARE =
             TEST_FUNCTIONS.register("order_claims_take_their_share", () -> WorkshopOrderGameTests::claimsTakeTheirShareOfTheFreeAmount);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_DISCONNECT_RELEASES_CLAIM =
+            TEST_FUNCTIONS.register("order_disconnect_releases_claim", () -> WorkshopOrderGameTests::disconnectingReleasesTheClaim);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_STATE_NAMES_THE_REASON =
             TEST_FUNCTIONS.register("order_state_names_the_reason", () -> WorkshopOrderGameTests::stateNamesTheReason);
 
@@ -3257,6 +3260,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ORDER_MOVE_TO_TOP_AND_CANCEL, environment, structure, 40, 0);
         registerTest(event, ORDER_CLAIMS_TAKE_THEIR_SHARE, environment, structure, 40, 0);
         registerTest(event, ORDER_STATE_NAMES_THE_REASON, environment, structure, 40, 0);
+        registerTest(event, ORDER_DISCONNECT_RELEASES_CLAIM, environment, structure, 40, 0);
         registerTest(event, ORDER_CANCEL_RETURNS_THE_POUCH, environment, structure, 2400, 0);
         registerTest(event, ORDER_RUN_DELIVERS_EXACTLY, environment, structure, 2400, 0);
         registerTest(event, QUERY_CRAFTABLE_COUNTS_STEP, environment, structure, 40, 0);
