@@ -53,6 +53,11 @@ public class DeliverSorted extends MoveToAndInteract {
     }
 
     @Override
+    protected BlockPos approachPos(ServerLevel level, GolemEntity golem, BlockPos target) {
+        return ContainerAccess.standBeside(level, golem, target);
+    }
+
+    @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
         if (StorageCarry.isEmpty(golem)) {
             return Optional.empty();

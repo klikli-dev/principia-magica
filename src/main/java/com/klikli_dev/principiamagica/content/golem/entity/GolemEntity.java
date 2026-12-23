@@ -888,6 +888,11 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
         if (wasPurposeless && this.level() instanceof ServerLevel level) {
             WorkplaceDefaults.applyIfEmpty(this, level);
+            // The work activity needs an anchor, and a job without a zone (storage) gets none from the defaults. The golem's place is its anchor, as when it was placed.
+            if (this.getAnchor().isEmpty()) {
+                this.setAnchor(GlobalPos.of(level.dimension(), this.blockPosition()));
+            }
+
             this.setMode(GolemMode.WORK);
         }
 

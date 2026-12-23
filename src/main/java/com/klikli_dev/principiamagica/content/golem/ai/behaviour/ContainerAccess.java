@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.ai.behaviour;
 
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -13,11 +14,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -85,5 +88,27 @@ public final class ContainerAccess {
     public static @Nullable Container containerAt(ServerLevel level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof Container container ? container : null;
+    }
+
+    /**
+     * A container is solid, so the pathfinder cannot end on it. The golem walks to a free cell beside it instead, and reaches the container from there.
+     *
+     * Sides the golem recently failed to walk to are skipped for a while, so the next walk takes another side.
+     *
+     * @return the walkable, available cell beside the container that is nearest to the golem, or the container itself if no side is free
+     */
+    public static BlockPos standBeside(ServerLevel level, GolemEntity golem, BlockPos container) {
+        return Direction.Plane.HORIZONTAL.stream()
+                .map(container::relative)
+                .filter(cell -> isStandable(level, cell) && MoveToAndInteract.isAvailable(level, golem, cell))
+                .min(Comparator.comparingDouble(cell -> cell.distSqr(golem.blockPosition())))
+                .orElse(container);
+    }
+
+    private static boolean isStandable(ServerLevel level, BlockPos cell) {
+        BlockPos below = cell.below();
+        return level.getBlockState(cell).isPathfindable(PathComputationType.LAND)
+                && level.getBlockState(cell.above()).isPathfindable(PathComputationType.LAND)
+                && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 }
