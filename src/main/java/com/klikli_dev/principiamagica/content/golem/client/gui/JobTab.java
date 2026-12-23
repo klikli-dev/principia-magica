@@ -48,7 +48,8 @@ import java.util.function.Supplier;
 /**
  * The job tab: the axiom and the job's name, then the body of the job. A job with a zone shows its options as switches in a scrollable list,
  * and a summary strip at the bottom. The storage job has no options and no zone: its body is one scrollable list of its containers, grouped
- * into intake, sorted and catch-all, each group headed by its mode icon. The tab is only enabled while the golem has an axiom.
+ * into intake, sorted and catch-all, each group headed by its mode icon. Its unlink button and, for a shared member, the shared count and the
+ * leave button sit in the header beside the title, not in a strip. The tab is only enabled while the golem has an axiom.
  * <p>
  * The zone strip shows the work zones, then for deposit and for supply a role icon with the containers of that role next to it, and the button
  * that unlinked all containers. The role icon's tooltip is the summary of its containers. Each container is its block icon, hovered for its
@@ -62,12 +63,11 @@ final class JobTab extends GolemTab {
     private static final int LIST_WIDTH = 184;
     private static final int LIST_HEIGHT = 48;
     /**
-     * The storage list fills the tab from under the header down to the storage strip: 58px of rows, three and a half rows visible.
+     * The storage body fills the tab from under the header down to y 120, the bottom of the zone strip, as a zoned job's body does. The inset is
+     * 79px, from y 42 to 120. The list sits 2px in from its top and bottom: 75px of rows, four and a half rows visible.
      */
-    private static final int STORAGE_LIST_HEIGHT = 58;
-    private static final int STORAGE_INSET_HEIGHT = 62;
-    private static final int STORAGE_STRIP_Y = 106;
-    private static final int STORAGE_STRIP_HEIGHT = 18;
+    private static final int STORAGE_INSET_HEIGHT = 79;
+    private static final int STORAGE_LIST_HEIGHT = 75;
     private static final int ROW_ICON_X = 14;
     private static final int ROW_TEXT_X = 34;
     private static final int GROUP_TEXT_X = 22;
@@ -116,6 +116,18 @@ final class JobTab extends GolemTab {
     private static final int CLEAR_ICON_INK_BOTTOM = 15;
 
     /**
+     * The storage header's controls sit in one row of 17px, from y 25 to 41, just above the inset. The clear button is right aligned with the
+     * inset's right edge, x 196. The leave button and the shared count sit 2px to its left, for a shared member, and the title stops before them.
+     */
+    private static final int HEADER_CONTROL_Y = 25;
+    private static final int STORAGE_CLEAR_X = 8 + 188 - CLEAR_BUTTON_SIZE;
+    private static final int STORAGE_LEAVE_X = STORAGE_CLEAR_X - 2 - CLEAR_BUTTON_SIZE;
+    private static final int STORAGE_SHARED_X = STORAGE_LEAVE_X - 2 - ZONE_LABEL_WIDTH;
+    private static final int TITLE_X = 28;
+    private static final int TITLE_WIDTH = 160;
+    private static final int TITLE_GAP = 2;
+
+    /**
      * The vanilla font's visible rows inside a line, measured from the font texture. Digits and brackets use rows 0 to 6 of their 8px cell,
      * the "+" uses rows 1 to 5. A text widget draws its line from its top edge.
      */
@@ -128,9 +140,10 @@ final class JobTab extends GolemTab {
      */
     private static final int ZONE_LABEL_Y = centredTextY(STRIP_Y, STRIP_HEIGHT, TEXT_INK_TOP, TEXT_INK_HEIGHT);
     /**
-     * The shared count wraps to two lines of 9px. Its visible rows run from the first line's row 0 to the second line's row 6, 16 rows in all.
+     * The shared count wraps to two lines of 9px. Its visible rows run from the first line's row 0 to the second line's row 6, 16 rows in all,
+     * centred on the 17px header control.
      */
-    private static final int SHARED_LABEL_Y = centredTextY(STORAGE_STRIP_Y, STORAGE_STRIP_HEIGHT, TEXT_INK_TOP, WrappedTextWidget.LINE_HEIGHT + TEXT_INK_HEIGHT);
+    private static final int SHARED_LABEL_Y = centredTextY(HEADER_CONTROL_Y, CLEAR_BUTTON_SIZE, TEXT_INK_TOP, WrappedTextWidget.LINE_HEIGHT + TEXT_INK_HEIGHT);
 
     /**
      * @return the line top at which the visible pixels of a font text of the given height are centred in the box
@@ -147,9 +160,11 @@ final class JobTab extends GolemTab {
 
     private final StyleContext style = GuiStyles.context();
     /**
-     * The tab's top edge on screen, where the widgets' tab-relative y positions start.
+     * The tab's left and top edges on screen, where the widgets' tab-relative positions start.
      */
+    private int left;
     private int top;
+    private WrappedTextWidget jobTitleText;
     private GuiSpriteWidget optionInset;
     private GuiSpriteWidget divider;
     private ScrollListWidget<JobOption> optionList;
@@ -166,11 +181,10 @@ final class JobTab extends GolemTab {
      * The storage job's containers, grouped by role. It has no options, so its list takes the whole body of the tab.
      */
     private GuiSpriteWidget storageInset;
-    private GuiSpriteWidget storageStripInset;
     private ScrollListWidget<StorageRow> containerList;
     private ScaledIconButtonWidget clearLinksButton;
     /**
-     * The shared storage row. A storage job has no zone, so the strip at the bottom shows the member count and a leave button.
+     * The shared storage row. A storage job has no zone, so its header shows the member count and a leave button, beside the clear button.
      */
     private WrappedTextWidget sharedLabel;
     private TooltipAreaWidget sharedHint;
@@ -195,10 +209,11 @@ final class JobTab extends GolemTab {
 
     @Override
     protected void build(ContentRect bounds) {
+        this.left = bounds.x();
         this.top = bounds.y();
         this.add(new ItemIconWidget(bounds.x() + 8, bounds.y() + 26, ItemIconWidget.SIZE, this::axiomStack));
         this.axiomEffects = this.add(new TooltipAreaWidget(bounds.x() + 8, bounds.y() + 26, ICON_SIZE, ICON_SIZE, Component.empty()));
-        this.add(new WrappedTextWidget(bounds.x() + 28, bounds.y() + 30, 160, this::jobTitle)
+        this.jobTitleText = this.add(new WrappedTextWidget(bounds.x() + TITLE_X, bounds.y() + 30, TITLE_WIDTH, this::jobTitle)
                 .withStyle(this.style).withMaxLines(1));
 
         this.optionInset = this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + 42, 188, 52, this.sprite("inset")));
@@ -220,7 +235,6 @@ final class JobTab extends GolemTab {
                 .withNarration(this::storageRowLabel));
 
         this.zoneStripInset = this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + STRIP_Y, 188, STRIP_HEIGHT, this.sprite("inset")));
-        this.storageStripInset = this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + STORAGE_STRIP_Y, 188, STORAGE_STRIP_HEIGHT, this.sprite("inset")));
 
         this.zoneIcon = this.add(new GuiSpriteWidget(bounds.x() + ZONE_X, bounds.y() + ICON_Y, ICON_SIZE, ICON_SIZE, this.sprite("icon_zone")));
         this.zoneLabel = this.add(new WrappedTextWidget(bounds.x() + ZONE_LABEL_X, bounds.y() + ZONE_LABEL_Y, ZONE_LABEL_WIDTH, this::zoneText).withStyle(this.style).withMaxLines(1));
@@ -238,14 +252,15 @@ final class JobTab extends GolemTab {
         this.clearLinksButton.withStyle(this.style);
 
         // "Shared by 10" is wider than the label, so it wraps into "Shared" and "by 10", two lines that fit the 40px width.
-        // A storage job has no zone, so its shared row sits in the storage strip at the bottom.
-        this.sharedLabel = this.add(new WrappedTextWidget(bounds.x() + ZONE_LABEL_X, bounds.y() + SHARED_LABEL_Y, ZONE_LABEL_WIDTH, this::sharedText)
+        // A storage job has no zone, so its shared row sits in its header, left of the clear button.
+        this.sharedLabel = this.add(new WrappedTextWidget(bounds.x() + STORAGE_SHARED_X, bounds.y() + SHARED_LABEL_Y, ZONE_LABEL_WIDTH, this::sharedText)
                 .withStyle(this.style));
-        this.sharedHint = this.add(new TooltipAreaWidget(bounds.x() + ZONE_X, bounds.y() + STORAGE_STRIP_Y, 60, STORAGE_STRIP_HEIGHT, Component.empty()));
+        this.sharedHint = this.add(new TooltipAreaWidget(bounds.x() + STORAGE_SHARED_X, bounds.y() + HEADER_CONTROL_Y, ZONE_LABEL_WIDTH,
+                CLEAR_BUTTON_SIZE, Component.empty()));
         MutableComponent leaveTooltip = Component.empty()
                 .append(Component.translatable("gui.principiamagica.golem.shared.leave.title").withStyle(Style.EMPTY.withColor(HEADING_COLOR).withBold(true)))
                 .append(line(Component.translatable("gui.principiamagica.golem.shared.leave.description"), Style.EMPTY.withColor(EXPLANATION_COLOR)));
-        this.leaveSharedButton = this.add(new ScaledIconButtonWidget(bounds.x() + ZONE_X, bounds.y() + STORAGE_STRIP_Y,
+        this.leaveSharedButton = this.add(new ScaledIconButtonWidget(bounds.x() + STORAGE_LEAVE_X, bounds.y() + HEADER_CONTROL_Y,
                 CLEAR_BUTTON_SIZE, GuiStyles.sprite("icon_unlink"), CLEAR_ICON_SIZE,
                 CLEAR_ICON_INK_LEFT, CLEAR_ICON_INK_TOP, CLEAR_ICON_INK_RIGHT, CLEAR_ICON_INK_BOTTOM, leaveTooltip, this::leaveSharedStorage));
         this.leaveSharedButton.withStyle(this.style);
@@ -266,16 +281,16 @@ final class JobTab extends GolemTab {
             this.axiomEffects.setText(this.effectsText());
         }
 
-        // A job without a zone (storage) has no options and no zone: its containers take the body, and its strip holds the shared row.
+        // A job without a zone (storage) has no options and no zone: its containers take the body. Its clear button and shared row sit in the header.
         boolean zoned = this.view().job().map(job -> job.value().hasZone()).orElse(true);
         this.optionInset.visible = zoned;
         this.optionList.visible = zoned;
         this.divider.visible = zoned;
         this.zoneStripInset.visible = zoned;
         this.storageInset.visible = !zoned;
-        this.storageStripInset.visible = !zoned;
         this.containerList.visible = !zoned;
-        this.clearLinksButton.setY(this.top + (zoned ? CLEAR_BUTTON_Y : STORAGE_STRIP_Y));
+        this.clearLinksButton.setX(this.left + (zoned ? CLEAR_BUTTON_X : STORAGE_CLEAR_X));
+        this.clearLinksButton.setY(this.top + (zoned ? CLEAR_BUTTON_Y : HEADER_CONTROL_Y));
         this.zoneIcon.visible = zoned;
         this.zoneLabel.visible = zoned;
         this.zoneHint.visible = zoned;
@@ -290,7 +305,7 @@ final class JobTab extends GolemTab {
             this.containerList.tick();
         }
 
-        // A member of a shared storage shows its member count and the leave button in the zone's place
+        // A member of a shared storage shows its member count and the leave button in the header, left of the clear button
         boolean shared = !zoned && this.view().sharedStorage().isPresent();
         this.sharedLabel.visible = shared;
         this.sharedHint.visible = shared;
@@ -299,6 +314,10 @@ final class JobTab extends GolemTab {
         if (shared) {
             this.sharedHint.setText(sharedTooltip());
         }
+
+        // The title stops before the controls at its right: the shared count and leave button if shared, else the clear button
+        int titleWidth = zoned ? TITLE_WIDTH : ((shared ? STORAGE_SHARED_X : STORAGE_CLEAR_X) - TITLE_GAP - TITLE_X);
+        this.jobTitleText.setWidth(titleWidth);
 
         this.deposit.tick(links, zoned);
         this.supply.tick(links, zoned);
