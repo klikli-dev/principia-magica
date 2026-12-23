@@ -930,6 +930,10 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.golem.not_owner", "You do not own this golem");
 
         this.add("message.principiamagica.stylus.not_owner", "You do not own this golem");
+        this.add("message.principiamagica.stylus.shared_joined", "Golem joined the shared storage");
+        this.add("message.principiamagica.stylus.shared_left", "Golem left the shared storage");
+        this.add("message.principiamagica.stylus.shared_not_storage", "Only golems with the storage axiom can share storage");
+        this.add("message.principiamagica.stylus.shared_other_dimension", "That golem is in another dimension");
         this.add("message.principiamagica.stylus.no_golem_selected", "Select a golem first by right-clicking it");
         this.add("message.principiamagica.stylus.golem_not_found", "The selected golem is not nearby");
         this.add("message.principiamagica.stylus.selected", "Golem selected");
@@ -965,6 +969,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.copper_stylus.pending_corner", "Pending glyph: %s, %s, %s");
         this.add("tooltip.principiamagica.copper_stylus.hint_select", "%s a golem to select or deselect it.");
         this.add("tooltip.principiamagica.copper_stylus.hint_pickup", "%s your own golem to pick it up, keeping its workplace.");
+        this.add("tooltip.principiamagica.copper_stylus.hint_share", "%s another golem while one is selected to share its storage, or to leave it.");
 
         this.add("tooltip.principiamagica.imprint_tablet.clipboard_empty", "Clipboard: empty");
         this.add("tooltip.principiamagica.imprint_tablet.clipboard", "Clipboard: %s, %s");
