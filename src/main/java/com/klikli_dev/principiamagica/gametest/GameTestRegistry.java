@@ -723,6 +723,22 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("craft_no_walking_without_coal", () -> CraftingGameTests::noWalkingWithoutCoal);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND =
             TEST_FUNCTIONS.register("craft_crafting_golem_at_chest_does_not_block_second", () -> CraftingGameTests::craftingGolemAtChestDoesNotBlockSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_SHARED_STORAGE_WITH_CLAIM_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_shared_storage_with_claim_round_trips", () -> CodecGameTests::sharedStorageWithClaimRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_CLAIM_WITH_EMPTY_RESULT_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_craft_claim_with_empty_result_round_trips", () -> CodecGameTests::craftClaimWithEmptyResultRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_CLAIM_REMAINING_BEYOND_RANGE_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_craft_claim_remaining_beyond_range_round_trips", () -> CodecGameTests::craftClaimRemainingBeyondRangeRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_POUCH_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_craft_pouch_round_trips", () -> CodecGameTests::craftPouchRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_RUN_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_craft_run_round_trips", () -> CodecGameTests::craftRunRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_TABLET_RECIPE_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_tablet_recipe_round_trips", () -> CodecGameTests::tabletRecipeRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_GOLEM_STORAGE_WITH_BLANK_TABLET_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_golem_storage_with_blank_tablet_round_trips", () -> CodecGameTests::golemStorageWithBlankTabletRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_SEAL_CONFIG_WITH_STOCK_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_seal_config_with_stock_round_trips", () -> CodecGameTests::sealConfigWithStockRoundTrips);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS =
             TEST_FUNCTIONS.register("craft_pick_backtracks_overlapping_cells", () -> CraftingGameTests::pickBacktracksOverlappingCells);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICK_FAILURE_LEAVES_POOL_UNCHANGED =
@@ -3046,6 +3062,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS, environment, structure, 40, 0);
         registerTest(event, CRAFT_PICK_FAILURE_LEAVES_POOL_UNCHANGED, environment, structure, 40, 0);
         registerTest(event, CRAFT_POOL_LEAVES_OUT_THE_RUNS_RESULTS, environment, structure, 40, 0);
+        registerTest(event, CODEC_SHARED_STORAGE_WITH_CLAIM_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_CLAIM_WITH_EMPTY_RESULT_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_CLAIM_REMAINING_BEYOND_RANGE_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_POUCH_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_RUN_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_TABLET_RECIPE_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_GOLEM_STORAGE_WITH_BLANK_TABLET_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_SEAL_CONFIG_WITH_STOCK_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, CRAFT_STOCK_STATE_DISTINGUISHES_PAUSED_FROM_GONE, environment, structure, 40, 0);
         registerTest(event, CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE, environment, structure, 200, 0);
         registerTest(event, CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS, environment, structure, 100, 0);

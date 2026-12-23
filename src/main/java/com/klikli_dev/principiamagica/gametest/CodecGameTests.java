@@ -1,0 +1,175 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
+import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.Level;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Round trips of the saved forms this branch adds: every value that the game can reach must encode, and must decode to the same value. The
+ * values are the ones that encode only in some states: empty stacks, the largest counts, and values past a range limit.
+ */
+public final class CodecGameTests {
+
+    private CodecGameTests() {
+    }
+
+    private static <T> T roundTrip(Codec<T> codec, T value) {
+        Tag tag = codec.encodeStart(NbtOps.INSTANCE, value).getOrThrow();
+        return codec.parse(NbtOps.INSTANCE, tag).getOrThrow();
+    }
+
+    private static boolean sameStack(ItemStack a, ItemStack b) {
+        return a.isEmpty() && b.isEmpty() || ItemStack.isSameItemSameComponents(a, b) && a.getCount() == b.getCount();
+    }
+
+    private static ResourceKey<Recipe<?>> someRecipe() {
+        return ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("round_trip_recipe"));
+    }
+
+    /**
+     * A shared storage with a crafting claim: the claim must save and load with its member, container, item and remaining amount. Map keys are
+     * strings in saved data, and the claim map used an int-array key, so this failed every save with a claim.
+     */
+    public static void sharedStorageWithClaimRoundTrips(GameTestHelper helper) {
+        UUID storage = UUID.randomUUID();
+        UUID member = UUID.randomUUID();
+        BlockPos container = new BlockPos(4, 5, 6);
+        SharedStorages data = new SharedStorages();
+        data.create(storage, Level.OVERWORLD, List.of(new ContainerLink(container, Direction.NORTH, ContainerRole.SORTED)), member);
+        data.setClaim(storage, member, new CraftClaim(container, new ItemStack(Items.TORCH), 12));
+
+        SharedStorages back = roundTrip(SharedStorages.CODEC, data);
+        CraftClaim claim = back.claims(storage).get(member);
+        helper.assertTrue(claim != null, "The claim should survive the save");
+        helper.assertTrue(claim.container().equals(container), "The claim's container should survive, it is " + claim.container());
+        helper.assertTrue(claim.result().is(Items.TORCH), "The claim's item should survive, it is " + claim.result());
+        helper.assertTrue(claim.remaining() == 12, "The claim's remaining amount should survive, it is " + claim.remaining());
+        helper.assertTrue(back.members(storage).contains(member), "The member should survive the save");
+        helper.succeed();
+    }
+
+    /**
+     * A claim without a result (blank) encodes: the item codec must accept the empty stack.
+     */
+    public static void craftClaimWithEmptyResultRoundTrips(GameTestHelper helper) {
+        CraftClaim back = roundTrip(CraftClaim.CODEC, new CraftClaim(new BlockPos(1, 2, 3), ItemStack.EMPTY, 0));
+        helper.assertTrue(back.result().isEmpty(), "An empty result should load empty, it is " + back.result());
+        helper.assertTrue(back.remaining() == 0, "The remaining amount should load as zero");
+        helper.succeed();
+    }
+
+    /**
+     * A remaining amount past the saved range must still save: the claim keeps the largest amount the saved form holds.
+     */
+    public static void craftClaimRemainingBeyondRangeRoundTrips(GameTestHelper helper) {
+        CraftClaim back = roundTrip(CraftClaim.CODEC, new CraftClaim(new BlockPos(1, 2, 3), new ItemStack(Items.TORCH), 100_000));
+        helper.assertTrue(back.remaining() == CraftClaim.MAX_REMAINING,
+                "A large remaining amount should save as the largest one, it is " + back.remaining());
+        helper.succeed();
+    }
+
+    /**
+     * A pouch with full and partly full slots, and empty ones.
+     */
+    public static void craftPouchRoundTrips(GameTestHelper helper) {
+        CraftPouch pouch = new CraftPouch();
+        pouch.insert(new ItemStack(Items.IRON_INGOT, 64));
+        pouch.insert(new ItemStack(Items.STICK, 5));
+        CraftPouch back = roundTrip(CraftPouch.CODEC, pouch);
+        for (int slot = 0; slot < CraftPouch.SIZE; slot++) {
+            helper.assertTrue(sameStack(back.get(slot), pouch.get(slot)),
+                    "Slot " + slot + " should survive, it is " + back.get(slot) + " instead of " + pouch.get(slot));
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A run with the largest batch, a stock purpose and a stack of the largest size.
+     */
+    public static void craftRunRoundTrips(GameTestHelper helper) {
+        CraftRun run = new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(new BlockPos(7, 8, 9)), new ItemStack(Items.TORCH, 4), 64);
+        CraftRun back = roundTrip(CraftRun.CODEC, run);
+        helper.assertTrue(back.crafts() == 64 && back.stage() == CraftStage.CRAFT, "The run's stage and crafts should survive, it is " + back);
+        helper.assertTrue(sameStack(back.result(), run.result()), "The run's result should survive, it is " + back.result());
+        helper.assertTrue(back.purpose().container().equals(run.purpose().container()), "The run's container should survive");
+        helper.succeed();
+    }
+
+    /**
+     * A blank tablet, and a tablet with a full pattern whose cells include empty ones and an item of the largest count.
+     */
+    public static void tabletRecipeRoundTrips(GameTestHelper helper) {
+        TabletRecipe blank = roundTrip(TabletRecipe.CODEC, TabletRecipe.EMPTY);
+        helper.assertTrue(blank.pattern().stream().allMatch(ItemStack::isEmpty) && blank.recipe().isEmpty(), "A blank tablet should stay blank");
+
+        List<ItemStack> pattern = new ArrayList<>();
+        for (int cell = 0; cell < TabletRecipe.SIZE; cell++) {
+            pattern.add(cell % 2 == 0 ? new ItemStack(Items.COAL) : ItemStack.EMPTY);
+        }
+        TabletRecipe written = new TabletRecipe(pattern, Optional.of(someRecipe()), new ItemStack(Items.TORCH, 4));
+        TabletRecipe back = roundTrip(TabletRecipe.CODEC, written);
+        helper.assertTrue(back.recipe().equals(written.recipe()), "The recipe key should survive");
+        for (int cell = 0; cell < TabletRecipe.SIZE; cell++) {
+            helper.assertTrue(sameStack(back.pattern().get(cell), pattern.get(cell)), "Cell " + cell + " should survive");
+        }
+        helper.assertTrue(sameStack(back.result(), written.result()), "The result should survive");
+        helper.succeed();
+    }
+
+    /**
+     * A golem's storage with a blank tablet, an empty pouch and no run: the common state of a golem without a job.
+     */
+    public static void golemStorageWithBlankTabletRoundTrips(GameTestHelper helper) {
+        GolemStorage storage = new GolemStorage(ItemStack.EMPTY, ItemStack.EMPTY, List.of(), ItemStack.EMPTY, new CraftPouch(), Optional.empty());
+        GolemStorage back = roundTrip(GolemStorage.CODEC, storage);
+        helper.assertTrue(back.tablet().isEmpty() && back.run().isEmpty(), "A blank tablet and no run should survive");
+        helper.succeed();
+    }
+
+    /**
+     * A seal with the largest stock target on its first entry and an empty entry after it.
+     */
+    public static void sealConfigWithStockRoundTrips(GameTestHelper helper) {
+        ItemContainerContents entries = ItemContainerContents.fromItems(List.of(new ItemStack(Items.TORCH), ItemStack.EMPTY));
+        SealConfig config = SealConfig.DEFAULT.withMode(SealMode.ITEMS)
+                .withItems(new ListFilterState(entries, ListFilterMode.ALLOW, false))
+                .withStock(0, 4096);
+        SealConfig back = roundTrip(SealConfig.CODEC, config);
+        helper.assertTrue(back.stock().get(0) == 4096, "The largest stock target should survive, it is " + back.stock().get(0));
+        helper.succeed();
+    }
+}
