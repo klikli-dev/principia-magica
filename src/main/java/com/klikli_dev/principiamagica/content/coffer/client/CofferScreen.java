@@ -14,6 +14,7 @@ import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.HorizontalAlignment;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.VerticalAlignment;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.coffer.CofferLayout;
+import com.klikli_dev.principiamagica.content.coffer.CofferLayout.Box;
 import com.klikli_dev.principiamagica.content.coffer.CofferMenu;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
@@ -24,8 +25,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * The coffer screen, in the golem GUI's style: a panel with the coffer's name in a cartouche, the coffer's slots, and the player inventory on
- * its own panel below. The composition is {@link CofferLayout#width} by {@link CofferLayout#height} for the tier, and the screen centres it.
+ * The coffer screen, in the golem GUI's style: the coffer panel with the coffer's name in a title band above the slot grid, and the player
+ * inventory on its own panel below it, with a gap between the two. Every rectangle comes from {@link CofferLayout}, the screen centres the
+ * composition.
  */
 public class CofferScreen extends AbstractContainerScreen<CofferMenu> {
 
@@ -40,22 +42,18 @@ public class CofferScreen extends AbstractContainerScreen<CofferMenu> {
         StyleContext style = GuiStyles.context();
         ContentRect screen = new ContentRect(this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
 
-        this.addRenderableWidget(new GuiSpriteWidget(screen.x(), screen.y(), screen.width(), screen.height(), this.sprite(style, "panel")));
+        this.addRenderableWidget(this.panel(CofferLayout.gridPanel(tier), this.sprite(style, "panel")));
 
-        // The player inventory has its own panel, the frame around its slots.
-        int inventoryX = this.leftPos + CofferLayout.playerX(tier) - 6;
-        int inventoryY = this.topPos + CofferLayout.playerY(tier) - 6;
-        int inventoryWidth = CofferLayout.PLAYER_COLUMNS * CofferLayout.SLOT_SIZE + 12;
-        int inventoryHeight = CofferLayout.hotbarY(tier) + CofferLayout.SLOT_SIZE + 6 - (CofferLayout.playerY(tier) - 6);
-        this.addRenderableWidget(new GuiSpriteWidget(inventoryX, inventoryY, inventoryWidth, inventoryHeight,
-                style.sprite(BuiltinGuiParts.PLAYER_INVENTORY_BACKGROUND, GuiStyles.sprite("inventory_panel"))));
+        // The player inventory has its own panel, the same as the golem screen's.
+        GuiSprite inventorySprite = style.sprite(BuiltinGuiParts.PLAYER_INVENTORY_BACKGROUND, GuiStyles.sprite("inventory_panel"));
+        this.addRenderableWidget(this.panel(CofferLayout.inventoryPanel(tier), inventorySprite));
 
-        // The name cartouche: the coffer's name, centred on the cartouche sprite.
-        this.addRenderableWidget(new LabelWidget(this.leftPos + CofferLayout.MARGIN, this.topPos + CofferLayout.CARTOUCHE_Y,
-                this.imageWidth - 2 * CofferLayout.MARGIN, CofferLayout.CARTOUCHE_HEIGHT, () -> this.title)
+        // The name in the title band, centred on the band and cut with an ellipsis if the name is too long for one line.
+        Box title = CofferLayout.titleBand(tier);
+        this.addRenderableWidget(new LabelWidget(this.leftPos + title.x(), this.topPos + title.y(), title.width(), title.height(), () -> this.title)
                 .withStyle(style)
                 .withBackground(this.sprite(style, "cartouche"))
-                .withPadding(CofferLayout.MARGIN, 0)
+                .withPadding(CofferLayout.TITLE_TEXT_PADDING, 0)
                 .withAlignment(HorizontalAlignment.CENTER, VerticalAlignment.MIDDLE)
                 .withMaxLines(1));
 
@@ -66,10 +64,17 @@ public class CofferScreen extends AbstractContainerScreen<CofferMenu> {
     }
 
     /**
-     * Draws no vanilla labels. The coffer's name is in the cartouche, and the inventory has its own panel.
+     * Draws no vanilla labels. The coffer's name is in the title band, and the inventory has its own panel.
      */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    }
+
+    /**
+     * @return a widget that draws the sprite over a rectangle of the layout, on the screen
+     */
+    private GuiSpriteWidget panel(Box box, GuiSprite sprite) {
+        return new GuiSpriteWidget(this.leftPos + box.x(), this.topPos + box.y(), box.width(), box.height(), sprite);
     }
 
     private GuiSprite sprite(StyleContext style, String name) {
