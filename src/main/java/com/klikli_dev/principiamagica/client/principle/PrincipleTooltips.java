@@ -78,7 +78,8 @@ public final class PrincipleTooltips {
         return item instanceof AxiomItem
                 || item == ItemRegistry.WET_AXIOM_OF_HARVEST.get()
                 || item == ItemRegistry.WET_AXIOM_OF_FELLING.get()
-                || item == ItemRegistry.WET_AXIOM_OF_STORAGE.get();
+                || item == ItemRegistry.WET_AXIOM_OF_STORAGE.get()
+                || item == ItemRegistry.WET_AXIOM_OF_CRAFTING.get();
     }
 
     /**
@@ -87,6 +88,10 @@ public final class PrincipleTooltips {
     private static SapEffect axiomSapEffect(ItemStack stack) {
         if (stack.is(ItemRegistry.WET_AXIOM_OF_STORAGE.get())) {
             return SapEffect.CARRY_STACKS;
+        }
+
+        if (stack.is(ItemRegistry.WET_AXIOM_OF_CRAFTING.get())) {
+            return SapEffect.NONE;
         }
 
         return AxiomItem.jobOf(stack).map(job -> job.value().sapEffect()).orElse(SapEffect.DUPLICATE_DROPS);

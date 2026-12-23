@@ -62,6 +62,10 @@ y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
         this.layout().entry(axiomOfStorage).at(6, 4);
         axiomOfStorage.withParent(axiomEntry);
 
+        var axiomOfCrafting = this.add(new AxiomOfCraftingEntry(this).generate());
+        this.layout().entry(axiomOfCrafting).at(6, 6);
+        axiomOfCrafting.withParent(axiomEntry);
+
         var axiomOfGathering = this.add(new AxiomOfGatheringEntry(this).generate());
         this.layout().entry(axiomOfGathering).at(6, 0);
         axiomOfGathering.withParent(axiomEntry);

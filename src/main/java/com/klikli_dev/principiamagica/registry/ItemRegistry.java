@@ -19,6 +19,7 @@ import com.klikli_dev.principiamagica.content.golem.item.ImprintTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
 import com.klikli_dev.principiamagica.content.item.NatronPelletsItem;
 import com.klikli_dev.principiamagica.content.item.SandalsItem;
@@ -315,11 +316,15 @@ public class ItemRegistry {
 
     public static final DeferredItem<Item> WET_AXIOM_OF_STORAGE = registerStackable("wet_axiom_of_storage", WET_AXIOM_STACK_SIZE);
 
+    public static final DeferredItem<Item> WET_AXIOM_OF_CRAFTING = registerStackable("wet_axiom_of_crafting", WET_AXIOM_STACK_SIZE);
+
     public static final DeferredItem<AxiomItem> AXIOM_OF_HARVEST = ITEMS.registerItem("axiom_of_harvest", p -> new AxiomItem(p.stacksTo(1), FarmingJob.KEY));
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_FELLING = ITEMS.registerItem("axiom_of_felling", p -> new AxiomItem(p.stacksTo(1), LumberjackJob.KEY));
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_STORAGE = ITEMS.registerItem("axiom_of_storage", p -> new AxiomItem(p.stacksTo(1), StorageJob.KEY));
+
+    public static final DeferredItem<AxiomItem> AXIOM_OF_CRAFTING = ITEMS.registerItem("axiom_of_crafting", p -> new AxiomItem(p.stacksTo(1), CraftingJob.KEY));
 
     public static final DeferredItem<SeekingScarabItem> SEEKING_SCARAB = ITEMS.registerItem("seeking_scarab",
             p -> new SeekingScarabItem(p.stacksTo(1).component(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.EMPTY)));

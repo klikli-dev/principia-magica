@@ -182,6 +182,10 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "A wet Axiom of Storage. Dry it on a Drying Slab to finish it.");
         this.addTooltip(ItemRegistry.AXIOM_OF_STORAGE,
                 "Right-click a golem with it to make it empty intake containers and sort items from catch-all containers into sorted ones.");
+        this.addTooltip(ItemRegistry.WET_AXIOM_OF_CRAFTING,
+                "A wet Axiom of Crafting. Dry it on a Drying Slab to finish it.");
+        this.addTooltip(ItemRegistry.AXIOM_OF_CRAFTING,
+                "Right-click a golem with it to make it craft the item of a Recipe Tablet it holds, from the items in its containers.");
         this.addTooltip(ItemRegistry.SANDALS,
                 "Leather boots that make you move slightly faster.");
         this.addTooltip(ItemRegistry.UNGUENT_SALVE,
@@ -652,6 +656,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.axiom_of_felling", "Axiom of Felling");
         this.add("item.principiamagica.wet_axiom_of_storage", "Wet Axiom of Storage");
         this.add("item.principiamagica.axiom_of_storage", "Axiom of Storage");
+        this.add("item.principiamagica.wet_axiom_of_crafting", "Wet Axiom of Crafting");
+        this.add("item.principiamagica.axiom_of_crafting", "Axiom of Crafting");
         this.add("item.principiamagica.unfired_clay_phial", "Unfired Clay Phial");
         this.add("item.principiamagica.clay_phial", "Clay Phial");
         this.add("item.principiamagica.clay_phial.filled", "Clay Phial of %s");
@@ -766,6 +772,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_job.principiamagica.farming", "Farming");
         this.add("golem_job.principiamagica.lumberjack", "Lumberjack");
         this.add("golem_job.principiamagica.storage", "Storage");
+        this.add("golem_job.principiamagica.crafting", "Crafting");
 
         this.add("gui.principiamagica.golem.title", "%s Golem");
         this.add("gui.principiamagica.golem.no_axiom", "No axiom");
@@ -914,6 +921,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.axiom.effect.gleam", "+%s%% movement speed, +%s%% work speed");
         this.add("tooltip.principiamagica.axiom.effect.sap", "+%s%% chance of a duplicate drop");
         this.add("tooltip.principiamagica.axiom.effect.sap_carry", "+%s extra carried stacks");
+        this.add("tooltip.principiamagica.axiom.effect.sap_none", "No effect for this job yet");
         this.add("tooltip.principiamagica.axiom.effect.ash", "+%s blocks interaction reach");
         this.add("tooltip.principiamagica.kohl_makeup.gleam", "Night Vision while the Sight lasts");
         this.add("tooltip.principiamagica.kohl_makeup.sap", "Longer gaze reach while the Sight lasts");
@@ -1008,7 +1016,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.stylus.not_owner", "You do not own this golem");
         this.add("message.principiamagica.stylus.shared_joined", "Golem joined the shared storage");
         this.add("message.principiamagica.stylus.shared_left", "Golem left the shared storage");
-        this.add("message.principiamagica.stylus.shared_not_storage", "Only golems with the storage axiom can share storage");
+        this.add("message.principiamagica.stylus.shared_not_storage", "Only golems with a storage or crafting axiom can share storage");
         this.add("message.principiamagica.stylus.shared_other_dimension", "That golem is in another dimension");
         this.add("message.principiamagica.stylus.links_other_dimension", "Its container links belong to another dimension");
         this.add("gui.principiamagica.golem.shared.count", "Shared by %d");

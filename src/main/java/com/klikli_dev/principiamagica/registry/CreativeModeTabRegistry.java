@@ -135,6 +135,10 @@ public class CreativeModeTabRegistry {
                 acceptVariants(output, ItemRegistry.WET_AXIOM_OF_STORAGE.get());
                 output.accept(ItemRegistry.AXIOM_OF_STORAGE.get());
                 acceptDriedVariants(output, ItemRegistry.AXIOM_OF_STORAGE.get());
+                output.accept(ItemRegistry.WET_AXIOM_OF_CRAFTING.get());
+                acceptVariants(output, ItemRegistry.WET_AXIOM_OF_CRAFTING.get());
+                output.accept(ItemRegistry.AXIOM_OF_CRAFTING.get());
+                acceptDriedVariants(output, ItemRegistry.AXIOM_OF_CRAFTING.get());
                 output.accept(ItemRegistry.SEEKING_SCARAB.get());
                 output.accept(SeekingScarabItem.createCharged());
             }).build());

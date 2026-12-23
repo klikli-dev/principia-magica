@@ -160,6 +160,7 @@ public final class AxiomEffects {
         return switch (sapEffect) {
             case DUPLICATE_DROPS -> Component.translatable("tooltip.principiamagica.axiom.effect.sap", number(Math.min(100.0, SAP_CHANCE * 100 * sap)));
             case CARRY_STACKS -> Component.translatable("tooltip.principiamagica.axiom.effect.sap_carry", number(CARRY_STACKS_PER_SAP * sap));
+            case NONE -> Component.translatable("tooltip.principiamagica.axiom.effect.sap_none");
         };
     }
 
