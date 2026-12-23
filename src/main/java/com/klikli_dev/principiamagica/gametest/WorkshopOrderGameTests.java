@@ -51,8 +51,12 @@ public class WorkshopOrderGameTests {
         return WorkshopBoards.at(level, board).orElseThrow();
     }
 
+    /**
+     * The order, open or finished: a delivered order leaves the open list for the history.
+     */
     private static Order orderOf(ServerLevel level, UUID workshop, UUID order) {
-        return Workshops.of(level).get(workshop).orElseThrow().order(order).orElseThrow();
+        Workshop found = Workshops.of(level).get(workshop).orElseThrow();
+        return found.order(order).or(() -> found.finishedOrder(order)).orElseThrow();
     }
 
     /**
@@ -178,6 +182,29 @@ public class WorkshopOrderGameTests {
         assertBalanced(helper, workshop.id());
         helper.assertTrue(OrderAccounting.claimed(level, workshop, orderId) == 0, "A golem that left no longer claims for the order");
         helper.assertTrue(OrderAccounting.free(level, workshop, orderOf(level, workshop.id(), orderId)) == 8, "The whole amount is free again");
+        helper.succeed();
+    }
+
+    /**
+     * Finished orders leave the open orders, so the workshop takes new ones after any number of finished orders. The finished ones are kept in a
+     * history of sixteen at most, not in the open list.
+     */
+    public static void finishedOrdersLeaveTheOpenList(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        Workshop workshop = connected(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
+
+        for (int placed = 0; placed < Workshop.MAX_ORDERS + 6; placed++) {
+            Optional<Order> order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty()).order();
+            helper.assertTrue(order.isPresent(), "Order " + placed + " should place, the open list holds "
+                    + Workshops.of(level).get(workshop.id()).orElseThrow().orders().size());
+            OrderAccounting.recordDelivery(level, workshop.id(), order.get().id(), 4);
+        }
+        Workshop after = Workshops.of(level).get(workshop.id()).orElseThrow();
+        helper.assertTrue(after.orders().isEmpty(), "Finished orders should leave the open list, it holds " + after.orders().size());
+        helper.assertTrue(after.finished().size() == Workshop.FINISHED_KEPT, "The history keeps sixteen, it keeps " + after.finished().size());
         helper.succeed();
     }
 

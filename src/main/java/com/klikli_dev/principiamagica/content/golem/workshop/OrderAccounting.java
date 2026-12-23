@@ -117,7 +117,7 @@ public final class OrderAccounting {
         }
 
         Workshops.of(level).update(workshopId, workshop -> workshop.order(order)
-                .map(found -> workshop.replaceOrder(found.withDelivered(moved)))
+                .map(found -> workshop.updateOrder(found.withDelivered(moved)))
                 .orElse(workshop));
     }
 
