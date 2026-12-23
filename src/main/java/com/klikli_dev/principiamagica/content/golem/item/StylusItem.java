@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembe
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
+import com.klikli_dev.principiamagica.content.seal.SealClicks;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -39,7 +40,6 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -107,24 +107,19 @@ public class StylusItem extends Item {
         }
 
         ItemStack stack = context.getItemInHand();
-        BlockPos target = context.getClickedPos();
-        Direction face = context.getClickedFace();
+        BlockPos clicked = context.getClickedPos();
 
         // A seal is the container behind it. Without a golem selected, the click opens the seal's settings; with one, it acts on the container
-        BlockState clickedState = serverLevel.getBlockState(target);
-        if (clickedState.getBlock() instanceof SealBlock) {
-            if (stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) == null) {
-                if (serverLevel.getBlockEntity(target) instanceof SealBlockEntity seal) {
-                    seal.openSettings(player);
-                }
-                return InteractionResult.SUCCESS;
+        boolean onSeal = serverLevel.getBlockState(clicked).getBlock() instanceof SealBlock;
+        boolean golemSelected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) != null;
+        if (SealClicks.stylusOnBlock(onSeal, golemSelected) == SealClicks.StylusOutcome.OPEN_SETTINGS) {
+            if (serverLevel.getBlockEntity(clicked) instanceof SealBlockEntity seal) {
+                seal.openSettings(player);
             }
-
-            target = SealBlock.supportPos(clickedState, target);
-            face = clickedState.getValue(BlockStateProperties.HORIZONTAL_FACING);
+            return InteractionResult.SUCCESS;
         }
 
-        if (stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) == null) {
+        if (!golemSelected) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_golem_selected"));
             return InteractionResult.FAIL;
@@ -147,6 +142,22 @@ public class StylusItem extends Item {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.not_owner"));
             return InteractionResult.FAIL;
+        }
+
+        BlockPos target = clicked;
+        Direction face = context.getClickedFace();
+        if (onSeal) {
+            // The click acts on the container behind the seal, which must allow the click like a click on the container itself
+            face = serverLevel.getBlockState(clicked).getValue(BlockStateProperties.HORIZONTAL_FACING);
+            target = SealClicks.supportOf(clicked, face);
+            BlockHitResult containerHit = SealClicks.supportHit(clicked, face,
+                    new BlockHitResult(context.getClickLocation(), context.getClickedFace(), clicked, context.isInside()));
+            if (!SealClicks.mayForward(serverLevel, player, context.getHand(), containerHit)) {
+                serverLevel.playSound(null, clicked, SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                return InteractionResult.FAIL;
+            }
+
+            showSealHint(stack, player);
         }
 
         StylusBlockInteraction.interact(serverLevel, player, stack, golem, target, face);
@@ -251,6 +262,20 @@ public class StylusItem extends Item {
         if (stack.getItem() instanceof StylusItem && stack.has(DataComponentRegistry.STYLUS_SELECTION.get())) {
             event.setUseBlock(TriState.FALSE);
         }
+    }
+
+    /**
+     * Tells the player once per golem selection that the click acts on the container behind the seal. The golem remembered on the stylus is the
+     * one already told, so the hint does not repeat on every click.
+     */
+    private static void showSealHint(ItemStack stack, ServerPlayer player) {
+        UUID selected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get());
+        if (selected == null || selected.equals(stack.get(DataComponentRegistry.STYLUS_SEAL_HINT.get()))) {
+            return;
+        }
+
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.seal_container"));
+        stack.set(DataComponentRegistry.STYLUS_SEAL_HINT.get(), selected);
     }
 
     /**

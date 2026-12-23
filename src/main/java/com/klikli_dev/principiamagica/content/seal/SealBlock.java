@@ -130,21 +130,26 @@ public class SealBlock extends BaseEntityBlock {
     }
 
     /**
-     * The click on the seal is the click on its support: the same interaction, with the hit on the support's face the seal covers.
+     * The click on the seal is the click on its support, see {@link SealClicks}. It is checked like a click on the support itself, and a
+     * denied click is consumed without effect, so the held item does not place a block on the seal's face.
      */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        BlockPos support = supportPos(state, pos);
-        return level.getBlockState(support).useItemOn(stack, level, player, hand, this.supportHit(state, pos, hit));
+        BlockHitResult containerHit = SealClicks.supportHit(pos, state.getValue(BlockStateProperties.HORIZONTAL_FACING), hit);
+        if (!SealClicks.mayForward(level, player, hand, containerHit)) {
+            return InteractionResult.CONSUME;
+        }
+
+        return level.getBlockState(containerHit.getBlockPos()).useItemOn(stack, level, player, hand, containerHit);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        BlockPos support = supportPos(state, pos);
-        return level.getBlockState(support).useWithoutItem(level, player, this.supportHit(state, pos, hit));
-    }
+        BlockHitResult containerHit = SealClicks.supportHit(pos, state.getValue(BlockStateProperties.HORIZONTAL_FACING), hit);
+        if (!SealClicks.mayForward(level, player, InteractionHand.MAIN_HAND, containerHit)) {
+            return InteractionResult.CONSUME;
+        }
 
-    private BlockHitResult supportHit(BlockState state, BlockPos pos, BlockHitResult hit) {
-        return new BlockHitResult(hit.getLocation(), state.getValue(BlockStateProperties.HORIZONTAL_FACING), supportPos(state, pos), hit.isInside());
+        return level.getBlockState(containerHit.getBlockPos()).useWithoutItem(level, player, containerHit);
     }
 }

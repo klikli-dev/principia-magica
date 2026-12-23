@@ -103,6 +103,13 @@ public class DataComponentRegistry {
             .networkSynchronized(UUIDUtil.STREAM_CODEC)
     );
 
+    /**
+     * The golem whose seal hint the stylus has shown, so the hint shows once per selection. Server side only.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_SEAL_HINT = DATA_COMPONENTS.registerComponentType("stylus_seal_hint", builder -> builder
+            .persistent(UUIDUtil.CODEC)
+    );
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PendingGlyph>> STYLUS_PENDING_GLYPH = DATA_COMPONENTS.registerComponentType("stylus_pending_glyph", builder -> builder
             .persistent(PendingGlyph.CODEC)
             .networkSynchronized(PendingGlyph.STREAM_CODEC)
