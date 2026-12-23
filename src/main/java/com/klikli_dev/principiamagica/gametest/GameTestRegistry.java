@@ -1550,6 +1550,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_STOCK_RUN_ENDS =
             TEST_FUNCTIONS.register("pickup_stock_run_ends", () -> WorkshopStorageGameTests::pickedUpStockRunEndsWhenTheTargetIsMet);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_DELIVERS_INTO_CATCH_ALL =
+            TEST_FUNCTIONS.register("order_delivers_into_catch_all", () -> WorkshopCandidateGameTests::orderDeliversIntoCatchAllChest);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_CLICK =
             TEST_FUNCTIONS.register("selection_board_click", () -> WorkshopSelectionGameTests::boardClickSelectsAndClears);
 
@@ -3298,6 +3301,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, STORAGE_BOARD_BREAK_KEEPS_GROUP, environment, structure, 40, 0);
         registerTest(event, PICKUP_ORDER_RUN_TRIMMED, environment, structure, 2400, 0);
         registerTest(event, PICKUP_STOCK_RUN_ENDS, environment, structure, 2400, 0);
+        registerTest(event, ORDER_DELIVERS_INTO_CATCH_ALL, environment, structure, 2400, 0);
         registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);

@@ -103,6 +103,26 @@ public class WorkshopCandidateGameTests {
     }
 
     /**
+     * A plain chest marked as catch-all is the only storage: an order for torches delivers into it. The order does not need a sorted container.
+     */
+    public static void orderDeliversIntoCatchAllChest(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        StorageGameTests.chest(helper, SORTED_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.CATCH_ALL));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(player, level, helper.absolutePos(BOARD_POS), golem) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The golem connects to the board");
+        UUID workshop = WorkshopBoards.at(level, helper.absolutePos(BOARD_POS)).orElseThrow().id();
+        WorkshopOrders.place(level, workshop, new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+
+        helper.succeedWhen(() -> helper.assertTrue(CraftingGameTests.countIn(helper, SORTED_POS, Items.TORCH) == 4,
+                "The catch-all chest should receive the four torches, it holds " + CraftingGameTests.countIn(helper, SORTED_POS, Items.TORCH)));
+    }
+
+    /**
      * A golem with its own tablet (a torch) does an order for a shelf's recipe (a stick): the golem's own tablet does not hide the shelf.
      */
     public static void ownTabletGolemDoesOrderFromShelf(GameTestHelper helper) {
