@@ -1070,6 +1070,13 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.not_storage", "This golem's job does not share storage");
         this.add("message.principiamagica.workshop.two_boards", "Two workshops with boards cannot be merged");
         this.add("message.principiamagica.workshop.unloaded_group", "Some golems of that group are not loaded, load them first");
+        this.add("message.principiamagica.workshop.order.finished", "Delivered");
+        this.add("message.principiamagica.workshop.order.in_progress", "A golem is making it");
+        this.add("message.principiamagica.workshop.order.no_golem", "No golem of the workshop is loaded");
+        this.add("message.principiamagica.workshop.order.no_storage", "The golems have no storage linked");
+        this.add("message.principiamagica.workshop.order.no_recipe", "No tablet of the workshop makes it");
+        this.add("message.principiamagica.workshop.order.no_target", "The delivery container is not in the storage");
+        this.add("message.principiamagica.workshop.order.queued", "Waiting for a golem");
         this.add("message.principiamagica.workshop.not_in_workshop", "Not part of a workshop");
         this.add("message.principiamagica.workshop.other_dimension", "The board is in another dimension");
         this.add("message.principiamagica.workshop.part_linked", "Part linked to the workshop");
