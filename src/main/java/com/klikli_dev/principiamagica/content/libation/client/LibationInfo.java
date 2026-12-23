@@ -14,7 +14,6 @@ import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
-import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
@@ -279,21 +278,15 @@ public final class LibationInfo {
     }
 
     /**
-     * The rows of the Glazed Lamp: whether it is on, with its light while it is, and its active effects: the repel range of Gleam, the
-     * alchemy boost of Ash and the burning of a tier 2 lamp. Unlit, the lamp says it is off and each effect says it is off too. The
-     * right-click that switches the lamp is the last row.
+     * The rows of the Glazed Lamp: whether it is on or off, and its active effects: the repel range of Gleam, the alchemy boost of Ash
+     * and the burning of a tier 2 lamp. Unlit, each effect says it is off too. The right-click that switches the lamp is the last row.
      *
      * @return the rows of the lamp.
      */
     private static List<InfoRow> lampRows(GlazedLampBlockEntity lamp, BlockState state) {
         List<InfoRow> rows = new ArrayList<>();
         boolean lit = state.getValue(BlockStateProperties.LIT);
-        if (lit) {
-            rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.lamp.lit", GlazedLampBlock.LIGHT_LEVEL),
-                    GlazedLampBlock.LIGHT_LEVEL / 15.0F, LIGHT_COLOR));
-        } else {
-            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.lamp.unlit")));
-        }
+        rows.add(InfoRow.plain(Component.translatable(lit ? "hud.principiamagica.lamp.lit" : "hud.principiamagica.lamp.unlit")));
 
         int range = lamp.repelRange();
         if (range > 0) {
@@ -691,9 +684,4 @@ public final class LibationInfo {
      * The orange of the burn bar of the Fire Lift, distinct from the gold of the crafting bars and the chain color of the libation bar.
      */
     private static final int BURN_COLOR = 0xFFE8743B;
-
-    /**
-     * The warm white of the light bar of the Glazed Lamp.
-     */
-    private static final int LIGHT_COLOR = 0xFFFFE89A;
 }
