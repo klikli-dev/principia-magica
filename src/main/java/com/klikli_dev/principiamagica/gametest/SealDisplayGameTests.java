@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.content.seal.client.SealCandidates;
 import com.klikli_dev.principiamagica.content.seal.client.SealChooserMessage;
+import com.klikli_dev.principiamagica.content.seal.client.SealKeyRouting;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.logging.LogUtils;
@@ -271,6 +272,37 @@ public class SealDisplayGameTests {
         helper.assertTrue(SealChooserMessage.of(true, false, true) == SealChooserMessage.NO_MATCH, "A finished matching with nothing found says no item passes");
         helper.assertTrue(SealChooserMessage.of(true, true, false) == SealChooserMessage.NONE, "Matches found while checking show no message");
         helper.assertTrue(SealChooserMessage.of(true, true, true) == SealChooserMessage.NONE, "Matches found show no message");
+        helper.succeed();
+    }
+
+    /**
+     * A key on the seal screen goes where the routing says. With the search focused, every key is typed into it except Escape, which closes the
+     * chooser, and Tab, which moves the focus; so the chat, inventory, drop and command keys never act. Without the focus, Escape closes the
+     * chooser when it is open, and the other keys take the screen's usual path.
+     */
+    public static void sealKeyRoutingKeepsTypingInTheSearch(GameTestHelper helper) {
+        int escape = 256;
+        int tab = 258;
+        int chat = 84;
+        int inventory = 69;
+        int drop = 81;
+        int command = 47;
+        int digit = 49;
+        int enter = 257;
+        int backspace = 259;
+
+        helper.assertTrue(SealKeyRouting.route(escape, true, false) == SealKeyRouting.Route.CLOSE_CHOOSER, "Escape should close an open chooser");
+        helper.assertTrue(SealKeyRouting.route(escape, true, true) == SealKeyRouting.Route.CLOSE_CHOOSER, "Escape should close an open chooser from its search");
+        helper.assertTrue(SealKeyRouting.route(escape, false, false) == SealKeyRouting.Route.DEFAULT, "Escape with no chooser should close the screen as usual");
+
+        for (int key : List.of(chat, inventory, drop, command, digit, enter, backspace)) {
+            helper.assertTrue(SealKeyRouting.route(key, true, true) == SealKeyRouting.Route.SEARCH,
+                    "A focused search should take key " + key + ", the chat, inventory, drop and command keys must not act");
+        }
+        helper.assertTrue(SealKeyRouting.route(tab, true, true) == SealKeyRouting.Route.DEFAULT, "Tab should keep its focus behaviour in the search");
+
+        helper.assertTrue(SealKeyRouting.route(chat, true, false) == SealKeyRouting.Route.DEFAULT, "Without the focus, the chat key should take the screen's usual path");
+        helper.assertTrue(SealKeyRouting.route(inventory, false, false) == SealKeyRouting.Route.DEFAULT, "Without the focus, the inventory key should take the screen's usual path");
         helper.succeed();
     }
 

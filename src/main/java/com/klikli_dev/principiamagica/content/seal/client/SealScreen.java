@@ -14,7 +14,6 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
@@ -26,6 +25,7 @@ import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.content.seal.SealTarget;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealAction;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -137,6 +137,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     @Override
     protected void init() {
         super.init();
+        this.dropQueuedKeyClicks();
         this.captureSearch();
         this.pages.clear();
         this.chooserGrid = null;
@@ -466,17 +467,41 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * Escape goes back one page first: the display chooser closes to the Attributes page. Only when no page is open does it close
-     * the screen.
+     * The key goes where {@link SealKeyRouting} sends it. While the search has the focus, it takes every key but Escape and Tab, so the
+     * inventory, chat, command and drop keys never act. Escape goes back one page first: the display chooser closes to the Attributes page.
+     * Only when no page is open does Escape close the screen.
      */
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_ESCAPE && this.ui.displayChooser) {
-            this.update(state -> state.displayChooser = false);
-            return true;
+        boolean searchFocused = this.searchField != null && this.getFocused() == this.searchField;
+        return switch (SealKeyRouting.route(event.key(), this.ui.displayChooser, searchFocused)) {
+            case CLOSE_CHOOSER -> {
+                this.update(state -> state.displayChooser = false);
+                yield true;
+            }
+            case SEARCH -> {
+                this.searchField.keyPressed(event);
+                yield true;
+            }
+            case DEFAULT -> super.keyPressed(event);
+        };
+    }
+
+    /**
+     * Drops the key presses that were queued before the screen opened. A key pressed in the moment the screen opens would otherwise stay queued
+     * as a click on its key mapping, and run when the screen closes: the chat, for example. The screen takes the presses it gets itself, so nothing
+     * queued while it is open is lost.
+     */
+    private void dropQueuedKeyClicks() {
+        if (this.minecraft == null) {
+            return;
         }
 
-        return super.keyPressed(event);
+        for (KeyMapping mapping : this.minecraft.options.keyMappings) {
+            while (mapping.consumeClick()) {
+                // Each queued click is dropped.
+            }
+        }
     }
 
     /**
