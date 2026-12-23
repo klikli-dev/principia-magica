@@ -5,7 +5,9 @@
 package com.klikli_dev.principiamagica.content.seal;
 
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterDefinition;
+import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterState;
+import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.core.FilterMatchContext;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -35,6 +37,11 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
     public static final int MAX_ENTRIES = 16;
 
     /**
+     * The most attribute rules a seal keeps on the network.
+     */
+    public static final int MAX_RULES = 16;
+
+    /**
      * The seal as placed without configuration. A seal with this config drops as a plain item, so default seals stack.
      */
     public static final SealConfig DEFAULT = new SealConfig(SealMode.CONTENTS, List.of(), false, AttributeFilterState.EMPTY);
@@ -46,6 +53,19 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
             AttributeFilterState.CODEC.optionalFieldOf("attributes", AttributeFilterState.EMPTY).forGetter(SealConfig::attributes)
     ).apply(instance, SealConfig::new));
 
+    /**
+     * The attribute settings on the network. The reference item may be empty, which the library's own stream codec does not allow.
+     */
+    private static final StreamCodec<RegistryFriendlyByteBuf, AttributeFilterState> ATTRIBUTES_STREAM_CODEC = StreamCodec.composite(
+            ItemStack.OPTIONAL_STREAM_CODEC,
+            AttributeFilterState::referenceStack,
+            AttributeFilterMode.STREAM_CODEC,
+            AttributeFilterState::mode,
+            AttributeRule.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_RULES)),
+            AttributeFilterState::rules,
+            AttributeFilterState::new
+    );
+
     public static final StreamCodec<RegistryFriendlyByteBuf, SealConfig> STREAM_CODEC = StreamCodec.composite(
             SealMode.STREAM_CODEC,
             SealConfig::mode,
@@ -53,7 +73,7 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
             SealConfig::entries,
             ByteBufCodecs.BOOL,
             SealConfig::respectComponents,
-            AttributeFilterState.STREAM_CODEC,
+            ATTRIBUTES_STREAM_CODEC,
             SealConfig::attributes,
             SealConfig::new
     );

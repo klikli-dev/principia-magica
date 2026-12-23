@@ -33,12 +33,12 @@ public record SealEntry(ItemStack stack, Optional<TagKey<Item>> tag) {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SealEntry> STREAM_CODEC = StreamCodec.of(
             (buf, entry) -> {
-                ItemStack.STREAM_CODEC.encode(buf, entry.stack());
+                ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, entry.stack());
                 buf.writeBoolean(entry.tag().isPresent());
                 entry.tag().ifPresent(tag -> Identifier.STREAM_CODEC.encode(buf, tag.location()));
             },
             buf -> {
-                ItemStack stack = ItemStack.STREAM_CODEC.decode(buf);
+                ItemStack stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
                 Optional<TagKey<Item>> tag = buf.readBoolean()
                         ? Optional.of(TagKey.create(Registries.ITEM, Identifier.STREAM_CODEC.decode(buf)))
                         : Optional.empty();
