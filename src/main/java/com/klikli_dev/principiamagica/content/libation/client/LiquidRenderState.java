@@ -18,5 +18,9 @@ public class LiquidRenderState extends BlockEntityRenderState {
     public float surfaceLevel;
     public int color;
     public ItemStackRenderState item = new ItemStackRenderState();
+    /**
+     * True if the item is a block item. A block stands upright on the surface, instead of lying flat like an item.
+     */
+    public boolean blockItem;
     public float time;
 }
