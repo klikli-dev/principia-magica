@@ -789,6 +789,23 @@ public class CraftingGameTests {
         });
     }
 
+    // --- unloaded and gone containers ---
+
+    /**
+     * The decision for a run's stock container. A container in an unloaded chunk pauses the run, since it may still be there. An unlinked one, a
+     * broken one or one that is no longer sorted ends it. A sorted one that is there keeps the run going. A gametest cannot unload a chunk, so
+     * the pause is checked on the decision itself.
+     */
+    public static void stockStateDistinguishesPausedFromGone(GameTestHelper helper) {
+        helper.assertTrue(CraftPlanning.classify(true, true, true) == CraftPlanning.TargetState.PRESENT, "A sorted loaded container should keep the run");
+        helper.assertTrue(CraftPlanning.classify(true, false, true) == CraftPlanning.TargetState.PAUSED, "An unloaded container should pause the run");
+        helper.assertTrue(CraftPlanning.classify(true, false, false) == CraftPlanning.TargetState.PAUSED, "An unloaded container should pause the run even unseen");
+        helper.assertTrue(CraftPlanning.classify(true, true, false) == CraftPlanning.TargetState.GONE, "A broken or unsorted container should end the run");
+        helper.assertTrue(CraftPlanning.classify(false, true, true) == CraftPlanning.TargetState.GONE, "An unlinked container should end the run");
+        helper.assertTrue(CraftPlanning.classify(false, false, false) == CraftPlanning.TargetState.GONE, "An unlinked container should end the run unloaded");
+        helper.succeed();
+    }
+
     // --- delivery and the container gone ---
 
     /**

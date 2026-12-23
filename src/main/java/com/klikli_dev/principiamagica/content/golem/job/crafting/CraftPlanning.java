@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
@@ -464,6 +465,56 @@ public final class CraftPlanning {
             }
         }
         return moved;
+    }
+
+    /**
+     * What a run does with its stock container, see {@link #classify}.
+     */
+    public enum TargetState {
+        /**
+         * The sorted container is there, in a loaded chunk: the run goes on.
+         */
+        PRESENT,
+        /**
+         * The container's chunk is not loaded: the run pauses, keeping its pouch and its claim, and resumes once the chunk loads.
+         */
+        PAUSED,
+        /**
+         * The container is not linked any more, it is broken, or it is no longer sorted: the run ends.
+         */
+        GONE
+    }
+
+    /**
+     * Decides what a run does with its stock container. Not linked is gone. Linked in an unloaded chunk is paused, because the container may still
+     * be there. Linked and loaded without a sorted container is gone: it was broken, or it is no longer sorted.
+     */
+    public static TargetState classify(boolean linked, boolean loaded, boolean sortedPresent) {
+        if (!linked) {
+            return TargetState.GONE;
+        }
+
+        if (!loaded) {
+            return TargetState.PAUSED;
+        }
+
+        return sortedPresent ? TargetState.PRESENT : TargetState.GONE;
+    }
+
+    /**
+     * @return the state of the run's stock container, see {@link #classify}. The link is found even if its chunk is unloaded, unlike the containers.
+     */
+    public static TargetState stockState(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
+        return golem.getWorkplace(level).map(workplace -> {
+            Optional<ContainerLink> link = workplace.links().stream()
+                    .filter(candidate -> StorageRank.ofRole(candidate.role()) == StorageRank.SORTED)
+                    .filter(candidate -> candidate.pos().equals(purpose.container())
+                            || level.isLoaded(candidate.pos()) && StorageItems.canonical(level, candidate.pos()).equals(purpose.container()))
+                    .findFirst();
+            boolean loaded = link.map(found -> level.isLoaded(found.pos())).orElse(false);
+            boolean present = loaded && stockOf(level, golem, purpose).isPresent();
+            return classify(link.isPresent(), loaded, present);
+        }).orElse(TargetState.GONE);
     }
 
     /**

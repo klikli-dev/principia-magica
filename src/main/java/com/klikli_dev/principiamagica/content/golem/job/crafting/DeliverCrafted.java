@@ -58,13 +58,14 @@ public class DeliverCrafted extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        Optional<StorageContainer> stock = CraftPlanning.stockOf(level, golem, run.purpose());
-        if (stock.isEmpty()) {
+        // A gone container ends the run, and the golem says so. An unloaded one is paused: the results stay in the pouch until the chunk loads.
+        if (CraftPlanning.stockState(level, golem, run.purpose()) == CraftPlanning.TargetState.GONE) {
             golem.endCraftRun();
+            golem.reportBlocker(GolemStatus.CONTAINER_UNREACHABLE);
             return Optional.empty();
         }
 
-        return stock.map(StorageContainer::pos);
+        return CraftPlanning.stockOf(level, golem, run.purpose()).map(StorageContainer::pos);
     }
 
     @Override

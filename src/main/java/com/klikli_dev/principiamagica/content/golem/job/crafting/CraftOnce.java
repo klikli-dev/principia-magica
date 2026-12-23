@@ -127,12 +127,25 @@ public class CraftOnce extends MoveToAndInteract {
 
         if (run.crafts() <= 0) {
             golem.setCraftRun(run.withStage(CraftStage.DELIVER));
-        } else if (!this.canCraftOnce(level, golem)) {
-            golem.setCraftRun(run.withStage(CraftStage.GATHER));
-        } else {
-            golem.endCraftRun();
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
-            golem.reportBlocker(GolemStatus.CONTAINER_UNREACHABLE);
+            return;
+        }
+
+        switch (CraftPlanning.stockState(level, golem, run.purpose())) {
+            // Unloaded: the run keeps its pouch and its claim, and waits for the chunk to load
+            case PAUSED -> {
+            }
+            case GONE -> {
+                golem.endCraftRun();
+                golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+                golem.reportBlocker(GolemStatus.CONTAINER_UNREACHABLE);
+            }
+            case PRESENT -> {
+                if (this.canCraftOnce(level, golem)) {
+                    golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+                } else {
+                    golem.setCraftRun(run.withStage(CraftStage.GATHER));
+                }
+            }
         }
     }
 }

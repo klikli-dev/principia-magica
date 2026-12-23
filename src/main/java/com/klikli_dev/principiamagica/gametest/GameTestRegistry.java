@@ -723,6 +723,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("craft_no_walking_without_coal", () -> CraftingGameTests::noWalkingWithoutCoal);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND =
             TEST_FUNCTIONS.register("craft_crafting_golem_at_chest_does_not_block_second", () -> CraftingGameTests::craftingGolemAtChestDoesNotBlockSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STOCK_STATE_DISTINGUISHES_PAUSED_FROM_GONE =
+            TEST_FUNCTIONS.register("craft_stock_state_distinguishes_paused_from_gone", () -> CraftingGameTests::stockStateDistinguishesPausedFromGone);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE =
             TEST_FUNCTIONS.register("craft_deliver_without_container_reports_unreachable", () -> CraftingGameTests::deliverWithoutContainerReportsUnreachable);
 
@@ -3035,6 +3037,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_IRON_BLOCK_STOCK_OF_SIXTY_FOUR_FINISHES, environment, structure, 12000, 0);
         registerTest(event, CRAFT_NO_WALKING_WITHOUT_COAL, environment, structure, 500, 0);
         registerTest(event, CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND, environment, structure, 4000, 0);
+        registerTest(event, CRAFT_STOCK_STATE_DISTINGUISHES_PAUSED_FROM_GONE, environment, structure, 40, 0);
         registerTest(event, CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE, environment, structure, 200, 0);
         registerTest(event, CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS, environment, structure, 100, 0);
         registerTest(event, CRAFT_CLAIMS_FOLLOW_RUN_AND_MEMBERSHIP, environment, structure, 100, 0);
