@@ -116,7 +116,7 @@ public class SharedStorages extends SavedData {
      * Compares the fields of two claims. Record equality is not enough: an item stack compares by identity.
      */
     private static boolean sameClaim(CraftClaim claim, CraftClaim other) {
-        return other != null && claim.container().equals(other.container()) && claim.remaining() == other.remaining()
+        return other != null && claim.purpose().equals(other.purpose()) && claim.remaining() == other.remaining()
                 && ItemStack.isSameItemSameComponents(claim.result(), other.result());
     }
 

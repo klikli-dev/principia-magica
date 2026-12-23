@@ -85,7 +85,7 @@ public final class CodecGameTests {
         BlockPos container = new BlockPos(4, 5, 6);
         SharedStorages data = new SharedStorages();
         data.create(storage, Level.OVERWORLD, List.of(new ContainerLink(container, Direction.NORTH, ContainerRole.SORTED)), member);
-        data.setClaim(storage, member, new CraftClaim(container, new ItemStack(Items.TORCH), 12));
+        data.setClaim(storage, member, new CraftClaim(new CraftPurpose.Stock(container), new ItemStack(Items.TORCH), 12));
 
         SharedStorages back = roundTrip(SharedStorages.CODEC, data);
         CraftClaim claim = back.claims(storage).get(member);
@@ -98,10 +98,43 @@ public final class CodecGameTests {
     }
 
     /**
+     * A claim saved by PRINCIPIA-4, as the codec wrote it before claims had a purpose: the container alone. The NBT is the literal the old codec
+     * produced. It loads as a stock claim of that container.
+     */
+    public static void craftClaimLoadsPrincipia4Form(GameTestHelper helper) {
+        CompoundTag legacy = parseNbt("{container:[I;1,2,3],remaining:12,result:{count:1,id:\"minecraft:torch\"}}");
+        CraftClaim back = CraftClaim.CODEC.parse(NbtOps.INSTANCE, legacy).getOrThrow();
+        helper.assertTrue(back.purpose().equals(new CraftPurpose.Stock(new BlockPos(1, 2, 3))), "The container should load as a stock purpose, it is " + back.purpose());
+        helper.assertTrue(back.remaining() == 12 && back.result().is(Items.TORCH), "The remaining amount and the item should load, it is " + back);
+        helper.assertTrue(back.container().equals(new BlockPos(1, 2, 3)), "The container accessor should name the container, it is " + back.container());
+        helper.succeed();
+    }
+
+    /**
+     * An order's purpose and claim round trip with their id, and the extreme positions and amounts. The order's purpose is the map form, with the
+     * order's id in it.
+     */
+    public static void orderPurposeAndClaimRoundTrip(GameTestHelper helper) {
+        UUID order = UUID.randomUUID();
+        BlockPos container = new BlockPos(-30000000, -64, 30000000);
+        CraftPurpose purpose = new CraftPurpose.Order(order, container);
+        Tag written = CraftPurpose.CODEC.encodeStart(NbtOps.INSTANCE, purpose).getOrThrow();
+        helper.assertTrue(written instanceof CompoundTag map && map.contains("order"), "An order purpose should be written with its id, it is " + written);
+        helper.assertTrue(CraftPurpose.CODEC.parse(NbtOps.INSTANCE, written).getOrThrow().equals(purpose), "The order purpose should load the same");
+
+        CraftClaim claim = new CraftClaim(purpose, new ItemStack(Items.TORCH, 64), CraftClaim.MAX_REMAINING);
+        CraftClaim back = roundTrip(CraftClaim.CODEC, claim);
+        helper.assertTrue(back.purpose().equals(purpose), "The claim's order should survive, it is " + back.purpose());
+        helper.assertTrue(back.container().equals(container), "The claim's container should survive");
+        helper.assertTrue(back.remaining() == CraftClaim.MAX_REMAINING && back.result().is(Items.TORCH), "The claim's amount and item should survive, it is " + back);
+        helper.succeed();
+    }
+
+    /**
      * A claim without a result (blank) encodes: the item codec must accept the empty stack.
      */
     public static void craftClaimWithEmptyResultRoundTrips(GameTestHelper helper) {
-        CraftClaim back = roundTrip(CraftClaim.CODEC, new CraftClaim(new BlockPos(1, 2, 3), ItemStack.EMPTY, 0));
+        CraftClaim back = roundTrip(CraftClaim.CODEC, new CraftClaim(new CraftPurpose.Stock(new BlockPos(1, 2, 3)), ItemStack.EMPTY, 0));
         helper.assertTrue(back.result().isEmpty(), "An empty result should load empty, it is " + back.result());
         helper.assertTrue(back.remaining() == 0, "The remaining amount should load as zero");
         helper.succeed();
@@ -111,7 +144,7 @@ public final class CodecGameTests {
      * A remaining amount past the saved range must still save: the claim keeps the largest amount the saved form holds.
      */
     public static void craftClaimRemainingBeyondRangeRoundTrips(GameTestHelper helper) {
-        CraftClaim back = roundTrip(CraftClaim.CODEC, new CraftClaim(new BlockPos(1, 2, 3), new ItemStack(Items.TORCH), 100_000));
+        CraftClaim back = roundTrip(CraftClaim.CODEC, new CraftClaim(new CraftPurpose.Stock(new BlockPos(1, 2, 3)), new ItemStack(Items.TORCH), 100_000));
         helper.assertTrue(back.remaining() == CraftClaim.MAX_REMAINING,
                 "A large remaining amount should save as the largest one, it is " + back.remaining());
         helper.succeed();

@@ -759,6 +759,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_RUN_ROUND_TRIPS_EXTREMES =
             TEST_FUNCTIONS.register("codec_craft_run_round_trips_extremes", () -> CodecGameTests::craftRunRoundTripsExtremes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_CLAIM_LOADS_PRINCIPIA4 =
+            TEST_FUNCTIONS.register("codec_craft_claim_loads_principia4", () -> CodecGameTests::craftClaimLoadsPrincipia4Form);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_ORDER_PURPOSE_AND_CLAIM =
+            TEST_FUNCTIONS.register("codec_order_purpose_and_claim", () -> CodecGameTests::orderPurposeAndClaimRoundTrip);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_TABLET_RECIPE_ROUND_TRIPS =
             TEST_FUNCTIONS.register("codec_tablet_recipe_round_trips", () -> CodecGameTests::tabletRecipeRoundTrips);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_GOLEM_STORAGE_WITH_BLANK_TABLET_ROUND_TRIPS =
@@ -3259,6 +3265,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CODEC_CRAFT_RUN_LOADS_PRINCIPIA4, environment, structure, 40, 0);
         registerTest(event, CODEC_CRAFT_PURPOSE_KEEPS_CONTAINER, environment, structure, 40, 0);
         registerTest(event, CODEC_CRAFT_RUN_ROUND_TRIPS_EXTREMES, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_CLAIM_LOADS_PRINCIPIA4, environment, structure, 40, 0);
+        registerTest(event, CODEC_ORDER_PURPOSE_AND_CLAIM, environment, structure, 40, 0);
         registerTest(event, CODEC_TABLET_RECIPE_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, CODEC_GOLEM_STORAGE_WITH_BLANK_TABLET_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, CODEC_SEAL_CONFIG_WITH_STOCK_ROUND_TRIPS, environment, structure, 40, 0);

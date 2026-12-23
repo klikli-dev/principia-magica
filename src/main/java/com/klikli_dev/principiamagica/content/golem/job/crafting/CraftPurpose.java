@@ -4,23 +4,29 @@
 
 package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import com.mojang.datafixers.util.Either;
+
+import java.util.Optional;
+import java.util.UUID;
 
 /**
- * What the crafted items of a run are for. Only the stock target exists: a container whose Clay Seal keeps the item in stock. Orders
- * (PRINCIPIA-73) add another variant here, and the rest of the run works the same way.
+ * What the crafted items of a run are for: a container whose Clay Seal keeps the item in stock, or an order of a workshop.
  * <p>
- * Saved as a map with the container, the form of the PRINCIPIA-4 runs was the bare position. Both load, only the map is written.
+ * Saved as a map with the container, and with the order's id for an order. The PRINCIPIA-4 form was the bare position of the container, and it still
+ * loads, as a stock purpose.
  */
-public sealed interface CraftPurpose permits CraftPurpose.Stock {
+public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Order {
 
     /**
      * The container the items go to, as its canonical position, see {@link com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems#canonical}.
+     * For an order without a delivery target this is the workshop's board: a key for the order's claim, which no container stock is kept in.
      */
     BlockPos container();
 
@@ -33,18 +39,53 @@ public sealed interface CraftPurpose permits CraftPurpose.Stock {
     }
 
     /**
-     * The map form of a purpose, written as {@code {container: [x, y, z]}}.
+     * Make the item for an order of a workshop. The order's accounting lives in its {@link com.klikli_dev.principiamagica.content.golem.workshop.Order};
+     * the purpose only names it.
+     *
+     * @param order     the id of the order
+     * @param container where the items are delivered, see {@link #container()}
      */
-    Codec<Stock> STOCK_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            BlockPos.CODEC.fieldOf("container").forGetter(Stock::container)
-    ).apply(instance, Stock::new));
+    record Order(UUID order, BlockPos container) implements CraftPurpose {
+    }
 
     /**
-     * Writes the map form. Reads the map form, or the bare position of a PRINCIPIA-4 run.
+     * The saved map: the container, and the order if the purpose is one.
      */
-    Codec<CraftPurpose> CODEC = Codec.either(STOCK_CODEC, BlockPos.CODEC).xmap(
-            either -> either.<CraftPurpose>map(stock -> stock, Stock::new),
-            purpose -> Either.left(new Stock(purpose.container())));
+    record Saved(BlockPos container, Optional<UUID> order) {
+    }
 
-    StreamCodec<ByteBuf, CraftPurpose> STREAM_CODEC = BlockPos.STREAM_CODEC.<CraftPurpose>map(Stock::new, CraftPurpose::container);
+    Codec<Saved> SAVED_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            BlockPos.CODEC.fieldOf("container").forGetter(Saved::container),
+            UUIDUtil.CODEC.optionalFieldOf("order").forGetter(Saved::order)
+    ).apply(instance, Saved::new));
+
+    /**
+     * Writes the map. Reads the map, or the bare position of a PRINCIPIA-4 run, which is a stock purpose.
+     */
+    Codec<CraftPurpose> CODEC = Codec.either(SAVED_CODEC, BlockPos.CODEC).xmap(
+            either -> either.map(CraftPurpose::fromSaved, Stock::new),
+            purpose -> Either.left(toSaved(purpose)));
+
+    StreamCodec<ByteBuf, CraftPurpose> STREAM_CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, CraftPurpose::container,
+            ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), purpose -> purposeOrder(purpose),
+            (container, order) -> order.<CraftPurpose>map(id -> new Order(id, container)).orElseGet(() -> new Stock(container)));
+
+    private static Optional<UUID> purposeOrder(CraftPurpose purpose) {
+        return purpose instanceof Order order ? Optional.of(order.order()) : Optional.empty();
+    }
+
+    /**
+     * @return the purpose of a saved map
+     */
+    static CraftPurpose fromSaved(Saved saved) {
+        return saved.order().<CraftPurpose>map(id -> new Order(id, saved.container())).orElseGet(() -> new Stock(saved.container()));
+    }
+
+    /**
+     * @return the saved map of a purpose
+     */
+    static Saved toSaved(CraftPurpose purpose) {
+        return new Saved(purpose.container(), purposeOrder(purpose));
+    }
 }

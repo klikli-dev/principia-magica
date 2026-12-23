@@ -140,6 +140,6 @@ public record CraftRun(CraftStage stage, CraftPurpose purpose, TabletRecipe tabl
      * @return the claim the run makes on the stock of its purpose, see {@link CraftClaim}
      */
     public CraftClaim claim(CraftPouch pouch) {
-        return new CraftClaim(this.purpose.container(), this.result(), this.remaining(pouch));
+        return new CraftClaim(this.purpose, this.result(), this.remaining(pouch));
     }
 }
