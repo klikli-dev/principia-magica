@@ -68,7 +68,7 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
         this.golem = entity instanceof GolemEntity found ? found : null;
         this.axiomContainer = this.golem != null ? new AxiomContainer(this.golem, this.player) : new SimpleContainer(1);
         this.carryContainer = this.golem != null ? new GolemCarryContainer(this.golem) : new SimpleContainer(2);
-        this.tabletContainer = this.golem != null ? new GolemTabletContainer(this.golem, this.player) : new SimpleContainer(1);
+        this.tabletContainer = this.golem != null ? new GolemTabletContainer(this.golem) : new SimpleContainer(1);
 
         this.layoutController.bind();
     }

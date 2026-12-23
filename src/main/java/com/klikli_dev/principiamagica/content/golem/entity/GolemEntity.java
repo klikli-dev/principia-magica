@@ -516,7 +516,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
     /**
      * Takes the tablet out of the golem's slot, as the golem menu does. The run ends and the pouch stays with the golem, the same as a swap by
-     * right-click. The golem menu hands the tablet to the player.
+     * right-click. The caller gives the returned stack to the player.
      *
      * @return the tablet taken, empty if the golem held none
      */
