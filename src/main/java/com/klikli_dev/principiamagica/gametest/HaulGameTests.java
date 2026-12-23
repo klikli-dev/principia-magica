@@ -35,11 +35,17 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -156,6 +162,88 @@ public class HaulGameTests {
             }
             helper.succeed();
         });
+    }
+
+    private record Lane(String name, BlockState block, BlockState above, BlockState ground, boolean passable) {
+    }
+
+    /**
+     * Twelve sealed corridors, each with one low block in its middle cell, on the path a golem takes from one end to the other. A golem
+     * must find a path across the middle of every block a job walks over, and not across the lotus vase, whose rim it cannot climb.
+     */
+    public static void pathThroughLowBlocks(GameTestHelper helper) {
+        buildFloor(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        GolemEntity golem = placeGolem(helper, player);
+        Lane[] lanes = lanes();
+        for (int i = 0; i < lanes.length; i++) {
+            buildLane(helper, 6 + 12 * (i % 3), 2 + 4 * (i / 3), lanes[i]);
+        }
+
+        helper.runAfterDelay(20, () -> {
+            Set<String> failed = new HashSet<>();
+            for (int i = 0; i < lanes.length; i++) {
+                Lane lane = lanes[i];
+                int x = 6 + 12 * (i % 3);
+                int z = 2 + 4 * (i / 3);
+                golem.setPos(helper.absoluteVec(new Vec3(x - 3 + 0.5, 2, z + 0.5)));
+                Path path = golem.getNavigation().createPath(helper.absolutePos(new BlockPos(x + 3, 2, z)), 0);
+                BlockPos middle = helper.absolutePos(new BlockPos(x, 2, z));
+                boolean reaches = path != null && path.canReach();
+                boolean crosses = false;
+                for (int n = 0; path != null && n < path.getNodeCount(); n++) {
+                    Node node = path.getNode(n);
+                    crosses |= node.x == middle.getX() && node.z == middle.getZ();
+                }
+
+                boolean passes = reaches && crosses;
+                if (passes != lane.passable()) {
+                    failed.add(lane.name() + " (expected passable " + lane.passable() + ", reaches " + reaches + ", crosses " + crosses + ")");
+                }
+            }
+
+            helper.assertTrue(failed.isEmpty(), "Wrong paths through " + failed);
+            helper.succeed();
+        });
+    }
+
+    private static Lane[] lanes() {
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState();
+        return new Lane[]{
+                new Lane("bottom slab", Blocks.OAK_SLAB.defaultBlockState(), null, stone, true),
+                new Lane("stairs", Blocks.OAK_STAIRS.defaultBlockState(), null, stone, true),
+                new Lane("carpet", Blocks.WHITE_CARPET.defaultBlockState(), null, stone, true),
+                new Lane("snow layer 1", Blocks.SNOW.defaultBlockState(), null, stone, true),
+                new Lane("snow layer 3", Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 3), null, stone, true),
+                new Lane("farmland", air, null, Blocks.FARMLAND.defaultBlockState(), true),
+                new Lane("dirt path", air, null, Blocks.DIRT_PATH.defaultBlockState(), true),
+                new Lane("wheat", Blocks.WHEAT.defaultBlockState(), null, Blocks.FARMLAND.defaultBlockState(), true),
+                new Lane("short grass", Blocks.SHORT_GRASS.defaultBlockState(), null, Blocks.GRASS_BLOCK.defaultBlockState(), true),
+                new Lane("open door", Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.OPEN, true),
+                        Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.OPEN, true).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), stone, true),
+                new Lane("open fence gate", Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.OPEN, true), null, stone, true),
+                new Lane("lotus vase", BlockRegistry.LOTUS_VASE.get().defaultBlockState(), null, stone, false),
+        };
+    }
+
+    private static void buildLane(GameTestHelper helper, int x, int z, Lane lane) {
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int y = 2; y <= 3; y++) {
+                helper.setBlock(new BlockPos(x + dx, y, z - 1), stone);
+                helper.setBlock(new BlockPos(x + dx, y, z + 1), stone);
+            }
+        }
+        for (int y = 2; y <= 3; y++) {
+            helper.setBlock(new BlockPos(x - 4, y, z), stone);
+            helper.setBlock(new BlockPos(x + 4, y, z), stone);
+        }
+        helper.setBlock(new BlockPos(x, 1, z), lane.ground());
+        helper.setBlock(new BlockPos(x, 2, z), lane.block());
+        if (lane.above() != null) {
+            helper.setBlock(new BlockPos(x, 3, z), lane.above());
+        }
     }
 
     private static void walkThirtyTwoBlocks(GameTestHelper helper, float speed) {
