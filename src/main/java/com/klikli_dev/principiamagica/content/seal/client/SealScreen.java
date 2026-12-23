@@ -12,6 +12,7 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
+import com.klikli_dev.principiamagica.client.gui.AmountField;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
@@ -63,6 +64,8 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      * The time the display chooser's matching may spend per tick, in nanoseconds.
      */
     private static final long MATCH_BUDGET_NANOS = 2_000_000L;
+    private static final int LEFT_BUTTON = 0;
+    private static final int RIGHT_BUTTON = 1;
 
     /**
      * What the player has open on the screen, kept across rebuilds. Client side only.
@@ -96,6 +99,10 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
          * The number of rules the Attributes list last showed. A rule added since then is scrolled into view.
          */
         int seenRules;
+        /**
+         * The Items entry whose keep-in-stock amount the row under the grid shows, or -1 for none. A right click on a filled entry selects it.
+         */
+        int stockEntry = -1;
     }
 
     /**
@@ -431,18 +438,24 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
-            for (SealPage.Cell cell : this.cells()) {
-                if (event.x() >= cell.x() && event.x() < cell.x() + SealLayout.SLOT
-                        && event.y() >= cell.y() && event.y() < cell.y() + SealLayout.SLOT) {
-                    ItemStack cursor = this.cursorStack();
-                    if (cell.drop() != null && !cursor.isEmpty()) {
-                        this.send(cell.drop().apply(cursor));
-                    } else if (cell.select() != null) {
-                        cell.select().run();
-                    }
-                    return true;
+        for (SealPage.Cell cell : this.cells()) {
+            if (!cellContains(cell, event)) {
+                continue;
+            }
+
+            if (event.button() == LEFT_BUTTON) {
+                ItemStack cursor = this.cursorStack();
+                if (cell.drop() != null && !cursor.isEmpty()) {
+                    this.send(cell.drop().apply(cursor));
+                } else if (cell.select() != null) {
+                    cell.select().run();
                 }
+                return true;
+            }
+
+            if (event.button() == RIGHT_BUTTON && cell.alternate() != null) {
+                cell.alternate().run();
+                return true;
             }
         }
 
@@ -452,6 +465,11 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             this.setFocused(this.searchField);
         }
         return handled;
+    }
+
+    private static boolean cellContains(SealPage.Cell cell, MouseButtonEvent event) {
+        return event.x() >= cell.x() && event.x() < cell.x() + SealLayout.SLOT
+                && event.y() >= cell.y() && event.y() < cell.y() + SealLayout.SLOT;
     }
 
     /**
@@ -502,6 +520,9 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
                 return true;
             }
             if (child instanceof SealItemGrid grid && grid.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+                return true;
+            }
+            if (child instanceof AmountField field && field.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
                 return true;
             }
         }

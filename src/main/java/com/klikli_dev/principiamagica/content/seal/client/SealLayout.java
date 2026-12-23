@@ -150,10 +150,11 @@ public final class SealLayout {
      */
     public static final int ITEMS_TOP = TITLE_BAND.bottom() + PAD;
     /**
-     * The height of the group of grid inset, gap and options inset, which is centred in the free area: 84 pixels, so the grid sits at 27 and the
-     * options at 75 in a content of 122 pixels.
+     * The height of the group of grid inset, gap, options inset, gap and keep-in-stock row, which is centred in the free area: 100 pixels, so the
+     * grid sits at 19, the options at 67 and the stock row at 107 in a content of 122 pixels. The row is kept on every page, so the group does not
+     * move when an entry is selected.
      */
-    public static final int ITEMS_GROUP_HEIGHT = (GRID_HEIGHT + 2 * PAD) + ITEMS_GAP + OPTIONS_HEIGHT;
+    public static final int ITEMS_GROUP_HEIGHT = (GRID_HEIGHT + 2 * PAD) + ITEMS_GAP + OPTIONS_HEIGHT + ITEMS_GAP + BUTTON_HEIGHT;
     public static final int ITEMS_GROUP_TOP = ITEMS_TOP + (CONTENT_HEIGHT - ITEMS_TOP - ITEMS_GROUP_HEIGHT) / 2;
 
     /**
@@ -174,6 +175,15 @@ public final class SealLayout {
             2 * OPTION_ROW_HEIGHT);
 
     /**
+     * The keep-in-stock row under the switches, for the entry a right click selects on an allow list: its label, the amount field and the Clear
+     * button at the row's right end. With no entry selected, the full row holds one line of instruction. It is a gap under the switches.
+     */
+    public static final Box STOCK_ROW = new Box(0, OPTIONS_INSET.bottom() + ITEMS_GAP, CONTENT_WIDTH, BUTTON_HEIGHT);
+    public static final Box STOCK_CLEAR = new Box(CONTENT_WIDTH - 44, STOCK_ROW.y(), 44, BUTTON_HEIGHT);
+    public static final Box STOCK_FIELD = new Box(STOCK_CLEAR.x() - PAD - 40, STOCK_ROW.y(), 40, BUTTON_HEIGHT);
+    public static final Box STOCK_LABEL = new Box(0, STOCK_ROW.y(), STOCK_FIELD.x() - PAD, BUTTON_HEIGHT);
+
+    /**
      * @return the content-relative x of the entry grid's slot with the index, which fills the grid row by row
      */
     public static int gridCellX(int index) {
@@ -186,7 +196,6 @@ public final class SealLayout {
     public static int gridCellY(int index) {
         return GRID_Y + (index / GRID_COLUMNS) * SLOT;
     }
-
 
     // --- Attributes: the reference panel with the display choice, then the candidate column and the rule column
 

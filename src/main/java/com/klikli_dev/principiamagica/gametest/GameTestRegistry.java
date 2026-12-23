@@ -660,6 +660,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SPRITES_ARE_REGISTERED_AND_EXIST =
             TEST_FUNCTIONS.register("seal_sprites_are_registered_and_exist", () -> SealLayoutGameTests::sealSpritesAreRegisteredAndExist);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STOCK_ROW_FITS_UNDER_THE_SWITCHES =
+            TEST_FUNCTIONS.register("seal_stock_row_fits_under_the_switches", () -> SealLayoutGameTests::sealStockRowFitsUnderTheSwitches);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AMOUNT_FIELD_STEPS_AND_CLAMPS =
+            TEST_FUNCTIONS.register("amount_field_steps_and_clamps", () -> AmountFieldGameTests::amountFieldStepsAndClamps);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COFFER_IS_FORWARD_TARGET =
             TEST_FUNCTIONS.register("seal_coffer_is_forward_target", () -> SealClickGameTests::cofferBehindSealIsTheForwardTarget);
 
@@ -3244,6 +3250,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_BUTTONS_FIT_THEIR_BOXES, environment, structure, 100, 0);
         registerTest(event, TAB_ICONS_OF_ANY_KIND_CENTRE_ALIKE, environment, structure, 100, 0);
         registerTest(event, SEAL_SPRITES_ARE_REGISTERED_AND_EXIST, environment, structure, 100, 0);
+        registerTest(event, SEAL_STOCK_ROW_FITS_UNDER_THE_SWITCHES, environment, structure, 100, 0);
+        registerTest(event, AMOUNT_FIELD_STEPS_AND_CLAMPS, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING, environment, structure, 100, 0);
         registerTest(event, SEAL_TOOLTIP_SHOWS_CONFIGURATION, environment, structure, 100, 0);

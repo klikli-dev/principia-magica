@@ -51,7 +51,12 @@ public class SealLayoutGameTests {
      */
     private static final Box TITLE = new Box(0, 0, SealLayout.TITLE_WIDTH, SealLayout.BUTTON_HEIGHT);
     private static final Box TAG_TITLE = new Box(0, 0, SealLayout.BACK_BUTTON.x() - SealLayout.PAD, SealLayout.BUTTON_HEIGHT);
+    /**
+     * The Items page of a deny list has the grid and the switches. An allow list adds the keep-in-stock parts under the switches.
+     */
     private static final List<Box> ITEMS_PAGE = List.of(TITLE, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET);
+    private static final List<Box> ITEMS_ALLOW_PAGE = List.of(TITLE, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET, SealLayout.STOCK_LABEL,
+            SealLayout.STOCK_FIELD, SealLayout.STOCK_CLEAR);
     private static final List<Box> TAG_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ICON_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ATTRIBUTES_PAGE = List.of(TITLE, SealLayout.ATTRIBUTE_MODE, SealLayout.REFERENCE_PANEL,
@@ -97,7 +102,7 @@ public class SealLayoutGameTests {
      */
     public static void sealPagesFitAndDoNotOverlap(GameTestHelper helper) {
         Box content = new Box(0, 0, SealLayout.CONTENT_WIDTH, SealLayout.CONTENT_HEIGHT);
-        for (List<Box> page : List.of(ITEMS_PAGE, TAG_PAGE, ICON_PAGE, ATTRIBUTES_PAGE, CHOOSER_PAGE)) {
+        for (List<Box> page : List.of(ITEMS_PAGE, ITEMS_ALLOW_PAGE, TAG_PAGE, ICON_PAGE, ATTRIBUTES_PAGE, CHOOSER_PAGE)) {
             for (int first = 0; first < page.size(); first++) {
                 Box a = page.get(first);
                 helper.assertTrue(content.contains(a), "A part should sit inside the content area: " + a);
@@ -138,24 +143,27 @@ public class SealLayoutGameTests {
     }
 
     /**
-     * The Items page is one centred column as wide as the grid's inset. The group of the grid inset, a gap of 4 pixels and the switches' inset is
-     * centred between the title band and the content's bottom: the grid sits at 27 and the switches at 75. The switches' inset keeps two pixels of
-     * padding around two 16 pixel rows.
+     * The Items page is one centred column as wide as the grid's inset. The group of the grid inset, the switches' inset and the keep-in-stock row,
+     * each a gap of 4 pixels apart, is centred between the title band and the content's bottom: the grid sits at 19, the switches at 67 and the
+     * stock row at 107. The switches' inset keeps two pixels of padding around two 16 pixel rows.
      */
     public static void sealItemsColumnIsCentredAndStacked(GameTestHelper helper) {
         Box grid = SealLayout.GRID_INSET;
         Box options = SealLayout.OPTIONS_INSET;
-        helper.assertTrue(grid.y() == 27 && grid.height() == 44 && grid.bottom() == 71,
-                "The grid inset should sit at 27 and be 44 high, it is at " + grid.y() + " with height " + grid.height());
+        helper.assertTrue(grid.y() == 19 && grid.height() == 44 && grid.bottom() == 63,
+                "The grid inset should sit at 19 and be 44 high, it is at " + grid.y() + " with height " + grid.height());
         helper.assertTrue(grid.width() == 170, "The grid inset should be 170 pixels wide, it is " + grid.width());
         helper.assertTrue(options.x() == grid.x() && options.width() == grid.width(),
                 "The switches' inset should be as wide as the grid's inset, it is " + options.width());
         helper.assertTrue(options.x() * 2 + options.width() == SealLayout.CONTENT_WIDTH, "The column should be centred in the content");
-        helper.assertTrue(options.y() == 75 && options.height() == 36 && options.bottom() == 111,
-                "The switches' inset should sit at 75 and be 36 high, it is at " + options.y() + " with height " + options.height());
+        helper.assertTrue(options.y() == 67 && options.height() == 36 && options.bottom() == 103,
+                "The switches' inset should sit at 67 and be 36 high, it is at " + options.y() + " with height " + options.height());
+        Box stock = SealLayout.STOCK_ROW;
+        helper.assertTrue(stock.y() == options.bottom() + SealLayout.ITEMS_GAP && stock.bottom() == 119,
+                "The stock row should sit a gap under the switches and end at 119, it is " + stock);
         int top = SealLayout.TITLE_BAND.bottom() + SealLayout.PAD;
-        helper.assertTrue(grid.y() - top == SealLayout.CONTENT_HEIGHT - options.bottom(),
-                "The free space above and below the group should be equal, above " + (grid.y() - top) + " and below " + (SealLayout.CONTENT_HEIGHT - options.bottom()));
+        helper.assertTrue(grid.y() - top == SealLayout.CONTENT_HEIGHT - stock.bottom(),
+                "The free space above and below the group should be equal, above " + (grid.y() - top) + " and below " + (SealLayout.CONTENT_HEIGHT - stock.bottom()));
 
         Box list = SealLayout.OPTIONS_LIST;
         helper.assertTrue(list.x() - options.x() == SealLayout.OPTION_PAD && options.right() - list.right() == SealLayout.OPTION_PAD
@@ -163,6 +171,24 @@ public class SealLayoutGameTests {
                 "The switch rows should keep " + SealLayout.OPTION_PAD + " pixels of padding inside their inset");
         helper.assertTrue(list.height() == 2 * SealLayout.OPTION_ROW_HEIGHT && SealLayout.OPTION_ROW_HEIGHT == 16,
                 "The two switch rows should be 16 pixels each");
+        helper.succeed();
+    }
+
+    /**
+     * The keep-in-stock row sits a gap under the switches, inside the content. Its label, amount field and Clear button sit in the row, the label
+     * and the field keep a pad between them, and the field is wide enough for four digits.
+     */
+    public static void sealStockRowFitsUnderTheSwitches(GameTestHelper helper) {
+        Box row = SealLayout.STOCK_ROW;
+        helper.assertTrue(row.y() == SealLayout.OPTIONS_INSET.bottom() + SealLayout.ITEMS_GAP && row.bottom() <= SealLayout.CONTENT_HEIGHT,
+                "The stock row should sit a gap under the switches, inside the content, it is " + row);
+        helper.assertTrue(row.contains(SealLayout.STOCK_LABEL) && row.contains(SealLayout.STOCK_FIELD) && row.contains(SealLayout.STOCK_CLEAR),
+                "The label, the amount field and the Clear button should sit in the stock row");
+        helper.assertTrue(SealLayout.STOCK_LABEL.right() + SealLayout.PAD <= SealLayout.STOCK_FIELD.x(),
+                "The stock label should keep a pad to the amount field");
+        helper.assertTrue(SealLayout.STOCK_FIELD.right() + SealLayout.PAD <= SealLayout.STOCK_CLEAR.x(),
+                "The amount field should keep a pad to the Clear button");
+        helper.assertTrue(SealLayout.STOCK_FIELD.width() >= 30, "The amount field should fit four digits, it is " + SealLayout.STOCK_FIELD.width() + " wide");
         helper.succeed();
     }
 
