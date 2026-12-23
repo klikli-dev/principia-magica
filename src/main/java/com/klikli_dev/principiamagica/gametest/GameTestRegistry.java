@@ -1631,6 +1631,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_UNLOADED =
             TEST_FUNCTIONS.register("action_standing_unloaded_refused", () -> WorkshopActionGameTests::standingEditRefusedWhenGolemsUnloaded);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_FULL_TARGET =
+            TEST_FUNCTIONS.register("state_full_target_waits", () -> WorkshopStateGameTests::fullExplicitTargetWaitsEvenWithRoomElsewhere);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_SHELF_CACHE =
+            TEST_FUNCTIONS.register("state_shelf_cache_decision", () -> WorkshopStateGameTests::shelfCacheAnswersOnlyForTheShelvesItWasResolvedWith);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_ONLY_HOLDERS =
             TEST_FUNCTIONS.register("selection_only_holders", () -> WorkshopSelectionGameTests::onlyHoldersGetTheSelection);
 
@@ -3403,6 +3409,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ACTION_STALE_AND_REACH, environment, structure, 60, 0);
         registerTest(event, ACTION_STANDING_AMOUNT, environment, structure, 40, 0);
         registerTest(event, ACTION_STANDING_UNLOADED, environment, structure, 40, 0);
+        registerTest(event, STATE_FULL_TARGET, environment, structure, 400, 0);
+        registerTest(event, STATE_SHELF_CACHE, environment, structure, 40, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, SELECTION_HIGHLIGHT_CONTENTS, environment, structure, 40, 0);

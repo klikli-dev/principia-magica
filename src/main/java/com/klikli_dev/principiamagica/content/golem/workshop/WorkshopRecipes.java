@@ -18,6 +18,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -73,11 +74,23 @@ public final class WorkshopRecipes {
     public static List<ShelfTablet> shelfTablets(ServerLevel level, Workshop workshop) {
         Set<BlockPos> loaded = loadedShelves(level, workshop);
         Cached cached = CACHE.get(workshop.id());
-        if (cached == null || !cached.loaded().equals(loaded)) {
+        if (!cacheStillAnswers(cached == null ? null : cached.loaded(), loaded)) {
             cached = new Cached(resolve(level, workshop), loaded);
             CACHE.put(workshop.id(), cached);
         }
         return cached.tablets();
+    }
+
+    /**
+     * The decision of the shelf cache: a cached list answers for a workshop while the shelves loaded now are the ones it was resolved with. A shelf
+     * that loads or unloads makes the list stale, so the next use resolves the tablets again. Nothing cached never answers.
+     *
+     * @param resolvedWith the loaded shelves the list was resolved with, or null if nothing is cached
+     * @param loaded       the loaded shelves now
+     * @return true if the cached tablets still answer
+     */
+    public static boolean cacheStillAnswers(@Nullable Set<BlockPos> resolvedWith, Set<BlockPos> loaded) {
+        return resolvedWith != null && resolvedWith.equals(loaded);
     }
 
     /**
