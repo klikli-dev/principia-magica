@@ -15,9 +15,17 @@ public enum GolemStatus {
     OK,
     NO_PURPOSE,
     NO_ZONE,
+    /**
+     * The storage job has no sorted or catch-all container linked that it can use.
+     */
+    NO_STORAGE,
     MISSING_TOOL,
     NO_DEPOSIT,
     DEPOSIT_FULL,
+    /**
+     * The storage job carries items that no sorted container has room for, and no catch-all container takes them back.
+     */
+    STORAGE_FULL,
     NEEDS_SUPPLIES;
 
     /**
@@ -57,7 +65,7 @@ public enum GolemStatus {
             case OK -> Severity.OK;
             case NO_PURPOSE -> Severity.IDLE;
             case MISSING_TOOL, NEEDS_SUPPLIES -> Severity.WARNING;
-            case NO_ZONE, NO_DEPOSIT, DEPOSIT_FULL -> Severity.PROBLEM;
+            case NO_ZONE, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL -> Severity.PROBLEM;
         };
     }
 

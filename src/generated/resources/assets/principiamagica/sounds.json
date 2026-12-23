@@ -610,6 +610,15 @@
     ],
     "subtitle": "subtitles.principiamagica.stylus.link_both"
   },
+  "stylus.link_catch_all": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.chest.open"
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.stylus.link_catch_all"
+  },
   "stylus.link_deposit": {
     "sounds": [
       {
@@ -618,6 +627,15 @@
       }
     ],
     "subtitle": "subtitles.principiamagica.stylus.link_deposit"
+  },
+  "stylus.link_sorted": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.item_frame.add_item"
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.stylus.link_sorted"
   },
   "stylus.link_supply": {
     "sounds": [

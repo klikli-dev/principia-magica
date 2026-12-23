@@ -232,7 +232,7 @@ final class JobTab extends GolemTab {
         }
 
         MutableComponent text = Component.empty();
-        for (Component line : AxiomEffects.tooltip(golem.getSpec().effectiveImbuement())) {
+        for (Component line : AxiomEffects.tooltip(golem.getSpec().effectiveImbuement(), AxiomEffects.sapEffect(golem.getSpec()))) {
             if (!text.getSiblings().isEmpty()) {
                 text.append(Component.literal("\n"));
             }

@@ -178,6 +178,10 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "Right-click a golem with it to make it tend, harvest and replant crops.");
         this.addTooltip(ItemRegistry.AXIOM_OF_FELLING,
                 "Right-click a golem with it to make it fell trees and replant saplings.");
+        this.addTooltip(ItemRegistry.WET_AXIOM_OF_STORAGE,
+                "A wet Axiom of Storage. Dry it on a Drying Slab to finish it.");
+        this.addTooltip(ItemRegistry.AXIOM_OF_STORAGE,
+                "Right-click a golem with it to make it sort items from catch-all containers into sorted ones.");
         this.addTooltip(ItemRegistry.SANDALS,
                 "Leather boots that make you move slightly faster.");
         this.addTooltip(ItemRegistry.UNGUENT_SALVE,
@@ -570,6 +574,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.wet_axiom_of_felling", "Wet Axiom of Felling");
         this.add("item.principiamagica.axiom_of_harvest", "Axiom of Harvest");
         this.add("item.principiamagica.axiom_of_felling", "Axiom of Felling");
+        this.add("item.principiamagica.wet_axiom_of_storage", "Wet Axiom of Storage");
+        this.add("item.principiamagica.axiom_of_storage", "Axiom of Storage");
         this.add("item.principiamagica.unfired_clay_phial", "Unfired Clay Phial");
         this.add("item.principiamagica.clay_phial", "Clay Phial");
         this.add("item.principiamagica.clay_phial.filled", "Clay Phial of %s");
@@ -641,6 +647,10 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_status.principiamagica.no_deposit", "No deposit container");
         this.add("golem_status.principiamagica.deposit_full", "Deposit full");
         this.add("golem_status.principiamagica.needs_supplies", "Needs supplies");
+        this.add("golem_status.principiamagica.no_storage", "No storage containers");
+        this.add("golem_status.principiamagica.storage_full", "Storage full");
+        this.add("golem_status.principiamagica.no_storage.description", "Link a sorted and a catch-all container for it to sort items between.");
+        this.add("golem_status.principiamagica.storage_full.description", "It holds items that no sorted container has room for.");
         this.add("golem_status.principiamagica.ok.description", "The golem is working on its job.");
         this.add("golem_status.principiamagica.no_purpose.description", "Without an axiom it can only stay or follow you.");
         this.add("golem_status.principiamagica.no_zone.description", "Without a work area the golem has nothing to work on.");
@@ -670,6 +680,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
 
         this.add("golem_job.principiamagica.farming", "Farming");
         this.add("golem_job.principiamagica.lumberjack", "Lumberjack");
+        this.add("golem_job.principiamagica.storage", "Storage");
 
         this.add("gui.principiamagica.golem.title", "%s Golem");
         this.add("gui.principiamagica.golem.no_axiom", "No axiom");
@@ -810,6 +821,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.axiom.effect.silt", "+%s Max Health");
         this.add("tooltip.principiamagica.axiom.effect.gleam", "+%s%% movement speed, +%s%% work speed");
         this.add("tooltip.principiamagica.axiom.effect.sap", "+%s%% chance of a duplicate drop");
+        this.add("tooltip.principiamagica.axiom.effect.sap_carry", "+%s extra carried stacks");
         this.add("tooltip.principiamagica.axiom.effect.ash", "+%s blocks interaction reach");
         this.add("tooltip.principiamagica.kohl_makeup.gleam", "Night Vision while the Sight lasts");
         this.add("tooltip.principiamagica.kohl_makeup.sap", "Longer gaze reach while the Sight lasts");

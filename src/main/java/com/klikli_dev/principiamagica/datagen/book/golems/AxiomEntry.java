@@ -21,7 +21,7 @@ public class AxiomEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the laws that golems keep");
-        this.notebookPage("notebook", "Imbue an axiom tablet into a wet axiom with its exact core chain (Harvest: Loam, Sap; Felling: Shard, Sap; 250 Ka), dry the wet axiom on a drying slab (400 ticks at full light) into an axiom, then give the axiom to a golem. Drying keeps the wet axiom's extra principles, so a variant wet axiom dries into the same variant axiom.");
+        this.notebookPage("notebook", "Imbue an axiom tablet into a wet axiom with its exact core chain (Harvest: Loam, Sap; Felling: Shard, Sap; Storage: Bitumen, Sap; 250 Ka), dry the wet axiom on a drying slab (400 ticks at full light) into an axiom, then give the axiom to a golem. Drying keeps the wet axiom's extra principles, so a variant wet axiom dries into the same variant axiom.");
         this.notebookPage("silt", "Extra Silt in the chain: endurance, +2 max health per Silt link while the golem holds the axiom.");
         this.notebookPage("gleam", "Extra Gleam: speed, +10% movement speed and +10% work speed per Gleam link.");
         this.notebookPage("sap", "Extra Sap: yield, per harvested block a 15% chance per Sap link to duplicate its main drop, capped at 100%.");

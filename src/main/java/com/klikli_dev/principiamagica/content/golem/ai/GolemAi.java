@@ -139,7 +139,7 @@ public class GolemAi {
         GolemStatus setupProblem = GolemStatus.OK;
         if (job.isEmpty()) {
             setupProblem = GolemStatus.NO_PURPOSE;
-        } else if (golem.getWorkplace(level).map(workplace -> workplace.footprintsIn(level.dimension()).isEmpty()).orElse(true)) {
+        } else if (job.get().hasZone() && golem.getWorkplace(level).map(workplace -> workplace.footprintsIn(level.dimension()).isEmpty()).orElse(true)) {
             setupProblem = GolemStatus.NO_ZONE;
         } else if (job.get().requiredTool().isPresent() && !golem.isTool(golem.getHandItem()) && !golem.isTool(golem.getBackItem())) {
             setupProblem = GolemStatus.MISSING_TOOL;
@@ -155,7 +155,7 @@ public class GolemAi {
      * A deposit link whose container is gone does not count, like having no deposit link at all.
      */
     public static boolean isWaitingForDeposit(ServerLevel level, GolemEntity golem) {
-        return golem.getSpec().job().isPresent()
+        return golem.getSpec().job().map(job -> job.value().sharesLogistics()).orElse(false)
                 && DepositItems.carriesExcess(golem)
                 && golem.getWorkplace(level).map(workplace -> workplace.links().stream()
                 .noneMatch(link -> link.role().canDeposit() && ContainerAccess.isUsable(level, link))).orElse(true);

@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
@@ -77,10 +78,37 @@ public final class AxiomEffects {
     }
 
     /**
-     * @return the chance per harvested block that the main drop is duplicated, capped at 100%
+     * The extra carried stacks per strength of Sap, for jobs whose Sap carries, see {@link SapEffect#CARRY_STACKS}.
+     */
+    public static final int CARRY_STACKS_PER_SAP = 1;
+
+    /**
+     * @return what the Sap of the spec's job does, see {@link SapEffect}. Without a job, Sap duplicates drops.
+     */
+    public static SapEffect sapEffect(GolemSpec spec) {
+        return spec.job().map(job -> job.value().sapEffect()).orElse(SapEffect.DUPLICATE_DROPS);
+    }
+
+    /**
+     * @return the chance per harvested block that the main drop is duplicated, capped at 100%. Zero for a job whose Sap carries.
      */
     public static double sapChance(GolemSpec spec) {
+        if (sapEffect(spec) != SapEffect.DUPLICATE_DROPS) {
+            return 0.0;
+        }
+
         return Math.min(1.0, SAP_CHANCE * strength(spec, SAP));
+    }
+
+    /**
+     * @return how many extra item stacks the golem carries beyond its hand and back, for a job whose Sap carries. Zero otherwise.
+     */
+    public static int extraCarrySlots(GolemSpec spec) {
+        if (sapEffect(spec) != SapEffect.CARRY_STACKS) {
+            return 0;
+        }
+
+        return CARRY_STACKS_PER_SAP * strength(spec, SAP);
     }
 
     /**
@@ -94,8 +122,9 @@ public final class AxiomEffects {
      * The lines of an axiom's tooltip, shaped like the other imbued variants: the extra principles header of the imbuement,
      * then one gray effect line per primal present, at that primal's total strength in the imbuement, e.g.
      * {@code Extra principles: Gleam²} followed by {@code Gleam² — +20% movement speed, +20% work speed}.
+     * The Sap line describes the job's meaning of Sap, see {@link SapEffect}.
      */
-    public static List<Component> tooltip(Imbuement imbuement) {
+    public static List<Component> tooltip(Imbuement imbuement, SapEffect sapEffect) {
         List<Component> lines = new ArrayList<>(imbuement.tooltip());
 
         int silt = strength(imbuement, SILT);
@@ -112,8 +141,7 @@ public final class AxiomEffects {
 
         int sap = strength(imbuement, SAP);
         if (sap > 0) {
-            lines.add(effectLine(PrincipleRegistry.SAP, sap,
-                    Component.translatable("tooltip.principiamagica.axiom.effect.sap", number(Math.min(100.0, SAP_CHANCE * 100 * sap)))));
+            lines.add(effectLine(PrincipleRegistry.SAP, sap, sapText(sap, sapEffect)));
         }
 
         int ash = strength(imbuement, ASH);
@@ -123,6 +151,16 @@ public final class AxiomEffects {
         }
 
         return lines;
+    }
+
+    /**
+     * @return the Sap effect text for the job's meaning of Sap: the drop chance, or the extra carried stacks
+     */
+    private static Component sapText(int sap, SapEffect sapEffect) {
+        return switch (sapEffect) {
+            case DUPLICATE_DROPS -> Component.translatable("tooltip.principiamagica.axiom.effect.sap", number(Math.min(100.0, SAP_CHANCE * 100 * sap)));
+            case CARRY_STACKS -> Component.translatable("tooltip.principiamagica.axiom.effect.sap_carry", number(CARRY_STACKS_PER_SAP * sap));
+        };
     }
 
     private static Component effectLine(Holder<Principle> primal, int strength, Component effect) {

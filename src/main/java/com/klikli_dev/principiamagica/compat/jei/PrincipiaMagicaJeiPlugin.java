@@ -76,6 +76,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         }
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_HARVEST.get(), DataComponentRegistry.IMBUEMENT.get());
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_FELLING.get(), DataComponentRegistry.IMBUEMENT.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_STORAGE.get(), DataComponentRegistry.IMBUEMENT.get());
         // The other component-carrying stacks of the creative tab, each variant its own ingredient: a filled phial per
         // libation, a seal per attunement, and the finds and papyruses per payload, item, chain and seshta.
         registration.registerFromDataComponentTypes(ItemRegistry.CLAY_PHIAL.get(), DataComponentRegistry.STORED_LIBATION.get());

@@ -44,6 +44,28 @@ public interface GolemJob {
     }
 
     /**
+     * Whether the job works in a zone of footprints. A job without one (storage) gets no default zone and never reports a missing zone.
+     */
+    default boolean hasZone() {
+        return true;
+    }
+
+    /**
+     * Whether the shared item logistics (deposit, restock, put away, stray pickup) run for this job. A job that replaces them with its own
+     * behaviours (storage) returns false, and then only its {@link #createJobBehaviours()} run.
+     */
+    default boolean sharesLogistics() {
+        return true;
+    }
+
+    /**
+     * What the Sap of the job's axiom does, see {@link SapEffect}.
+     */
+    default SapEffect sapEffect() {
+        return SapEffect.DUPLICATE_DROPS;
+    }
+
+    /**
      * How far below the footprint's working level the job works, e.g. the soil under a crop.
      */
     int below();
