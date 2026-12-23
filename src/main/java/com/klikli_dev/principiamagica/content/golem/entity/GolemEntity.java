@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SupplyWantCache;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression;
@@ -1087,6 +1088,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         // A run belongs to the crafting job: a new job ends it, and the pouch stays with the golem.
         this.endCraftRun();
         this.setSpec(this.getSpec().withJob(job, imbuement));
+        if (!(job.value() instanceof CraftingJob)) {
+            this.releaseCraftStock();
+        }
 
         if (wasPurposeless && this.level() instanceof ServerLevel level) {
             WorkplaceDefaults.applyIfEmpty(this, level);
@@ -1117,10 +1121,33 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         // Removing the axiom ends a crafting run. The tablet and the pouch stay with the golem, so no item is lost.
         this.endCraftRun();
         this.setSpec(this.getSpec().withoutJob());
+        this.releaseCraftStock();
         if (this.getMode() != GolemMode.FOLLOW) {
             this.setMode(GolemMode.STAY);
         }
         return axiom;
+    }
+
+    /**
+     * Leaving the crafting job: the pouch has no job left to walk it back to storage, and the player has no way to take it from the golem, so it is
+     * dropped at the golem, as a death drops it. The drop never despawns, so the player can pick it up at any time. The tablet stays: the golem's menu
+     * shows its slot without an axiom, so the player takes it from there.
+     */
+    private void releaseCraftStock() {
+        if (!(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        List<ItemStack> drops = new ArrayList<>(this.pouch.stacks());
+        this.pouch.clear();
+        for (ItemStack stack : drops) {
+            if (!stack.isEmpty()) {
+                var dropped = this.spawnAtLocation(level, stack);
+                if (dropped != null) {
+                    dropped.setUnlimitedLifetime();
+                }
+            }
+        }
     }
 
     private void removeJob(Player player) {

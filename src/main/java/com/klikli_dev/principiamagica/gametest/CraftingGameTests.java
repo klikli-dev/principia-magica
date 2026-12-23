@@ -610,9 +610,10 @@ public class CraftingGameTests {
     }
 
     /**
-     * Removing the axiom ends the run, and the tablet and the pouch stay with the golem. Nothing is duplicated or lost.
+     * Removing the axiom ends the run. The pouch is dropped at the golem, since nothing walks it back any more: the two coal are on the ground, and
+     * none is lost. The tablet stays on the golem, where the menu lets the player take it.
      */
-    public static void axiomRemovalEndsRunKeepsItems(GameTestHelper helper) {
+    public static void axiomRemovalEndsRunDropsThePouch(GameTestHelper helper) {
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
         golem.setCraftRun(new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 3));
@@ -620,7 +621,14 @@ public class CraftingGameTests {
         ItemStack axiom = golem.takeJob();
         helper.assertTrue(!axiom.isEmpty(), "Removing the axiom should return it");
         helper.assertTrue(golem.getCraftRun() == null, "The run should end without its job");
-        helper.assertTrue(countPouch(golem, Items.COAL) == 2, "The pouch should stay on the golem");
+        helper.assertTrue(countPouch(golem, Items.COAL) == 0, "The pouch should be dropped, it holds " + countPouch(golem, Items.COAL) + " coal");
+        int onGround = 0;
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(golem.blockPosition()).inflate(3))) {
+            if (entity.getItem().is(Items.COAL)) {
+                onGround += entity.getItem().getCount();
+            }
+        }
+        helper.assertTrue(onGround == 2, "The two coal should be on the ground by the golem, found " + onGround);
         helper.assertTrue(golem.getTablet().is(ItemRegistry.RECIPE_TABLET.get()), "The tablet should stay on the golem");
         helper.succeed();
     }
