@@ -168,6 +168,7 @@ public class CofferGameTests {
                     && title.y() >= CofferLayout.BORDER && title.y() + title.height() <= grid.height() - CofferLayout.BORDER,
                     name + " title band should lie inside the coffer panel's border");
             helper.assertTrue(title.width() - 2 * CofferLayout.TITLE_TEXT_PADDING >= 100, name + " title should have room for a name");
+            helper.assertTrue(title.height() >= 9, name + " title band should hold one 9 pixel line of text");
 
             helper.assertTrue(inventory.y() - (grid.y() + grid.height()) == CofferLayout.PANEL_GAP && CofferLayout.PANEL_GAP >= 2,
                     name + " panels should have a gap between them");

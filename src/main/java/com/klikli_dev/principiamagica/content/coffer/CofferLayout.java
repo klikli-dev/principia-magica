@@ -39,10 +39,12 @@ public final class CofferLayout {
     public static final int PADDING = 9;
 
     /**
-     * The title band: its top, its height, and the space its text keeps from the band's sides.
+     * The title band: its top, its height, and the space its text keeps from the band's sides. The name is text on the panel's own background.
+     * A cartouche plate would need 17 pixels for its 9 pixel text, and the tallest tier has no room for that beside the player panel. The band
+     * holds one 9 pixel line of text, with a pixel above and below it.
      */
     public static final int TITLE_Y = PADDING;
-    public static final int TITLE_HEIGHT = 12;
+    public static final int TITLE_HEIGHT = 11;
     public static final int TITLE_TEXT_PADDING = 8;
 
     /**
@@ -53,7 +55,7 @@ public final class CofferLayout {
     /**
      * The gap between the coffer panel and the player inventory panel.
      */
-    public static final int PANEL_GAP = 3;
+    public static final int PANEL_GAP = 4;
 
     public static final int PLAYER_COLUMNS = 9;
     public static final int PLAYER_ROWS = 3;

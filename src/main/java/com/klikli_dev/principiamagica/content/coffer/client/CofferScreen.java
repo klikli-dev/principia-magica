@@ -55,7 +55,6 @@ public class CofferScreen extends AbstractContainerScreen<CofferMenu> {
         Box title = CofferLayout.titleBand(tier);
         this.addRenderableWidget(new LabelWidget(this.leftPos + title.x(), this.topPos + title.y(), title.width(), title.height(), () -> this.title)
                 .withStyle(style)
-                .withBackground(this.sprite(style, "cartouche"))
                 .withPadding(CofferLayout.TITLE_TEXT_PADDING, 0)
                 .withAlignment(HorizontalAlignment.CENTER, VerticalAlignment.MIDDLE)
                 .withMaxLines(1));
