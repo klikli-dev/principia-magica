@@ -148,7 +148,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         cofferBlockState(blockModels, BlockRegistry.PITCH_LINED_COFFER.get(), "pitch_lined_coffer");
         cofferBlockState(blockModels, BlockRegistry.GLAZED_COFFER.get(), "glazed_coffer");
         sealBlockState(blockModels, BlockRegistry.CLAY_SEAL.get());
-        itemModels.itemModelOutput.accept(ItemRegistry.CLAY_SEAL.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_seal")));
+        itemModels.generateFlatItem(ItemRegistry.CLAY_SEAL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.itemModelOutput.accept(ItemRegistry.CLAY_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.PITCH_LINED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_lined_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_coffer")));

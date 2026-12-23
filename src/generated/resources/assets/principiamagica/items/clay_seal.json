@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "principiamagica:block/clay_seal"
+    "model": "principiamagica:item/clay_seal"
   }
 }
