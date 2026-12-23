@@ -403,6 +403,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONFIG_CODEC_ROUND_TRIP =
             TEST_FUNCTIONS.register("seal_config_codec_round_trip", () -> SealBlockGameTests::sealConfigCodecRoundTrip);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_EDITS_APPLY_ON_SERVER =
+            TEST_FUNCTIONS.register("seal_menu_edits_apply_on_server", () -> SealSettingsGameTests::sealMenuEditsApplyOnServer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REJECTS_INVALID_EDITS =
+            TEST_FUNCTIONS.register("seal_menu_rejects_invalid_edits", () -> SealSettingsGameTests::sealMenuRejectsInvalidEdits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REFUSES_FAR_PLAYER =
+            TEST_FUNCTIONS.register("seal_menu_refuses_far_player", () -> SealSettingsGameTests::sealMenuRefusesFarPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_TAG_ENTRIES_FOLLOW_THEIR_ITEM =
+            TEST_FUNCTIONS.register("seal_menu_tag_entries_follow_their_item", () -> SealSettingsGameTests::sealMenuTagEntriesFollowTheirItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ATTRIBUTE_RULES_FOLLOW_REFERENCE =
+            TEST_FUNCTIONS.register("seal_menu_attribute_rules_follow_reference", () -> SealSettingsGameTests::sealMenuAttributeRulesFollowReference);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER =
+            TEST_FUNCTIONS.register("seal_stylus_with_golem_acts_on_container", () -> SealSettingsGameTests::stylusOnSealWithGolemActsOnContainer);
+
     // --- Storage ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SORTS_INTO_SORTED_CONTAINER =
@@ -2524,6 +2542,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_DISPLAY_FOLLOWS_CONTAINER_CHANGES, environment, structure, 300, 0);
         registerTest(event, SEAL_UPDATE_TAG_CARRIES_ONLY_DISPLAY, environment, structure, 100, 0);
         registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_REFUSES_FAR_PLAYER, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_TAG_ENTRIES_FOLLOW_THEIR_ITEM, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_ATTRIBUTE_RULES_FOLLOW_REFERENCE, environment, structure, 100, 0);
+        registerTest(event, SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER, environment, structure, 100, 0);
         registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
         registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);
         registerTest(event, STORAGE_DEATH_DROPS_EXTRA_STACKS, environment, structure, 60, 0);
