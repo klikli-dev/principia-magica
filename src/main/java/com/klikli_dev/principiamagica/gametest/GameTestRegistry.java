@@ -553,6 +553,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_RETURNS_UNSORTED_CARRY_TO_CATCH_ALL =
             TEST_FUNCTIONS.register("storage_returns_unsorted_carry_to_catch_all", () -> StorageGameTests::storageReturnsUnsortedCarryToCatchAll);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_MIXED_INTAKE_SORTS_EVERY_KIND =
+            TEST_FUNCTIONS.register("storage_mixed_intake_sorts_every_kind", () -> StorageCombinedGameTests::mixedIntakeSortsIntoEveryKind);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_TWO_GOLEMS_SHARE_INTAKE =
+            TEST_FUNCTIONS.register("storage_two_golems_share_intake", () -> StorageCombinedGameTests::twoGolemsShareIntake);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_MISPLACED_STAYS_WITH_ONLY_INTAKE =
+            TEST_FUNCTIONS.register("storage_misplaced_stays_with_only_intake", () -> StorageCombinedGameTests::misplacedStaysWhenOnlyIntakeIsAlternative);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SEALED_COFFER_WALL_THREE_HIGH =
+            TEST_FUNCTIONS.register("storage_sealed_coffer_wall_three_high", () -> StorageCombinedGameTests::sealedCofferWallThreeHigh);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_SORTS_INTO_SORTED_HOME =
             TEST_FUNCTIONS.register("storage_intake_sorts_into_sorted_home", () -> StorageGameTests::storageIntakeSortsIntoSortedHome);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_FALLS_BACK_TO_CATCH_ALL =
@@ -2703,6 +2711,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING, environment, structure, 100, 0);
         registerTest(event, SEAL_TOOLTIP_SHOWS_CONFIGURATION, environment, structure, 100, 0);
         registerTest(event, STORAGE_INTAKE_SORTS_INTO_SORTED_HOME, environment, structure, 600, 0);
+        registerTest(event, STORAGE_MIXED_INTAKE_SORTS_EVERY_KIND, environment, structure, 1200, 0);
+        registerTest(event, STORAGE_TWO_GOLEMS_SHARE_INTAKE, environment, structure, 3000, 0);
+        registerTest(event, STORAGE_MISPLACED_STAYS_WITH_ONLY_INTAKE, environment, structure, 800, 0);
+        registerTest(event, STORAGE_SEALED_COFFER_WALL_THREE_HIGH, environment, structure, 3000, 0);
         registerTest(event, STORAGE_INTAKE_FALLS_BACK_TO_CATCH_ALL, environment, structure, 600, 0);
         registerTest(event, STORAGE_INTAKE_STAYS_WITHOUT_DESTINATION, environment, structure, 400, 0);
         registerTest(event, STORAGE_NEVER_RETURNS_CARRY_TO_INTAKE, environment, structure, 600, 0);
