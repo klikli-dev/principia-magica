@@ -9,9 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
-import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -19,14 +17,17 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
  * Returns what the pouch holds to the storage, when no run needs it: ingredients left over from a batch, remainders, and results that have no
- * stock target any more. Only a sorted or catch-all container takes items, and only those it admits, see {@link StorageItems#accepts}.
+ * stock target any more. Each leftover goes to the best home the storage offers, in this order: a sorted container that admits it, a catch-all,
+ * the intake, and as the last resort any linked container with room. See {@link CraftPlanning#returnTier}.
  * <p>
- * Items the storage cannot take stay in the pouch, and the golem reports no room until one fits.
+ * The return comes before any new run, so a golem never starts a run with leftovers of an earlier one. Leftovers no container has room for stay in
+ * the pouch, and the golem reports no room until one fits.
  */
 public class ReturnLeftovers extends MoveToAndInteract {
 
@@ -55,11 +56,15 @@ public class ReturnLeftovers extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        return golem.getWorkplace(level).flatMap(workplace -> CraftPlanning.returnTargets(level, workplace).stream()
-                .filter(container -> isAvailable(level, golem, container.pos()))
-                .filter(container -> this.accepts(level, golem, container))
-                .map(StorageContainer::pos)
-                .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition()))));
+        return golem.getWorkplace(level).flatMap(workplace -> {
+            List<StorageContainer> containers = CraftPlanning.linked(level, workplace);
+            return containers.stream()
+                    .filter(container -> isAvailable(level, golem, container.pos()))
+                    .filter(container -> CraftPlanning.offeredTier(level, containers, container, golem.getPouch()) != CraftPlanning.NO_TIER)
+                    .min(Comparator.<StorageContainer>comparingInt(container -> CraftPlanning.offeredTier(level, containers, container, golem.getPouch()))
+                            .thenComparingDouble(container -> container.pos().distSqr(golem.blockPosition())))
+                    .map(StorageContainer::pos);
+        });
     }
 
     /**
@@ -69,46 +74,55 @@ public class ReturnLeftovers extends MoveToAndInteract {
         return golem.getCraftRun() == null && !golem.getPouch().isEmpty();
     }
 
-    private boolean accepts(ServerLevel level, GolemEntity golem, StorageContainer container) {
-        for (int slot = 0; slot < CraftPouch.SIZE; slot++) {
-            ItemStack stack = golem.getPouch().get(slot);
-            if (!stack.isEmpty() && StorageItems.accepts(level, container, stack) && CraftPlanning.simulateInto(level, container, stack) > 0) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     @Override
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        return level.isLoaded(pos) && this.hasLeftovers(golem) && golem.getWorkplace(level)
-                .map(workplace -> CraftPlanning.returnTargets(level, workplace).stream().anyMatch(container -> container.pos().equals(pos)))
-                .orElse(false);
+        return level.isLoaded(pos) && this.hasLeftovers(golem) && this.linkedAt(level, golem, pos).isPresent();
+    }
+
+    private Optional<StorageContainer> linkedAt(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        return golem.getWorkplace(level).flatMap(workplace -> CraftPlanning.linked(level, workplace).stream()
+                .filter(container -> container.pos().equals(pos))
+                .findFirst());
     }
 
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        Optional<Workplace> workplace = golem.getWorkplace(level);
-        Optional<StorageContainer> container = workplace.flatMap(current -> CraftPlanning.returnTargets(level, current).stream()
-                .filter(candidate -> candidate.pos().equals(pos))
-                .findFirst());
-        if (container.isEmpty()) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+        Optional<StorageContainer> container = this.linkedAt(level, golem, pos);
+        if (container.isEmpty() || !this.hasLeftovers(golem)) {
+            this.cooldown(golem);
             return;
         }
 
-        if (CraftPlanning.returnInto(level, container.get(), golem.getPouch()) == 0) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+        List<StorageContainer> containers = golem.getWorkplace(level).map(workplace -> CraftPlanning.linked(level, workplace)).orElse(List.of());
+        StorageContainer target = container.get();
+        int moved = CraftPlanning.returnInto(target, golem.getPouch(), stack -> {
+            int best = CraftPlanning.bestReturnTier(level, containers, stack);
+            return best != CraftPlanning.NO_TIER && CraftPlanning.returnTier(level, target, stack) == best;
+        });
+        if (moved == 0) {
+            this.cooldown(golem);
         }
     }
 
+    private void cooldown(GolemEntity golem) {
+        golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+    }
+
     /**
-     * Nothing takes the leftovers right now: the golem reports no room and rescans only now and then.
+     * Nothing takes the leftovers right now. The golem reports no room only when no linked container has room for any of them, and rescans only
+     * now and then.
      */
     @Override
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
-        if (this.hasLeftovers(golem)) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+        if (!this.hasLeftovers(golem)) {
+            return;
+        }
+
+        this.cooldown(golem);
+        boolean anyRoom = golem.getWorkplace(level).map(workplace -> CraftPlanning.linked(level, workplace).stream()
+                        .anyMatch(container -> CraftPlanning.offeredTier(level, CraftPlanning.linked(level, workplace), container, golem.getPouch()) != CraftPlanning.NO_TIER))
+                .orElse(false);
+        if (!anyRoom) {
             golem.reportBlocker(GolemStatus.NO_ROOM);
         }
     }

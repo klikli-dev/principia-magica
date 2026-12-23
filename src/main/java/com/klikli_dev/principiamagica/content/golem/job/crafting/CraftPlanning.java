@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * The rules of the crafting job that do not depend on the golem's behaviour: what a stock target asks for, how much of a container may leave it,
@@ -57,6 +58,11 @@ public final class CraftPlanning {
      * Ticks a behaviour waits after it found nothing to do, before it scans again.
      */
     public static final int COOLDOWN_TICKS = 100;
+
+    /**
+     * The return tier of a container that has no room for a leftover, see {@link #returnTier}.
+     */
+    public static final int NO_TIER = Integer.MAX_VALUE;
 
     /**
      * A sorted container that needs crafts of the result, and how many crafts it needs.
@@ -388,15 +394,64 @@ public final class CraftPlanning {
     }
 
     /**
-     * Puts the pouch's stacks into a container, those the container admits, see {@link StorageItems#accepts}. Nothing else moves.
+     * The tier of a container for a leftover stack, lower is better: 0 for a sorted container that admits the stack, 1 for a catch-all, 2 for
+     * the intake, 3 for any other container with room, the last resort. {@link #NO_TIER} if the container has no room for the stack.
+     */
+    public static int returnTier(ServerLevel level, StorageContainer container, ItemStack stack) {
+        if (simulateInto(level, container, stack) <= 0) {
+            return NO_TIER;
+        }
+
+        return switch (container.rank()) {
+            case SORTED -> StorageItems.accepts(level, container, stack) ? 0 : 3;
+            case CATCH_ALL -> 1;
+            case INTAKE -> 2;
+            default -> 3;
+        };
+    }
+
+    /**
+     * @return the best tier any of the containers offers for the stack, see {@link #returnTier}
+     */
+    public static int bestReturnTier(ServerLevel level, List<StorageContainer> containers, ItemStack stack) {
+        int best = NO_TIER;
+        for (StorageContainer container : containers) {
+            best = Math.min(best, returnTier(level, container, stack));
+        }
+        return best;
+    }
+
+    /**
+     * The best tier a container offers for the pouch's leftovers: the tier of the stacks that the container is the best home for. Empty stacks
+     * and stacks no container has room for do not count.
+     *
+     * @return the tier, or {@link #NO_TIER} if the container is the best home for none of the leftovers
+     */
+    public static int offeredTier(ServerLevel level, List<StorageContainer> containers, StorageContainer container, CraftPouch pouch) {
+        int offered = NO_TIER;
+        for (ItemStack stack : pouch.stacks()) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+
+            int best = bestReturnTier(level, containers, stack);
+            if (best != NO_TIER && returnTier(level, container, stack) == best) {
+                offered = Math.min(offered, best);
+            }
+        }
+        return offered;
+    }
+
+    /**
+     * Puts the pouch's stacks that the wanted predicate picks into the container, as far as it has room. Nothing else moves.
      *
      * @return how many items went into the container
      */
-    public static int returnInto(ServerLevel level, StorageContainer container, CraftPouch pouch) {
+    public static int returnInto(StorageContainer container, CraftPouch pouch, Predicate<ItemStack> wanted) {
         int moved = 0;
         for (int slot = 0; slot < CraftPouch.SIZE; slot++) {
             ItemStack stack = pouch.get(slot);
-            if (stack.isEmpty() || !StorageItems.accepts(level, container, stack)) {
+            if (stack.isEmpty() || !wanted.test(stack)) {
                 continue;
             }
 
@@ -411,15 +466,6 @@ public final class CraftPlanning {
             }
         }
         return moved;
-    }
-
-    /**
-     * @return the sorted and catch-all containers the golem can put its pouch into right now, see {@link #returnInto}
-     */
-    public static List<StorageContainer> returnTargets(ServerLevel level, Workplace workplace) {
-        return linked(level, workplace).stream()
-                .filter(container -> container.rank() == StorageRank.SORTED || container.rank() == StorageRank.CATCH_ALL)
-                .toList();
     }
 
     /**
