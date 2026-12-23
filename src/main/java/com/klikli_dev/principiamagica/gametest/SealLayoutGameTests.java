@@ -22,8 +22,8 @@ public class SealLayoutGameTests {
     /**
      * The sprite names the seal screen and its pages draw, all of them through {@link GuiStyles#sprite(String)}.
      */
-    private static final List<String> SPRITES = List.of("button", "button_hover", "button_disabled", "button_selected", "icon_seal_attributes",
-            "icon_seal_contents", "icon_seal_items", "inset", "inventory_panel", "panel", "slot");
+    private static final List<String> SPRITES = List.of("button", "button_hover", "button_disabled", "button_selected", "icon_attributes",
+            "icon_contents", "icon_items", "inset", "inventory_panel", "panel", "slot");
 
     /**
      * The panels of each page, in content coordinates. Every one must sit in the content area and must not overlap its siblings.

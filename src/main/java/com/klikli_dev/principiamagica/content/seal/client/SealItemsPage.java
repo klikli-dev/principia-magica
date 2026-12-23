@@ -39,7 +39,7 @@ final class SealItemsPage extends SealPage {
     }
 
     SealItemsPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.items"), GuiStyles.sprite("icon_seal_items"));
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.items"), GuiStyles.sprite("icon_items"));
         SealConfig config = this.config();
         List<SealEntry> entries = config.entries();
         SealScreen.Ui ui = screen.ui();

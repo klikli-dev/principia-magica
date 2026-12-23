@@ -22,7 +22,7 @@ import java.util.List;
 final class SealContentsPage extends SealPage {
 
     SealContentsPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.contents"), GuiStyles.sprite("icon_seal_contents"));
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.contents"), GuiStyles.sprite("icon_contents"));
         this.addTitle(Component.translatable("gui.principiamagica.seal.contents.title"), SealLayout.TITLE_WIDTH);
 
         this.addFrame(SealLayout.SHOWCASE);

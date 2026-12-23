@@ -50,7 +50,7 @@ final class SealAttributesPage extends SealPage {
     private static final String IS_NOT_TOOLTIP = "gui.principiamagica.seal.attributes.is_not.tooltip";
 
     SealAttributesPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), GuiStyles.sprite("icon_seal_attributes"));
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), GuiStyles.sprite("icon_attributes"));
         SealConfig config = this.config();
         AttributeFilterState attributes = config.attributes();
         SealScreen.Ui ui = screen.ui();
