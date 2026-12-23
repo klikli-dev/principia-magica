@@ -329,6 +329,53 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FARMING_OBSTRUCTIONS_STAY_WHEN_OPTION_OFF =
             TEST_FUNCTIONS.register("farming_obstructions_stay_when_option_off", () -> FarmingGameTests::obstructionsStayWhenOptionOff);
 
+    // --- Storage ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SORTS_INTO_SORTED_CONTAINER =
+            TEST_FUNCTIONS.register("storage_sorts_into_sorted_container", () -> StorageGameTests::storageSortsIntoSortedContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_LEAVES_UNMATCHED_ITEMS =
+            TEST_FUNCTIONS.register("storage_leaves_unmatched_items", () -> StorageGameTests::storageLeavesUnmatchedItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_EMPTY_SORTED_TAKES_NOTHING =
+            TEST_FUNCTIONS.register("storage_empty_sorted_takes_nothing", () -> StorageGameTests::storageEmptySortedTakesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_FULL_SORTED_LEAVES_ITEMS =
+            TEST_FUNCTIONS.register("storage_full_sorted_leaves_items", () -> StorageGameTests::storageFullSortedLeavesItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_DOUBLE_CHEST_HALVES_STAY_ONE_CONTAINER =
+            TEST_FUNCTIONS.register("storage_double_chest_halves_stay_one_container", () -> StorageGameTests::storageDoubleChestHalvesStayOneContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_DOUBLE_CHEST_BOTH_HALVES_LINKED_DOES_NOT_LOOP =
+            TEST_FUNCTIONS.register("storage_double_chest_both_halves_linked_does_not_loop", () -> StorageGameTests::storageDoubleChestBothHalvesLinkedDoesNotLoop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_TWO_GOLEMS_KEEP_EVERY_ITEM =
+            TEST_FUNCTIONS.register("storage_two_golems_keep_every_item", () -> StorageGameTests::storageTwoGolemsKeepEveryItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_RETURNS_UNSORTED_CARRY_TO_CATCH_ALL =
+            TEST_FUNCTIONS.register("storage_returns_unsorted_carry_to_catch_all", () -> StorageGameTests::storageReturnsUnsortedCarryToCatchAll);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_REPORTS_NO_STORAGE =
+            TEST_FUNCTIONS.register("storage_reports_no_storage", () -> StorageGameTests::storageReportsNoStorage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL =
+            TEST_FUNCTIONS.register("storage_carries_across_axiom_removal", () -> StorageGameTests::storageCarriesAcrossAxiomRemoval);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_DEATH_DROPS_EXTRA_STACKS =
+            TEST_FUNCTIONS.register("storage_death_drops_extra_stacks", () -> StorageGameTests::storageDeathDropsExtraStacks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SAP_WIDENS_CARRY_WITHOUT_DUPLICATING =
+            TEST_FUNCTIONS.register("storage_sap_widens_carry_without_duplicating", () -> StorageGameTests::storageSapWidensCarryWithoutDuplicating);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SAVE_LOAD_KEEPS_EXTRA_STACKS =
+            TEST_FUNCTIONS.register("storage_save_load_keeps_extra_stacks", () -> StorageGameTests::storageSaveLoadKeepsExtraStacks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_STYLUS_CYCLES_STORAGE_ROLES =
+            TEST_FUNCTIONS.register("storage_stylus_cycles_storage_roles", () -> StorageGameTests::storageStylusCyclesStorageRoles);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_AXIOM_RECIPE_CHAIN =
+            TEST_FUNCTIONS.register("storage_axiom_recipe_chain", () -> StorageGameTests::storageAxiomRecipeChain);
+
     // --- Lumberjack ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LUMBERJACK_FELLS_NATURAL_TREE =
@@ -2089,6 +2136,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerRemovalTests(event, environment, structure);
         registerFarmingTests(event, environment, structure);
         registerLumberjackTests(event, environment, structure);
+        registerStorageTests(event, environment, structure);
         registerLibationTests(event, environment, structure);
         registerAlchemyTests(event, environment, structure);
         registerImbuingTests(event, environment, structure);
@@ -2252,6 +2300,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LUMBERJACK_STALLED_SAPLING_STOPS_BONEMEAL, environment, structure, 1000, 0);
         registerTest(event, LUMBERJACK_CARVING_LEAF_DROPS_DO_NOT_STALL_FELLING, environment, structure, 800, 0);
         registerTest(event, LUMBERJACK_STRAY_ITEMS_DO_NOT_INTERRUPT_FELLING, environment, structure, 800, 0);
+    }
+
+    private static void registerStorageTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, STORAGE_SORTS_INTO_SORTED_CONTAINER, environment, structure, 600, 0);
+        registerTest(event, STORAGE_LEAVES_UNMATCHED_ITEMS, environment, structure, 600, 0);
+        registerTest(event, STORAGE_EMPTY_SORTED_TAKES_NOTHING, environment, structure, 300, 0);
+        registerTest(event, STORAGE_FULL_SORTED_LEAVES_ITEMS, environment, structure, 300, 0);
+        registerTest(event, STORAGE_DOUBLE_CHEST_HALVES_STAY_ONE_CONTAINER, environment, structure, 300, 0);
+        registerTest(event, STORAGE_DOUBLE_CHEST_BOTH_HALVES_LINKED_DOES_NOT_LOOP, environment, structure, 500, 0);
+        registerTest(event, STORAGE_TWO_GOLEMS_KEEP_EVERY_ITEM, environment, structure, 600, 0);
+        registerTest(event, STORAGE_RETURNS_UNSORTED_CARRY_TO_CATCH_ALL, environment, structure, 400, 0);
+        registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
+        registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);
+        registerTest(event, STORAGE_DEATH_DROPS_EXTRA_STACKS, environment, structure, 60, 0);
+        registerTest(event, STORAGE_SAP_WIDENS_CARRY_WITHOUT_DUPLICATING, environment, structure, 600, 0);
+        registerTest(event, STORAGE_SAVE_LOAD_KEEPS_EXTRA_STACKS, environment, structure, 40, 0);
+        registerTest(event, STORAGE_STYLUS_CYCLES_STORAGE_ROLES, environment, structure, 40, 0);
+        registerTest(event, STORAGE_AXIOM_RECIPE_CHAIN, environment, structure, 40, 0);
     }
 
     private static void registerLibationTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
