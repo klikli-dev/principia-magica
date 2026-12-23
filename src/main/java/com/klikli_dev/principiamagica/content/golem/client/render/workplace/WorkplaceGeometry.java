@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.client.render.workplace;
 
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -42,6 +43,9 @@ public final class WorkplaceGeometry {
     private final VertexConsumer fills;
     private final VertexConsumer decals;
     private final VertexConsumer xrayDecals;
+    private final VertexConsumer intakeIcons;
+    private final VertexConsumer sortedIcons;
+    private final VertexConsumer catchAllIcons;
 
     /**
      * @return a buffer source with a fixed buffer for each render type of the workplace geometry. The geometry asks for all of its render
@@ -55,6 +59,9 @@ public final class WorkplaceGeometry {
         fixed.put(WorkplaceRenderTypes.RIBBON, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.GLYPH, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.GLYPH_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.INTAKE_ICON, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.SORTED_ICON, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.CATCH_ALL_ICON, new ByteBufferBuilder(BUFFER_SIZE));
         return MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(BUFFER_SIZE));
     }
 
@@ -66,6 +73,9 @@ public final class WorkplaceGeometry {
         this.fills = buffers.getBuffer(WorkplaceRenderTypes.FILL);
         this.decals = buffers.getBuffer(WorkplaceRenderTypes.GLYPH);
         this.xrayDecals = buffers.getBuffer(WorkplaceRenderTypes.GLYPH_XRAY);
+        this.intakeIcons = buffers.getBuffer(WorkplaceRenderTypes.INTAKE_ICON);
+        this.sortedIcons = buffers.getBuffer(WorkplaceRenderTypes.SORTED_ICON);
+        this.catchAllIcons = buffers.getBuffer(WorkplaceRenderTypes.CATCH_ALL_ICON);
     }
 
     public static int argb(int rgb, float alpha) {
@@ -205,22 +215,40 @@ public final class WorkplaceGeometry {
             this.segment(this.ribbons, centre.add(-diagonal, -diagonal, 0.0), centre.add(diagonal, diagonal, 0.0), width, argb);
             this.segment(this.ribbons, centre.add(-diagonal, diagonal, 0.0), centre.add(diagonal, -diagonal, 0.0), width, argb);
         }
-        if (glyph == Glyph.BARS) {
-            this.segment(this.ribbons, centre.add(-half, -half * 0.4, 0.0), centre.add(half, -half * 0.4, 0.0), width, argb);
-            this.segment(this.ribbons, centre.add(-half, half * 0.4, 0.0), centre.add(half, half * 0.4, 0.0), width, argb);
+    }
+
+    /**
+     * Camera-facing textured quad of a container's mode icon: the intake, sorted or catch-all art. The art keeps its own colours, and the
+     * argb only sets the alpha and the tint, so a missing container passes a red tint. A role without an icon draws nothing.
+     */
+    public void modeIcon(Vec3 centre, float size, ContainerRole role, int argb) {
+        VertexConsumer consumer = switch (role) {
+            case INTAKE -> this.intakeIcons;
+            case SORTED -> this.sortedIcons;
+            case CATCH_ALL -> this.catchAllIcons;
+            default -> null;
+        };
+        if (consumer == null) {
+            return;
         }
-        if (glyph == Glyph.DIAMOND) {
-            Vec3[] corners = {centre.add(-half, 0.0, 0.0), centre.add(0.0, -half, 0.0), centre.add(half, 0.0, 0.0), centre.add(0.0, half, 0.0)};
-            for (int i = 0; i < corners.length; i++) {
-                this.segment(this.ribbons, corners[i], corners[(i + 1) % corners.length], width, argb);
-            }
+
+        Vec3 toCamera = this.camera.subtract(centre);
+        if (toCamera.lengthSqr() < 1.0E-10) {
+            return;
         }
-        if (glyph == Glyph.SQUARE) {
-            Vec3[] corners = {centre.add(-half, -half, 0.0), centre.add(half, -half, 0.0), centre.add(half, half, 0.0), centre.add(-half, half, 0.0)};
-            for (int i = 0; i < corners.length; i++) {
-                this.segment(this.ribbons, corners[i], corners[(i + 1) % corners.length], width, argb);
-            }
+
+        Vec3 toCameraUnit = toCamera.normalize();
+        Vec3 right = new Vec3(0.0, 1.0, 0.0).cross(toCameraUnit);
+        if (right.lengthSqr() < 1.0E-10) {
+            right = new Vec3(1.0, 0.0, 0.0);
         }
+
+        right = right.normalize().scale(size * 0.5);
+        Vec3 up = toCameraUnit.cross(right).normalize().scale(size * 0.5);
+        this.vertex(consumer, centre.subtract(right).add(up), 0.0F, 0.0F, argb);
+        this.vertex(consumer, centre.add(right).add(up), 1.0F, 0.0F, argb);
+        this.vertex(consumer, centre.add(right).subtract(up), 1.0F, 1.0F, argb);
+        this.vertex(consumer, centre.subtract(right).subtract(up), 0.0F, 1.0F, argb);
     }
 
     private float width(Vec3 point) {
@@ -266,12 +294,6 @@ public final class WorkplaceGeometry {
     public enum Glyph {
         PLUS,
         CROSS,
-        STAR,
-        /** Two parallel bars, the sorted containers. */
-        BARS,
-        /** A diamond, the catch-all containers. */
-        DIAMOND,
-        /** A square, the intake containers. */
-        SQUARE
+        STAR
     }
 }
