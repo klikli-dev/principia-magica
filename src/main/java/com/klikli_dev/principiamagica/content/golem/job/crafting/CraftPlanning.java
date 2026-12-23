@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
-import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
@@ -193,7 +192,6 @@ public final class CraftPlanning {
         int perCraft = Math.max(1, result.getCount());
         return StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
                 .filter(container -> targetOf(level, container, result) > 0)
-                .filter(container -> MoveToAndInteract.isAvailable(level, golem, container.pos()))
                 .map(container -> {
                     int deficit = targetOf(level, container, result)
                             - countKind(container.handler(), result)

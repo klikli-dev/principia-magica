@@ -48,6 +48,15 @@ public class CraftOnce extends MoveToAndInteract {
         return ContainerAccess.standBeside(level, golem, target);
     }
 
+    /**
+     * A craft takes nothing from the container: the golem only sits beside it. The container is not reserved, so storage golems and other crafters
+     * can use it while this golem crafts.
+     */
+    @Override
+    protected boolean reserveTarget() {
+        return false;
+    }
+
     @Override
     protected int breakTicks(ServerLevel level, GolemEntity golem, BlockPos target) {
         return CraftPlanning.CRAFT_TICKS;
