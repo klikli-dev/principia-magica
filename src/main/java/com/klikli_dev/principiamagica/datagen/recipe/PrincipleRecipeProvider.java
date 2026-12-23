@@ -104,6 +104,7 @@ public class PrincipleRecipeProvider implements DataProvider {
         this.drying(consumer, "salted_meat", ItemRegistry.SALTED_MEAT.get(), ItemRegistry.CURED_MEAT.get());
         this.drying(consumer, "mud", Items.MUD, Items.PACKED_MUD);
         this.drying(consumer, "kelp", Items.KELP, Items.DRIED_KELP);
+        this.drying(consumer, "sugar_cane", Items.SUGAR_CANE, Items.PAPER, 2);
         this.unwrapDrying(consumer, "encrusted_relic", ItemRegistry.ENCRUSTED_RELIC.get());
     }
 
@@ -116,7 +117,14 @@ public class PrincipleRecipeProvider implements DataProvider {
     }
 
     private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item wet, Item result) {
-        consumer.accept(PrincipiaMagica.loc("drying/" + name), new DryingRecipe(Ingredient.of(wet), new ItemStackTemplate(result, 1), DRYING_TIME));
+        this.drying(consumer, name, wet, result, 1);
+    }
+
+    /**
+     * A drying recipe that gives {@code count} of the result for each wet item, at the standard drying time.
+     */
+    private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item wet, Item result, int count) {
+        consumer.accept(PrincipiaMagica.loc("drying/" + name), new DryingRecipe(Ingredient.of(wet), new ItemStackTemplate(result, count), DRYING_TIME));
     }
 
     private void imbuings(BiConsumer<Identifier, Recipe<?>> consumer) {
