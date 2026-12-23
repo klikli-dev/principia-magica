@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
@@ -12,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
@@ -52,6 +54,10 @@ public class WorkshopConservationGameTests {
      * The window that is checked. The tests run side by side, and the window ends before the harness's own clean-up, see the report.
      */
     private static final int CHECK_TICKS = 300;
+    /**
+     * The window of the release tests: the change at tick 60, then a few ticks of checks. It ends before the test's teardown, which clears the area.
+     */
+    private static final int RELEASE_CHECK_TICKS = 80;
 
     /**
      * A connected golem and its workshop, with a sorted chest of coal and sticks, and an order for sixteen torches.
@@ -142,6 +148,73 @@ public class WorkshopConservationGameTests {
             helper.assertTrue(Workshops.of(helper.getLevel()).get(board.workshop()).isEmpty(), "The workshop is gone with its board");
             helper.succeed();
         });
+    }
+
+    /**
+     * The items a golem holds for its run: its pouch and its tablet.
+     */
+    private static List<ItemStack> heldBy(GolemEntity golem) {
+        List<ItemStack> held = new ArrayList<>();
+        for (ItemStack stack : golem.getPouch().stacks()) {
+            if (!stack.isEmpty()) {
+                held.add(stack.copy());
+            }
+        }
+        if (!golem.getTablet().isEmpty()) {
+            held.add(golem.getTablet().copy());
+        }
+        return held;
+    }
+
+    /**
+     * After the golem leaves its crafting job, from the next tick on: it holds nothing, and the items it held lie on the ground at its position.
+     */
+    private static void checkReleased(GameTestHelper helper, Board board, List<ItemStack> held) {
+        helper.runAfterDelay(1, () -> {
+            helper.assertTrue(heldBy(board.golem()).isEmpty(), "The golem without a job holds nothing, it holds " + heldBy(board.golem()));
+            for (ItemStack stack : held) {
+                int onGround = 0;
+                for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, area(helper))) {
+                    if (ItemStack.isSameItemSameComponents(entity.getItem(), stack)) {
+                        onGround += entity.getItem().getCount();
+                    }
+                }
+                helper.assertTrue(onGround >= stack.getCount(), "The items should lie on the ground, " + stack + " is missing, found " + onGround);
+            }
+        });
+        for (int tick = 2; tick <= RELEASE_CHECK_TICKS; tick++) {
+            helper.runAfterDelay(tick, () -> assertInvariants(helper, board));
+        }
+        helper.runAfterDelay(RELEASE_CHECK_TICKS, helper::succeed);
+    }
+
+    /**
+     * The golem's job changes to farming mid-order: the pouch and the tablet have no job to walk them back, so they are dropped at the golem, and no
+     * item is lost.
+     */
+    public static void jobChangeReleasesThePouchOnTheGround(GameTestHelper helper) {
+        Board board = board(helper);
+        List<ItemStack> held = new ArrayList<>();
+        helper.runAfterDelay(60, () -> {
+            held.addAll(heldBy(board.golem()));
+            helper.assertTrue(!held.isEmpty(), "The golem holds items for its run before its job changes");
+            board.golem().installJob(PrincipiaMagicaRegistries.GOLEM_JOB.get(FarmingJob.KEY).orElseThrow(), null, null);
+        });
+        checkReleased(helper, board, held);
+    }
+
+    /**
+     * The golem's axiom is removed mid-order: its axiom goes back to the caller, and the pouch and the tablet are dropped at the golem.
+     */
+    public static void axiomRemovalReleasesThePouchOnTheGround(GameTestHelper helper) {
+        Board board = board(helper);
+        List<ItemStack> held = new ArrayList<>();
+        helper.runAfterDelay(60, () -> {
+            held.addAll(heldBy(board.golem()));
+            helper.assertTrue(!held.isEmpty(), "The golem holds items for its run before its axiom is removed");
+            helper.assertTrue(!board.golem().takeJob().isEmpty(), "Removing the axiom returns the axiom");
+        });
+        checkReleased(helper, board, held);
     }
 
     /**
