@@ -419,6 +419,35 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_AXIOM_RECIPE_CHAIN =
             TEST_FUNCTIONS.register("storage_axiom_recipe_chain", () -> StorageGameTests::storageAxiomRecipeChain);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_JOIN_STORES_LINKS_ON_BOTH =
+            TEST_FUNCTIONS.register("shared_join_stores_links_on_both", () -> SharedStorageGameTests::sharedJoinStoresLinksOnBoth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_EDIT_THROUGH_EITHER_MEMBER_APPLIES_TO_BOTH =
+            TEST_FUNCTIONS.register("shared_edit_through_either_member_applies_to_both", () -> SharedStorageGameTests::sharedEditThroughEitherMemberAppliesToBoth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_THIRD_GOLEM_JOINS_THROUGH_ANY_MEMBER =
+            TEST_FUNCTIONS.register("shared_third_golem_joins_through_any_member", () -> SharedStorageGameTests::sharedThirdGolemJoinsThroughAnyMember);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_DISCONNECT_KEEPS_A_COPY =
+            TEST_FUNCTIONS.register("shared_disconnect_keeps_a_copy", () -> SharedStorageGameTests::sharedDisconnectKeepsACopy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_MERGE_KEEPS_THE_SELECTED_MODES =
+            TEST_FUNCTIONS.register("shared_merge_keeps_the_selected_modes", () -> SharedStorageGameTests::sharedMergeKeepsTheSelectedModes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_REFUSES_GOLEM_WITHOUT_STORAGE =
+            TEST_FUNCTIONS.register("shared_refuses_golem_without_storage", () -> SharedStorageGameTests::sharedRefusesGolemWithoutStorage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_DEATH_OF_ONE_MEMBER_LEAVES_OTHERS =
+            TEST_FUNCTIONS.register("shared_death_of_one_member_leaves_others", () -> SharedStorageGameTests::sharedDeathOfOneMemberLeavesOthers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_PICK_UP_AND_PLACE_KEEPS_MEMBERSHIP =
+            TEST_FUNCTIONS.register("shared_pick_up_and_place_keeps_membership", () -> SharedStorageGameTests::sharedPickUpAndPlaceKeepsMembership);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_SAVE_LOAD_KEEPS_MEMBERSHIP =
+            TEST_FUNCTIONS.register("shared_save_load_keeps_membership", () -> SharedStorageGameTests::sharedSaveLoadKeepsMembership);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_AXIOM_REMOVAL_KEEPS_MEMBERSHIP =
+            TEST_FUNCTIONS.register("shared_axiom_removal_keeps_membership", () -> SharedStorageGameTests::sharedAxiomRemovalKeepsMembership);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_UNKNOWN_STORAGE_FALLS_BACK_TO_COPY =
+            TEST_FUNCTIONS.register("shared_unknown_storage_falls_back_to_copy", () -> SharedStorageGameTests::sharedUnknownStorageFallsBackToCopy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_TWO_MEMBERS_EMPTY_ONE_CATCH_ALL =
+            TEST_FUNCTIONS.register("shared_two_members_empty_one_catch_all", () -> SharedStorageGameTests::sharedTwoMembersEmptyOneCatchAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_IMPRINT_PASTE_DISCONNECTS =
+            TEST_FUNCTIONS.register("shared_imprint_paste_disconnects", () -> SharedStorageGameTests::sharedImprintPasteDisconnects);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_STYLUS_SNEAK_REMOVES_STORAGE_LINK =
+            TEST_FUNCTIONS.register("shared_stylus_sneak_removes_storage_link", () -> SharedStorageGameTests::sharedStylusSneakRemovesStorageLink);
+
     // --- Lumberjack ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LUMBERJACK_FELLS_NATURAL_TREE =
@@ -2386,6 +2415,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, STORAGE_SAVE_LOAD_KEEPS_EXTRA_STACKS, environment, structure, 40, 0);
         registerTest(event, STORAGE_STYLUS_CYCLES_STORAGE_ROLES, environment, structure, 40, 0);
         registerTest(event, STORAGE_AXIOM_RECIPE_CHAIN, environment, structure, 40, 0);
+        registerSharedStorageTests(event, environment, structure);
+    }
+
+    private static void registerSharedStorageTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, SHARED_JOIN_STORES_LINKS_ON_BOTH, environment, structure, 40, 0);
+        registerTest(event, SHARED_EDIT_THROUGH_EITHER_MEMBER_APPLIES_TO_BOTH, environment, structure, 40, 0);
+        registerTest(event, SHARED_THIRD_GOLEM_JOINS_THROUGH_ANY_MEMBER, environment, structure, 40, 0);
+        registerTest(event, SHARED_DISCONNECT_KEEPS_A_COPY, environment, structure, 40, 0);
+        registerTest(event, SHARED_MERGE_KEEPS_THE_SELECTED_MODES, environment, structure, 40, 0);
+        registerTest(event, SHARED_REFUSES_GOLEM_WITHOUT_STORAGE, environment, structure, 40, 0);
+        registerTest(event, SHARED_DEATH_OF_ONE_MEMBER_LEAVES_OTHERS, environment, structure, 60, 0);
+        registerTest(event, SHARED_PICK_UP_AND_PLACE_KEEPS_MEMBERSHIP, environment, structure, 40, 0);
+        registerTest(event, SHARED_SAVE_LOAD_KEEPS_MEMBERSHIP, environment, structure, 40, 0);
+        registerTest(event, SHARED_AXIOM_REMOVAL_KEEPS_MEMBERSHIP, environment, structure, 40, 0);
+        registerTest(event, SHARED_UNKNOWN_STORAGE_FALLS_BACK_TO_COPY, environment, structure, 40, 0);
+        registerTest(event, SHARED_TWO_MEMBERS_EMPTY_ONE_CATCH_ALL, environment, structure, 800, 0);
+        registerTest(event, SHARED_IMPRINT_PASTE_DISCONNECTS, environment, structure, 40, 0);
+        registerTest(event, SHARED_STYLUS_SNEAK_REMOVES_STORAGE_LINK, environment, structure, 40, 0);
     }
 
     private static void registerLibationTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
