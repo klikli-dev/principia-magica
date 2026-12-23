@@ -55,6 +55,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -221,22 +222,23 @@ public class CraftingGameTests {
     }
 
     /**
-     * A cake takes three milk buckets. The buckets it leaves go back to the storage that takes them, not into the stock chest that admits only cake.
+     * A cake takes three milk buckets, and leaves three empty buckets. One sorted chest is the only container: its seal admits only cake, so the
+     * buckets are not admitted by it. The leftovers still go into the single chest, the last resort, rather than staying in the pouch.
      */
     public static void bucketRemaindersReturnToStorage(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
-        sortedChest(helper, SORTED_POS, stock(new Item[]{Items.CAKE}, 1));
         // Milk buckets do not stack, so each one takes its own slot
-        StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.MILK_BUCKET),
-                new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.SUGAR, 2), new ItemStack(Items.EGG, 1), new ItemStack(Items.WHEAT, 3));
+        sortedChest(helper, SORTED_POS, stock(new Item[]{Items.CAKE}, 1),
+                new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.MILK_BUCKET),
+                new ItemStack(Items.SUGAR, 2), new ItemStack(Items.EGG, 1), new ItemStack(Items.WHEAT, 3));
         ItemStack cake = tablet(helper, Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET,
                 Items.SUGAR, Items.EGG, Items.SUGAR, Items.WHEAT, Items.WHEAT, Items.WHEAT);
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), cake);
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), cake);
 
         helper.succeedWhen(() -> {
             helper.assertTrue(countIn(helper, SORTED_POS, Items.CAKE) == 1, "The stock chest should hold the cake, has " + countIn(helper, SORTED_POS, Items.CAKE));
-            helper.assertTrue(countIn(helper, CATCH_ALL_POS, Items.BUCKET) == 3,
-                    "The three empty buckets should go back to the storage, it has " + countIn(helper, CATCH_ALL_POS, Items.BUCKET));
+            helper.assertTrue(countIn(helper, SORTED_POS, Items.BUCKET) == 3,
+                    "The three empty buckets should go back into the only chest, it has " + countIn(helper, SORTED_POS, Items.BUCKET));
         });
     }
 
@@ -345,7 +347,7 @@ public class CraftingGameTests {
     public static void stuckRecipeGone(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64), new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> missing = ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("no_such_recipe"));
+        ResourceKey<Recipe<?>> missing = ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("no_such_recipe"));
         ItemStack tablet = writtenTablet(new TabletRecipe(torchTablet(helper).get(DataComponentRegistry.RECIPE_TABLET.get()).pattern(),
                 Optional.of(missing), new ItemStack(Items.TORCH, 4)));
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), tablet);
@@ -398,10 +400,16 @@ public class CraftingGameTests {
         golem.setCraftRun(new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 2));
         helper.setBlock(SORTED_POS, Blocks.AIR);
 
+        // The status is checked on the tick the run ends: later the leftovers walk back and the status may change again
+        boolean[] reported = {false};
+        helper.onEachTick(() -> {
+            if (golem.getCraftRun() == null && golem.getStatus() == GolemStatus.CONTAINER_UNREACHABLE) {
+                reported[0] = true;
+            }
+        });
         helper.runAfterDelay(300, () -> {
+            helper.assertTrue(reported[0], "The run should end and report the container unreachable, got " + golem.getStatus());
             helper.assertTrue(golem.getCraftRun() == null, "The run should end when its container is gone");
-            helper.assertTrue(golem.getStatus() == GolemStatus.CONTAINER_UNREACHABLE || golem.getStatus() == GolemStatus.OK,
-                    "The golem should report the container unreachable, got " + golem.getStatus());
             helper.assertTrue(countIn(helper, CATCH_ALL_POS, Items.COAL) == 2 && countIn(helper, CATCH_ALL_POS, Items.STICK) == 2,
                     "The ingredients should go back to the storage: coal " + countIn(helper, CATCH_ALL_POS, Items.COAL) + ", sticks "
                             + countIn(helper, CATCH_ALL_POS, Items.STICK));
@@ -499,9 +507,10 @@ public class CraftingGameTests {
     }
 
     /**
-     * Right-clicking with another tablet swaps it in: the pouch goes into the storage first, the old tablet goes back to the player.
+     * Right-clicking with another tablet swaps it in at once. The pouch stays with the golem: the leftovers walk back to the storage before the
+     * golem starts a new run, and the old tablet goes back to the player.
      */
-    public static void tabletSwapReturnsPouchAndOldTablet(GameTestHelper helper) {
+    public static void tabletSwapKeepsPouchUntilWalkedBack(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS);
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), torchTablet(helper));
@@ -515,18 +524,18 @@ public class CraftingGameTests {
         InteractionResult result = golem.mobInteract(player, InteractionHand.MAIN_HAND);
         helper.assertTrue(result == InteractionResult.SUCCESS, "The swap should succeed, got " + result);
         helper.assertTrue(golem.getCraftRun() == null, "The run should end with the old tablet");
-        helper.assertTrue(golem.getPouch().isEmpty(), "The pouch should be empty after the swap");
-        helper.assertTrue(countIn(helper, CATCH_ALL_POS, Items.COAL) == 2, "The pouch's coal should go into the storage");
+        helper.assertTrue(countPouch(golem, Items.COAL) == 2, "The pouch should keep its coal until the golem walks it back");
         helper.assertTrue(player.getInventory().countItem(ItemRegistry.RECIPE_TABLET.get()) == 1, "The old tablet should go back to the player");
         helper.assertTrue(RecipeTabletItem.recipeOf(golem.getTablet()).pattern().stream().anyMatch(stack -> stack.is(Items.OAK_PLANKS)),
                 "The golem should hold the new tablet");
-        helper.succeed();
+        helper.succeedWhen(() -> helper.assertTrue(countIn(helper, CATCH_ALL_POS, Items.COAL) == 2 && golem.getPouch().isEmpty(),
+                "The leftover coal should walk back to the storage, the chest has " + countIn(helper, CATCH_ALL_POS, Items.COAL)));
     }
 
     /**
-     * A swap is refused while the pouch cannot go into the storage: the golem keeps its tablet and its pouch, and the player keeps the new one.
+     * A swap is accepted without any storage: the pouch stays with the golem, the golem takes the new tablet, and the player gets the old one.
      */
-    public static void tabletSwapRefusedWithoutStorage(GameTestHelper helper) {
+    public static void tabletSwapAcceptedWithoutStorage(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
@@ -535,11 +544,12 @@ public class CraftingGameTests {
         ItemStack newTablet = tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, null, Items.OAK_PLANKS, Items.OAK_PLANKS, null, null, null, null);
         player.setItemInHand(InteractionHand.MAIN_HAND, newTablet);
 
-        golem.mobInteract(player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(golem.getPouch().count(stack -> stack.is(Items.COAL)) == 2, "The pouch should stay");
-        helper.assertTrue(RecipeTabletItem.recipeOf(golem.getTablet()).pattern().stream().anyMatch(stack -> stack.is(Items.COAL)),
-                "The golem should keep its own tablet");
-        helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).is(ItemRegistry.RECIPE_TABLET.get()), "The player should keep the new tablet");
+        InteractionResult result = golem.mobInteract(player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(result == InteractionResult.SUCCESS, "The swap should be accepted without storage, got " + result);
+        helper.assertTrue(countPouch(golem, Items.COAL) == 2, "The pouch should stay with the golem");
+        helper.assertTrue(RecipeTabletItem.recipeOf(golem.getTablet()).pattern().stream().anyMatch(stack -> stack.is(Items.OAK_PLANKS)),
+                "The golem should hold the new tablet");
+        helper.assertTrue(player.getInventory().countItem(ItemRegistry.RECIPE_TABLET.get()) == 1, "The old tablet should go back to the player");
         helper.succeed();
     }
 
@@ -678,4 +688,125 @@ public class CraftingGameTests {
         helper.assertTrue(pouch.stacks().size() == CraftPouch.SIZE, "The pouch should always have nine slots");
         helper.succeed();
     }
+
+    // --- stock targets that a single batch cannot hold ---
+
+    static ItemStack cakeTablet(GameTestHelper helper) {
+        return tablet(helper, Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET, Items.SUGAR, Items.EGG, Items.SUGAR, Items.WHEAT, Items.WHEAT,
+                Items.WHEAT);
+    }
+
+    /**
+     * Four cakes from a stock target of four. A batch of four needs twelve milk buckets, which cannot fit the nine slots of the pouch. The golem
+     * must plan smaller batches and still keeps four cakes in stock.
+     */
+    public static void cakeStockOfFourFinishes(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        sortedChest(helper, SORTED_POS, stock(new Item[]{Items.CAKE}, 4));
+        List<ItemStack> ingredients = new ArrayList<>();
+        for (int index = 0; index < 12; index++) {
+            ingredients.add(new ItemStack(Items.MILK_BUCKET));
+        }
+        ingredients.add(new ItemStack(Items.SUGAR, 8));
+        ingredients.add(new ItemStack(Items.EGG, 4));
+        ingredients.add(new ItemStack(Items.WHEAT, 12));
+        StorageGameTests.chest(helper, CATCH_ALL_POS, ingredients.toArray(ItemStack[]::new));
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+                cakeTablet(helper));
+
+        helper.succeedWhen(() -> helper.assertTrue(countIn(helper, SORTED_POS, Items.CAKE) == 4,
+                "The stock chest should keep 4 cakes, has " + countIn(helper, SORTED_POS, Items.CAKE)));
+    }
+
+    /**
+     * 64 iron blocks from 576 ingots. A batch of eight blocks is planned in the pouch, and the blocks are delivered batch by batch.
+     */
+    public static void ironBlockStockOfSixtyFourFinishes(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        sortedChest(helper, SORTED_POS, stock(new Item[]{Items.IRON_BLOCK}, 64));
+        ItemStack[] ingots = new ItemStack[9];
+        Arrays.fill(ingots, new ItemStack(Items.IRON_INGOT, 64));
+        StorageGameTests.chest(helper, CATCH_ALL_POS, ingots);
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+                tablet(helper, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT,
+                        Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT));
+
+        helper.succeedWhen(() -> helper.assertTrue(countIn(helper, SORTED_POS, Items.IRON_BLOCK) == 64,
+                "The stock chest should keep 64 iron blocks, has " + countIn(helper, SORTED_POS, Items.IRON_BLOCK)));
+    }
+
+    // --- walking and reservations ---
+
+    /**
+     * Sticks but no coal: a torch cannot be made, so nothing is worth fetching. The golem's pouch stays empty on every tick, the sticks stay in
+     * the chest, and the golem keeps reporting the missing ingredient.
+     */
+    public static void noWalkingWithoutCoal(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
+        StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.STICK, 16));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+                torchTablet(helper));
+        helper.onEachTick(() -> {
+            if (!golem.getPouch().isEmpty()) {
+                helper.fail("Without coal the golem should fetch nothing, its pouch holds " + golem.getPouch().stacks());
+            }
+        });
+
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(golem.getStatus() == GolemStatus.MISSING_INGREDIENT, "A missing coal should stay reported, got " + golem.getStatus());
+            helper.assertTrue(countIn(helper, CATCH_ALL_POS, Items.STICK) == 16, "The sticks should stay in the chest, has " + countIn(helper, CATCH_ALL_POS, Items.STICK));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A crafting golem sits at the stock chest while it crafts. A second golem that joins the shared storage then still starts its own run: the
+     * chest is not reserved for the whole craft.
+     */
+    public static void craftingGolemAtChestDoesNotBlockSecond(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
+        StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 40), new ItemStack(Items.STICK, 40));
+        List<ContainerLink> links = List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL));
+        GolemEntity first = craftingGolem(helper, GOLEM_POS, links, torchTablet(helper));
+        UUID storage = UUID.randomUUID();
+        SharedStorages.of(helper.getLevel()).create(storage, helper.getLevel().dimension(), links, first.getUUID());
+        first.attachSharedStorage(storage, links);
+
+        // The second golem joins once the first one sits at the chest crafting
+        GolemEntity[] second = {null};
+        helper.onEachTick(() -> {
+            if (second[0] == null && first.getCraftRun() != null && first.getCraftRun().stage() == CraftStage.CRAFT) {
+                second[0] = craftingGolem(helper, SECOND_GOLEM_POS, links, torchTablet(helper));
+                second[0].attachSharedStorage(storage, links);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(second[0] != null, "The first golem should reach its craft stage at the chest");
+            helper.assertTrue(second[0].getCraftRun() != null,
+                    "A second golem should start a run while the first crafts at the chest, its status is " + second[0].getStatus());
+        });
+    }
+
+    // --- delivery and the container gone ---
+
+    /**
+     * A finished batch whose stock container is gone: the run ends and the golem reports the container unreachable, it does not end silently.
+     */
+    public static void deliverWithoutContainerReportsUnreachable(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
+        fillPouch(golem, Items.TORCH, 4);
+        golem.setCraftRun(new CraftRun(CraftStage.DELIVER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 0));
+        helper.setBlock(SORTED_POS, Blocks.AIR);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(golem.getCraftRun() == null, "The run should end when its container is gone");
+            helper.assertTrue(golem.getStatus() == GolemStatus.CONTAINER_UNREACHABLE,
+                    "The golem should report the container unreachable, got " + golem.getStatus());
+        });
+    }
+
 }

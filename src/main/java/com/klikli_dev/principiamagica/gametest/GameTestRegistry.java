@@ -711,10 +711,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("craft_pickup_restore_carries_state", () -> CraftingGameTests::pickupRestoreCarriesState);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DEATH_DROPS_TABLET_AND_POUCH =
             TEST_FUNCTIONS.register("craft_death_drops_tablet_and_pouch", () -> CraftingGameTests::deathDropsTabletAndPouch);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SWAP_RETURNS_POUCH_AND_OLD_TABLET =
-            TEST_FUNCTIONS.register("craft_tablet_swap_returns_pouch_and_old_tablet", () -> CraftingGameTests::tabletSwapReturnsPouchAndOldTablet);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SWAP_REFUSED_WITHOUT_STORAGE =
-            TEST_FUNCTIONS.register("craft_tablet_swap_refused_without_storage", () -> CraftingGameTests::tabletSwapRefusedWithoutStorage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SWAP_KEEPS_POUCH_UNTIL_WALKED_BACK =
+            TEST_FUNCTIONS.register("craft_tablet_swap_keeps_pouch_until_walked_back", () -> CraftingGameTests::tabletSwapKeepsPouchUntilWalkedBack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SWAP_ACCEPTED_WITHOUT_STORAGE =
+            TEST_FUNCTIONS.register("craft_tablet_swap_accepted_without_storage", () -> CraftingGameTests::tabletSwapAcceptedWithoutStorage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CAKE_STOCK_OF_FOUR_FINISHES =
+            TEST_FUNCTIONS.register("craft_cake_stock_of_four_finishes", () -> CraftingGameTests::cakeStockOfFourFinishes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_IRON_BLOCK_STOCK_OF_SIXTY_FOUR_FINISHES =
+            TEST_FUNCTIONS.register("craft_iron_block_stock_of_sixty_four_finishes", () -> CraftingGameTests::ironBlockStockOfSixtyFourFinishes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_NO_WALKING_WITHOUT_COAL =
+            TEST_FUNCTIONS.register("craft_no_walking_without_coal", () -> CraftingGameTests::noWalkingWithoutCoal);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND =
+            TEST_FUNCTIONS.register("craft_crafting_golem_at_chest_does_not_block_second", () -> CraftingGameTests::craftingGolemAtChestDoesNotBlockSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE =
+            TEST_FUNCTIONS.register("craft_deliver_without_container_reports_unreachable", () -> CraftingGameTests::deliverWithoutContainerReportsUnreachable);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS =
             TEST_FUNCTIONS.register("craft_axiom_removal_ends_run_keeps_items", () -> CraftingGameTests::axiomRemovalEndsRunKeepsItems);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CLAIMS_FOLLOW_RUN_AND_MEMBERSHIP =
@@ -3018,8 +3029,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_SAVE_LOAD_KEEPS_RUN_IN_EVERY_STAGE, environment, structure, 200, 0);
         registerTest(event, CRAFT_PICKUP_RESTORE_CARRIES_STATE, environment, structure, 100, 0);
         registerTest(event, CRAFT_DEATH_DROPS_TABLET_AND_POUCH, environment, structure, 100, 0);
-        registerTest(event, CRAFT_TABLET_SWAP_RETURNS_POUCH_AND_OLD_TABLET, environment, structure, 100, 0);
-        registerTest(event, CRAFT_TABLET_SWAP_REFUSED_WITHOUT_STORAGE, environment, structure, 100, 0);
+        registerTest(event, CRAFT_TABLET_SWAP_KEEPS_POUCH_UNTIL_WALKED_BACK, environment, structure, 600, 0);
+        registerTest(event, CRAFT_TABLET_SWAP_ACCEPTED_WITHOUT_STORAGE, environment, structure, 100, 0);
+        registerTest(event, CRAFT_CAKE_STOCK_OF_FOUR_FINISHES, environment, structure, 6000, 0);
+        registerTest(event, CRAFT_IRON_BLOCK_STOCK_OF_SIXTY_FOUR_FINISHES, environment, structure, 12000, 0);
+        registerTest(event, CRAFT_NO_WALKING_WITHOUT_COAL, environment, structure, 500, 0);
+        registerTest(event, CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND, environment, structure, 4000, 0);
+        registerTest(event, CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE, environment, structure, 200, 0);
         registerTest(event, CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS, environment, structure, 100, 0);
         registerTest(event, CRAFT_CLAIMS_FOLLOW_RUN_AND_MEMBERSHIP, environment, structure, 100, 0);
         registerTest(event, CRAFT_OLD_GOLEM_STORAGE_DECODES, environment, structure, 40, 0);
