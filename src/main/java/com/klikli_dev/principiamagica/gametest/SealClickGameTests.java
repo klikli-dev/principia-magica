@@ -19,7 +19,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import java.util.List;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
@@ -193,7 +195,157 @@ public class SealClickGameTests {
         BlockPos seal = helper.absolutePos(SEAL_POS);
         helper.assertTrue(SealClicks.mayOpenSettings(helper.getLevel(), player, InteractionHand.MAIN_HAND, seal, Direction.EAST),
                 "Unprotected settings of a placed seal may open");
-        helper.assertTrue(!(player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu), "Checking the decision should not open the chest");
+        helper.assertTrue(!(player.containerMenu instanceof ChestMenu), "Checking the decision should not open the chest");
+        helper.succeed();
+    }
+
+    /**
+     * The items a player may hold in the offhand while sneak-clicking a seal with an empty main hand: each one is a use the offhand would take.
+     */
+    private static List<ItemStack> offhandItems() {
+        return List.of(
+                new ItemStack(Items.TORCH, 4),
+                new ItemStack(Items.SHIELD),
+                new ItemStack(Items.COBBLESTONE, 4),
+                new ItemStack(Items.APPLE, 4),
+                new ItemStack(ItemRegistry.CLAY_SEAL.get(), 4),
+                new ItemStack(ItemRegistry.COPPER_STYLUS.get()));
+    }
+
+    /**
+     * Dispatches the main hand's use of the item in it on the seal, through the server's own use of an item on a block, as a packet from the
+     * client would. The menu's packet is the one the mock player cannot receive: when the settings open is reached, the mock refuses that packet,
+     * and the refusal is what this reports.
+     *
+     * @return true if the settings open was reached, false if the dispatch finished without opening them
+     */
+    private static boolean dispatchMainHandClick(GameTestHelper helper, ServerPlayer player, BlockPos seal) {
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(seal), Direction.EAST, seal, false);
+        try {
+            player.gameMode.useItemOn(player, helper.getLevel(), player.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND, hit);
+            return false;
+        } catch (RuntimeException e) {
+            if (reachedSettingsOpen(e)) {
+                return true;
+            }
+            throw e;
+        }
+    }
+
+    private static boolean reachedSettingsOpen(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause.getMessage() != null && cause.getMessage().contains("advanced_open_screen")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * A sneak-click with an empty main hand on a placed seal opens its settings while the offhand holds an item, and the offhand item is neither
+     * used nor consumed nor placed. The click goes through the server's use of the main hand, as the client sends it.
+     */
+    public static void sneakWithOffhandItemOpensSettings(GameTestHelper helper) {
+        ProtectionProbe.install();
+        sealOnChest(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SealSettingsGameTests.standNear(helper, player, 2);
+        BlockPos seal = helper.absolutePos(SEAL_POS);
+
+        try {
+            for (ItemStack offhand : offhandItems()) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                player.setItemInHand(InteractionHand.OFF_HAND, offhand.copy());
+                player.setShiftKeyDown(true);
+
+                boolean reached = dispatchMainHandClick(helper, player, seal);
+                helper.assertTrue(reached, "The settings should open with " + offhand + " in the offhand");
+                helper.assertTrue(ItemStack.isSameItemSameComponents(player.getOffhandItem(), offhand) && player.getOffhandItem().getCount() == offhand.getCount(),
+                        "The offhand item should not be consumed, it is " + player.getOffhandItem());
+                helper.assertTrue(!player.isUsingItem(), "The offhand item should not be used with " + offhand);
+                helper.assertTrue(helper.getLevel().getBlockState(seal.relative(Direction.EAST)).isAir(),
+                        "The offhand item should not be placed with " + offhand);
+            }
+        } finally {
+            player.setShiftKeyDown(false);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A protection that denies the sneak-click, at the seal or at the container behind it, leaves the seal closed and the offhand item unused. The
+     * denial at the container reaches the settings check, which then consumes the click.
+     */
+    public static void sneakWithOffhandItemDeniedOpensNothing(GameTestHelper helper) {
+        ProtectionProbe.install();
+        sealOnChest(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SealSettingsGameTests.standNear(helper, player, 2);
+        BlockPos seal = helper.absolutePos(SEAL_POS);
+        BlockPos chest = helper.absolutePos(CHEST_POS);
+
+        try {
+            for (BlockPos denied : List.of(seal, chest)) {
+                ProtectionProbe.denied = denied;
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 4));
+                player.setShiftKeyDown(true);
+
+                boolean reached = dispatchMainHandClick(helper, player, seal);
+                helper.assertTrue(!reached, "A click denied at " + denied + " should not reach the settings open");
+                helper.assertTrue(!(player.containerMenu instanceof SealMenu), "A denied click should not open the settings, denied at " + denied);
+                helper.assertTrue(player.getOffhandItem().getCount() == 4 && !player.isUsingItem(),
+                        "A denied click should not use the offhand item, denied at " + denied);
+            }
+        } finally {
+            ProtectionProbe.denied = null;
+            player.setShiftKeyDown(false);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A main hand item keeps vanilla's sneak: the seal's settings do not open, and the offhand item is untouched.
+     */
+    public static void sneakWithMainHandItemIsUnaffected(GameTestHelper helper) {
+        ProtectionProbe.install();
+        sealOnChest(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SealSettingsGameTests.standNear(helper, player, 2);
+        BlockPos seal = helper.absolutePos(SEAL_POS);
+
+        try {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 4));
+            player.setShiftKeyDown(true);
+
+            boolean reached = dispatchMainHandClick(helper, player, seal);
+            helper.assertTrue(!reached, "A main hand item should keep vanilla's sneak, which opens no settings");
+            helper.assertTrue(!(player.containerMenu instanceof SealMenu), "A main hand item should not open the settings");
+            helper.assertTrue(player.getOffhandItem().getCount() == 4, "A main hand item should not touch the offhand item");
+        } finally {
+            player.setShiftKeyDown(false);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A plain click with an empty main hand still opens the chest behind the seal, with an item in the offhand.
+     */
+    public static void plainClickWithOffhandItemStillOpensChest(GameTestHelper helper) {
+        ProtectionProbe.install();
+        sealOnChest(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SealSettingsGameTests.standNear(helper, player, 2);
+        BlockPos seal = helper.absolutePos(SEAL_POS);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 4));
+        player.setShiftKeyDown(false);
+
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(seal), Direction.EAST, seal, false);
+        player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.containerMenu instanceof ChestMenu, "A plain click should open the chest behind the seal, menu is " + player.containerMenu);
+        helper.assertTrue(player.getOffhandItem().getCount() == 4, "A plain click should not use the offhand item");
         helper.succeed();
     }
 

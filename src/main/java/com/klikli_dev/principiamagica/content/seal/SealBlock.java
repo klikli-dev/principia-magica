@@ -32,6 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import org.jspecify.annotations.Nullable;
 
@@ -142,6 +143,47 @@ public class SealBlock extends BaseEntityBlock {
         }
 
         return level.getBlockState(containerHit.getBlockPos()).useItemOn(stack, level, player, hand, containerHit);
+    }
+
+    /**
+     * A sneak-click with an empty main hand on a seal opens its settings while the offhand holds an item. Vanilla suppresses the seal's block use
+     * while sneaking with an item in either hand, so the offhand item would take the click instead: a torch placed, a shield raised, food eaten.
+     * <p>
+     * The main hand's use comes first, on the client and on the server, and a use that succeeds there ends the click, so the offhand is never
+     * tried. The event is cancelled on both sides for that reason: the client only predicts the click, and the server opens the settings once.
+     * A denied click is consumed without effect, the same as a denied click on the seal's container.
+     * <p>
+     * Only this case is taken. Otherwise vanilla decides: a main hand item, no sneak, no offhand item, and spectators. The handler listens last,
+     * so a protection that cancels the click first is seen, and it is not invoked for a cancelled click.
+     */
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+
+        Player player = event.getEntity();
+        if (player.isSpectator() || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || player.getOffhandItem().isEmpty()) {
+            return;
+        }
+
+        Level level = player.level();
+        BlockPos pos = event.getPos();
+        if (!(level.getBlockEntity(pos) instanceof SealBlockEntity seal)) {
+            return;
+        }
+
+        if (player instanceof ServerPlayer serverPlayer) {
+            Direction facing = level.getBlockState(pos).getValue(BlockStateProperties.HORIZONTAL_FACING);
+            if (SealClicks.mayOpenSettingsAfterClick(level, player, InteractionHand.MAIN_HAND, pos, facing)) {
+                seal.openSettings(serverPlayer);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            } else {
+                event.setCancellationResult(InteractionResult.CONSUME);
+            }
+        } else {
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+        event.setCanceled(true);
     }
 
     /**

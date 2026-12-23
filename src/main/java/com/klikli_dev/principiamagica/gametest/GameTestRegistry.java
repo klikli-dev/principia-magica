@@ -445,6 +445,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_DENIED_BY_PROTECTION_OPENS_NOTHING =
             TEST_FUNCTIONS.register("seal_sneak_denied_by_protection_opens_nothing", () -> SealClickGameTests::sneakDeniedByProtectionOpensNothing);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_OFFHAND_OPENS_SETTINGS =
+            TEST_FUNCTIONS.register("seal_sneak_offhand_opens_settings", () -> SealClickGameTests::sneakWithOffhandItemOpensSettings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_OFFHAND_DENIED_OPENS_NOTHING =
+            TEST_FUNCTIONS.register("seal_sneak_offhand_denied_opens_nothing", () -> SealClickGameTests::sneakWithOffhandItemDeniedOpensNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_MAIN_HAND_ITEM_IS_UNAFFECTED =
+            TEST_FUNCTIONS.register("seal_sneak_main_hand_item_is_unaffected", () -> SealClickGameTests::sneakWithMainHandItemIsUnaffected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PLAIN_CLICK_OFFHAND_OPENS_CHEST =
+            TEST_FUNCTIONS.register("seal_plain_click_offhand_opens_chest", () -> SealClickGameTests::plainClickWithOffhandItemStillOpensChest);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONFIG_CODEC_ROUND_TRIP =
             TEST_FUNCTIONS.register("seal_config_codec_round_trip", () -> SealBlockGameTests::sealConfigCodecRoundTrip);
 
@@ -2815,6 +2827,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_HELD_MENU_SHOWS_ITS_OWN_CONFIG, environment, structure, 100, 0);
         registerTest(event, SEAL_SNEAK_ON_PLACED_MAY_OPEN_SETTINGS, environment, structure, 100, 0);
         registerTest(event, SEAL_SNEAK_DENIED_BY_PROTECTION_OPENS_NOTHING, environment, structure, 100, 0);
+        // The offhand clicks get a batch of their own. The golem batch runs golems whose work animations are sent to every mock player tracking
+        // them, and a mock player cannot receive those packets; batches run one after another, so these mock players are never tracked by a golem.
+        var offhandClicks = event.registerEnvironment(PrincipiaMagica.loc("seal_offhand_clicks"));
+        registerTest(event, SEAL_SNEAK_OFFHAND_OPENS_SETTINGS, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_OFFHAND_DENIED_OPENS_NOTHING, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_MAIN_HAND_ITEM_IS_UNAFFECTED, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_PLAIN_CLICK_OFFHAND_OPENS_CHEST, offhandClicks, structure, 100, 0);
         registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);

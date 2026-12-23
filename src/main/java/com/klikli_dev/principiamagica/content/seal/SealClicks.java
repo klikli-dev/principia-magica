@@ -55,6 +55,22 @@ public final class SealClicks {
     }
 
     /**
+     * Checks the opening of a placed seal's settings from a click whose right-click event on the seal has already been posted and has passed, see
+     * {@link SealBlock#onRightClickBlock}. The seal's own event is not posted again, since that would be the event being handled; the level's check
+     * for the seal and the container behind it are made as in {@link #mayOpenSettings}.
+     *
+     * @return true if the settings may be opened
+     */
+    public static boolean mayOpenSettingsAfterClick(Level level, Player player, InteractionHand hand, BlockPos sealPos, Direction facing) {
+        if (!level.mayInteract(player, sealPos)) {
+            return false;
+        }
+
+        BlockHitResult sealHit = new BlockHitResult(Vec3.atCenterOf(sealPos), facing, sealPos, false);
+        return mayForward(level, player, hand, supportHit(sealPos, facing, sealHit));
+    }
+
+    /**
      * Checks a click on the container position before it is forwarded to the container. The level's interaction check decides first, then the
      * NeoForge right-click event, which protection mods cancel, is fired for the container's position.
      *
