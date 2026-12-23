@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "B": "minecraft:brick",
-    "P": "minecraft:oak_planks"
+    "P": "#minecraft:planks"
   },
   "pattern": [
     "BBB",
