@@ -6,6 +6,8 @@ package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
@@ -13,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 
 import java.util.List;
@@ -91,8 +94,33 @@ public final class CraftingJob implements GolemJob {
         return new WorkTargetFinder((level, golem, pos) -> false, (level, golem, pos) -> Optional.empty());
     }
 
+    /**
+     * Without a written tablet, or with a tablet whose recipe is gone, the golem cannot craft. Without storage it has nothing to craft from. The
+     * other reasons (no stock target, missing ingredients, no room) come from the behaviours, which report them while they run.
+     */
+    @Override
+    public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
+        TabletRecipe tablet = RecipeTabletItem.recipeOf(golem.getTablet());
+        if (tablet.isBlankPattern() || tablet.recipe().isEmpty()) {
+            return Optional.of(GolemStatus.NO_RECIPE);
+        }
+
+        if (TabletRecipes.stillResolves(level, tablet).isEmpty()) {
+            return Optional.of(GolemStatus.RECIPE_GONE);
+        }
+
+        if (golem.getWorkplace(level).map(workplace -> workplace.links().isEmpty()).orElse(true)) {
+            return Optional.of(GolemStatus.NO_STORAGE);
+        }
+
+        return Optional.empty();
+    }
+
+    /**
+     * Deliver first, then craft, gather and return the pouch: see the behaviours. A run goes through gather, craft and deliver in that order.
+     */
     @Override
     public List<BehaviorControl<? super GolemEntity>> createJobBehaviours() {
-        return List.of();
+        return List.of(new DeliverCrafted(), new CraftOnce(), new GatherIngredients(), new ReturnLeftovers());
     }
 }

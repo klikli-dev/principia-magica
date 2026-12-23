@@ -13,9 +13,13 @@ import com.klikli_dev.principiamagica.content.golem.ai.GolemAi;
 import com.klikli_dev.principiamagica.content.golem.ai.GolemPathNavigation;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SupplyWantCache;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
@@ -107,6 +111,19 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      * The member id a loaded golem was listed under. If the golem's id changed since (e.g. a dimension change), the storage is updated on the next tick.
      */
     private @Nullable UUID listedMember;
+    /**
+     * The Recipe Tablet in the golem's tablet slot, a stack of one, or empty. Server state, saved with the golem, not synced. It is not carried
+     * in the hand, the back or the extra stacks, so it never competes with the storage job.
+     */
+    private ItemStack tablet = ItemStack.EMPTY;
+    /**
+     * The crafting pouch: the ingredients, results and remainders of the crafting golem. Server state, saved with the golem.
+     */
+    private final CraftPouch pouch = new CraftPouch();
+    /**
+     * The crafting run the golem is in, or null. Server state, saved with the golem.
+     */
+    private @Nullable CraftRun craftRun;
 
     public GolemEntity(EntityType<? extends GolemEntity> type, Level level) {
         super(type, level);
@@ -173,8 +190,17 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         } else {
             this.regenerate();
             this.reconcileSharedMember();
+            // A run restored from a save or a pickup gets its claim back here: the claim is keyed by the golem's id.
+            if (this.craftRun != null && this.tickCount % CLAIM_SYNC_TICKS == 0) {
+                this.syncCraftClaim();
+            }
         }
     }
+
+    /**
+     * How often a running golem re-writes its claim, so a claim restored from a save or a pickup is back in its storage.
+     */
+    private static final int CLAIM_SYNC_TICKS = 20;
 
     /**
      * A golem that was listed as a member under another id, e.g. because it came through a dimension change with a new id, is listed under its
@@ -452,8 +478,73 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         boolean permanent = reason == Entity.RemovalReason.KILLED || (reason == Entity.RemovalReason.DISCARDED && !this.pickedUp);
         if (permanent) {
             this.leaveSharedStorage();
+        } else if (this.pickedUp && this.level() instanceof ServerLevel level) {
+            // A picked up golem keeps its membership, and its run goes with it into the golem item. Its claim is keyed by this id, so it is released here.
+            this.sharedStorage().ifPresent(storage -> SharedStorages.of(level).clearClaim(storage, this.getUUID()));
         }
         super.remove(reason);
+    }
+
+    /**
+     * @return a copy of the Recipe Tablet in the tablet slot, or empty if the golem holds none
+     */
+    public ItemStack getTablet() {
+        return this.tablet.copy();
+    }
+
+    /**
+     * Sets the tablet slot to one tablet of the stack, or empties it. A stack of several tablets keeps the rest with the caller.
+     */
+    public void setTablet(ItemStack stack) {
+        this.tablet = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+    }
+
+    /**
+     * @return the crafting pouch. The pouch is the golem's own state: changes to it are seen by the golem at once.
+     */
+    public CraftPouch getPouch() {
+        return this.pouch;
+    }
+
+    /**
+     * @return the crafting run the golem is in, or null
+     */
+    public @Nullable CraftRun getCraftRun() {
+        return this.craftRun;
+    }
+
+    /**
+     * Sets the crafting run, or ends it with null. The golem's claim in its shared storage follows the run, see {@link #syncCraftClaim}.
+     */
+    public void setCraftRun(@Nullable CraftRun run) {
+        this.craftRun = run;
+        this.syncCraftClaim();
+    }
+
+    /**
+     * Ends the crafting run, if any. The items of the run stay in the pouch, which the golem returns to storage.
+     */
+    public void endCraftRun() {
+        this.setCraftRun(null);
+    }
+
+    /**
+     * Writes the golem's claim into its shared storage: the run's claim while a run is open, nothing once it ends. A golem that is not a member of a
+     * shared storage keeps its claim in its run only, so this does nothing for it.
+     */
+    public void syncCraftClaim() {
+        if (!(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        this.sharedStorage().ifPresent(storage -> {
+            SharedStorages data = SharedStorages.of(level);
+            if (this.craftRun == null) {
+                data.clearClaim(storage, this.getUUID());
+            } else {
+                data.setClaim(storage, this.getUUID(), this.craftRun.claim(this.pouch));
+            }
+        });
     }
 
     /**
@@ -810,7 +901,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     public ItemStack toItemStack() {
         ItemStack stack = GolemItem.createStack(this.getSpec());
         GolemStorage storage = GolemStorage.capture(this);
-        if (storage.itemCount() > 0) {
+        if (storage.hasContents()) {
             stack.set(DataComponentRegistry.GOLEM_STORAGE.get(), storage);
         }
         return stack;
@@ -862,6 +953,13 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         drops.addAll(this.extraCarry);
         this.extraCarry.replaceAll(stack -> ItemStack.EMPTY);
 
+        // The tablet and the pouch are kept by the golem until now, so death returns them too. The run ends: its claim goes with the golem.
+        this.endCraftRun();
+        drops.add(this.tablet);
+        this.tablet = ItemStack.EMPTY;
+        drops.addAll(this.pouch.stacks());
+        this.pouch.clear();
+
         this.getSpec().job().ifPresent(job -> drops.add(AxiomItem.createStack(job, this.getSpec().imbuement().orElse(null))));
 
         for (ItemStack stack : drops) {
@@ -884,6 +982,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     public void installJob(Holder<GolemJob> job, @Nullable Imbuement imbuement, @Nullable ServerPlayer player) {
         boolean wasPurposeless = this.getSpec().job().isEmpty();
+        // A run belongs to the crafting job: a new job ends it, and the pouch stays with the golem.
+        this.endCraftRun();
         this.setSpec(this.getSpec().withJob(job, imbuement));
 
         if (wasPurposeless && this.level() instanceof ServerLevel level) {
@@ -912,6 +1012,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         }
 
         ItemStack axiom = AxiomItem.createStack(job.get(), this.getSpec().imbuement().orElse(null));
+        // Removing the axiom ends a crafting run. The tablet and the pouch stay with the golem, so no item is lost.
+        this.endCraftRun();
         this.setSpec(this.getSpec().withoutJob());
         if (this.getMode() != GolemMode.FOLLOW) {
             this.setMode(GolemMode.STAY);
@@ -933,6 +1035,25 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         player.sendOverlayMessage(Component.translatable("message.principiamagica.golem.job_removed"));
     }
 
+    /**
+     * Gives the golem a Recipe Tablet. A tablet already in the slot is replaced: the pouch goes back to the storage first, and if the storage cannot
+     * take all of it the swap is refused. The run ends with the old tablet. The old tablet goes back to the player.
+     */
+    private void giveTablet(ServerPlayer player, ItemStack held) {
+        if (!this.tablet.isEmpty() && this.level() instanceof ServerLevel level && !CraftPlanning.returnAll(level, this)) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.golem.pouch_not_empty"));
+            return;
+        }
+
+        ItemStack previous = this.tablet;
+        this.endCraftRun();
+        this.setTablet(held.split(1));
+        if (!previous.isEmpty()) {
+            player.getInventory().placeItemBackInInventory(previous);
+        }
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.golem.tablet_given"));
+    }
+
     private void openGolemMenu(ServerPlayer player) {
         player.openMenu(
                 new SimpleMenuProvider((containerId, inventory, menuPlayer) -> new GolemMenu(containerId, inventory, this.getId()), this.getDisplayName()),
@@ -948,6 +1069,13 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         }
 
         ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof RecipeTabletItem && player.getUUID().equals(this.getOwnerUUID())) {
+            if (!this.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+                this.giveTablet(serverPlayer, held);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         if (!held.isEmpty()) {
             if (!this.isTool(held) || !player.getUUID().equals(this.getOwnerUUID())) {
                 return super.mobInteract(player, hand);
@@ -1017,6 +1145,15 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (this.extraCarry.stream().anyMatch(stack -> !stack.isEmpty())) {
             output.store("ExtraCarry", ItemStack.OPTIONAL_CODEC.listOf(), this.extraCarry);
         }
+        if (!this.tablet.isEmpty()) {
+            output.store("Tablet", ItemStack.CODEC, this.tablet);
+        }
+        if (!this.pouch.isEmpty()) {
+            output.store("CraftPouch", CraftPouch.CODEC, this.pouch);
+        }
+        if (this.craftRun != null) {
+            output.store("CraftRun", CraftRun.CODEC, this.craftRun);
+        }
     }
 
     @Override
@@ -1035,5 +1172,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         });
         input.read("BackItem", ItemStack.CODEC).ifPresent(this::setBackItem);
         input.read("ExtraCarry", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(this::setExtraCarry);
+        // Saves from before crafting have none of these: the golem starts with an empty slot, pouch and no run.
+        input.read("Tablet", ItemStack.CODEC).ifPresent(this::setTablet);
+        input.read("CraftPouch", CraftPouch.CODEC).ifPresent(this.pouch::replaceWith);
+        input.read("CraftRun", CraftRun.CODEC).ifPresent(run -> this.craftRun = run);
     }
 }

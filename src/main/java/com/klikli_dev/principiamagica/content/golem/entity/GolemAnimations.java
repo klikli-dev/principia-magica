@@ -28,6 +28,7 @@ public final class GolemAnimations {
     private static final RawAnimation HOE_TILL_ANIM = RawAnimation.begin().thenPlay("animation.golem.hoe_till");
     private static final RawAnimation STOW_ANIM = RawAnimation.begin().thenPlay("animation.golem.stow");
     private static final RawAnimation UNSTOW_ANIM = RawAnimation.begin().thenPlay("animation.golem.unstow");
+    private static final RawAnimation CRAFT_SIT_ANIM = RawAnimation.begin().thenLoop("animation.golem.craft_sitting");
 
     /**
      * The triggerable animation that moves the tool from the hand to the back.
@@ -72,6 +73,11 @@ public final class GolemAnimations {
      * The body animation: idle or walk, with the carrying variants while the golem holds an item between its hands.
      */
     private static PlayState baseAnimationHandler(AnimationTest<GolemEntity> test) {
+        // A crafting golem sits down while it crafts, and stands up to walk to its next container.
+        if (test.animatable().getTask().type() == GolemTask.TaskType.CRAFT && !test.isMoving()) {
+            return test.setAndContinue(CRAFT_SIT_ANIM);
+        }
+
         boolean carrying = test.animatable().isCarrying();
         RawAnimation animation;
         if (carrying) {

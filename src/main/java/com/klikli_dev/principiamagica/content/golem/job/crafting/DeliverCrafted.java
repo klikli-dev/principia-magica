@@ -1,0 +1,109 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.job.crafting;
+
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
+import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Puts the results of a finished batch into the container the run is for. The run ends when the pouch holds no more results of it. A full
+ * container keeps the results in the pouch, with the status "no room", until it has room.
+ * <p>
+ * If the container is gone, the run ends at once: its results stay in the pouch and go back to the storage with the other leftovers.
+ */
+public class DeliverCrafted extends MoveToAndInteract {
+
+    public DeliverCrafted() {
+        super(Map.of(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), MemoryStatus.VALUE_ABSENT), 1.0F);
+    }
+
+    @Override
+    protected GolemTask.TaskType taskType() {
+        return GolemTask.TaskType.DELIVER;
+    }
+
+    @Override
+    protected ItemStack displayItem(ServerLevel level, GolemEntity golem, BlockPos target) {
+        return blockItem(level, target);
+    }
+
+    @Override
+    protected BlockPos approachPos(ServerLevel level, GolemEntity golem, BlockPos target) {
+        return ContainerAccess.standBeside(level, golem, target);
+    }
+
+    @Override
+    protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
+        CraftRun run = golem.getCraftRun();
+        if (run == null || run.stage() != CraftStage.DELIVER) {
+            return Optional.empty();
+        }
+
+        if (golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result())) == 0) {
+            golem.endCraftRun();
+            return Optional.empty();
+        }
+
+        Optional<StorageContainer> stock = CraftPlanning.stockOf(level, golem, run.purpose());
+        if (stock.isEmpty()) {
+            golem.endCraftRun();
+            return Optional.empty();
+        }
+
+        return stock.map(StorageContainer::pos);
+    }
+
+    @Override
+    protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        CraftRun run = golem.getCraftRun();
+        return run != null && run.stage() == CraftStage.DELIVER && level.isLoaded(pos)
+                && CraftPlanning.stockOf(level, golem, run.purpose()).isPresent();
+    }
+
+    @Override
+    protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        CraftRun run = golem.getCraftRun();
+        Optional<StorageContainer> stock = run == null ? Optional.empty() : CraftPlanning.stockOf(level, golem, run.purpose());
+        if (run == null || stock.isEmpty()) {
+            return;
+        }
+
+        int moved = CraftPlanning.deliverInto(level, stock.get(), golem.getPouch(), run.result());
+        if (moved > 0) {
+            if (golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result())) == 0) {
+                golem.endCraftRun();
+            } else {
+                golem.syncCraftClaim();
+            }
+            return;
+        }
+
+        golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+        golem.reportBlocker(GolemStatus.NO_ROOM);
+    }
+
+    /**
+     * The stock container has no room for the results right now, so the golem waits and rescans later.
+     */
+    @Override
+    protected void onNoTarget(ServerLevel level, GolemEntity golem) {
+        CraftRun run = golem.getCraftRun();
+        if (run != null && run.stage() == CraftStage.DELIVER) {
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+        }
+    }
+}

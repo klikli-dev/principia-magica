@@ -5,53 +5,79 @@
 package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * One run of a golem: the item it crafts for a container, and how many of it the container still has to receive from this run.
+ * One run of a crafting golem: a batch of crafts of the tablet's recipe, for a purpose. The stages are gather, craft and deliver, in that order.
  * <p>
- * The run is a claim on the container's stock. While a run is open, the items it still has to deliver count as stock for the container, so
- * another golem of the same shared storage does not craft the same items again. The claim is released when the run ends.
+ * The run's claim on the stock is the results it still owes: the results of the crafts left plus the results held in the pouch, see
+ * {@link #remaining}. Other golems of a shared storage count the claim as stock, so they do not craft the same items again.
  *
- * @param target    the canonical position of the container the results go to
- * @param result    the item the run crafts, a stack of one
- * @param remaining how many items of the result the run still has to deliver to the target
+ * @param stage   the stage the run is in
+ * @param purpose what the crafted items are for, see {@link CraftPurpose}
+ * @param result  the item one craft makes, with the count of one craft
+ * @param crafts  how many crafts are left in the batch
  */
-public record CraftRun(BlockPos target, ItemStack result, int remaining) {
+public record CraftRun(CraftStage stage, CraftPurpose purpose, ItemStack result, int crafts) {
+
+    /**
+     * The most crafts a saved run can have left. A batch is at most {@link CraftPlanning#BATCH_MAX}, the bound only guards decoding.
+     */
+    public static final int MAX_CRAFTS = 64;
 
     public static final Codec<CraftRun> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            BlockPos.CODEC.fieldOf("target").forGetter(CraftRun::target),
-            ItemStack.CODEC.fieldOf("result").forGetter(CraftRun::result),
-            Codec.INT.fieldOf("remaining").forGetter(CraftRun::remaining)
+            CraftStage.CODEC.fieldOf("stage").forGetter(CraftRun::stage),
+            CraftPurpose.CODEC.fieldOf("purpose").forGetter(CraftRun::purpose),
+            ItemStack.CODEC.validate(stack -> stack.isEmpty()
+                            ? DataResult.error(() -> "A craft run needs a result")
+                            : DataResult.success(stack))
+                    .fieldOf("result").forGetter(CraftRun::result),
+            Codec.intRange(0, MAX_CRAFTS).fieldOf("crafts").forGetter(CraftRun::crafts)
     ).apply(instance, CraftRun::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CraftRun> STREAM_CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, CraftRun::target,
-            ItemStack.STREAM_CODEC, CraftRun::result,
-            ByteBufCodecs.VAR_INT, CraftRun::remaining,
+            CraftStage.STREAM_CODEC, CraftRun::stage,
+            CraftPurpose.STREAM_CODEC, CraftRun::purpose,
+            ItemStack.OPTIONAL_STREAM_CODEC, CraftRun::result,
+            ByteBufCodecs.VAR_INT, CraftRun::crafts,
             CraftRun::new
     );
 
     public CraftRun {
-        result = result.copyWithCount(1);
+        result = result.copyWithCount(Math.max(1, result.getCount()));
+        crafts = Math.max(0, Math.min(MAX_CRAFTS, crafts));
     }
 
     /**
-     * @return the run with the given number of items still to deliver
+     * @return the run in another stage
      */
-    public CraftRun withRemaining(int newRemaining) {
-        return new CraftRun(this.target, this.result, Math.max(0, newRemaining));
+    public CraftRun withStage(CraftStage newStage) {
+        return new CraftRun(newStage, this.purpose, this.result, this.crafts);
     }
 
     /**
-     * @return true if the run has nothing left to deliver, so it is finished and its claim ends
+     * @return the run with another number of crafts left
      */
-    public boolean isFinished() {
-        return this.remaining <= 0;
+    public CraftRun withCrafts(int newCrafts) {
+        return new CraftRun(this.stage, this.purpose, this.result, newCrafts);
+    }
+
+    /**
+     * @return the results the run still owes: the results of the crafts left, plus the results of this kind held in the pouch
+     */
+    public int remaining(CraftPouch pouch) {
+        return this.crafts * this.result.getCount() + pouch.count(stack -> ItemStack.isSameItemSameComponents(stack, this.result));
+    }
+
+    /**
+     * @return the claim the run makes on the stock of its purpose, see {@link CraftClaim}
+     */
+    public CraftClaim claim(CraftPouch pouch) {
+        return new CraftClaim(this.purpose.container(), this.result, this.remaining(pouch));
     }
 }

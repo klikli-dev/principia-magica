@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workplace.shared;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -91,10 +92,40 @@ public class SharedStorages extends SavedData {
     }
 
     /**
+     * @return the crafting claims of the storage per member golem, a copy. Empty if no storage has this id.
+     */
+    public Map<UUID, CraftClaim> claims(UUID storage) {
+        Storage found = this.storages.get(storage);
+        return found == null ? Map.of() : Map.copyOf(found.claims);
+    }
+
+    /**
+     * Sets the claim of a member, see {@link CraftClaim}. Does nothing if the storage does not exist or the golem is not a member, so a claim never
+     * outlives its membership. Only saves when the claim changed.
+     */
+    public void setClaim(UUID storage, UUID member, CraftClaim claim) {
+        Storage found = this.storages.get(storage);
+        if (found != null && found.members.contains(member) && !claim.equals(found.claims.get(member))) {
+            found.claims.put(member, claim);
+            this.setDirty();
+        }
+    }
+
+    /**
+     * Removes the claim of a member, if it has one.
+     */
+    public void clearClaim(UUID storage, UUID member) {
+        Storage found = this.storages.get(storage);
+        if (found != null && found.claims.remove(member) != null) {
+            this.setDirty();
+        }
+    }
+
+    /**
      * Creates a storage with the given links, dimension and first member. Replaces a storage with the same id.
      */
     public void create(UUID storage, ResourceKey<Level> dimension, List<ContainerLink> links, UUID firstMember) {
-        Storage created = new Storage(List.copyOf(links), new LinkedHashSet<>(Set.of(firstMember)), dimension, 0);
+        Storage created = new Storage(List.copyOf(links), new LinkedHashSet<>(Set.of(firstMember)), dimension, 0, new HashMap<>());
         this.storages.put(storage, created);
         this.setDirty();
     }
@@ -134,6 +165,8 @@ public class SharedStorages extends SavedData {
             return false;
         }
 
+        // A golem that leaves releases its claim: its run no longer counts as stock.
+        found.claims.remove(golem);
         if (found.members.isEmpty()) {
             this.storages.remove(storage);
             this.setDirty();
@@ -155,6 +188,10 @@ public class SharedStorages extends SavedData {
 
         found.members.remove(oldMember);
         found.members.add(newMember);
+        CraftClaim claim = found.claims.remove(oldMember);
+        if (claim != null) {
+            found.claims.put(newMember, claim);
+        }
         this.changed(found);
     }
 
@@ -166,14 +203,22 @@ public class SharedStorages extends SavedData {
     private static SharedStorages fromEntries(List<Entry> entries) {
         SharedStorages data = new SharedStorages();
         for (Entry entry : entries) {
-            data.storages.put(entry.id(), new Storage(List.copyOf(entry.links()), new LinkedHashSet<>(entry.members()), entry.dimension(), 0));
+            // Claims of members that are not listed any more are dropped, as a claim belongs to a member
+            Map<UUID, CraftClaim> claims = new HashMap<>();
+            entry.claims().forEach((member, claim) -> {
+                if (entry.members().contains(member)) {
+                    claims.put(member, claim);
+                }
+            });
+            data.storages.put(entry.id(), new Storage(List.copyOf(entry.links()), new LinkedHashSet<>(entry.members()), entry.dimension(), 0, claims));
         }
         return data;
     }
 
     private static List<Entry> toEntries(SharedStorages data) {
         return data.storages.entrySet().stream()
-                .map(entry -> new Entry(entry.getKey(), entry.getValue().links, List.copyOf(entry.getValue().members), entry.getValue().dimension))
+                .map(entry -> new Entry(entry.getKey(), entry.getValue().links, List.copyOf(entry.getValue().members), entry.getValue().dimension,
+                        Map.copyOf(entry.getValue().claims)))
                 .toList();
     }
 
@@ -184,13 +229,15 @@ public class SharedStorages extends SavedData {
         private List<ContainerLink> links;
         private final Set<UUID> members;
         private final ResourceKey<Level> dimension;
+        private final Map<UUID, CraftClaim> claims;
         private long revision;
 
-        private Storage(List<ContainerLink> links, Set<UUID> members, ResourceKey<Level> dimension, long revision) {
+        private Storage(List<ContainerLink> links, Set<UUID> members, ResourceKey<Level> dimension, long revision, Map<UUID, CraftClaim> claims) {
             this.links = links;
             this.members = members;
             this.dimension = dimension;
             this.revision = revision;
+            this.claims = claims;
         }
 
         private List<ContainerLink> links() {
@@ -202,12 +249,13 @@ public class SharedStorages extends SavedData {
         }
     }
 
-    private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension) {
+    private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension, Map<UUID, CraftClaim> claims) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Entry::id),
                 ContainerLink.CODEC.listOf().fieldOf("links").forGetter(Entry::links),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Entry::members),
-                Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(Entry::dimension)
+                Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(Entry::dimension),
+                Codec.unboundedMap(UUIDUtil.CODEC, CraftClaim.CODEC).optionalFieldOf("claims", Map.of()).forGetter(Entry::claims)
         ).apply(instance, Entry::new));
     }
 }

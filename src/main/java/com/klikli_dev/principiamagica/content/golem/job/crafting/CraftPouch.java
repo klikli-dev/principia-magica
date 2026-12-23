@@ -66,6 +66,23 @@ public final class CraftPouch {
         return new CraftPouch(this.stacks());
     }
 
+    /**
+     * Replaces every slot with a copy of the other pouch's slots.
+     */
+    public void replaceWith(CraftPouch other) {
+        List<ItemStack> copy = other.stacks();
+        for (int index = 0; index < SIZE; index++) {
+            this.slots.set(index, copy.get(index));
+        }
+    }
+
+    /**
+     * Empties every slot.
+     */
+    public void clear() {
+        this.slots.replaceAll(stack -> ItemStack.EMPTY);
+    }
+
     public ItemStack get(int index) {
         return this.slots.get(index);
     }
@@ -76,6 +93,13 @@ public final class CraftPouch {
 
     public boolean isEmpty() {
         return this.slots.stream().allMatch(ItemStack::isEmpty);
+    }
+
+    /**
+     * @return true if every slot holds a stack, so nothing new fits unless it merges
+     */
+    public boolean isFull() {
+        return this.slots.stream().noneMatch(ItemStack::isEmpty);
     }
 
     /**

@@ -48,4 +48,20 @@ public class MemoryModuleTypeRegistry {
      */
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> STORAGE_INTAKE_COOLDOWN = MEMORY_MODULE_TYPES.register("storage_intake_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Map<BlockPos, Integer>>> SAPLING_BONEMEAL_ATTEMPTS = MEMORY_MODULE_TYPES.register("sapling_bonemeal_attempts", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * Set when the crafting golem found nothing to gather, or could not gather. Each crafting behaviour has its own cooldown, so a stuck behaviour does not hold back the others.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_GATHER_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_gather_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * Set when the crafting golem could not craft right now, e.g. no room in the pouch for the result.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_CRAFT_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_craft_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * Set when the crafting golem found nothing to deliver to, or could not deliver. Only set while a run is in its deliver stage.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_DELIVER_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_deliver_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * Set when the crafting golem found nothing to return its pouch to, so it rescans only now and then.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_RETURN_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_return_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
 }

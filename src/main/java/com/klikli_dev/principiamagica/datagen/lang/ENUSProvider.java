@@ -728,6 +728,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_task.principiamagica.gather", "Gathering %s");
         this.add("golem_task.principiamagica.work_area", "the work area");
         this.add("message.principiamagica.golem.slots_full", "Both of the golem's slots are full");
+        this.add("message.principiamagica.golem.pouch_not_empty", "The golem's pouch does not fit into its storage. Make room first.");
+        this.add("message.principiamagica.golem.tablet_given", "The golem has the recipe tablet");
         this.add("golem_status.principiamagica.ok", "Working");
         this.add("golem_status.principiamagica.no_purpose", "Purposeless");
         this.add("golem_status.principiamagica.no_zone", "No work zone");
