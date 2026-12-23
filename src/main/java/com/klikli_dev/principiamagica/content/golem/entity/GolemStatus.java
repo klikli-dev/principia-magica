@@ -14,6 +14,10 @@ import java.util.Locale;
 public enum GolemStatus {
     OK,
     NO_PURPOSE,
+    /**
+     * The golem is in another dimension than the one its container links were made in. The links stay stored, but are not used here.
+     */
+    OTHER_DIMENSION,
     NO_ZONE,
     /**
      * The storage job has no sorted or catch-all container linked that it can use.
@@ -65,7 +69,7 @@ public enum GolemStatus {
             case OK -> Severity.OK;
             case NO_PURPOSE -> Severity.IDLE;
             case MISSING_TOOL, NEEDS_SUPPLIES -> Severity.WARNING;
-            case NO_ZONE, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL -> Severity.PROBLEM;
+            case NO_ZONE, OTHER_DIMENSION, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL -> Severity.PROBLEM;
         };
     }
 

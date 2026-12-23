@@ -43,6 +43,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -53,6 +54,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
@@ -93,6 +95,18 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     private final SupplyWantCache supplyWants = new SupplyWantCache();
     private WorkplaceSource workplaceSource = new WorkplaceSource.Inline(Workplace.EMPTY);
     private @Nullable BlockPos openedContainerPos;
+    /**
+     * The dimension the golem's own container links were made in. Links are inactive in any other dimension. Null for links saved before this existed.
+     */
+    private @Nullable ResourceKey<Level> linkDimension;
+    /**
+     * Set while the golem is picked up with the stylus. A picked up golem is still a member of its shared storage.
+     */
+    private boolean pickedUp;
+    /**
+     * The member id a loaded golem was listed under. If the golem's id changed since (e.g. a dimension change), the storage is updated on the next tick.
+     */
+    private @Nullable UUID listedMember;
 
     public GolemEntity(EntityType<? extends GolemEntity> type, Level level) {
         super(type, level);
@@ -158,6 +172,23 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             this.updateToolDisplay();
         } else {
             this.regenerate();
+            this.reconcileSharedMember();
+        }
+    }
+
+    /**
+     * A golem that was listed as a member under another id, e.g. because it came through a dimension change with a new id, is listed under its
+     * current id. Runs once after loading.
+     */
+    private void reconcileSharedMember() {
+        if (this.listedMember == null) {
+            return;
+        }
+
+        UUID listed = this.listedMember;
+        this.listedMember = null;
+        if (!listed.equals(this.getUUID()) && this.sharedStorage().isPresent() && this.level() instanceof ServerLevel level) {
+            SharedStorages.of(level).replaceMember(this.sharedStorage().get(), listed, this.getUUID());
         }
     }
 
@@ -279,9 +310,16 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
     /**
      * @return the workplace the golem works with. A member of a shared storage reads the storage's links, but only if its job shares storage.
-     * Other jobs keep their own links.
+     * Other jobs keep their own links. Outside the dimension the links were made in, the container links are empty, see {@link #linksActive()}.
      */
     public Optional<Workplace> getWorkplace(ServerLevel level) {
+        return this.resolvedWorkplace(level).map(workplace -> this.linksActive() ? workplace : workplace.withLinks(List.of()));
+    }
+
+    /**
+     * @return the workplace with all its container links, active or not. Used to carry the golem's links along, e.g. when it is picked up.
+     */
+    public Optional<Workplace> resolvedWorkplace(ServerLevel level) {
         if (this.workplaceSource instanceof WorkplaceSource.Shared shared && !this.usesSharedLinks()) {
             return Optional.of(shared.workplace());
         }
@@ -289,17 +327,53 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
+     * @return whether the golem's container links are active where it is. Links belong to the dimension they were made in: in another dimension
+     * the shared coordinates would name unrelated blocks, so the links stay stored but are not used until the golem is back.
+     */
+    public boolean linksActive() {
+        return this.linkDimension == null || this.linkDimension.equals(this.level().dimension());
+    }
+
+    /**
+     * @return the dimension the golem's container links were made in, or null if unknown
+     */
+    public @Nullable ResourceKey<Level> linkDimension() {
+        return this.linkDimension;
+    }
+
+    public void setLinkDimension(@Nullable ResourceKey<Level> dimension) {
+        this.linkDimension = dimension;
+    }
+
+    /**
      * Applies an edit. For a member whose job shares storage, the container links are written to the shared storage, so every member sees
      * them, and the golem's own copy keeps them too. Everything else is written to the golem's own copy.
      */
     public void updateWorkplace(UnaryOperator<Workplace> operator) {
+        // Edits see all links, active or not. While the links are inactive, an edit cannot change them, so a workplace built from the empty
+        // links of getWorkplace keeps the stored ones.
+        boolean active = this.linksActive();
         if (this.workplaceSource instanceof WorkplaceSource.Shared shared && this.usesSharedLinks() && this.level() instanceof ServerLevel level) {
-            Workplace updated = operator.apply(shared.resolve(level).orElse(shared.workplace()));
-            SharedStorages.of(level).setLinks(shared.storage(), updated.links());
+            Workplace current = shared.resolve(level).orElse(shared.workplace());
+            Workplace updated = operator.apply(current);
+            if (active) {
+                SharedStorages.of(level).setLinks(shared.storage(), updated.links());
+            } else {
+                updated = updated.withLinks(current.links());
+            }
             this.workplaceSource = new WorkplaceSource.Shared(shared.storage(), updated);
             return;
         }
-        this.workplaceSource = this.workplaceSource.update(operator);
+
+        this.workplaceSource = this.workplaceSource.update(current -> {
+            Workplace updated = operator.apply(current);
+            return active ? updated : updated.withLinks(current.links());
+        });
+
+        // Links made here belong to this dimension. Without links the dimension is free to take, so the golem adopts the current one.
+        if (this.linkDimension == null || this.workplaceSource.own().links().isEmpty()) {
+            this.linkDimension = this.level().dimension();
+        }
     }
 
     /**
@@ -317,21 +391,69 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * Makes this golem a member of the shared storage. Its own copy of the links becomes the given links.
+     * Makes this golem a member of the shared storage. Its own copy of the links becomes the given links, and its links take the storage's
+     * dimension. Does nothing to the member list if the storage is unknown, so the golem falls back to its copy.
      */
     public void attachSharedStorage(UUID storage, List<ContainerLink> lastKnownLinks) {
         this.workplaceSource = new WorkplaceSource.Shared(storage, this.workplaceSource.own().withLinks(lastKnownLinks));
+        if (this.level() instanceof ServerLevel level) {
+            SharedStorages data = SharedStorages.of(level);
+            data.dimension(storage).ifPresent(dimension -> this.linkDimension = dimension);
+            data.addMember(storage, this.getUUID());
+        }
     }
 
     /**
-     * Disconnects this golem from its shared storage. It keeps its own copy of the links, as the storage last had them, and its other
-     * state, so it keeps working with the same container links on its own.
+     * Disconnects this golem from its shared storage and removes it from the member list. It keeps its own copy of the links, as the storage last
+     * had them, and its other state, so it keeps working with the same container links on its own. A storage whose last member leaves is deleted.
      */
     public void leaveSharedStorage() {
-        if (this.workplaceSource instanceof WorkplaceSource.Shared) {
+        if (this.workplaceSource instanceof WorkplaceSource.Shared shared) {
             this.refreshSharedCopy();
+            if (this.level() instanceof ServerLevel level) {
+                SharedStorages.of(level).removeMember(shared.storage(), this.getUUID());
+            }
             this.workplaceSource = new WorkplaceSource.Inline(this.workplaceSource.own());
         }
+    }
+
+    /**
+     * @return the ids of all members of this golem's shared storage, including this golem. Empty if it is not a member.
+     */
+    public List<UUID> sharedMembers(ServerLevel level) {
+        return this.sharedStorage().map(storage -> SharedStorages.of(level).members(storage)).orElse(List.of());
+    }
+
+    /**
+     * @return the revision of this golem's shared storage, which changes on every edit of its links or members. 0 if it is not a member.
+     */
+    public long sharedRevision(ServerLevel level) {
+        return this.sharedStorage().map(storage -> SharedStorages.of(level).revision(storage)).orElse(0L);
+    }
+
+    /**
+     * Marks the golem as picked up with the stylus. Discarding it then does not count as a permanent removal, so it stays a member.
+     */
+    public void markPickedUp() {
+        this.pickedUp = true;
+    }
+
+    /**
+     * Death and permanent removal end the membership. Unloading, a dimension change and a stylus pickup do not: the golem stays a member.
+     */
+    @Override
+    public void die(DamageSource source) {
+        this.leaveSharedStorage();
+        super.die(source);
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        boolean permanent = reason == Entity.RemovalReason.KILLED || (reason == Entity.RemovalReason.DISCARDED && !this.pickedUp);
+        if (permanent) {
+            this.leaveSharedStorage();
+        }
+        super.remove(reason);
     }
 
     /**
@@ -871,7 +993,13 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         output.putString("Mode", this.getMode().name());
         this.refreshSharedCopy();
         output.store("Workplace", WorkplaceSource.CODEC, this.workplaceSource);
-        this.sharedStorage().ifPresent(storage -> output.store("SharedStorage", UUIDUtil.CODEC, storage));
+        this.sharedStorage().ifPresent(storage -> {
+            output.store("SharedStorage", UUIDUtil.CODEC, storage);
+            output.store("SharedMember", UUIDUtil.CODEC, this.listedMember != null ? this.listedMember : this.getUUID());
+        });
+        if (this.linkDimension != null) {
+            output.store("LinkDimension", Level.RESOURCE_KEY_CODEC, this.linkDimension);
+        }
         if (this.getOwnerUUID() != null) {
             output.store("Owner", UUIDUtil.CODEC, this.getOwnerUUID());
         }
@@ -895,7 +1023,11 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         input.read("Anchor", GlobalPos.CODEC).ifPresent(this::setAnchor);
         this.entityData.set(DATA_MODE, GolemMode.valueOf(input.getStringOr("Mode", GolemMode.WORK.name())).ordinal());
         input.read("Workplace", WorkplaceSource.CODEC).ifPresent(source -> this.workplaceSource = source);
-        input.read("SharedStorage", UUIDUtil.CODEC).ifPresent(storage -> this.workplaceSource = new WorkplaceSource.Shared(storage, this.workplaceSource.own()));
+        input.read("LinkDimension", Level.RESOURCE_KEY_CODEC).ifPresent(dimension -> this.linkDimension = dimension);
+        input.read("SharedStorage", UUIDUtil.CODEC).ifPresent(storage -> {
+            this.workplaceSource = new WorkplaceSource.Shared(storage, this.workplaceSource.own());
+            this.listedMember = input.read("SharedMember", UUIDUtil.CODEC).orElse(null);
+        });
         input.read("BackItem", ItemStack.CODEC).ifPresent(this::setBackItem);
         input.read("ExtraCarry", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(this::setExtraCarry);
     }

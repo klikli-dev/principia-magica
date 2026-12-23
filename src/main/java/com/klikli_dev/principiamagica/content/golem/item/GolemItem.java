@@ -19,6 +19,8 @@ import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression
 import com.klikli_dev.principiamagica.content.golem.spec.GolemMaterial;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -116,15 +118,19 @@ public class GolemItem extends Item implements GeoItem {
         golem.setHealth(golem.getMaxHealth());
         golem.setAnchor(GlobalPos.of(serverLevel.dimension(), pos));
 
+        // The links keep the dimension they were made in, so they stay inactive if the golem is placed in another one
+        golem.setLinkDimension(stack.get(DataComponentRegistry.GOLEM_LINK_DIMENSION.get()));
         Workplace stored = stack.get(DataComponentRegistry.GOLEM_WORKPLACE.get());
         if (stored != null) {
             golem.updateWorkplace(current -> StylusActions.forDimension(stored, serverLevel.dimension()));
         }
 
-        // A golem that was a member of a shared storage when it was picked up is a member again
-        UUID sharedStorage = stack.get(DataComponentRegistry.GOLEM_SHARED_STORAGE.get());
-        if (sharedStorage != null) {
-            golem.attachSharedStorage(sharedStorage, golem.getWorkplace(serverLevel).orElse(Workplace.EMPTY).links());
+        // A golem picked up while a member is a member again, under its new id. A storage that was deleted meanwhile is not joined, and the
+        // golem keeps its own copy of the links.
+        SharedMembership membership = stack.get(DataComponentRegistry.GOLEM_SHARED_STORAGE.get());
+        if (membership != null && SharedStorages.of(serverLevel).contains(membership.storage())) {
+            golem.attachSharedStorage(membership.storage(), golem.resolvedWorkplace(serverLevel).orElse(Workplace.EMPTY).links());
+            SharedStorages.of(serverLevel).replaceMember(membership.storage(), membership.member(), golem.getUUID());
         }
 
         GolemStorage storage = stack.get(DataComponentRegistry.GOLEM_STORAGE.get());

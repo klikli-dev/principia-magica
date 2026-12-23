@@ -9,37 +9,45 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * The container links of every shared storage, keyed by the storage's id. Golems that share a storage refer to it by id, and the links
- * are read and edited through the storage, so an edit through any member applies to all of them at once.
+ * The shared storages of the server. A storage holds the container links of its members, its dimension and the ids of its member golems.
+ * Golems that share a storage refer to it by id, and their links are read and edited through the storage, so an edit through any member
+ * applies to all of them at once.
  * <p>
- * Stored once for the whole server, in the overworld's saved data, because the links name positions in any dimension.
- * <p>
- * A storage that is missing (an unknown id, e.g. a golem moved to another world) is not an error: the golem falls back to its own last
- * known links, see {@link com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceSource.Shared}.
+ * Stored once for the whole server, in the overworld's saved data. A storage is deleted when its last member leaves or dies. A storage that
+ * is missing (an unknown id) is not an error: the golem falls back to its own last known links.
  */
 public class SharedStorages extends SavedData {
+
+    /**
+     * The saved form of all storages. Entries saved before members and dimensions existed load with no members in the overworld.
+     */
+    public static final Codec<SharedStorages> CODEC = Entry.CODEC.listOf().xmap(SharedStorages::fromEntries, SharedStorages::toEntries);
 
     public static final SavedDataType<SharedStorages> TYPE = new SavedDataType<>(
             PrincipiaMagica.loc("shared_storages"),
             SharedStorages::new,
-            Entry.CODEC.listOf().xmap(SharedStorages::fromEntries, SharedStorages::toEntries),
+            CODEC,
             DataFixTypes.SAVED_DATA_COMMAND_STORAGE
     );
 
-    private final Map<UUID, List<ContainerLink>> storages = new HashMap<>();
+    private final Map<UUID, Storage> storages = new HashMap<>();
 
     /**
      * @return the shared storages of the server, created empty if the server has none yet.
@@ -52,38 +60,154 @@ public class SharedStorages extends SavedData {
      * @return the links of the storage, or empty if no storage has this id
      */
     public Optional<List<ContainerLink>> links(UUID storage) {
-        return Optional.ofNullable(this.storages.get(storage));
+        return Optional.ofNullable(this.storages.get(storage)).map(Storage::links);
     }
 
     /**
-     * Sets the links of the storage, creating the storage if it is missing. Marks the data dirty only if the links changed.
+     * @return the dimension the storage's links are in, or empty if no storage has this id
      */
-    public void setLinks(UUID storage, List<ContainerLink> links) {
-        List<ContainerLink> copy = List.copyOf(links);
-        if (!Objects.equals(this.storages.get(storage), copy)) {
-            this.storages.put(storage, copy);
-            this.setDirty();
-        }
+    public Optional<ResourceKey<Level>> dimension(UUID storage) {
+        return Optional.ofNullable(this.storages.get(storage)).map(Storage::dimension);
+    }
+
+    /**
+     * @return the member golem ids of the storage, empty if no storage has this id
+     */
+    public List<UUID> members(UUID storage) {
+        Storage found = this.storages.get(storage);
+        return found == null ? List.of() : List.copyOf(found.members);
+    }
+
+    /**
+     * @return a counter that changes whenever the storage's links or members change. Open menus compare it to see if they need a sync.
+     */
+    public long revision(UUID storage) {
+        Storage found = this.storages.get(storage);
+        return found == null ? 0 : found.revision;
     }
 
     public boolean contains(UUID storage) {
         return this.storages.containsKey(storage);
     }
 
+    /**
+     * Creates a storage with the given links, dimension and first member. Replaces a storage with the same id.
+     */
+    public void create(UUID storage, ResourceKey<Level> dimension, List<ContainerLink> links, UUID firstMember) {
+        Storage created = new Storage(List.copyOf(links), new LinkedHashSet<>(Set.of(firstMember)), dimension, 0);
+        this.storages.put(storage, created);
+        this.setDirty();
+    }
+
+    /**
+     * Sets the links of the storage. Does nothing if no storage has this id, so a golem never creates an empty storage by editing. Marks the data
+     * dirty and bumps the revision only if the links changed.
+     */
+    public void setLinks(UUID storage, List<ContainerLink> links) {
+        Storage found = this.storages.get(storage);
+        List<ContainerLink> copy = List.copyOf(links);
+        if (found != null && !Objects.equals(found.links, copy)) {
+            found.links = copy;
+            this.changed(found);
+        }
+    }
+
+    /**
+     * Adds a member to the storage, if the storage exists and the golem is not a member yet.
+     */
+    public void addMember(UUID storage, UUID golem) {
+        Storage found = this.storages.get(storage);
+        if (found != null && found.members.add(golem)) {
+            this.changed(found);
+        }
+    }
+
+    /**
+     * Removes a member. A storage whose last member leaves is deleted. Removing a golem that is not a member does nothing, so an old save
+     * with no member list keeps its storage.
+     *
+     * @return whether the golem was a member
+     */
+    public boolean removeMember(UUID storage, UUID golem) {
+        Storage found = this.storages.get(storage);
+        if (found == null || !found.members.remove(golem)) {
+            return false;
+        }
+
+        if (found.members.isEmpty()) {
+            this.storages.remove(storage);
+            this.setDirty();
+        } else {
+            this.changed(found);
+        }
+        return true;
+    }
+
+    /**
+     * Replaces a member id, for example when a picked-up golem is placed again as a new entity with a new id. The new id is added even if the
+     * old one was not a member. Does nothing if the storage does not exist.
+     */
+    public void replaceMember(UUID storage, UUID oldMember, UUID newMember) {
+        Storage found = this.storages.get(storage);
+        if (found == null) {
+            return;
+        }
+
+        found.members.remove(oldMember);
+        found.members.add(newMember);
+        this.changed(found);
+    }
+
+    private void changed(Storage found) {
+        found.revision++;
+        this.setDirty();
+    }
+
     private static SharedStorages fromEntries(List<Entry> entries) {
         SharedStorages data = new SharedStorages();
-        entries.forEach(entry -> data.storages.put(entry.id(), List.copyOf(entry.links())));
+        for (Entry entry : entries) {
+            data.storages.put(entry.id(), new Storage(List.copyOf(entry.links()), new LinkedHashSet<>(entry.members()), entry.dimension(), 0));
+        }
         return data;
     }
 
     private static List<Entry> toEntries(SharedStorages data) {
-        return data.storages.entrySet().stream().map(entry -> new Entry(entry.getKey(), entry.getValue())).toList();
+        return data.storages.entrySet().stream()
+                .map(entry -> new Entry(entry.getKey(), entry.getValue().links, List.copyOf(entry.getValue().members), entry.getValue().dimension))
+                .toList();
     }
 
-    private record Entry(UUID id, List<ContainerLink> links) {
+    /**
+     * The mutable state of one storage. The revision is not saved: it only has to change within one server run.
+     */
+    private static final class Storage {
+        private List<ContainerLink> links;
+        private final Set<UUID> members;
+        private final ResourceKey<Level> dimension;
+        private long revision;
+
+        private Storage(List<ContainerLink> links, Set<UUID> members, ResourceKey<Level> dimension, long revision) {
+            this.links = links;
+            this.members = members;
+            this.dimension = dimension;
+            this.revision = revision;
+        }
+
+        private List<ContainerLink> links() {
+            return this.links;
+        }
+
+        private ResourceKey<Level> dimension() {
+            return this.dimension;
+        }
+    }
+
+    private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Entry::id),
-                ContainerLink.CODEC.listOf().fieldOf("links").forGetter(Entry::links)
+                ContainerLink.CODEC.listOf().fieldOf("links").forGetter(Entry::links),
+                UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Entry::members),
+                Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(Entry::dimension)
         ).apply(instance, Entry::new));
     }
 }

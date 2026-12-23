@@ -142,6 +142,8 @@ public class GolemAi {
         GolemStatus setupProblem = GolemStatus.OK;
         if (job.isEmpty()) {
             setupProblem = GolemStatus.NO_PURPOSE;
+        } else if (!golem.linksActive() && golem.resolvedWorkplace(level).map(workplace -> !workplace.links().isEmpty()).orElse(false)) {
+            setupProblem = GolemStatus.OTHER_DIMENSION;
         } else if (job.get().hasZone() && golem.getWorkplace(level).map(workplace -> workplace.footprintsIn(level.dimension()).isEmpty()).orElse(true)) {
             setupProblem = GolemStatus.NO_ZONE;
         } else if (job.get().requiredTool().isPresent() && !golem.isTool(golem.getHandItem()) && !golem.isTool(golem.getBackItem())) {

@@ -52,6 +52,11 @@ final class StylusBlockInteraction {
         boolean container = linked || ContainerAccess.hasItemCapability(level, pos);
         boolean sneaking = player.isShiftKeyDown();
 
+        if (container && !golem.linksActive()) {
+            refuseLinksInOtherDimension(level, player, pos);
+            return;
+        }
+
         switch (StylusClick.blockOutcome(hasPending, sneaking, container)) {
             case PLACE_CORNER -> placeCorner(level, player, stack, golem, workplace, pos, face);
             case REMOVE_LINK -> removeLink(level, player, golem, workplace, pos);
@@ -74,6 +79,10 @@ final class StylusBlockInteraction {
         Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
         boolean linked = workplace.links().stream().anyMatch(link -> link.pos().equals(pos));
         boolean container = linked || ContainerAccess.hasItemCapability(level, pos);
+        if (container && !golem.linksActive()) {
+            refuseLinksInOtherDimension(level, player, pos);
+            return true;
+        }
         StylusClick.Outcome outcome = StylusClick.blockOutcome(false, remove, container);
         if (outcome == StylusClick.Outcome.REMOVE_LINK) {
             removeLink(level, player, golem, workplace, pos);
@@ -85,6 +94,14 @@ final class StylusBlockInteraction {
 
         StylusItem.syncWorkplace(player, golem);
         return true;
+    }
+
+    /**
+     * The golem's container links belong to another dimension, so a container here cannot be linked or unlinked from it.
+     */
+    private static void refuseLinksInOtherDimension(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        level.playSound(null, pos, SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.links_other_dimension"));
     }
 
     private static void removeLink(ServerLevel level, ServerPlayer player, GolemEntity golem, Workplace workplace, BlockPos pos) {

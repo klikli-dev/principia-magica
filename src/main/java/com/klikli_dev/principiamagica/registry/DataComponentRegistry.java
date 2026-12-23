@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
@@ -28,7 +29,9 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -53,11 +56,20 @@ public class DataComponentRegistry {
     );
 
     /**
-     * The shared storage a golem picked up with the stylus was a member of, so placing it again keeps it a member.
+     * The shared storage a golem picked up with the stylus was a member of, and the id it was listed under. Placing the item again replaces
+     * that id with the new golem's id, so the golem stays a member.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> GOLEM_SHARED_STORAGE = DATA_COMPONENTS.registerComponentType("golem_shared_storage", builder -> builder
-            .persistent(UUIDUtil.CODEC)
-            .networkSynchronized(UUIDUtil.STREAM_CODEC)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SharedMembership>> GOLEM_SHARED_STORAGE = DATA_COMPONENTS.registerComponentType("golem_shared_storage", builder -> builder
+            .persistent(SharedMembership.CODEC)
+            .networkSynchronized(SharedMembership.STREAM_CODEC)
+    );
+
+    /**
+     * The dimension a picked up golem's own container links are in. A golem placed in another dimension keeps them, but they are inactive there.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceKey<Level>>> GOLEM_LINK_DIMENSION = DATA_COMPONENTS.registerComponentType("golem_link_dimension", builder -> builder
+            .persistent(Level.RESOURCE_KEY_CODEC)
+            .networkSynchronized(ResourceKey.streamCodec(Registries.DIMENSION))
     );
 
     /**

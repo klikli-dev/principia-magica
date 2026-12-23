@@ -53,6 +53,10 @@ public final class SharedStorageActions {
             return refuse(player, target, "message.principiamagica.stylus.shared_other_dimension");
         }
 
+        if (!selected.linksActive() || !target.linksActive()) {
+            return refuse(player, target, "message.principiamagica.stylus.links_other_dimension");
+        }
+
         if (!selected.usesSharedLinks() || !target.usesSharedLinks()) {
             return refuse(player, target, "message.principiamagica.stylus.shared_not_storage");
         }
@@ -61,31 +65,28 @@ public final class SharedStorageActions {
         return InteractionResult.SUCCESS;
     }
 
+    /**
+     * Joins the target to the storage of the selected golem. A selected golem without a storage starts one from its links.
+     */
     private static void join(ServerPlayer player, GolemEntity selected, GolemEntity target) {
         ServerLevel level = (ServerLevel) selected.level();
-        UUID storage = selected.sharedStorage().orElseGet(() -> create(level, selected));
+        SharedStorages data = SharedStorages.of(level);
+        UUID storage = selected.sharedStorage().orElseGet(UUID::randomUUID);
+
+        if (!data.contains(storage)) {
+            data.create(storage, level.dimension(), selected.resolvedWorkplace(level).orElse(Workplace.EMPTY).links(), selected.getUUID());
+        }
 
         // A target in another storage leaves it first, and keeps the links that storage had as its own
         target.leaveSharedStorage();
-        List<ContainerLink> storageLinks = SharedStorages.of(level).links(storage).orElseGet(() -> selected.getWorkplace(level).orElse(Workplace.EMPTY).links());
-        List<ContainerLink> merged = merge(storageLinks, target.getWorkplace(level).orElse(Workplace.EMPTY).links());
+        List<ContainerLink> storageLinks = data.links(storage).orElse(List.of());
+        List<ContainerLink> merged = merge(storageLinks, target.resolvedWorkplace(level).orElse(Workplace.EMPTY).links());
 
-        SharedStorages.of(level).setLinks(storage, merged);
+        data.setLinks(storage, merged);
+        selected.attachSharedStorage(storage, merged);
         target.attachSharedStorage(storage, merged);
-        selected.refreshSharedCopy();
 
         feedback(player, selected, target, SoundRegistry.STYLUS_SELECT.get(), "message.principiamagica.stylus.shared_joined");
-    }
-
-    /**
-     * Creates a storage with the selected golem's links and makes the golem a member.
-     */
-    private static UUID create(ServerLevel level, GolemEntity selected) {
-        UUID storage = UUID.randomUUID();
-        List<ContainerLink> links = selected.getWorkplace(level).orElse(Workplace.EMPTY).links();
-        SharedStorages.of(level).setLinks(storage, links);
-        selected.attachSharedStorage(storage, links);
-        return storage;
     }
 
     /**

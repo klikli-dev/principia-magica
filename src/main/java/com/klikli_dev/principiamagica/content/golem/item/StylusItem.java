@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
@@ -332,13 +333,18 @@ public class StylusItem extends Item {
         }
 
         ServerLevel level = (ServerLevel) golem.level();
-        Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
+        // The full workplace is carried along, so links that are inactive in this dimension are not lost by the pickup
+        Workplace workplace = golem.resolvedWorkplace(level).orElse(Workplace.EMPTY);
 
         ItemStack stack = golem.toItemStack();
         stack.set(DataComponentRegistry.GOLEM_WORKPLACE.get(), StylusActions.stampDimension(workplace, level.dimension()));
-        golem.sharedStorage().ifPresent(storage -> stack.set(DataComponentRegistry.GOLEM_SHARED_STORAGE.get(), storage));
+        if (golem.linkDimension() != null) {
+            stack.set(DataComponentRegistry.GOLEM_LINK_DIMENSION.get(), golem.linkDimension());
+        }
+        golem.sharedStorage().ifPresent(storage -> stack.set(DataComponentRegistry.GOLEM_SHARED_STORAGE.get(), new SharedMembership(storage, golem.getUUID())));
 
         level.playSound(null, golem.blockPosition(), golem.getSpec().material().value().sounds().pickUp().value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+        golem.markPickedUp();
         golem.discard();
         for (ItemStack held : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
             if (held.getItem() instanceof StylusItem && golem.getUUID().equals(held.get(DataComponentRegistry.STYLUS_SELECTION.get()))) {
@@ -404,7 +410,8 @@ public class StylusItem extends Item {
         ServerLevel level = (ServerLevel) golem.level();
         Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
         Optional<BlockPos> target = golem.getBrain().getMemory(MemoryModuleTypeRegistry.WORK_TARGET.value());
-        Networking.sendTo(player, new MessageSyncGolemWorkplace(golem.getId(), workplace, golem.getAnchor(), target));
+        Networking.sendTo(player, new MessageSyncGolemWorkplace(golem.getId(), workplace, golem.getAnchor(), target,
+                golem.sharedStorage(), golem.sharedMembers(level)));
     }
 
     /**

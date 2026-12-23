@@ -14,8 +14,10 @@ import net.minecraft.core.GlobalPos;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -30,7 +32,7 @@ public class ClientGolemWorkplaceCache {
 
     public static void accept(MessageSyncGolemWorkplace message) {
         removeEntriesOfUnloadedGolems();
-        ENTRIES.put(message.entityId(), new Entry(message.workplace(), message.anchor(), message.currentTarget()));
+        ENTRIES.put(message.entityId(), new Entry(message.workplace(), message.anchor(), message.currentTarget(), message.sharedStorage(), message.sharedMembers()));
     }
 
     /**
@@ -60,6 +62,10 @@ public class ClientGolemWorkplaceCache {
         ENTRIES.keySet().removeIf(entityId -> level.getEntity(entityId) == null);
     }
 
-    public record Entry(Workplace workplace, Optional<GlobalPos> anchor, Optional<BlockPos> currentTarget) {
+    /**
+     * @param sharedStorage the shared storage of the golem, if it is a member
+     * @param sharedMembers the ids of all members of that storage, including the golem
+     */
+    public record Entry(Workplace workplace, Optional<GlobalPos> anchor, Optional<BlockPos> currentTarget, Optional<UUID> sharedStorage, List<UUID> sharedMembers) {
     }
 }
