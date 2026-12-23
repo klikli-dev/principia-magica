@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.compat.jade;
+
+import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
+import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.SealText;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IServerDataProvider;
+
+/**
+ * The server half of a seal's Jade lines. The config is not synced to clients, so the mode, the count and the component option are sent
+ * with the Jade data. {@link SealJadeProvider} draws them. Jade refuses a data provider that is also a component provider, so the two
+ * halves are separate classes.
+ */
+public class SealJadeDataProvider implements IServerDataProvider<BlockAccessor> {
+    static final String MODE = "mode";
+    static final String COUNT = "count";
+    static final String EXACT = "exact";
+
+    @Override
+    public Identifier getUid() {
+        return JadeUids.SEAL;
+    }
+
+    @Override
+    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+        if (!(accessor.getBlockEntity() instanceof SealBlockEntity seal)) {
+            return;
+        }
+
+        SealConfig config = seal.config();
+        data.putString(MODE, config.effectiveMode().name());
+        data.putInt(COUNT, SealText.count(config));
+        data.putBoolean(EXACT, config.respectComponents());
+    }
+}

@@ -37,7 +37,7 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerFluidStorage(hidden, FireLiftBlock.class);
         registration.registerItemStorage(HiddenItemStorage.INSTANCE, ImbuingTroughBlock.class);
         registration.registerItemStorage(HiddenItemStorage.INSTANCE, FireLiftBlock.class);
-        registration.registerBlockDataProvider(new SealJadeProvider(), SealBlock.class);
+        registration.registerBlockDataProvider(new SealJadeDataProvider(), SealBlock.class);
     }
 
     @Override
