@@ -75,6 +75,9 @@ public class ShapelessRecipeProvider implements DataProvider {
 
         this.shapeless(consumer, ItemRegistry.AXIOM_TABLET.get(), 1, List.of(ItemRegistry.COPPER_STYLUS.get(), ItemRegistry.QUICKENED_CLAY.get()));
 
+        // Two clay balls for four seals: the cheapest way to label a container, from the first clay anyone gets.
+        this.shapeless(consumer, ItemRegistry.CLAY_SEAL.get(), 4, List.of(Items.CLAY_BALL, Items.CLAY_BALL));
+
         Ingredient natron = Ingredient.of(ItemRegistry.NATRON.get());
         this.shapelessIngredients(consumer, ItemRegistry.NATRON_SPONGE.get(), 1, List.of(
                 Ingredient.of(ItemRegistry.QUICKENED_CLAY.get()),
