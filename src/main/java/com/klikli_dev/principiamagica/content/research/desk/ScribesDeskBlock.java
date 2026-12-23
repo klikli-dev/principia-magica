@@ -26,7 +26,9 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -47,6 +49,11 @@ import java.util.Map;
  * front, where the player stands, is north. Each half is a normal block model, turned to the facing like any other block.
  */
 public class ScribesDeskBlock extends BaseEntityBlock {
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !PathingShapes.isTallerThanStep(state) && super.isPathfindable(state, type);
+    }
+
     public static final MapCodec<ScribesDeskBlock> CODEC = simpleCodec(ScribesDeskBlock::new);
 
     public static final EnumProperty<DeskPart> PART = EnumProperty.create("part", DeskPart.class);

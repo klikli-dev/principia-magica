@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.libation.seep;
 
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -34,6 +36,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Its shape is the storage jar's, see {@link SeepJarBlockEntity}.
  */
 public class SeepJarBlock extends BaseEntityBlock {
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !PathingShapes.isTallerThanStep(state) && super.isPathfindable(state, type);
+    }
+
     public static final MapCodec<SeepJarBlock> CODEC = simpleCodec(SeepJarBlock::new);
 
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 14, 14);

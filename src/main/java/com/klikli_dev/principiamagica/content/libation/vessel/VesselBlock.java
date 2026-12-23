@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.libation.vessel;
 
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -26,6 +28,14 @@ import net.minecraft.world.phys.BlockHitResult;
  * run their operation (if any) and drain it through an open spout. The spout is a separate vessel tap block placed beside the vessel.
  */
 public abstract class VesselBlock extends BaseEntityBlock {
+    /**
+     * A vessel taller than a step is solid for mobs, so it is not open ground. Shorter states keep vanilla's answer.
+     */
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !PathingShapes.isTallerThanStep(state) && super.isPathfindable(state, type);
+    }
+
 
     protected VesselBlock(BlockBehaviour.Properties properties) {
         super(properties);

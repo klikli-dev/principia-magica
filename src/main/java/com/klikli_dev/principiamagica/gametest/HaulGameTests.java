@@ -244,8 +244,9 @@ public class HaulGameTests {
     }
 
     /**
-     * Twelve sealed corridors, each with one low block in its middle cell, on the path a golem takes from one end to the other. A golem
-     * must find a path across the middle of every block a job walks over, and not across the lotus vase, whose rim it cannot climb.
+     * Twelve sealed corridors, each with one low block in its middle cell, on the path a golem takes from one end to the other. The path
+     * must cross the middle of every block a job walks over. For the lotus vase it must not stand in the vase's cell; jumping over its rim is
+     * allowed, like a chest.
      */
     public static void pathThroughLowBlocks(GameTestHelper helper) {
         buildFloor(helper);
@@ -267,14 +268,20 @@ public class HaulGameTests {
                 BlockPos middle = helper.absolutePos(new BlockPos(x, 2, z));
                 boolean reaches = path != null && path.canReach();
                 boolean crosses = false;
+                boolean standsInMiddle = false;
                 for (int n = 0; path != null && n < path.getNodeCount(); n++) {
                     Node node = path.getNode(n);
-                    crosses |= node.x == middle.getX() && node.z == middle.getZ();
+                    if (node.x == middle.getX() && node.z == middle.getZ()) {
+                        crosses = true;
+                        standsInMiddle |= node.y == middle.getY();
+                    }
                 }
 
-                boolean passes = reaches && crosses;
-                if (passes != lane.passable()) {
-                    failed.add(lane.name() + " (expected passable " + lane.passable() + ", reaches " + reaches + ", crosses " + crosses + ")");
+                // A walkable block is crossed. A block mobs cannot stand in may still be jumped over, so for it only the feet cell matters.
+                boolean passes = reaches && (lane.passable() ? crosses : !standsInMiddle);
+                if (!passes) {
+                    failed.add(lane.name() + " (expected passable " + lane.passable() + ", reaches " + reaches + ", crosses " + crosses
+                            + ", stands in " + standsInMiddle + ")");
                 }
             }
 
