@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.compat.jei;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
+import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
@@ -180,8 +181,8 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     }
 
     /**
-     * The golem screen is one composition with the tab rail on its left. JEI's recipe overlays must not cover any of it. The eye slot of the Sight
-     * is drawn on the container screens, so JEI's item list keeps off it too.
+     * The golem screen is one composition with the tab rail on its left, and the coffer screen is its two panels. JEI's recipe overlays must not
+     * cover any of it. The eye slot of the Sight is drawn on the container screens, so JEI's item list keeps off it too.
      */
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
@@ -189,6 +190,12 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
             @Override
             public List<Rect2i> getGuiExtraAreas(GolemScreen screen) {
                 return List.of(new Rect2i(screen.leftPos(), screen.topPos(), GolemMenuLayout.WIDTH, GolemMenuLayout.HEIGHT));
+            }
+        });
+        registration.addGuiContainerHandler(CofferScreen.class, new IGuiContainerHandler<CofferScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(CofferScreen screen) {
+                return screen.jeiExtraAreas();
             }
         });
         registration.addGlobalGuiHandler(new EyeSlotGuiHandler());

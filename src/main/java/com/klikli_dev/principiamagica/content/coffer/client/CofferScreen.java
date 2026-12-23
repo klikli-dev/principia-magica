@@ -20,9 +20,12 @@ import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+
+import java.util.List;
 
 /**
  * The coffer screen, in the golem GUI's style: the coffer panel with the coffer's name in a title band above the slot grid, and the player
@@ -68,6 +71,30 @@ public class CofferScreen extends AbstractContainerScreen<CofferMenu> {
      */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    }
+
+    /**
+     * A click outside both panels is outside the screen. The gap between the panels is outside too, so the screen's outline is the two panels,
+     * not the rectangle that holds them.
+     */
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
+        CofferTier tier = this.menu.tier();
+        double x = mouseX - left;
+        double y = mouseY - top;
+        return !CofferLayout.gridPanel(tier).contains(x, y) && !CofferLayout.inventoryPanel(tier).contains(x, y);
+    }
+
+    /**
+     * The two panels, on the screen. JEI's recipe overlays keep off both, and the gap between them stays free.
+     */
+    public List<Rect2i> jeiExtraAreas() {
+        CofferTier tier = this.menu.tier();
+        return List.of(this.screenRect(CofferLayout.gridPanel(tier)), this.screenRect(CofferLayout.inventoryPanel(tier)));
+    }
+
+    private Rect2i screenRect(Box box) {
+        return new Rect2i(this.leftPos + box.x(), this.topPos + box.y(), box.width(), box.height());
     }
 
     /**
