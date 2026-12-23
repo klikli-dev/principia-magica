@@ -562,6 +562,24 @@ public class GlazedLampGameTests {
     }
 
     /**
+     * The summary line of each type, from the item stack: the key of the type's name with the tooltip suffix, so a name and its summary
+     * stay parallel. A lamp shows no imbuement lines, so its tooltip names no principle and shows only this one line.
+     */
+    public static void glazedLampTooltipByType(GameTestHelper helper) {
+        expectSummary(helper, null, "block.principiamagica.glazed_lamp.tooltip");
+        expectSummary(helper, gleam(1), "block.principiamagica.glazed_lamp.warding.tooltip");
+        expectSummary(helper, gleam(2), "block.principiamagica.glazed_lamp.greater_warding.tooltip");
+        expectSummary(helper, ash(1), "block.principiamagica.glazed_lamp.kiln.tooltip");
+        expectSummary(helper, ash(2), "block.principiamagica.glazed_lamp.greater_kiln.tooltip");
+        expectSummary(helper, new Imbuement(List.of(new Link(PrincipleRegistry.GLEAM, 1), new Link(PrincipleRegistry.ASH, 1))),
+                "block.principiamagica.glazed_lamp.warding_kiln.tooltip");
+        expectSummary(helper, tierTwoAsh(), "block.principiamagica.glazed_lamp.sunfire.tooltip");
+        helper.assertTrue(!ItemRegistry.GLAZED_LAMP.get().showsImbuementLines(lampStack(gleam(1))),
+                "A lamp should show no imbuement lines");
+        helper.succeed();
+    }
+
+    /**
      * An anvil name wins over the name of the type, as on any item: a renamed lamp shows its own name in the inventory.
      */
     public static void glazedLampAnvilNameWins(GameTestHelper helper) {
@@ -622,6 +640,14 @@ public class GlazedLampGameTests {
      */
     private static void expectName(GameTestHelper helper, Imbuement imbuement, String key) {
         expectKey(helper, lampStack(imbuement).getHoverName(), key);
+    }
+
+    /**
+     * Checks the summary line key of a lamp stack with the given extra principles.
+     */
+    private static void expectSummary(GameTestHelper helper, Imbuement imbuement, String key) {
+        String actual = ItemRegistry.GLAZED_LAMP.get().summaryKey(lampStack(imbuement));
+        helper.assertTrue(key.equals(actual), "The lamp should have the summary " + key + ", got " + actual);
     }
 
     private static void expectKey(GameTestHelper helper, Component name, String key) {

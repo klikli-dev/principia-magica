@@ -763,6 +763,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_NAMES_BY_TYPE =
             TEST_FUNCTIONS.register("glazed_lamp_names_by_type", () -> GlazedLampGameTests::glazedLampNamesByType);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TOOLTIP_BY_TYPE =
+            TEST_FUNCTIONS.register("glazed_lamp_tooltip_by_type", () -> GlazedLampGameTests::glazedLampTooltipByType);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_ANVIL_NAME_WINS =
             TEST_FUNCTIONS.register("glazed_lamp_anvil_name_wins", () -> GlazedLampGameTests::glazedLampAnvilNameWins);
 
@@ -2355,6 +2358,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GLAZED_LAMP_TIER_TWO_HELMET_PROTECTS, environment, structure, 1600, 0);
         registerTest(event, GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN, environment, structure, 400, 0);
         registerTest(event, GLAZED_LAMP_NAMES_BY_TYPE, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_TOOLTIP_BY_TYPE, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_ANVIL_NAME_WINS, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_PICK_NAMES_PLACED_LAMP, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_KEEPS_TYPE_WHEN_BROKEN_AND_PICKED_UP, environment, structure, 40, 0);
