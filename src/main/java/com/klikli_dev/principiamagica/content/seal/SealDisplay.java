@@ -46,6 +46,33 @@ public record SealDisplay(List<ItemStack> icons, boolean more) {
     );
 
     /**
+     * Two displays are equal when their icons are the same kinds in the same order and their more marks agree. ItemStack does not override
+     * equals, and a count is not shown on the seal, so the icons are compared by item and components only. Equal displays send nothing.
+     */
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof SealDisplay that) || this.more != that.more || this.icons.size() != that.icons.size()) {
+            return false;
+        }
+
+        for (int index = 0; index < this.icons.size(); index++) {
+            if (!ItemStack.isSameItemSameComponents(this.icons.get(index), that.icons.get(index))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Consistent with {@link #equals}: it only uses what equal displays share.
+     */
+    @Override
+    public int hashCode() {
+        return Boolean.hashCode(this.more) * 31 + this.icons.size();
+    }
+
+    /**
      * The display of a seal with the config, given the item handler behind it (null if there is none).
      * <p>
      * A configured seal shows its entries or its reference, a seal without a filter shows the kinds the container holds.
