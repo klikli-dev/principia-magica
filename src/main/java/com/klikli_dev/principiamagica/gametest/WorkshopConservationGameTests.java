@@ -225,6 +225,37 @@ public class WorkshopConservationGameTests {
     }
 
     /**
+     * The golem dies mid-order. Its pouch is dropped where it stood, in one pass: the pouch is empty the next tick, and the coal and sticks of the
+     * pouch lie on the ground, so nothing is lost. The balance and the conservation hold up to the last tick of the window.
+     */
+    public static void golemDeathKeepsBalanceAndItems(GameTestHelper helper) {
+        Board board = board(helper);
+        List<ItemStack> held = new ArrayList<>();
+        helper.runAfterDelay(60, () -> {
+            held.addAll(heldBy(board.golem()));
+            helper.assertTrue(!held.isEmpty(), "The golem holds items for its run before it dies");
+            board.golem().hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000F);
+        });
+        helper.runAfterDelay(61, () -> {
+            helper.assertTrue(!board.golem().isAlive(), "The golem should be dead");
+            helper.assertTrue(heldBy(board.golem()).isEmpty(), "The dead golem keeps no pouch, it keeps " + heldBy(board.golem()));
+            for (ItemStack stack : held) {
+                int onGround = 0;
+                for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, near(board.golem()))) {
+                    if (ItemStack.isSameItemSameComponents(entity.getItem(), stack)) {
+                        onGround += entity.getItem().getCount();
+                    }
+                }
+                helper.assertTrue(onGround >= stack.getCount(), "The items should lie on the ground, " + stack + " is missing, found " + onGround);
+            }
+        });
+        for (int tick = 2; tick < RELEASE_CHECK_TICKS; tick++) {
+            helper.runAfterDelay(tick, () -> assertInvariants(helper, board));
+        }
+        helper.runAfterDelay(RELEASE_CHECK_TICKS, helper::succeed);
+    }
+
+    /**
      * The workshops are saved and loaded mid-order: the loaded workshop is the saved one, and it is balanced.
      */
     public static void saveAndLoadMidOrderKeepsBalance(GameTestHelper helper) {

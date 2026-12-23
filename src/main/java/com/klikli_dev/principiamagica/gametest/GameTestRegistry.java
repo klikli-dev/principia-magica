@@ -1604,6 +1604,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNTS_UNREACHABLE =
             TEST_FUNCTIONS.register("counts_unloaded_container_unreachable", () -> WorkshopGapGameTests::unloadedContainerIsCountedUnreachable);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONSERVATION_GOLEM_DEATH =
+            TEST_FUNCTIONS.register("conservation_golem_death", () -> WorkshopConservationGameTests::golemDeathKeepsBalanceAndItems);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_CLICK =
             TEST_FUNCTIONS.register("selection_board_click", () -> WorkshopSelectionGameTests::boardClickSelectsAndClears);
 
@@ -3370,6 +3373,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COUNTS_UNREACHABLE, environment, structure, 200, 0);
         registerTest(event, RELEASE_JOB_CHANGE, environment, structure, 200, 0);
         registerTest(event, RELEASE_AXIOM_REMOVAL, environment, structure, 200, 0);
+        registerTest(event, CONSERVATION_GOLEM_DEATH, environment, structure, 200, 0);
         registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
