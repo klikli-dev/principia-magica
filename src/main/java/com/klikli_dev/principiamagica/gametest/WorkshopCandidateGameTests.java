@@ -19,9 +19,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 
 import java.util.Arrays;
 import java.util.List;
@@ -199,6 +201,32 @@ public class WorkshopCandidateGameTests {
         WorkshopOrders.Active active = WorkshopOrders.active(level, Workshops.of(level).get(workshopId).orElseThrow()).get(0);
         helper.assertTrue(active.state() == OrderAccounting.State.NO_ROOM, "The full chest has no room, it is " + active.state());
         helper.succeed();
+    }
+
+    /**
+     * A shelf broken with nine tablets drops all nine: the tablets are not lost with the shelf.
+     */
+    public static void shelfBreakDropsItsNineTablets(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        WorkshopLinkGameTests.placeShelf(helper, SHELF_POS);
+        TabletShelfBlockEntity shelf = shelf(helper);
+        for (int slot = 0; slot < TabletShelfBlockEntity.SLOTS; slot++) {
+            helper.assertTrue(shelf.addTablet(stick(helper)), "The shelf takes tablet " + (slot + 1));
+        }
+        helper.assertTrue(shelf.tabletCount() == TabletShelfBlockEntity.SLOTS, "The shelf holds nine tablets, it holds " + shelf.tabletCount());
+
+        BlockPos absolute = helper.absolutePos(SHELF_POS);
+        helper.getLevel().destroyBlock(absolute, true);
+        helper.runAfterDelay(2, () -> {
+            int dropped = 0;
+            for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(absolute).inflate(3))) {
+                if (ItemStack.isSameItemSameComponents(entity.getItem(), stick(helper))) {
+                    dropped += entity.getItem().getCount();
+                }
+            }
+            helper.assertTrue(dropped == TabletShelfBlockEntity.SLOTS, "Breaking the shelf should drop its nine tablets, it dropped " + dropped);
+            helper.succeed();
+        });
     }
 
     private static CraftPlanning.Ingredient ingredientOf(List<CraftPlanning.Ingredient> ingredients, Item item) {

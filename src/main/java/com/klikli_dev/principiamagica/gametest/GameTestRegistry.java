@@ -1571,6 +1571,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONSERVE_SAVE_LOAD =
             TEST_FUNCTIONS.register("conserve_save_load", () -> WorkshopConservationGameTests::saveAndLoadMidOrderKeepsBalance);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_BREAK_NINE_TABLETS =
+            TEST_FUNCTIONS.register("shelf_break_nine_tablets", () -> WorkshopCandidateGameTests::shelfBreakDropsItsNineTablets);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_CLICK =
             TEST_FUNCTIONS.register("selection_board_click", () -> WorkshopSelectionGameTests::boardClickSelectsAndClears);
 
@@ -3326,6 +3329,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COUNTS_ANY_VIEWER, environment, structure, 400, 0);
         registerTest(event, CONSERVE_BOARD_BREAK, environment, structure, 600, 0);
         registerTest(event, CONSERVE_SAVE_LOAD, environment, structure, 600, 0);
+        registerTest(event, SHELF_BREAK_NINE_TABLETS, environment, structure, 200, 0);
         registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
