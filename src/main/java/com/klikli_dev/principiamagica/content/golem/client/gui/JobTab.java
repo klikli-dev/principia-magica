@@ -127,11 +127,20 @@ final class JobTab extends GolemTab {
     private final StyleContext style = GuiStyles.context();
     private ScrollListWidget<JobOption> optionList;
     private TooltipAreaWidget axiomEffects;
+    private GuiSpriteWidget zoneIcon;
+    private WrappedTextWidget zoneLabel;
     private TooltipAreaWidget zoneHint;
     private final ContainerCells deposit = new ContainerCells(ContainerRole::canDeposit, DEPOSIT_X, DEPOSIT_CELLS_X, "icon_deposit",
             "gui.principiamagica.golem.deposit.title", "gui.principiamagica.golem.deposit.description");
     private final ContainerCells supply = new ContainerCells(ContainerRole::canSupply, SUPPLY_X, SUPPLY_CELLS_X, "icon_supply",
             "gui.principiamagica.golem.supply.title", "gui.principiamagica.golem.supply.description");
+    /**
+     * The storage job's rows take the places of deposit and supply. Their icons are the deposit and supply icons, until the storage art exists.
+     */
+    private final ContainerCells sorted = new ContainerCells(role -> role == ContainerRole.SORTED, DEPOSIT_X, DEPOSIT_CELLS_X, "icon_deposit",
+            "gui.principiamagica.golem.sorted.title", "gui.principiamagica.golem.sorted.description");
+    private final ContainerCells catchAll = new ContainerCells(role -> role == ContainerRole.CATCH_ALL, SUPPLY_X, SUPPLY_CELLS_X, "icon_supply",
+            "gui.principiamagica.golem.catch_all.title", "gui.principiamagica.golem.catch_all.description");
     private ScaledIconButtonWidget clearLinksButton;
 
     JobTab(Supplier<GolemView> viewSupplier) {
@@ -170,12 +179,14 @@ final class JobTab extends GolemTab {
 
         this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + STRIP_Y, 188, STRIP_HEIGHT, this.sprite("inset")));
 
-        this.add(new GuiSpriteWidget(bounds.x() + ZONE_X, bounds.y() + ICON_Y, ICON_SIZE, ICON_SIZE, this.sprite("icon_zone")));
-        this.add(new WrappedTextWidget(bounds.x() + ZONE_LABEL_X, bounds.y() + ZONE_LABEL_Y, ZONE_LABEL_WIDTH, this::zoneText).withStyle(this.style).withMaxLines(1));
+        this.zoneIcon = this.add(new GuiSpriteWidget(bounds.x() + ZONE_X, bounds.y() + ICON_Y, ICON_SIZE, ICON_SIZE, this.sprite("icon_zone")));
+        this.zoneLabel = this.add(new WrappedTextWidget(bounds.x() + ZONE_LABEL_X, bounds.y() + ZONE_LABEL_Y, ZONE_LABEL_WIDTH, this::zoneText).withStyle(this.style).withMaxLines(1));
         this.zoneHint = this.add(new TooltipAreaWidget(bounds.x() + 8, bounds.y() + STRIP_Y, 60, STRIP_HEIGHT, Component.empty()));
 
         this.deposit.build(bounds);
         this.supply.build(bounds);
+        this.sorted.build(bounds);
+        this.catchAll.build(bounds);
 
         MutableComponent clearTooltip = Component.empty()
                 .append(Component.translatable("gui.principiamagica.golem.clear_links.title").withStyle(Style.EMPTY.withColor(HEADING_COLOR).withBold(true)))
@@ -201,12 +212,21 @@ final class JobTab extends GolemTab {
             this.axiomEffects.setText(this.effectsText());
         }
 
-        int zones = this.view().workplace().footprints().size();
-        this.zoneHint.setText(hint(Plurals.of("gui.principiamagica.golem.zones.title", zones),
-                "gui.principiamagica.golem.zones.description", null));
+        // A job without a zone (storage) shows its sorted and catch-all rows in place of the zone, deposit and supply rows.
+        boolean zoned = this.view().job().map(job -> job.value().hasZone()).orElse(true);
+        this.zoneIcon.visible = zoned;
+        this.zoneLabel.visible = zoned;
+        this.zoneHint.visible = zoned;
+        if (zoned) {
+            int zones = this.view().workplace().footprints().size();
+            this.zoneHint.setText(hint(Plurals.of("gui.principiamagica.golem.zones.title", zones),
+                    "gui.principiamagica.golem.zones.description", null));
+        }
 
-        this.deposit.tick(links);
-        this.supply.tick(links);
+        this.deposit.tick(links, zoned);
+        this.supply.tick(links, zoned);
+        this.sorted.tick(links, !zoned);
+        this.catchAll.tick(links, !zoned);
     }
 
     private ItemStack axiomStack() {
@@ -398,6 +418,7 @@ final class JobTab extends GolemTab {
         private final String descriptionKey;
         private final ItemIconWidget[] icons = new ItemIconWidget[CELL_COUNT];
         private final TooltipAreaWidget[] hovers = new TooltipAreaWidget[CELL_COUNT];
+        private GuiSpriteWidget glyph;
         private TooltipAreaWidget glyphHint;
         private WrappedTextWidget plus;
         private int originX;
@@ -416,7 +437,7 @@ final class JobTab extends GolemTab {
             this.originX = bounds.x();
             this.originY = bounds.y();
 
-            JobTab.this.add(new GuiSpriteWidget(this.originX + this.glyphX, this.originY + ICON_Y, ICON_SIZE, ICON_SIZE, JobTab.this.sprite(this.iconName)));
+            this.glyph = JobTab.this.add(new GuiSpriteWidget(this.originX + this.glyphX, this.originY + ICON_Y, ICON_SIZE, ICON_SIZE, JobTab.this.sprite(this.iconName)));
             this.glyphHint = JobTab.this.add(new TooltipAreaWidget(this.originX + this.glyphX, this.originY + STRIP_Y, ICON_SIZE, STRIP_HEIGHT, Component.empty()));
 
             for (int i = 0; i < CELL_COUNT; i++) {
@@ -464,7 +485,18 @@ final class JobTab extends GolemTab {
             }
         }
 
-        void tick(List<ContainerLink> links) {
+        void tick(List<ContainerLink> links, boolean enabled) {
+            this.glyph.visible = enabled;
+            this.glyphHint.visible = enabled;
+            if (!enabled) {
+                for (int i = 0; i < CELL_COUNT; i++) {
+                    this.icons[i].visible = false;
+                    this.hovers[i].visible = false;
+                }
+                this.plus.visible = false;
+                return;
+            }
+
             if (this.level() == null) {
                 return;
             }
