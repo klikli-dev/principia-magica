@@ -65,6 +65,9 @@ final class SealAttributesPage extends SealPage {
     SealAttributesPage(SealScreen screen, ContentRect bounds, StyleContext style) {
         super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), GuiStyles.sprite("icon_attributes"));
         SealScreen.Ui ui = screen.ui();
+        if (!ui.displayChooser) {
+            screen.forgetScrolling(SealScreen.Scrolling.CHOOSER);
+        }
         if (ui.displayChooser) {
             this.buildChooser(screen, ui);
             return;
@@ -134,14 +137,14 @@ final class SealAttributesPage extends SealPage {
             for (int index = 0; index < candidates.size(); index++) {
                 choices.add(new CandidateChoice(index, candidates.get(index)));
             }
-            int selected = ui.candidate;
-            ScrollListWidget<CandidateChoice> widget = this.add(new ScrollListWidget<CandidateChoice>(this.x(list.x()), this.y(list.y()),
+            ScrollListWidget<CandidateChoice> widget = this.add(screen.keepScrolling(SealScreen.Scrolling.CANDIDATES, this.x(list.x()),
+                    this.y(list.y()), () -> new ScrollListWidget<CandidateChoice>(this.x(list.x()), this.y(list.y()),
                     list.width(), list.height(), SealLayout.CANDIDATE_ROW_HEIGHT,
                     (graphics, choice, row, x, y, width, height, hovered, textColor) -> drawRow(graphics, choice.candidate().label(), null, x, y,
-                            width, height, hovered || choice.index() == selected, textColor),
+                            width, height, hovered || choice.index() == ui.candidate, textColor),
                     choice -> screen.update(state -> state.candidate = choice.index()))
                     .withStyle(this.style)
-                    .withTooltips(choice -> tooltip(choice.candidate().rule(), choice.candidate().label())));
+                    .withTooltips(choice -> tooltip(choice.candidate().rule(), choice.candidate().label()))));
             widget.setEntries(choices);
         }
 
@@ -176,16 +179,21 @@ final class SealAttributesPage extends SealPage {
                 choices.add(new RuleChoice(index, rule, label));
             }
 
-            int selected = ui.rule;
-            ScrollListWidget<RuleChoice> widget = this.add(new ScrollListWidget<RuleChoice>(this.x(list.x()), this.y(list.y()), list.width(),
+            ScrollListWidget<RuleChoice> widget = this.add(screen.keepScrolling(SealScreen.Scrolling.RULES, this.x(list.x()), this.y(list.y()),
+                    () -> new ScrollListWidget<RuleChoice>(this.x(list.x()), this.y(list.y()), list.width(),
                     list.height(), SealLayout.RULE_ROW_HEIGHT,
                     (graphics, choice, row, x, y, width, height, hovered, textColor) -> drawRow(graphics, choice.label(), null, x, y, width,
-                            height, hovered || choice.index() == selected, textColor),
+                            height, hovered || choice.index() == ui.rule, textColor),
                     choice -> screen.update(state -> state.rule = choice.index()))
                     .withStyle(this.style)
-                    .withTooltips(choice -> tooltip(choice.rule(), choice.label())));
+                    .withTooltips(choice -> tooltip(choice.rule(), choice.label()))));
             widget.setEntries(choices);
+            if (rules.size() > ui.seenRules) {
+                // A rule is added at the end of the list, so scrolling to the end brings the new rule into view.
+                widget.scrollBy(Float.MAX_VALUE);
+            }
         }
+        ui.seenRules = rules.size();
 
         boolean hasSelection = ui.rule >= 0 && ui.rule < rules.size();
         boolean inverted = hasSelection && rules.get(ui.rule).inverted();
@@ -240,10 +248,13 @@ final class SealAttributesPage extends SealPage {
 
         SealLayout.Box grid = SealLayout.CHOOSER_GRID;
         ItemStack shown = config.shown();
-        SealItemGrid items = new SealItemGrid(this.x(grid.x()), this.y(grid.y()), SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> {
+        int gridX = this.x(grid.x());
+        int gridY = this.y(grid.y());
+        SealItemGrid items = screen.keepScrolling(SealScreen.Scrolling.CHOOSER, gridX, gridY, () -> new SealItemGrid(gridX, gridY,
+                SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> {
             this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0, stack));
             screen.update(state -> state.displayChooser = false);
-        });
+        }));
         items.setHighlighted(stack -> !shown.isEmpty() && ItemStack.isSameItemSameComponents(stack, shown));
         items.setEntries(screen.chooserEntries());
         items.widgets().forEach(this::add);

@@ -424,6 +424,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_DEFAULT_STACKS_AGAIN =
             TEST_FUNCTIONS.register("seal_held_default_stacks_again", () -> SealSettingsGameTests::sealHeldDefaultStacksAgain);
 
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_CLOSES_WHEN_STACK_IS_GONE =
             TEST_FUNCTIONS.register("seal_held_closes_when_stack_is_gone", () -> SealSettingsGameTests::sealHeldClosesWhenStackIsGone);
 
@@ -516,6 +517,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_MATCHING_COST =
             TEST_FUNCTIONS.register("seal_display_matching_cost", () -> SealDisplayGameTests::sealDisplayMatchingCost);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_KEPT_SCROLLING_KEEPS_ITS_PLACE =
+        TEST_FUNCTIONS.register("seal_kept_scrolling_keeps_its_place", () -> SealScrollGameTests::keptScrollingWidgetKeepsItsPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEM_GRID_KEEPS_ITS_SCROLL =
+        TEST_FUNCTIONS.register("seal_item_grid_keeps_its_scroll", () -> SealScrollGameTests::itemGridKeepsItsScrollWhenItsEntriesChange);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_GRASS_OPENS_SETTINGS =
             TEST_FUNCTIONS.register("seal_held_sneak_on_grass_opens_settings", () -> SealHeldClickGameTests::sealHeldSneakOnGrassOpensSettings);
@@ -2951,6 +2958,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_DISPLAY_OLD_CONFIGS_LOAD, environment, structure, 100, 0);
         registerTest(event, SEAL_FRESH_STACKS_STACK, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_MATCHING_COST, environment, structure, 600, 0);
+        registerTest(event, SEAL_KEPT_SCROLLING_KEEPS_ITS_PLACE, environment, structure, 100, 0);
+        registerTest(event, SEAL_ITEM_GRID_KEEPS_ITS_SCROLL, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_OUTCOMES_ON_BLOCKS, environment, structure, 100, 0);
         registerTest(event, SEAL_FORWARDED_CLICK_REACHES_CONTAINER, environment, structure, 100, 0);
         registerTest(event, SEAL_PROTECTION_AT_CONTAINER_STOPS_CLICK, environment, structure, 100, 0);

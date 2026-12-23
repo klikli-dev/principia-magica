@@ -24,7 +24,7 @@ import java.util.function.Predicate;
  * <p>
  * The grid is a widget of its own, which draws the scrollbar. Its cells are added with it, see {@link #widgets()}, so the page adds all of them.
  */
-final class SealItemGrid extends AbstractWidget {
+public final class SealItemGrid extends AbstractWidget {
 
     private static final int GAP = SealLayout.SCROLL_GAP;
     private static final int BAR_WIDTH = SealLayout.SCROLL_BAR_WIDTH;
@@ -47,7 +47,7 @@ final class SealItemGrid extends AbstractWidget {
      * @param rows    the rows in view
      * @param onPick  what a click on an item does, with a copy of the item
      */
-    SealItemGrid(int x, int y, int columns, int rows, Consumer<ItemStack> onPick) {
+    public SealItemGrid(int x, int y, int columns, int rows, Consumer<ItemStack> onPick) {
         super(x, y, columns * SealLayout.SLOT + GAP + BAR_WIDTH, rows * SealLayout.SLOT, Component.empty());
         this.columns = columns;
         this.rows = rows;
@@ -73,10 +73,17 @@ final class SealItemGrid extends AbstractWidget {
     /**
      * Sets the items the grid shows. The scroll stays where it is, unless the list became too short for it.
      */
-    void setEntries(List<ItemStack> newEntries) {
+    public void setEntries(List<ItemStack> newEntries) {
         this.entries = List.copyOf(newEntries);
         this.firstRow = Math.min(this.firstRow, this.maxFirstRow());
         this.refresh();
+    }
+
+    /**
+     * @return the first row in view, counted from the top of the entries
+     */
+    public int firstRow() {
+        return this.firstRow;
     }
 
     /**

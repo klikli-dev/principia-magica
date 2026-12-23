@@ -45,6 +45,12 @@ final class SealItemsPage extends SealPage {
         SealScreen.Ui ui = screen.ui();
         SealEntry selected = ui.selected >= 0 && ui.selected < entries.size() ? entries.get(ui.selected) : null;
         boolean tagged = selected != null && selected.tag().isPresent();
+        if (!(tagged && ui.tagChooser)) {
+            screen.forgetScrolling(SealScreen.Scrolling.TAGS);
+        }
+        if (!(tagged && ui.iconPicker)) {
+            screen.forgetScrolling(SealScreen.Scrolling.PICKER);
+        }
 
         if (tagged && ui.tagChooser) {
             this.buildTagPage(selected, ui.selected, screen);
@@ -162,20 +168,27 @@ final class SealItemsPage extends SealPage {
         for (int tagIndex = 0; tagIndex < tags.size(); tagIndex++) {
             choices.add(new TagChoice(tagIndex, tags.get(tagIndex)));
         }
-        TagKey<Item> current = entry.tag().orElse(null);
-
         SealLayout.Box list = SealLayout.PAGE_INNER;
-        ScrollListWidget<TagChoice> widget = this.add(new ScrollListWidget<TagChoice>(this.x(list.x()), this.y(list.y()), list.width(), list.height(),
+        ScrollListWidget<TagChoice> widget = this.add(screen.keepScrolling(SealScreen.Scrolling.TAGS, this.x(list.x()), this.y(list.y()),
+                () -> new ScrollListWidget<TagChoice>(this.x(list.x()), this.y(list.y()), list.width(), list.height(),
                 SealLayout.LIST_ROW_HEIGHT,
-                (graphics, choice, row, x, y, width, height, hovered, textColor) -> drawTag(graphics, choice.tag(), current, x, y, width, height,
-                        hovered, textColor),
+                (graphics, choice, row, x, y, width, height, hovered, textColor) -> drawTag(graphics, choice.tag(), currentTag(screen, index),
+                        x, y, width, height, hovered, textColor),
                 choice -> {
                     screen.update(ui -> ui.tagChooser = false);
                     this.send(new SealAction(SealAction.Kind.SET_ENTRY_TAG, index, choice.index(), ItemStack.EMPTY));
                 })
                 .withStyle(this.style)
-                .withTooltips(choice -> Component.literal(choice.tag().location().toString())));
+                .withTooltips(choice -> Component.literal(choice.tag().location().toString()))));
         widget.setEntries(choices);
+    }
+
+    /**
+     * @return the tag the entry at the index has now, read when a row is drawn, so a kept list shows the entry's current tag
+     */
+    private static TagKey<Item> currentTag(SealScreen screen, int index) {
+        List<SealEntry> entries = screen.config().entries();
+        return index >= 0 && index < entries.size() ? entries.get(index).tag().orElse(null) : null;
     }
 
     private static void drawTag(GuiGraphicsExtractor graphics, TagKey<Item> tag, TagKey<Item> current, int x, int y, int width, int height,
@@ -204,11 +217,13 @@ final class SealItemsPage extends SealPage {
 
         this.addFrame(SealLayout.PAGE);
 
-        SealItemGrid grid = new SealItemGrid(this.x(SealLayout.PICKER_X), this.y(SealLayout.PICKER_Y), SealLayout.PICKER_COLUMNS,
-                SealLayout.PICKER_ROWS, stack -> {
+        int gridX = this.x(SealLayout.PICKER_X);
+        int gridY = this.y(SealLayout.PICKER_Y);
+        SealItemGrid grid = screen.keepScrolling(SealScreen.Scrolling.PICKER, gridX, gridY, () -> new SealItemGrid(gridX, gridY,
+                SealLayout.PICKER_COLUMNS, SealLayout.PICKER_ROWS, stack -> {
             this.send(new SealAction(SealAction.Kind.SET_ICON, ui.selected, 0, new ItemStack(stack.getItem())));
             screen.update(state -> state.iconPicker = false);
-        });
+        }));
         grid.setHighlighted(stack -> entry.stack().is(stack.getItem()));
         grid.setEntries(items);
         grid.widgets().forEach(this::add);

@@ -45,6 +45,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.function.Function;
 
 /**
@@ -100,9 +101,21 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
          * The text of the display chooser's search.
          */
         String search = "";
+        /**
+         * The number of rules the Attributes list last showed. A rule added since then is scrolled into view.
+         */
+        int seenRules;
+    }
+
+    /**
+     * The scrolling lists and grids of the pages, kept across rebuilds with their scroll, see {@link SealScrollKeeper}.
+     */
+    enum Scrolling {
+        RULES, CANDIDATES, TAGS, PICKER, CHOOSER
     }
 
     private final Ui ui = new Ui();
+    private final SealScrollKeeper<Scrolling> keptScrolls = new SealScrollKeeper<>();
     private @Nullable TabHost tabs;
     private final List<SealPage> pages = new ArrayList<>();
     private SealDisplay builtDisplay = SealDisplay.EMPTY;
@@ -118,6 +131,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     public SealScreen(SealMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, WIDTH, HEIGHT);
         this.ui.tab = menu.config().mode() == SealMode.ATTRIBUTES ? 1 : 0;
+        this.ui.seenRules = menu.config().attributes().rules().size();
     }
 
     @Override
@@ -181,6 +195,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         }
 
         this.advanceMatching();
+        this.keptScrolls.tick();
     }
 
     /**
@@ -255,6 +270,20 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      */
     void setChooserGrid(SealItemGrid grid) {
         this.chooserGrid = grid;
+    }
+
+    /**
+     * @return the scrolling widget kept under the key while it stays at the place, see {@link SealScrollKeeper#get}
+     */
+    <W extends AbstractWidget> W keepScrolling(Scrolling key, int x, int y, Supplier<W> create) {
+        return this.keptScrolls.get(key, x, y, create);
+    }
+
+    /**
+     * Drops the scrolling widget kept under the key, for a sub-page that closed, so it starts at the top the next time it opens.
+     */
+    void forgetScrolling(Scrolling key) {
+        this.keptScrolls.forget(key);
     }
 
     /**
