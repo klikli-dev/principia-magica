@@ -212,15 +212,46 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
         }
 
         return this.mode == that.mode
-                && this.entries.equals(that.entries)
                 && this.respectComponents == that.respectComponents
-                && this.attributes.equals(that.attributes)
+                && sameEntries(this.entries, that.entries)
+                && sameAttributes(this.attributes, that.attributes)
                 && ItemStack.isSameItemSameComponents(this.shown, that.shown);
     }
 
+    /**
+     * Equal entries have the same tag and the same item kind and components. ItemStack has no equality of its own, so the stacks are compared by kind.
+     */
+    private static boolean sameEntries(List<SealEntry> first, List<SealEntry> second) {
+        if (first.size() != second.size()) {
+            return false;
+        }
+
+        for (int index = 0; index < first.size(); index++) {
+            SealEntry a = first.get(index);
+            SealEntry b = second.get(index);
+            if (!a.tag().equals(b.tag()) || !ItemStack.isSameItemSameComponents(a.stack(), b.stack())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Equal attribute settings have the same mode and rules, and the same reference item by kind.
+     */
+    private static boolean sameAttributes(AttributeFilterState first, AttributeFilterState second) {
+        return first.mode() == second.mode()
+                && first.rules().equals(second.rules())
+                && ItemStack.isSameItemSameComponents(first.referenceStack(), second.referenceStack());
+    }
+
+    /**
+     * Hashes only the parts that equals compares by value: the stacks by their items, which are singletons, so equal configs hash alike.
+     */
     @Override
     public int hashCode() {
-        return Objects.hash(this.mode, this.entries, this.respectComponents, this.attributes);
+        return Objects.hash(this.mode, this.respectComponents, this.entries.size(), this.attributes.mode(), this.attributes.rules(),
+                this.attributes.referenceStack().getItem(), this.shown.getItem());
     }
 
     /**

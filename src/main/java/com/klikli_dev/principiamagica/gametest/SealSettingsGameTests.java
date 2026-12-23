@@ -26,12 +26,14 @@ import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -642,6 +644,34 @@ public class SealSettingsGameTests {
         List<Component> exactLines = SealText.lines(items.withRespectComponents(true));
         helper.assertTrue(exactLines.size() == 2 && keyOf(exactLines.get(1)).equals("tooltip.principiamagica.clay_seal.exact"),
                 "The component option should add its line, lines are " + exactLines);
+        helper.succeed();
+    }
+
+    /**
+     * The open data is the target, then the config: the server writes it for a held seal and for a placed one, and the menu reads it back on the
+     * client. Reading it back gives the same target and the same config, so the screen opens with what the server had, and the buffer holds nothing
+     * else.
+     */
+    public static void sealOpenDataRoundTrips(GameTestHelper helper) {
+        SealConfig config = new SealConfig(SealMode.ATTRIBUTES,
+                List.of(new SealEntry(new ItemStack(Items.IRON_INGOT), Optional.empty())), false,
+                new AttributeFilterState(new ItemStack(Items.OAK_PLANKS), AttributeFilterMode.MATCH_ANY, List.of()),
+                new ItemStack(Items.OAK_PLANKS));
+        List<SealTarget> targets = List.of(new SealTarget.Held(4), new SealTarget.Placed(new BlockPos(12, 64, -7)));
+
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        for (SealTarget target : targets) {
+            SealTarget.STREAM_CODEC.encode(buf, target);
+            SealConfig.STREAM_CODEC.encode(buf, config);
+        }
+
+        for (SealTarget target : targets) {
+            helper.assertTrue(SealTarget.STREAM_CODEC.decode(buf).equals(target), "The target should read back as it was written: " + target);
+            SealConfig read = SealConfig.STREAM_CODEC.decode(buf);
+            helper.assertTrue(read.equals(config), "The config should read back equal to what was written, for " + target);
+            helper.assertTrue(read.hashCode() == config.hashCode(), "Equal configs should hash alike, for " + target);
+        }
+        helper.assertTrue(buf.readableBytes() == 0, "The open data should be read to its end, " + buf.readableBytes() + " bytes are left");
         helper.succeed();
     }
 }

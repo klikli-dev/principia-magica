@@ -424,6 +424,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_DEFAULT_STACKS_AGAIN =
             TEST_FUNCTIONS.register("seal_held_default_stacks_again", () -> SealSettingsGameTests::sealHeldDefaultStacksAgain);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_OPEN_DATA_ROUND_TRIPS =
+        TEST_FUNCTIONS.register("seal_open_data_round_trips", () -> SealSettingsGameTests::sealOpenDataRoundTrips);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_CLOSES_WHEN_STACK_IS_GONE =
             TEST_FUNCTIONS.register("seal_held_closes_when_stack_is_gone", () -> SealSettingsGameTests::sealHeldClosesWhenStackIsGone);
@@ -2918,6 +2920,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_HELD_EDITS_WRITE_THE_ITEM, environment, structure, 100, 0);
         registerTest(event, SEAL_HELD_CONFIG_CARRIED_ONTO_PLACEMENT, environment, structure, 100, 0);
         registerTest(event, SEAL_HELD_DEFAULT_STACKS_AGAIN, environment, structure, 100, 0);
+        registerTest(event, SEAL_OPEN_DATA_ROUND_TRIPS, environment, structure, 100, 0);
         registerTest(event, SEAL_HELD_CLOSES_WHEN_STACK_IS_GONE, environment, structure, 100, 0);
         registerTest(event, SEAL_HELD_SLOT_IS_LOCKED, environment, structure, 100, 0);
         registerTest(event, SEAL_HELD_OFFHAND_SWAP_IS_REFUSED, environment, structure, 100, 0);
