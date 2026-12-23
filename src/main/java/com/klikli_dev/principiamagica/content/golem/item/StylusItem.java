@@ -11,6 +11,8 @@ import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
+import com.klikli_dev.principiamagica.content.seal.SealBlock;
+import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -37,6 +39,8 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -103,6 +107,22 @@ public class StylusItem extends Item {
         }
 
         ItemStack stack = context.getItemInHand();
+        BlockPos target = context.getClickedPos();
+        Direction face = context.getClickedFace();
+
+        // A seal is the container behind it. Without a golem selected, the click opens the seal's settings; with one, it acts on the container
+        BlockState clickedState = serverLevel.getBlockState(target);
+        if (clickedState.getBlock() instanceof SealBlock) {
+            if (stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) == null) {
+                if (serverLevel.getBlockEntity(target) instanceof SealBlockEntity seal) {
+                    seal.openSettings(player);
+                }
+                return InteractionResult.SUCCESS;
+            }
+
+            target = SealBlock.supportPos(clickedState, target);
+            face = clickedState.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        }
 
         if (stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) == null) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -129,7 +149,7 @@ public class StylusItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        StylusBlockInteraction.interact(serverLevel, player, stack, golem, context.getClickedPos(), context.getClickedFace());
+        StylusBlockInteraction.interact(serverLevel, player, stack, golem, target, face);
         return InteractionResult.SUCCESS;
     }
 
