@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
+import net.minecraft.client.Minecraft;
 
 import java.util.Optional;
 
@@ -32,5 +33,8 @@ public final class ClientOrderBoard {
      */
     public static void receive(Optional<WorkshopSnapshot> received) {
         snapshot = received;
+        if (Minecraft.getInstance().screen instanceof OrderBoardScreen screen) {
+            screen.snapshotChanged();
+        }
     }
 }

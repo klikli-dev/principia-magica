@@ -37,6 +37,7 @@ import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceOverlayRenderer;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.OrderBoardScreen;
 import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
 import com.klikli_dev.principiamagica.content.item.client.SandalsArmor;
@@ -177,6 +178,7 @@ public class PrincipiaMagicaClient {
         event.register(MenuRegistry.SCRIBES_DESK.get(), ScribesDeskScreen::new);
         event.register(MenuRegistry.COFFER.get(), CofferScreen::new);
         event.register(MenuRegistry.SEAL.get(), SealScreen::new);
+        event.register(MenuRegistry.ORDER_BOARD.get(), OrderBoardScreen::new);
         event.register(MenuRegistry.RECIPE_TABLET.get(), RecipeTabletScreen::new);
     }
 

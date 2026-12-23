@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
  * button's tooltip shows the full text, so a cut label can always be read. A button that is not active draws its disabled sprite and takes no
  * clicks.
  */
-final class SealTextButton extends AbstractWidget {
+public final class SealTextButton extends AbstractWidget {
 
     /**
      * The label of a disabled button: darker than the golem's disabled text, which is too light on the grey disabled sprite.
@@ -30,7 +30,7 @@ final class SealTextButton extends AbstractWidget {
     private final Component label;
     private final Runnable onPress;
 
-    SealTextButton(int x, int y, int width, int height, Component label, Runnable onPress) {
+    public SealTextButton(int x, int y, int width, int height, Component label, Runnable onPress) {
         super(x, y, width, height, label);
         this.label = label;
         this.onPress = onPress;

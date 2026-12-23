@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
+
+import net.minecraft.world.item.Item;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * What the player has open on the order board's screen, kept across rebuilds: the tab, the search, the craftable selected, the amount typed for
+ * it, and the scroll of each list. Client side only; the screen is rebuilt whenever the server sends a new snapshot, and this survives it.
+ */
+final class OrderBoardUi {
+
+    /**
+     * The tabs, in the rail's order.
+     */
+    static final int CRAFT = 0;
+    static final int ORDERS = 1;
+    static final int STANDING = 2;
+    static final int SETTINGS = 3;
+    static final int TAB_COUNT = 4;
+
+    /**
+     * The largest amount an order may ask for on the screen, as the amount field allows.
+     */
+    static final int MAX_AMOUNT = 1024;
+
+    int tab = CRAFT;
+    String search = "";
+    /**
+     * The craftable the order panel shows, or null for none.
+     */
+    @Nullable Item selected;
+    int amount = 1;
+    int craftScroll;
+    int orderScroll;
+    int standingScroll;
+
+    /**
+     * Selects the tab, clamped to the tabs there are.
+     */
+    void selectTab(int index) {
+        this.tab = Math.max(0, Math.min(index, TAB_COUNT - 1));
+    }
+}

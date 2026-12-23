@@ -1643,6 +1643,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_SNAPSHOT =
             TEST_FUNCTIONS.register("menu_snapshot_bounded_round_trip", () -> WorkshopMenuGameTests::snapshotIsBoundedAndSurvivesTheNetwork);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_CONTENT =
+            TEST_FUNCTIONS.register("board_layout_content", () -> WorkshopBoardLayoutGameTests::pageBoxesLieInsideTheContent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_OVERLAP =
+            TEST_FUNCTIONS.register("board_layout_overlap", () -> WorkshopBoardLayoutGameTests::gridOrderPanelAndSearchDoNotOverlap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_CELLS =
+            TEST_FUNCTIONS.register("board_layout_cells", () -> WorkshopBoardLayoutGameTests::gridCellsFitTheGrid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_SCROLL =
+            TEST_FUNCTIONS.register("board_layout_scroll", () -> WorkshopBoardLayoutGameTests::scrollsStayInTheirRange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_GRID_ROWS =
+            TEST_FUNCTIONS.register("board_layout_grid_rows", () -> WorkshopBoardLayoutGameTests::gridScrollsByWholeRows);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_SHELF_CACHE =
             TEST_FUNCTIONS.register("state_shelf_cache_decision", () -> WorkshopStateGameTests::shelfCacheAnswersOnlyForTheShelvesItWasResolvedWith);
 
@@ -3423,6 +3438,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MENU_VIEWER, environment, structure, 60, 0);
         registerTest(event, MENU_REACH, environment, structure, 60, 0);
         registerTest(event, MENU_SNAPSHOT, environment, structure, 60, 0);
+        registerTest(event, BOARD_LAYOUT_CONTENT, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_OVERLAP, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_CELLS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_SCROLL, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_GRID_ROWS, environment, structure, 20, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, SELECTION_HIGHLIGHT_CONTENTS, environment, structure, 40, 0);

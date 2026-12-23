@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
 import com.klikli_dev.principiamagica.content.golem.item.client.RecipeTabletScreen;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.OrderBoardScreen;
 import com.klikli_dev.principiamagica.content.seal.client.SealScreen;
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -198,6 +199,12 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(CofferScreen.class, new IGuiContainerHandler<CofferScreen>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(CofferScreen screen) {
+                return screen.jeiExtraAreas();
+            }
+        });
+        registration.addGuiContainerHandler(OrderBoardScreen.class, new IGuiContainerHandler<OrderBoardScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(OrderBoardScreen screen) {
                 return screen.jeiExtraAreas();
             }
         });

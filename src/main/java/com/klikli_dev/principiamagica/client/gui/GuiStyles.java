@@ -87,6 +87,14 @@ public final class GuiStyles {
         sprite("icon_catch_all", 16, 16);
         sprite("icon_unlink", 16, 16);
         sprite("icon_contents", 16, 16);
+        sprite("icon_craft", 16, 16);
+        sprite("icon_orders", 16, 16);
+        sprite("icon_standing", 16, 16);
+        sprite("icon_settings", 16, 16);
+        sprite("icon_cancel", 16, 16);
+        sprite("icon_move_top", 16, 16);
+        sprite("icon_favourite", 16, 16);
+        sprite("icon_favourite_off", 16, 16);
         sprite("divider", 32, 3);
     }
 
