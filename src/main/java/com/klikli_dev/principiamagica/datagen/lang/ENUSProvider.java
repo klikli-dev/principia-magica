@@ -103,7 +103,7 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.addTooltip(ItemRegistry.DRYING_SLAB,
                 "Dries the item placed on it while it is in the light.");
         // The base key of the item, which the Glazed Lamp type uses, see LampType#tooltipKey
-        this.addTooltip(ItemRegistry.GLAZED_LAMP, "Gives light without fuel.");
+        this.addTooltip(ItemRegistry.GLAZED_LAMP, "Lights up the area.");
         this.add(LampType.WARDING.tooltipKey(), "Repels hostile mobs within 8 blocks.");
         this.add(LampType.GREATER_WARDING.tooltipKey(), "Repels hostile mobs within 10 blocks.");
         this.add(LampType.KILN.tooltipKey(), "Speeds up alchemy within 4 blocks.");

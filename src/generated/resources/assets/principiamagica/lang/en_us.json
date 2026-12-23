@@ -29,7 +29,7 @@
   "block.principiamagica.glazed_lamp.kiln.tooltip": "Speeds up alchemy within 4 blocks.",
   "block.principiamagica.glazed_lamp.sunfire": "Sunfire Lamp",
   "block.principiamagica.glazed_lamp.sunfire.tooltip": "Burns undead and greatly speeds up alchemy within 4 blocks.",
-  "block.principiamagica.glazed_lamp.tooltip": "Gives light without fuel.",
+  "block.principiamagica.glazed_lamp.tooltip": "Lights up the area.",
   "block.principiamagica.glazed_lamp.warding": "Warding Lamp",
   "block.principiamagica.glazed_lamp.warding.tooltip": "Repels hostile mobs within 8 blocks.",
   "block.principiamagica.glazed_lamp.warding_kiln": "Warding Kiln Lamp",
