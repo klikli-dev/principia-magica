@@ -1553,6 +1553,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_DELIVERS_INTO_CATCH_ALL =
             TEST_FUNCTIONS.register("order_delivers_into_catch_all", () -> WorkshopCandidateGameTests::orderDeliversIntoCatchAllChest);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_INGREDIENTS_SURPLUS =
+            TEST_FUNCTIONS.register("preview_ingredients_surplus", () -> WorkshopCandidateGameTests::previewListsIngredientsRespectingSurplus);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_WAITING_INGREDIENTS =
+            TEST_FUNCTIONS.register("order_waiting_ingredients", () -> WorkshopCandidateGameTests::orderWaitingForIngredientsNamesTheMissingItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_FULL_NO_ROOM =
+            TEST_FUNCTIONS.register("order_full_no_room", () -> WorkshopCandidateGameTests::fullDeliveryContainerSaysNoRoom);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_CLICK =
             TEST_FUNCTIONS.register("selection_board_click", () -> WorkshopSelectionGameTests::boardClickSelectsAndClears);
 
@@ -3302,6 +3311,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PICKUP_ORDER_RUN_TRIMMED, environment, structure, 2400, 0);
         registerTest(event, PICKUP_STOCK_RUN_ENDS, environment, structure, 2400, 0);
         registerTest(event, ORDER_DELIVERS_INTO_CATCH_ALL, environment, structure, 2400, 0);
+        registerTest(event, PREVIEW_INGREDIENTS_SURPLUS, environment, structure, 40, 0);
+        registerTest(event, ORDER_WAITING_INGREDIENTS, environment, structure, 40, 0);
+        registerTest(event, ORDER_FULL_NO_ROOM, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);

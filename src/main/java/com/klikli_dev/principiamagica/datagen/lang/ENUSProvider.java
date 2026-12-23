@@ -1077,6 +1077,9 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.order.no_recipe", "No tablet of the workshop makes it");
         this.add("message.principiamagica.workshop.order.no_target", "The delivery container is not in the storage");
         this.add("message.principiamagica.workshop.order.queued", "Waiting for a golem");
+        this.add("message.principiamagica.workshop.order.unreachable", "The delivery container is in an unloaded area");
+        this.add("message.principiamagica.workshop.order.no_room", "The delivery container has no room for the item");
+        this.add("message.principiamagica.workshop.order.waiting_ingredients", "Waiting for ingredients");
         this.add("message.principiamagica.workshop.not_in_workshop", "Not part of a workshop");
         this.add("message.principiamagica.workshop.other_dimension", "The board is in another dimension");
         this.add("message.principiamagica.workshop.part_linked", "Part linked to the workshop");

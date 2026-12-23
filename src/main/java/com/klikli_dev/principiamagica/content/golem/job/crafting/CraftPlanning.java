@@ -781,6 +781,52 @@ public final class CraftPlanning {
     }
 
     /**
+     * One ingredient of a recipe for some crafts: an example item of the cell (for tags, one of the tag's items), how many the crafts need, and how
+     * many the golem may take for them: its pouch and the surplus of the containers, see {@link #poolOf}.
+     */
+    public record Ingredient(ItemStack example, int needed, int available) {
+        /**
+         * @return how many are still missing for the crafts, never negative
+         */
+        public int missing() {
+            return Math.max(0, this.needed - this.available);
+        }
+    }
+
+    /**
+     * The ingredients of a tablet for the crafts, from the same pool and cells the planner uses. Each cell takes what it needs from the pool in
+     * cell order, so two cells that fit the same stack share it, as they do when crafting. Empty if the tablet's recipe no longer makes its result.
+     */
+    public static List<Ingredient> ingredientsOf(ServerLevel level, GolemEntity golem, Workplace workplace, TabletRecipe tablet, int crafts) {
+        return setupFor(level, tablet).map(setup -> {
+            List<ItemStack> pool = poolOf(level, golem, workplace, setup.resolved().result());
+            int[] left = new int[pool.size()];
+            for (int i = 0; i < pool.size(); i++) {
+                left[i] = pool.get(i).getCount();
+            }
+
+            List<Ingredient> ingredients = new ArrayList<>();
+            for (int cell = 0; cell < setup.cells().size(); cell++) {
+                Optional<Predicate<ItemStack>> wanted = setup.cells().get(cell);
+                if (wanted.isEmpty()) {
+                    continue;
+                }
+
+                int taken = 0;
+                for (int i = 0; i < pool.size() && taken < crafts; i++) {
+                    if (left[i] > 0 && wanted.get().test(pool.get(i))) {
+                        int take = Math.min(left[i], crafts - taken);
+                        left[i] -= take;
+                        taken += take;
+                    }
+                }
+                ingredients.add(new Ingredient(exampleOf(tablet, cell), crafts, taken));
+            }
+            return List.copyOf(ingredients);
+        }).orElse(List.of());
+    }
+
+    /**
      * How many crafts of the run the pouch holds the ingredients for, in a row, and the predicate of the cell that stops the next one. The run's
      * results are not counted as ingredients.
      */

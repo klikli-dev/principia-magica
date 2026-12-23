@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -115,7 +116,14 @@ public final class WorkshopOrders {
      * @param crafts  how many crafts that is
      * @param perCraft how many items one craft makes
      */
-    public record Preview(int amount, int crafts, int perCraft) {
+    /**
+     * @param amount the amount the order would have, whole crafts
+     * @param crafts how many crafts make it
+     * @param perCraft how many results one craft makes
+     * @param ingredients what the crafts need, from the same planner as the runs: needed, available and missing per ingredient, respecting the
+     *                    surplus the containers keep. Empty if no crafting golem makes the item.
+     */
+    public record Preview(int amount, int crafts, int perCraft, List<CraftPlanning.Ingredient> ingredients) {
     }
 
     /**
@@ -128,16 +136,48 @@ public final class WorkshopOrders {
         }
 
         int amount = amountFor(requested, perCraft.getAsInt());
-        return Optional.of(new Preview(amount, amount / perCraft.getAsInt(), perCraft.getAsInt()));
+        int crafts = amount / perCraft.getAsInt();
+        return Optional.of(new Preview(amount, crafts, perCraft.getAsInt(), ingredients(level, workshop, result, crafts)));
+    }
+
+    /**
+     * @return the ingredients of the crafts for the item, from the first crafting golem whose tablet makes it, see {@link CraftPlanning#ingredientsOf}
+     */
+    public static List<CraftPlanning.Ingredient> ingredients(ServerLevel level, Workshop workshop, ItemStack result, int crafts) {
+        ItemStack wanted = result.copyWithCount(1);
+        for (GolemEntity golem : OrderAccounting.craftingGolems(level, workshop)) {
+            Optional<Workplace> workplace = golem.getWorkplace(level);
+            if (workplace.isEmpty()) {
+                continue;
+            }
+
+            for (WorkshopRecipes.Source source : WorkshopRecipes.sourcesFor(level, golem)) {
+                if (ItemStack.isSameItemSameComponents(source.tablet().result(), wanted)) {
+                    return CraftPlanning.ingredientsOf(level, golem, workplace.get(), source.tablet(), crafts);
+                }
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * @return the ingredients of the next crafts of an order: as many as one run starts with, see {@link CraftPlanning#BATCH_MAX}
+     */
+    public static List<CraftPlanning.Ingredient> ingredientsForNext(ServerLevel level, Workshop workshop, Order order) {
+        // The results per craft come from the tablet that makes the item, not from the order's one-item stack
+        int perCraft = Math.max(1, perCraftOf(level, workshop, order.result()).orElse(1));
+        int crafts = Math.min(CraftPlanning.BATCH_MAX, OrderAccounting.free(level, workshop, order) / perCraft);
+        return crafts <= 0 ? List.of() : ingredients(level, workshop, order.result(), crafts);
     }
 
     /**
      * An order that is not finished, and why it is not moving yet.
      *
-     * @param order the order
-     * @param state its state, see {@link OrderAccounting.State}
+     * @param order   the order
+     * @param state   its state, see {@link OrderAccounting.State}
+     * @param missing the ingredients that are missing, with the missing amounts; only for {@link OrderAccounting.State#WAITING_INGREDIENTS}
      */
-    public record Active(Order order, OrderAccounting.State state) {
+    public record Active(Order order, OrderAccounting.State state, List<CraftPlanning.Ingredient> missing) {
     }
 
     /**
@@ -147,7 +187,10 @@ public final class WorkshopOrders {
         List<Active> active = new ArrayList<>();
         for (Order order : workshop.orders()) {
             if (!order.finished()) {
-                active.add(new Active(order, OrderAccounting.stateOf(level, workshop, order)));
+                OrderAccounting.State state = OrderAccounting.stateOf(level, workshop, order);
+                List<CraftPlanning.Ingredient> missing = state == OrderAccounting.State.WAITING_INGREDIENTS
+                        ? OrderAccounting.missing(level, workshop, order) : List.of();
+                active.add(new Active(order, state, missing));
             }
         }
         return List.copyOf(active);

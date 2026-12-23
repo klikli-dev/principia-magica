@@ -8,6 +8,8 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import net.minecraft.core.BlockPos;
@@ -51,8 +53,14 @@ public final class OrderAccounting {
         NO_STORAGE,
         /** No loaded golem's tablet, nor a tablet on the workshop's shelves, makes the item. */
         NO_RECIPE,
-        /** The order's target, or the workshop's delivery, is not a sorted container of the storage, or there is none to take the item. */
+        /** The order has no container to deliver to: no linked container takes the item, and no target or delivery is set. */
         NO_TARGET,
+        /** The order's target, or the workshop's delivery, is linked but its chunk is not loaded, so it cannot be reached now. */
+        UNREACHABLE,
+        /** The delivery container is there but has no room for the item. */
+        NO_ROOM,
+        /** The golems lack ingredients for the next crafts: the missing items and amounts are listed with the state. */
+        WAITING_INGREDIENTS,
         /** Waiting for a golem to start a run for it. */
         QUEUED
     }
@@ -149,7 +157,7 @@ public final class OrderAccounting {
             return State.IN_PROGRESS;
         }
 
-        List<GolemEntity> golems = loadedGolems(level, workshop);
+        List<GolemEntity> golems = craftingGolems(level, workshop);
         if (golems.isEmpty()) {
             return State.NO_GOLEM;
         }
@@ -162,10 +170,75 @@ public final class OrderAccounting {
             return State.NO_RECIPE;
         }
 
+        Optional<BlockPos> wanted = order.target().or(() -> workshop.settings().delivery());
+        if (isUnloaded(level, golems, wanted)) {
+            return State.UNREACHABLE;
+        }
+
         if (!hasDelivery(level, golems, workshop, order)) {
             return State.NO_TARGET;
         }
+
+        if (!hasRoom(level, golems, workshop, order)) {
+            return State.NO_ROOM;
+        }
+
+        if (!missing(level, workshop, order).isEmpty()) {
+            return State.WAITING_INGREDIENTS;
+        }
         return State.QUEUED;
+    }
+
+    /**
+     * @return the ingredients the order's next crafts need that the golems cannot supply, with how many are missing. Empty if nothing is missing, or if
+     * no crafting golem makes the item. The crafts are the ones a golem would start now, see {@link WorkshopOrders#ingredients}.
+     */
+    public static List<CraftPlanning.Ingredient> missing(ServerLevel level, Workshop workshop, Order order) {
+        return WorkshopOrders.ingredientsForNext(level, workshop, order).stream()
+                .filter(ingredient -> ingredient.missing() > 0)
+                .toList();
+    }
+
+    /**
+     * @return the loaded golems of the workshop's storage that craft: the others cannot start an order
+     */
+    public static List<GolemEntity> craftingGolems(ServerLevel level, Workshop workshop) {
+        return loadedGolems(level, workshop).stream()
+                .filter(golem -> golem.getJob().filter(job -> job instanceof CraftingJob).isPresent())
+                .toList();
+    }
+
+    /**
+     * @return true if the wanted container is linked to a golem's workplace but its chunk is not loaded: it may be there, so it is unreachable rather
+     * than missing
+     */
+    private static boolean isUnloaded(ServerLevel level, List<GolemEntity> golems, Optional<BlockPos> wanted) {
+        if (wanted.isEmpty()) {
+            return false;
+        }
+
+        return golems.stream()
+                .flatMap(golem -> golem.getWorkplace(level).stream())
+                .flatMap(place -> place.links().stream())
+                .anyMatch(link -> link.pos().equals(wanted.get()) && !level.isLoaded(link.pos()));
+    }
+
+    /**
+     * @return true if some golem's delivery container for the order has room for the result
+     */
+    private static boolean hasRoom(ServerLevel level, List<GolemEntity> golems, Workshop workshop, Order order) {
+        for (GolemEntity golem : golems) {
+            Optional<Workplace> place = golem.getWorkplace(level);
+            if (place.isEmpty()) {
+                continue;
+            }
+
+            Optional<StorageContainer> target = CraftPlanning.deliveryFor(level, golem, place.get(), order, workshop.settings().delivery(), order.result());
+            if (target.isPresent() && CraftPlanning.hasRoom(target.get(), order.result())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean makes(ServerLevel level, GolemEntity golem, Order order) {

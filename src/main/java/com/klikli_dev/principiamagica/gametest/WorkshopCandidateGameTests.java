@@ -5,12 +5,15 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -120,6 +124,85 @@ public class WorkshopCandidateGameTests {
 
         helper.succeedWhen(() -> helper.assertTrue(CraftingGameTests.countIn(helper, SORTED_POS, Items.TORCH) == 4,
                 "The catch-all chest should receive the four torches, it holds " + CraftingGameTests.countIn(helper, SORTED_POS, Items.TORCH)));
+    }
+
+    /**
+     * The preview lists each ingredient of the crafts, from the planner: the coal is short by two, since the chest keeps fourteen of its sixteen as
+     * stock. The sticks are all surplus, so they are fully available.
+     */
+    public static void previewListsIngredientsRespectingSurplus(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.COAL}, 14),
+                new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(player, level, helper.absolutePos(BOARD_POS), golem) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The golem connects to the board");
+        Workshop workshop = WorkshopBoards.at(level, helper.absolutePos(BOARD_POS)).orElseThrow();
+
+        WorkshopOrders.Preview preview = WorkshopOrders.preview(level, workshop, new ItemStack(Items.TORCH), 16).orElseThrow();
+        helper.assertTrue(preview.crafts() == 4 && preview.perCraft() == 4, "Sixteen torches are four crafts of four, it is " + preview);
+        helper.assertTrue(preview.ingredients().size() == 2, "The torch takes two ingredients, it has " + preview.ingredients());
+        CraftPlanning.Ingredient coal = ingredientOf(preview.ingredients(), Items.COAL);
+        CraftPlanning.Ingredient stick = ingredientOf(preview.ingredients(), Items.STICK);
+        helper.assertTrue(coal.needed() == 4 && coal.available() == 2 && coal.missing() == 2,
+                "Two coal are surplus, so two of four are missing, it is " + coal);
+        helper.assertTrue(stick.needed() == 4 && stick.available() == 4 && stick.missing() == 0,
+                "All sticks are surplus, the four crafts are covered, it is " + stick);
+        helper.succeed();
+    }
+
+    /**
+     * An order the golems cannot make yet waits for ingredients, and the board is told which items are missing and how many: the chest has no coal.
+     */
+    public static void orderWaitingForIngredientsNamesTheMissingItems(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0), new ItemStack(Items.STICK, 16));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(player, level, helper.absolutePos(BOARD_POS), golem) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The golem connects to the board");
+        UUID workshopId = WorkshopBoards.at(level, helper.absolutePos(BOARD_POS)).orElseThrow().id();
+        WorkshopOrders.place(level, workshopId, new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+
+        WorkshopOrders.Active active = WorkshopOrders.active(level, Workshops.of(level).get(workshopId).orElseThrow()).get(0);
+        helper.assertTrue(active.state() == OrderAccounting.State.WAITING_INGREDIENTS, "The order waits for ingredients, it is " + active.state());
+        helper.assertTrue(active.missing().size() == 1 && ingredientOf(active.missing(), Items.COAL).missing() == 1,
+                "One coal is missing for the one craft, it is " + active.missing());
+        helper.succeed();
+    }
+
+    /**
+     * A full delivery container has no room for the item: the order says so instead of waiting for a golem.
+     */
+    public static void fullDeliveryContainerSaysNoRoom(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        ItemStack[] full = new ItemStack[27];
+        Arrays.fill(full, new ItemStack(Items.TORCH, 64));
+        StorageGameTests.chest(helper, SORTED_POS, full);
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.CATCH_ALL));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(player, level, helper.absolutePos(BOARD_POS), golem) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The golem connects to the board");
+        UUID workshopId = WorkshopBoards.at(level, helper.absolutePos(BOARD_POS)).orElseThrow().id();
+        WorkshopOrders.place(level, workshopId, new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+
+        WorkshopOrders.Active active = WorkshopOrders.active(level, Workshops.of(level).get(workshopId).orElseThrow()).get(0);
+        helper.assertTrue(active.state() == OrderAccounting.State.NO_ROOM, "The full chest has no room, it is " + active.state());
+        helper.succeed();
+    }
+
+    private static CraftPlanning.Ingredient ingredientOf(List<CraftPlanning.Ingredient> ingredients, Item item) {
+        return ingredients.stream().filter(ingredient -> ingredient.example().is(item)).findFirst().orElseThrow();
     }
 
     /**
