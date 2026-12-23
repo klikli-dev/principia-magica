@@ -128,10 +128,12 @@ public class CraftOnce extends MoveToAndInteract {
             return;
         }
 
-        switch (CraftPlanning.stockState(level, golem, run.purpose())) {
+        switch (CraftPlanning.stockState(level, golem, run.purpose(), run.result())) {
             // Unloaded: the run keeps its pouch and its claim, and waits for the chunk to load
             case PAUSED -> {
             }
+            // Full: the run waits until the container has room for the result
+            case FULL -> golem.reportBlocker(GolemStatus.STORAGE_FULL);
             case GONE -> {
                 golem.endCraftRun();
                 golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);

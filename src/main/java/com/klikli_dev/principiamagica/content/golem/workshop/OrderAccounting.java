@@ -6,10 +6,8 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import net.minecraft.core.BlockPos;
@@ -176,15 +174,13 @@ public final class OrderAccounting {
     }
 
     private static boolean hasDelivery(ServerLevel level, List<GolemEntity> golems, Workshop workshop, Order order) {
-        Optional<BlockPos> wanted = order.target().or(() -> workshop.settings().delivery());
         for (GolemEntity golem : golems) {
             Optional<Workplace> place = golem.getWorkplace(level);
             if (place.isEmpty()) {
                 continue;
             }
 
-            List<StorageContainer> sorted = StorageItems.containers(level, place.get(), StorageRank.SORTED);
-            if (wanted.isPresent() ? sorted.stream().anyMatch(container -> container.key().equals(wanted.get())) : !sorted.isEmpty()) {
+            if (CraftPlanning.deliveryFor(level, golem, place.get(), order, workshop.settings().delivery(), order.result()).isPresent()) {
                 return true;
             }
         }

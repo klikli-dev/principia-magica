@@ -345,19 +345,28 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return the sorted container an order delivers to: its target, else the delivery setting, else the nearest sorted container that accepts the item
+     * The container an order delivers to. A wanted container (the order's target, else the workshop's delivery setting) may be any linked container,
+     * of any mode or seal. Without one, the nearest sorted container that accepts the item is the home; failing that, the nearest catch-all that
+     * takes it. Empty if neither exists: the order has no target.
      */
     public static Optional<StorageContainer> deliveryFor(ServerLevel level, GolemEntity golem, Workplace workplace, Order order,
                                                           Optional<BlockPos> delivery, ItemStack result) {
-        List<StorageContainer> sorted = StorageItems.containers(level, workplace, StorageRank.SORTED);
         Optional<BlockPos> wanted = order.target().or(() -> delivery);
         if (wanted.isPresent()) {
-            return sorted.stream().filter(container -> container.key().equals(wanted.get())).findFirst();
+            return linked(level, workplace).stream().filter(container -> container.key().equals(wanted.get())).findFirst();
         }
 
-        return sorted.stream()
+        Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
+        Optional<StorageContainer> home = StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
                 .filter(container -> StorageItems.accepts(level, container, result))
-                .min(Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition())));
+                .min(nearest);
+        if (home.isPresent()) {
+            return home;
+        }
+
+        return StorageItems.containers(level, workplace, StorageRank.CATCH_ALL).stream()
+                .filter(container -> StorageItems.accepts(level, container, result))
+                .min(nearest);
     }
 
     /**
@@ -600,7 +609,11 @@ public final class CraftPlanning {
         /**
          * The container is not linked any more, it is broken, or it is no longer sorted: the run ends.
          */
-        GONE
+        GONE,
+        /**
+         * The container is there and loaded, but it has no room for the result: the run waits with its results in the pouch.
+         */
+        FULL
     }
 
     /**
@@ -608,6 +621,13 @@ public final class CraftPlanning {
      * be there. Linked and loaded without a sorted container is gone: it was broken, or it is no longer sorted.
      */
     public static TargetState classify(boolean linked, boolean loaded, boolean sortedPresent) {
+        return classify(linked, loaded, sortedPresent, true);
+    }
+
+    /**
+     * @return the state with the room of the container: a present container without room for the result is full
+     */
+    public static TargetState classify(boolean linked, boolean loaded, boolean present, boolean hasRoom) {
         if (!linked) {
             return TargetState.GONE;
         }
@@ -616,32 +636,52 @@ public final class CraftPlanning {
             return TargetState.PAUSED;
         }
 
-        return sortedPresent ? TargetState.PRESENT : TargetState.GONE;
+        if (!present) {
+            return TargetState.GONE;
+        }
+
+        return hasRoom ? TargetState.PRESENT : TargetState.FULL;
     }
 
     /**
-     * @return the state of the run's stock container, see {@link #classify}. The link is found even if its chunk is unloaded, unlike the containers.
+     * @return the state of the run's container for the result, see {@link #classify}. The link is found even if its chunk is unloaded, unlike the
+     * containers. An order's container may be any linked container; a stock run's must be sorted.
      */
-    public static TargetState stockState(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
+    public static TargetState stockState(ServerLevel level, GolemEntity golem, CraftPurpose purpose, ItemStack result) {
         return golem.getWorkplace(level).map(workplace -> {
             Optional<ContainerLink> link = workplace.links().stream()
-                    .filter(candidate -> StorageRank.ofRole(candidate.role()) == StorageRank.SORTED)
+                    .filter(candidate -> purpose instanceof CraftPurpose.Order || StorageRank.ofRole(candidate.role()) == StorageRank.SORTED)
                     .filter(candidate -> candidate.pos().equals(purpose.container())
                             || level.isLoaded(candidate.pos()) && StorageItems.canonical(level, candidate.pos()).equals(purpose.container()))
                     .findFirst();
             boolean loaded = link.map(found -> level.isLoaded(found.pos())).orElse(false);
-            boolean present = loaded && stockOf(level, golem, purpose).isPresent();
-            return classify(link.isPresent(), loaded, present);
+            Optional<StorageContainer> container = loaded ? stockOf(level, golem, purpose) : Optional.empty();
+            boolean hasRoom = container.map(found -> hasRoom(found, result)).orElse(true);
+            return classify(link.isPresent(), loaded, container.isPresent(), hasRoom);
         }).orElse(TargetState.GONE);
     }
 
     /**
-     * @return the container of the workplace that the run is for: the linked sorted container at the canonical position, or empty if it is gone
+     * @return true if the container can take at least one of the stack, simulated: nothing is moved
+     */
+    public static boolean hasRoom(StorageContainer container, ItemStack stack) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            // Not committed: the transaction closes without changes, so the probe moves nothing
+            return container.handler().insert(ItemResource.of(stack), 1, transaction) > 0;
+        }
+    }
+
+    /**
+     * @return the container of the golem's workplace that the run is for: an order's container is any linked one, a stock run's is the sorted one
+     * at the purpose's position. Empty if it is gone.
      */
     public static Optional<StorageContainer> stockOf(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
-        return golem.getWorkplace(level).flatMap(workplace -> StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
-                .filter(container -> container.key().equals(purpose.container()))
-                .findFirst());
+        return golem.getWorkplace(level).flatMap(workplace -> {
+            List<StorageContainer> containers = purpose instanceof CraftPurpose.Order
+                    ? linked(level, workplace)
+                    : StorageItems.containers(level, workplace, StorageRank.SORTED);
+            return containers.stream().filter(container -> container.key().equals(purpose.container())).findFirst();
+        });
     }
 
     /**
