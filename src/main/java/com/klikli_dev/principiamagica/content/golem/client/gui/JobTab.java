@@ -111,6 +111,10 @@ final class JobTab extends GolemTab {
      * The zone label's line top, so its visible digits are centred on the strip.
      */
     private static final int ZONE_LABEL_Y = centredTextY(STRIP_Y, STRIP_HEIGHT, TEXT_INK_TOP, TEXT_INK_HEIGHT);
+    /**
+     * The shared count wraps to two lines of 9px. Its visible rows run from the first line's row 0 to the second line's row 6, 16 rows in all.
+     */
+    private static final int SHARED_LABEL_Y = centredTextY(STRIP_Y, STRIP_HEIGHT, TEXT_INK_TOP, WrappedTextWidget.LINE_HEIGHT + TEXT_INK_HEIGHT);
 
     /**
      * @return the line top at which the visible pixels of a font text of the given height are centred in the box
@@ -203,8 +207,9 @@ final class JobTab extends GolemTab {
                 CLEAR_ICON_INK_LEFT, CLEAR_ICON_INK_TOP, CLEAR_ICON_INK_RIGHT, CLEAR_ICON_INK_BOTTOM, clearTooltip, this::clearLinks));
         this.clearLinksButton.withStyle(this.style);
 
-        this.sharedLabel = this.add(new WrappedTextWidget(bounds.x() + ZONE_LABEL_X, bounds.y() + ZONE_LABEL_Y, ZONE_LABEL_WIDTH, this::sharedText)
-                .withStyle(this.style).withMaxLines(1));
+        // "Shared by 10" is wider than the label, so it wraps into "Shared" and "by 10", two lines that fit the 40px width.
+        this.sharedLabel = this.add(new WrappedTextWidget(bounds.x() + ZONE_LABEL_X, bounds.y() + SHARED_LABEL_Y, ZONE_LABEL_WIDTH, this::sharedText)
+                .withStyle(this.style));
         this.sharedHint = this.add(new TooltipAreaWidget(bounds.x() + ZONE_X, bounds.y() + STRIP_Y, 60, STRIP_HEIGHT, Component.empty()));
         MutableComponent leaveTooltip = Component.empty()
                 .append(Component.translatable("gui.principiamagica.golem.shared.leave.title").withStyle(Style.EMPTY.withColor(HEADING_COLOR).withBold(true)))
