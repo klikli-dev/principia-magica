@@ -750,6 +750,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("codec_craft_pouch_round_trips", () -> CodecGameTests::craftPouchRoundTrips);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_RUN_ROUND_TRIPS =
             TEST_FUNCTIONS.register("codec_craft_run_round_trips", () -> CodecGameTests::craftRunRoundTrips);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_RUN_LOADS_PRINCIPIA4 =
+            TEST_FUNCTIONS.register("codec_craft_run_loads_principia4", () -> CodecGameTests::craftRunLoadsPrincipia4Form);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_PURPOSE_KEEPS_CONTAINER =
+            TEST_FUNCTIONS.register("codec_craft_purpose_keeps_container", () -> CodecGameTests::craftPurposeKeepsItsContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_RUN_ROUND_TRIPS_EXTREMES =
+            TEST_FUNCTIONS.register("codec_craft_run_round_trips_extremes", () -> CodecGameTests::craftRunRoundTripsExtremes);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_TABLET_RECIPE_ROUND_TRIPS =
             TEST_FUNCTIONS.register("codec_tablet_recipe_round_trips", () -> CodecGameTests::tabletRecipeRoundTrips);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_GOLEM_STORAGE_WITH_BLANK_TABLET_ROUND_TRIPS =
@@ -796,6 +805,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("craft_stock_state_distinguishes_paused_from_gone", () -> CraftingGameTests::stockStateDistinguishesPausedFromGone);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE =
             TEST_FUNCTIONS.register("craft_deliver_without_container_reports_unreachable", () -> CraftingGameTests::deliverWithoutContainerReportsUnreachable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_LEGACY_RUN_TAKES_PATTERN =
+            TEST_FUNCTIONS.register("craft_legacy_run_takes_pattern", () -> CraftingGameTests::legacyRunTakesItsPatternFromTheGolem);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS =
             TEST_FUNCTIONS.register("craft_axiom_removal_ends_run_keeps_items", () -> CraftingGameTests::axiomRemovalEndsRunKeepsItems);
@@ -3224,11 +3236,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CODEC_CRAFT_CLAIM_REMAINING_BEYOND_RANGE_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, CODEC_CRAFT_POUCH_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, CODEC_CRAFT_RUN_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_RUN_LOADS_PRINCIPIA4, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_PURPOSE_KEEPS_CONTAINER, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_RUN_ROUND_TRIPS_EXTREMES, environment, structure, 40, 0);
         registerTest(event, CODEC_TABLET_RECIPE_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, CODEC_GOLEM_STORAGE_WITH_BLANK_TABLET_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, CODEC_SEAL_CONFIG_WITH_STOCK_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, CRAFT_STOCK_STATE_DISTINGUISHES_PAUSED_FROM_GONE, environment, structure, 40, 0);
         registerTest(event, CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE, environment, structure, 200, 0);
+        registerTest(event, CRAFT_LEGACY_RUN_TAKES_PATTERN, environment, structure, 40, 0);
         registerTest(event, CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS, environment, structure, 100, 0);
         registerTest(event, CRAFT_CLAIMS_FOLLOW_RUN_AND_MEMBERSHIP, environment, structure, 100, 0);
         registerTest(event, CRAFT_OLD_GOLEM_STORAGE_DECODES, environment, structure, 40, 0);

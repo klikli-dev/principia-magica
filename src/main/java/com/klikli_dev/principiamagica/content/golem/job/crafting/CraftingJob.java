@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -95,12 +96,31 @@ public final class CraftingJob implements GolemJob {
     }
 
     /**
+     * A run saved by PRINCIPIA-4 holds the result alone, with a blank pattern. It takes the pattern of the golem's own tablet if that tablet still
+     * makes the run's result, and otherwise the run ends, as it did before runs carried their tablet.
+     */
+    private static void repairLegacyRun(ServerLevel level, GolemEntity golem) {
+        CraftRun run = golem.getCraftRun();
+        if (run == null || !run.tablet().isBlankPattern()) {
+            return;
+        }
+
+        TabletRecipe own = TabletRecipes.resolve(level, RecipeTabletItem.recipeOf(golem.getTablet()));
+        if (own.recipe().isPresent() && ItemStack.matches(own.result(), run.result())) {
+            golem.setCraftRun(run.withTablet(own));
+        } else {
+            golem.endCraftRun();
+        }
+    }
+
+    /**
      * Without a written tablet, or with a tablet whose recipe is gone, the golem cannot craft. Without storage it has nothing to craft from. The
      * other reasons (no stock target, missing ingredients, no room) come from the behaviours, which report them while they run.
      */
     @Override
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
-        TabletRecipe tablet = RecipeTabletItem.recipeOf(golem.getTablet());
+        repairLegacyRun(level, golem);
+        TabletRecipe tablet = CraftPlanning.tabletOf(golem);
         if (tablet.isBlankPattern() || tablet.recipe().isEmpty()) {
             return Optional.of(GolemStatus.NO_RECIPE);
         }

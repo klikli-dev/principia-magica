@@ -450,7 +450,7 @@ public class CraftingGameTests {
                 torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
         fillPouch(golem, Items.STICK, 2);
-        golem.setCraftRun(new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 2));
+        golem.setCraftRun(new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 2));
         helper.setBlock(SORTED_POS, Blocks.AIR);
 
         // The status is checked on the tick the run ends: later the leftovers walk back and the status may change again
@@ -502,7 +502,7 @@ public class CraftingGameTests {
             GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
             fillPouch(golem, Items.COAL, 3);
             fillPouch(golem, Items.TORCH, 8);
-            CraftRun run = new CraftRun(stage, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 5);
+            CraftRun run = new CraftRun(stage, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 5);
             golem.setCraftRun(run);
 
             TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
@@ -525,7 +525,7 @@ public class CraftingGameTests {
     public static void pickupRestoreCarriesState(GameTestHelper helper) {
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         fillPouch(golem, Items.COAL, 3);
-        CraftRun run = new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 2);
+        CraftRun run = new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 2);
         golem.setCraftRun(run);
 
         GolemStorage storage = GolemStorage.capture(golem);
@@ -547,7 +547,7 @@ public class CraftingGameTests {
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         fillPouch(golem, Items.COAL, 3);
         fillPouch(golem, Items.STICK, 2);
-        golem.setCraftRun(new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 2));
+        golem.setCraftRun(new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 2));
         AABB area = new AABB(helper.absolutePos(GOLEM_POS)).inflate(4);
 
         golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000.0F);
@@ -568,7 +568,7 @@ public class CraftingGameTests {
         StorageGameTests.chest(helper, CATCH_ALL_POS);
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
-        golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 1));
+        golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 1));
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         golem.setOwnerUUID(player.getUUID());
         ItemStack newTablet = tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, null, Items.OAK_PLANKS, Items.OAK_PLANKS, null, null, null, null);
@@ -615,7 +615,7 @@ public class CraftingGameTests {
     public static void axiomRemovalEndsRunKeepsItems(GameTestHelper helper) {
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
-        golem.setCraftRun(new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 3));
+        golem.setCraftRun(new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 3));
 
         ItemStack axiom = golem.takeJob();
         helper.assertTrue(!axiom.isEmpty(), "Removing the axiom should return it");
@@ -638,11 +638,11 @@ public class CraftingGameTests {
         first.attachSharedStorage(storage, links);
         second.attachSharedStorage(storage, links);
 
-        first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 2));
+        first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 2));
         helper.assertTrue(SharedStorages.of(helper.getLevel()).claims(storage).containsKey(first.getUUID()), "The open run should hold a claim");
         first.endCraftRun();
         helper.assertTrue(!SharedStorages.of(helper.getLevel()).claims(storage).containsKey(first.getUUID()), "The ended run should release its claim");
-        first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 2));
+        first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 2));
         first.leaveSharedStorage();
         helper.assertTrue(!SharedStorages.of(helper.getLevel()).claims(storage).containsKey(first.getUUID()), "Leaving the storage should release the claim");
         helper.succeed();
@@ -949,7 +949,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
-        golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 1));
+        golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 1));
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         golem.setOwnerUUID(player.getUUID());
         player.setPos(golem.getX(), golem.getY(), golem.getZ());
@@ -1036,7 +1036,7 @@ public class CraftingGameTests {
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
         fillPouch(golem, Items.TORCH, 4);
-        golem.setCraftRun(new CraftRun(CraftStage.DELIVER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 0));
+        golem.setCraftRun(new CraftRun(CraftStage.DELIVER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 0));
         helper.setBlock(SORTED_POS, Blocks.AIR);
 
         helper.succeedWhen(() -> {
@@ -1044,6 +1044,32 @@ public class CraftingGameTests {
             helper.assertTrue(golem.getStatus() == GolemStatus.CONTAINER_UNREACHABLE,
                     "The golem should report the container unreachable, got " + golem.getStatus());
         });
+    }
+
+    /**
+     * A PRINCIPIA-4 run, read with a blank pattern, takes the pattern of the golem's own tablet when that tablet still makes the run's result. A
+     * run whose result the golem's tablet does not make ends, and so does a run of a golem with no written tablet.
+     */
+    public static void legacyRunTakesItsPatternFromTheGolem(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        CraftRun legacy = CraftRun.CODEC.parse(NbtOps.INSTANCE, CodecGameTests.parseNbt(
+                "{crafts:2,purpose:[I;1,2,3],result:{count:4,id:\"minecraft:torch\"},stage:0}")).getOrThrow();
+        helper.assertTrue(legacy.tablet().isBlankPattern(), "A PRINCIPIA-4 run reads with a blank pattern, it is " + legacy.tablet());
+
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
+        golem.setCraftRun(legacy);
+        PrincipiaMagicaRegistries.GOLEM_JOB.get(CraftingJob.KEY).orElseThrow().value().setupProblem(helper.getLevel(), golem);
+        CraftRun repaired = golem.getCraftRun();
+        helper.assertTrue(repaired != null && !repaired.tablet().isBlankPattern() && repaired.tablet().recipe().isPresent(),
+                "The legacy run should take the golem's pattern, it is " + repaired);
+        helper.assertTrue(repaired != null && repaired.result().is(Items.TORCH) && repaired.crafts() == 2,
+                "The legacy run keeps its result and crafts, it is " + repaired);
+
+        GolemEntity blank = craftingGolem(helper, SECOND_GOLEM_POS, List.of(), new ItemStack(ItemRegistry.RECIPE_TABLET.get()));
+        blank.setCraftRun(legacy);
+        PrincipiaMagicaRegistries.GOLEM_JOB.get(CraftingJob.KEY).orElseThrow().value().setupProblem(helper.getLevel(), blank);
+        helper.assertTrue(blank.getCraftRun() == null, "A legacy run of a golem without a written tablet should end");
+        helper.succeed();
     }
 
 }

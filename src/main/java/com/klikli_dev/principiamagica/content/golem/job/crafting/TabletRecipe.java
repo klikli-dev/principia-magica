@@ -97,6 +97,13 @@ public record TabletRecipe(List<ItemStack> pattern, Optional<ResourceKey<Recipe<
     }
 
     /**
+     * @return a tablet with a blank pattern that makes the result, the form a PRINCIPIA-4 run is read into
+     */
+    public static TabletRecipe withResult(ItemStack result) {
+        return new TabletRecipe(emptyPattern(), Optional.empty(), result);
+    }
+
+    /**
      * @return true if no cell of the pattern holds an item
      */
     public boolean isBlankPattern() {

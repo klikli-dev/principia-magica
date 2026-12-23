@@ -19,13 +19,16 @@ import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 /**
  * Round trips of the saved forms this branch adds: every value that the game can reach must encode, and must decode to the same value. The
@@ -50,6 +54,17 @@ public final class CodecGameTests {
     private static <T> T roundTrip(Codec<T> codec, T value) {
         Tag tag = codec.encodeStart(NbtOps.INSTANCE, value).getOrThrow();
         return codec.parse(NbtOps.INSTANCE, tag).getOrThrow();
+    }
+
+    /**
+     * @return the compound a literal of NBT text reads as, for fixtures written as the game saved them
+     */
+    static CompoundTag parseNbt(String text) {
+        try {
+            return TagParser.parseCompoundFully(text);
+        } catch (CommandSyntaxException error) {
+            throw new IllegalStateException("The fixture is not NBT: " + text, error);
+        }
     }
 
     private static boolean sameStack(ItemStack a, ItemStack b) {
@@ -121,11 +136,62 @@ public final class CodecGameTests {
      * A run with the largest batch, a stock purpose and a stack of the largest size.
      */
     public static void craftRunRoundTrips(GameTestHelper helper) {
-        CraftRun run = new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(new BlockPos(7, 8, 9)), new ItemStack(Items.TORCH, 4), 64);
+        CraftRun run = new CraftRun(CraftStage.CRAFT, new CraftPurpose.Stock(new BlockPos(7, 8, 9)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 64);
         CraftRun back = roundTrip(CraftRun.CODEC, run);
         helper.assertTrue(back.crafts() == 64 && back.stage() == CraftStage.CRAFT, "The run's stage and crafts should survive, it is " + back);
         helper.assertTrue(sameStack(back.result(), run.result()), "The run's result should survive, it is " + back.result());
         helper.assertTrue(back.purpose().container().equals(run.purpose().container()), "The run's container should survive");
+        helper.succeed();
+    }
+
+    /**
+     * A run saved by PRINCIPIA-4, as the codec wrote it before runs carried their tablet: the result alone and the bare position of the purpose.
+     * The NBT is the literal the old codec produced, not one made by the new codec. It loads with the result as its tablet's result and a blank
+     * pattern, until the golem fixes the pattern up from its own tablet.
+     */
+    public static void craftRunLoadsPrincipia4Form(GameTestHelper helper) {
+        CompoundTag legacy = parseNbt("{crafts:64,purpose:[I;7,8,9],result:{count:4,id:\"minecraft:torch\"},stage:1}");
+        CraftRun back = CraftRun.CODEC.parse(NbtOps.INSTANCE, legacy).getOrThrow();
+        helper.assertTrue(back.stage() == CraftStage.CRAFT && back.crafts() == 64, "The stage and crafts of a PRINCIPIA-4 run should load, it is " + back);
+        helper.assertTrue(back.purpose().container().equals(new BlockPos(7, 8, 9)), "The bare purpose position should load, it is " + back.purpose());
+        helper.assertTrue(sameStack(back.result(), new ItemStack(Items.TORCH, 4)), "The result should load, it is " + back.result());
+        helper.assertTrue(back.tablet().isBlankPattern() && back.tablet().recipe().isEmpty(),
+                "The tablet should load blank until the golem fixes it up, it is " + back.tablet());
+
+        Tag written = CraftRun.CODEC.encodeStart(NbtOps.INSTANCE, back).getOrThrow();
+        helper.assertTrue(written instanceof CompoundTag map && map.contains("tablet") && map.contains("purpose"),
+                "A loaded run should be written in the tablet form, it is " + written);
+        helper.succeed();
+    }
+
+    /**
+     * The purpose writes the map form, and the bare position still loads as the same purpose.
+     */
+    public static void craftPurposeKeepsItsContainer(GameTestHelper helper) {
+        CraftPurpose purpose = new CraftPurpose.Stock(new BlockPos(-30000000, -64, 30000000));
+        Tag written = CraftPurpose.CODEC.encodeStart(NbtOps.INSTANCE, purpose).getOrThrow();
+        helper.assertTrue(written instanceof CompoundTag, "The purpose should be written as a map, it is " + written);
+        CraftPurpose back = CraftPurpose.CODEC.parse(NbtOps.INSTANCE, written).getOrThrow();
+        helper.assertTrue(back.equals(purpose), "The map form should load the same purpose, it is " + back);
+
+        CraftPurpose bare = CraftPurpose.CODEC.parse(NbtOps.INSTANCE, NbtOps.INSTANCE.createIntList(IntStream.of(1, 2, 3))).getOrThrow();
+        helper.assertTrue(bare.container().equals(new BlockPos(1, 2, 3)), "The bare position should load as the purpose, it is " + bare);
+        helper.succeed();
+    }
+
+    /**
+     * A run with no crafts left, extreme positions and the largest stack of a tablet's result, with a tablet whose pattern and recipe are set.
+     */
+    public static void craftRunRoundTripsExtremes(GameTestHelper helper) {
+        List<ItemStack> pattern = new ArrayList<>();
+        for (int cell = 0; cell < TabletRecipe.SIZE; cell++) {
+            pattern.add(cell == 4 ? new ItemStack(Items.STICK) : ItemStack.EMPTY);
+        }
+        TabletRecipe tablet = new TabletRecipe(pattern, Optional.of(someRecipe()), new ItemStack(Items.TORCH, 64));
+        CraftRun run = new CraftRun(CraftStage.DELIVER, new CraftPurpose.Stock(new BlockPos(-30000000, 320, 30000000)), tablet, 0);
+        CraftRun back = roundTrip(CraftRun.CODEC, run);
+        helper.assertTrue(back.equals(run), "An extreme run should survive, it is " + back);
+        helper.assertTrue(back.result().getCount() == 64, "The largest result should survive, it is " + back.result());
         helper.succeed();
     }
 

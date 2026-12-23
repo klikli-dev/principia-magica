@@ -93,7 +93,7 @@ public final class CraftPlanning {
      * @return one example item of the tablet's cell, the item the pattern holds there, or empty for no cell or an empty one
      */
     public static ItemStack exampleOf(GolemEntity golem, int cell) {
-        List<ItemStack> pattern = RecipeTabletItem.recipeOf(golem.getTablet()).pattern();
+        List<ItemStack> pattern = tabletOf(golem).pattern();
         return cell >= 0 && cell < pattern.size() && !pattern.get(cell).isEmpty() ? pattern.get(cell).copyWithCount(1) : ItemStack.EMPTY;
     }
 
@@ -103,8 +103,18 @@ public final class CraftPlanning {
      * @param resolved the recipe the tablet names and its result
      * @param cells    the predicate of each cell, empty for an empty cell
      * @param crafting the craft check
+     * @param tablet   the tablet resolved, the copy a new run takes, see {@link CraftRun#tablet()}
      */
-    public record CraftSetup(TabletRecipes.Resolved resolved, List<Optional<Predicate<ItemStack>>> cells, CraftPlanner.Crafting crafting) {
+    public record CraftSetup(TabletRecipes.Resolved resolved, List<Optional<Predicate<ItemStack>>> cells, CraftPlanner.Crafting crafting,
+                             TabletRecipe tablet) {
+    }
+
+    /**
+     * @return the tablet the golem crafts from: the tablet of its open run, or else its own tablet. A run keeps its copy, see {@link CraftRun}.
+     */
+    public static TabletRecipe tabletOf(GolemEntity golem) {
+        CraftRun run = golem.getCraftRun();
+        return run != null ? run.tablet() : RecipeTabletItem.recipeOf(golem.getTablet());
     }
 
     /**
@@ -499,10 +509,11 @@ public final class CraftPlanning {
      */
     public static Optional<CraftSetup> setupOf(ServerLevel level, GolemEntity golem) {
         golem.refreshTabletResult();
-        TabletRecipe tablet = RecipeTabletItem.recipeOf(golem.getTablet());
+        TabletRecipe tablet = tabletOf(golem);
         return TabletRecipes.stillResolves(level, tablet).map(resolved -> new CraftSetup(resolved,
                 TabletRecipes.cellPredicates(resolved.recipe(), tablet.pattern()),
-                crafting(level, resolved.recipe(), resolved.result())));
+                crafting(level, resolved.recipe(), resolved.result()),
+                new TabletRecipe(tablet.pattern(), Optional.of(resolved.key()), resolved.result())));
     }
 
     /**

@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletMenu;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuTab;
@@ -281,7 +282,7 @@ public class TabletSlotGameTests {
             GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(), path.golemTablet().apply(helper));
             golem.setOwnerUUID(player.getUUID());
             player.setPos(golem.getX(), golem.getY(), golem.getZ());
-            golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(BlockPos.ZERO)), new ItemStack(Items.TORCH, 4), 1));
+            golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(BlockPos.ZERO)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 1));
             GolemMenu menu = new GolemMenu(0, player.getInventory(), golem.getId());
             GolemFixture fixture = new GolemFixture(helper, player, golem, menu);
             clearDropsNear(player);

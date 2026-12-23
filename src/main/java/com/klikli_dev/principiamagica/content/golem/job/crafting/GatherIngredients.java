@@ -108,7 +108,7 @@ public class GatherIngredients extends MoveToAndInteract {
             return null;
         }
 
-        CraftRun run = new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(goal.get().container().key()), result, plan.crafts());
+        CraftRun run = new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(goal.get().container().key()), setup.get().tablet(), plan.crafts());
         golem.setCraftRun(run);
         return run;
     }
