@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -349,6 +351,40 @@ public class WorkshopLinkGameTests {
         second.setOwnerUUID(player.getUUID());
         helper.assertTrue(WorkshopBoards.connect(player, level, board, second) == ConnectResult.CONNECTED, "A new golem connects to the board");
         helper.assertTrue(storage.equals(second.sharedStorage().orElse(null)), "The new golem joins the workshop's storage under the same id");
+        helper.succeed();
+    }
+
+    /**
+     * With a golem selected on the stylus, a click on the board connects the golem's group, and a click on a shelf links it as a part. A shelf
+     * clicked before the golem is in a workshop is refused, and the click leaves nothing linked.
+     */
+    public static void stylusClicksConnectBoardAndLinkParts(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        placeBoard(helper, BOARD_POS);
+        placeShelf(helper, SHELF_POS);
+        GolemEntity golem = golem(helper, GOLEM_POS);
+        ServerPlayer player = owner(helper, golem);
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        BlockPos shelf = helper.absolutePos(SHELF_POS);
+
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        stylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), golem.getUUID());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(GOLEM_POS)));
+
+        stylus.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(shelf), Direction.UP, shelf, false)));
+        helper.assertTrue(workshopAt(helper, BOARD_POS).isEmpty() || workshopAt(helper, BOARD_POS).orElseThrow().parts().isEmpty(),
+                "A part click before the golem is in a workshop links nothing");
+
+        stylus.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(board), Direction.UP, board, false)));
+        helper.assertTrue(golem.sharedStorage().isPresent(), "A board click connects the selected golem");
+        helper.assertTrue(workshopAt(helper, BOARD_POS).orElseThrow().storage().equals(golem.sharedStorage()),
+                "The board's workshop holds the golem's storage");
+
+        stylus.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(shelf), Direction.UP, shelf, false)));
+        helper.assertTrue(workshopAt(helper, BOARD_POS).orElseThrow().partAt(shelf).isPresent(), "A shelf click links the shelf as a part");
+        helper.assertTrue(level.getBlockState(shelf).getBlock() instanceof TabletShelfBlock, "The shelf is still there");
         helper.succeed();
     }
 

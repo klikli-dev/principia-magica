@@ -1511,6 +1511,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SAVE_KEEPS_LINKS =
             TEST_FUNCTIONS.register("workshop_link_save_keeps_links", () -> WorkshopLinkGameTests::workshopSaveKeepsItsLinks);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
+            TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
+
     // --- Test environments ---
 
     public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDNIGHT_ENVIRONMENT =
@@ -2956,6 +2959,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_LINK_BOARD_BREAK_ENDS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_ALL_GONE_THEN_NEW_CONNECTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_SAVE_KEEPS_LINKS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_STYLUS_CLICKS, environment, structure, 40, 0);
     }
 
     /**

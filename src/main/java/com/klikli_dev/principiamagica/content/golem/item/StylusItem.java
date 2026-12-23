@@ -152,6 +152,11 @@ public class StylusItem extends Item {
             showSealHint(stack, player);
         }
 
+        // A board connects the golem's group to its workshop, a workshop part is linked or unlinked; both come before the corner and container logic
+        if (!onSeal && StylusWorkshopInteraction.interact(serverLevel, player, golem, clicked)) {
+            return InteractionResult.SUCCESS;
+        }
+
         StylusBlockInteraction.interact(serverLevel, player, stack, golem, target, face);
         return InteractionResult.SUCCESS;
     }
