@@ -6,58 +6,74 @@ package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
-
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ItemIconWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
-import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemTagAttributeType;
-import com.klikli_dev.codedefinedgui.premade.filter.widget.AttributeSelectionWidget;
+import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealEdits;
 import com.klikli_dev.principiamagica.content.seal.SealEntry;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Items page: the entries the seal matches, in a grid of up to {@link SealLayout#GRID_CAPACITY} slots. Clicking an entry selects it, and
- * its panel below sets its kind, its tag and its icon. A tag's tag is picked from the item's tags in the library's attribute list, and its icon
- * from the items of the tag in a paged grid. Dropping an item into an empty slot adds it. Every change is sent to the server, which validates it.
+ * The Items page: the entries the seal matches, in a grid of {@link SealLayout#GRID_CAPACITY} slots. Clicking an entry selects it, and its panel
+ * below shows what it matches and sets its tag and icon. The tag chooser and the icon picker replace the whole page, with a back button, so each
+ * has the full width. Dropping an item into an empty slot adds it. Every change is sent to the server, which validates it.
  */
 final class SealItemsPage extends SealPage {
 
+    /**
+     * A tag of the icon's item, with its index in the item's tags: the index the server takes.
+     */
+    private record TagChoice(int index, TagKey<Item> tag) {
+    }
+
     SealItemsPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.items"), new ItemStack(Items.CLAY_BALL));
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.items"), new ItemStack(Items.CHEST));
         SealConfig config = this.config();
         List<SealEntry> entries = config.entries();
         SealScreen.Ui ui = screen.ui();
+        SealEntry selected = ui.selected >= 0 && ui.selected < entries.size() ? entries.get(ui.selected) : null;
+        boolean tagged = selected != null && selected.tag().isPresent();
 
-        this.addTitle(Component.translatable("gui.principiamagica.seal.items.title"), 120);
-        this.add(Button.builder(Component.translatable(config.respectComponents() ? "gui.principiamagica.seal.items.exact" : "gui.principiamagica.seal.items.any"),
-                        button -> this.send(new SealAction(SealAction.Kind.RESPECT_COMPONENTS, 0, 0, ItemStack.EMPTY)))
-                .bounds(this.x(124), this.y(SealLayout.TITLE.y()), 80, SealLayout.BUTTON_HEIGHT)
-                .build());
+        if (tagged && ui.tagChooser) {
+            this.buildTagPage(selected, ui.selected, screen);
+            return;
+        }
+
+        if (tagged && ui.iconPicker) {
+            this.buildIconPage(selected, ui, screen);
+            return;
+        }
+
+        this.addTitle(Component.translatable("gui.principiamagica.seal.items.title"), SealLayout.TITLE_WIDTH);
+        boolean exact = config.respectComponents();
+        this.textButton(SealLayout.ITEMS_MODE,
+                Component.translatable(exact ? "gui.principiamagica.seal.items.exact" : "gui.principiamagica.seal.items.any"),
+                Component.translatable(exact ? "gui.principiamagica.seal.items.exact.tooltip" : "gui.principiamagica.seal.items.any.tooltip"),
+                true, () -> this.send(new SealAction(SealAction.Kind.RESPECT_COMPONENTS, 0, 0, ItemStack.EMPTY)));
 
         this.addGrid(entries, ui);
 
-        SealEntry selected = ui.selected >= 0 && ui.selected < entries.size() ? entries.get(ui.selected) : null;
         if (selected != null) {
             this.addDetail(selected, ui.selected, screen);
+        } else {
+            this.addHint(entries.isEmpty());
         }
-
-        this.addRightColumn(entries, selected, ui, screen);
     }
 
     private void addGrid(List<SealEntry> entries, SealScreen.Ui ui) {
-        SealLayout.Box inset = SealLayout.GRID_INSET;
-        this.add(new GuiSpriteWidget(this.x(inset.x()), this.y(inset.y()), inset.width(), inset.height(), GuiStyles.sprite("inset")));
+        this.addFrame(SealLayout.GRID_INSET);
 
         for (int index = 0; index < SealLayout.GRID_CAPACITY; index++) {
             int cellX = SealLayout.gridCellX(index);
@@ -76,108 +92,128 @@ final class SealItemsPage extends SealPage {
     }
 
     /**
-     * The left column of the detail panel: the selected entry, its kind, and the actions that need a tag.
+     * The hint under the grid, shown only while no entry is selected.
      */
-    private void addDetail(SealEntry entry, int index, SealScreen screen) {
+    private void addHint(boolean empty) {
         SealLayout.Box panel = SealLayout.DETAIL;
-        this.add(new GuiSpriteWidget(this.x(panel.x()), this.y(panel.y()), panel.width(), panel.height(), GuiStyles.sprite("inset")));
-        this.add(new ItemIconWidget(this.x(SealLayout.DETAIL_ICON_X), this.y(SealLayout.DETAIL_ICON_Y), SealLayout.ICON, entry::stack));
-
-        Component label = entry.tag().isPresent()
-                ? Component.translatable("gui.principiamagica.seal.items.tag_entry", entry.tag().get().location().getPath())
-                : entry.stack().getHoverName();
-        SealLayout.Box text = SealLayout.DETAIL_LABEL;
-        this.add(new LabelWidget(this.x(text.x()), this.y(text.y()), text.width(), text.height(), () -> label)
-                .withStyle(this.style)
-                .withMaxLines(2));
-
-        SealLayout.Box mode = SealLayout.MODE_BUTTON;
-        this.add(Button.builder(Component.translatable(entry.tag().isPresent() ? "gui.principiamagica.seal.items.as_item" : "gui.principiamagica.seal.items.as_tag"),
-                        button -> this.send(new SealAction(SealAction.Kind.TOGGLE_TAG, index, 0, ItemStack.EMPTY)))
-                .bounds(this.x(mode.x()), this.y(mode.y()), mode.width(), mode.height())
-                .build());
-
-        SealLayout.Box remove = SealLayout.REMOVE_BUTTON;
-        this.add(Button.builder(Component.translatable("gui.principiamagica.seal.items.remove"),
-                        button -> this.send(new SealAction(SealAction.Kind.REMOVE_ENTRY, index, 0, ItemStack.EMPTY)))
-                .bounds(this.x(remove.x()), this.y(remove.y()), remove.width(), remove.height())
-                .build());
-
-        boolean tagged = entry.tag().isPresent();
-        SealLayout.Box chooseTag = SealLayout.CHOOSE_TAG_BUTTON;
-        this.add(Button.builder(Component.translatable("gui.principiamagica.seal.items.choose_tag"), button -> screen.update(ui -> {
-                    ui.tagChooser = true;
-                    ui.iconPicker = false;
-                }))
-                .bounds(this.x(chooseTag.x()), this.y(chooseTag.y()), chooseTag.width(), chooseTag.height())
-                .build()).active = tagged;
-
-        SealLayout.Box chooseIcon = SealLayout.CHOOSE_ICON_BUTTON;
-        this.add(Button.builder(Component.translatable("gui.principiamagica.seal.items.choose_icon"), button -> screen.update(ui -> {
-                    ui.iconPicker = true;
-                    ui.tagChooser = false;
-                    ui.iconPage = 0;
-                }))
-                .bounds(this.x(chooseIcon.x()), this.y(chooseIcon.y()), chooseIcon.width(), chooseIcon.height())
-                .build()).active = tagged;
-    }
-
-    /**
-     * The right column of the detail panel: the tag chooser, the icon picker, or a hint.
-     */
-    private void addRightColumn(List<SealEntry> entries, SealEntry selected, SealScreen.Ui ui, SealScreen screen) {
-        SealLayout.Box right = SealLayout.DETAIL_RIGHT;
-        if (selected != null && selected.tag().isPresent() && ui.tagChooser) {
-            this.addTagChooser(selected, ui.selected, screen);
-            this.addNav(null, null, screen, true);
-            return;
-        }
-
-        if (selected != null && selected.tag().isPresent() && ui.iconPicker) {
-            this.addIconPicker(selected, ui, screen);
-            return;
-        }
-
-        Component hint = entries.isEmpty()
-                ? Component.translatable("gui.principiamagica.seal.items.empty")
-                : selected == null
-                ? Component.translatable("gui.principiamagica.seal.items.select")
-                : Component.translatable("gui.principiamagica.seal.items.item_hint");
-        this.add(new LabelWidget(this.x(right.x()), this.y(right.y()), right.width(), right.height(), () -> hint)
+        this.addFrame(panel);
+        this.add(new LabelWidget(this.x(SealLayout.DETAIL_INNER.x()), this.y(SealLayout.DETAIL_INNER.y()),
+                SealLayout.DETAIL_INNER.width(), SealLayout.DETAIL_INNER.height(),
+                () -> Component.translatable(empty ? "gui.principiamagica.seal.items.empty" : "gui.principiamagica.seal.items.select"))
                 .withStyle(this.style));
     }
 
     /**
-     * The tags of the entry's icon item, listed like the library's attribute selection, with the names visible. Picking one sets the entry's tag.
+     * The panel of the selected entry: its icon and name, what it matches, and the actions. Its actions sit on the panel's bottom pad.
      */
-    private void addTagChooser(SealEntry entry, int index, SealScreen screen) {
-        SealLayout.Box list = SealLayout.TAG_LIST;
-        ItemStack icon = entry.stack();
-        this.add(new AttributeSelectionWidget(this.x(list.x()), this.y(list.y()), list.width(), list.height(),
-                () -> new ItemTagAttributeType().collectCandidates(icon, screen.level()),
-                () -> SealEdits.referenceTags(icon).indexOf(entry.tag().orElseThrow()),
-                choice -> {
-                    screen.update(state -> state.tagChooser = false);
-                    this.send(new SealAction(SealAction.Kind.SET_ENTRY_TAG, index, choice, ItemStack.EMPTY));
+    private void addDetail(SealEntry entry, int index, SealScreen screen) {
+        this.addFrame(SealLayout.DETAIL);
+        this.add(new ItemIconWidget(this.x(SealLayout.DETAIL_ICON.x()), this.y(SealLayout.DETAIL_ICON.y()), SealLayout.ICON, entry::stack));
+
+        boolean tagged = entry.tag().isPresent();
+        Component name = entry.stack().getHoverName();
+        this.addText(SealLayout.DETAIL_NAME, name, name);
+
+        Component match = tagged
+                ? Component.translatable("gui.principiamagica.seal.items.match_tag_all", readableName(entry.tag().get().location()))
+                : Component.translatable("gui.principiamagica.seal.items.match_this");
+        Component matchTooltip = tagged
+                ? Component.translatable("gui.principiamagica.seal.items.match_tag_all.tooltip", entry.tag().get().location().toString())
+                : Component.translatable("gui.principiamagica.seal.items.match_this.tooltip");
+        this.addText(SealLayout.DETAIL_MATCH, match, matchTooltip);
+
+        this.textButton(SealLayout.ACTION_MODE,
+                Component.translatable(tagged ? "gui.principiamagica.seal.items.match_item" : "gui.principiamagica.seal.items.match_tag"),
+                Component.translatable(tagged ? "gui.principiamagica.seal.items.match_item.tooltip" : "gui.principiamagica.seal.items.match_tag.tooltip"),
+                true, () -> this.send(new SealAction(SealAction.Kind.TOGGLE_TAG, index, 0, ItemStack.EMPTY)));
+
+        this.textButton(SealLayout.ACTION_TAG, Component.translatable("gui.principiamagica.seal.items.choose_tag"),
+                Component.translatable("gui.principiamagica.seal.items.choose_tag.tooltip"), tagged,
+                () -> screen.update(ui -> {
+                    ui.tagChooser = true;
+                    ui.iconPicker = false;
                 }));
+
+        this.textButton(SealLayout.ACTION_ICON, Component.translatable("gui.principiamagica.seal.items.choose_icon"),
+                Component.translatable("gui.principiamagica.seal.items.choose_icon.tooltip"), tagged,
+                () -> screen.update(ui -> {
+                    ui.iconPicker = true;
+                    ui.tagChooser = false;
+                    ui.iconRow = 0;
+                }));
+
+        this.textButton(SealLayout.ACTION_REMOVE, Component.translatable("gui.principiamagica.seal.items.remove"),
+                Component.translatable("gui.principiamagica.seal.items.remove.tooltip"), true,
+                () -> this.send(new SealAction(SealAction.Kind.REMOVE_ENTRY, index, 0, ItemStack.EMPTY)));
     }
 
     /**
-     * The items of the entry's tag, in pages of {@link SealLayout#PICKER_CAPACITY}. Clicking one sets the entry's icon.
+     * The tag chooser: every tag of the icon's item, in a scrolled list over the full page. Picking one sets the entry's tag.
      */
-    private void addIconPicker(SealEntry entry, SealScreen.Ui ui, SealScreen screen) {
+    private void buildTagPage(SealEntry entry, int index, SealScreen screen) {
+        this.addTitle(Component.translatable("gui.principiamagica.seal.items.tag_page", entry.stack().getHoverName()),
+                SealLayout.BACK_BUTTON.x() - SealLayout.PAD);
+        this.textButton(SealLayout.BACK_BUTTON, Component.translatable("gui.principiamagica.seal.nav.back"),
+                Component.translatable("gui.principiamagica.seal.nav.back.tooltip"), true, () -> screen.update(ui -> ui.tagChooser = false));
+
+        this.addFrame(SealLayout.PAGE);
+
+        List<TagChoice> choices = new ArrayList<>();
+        List<TagKey<Item>> tags = SealEdits.referenceTags(entry.stack());
+        for (int tagIndex = 0; tagIndex < tags.size(); tagIndex++) {
+            choices.add(new TagChoice(tagIndex, tags.get(tagIndex)));
+        }
+        TagKey<Item> current = entry.tag().orElse(null);
+
+        SealLayout.Box list = SealLayout.PAGE_INNER;
+        ScrollListWidget<TagChoice> widget = this.add(new ScrollListWidget<TagChoice>(this.x(list.x()), this.y(list.y()), list.width(), list.height(),
+                SealLayout.LIST_ROW_HEIGHT,
+                (graphics, choice, row, x, y, width, height, hovered, textColor) -> drawTag(graphics, choice.tag(), current, x, y, width, height,
+                        hovered, textColor),
+                choice -> {
+                    screen.update(ui -> ui.tagChooser = false);
+                    this.send(new SealAction(SealAction.Kind.SET_ENTRY_TAG, index, choice.index(), ItemStack.EMPTY));
+                })
+                .withStyle(this.style)
+                .withTooltips(choice -> Component.literal(choice.tag().location().toString())));
+        widget.setEntries(choices);
+    }
+
+    private static void drawTag(GuiGraphicsExtractor graphics, TagKey<Item> tag, TagKey<Item> current, int x, int y, int width, int height,
+                                boolean hovered, int textColor) {
+        boolean highlighted = hovered || tag.equals(current);
+        drawRow(graphics, Component.literal(readableName(tag.location())), x, y, width, height, highlighted, textColor);
+    }
+
+    /**
+     * The icon picker: the items of the entry's tag, in a grid of {@link SealLayout#PICKER_COLUMNS} columns that scrolls by rows. Clicking an item
+     * sets the entry's icon, and the picker closes.
+     */
+    private void buildIconPage(SealEntry entry, SealScreen.Ui ui, SealScreen screen) {
         TagKey<Item> tag = entry.tag().orElseThrow();
         List<Item> items = SealEdits.tagItems(tag);
-        int capacity = SealLayout.PICKER_CAPACITY;
-        int lastPage = Math.max(0, (items.size() - 1) / capacity);
-        int page = Math.min(ui.iconPage, lastPage);
+        int columns = SealLayout.PICKER_COLUMNS;
+        int rows = (items.size() + columns - 1) / columns;
+        int maxRow = Math.max(0, rows - SealLayout.PICKER_ROWS);
+        int row = Math.min(Math.max(0, ui.iconRow), maxRow);
 
-        for (int slot = 0; slot < capacity; slot++) {
-            int cellX = SealLayout.pickerCellX(slot);
-            int cellY = SealLayout.pickerCellY(slot);
-            int itemIndex = page * capacity + slot;
+        this.addTitle(Component.translatable("gui.principiamagica.seal.items.icon_page", readableName(tag.location())),
+                SealLayout.UP_BUTTON.x() - SealLayout.PAD);
+        this.textButton(SealLayout.BACK_BUTTON, Component.translatable("gui.principiamagica.seal.nav.back"),
+                Component.translatable("gui.principiamagica.seal.nav.back.tooltip"), true, () -> screen.update(state -> state.iconPicker = false));
+        this.textButton(SealLayout.DOWN_BUTTON, Component.translatable("gui.principiamagica.seal.nav.down"),
+                Component.translatable("gui.principiamagica.seal.nav.down.tooltip"), row < maxRow, () -> screen.update(state -> state.iconRow = row + 1));
+        this.textButton(SealLayout.UP_BUTTON, Component.translatable("gui.principiamagica.seal.nav.up"),
+                Component.translatable("gui.principiamagica.seal.nav.up.tooltip"), row > 0, () -> screen.update(state -> state.iconRow = row - 1));
+
+        this.addFrame(SealLayout.PAGE);
+
+        for (int visible = 0; visible < SealLayout.PICKER_CAPACITY; visible++) {
+            int cellX = SealLayout.pickerCellX(visible);
+            int cellY = SealLayout.pickerCellY(visible);
+            int itemIndex = row * columns + visible;
             if (itemIndex >= items.size()) {
-                this.add(new GuiSpriteWidget(this.x(cellX), this.y(cellY), SealLayout.SLOT, SealLayout.SLOT, GuiStyles.sprite("slot")));
+                this.add(new GuiSpriteWidget(this.x(cellX), this.y(cellY), GuiStyles.sprite("slot")));
                 continue;
             }
 
@@ -185,35 +221,11 @@ final class SealItemsPage extends SealPage {
             if (entry.stack().is(item)) {
                 this.add(new GuiSpriteWidget(this.x(cellX), this.y(cellY), SealLayout.SLOT, SealLayout.SLOT, GuiStyles.sprite("button_selected")));
             }
-            this.addSlot(this.cell(cellX, cellY, null, () -> this.send(new SealAction(SealAction.Kind.SET_ICON, ui.selected, 0, new ItemStack(item)))),
+            this.addSlot(this.cell(cellX, cellY, null, () -> {
+                        this.send(new SealAction(SealAction.Kind.SET_ICON, ui.selected, 0, new ItemStack(item)));
+                        screen.update(state -> state.iconPicker = false);
+                    }),
                     () -> new ItemStack(item));
         }
-
-        this.addNav(page, lastPage, screen, false);
-    }
-
-    /**
-     * The bottom row of the right column: Back in both views, and Previous and Next in the icon picker. The tag chooser has no pages.
-     */
-    private void addNav(Integer page, Integer lastPage, SealScreen screen, boolean tagChooser) {
-        if (!tagChooser) {
-            SealLayout.Box previous = SealLayout.NAV_PREVIOUS;
-            this.add(Button.builder(Component.translatable("gui.principiamagica.seal.nav.previous"), button -> screen.update(ui -> ui.iconPage = page - 1))
-                    .bounds(this.x(previous.x()), this.y(previous.y()), previous.width(), previous.height())
-                    .build()).active = page > 0;
-
-            SealLayout.Box next = SealLayout.NAV_NEXT;
-            this.add(Button.builder(Component.translatable("gui.principiamagica.seal.nav.next"), button -> screen.update(ui -> ui.iconPage = page + 1))
-                    .bounds(this.x(next.x()), this.y(next.y()), next.width(), next.height())
-                    .build()).active = page < lastPage;
-        }
-
-        SealLayout.Box back = SealLayout.NAV_BACK;
-        this.add(Button.builder(Component.translatable("gui.principiamagica.seal.nav.back"), button -> screen.update(ui -> {
-                    ui.tagChooser = false;
-                    ui.iconPicker = false;
-                }))
-                .bounds(this.x(back.x()), this.y(back.y()), back.width(), back.height())
-                .build());
     }
 }

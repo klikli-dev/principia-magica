@@ -6,20 +6,16 @@ package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
-import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
+import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeCandidate;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterState;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributeType;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributes;
-import com.klikli_dev.codedefinedgui.premade.filter.widget.AttributeRuleSummaryWidget;
-import com.klikli_dev.codedefinedgui.premade.filter.widget.AttributeSelectionWidget;
-import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,90 +33,100 @@ import java.util.Optional;
  */
 final class SealAttributesPage extends SealPage {
 
+    /**
+     * A candidate with its index in the list, which the selection keeps.
+     */
+    private record CandidateChoice(int index, AttributeCandidate candidate) {
+    }
+
     SealAttributesPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), new ItemStack(Items.NAME_TAG));
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), new ItemStack(Items.COMPARATOR));
         SealConfig config = this.config();
         AttributeFilterState attributes = config.attributes();
         SealScreen.Ui ui = screen.ui();
         ItemStack reference = attributes.referenceStack();
         Level level = screen.level();
 
-        this.addTitle(Component.translatable("gui.principiamagica.seal.attributes.title"), SealLayout.CONTENT_WIDTH);
-        this.addReference(reference, attributes, screen);
+        this.addTitle(Component.translatable("gui.principiamagica.seal.attributes.title"), SealLayout.TITLE_WIDTH);
+        this.addModeButton(attributes, screen);
+        this.addReference(reference, attributes);
 
         List<AttributeCandidate> candidates = candidates(reference, level);
-        this.addCandidates(reference, candidates, ui, screen);
         AttributeCandidate chosen = ui.candidate >= 0 && ui.candidate < candidates.size() ? candidates.get(ui.candidate) : null;
-        this.addCandidateButtons(chosen, attributes.rules().size());
+        this.addCandidates(reference, candidates, chosen, ui, screen);
 
         this.addRules(attributes.rules(), ui, screen, level);
     }
 
-    private void addReference(ItemStack reference, AttributeFilterState attributes, SealScreen screen) {
-        SealLayout.Box panel = SealLayout.REFERENCE_PANEL;
-        this.add(new GuiSpriteWidget(this.x(panel.x()), this.y(panel.y()), panel.width(), panel.height(), GuiStyles.sprite("inset")));
-        this.addSlot(this.dropCell(SealLayout.REFERENCE_SLOT.x(), SealLayout.REFERENCE_SLOT.y(),
-                stack -> new SealAction(SealAction.Kind.SET_REFERENCE, 0, 0, stack)), () -> reference);
-
-        SealLayout.Box mode = SealLayout.MODE_ATTRIBUTE;
+    private void addModeButton(AttributeFilterState attributes, SealScreen screen) {
         AttributeFilterMode next = AttributeFilterMode.values()[(attributes.mode().ordinal() + 1) % AttributeFilterMode.values().length];
-        this.add(Button.builder(modeLabel(attributes.mode()),
-                        button -> this.send(new SealAction(SealAction.Kind.ATTRIBUTE_MODE, 0, next.ordinal(), ItemStack.EMPTY)))
-                .bounds(this.x(mode.x()), this.y(mode.y()), mode.width(), mode.height())
-                .build());
-
-        SealLayout.Box summary = SealLayout.SUMMARY;
-        this.add(new AttributeRuleSummaryWidget(this.x(summary.x()), this.y(summary.y()), GuiStyles.sprite("cartouche"),
-                () -> screen.config().attributes().rules().size(), () -> screen.config().attributes().referenceStack()));
+        this.textButton(SealLayout.ATTRIBUTE_MODE, modeLabel(attributes.mode()), modeTooltip(attributes.mode()), true,
+                () -> this.send(new SealAction(SealAction.Kind.ATTRIBUTE_MODE, 0, next.ordinal(), ItemStack.EMPTY)));
     }
 
     /**
-     * The candidate list, or a hint while there is no reference item.
+     * The reference slot, its name, and how many rules the seal has.
      */
-    private void addCandidates(ItemStack reference, List<AttributeCandidate> candidates, SealScreen.Ui ui, SealScreen screen) {
-        SealLayout.Box panel = SealLayout.CANDIDATE_PANEL;
-        this.add(new GuiSpriteWidget(this.x(panel.x()), this.y(panel.y()), panel.width(), panel.height(), GuiStyles.sprite("inset")));
+    private void addReference(ItemStack reference, AttributeFilterState attributes) {
+        this.addFrame(SealLayout.REFERENCE_PANEL);
+        this.addSlot(this.dropCell(SealLayout.REFERENCE_SLOT.x(), SealLayout.REFERENCE_SLOT.y(),
+                stack -> new SealAction(SealAction.Kind.SET_REFERENCE, 0, 0, stack)), () -> reference);
 
+        Component name = reference.isEmpty() ? Component.translatable("gui.principiamagica.seal.attributes.reference_empty") : reference.getHoverName();
+        this.addText(SealLayout.REFERENCE_NAME, name, name);
+
+        Component count = Component.translatable("gui.principiamagica.seal.attributes.count", attributes.rules().size(), SealConfig.MAX_RULES);
+        this.addText(SealLayout.REFERENCE_COUNT, count, Component.translatable("gui.principiamagica.seal.attributes.count.tooltip"));
+    }
+
+    /**
+     * The candidate column: the list, or a hint while there is no reference item, and the Add and Not buttons for the selected candidate.
+     */
+    private void addCandidates(ItemStack reference, List<AttributeCandidate> candidates, AttributeCandidate chosen, SealScreen.Ui ui,
+                               SealScreen screen) {
+        this.addFrame(SealLayout.CANDIDATE_PANEL);
         SealLayout.Box list = SealLayout.CANDIDATE_LIST;
         if (reference.isEmpty()) {
             this.add(new LabelWidget(this.x(list.x()), this.y(list.y()), list.width(), list.height(),
                     () -> Component.translatable("gui.principiamagica.seal.attributes.hint"))
                     .withStyle(this.style));
-            return;
+        } else {
+            List<CandidateChoice> choices = new ArrayList<>();
+            for (int index = 0; index < candidates.size(); index++) {
+                choices.add(new CandidateChoice(index, candidates.get(index)));
+            }
+            int selected = ui.candidate;
+            ScrollListWidget<CandidateChoice> widget = this.add(new ScrollListWidget<CandidateChoice>(this.x(list.x()), this.y(list.y()),
+                    list.width(), list.height(), SealLayout.CANDIDATE_ROW_HEIGHT,
+                    (graphics, choice, row, x, y, width, height, hovered, textColor) -> drawRow(graphics, choice.candidate().label(), x, y,
+                            width, height, hovered || choice.index() == selected, textColor),
+                    choice -> screen.update(state -> state.candidate = choice.index()))
+                    .withStyle(this.style)
+                    .withTooltips(choice -> choice.candidate().label()));
+            widget.setEntries(choices);
         }
 
-        this.add(new AttributeSelectionWidget(this.x(list.x()), this.y(list.y()), list.width(), list.height(),
-                () -> candidates,
-                () -> ui.candidate,
-                index -> screen.update(state -> state.candidate = index)));
-    }
+        boolean canAdd = chosen != null && this.config().attributes().rules().size() < SealConfig.MAX_RULES;
+        this.textButton(SealLayout.CANDIDATE_ADD, Component.translatable("gui.principiamagica.seal.attributes.add_rule"),
+                Component.translatable("gui.principiamagica.seal.attributes.add_rule.tooltip"), canAdd,
+                () -> this.send(new SealAction(SealAction.Kind.ADD_RULE, 0, 0, ItemStack.EMPTY, Optional.of(chosen.rule()))));
 
-    private void addCandidateButtons(AttributeCandidate chosen, int ruleCount) {
-        boolean canAdd = chosen != null && ruleCount < SealConfig.MAX_RULES;
-        SealLayout.Box add = SealLayout.ADD_BUTTON;
-        this.add(Button.builder(Component.translatable("gui.principiamagica.seal.attributes.add_rule"),
-                        button -> this.send(new SealAction(SealAction.Kind.ADD_RULE, 0, 0, ItemStack.EMPTY, Optional.of(chosen.rule()))))
-                .bounds(this.x(add.x()), this.y(add.y()), add.width(), add.height())
-                .build()).active = canAdd;
-
-        SealLayout.Box inverted = SealLayout.ADD_INVERTED_BUTTON;
-        this.add(Button.builder(Component.translatable("gui.principiamagica.seal.attributes.add_not"),
-                        button -> this.send(new SealAction(SealAction.Kind.ADD_RULE, 0, 0, ItemStack.EMPTY,
-                                Optional.of(new AttributeRule(chosen.rule().typeId(), chosen.rule().payload(), true)))))
-                .bounds(this.x(inverted.x()), this.y(inverted.y()), inverted.width(), inverted.height())
-                .build()).active = canAdd;
+        this.textButton(SealLayout.CANDIDATE_NOT, Component.translatable("gui.principiamagica.seal.attributes.add_not"),
+                Component.translatable("gui.principiamagica.seal.attributes.add_not.tooltip"), canAdd,
+                () -> this.send(new SealAction(SealAction.Kind.ADD_RULE, 0, 0, ItemStack.EMPTY,
+                        Optional.of(new AttributeRule(chosen.rule().typeId(), chosen.rule().payload(), true)))));
     }
 
     /**
-     * The rules, scrolled to the shown rows. Each row has the rule's description, its invert toggle and its remove button.
+     * The rule column: the rules that are shown, each with its description, its In or Not toggle and its remove button. The rule list scrolls with
+     * the Up and Down buttons at its bottom.
      */
     private void addRules(List<AttributeRule> rules, SealScreen.Ui ui, SealScreen screen, Level level) {
-        SealLayout.Box panel = SealLayout.RULE_PANEL;
-        this.add(new GuiSpriteWidget(this.x(panel.x()), this.y(panel.y()), panel.width(), panel.height(), GuiStyles.sprite("inset")));
+        this.addFrame(SealLayout.RULE_PANEL);
 
         if (rules.isEmpty()) {
-            this.add(new LabelWidget(this.x(SealLayout.RULE_X), this.y(SealLayout.RULE_Y), SealLayout.RULE_LABEL_WIDTH + 40, 40,
-                    () -> Component.translatable("gui.principiamagica.seal.attributes.no_rules"))
+            this.add(new LabelWidget(this.x(SealLayout.RULE_X), this.y(SealLayout.RULE_Y), SealLayout.RULE_PANEL.width() - 2 * SealLayout.PAD,
+                    SealLayout.RULE_ROW_HEIGHT * 3, () -> Component.translatable("gui.principiamagica.seal.attributes.no_rules"))
                     .withStyle(this.style));
         }
 
@@ -131,28 +137,25 @@ final class SealAttributesPage extends SealPage {
             AttributeRule rule = rules.get(ruleIndex);
             int rowY = SealLayout.ruleRowY(row);
             Component text = describe(rule, level);
-            this.add(new LabelWidget(this.x(SealLayout.RULE_X), this.y(rowY), SealLayout.RULE_LABEL_WIDTH, SealLayout.BUTTON_HEIGHT, () -> text)
-                    .withStyle(this.style)
-                    .withMaxLines(1));
+            this.addText(new SealLayout.Box(SealLayout.RULE_X, rowY, SealLayout.RULE_LABEL_WIDTH, SealLayout.RULE_ROW_HEIGHT), text, text);
 
-            this.add(Button.builder(Component.translatable(rule.inverted() ? "gui.principiamagica.seal.attributes.not" : "gui.principiamagica.seal.attributes.in"),
-                            button -> this.send(new SealAction(SealAction.Kind.INVERT_RULE, ruleIndex, 0, ItemStack.EMPTY)))
-                    .bounds(this.x(SealLayout.RULE_INVERT_X), this.y(rowY), SealLayout.RULE_INVERT_WIDTH, SealLayout.BUTTON_HEIGHT)
-                    .build());
-            this.add(Button.builder(Component.translatable("gui.principiamagica.seal.remove"),
-                            button -> this.send(new SealAction(SealAction.Kind.REMOVE_RULE, ruleIndex, 0, ItemStack.EMPTY)))
-                    .bounds(this.x(SealLayout.RULE_REMOVE_X), this.y(rowY), SealLayout.RULE_SMALL_WIDTH, SealLayout.BUTTON_HEIGHT)
-                    .build());
+            boolean inverted = rule.inverted();
+            this.textButton(new SealLayout.Box(SealLayout.RULE_INVERT_X, rowY, SealLayout.RULE_INVERT_WIDTH, SealLayout.RULE_ROW_HEIGHT),
+                    Component.translatable(inverted ? "gui.principiamagica.seal.attributes.not" : "gui.principiamagica.seal.attributes.in"),
+                    Component.translatable(inverted ? "gui.principiamagica.seal.attributes.not.tooltip" : "gui.principiamagica.seal.attributes.in.tooltip"),
+                    true, () -> this.send(new SealAction(SealAction.Kind.INVERT_RULE, ruleIndex, 0, ItemStack.EMPTY)));
+            this.textButton(new SealLayout.Box(SealLayout.RULE_REMOVE_X, rowY, SealLayout.RULE_REMOVE_WIDTH, SealLayout.RULE_ROW_HEIGHT),
+                    Component.translatable("gui.principiamagica.seal.remove"),
+                    Component.translatable("gui.principiamagica.seal.remove.tooltip"), true,
+                    () -> this.send(new SealAction(SealAction.Kind.REMOVE_RULE, ruleIndex, 0, ItemStack.EMPTY)));
         }
 
-        SealLayout.Box up = SealLayout.RULE_UP;
-        this.add(Button.builder(Component.translatable("gui.principiamagica.seal.nav.up"), button -> screen.update(state -> state.ruleScroll = scroll - 1))
-                .bounds(this.x(up.x()), this.y(up.y()), up.width(), up.height())
-                .build()).active = scroll > 0;
-        SealLayout.Box down = SealLayout.RULE_DOWN;
-        this.add(Button.builder(Component.translatable("gui.principiamagica.seal.nav.down"), button -> screen.update(state -> state.ruleScroll = scroll + 1))
-                .bounds(this.x(down.x()), this.y(down.y()), down.width(), down.height())
-                .build()).active = scroll < maxScroll;
+        this.textButton(SealLayout.RULE_UP, Component.translatable("gui.principiamagica.seal.nav.up"),
+                Component.translatable("gui.principiamagica.seal.attributes.up.tooltip"), scroll > 0,
+                () -> screen.update(state -> state.ruleScroll = scroll - 1));
+        this.textButton(SealLayout.RULE_DOWN, Component.translatable("gui.principiamagica.seal.nav.down"),
+                Component.translatable("gui.principiamagica.seal.attributes.down.tooltip"), scroll < maxScroll,
+                () -> screen.update(state -> state.ruleScroll = scroll + 1));
     }
 
     /**
@@ -188,6 +191,14 @@ final class SealAttributesPage extends SealPage {
             case MATCH_ANY -> Component.translatable("gui.principiamagica.seal.attributes.match_any");
             case MATCH_ALL -> Component.translatable("gui.principiamagica.seal.attributes.match_all");
             case DENY -> Component.translatable("gui.principiamagica.seal.attributes.deny");
+        };
+    }
+
+    private static Component modeTooltip(AttributeFilterMode mode) {
+        return switch (mode) {
+            case MATCH_ANY -> Component.translatable("gui.principiamagica.seal.attributes.match_any.tooltip");
+            case MATCH_ALL -> Component.translatable("gui.principiamagica.seal.attributes.match_all.tooltip");
+            case DENY -> Component.translatable("gui.principiamagica.seal.attributes.deny.tooltip");
         };
     }
 }

@@ -13,9 +13,10 @@ import com.klikli_dev.codedefinedgui.api.style.BuiltinGuiParts;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
+import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
-import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
@@ -26,7 +27,9 @@ import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealAction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
@@ -52,8 +55,8 @@ import java.util.function.Function;
  */
 public class SealScreen extends AbstractContainerScreen<SealMenu> implements GuiHost {
 
-    public static final int WIDTH = GolemMenuLayout.WIDTH;
-    public static final int HEIGHT = GolemMenuLayout.HEIGHT;
+    public static final int WIDTH = SealLayout.WIDTH;
+    public static final int HEIGHT = SealLayout.HEIGHT;
 
     /**
      * What the player has open on the screen, kept across rebuilds. Client side only.
@@ -76,9 +79,9 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
          */
         boolean iconPicker;
         /**
-         * The page of the icon picker.
+         * The first row of the icon picker's grid that is shown.
          */
-        int iconPage;
+        int iconRow;
         /**
          * The selected candidate of the Attributes list, or -1.
          */
@@ -110,11 +113,12 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         }
 
         ContentRect screen = new ContentRect(this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
-        ContentRect panel = new ContentRect(this.leftPos + GolemMenuLayout.PANEL_X, this.topPos + GolemMenuLayout.PANEL_Y,
-                GolemMenuLayout.PANEL_WIDTH, GolemMenuLayout.PANEL_HEIGHT);
-        ContentRect inventory = new ContentRect(this.leftPos + GolemMenuLayout.INVENTORY_PANEL_X, this.topPos + GolemMenuLayout.INVENTORY_PANEL_Y,
-                GolemMenuLayout.INVENTORY_PANEL_WIDTH, GolemMenuLayout.INVENTORY_PANEL_HEIGHT);
-        ContentRect content = GolemMenuLayout.content(panel);
+        ContentRect panel = new ContentRect(this.leftPos + SealLayout.PANEL_X, this.topPos + SealLayout.PANEL_Y,
+                SealLayout.PANEL_WIDTH, SealLayout.PANEL_HEIGHT);
+        ContentRect inventory = new ContentRect(this.leftPos + SealLayout.INVENTORY_PANEL_X, this.topPos + SealLayout.INVENTORY_PANEL_Y,
+                SealLayout.INVENTORY_PANEL_WIDTH, SealLayout.INVENTORY_PANEL_HEIGHT);
+        ContentRect content = new ContentRect(panel.x() + SealLayout.CONTENT.x(), panel.y() + SealLayout.CONTENT.y(),
+                SealLayout.CONTENT.width(), SealLayout.CONTENT.height());
 
         StyleContext style = GuiStyles.context();
         this.addGuiWidget(new GuiSpriteWidget(panel.x(), panel.y(), panel.width(), panel.height(), sprite(style, "panel")));
@@ -183,7 +187,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             state.selected = index;
             state.tagChooser = false;
             state.iconPicker = false;
-            state.iconPage = 0;
+            state.iconRow = 0;
         });
     }
 
@@ -283,6 +287,43 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         }
 
         return super.mouseClicked(event, doubleClick);
+    }
+
+    /**
+     * Escape goes back one page first: the tag chooser and the icon picker close to the entry's panel. Only when no page is open does it close
+     * the screen.
+     */
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_ESCAPE && (this.ui.tagChooser || this.ui.iconPicker)) {
+            this.update(state -> {
+                state.tagChooser = false;
+                state.iconPicker = false;
+            });
+            return true;
+        }
+
+        return super.keyPressed(event);
+    }
+
+    /**
+     * The wheel scrolls the list under it: the tag list, the candidates, or the icon grid by rows. Other scrolls are handled as usual.
+     */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        for (GuiEventListener child : this.children()) {
+            if (child instanceof ScrollListWidget<?> list && list.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+                return true;
+            }
+        }
+
+        if (this.ui.iconPicker && scrollY != 0) {
+            int step = scrollY < 0 ? 1 : -1;
+            this.update(state -> state.iconRow = Math.max(0, state.iconRow + step));
+            return true;
+        }
+
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     /**

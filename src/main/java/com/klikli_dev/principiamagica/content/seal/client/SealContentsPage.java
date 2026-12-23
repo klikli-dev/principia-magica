@@ -6,10 +6,8 @@ package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
-import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ItemIconWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
-import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
@@ -24,11 +22,10 @@ import java.util.List;
 final class SealContentsPage extends SealPage {
 
     SealContentsPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.contents"), new ItemStack(Items.CHEST));
-        this.addTitle(Component.translatable("gui.principiamagica.seal.contents.title"), SealLayout.CONTENT_WIDTH);
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.contents"), new ItemStack(Items.ITEM_FRAME));
+        this.addTitle(Component.translatable("gui.principiamagica.seal.contents.title"), SealLayout.TITLE_WIDTH);
 
-        SealLayout.Box showcase = SealLayout.SHOWCASE;
-        this.add(new GuiSpriteWidget(this.x(showcase.x()), this.y(showcase.y()), showcase.width(), showcase.height(), GuiStyles.sprite("inset")));
+        this.addFrame(SealLayout.SHOWCASE);
 
         SealDisplay display = screen.display();
         List<ItemStack> icons = display.icons();
@@ -39,11 +36,8 @@ final class SealContentsPage extends SealPage {
         }
 
         if (display.more()) {
-            int moreX = SealLayout.SHOWCASE_SECOND_ICON_X + SealLayout.ICON + 4;
-            this.add(new LabelWidget(this.x(moreX), this.y(SealLayout.SHOWCASE_ICON_Y + 4), SealLayout.SHOWCASE.right() - moreX - 4, 10,
-                    () -> Component.translatable("gui.principiamagica.seal.contents.more"))
-                    .withStyle(style)
-                    .withMaxLines(1));
+            Component more = Component.translatable("gui.principiamagica.seal.contents.more");
+            this.addText(SealLayout.MORE_LABEL, more, more);
         }
 
         SealLayout.Box hint = SealLayout.CONTENTS_HINT;

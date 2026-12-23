@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.seal;
 
-import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
+import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealConfig;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
@@ -43,16 +43,16 @@ public class SealMenu extends AbstractContainerMenu {
         this.config = config;
         this.seal = seal;
 
-        for (int row = 0; row < GolemMenuLayout.PLAYER_MAIN_ROWS; row++) {
-            for (int column = 0; column < GolemMenuLayout.PLAYER_COLUMNS; column++) {
-                this.addSlot(new Slot(playerInventory, column + row * GolemMenuLayout.PLAYER_COLUMNS + GolemMenuLayout.PLAYER_COLUMNS,
-                        GolemMenuLayout.PLAYER_INVENTORY_X + column * GolemMenuLayout.SLOT_SIZE,
-                        GolemMenuLayout.PLAYER_MAIN_Y + row * GolemMenuLayout.SLOT_SIZE));
+        for (int row = 0; row < SealLayout.PLAYER_MAIN_ROWS; row++) {
+            for (int column = 0; column < SealLayout.PLAYER_COLUMNS; column++) {
+                this.addSlot(new Slot(playerInventory, column + row * SealLayout.PLAYER_COLUMNS + SealLayout.PLAYER_COLUMNS,
+                        SealLayout.PLAYER_INVENTORY_X + column * SealLayout.SLOT,
+                        SealLayout.PLAYER_MAIN_Y + row * SealLayout.SLOT));
             }
         }
 
-        for (int column = 0; column < GolemMenuLayout.PLAYER_COLUMNS; column++) {
-            this.addSlot(new Slot(playerInventory, column, GolemMenuLayout.PLAYER_INVENTORY_X + column * GolemMenuLayout.SLOT_SIZE, GolemMenuLayout.PLAYER_HOTBAR_Y));
+        for (int column = 0; column < SealLayout.PLAYER_COLUMNS; column++) {
+            this.addSlot(new Slot(playerInventory, column, SealLayout.PLAYER_INVENTORY_X + column * SealLayout.SLOT, SealLayout.PLAYER_HOTBAR_Y));
         }
     }
 
