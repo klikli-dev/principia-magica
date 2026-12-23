@@ -86,6 +86,7 @@ public class GolemAi {
                         MemoryModuleTypeRegistry.PICKUP_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.STORAGE_PAUSE.value(),
                         MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value(),
+                        MemoryModuleTypeRegistry.STORAGE_INTAKE_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.SAPLING_BONEMEAL_ATTEMPTS.value()
                 ),
@@ -181,6 +182,7 @@ public class GolemAi {
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.PICKUP_COOLDOWN.value()),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_PAUSE.value()),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_INTAKE_COOLDOWN.value()),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value())
         )));
 
