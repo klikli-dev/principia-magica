@@ -14,9 +14,11 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterSta
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributeType;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributes;
+import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemTagAttributeType;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -38,6 +40,14 @@ final class SealAttributesPage extends SealPage {
      */
     private record CandidateChoice(int index, AttributeCandidate candidate) {
     }
+
+    private static final ItemTagAttributeType TAG_TYPE = new ItemTagAttributeType();
+    private static final String IN_TAG = "gui.principiamagica.seal.attributes.in_tag";
+    private static final String IN_TAG_TOOLTIP = "gui.principiamagica.seal.attributes.in_tag.tooltip";
+    private static final String IS = "gui.principiamagica.seal.attributes.is";
+    private static final String IS_TOOLTIP = "gui.principiamagica.seal.attributes.is.tooltip";
+    private static final String IS_NOT = "gui.principiamagica.seal.attributes.is_not";
+    private static final String IS_NOT_TOOLTIP = "gui.principiamagica.seal.attributes.is_not.tooltip";
 
     SealAttributesPage(SealScreen screen, ContentRect bounds, StyleContext style) {
         super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), new ItemStack(Items.COMPARATOR));
@@ -98,11 +108,11 @@ final class SealAttributesPage extends SealPage {
             int selected = ui.candidate;
             ScrollListWidget<CandidateChoice> widget = this.add(new ScrollListWidget<CandidateChoice>(this.x(list.x()), this.y(list.y()),
                     list.width(), list.height(), SealLayout.CANDIDATE_ROW_HEIGHT,
-                    (graphics, choice, row, x, y, width, height, hovered, textColor) -> drawRow(graphics, choice.candidate().label(), x, y,
+                    (graphics, choice, row, x, y, width, height, hovered, textColor) -> drawRow(graphics, choice.candidate().label(), null, x, y,
                             width, height, hovered || choice.index() == selected, textColor),
                     choice -> screen.update(state -> state.candidate = choice.index()))
                     .withStyle(this.style)
-                    .withTooltips(choice -> choice.candidate().label()));
+                    .withTooltips(choice -> tooltip(choice.candidate().rule(), choice.candidate().label())));
             widget.setEntries(choices);
         }
 
@@ -137,12 +147,13 @@ final class SealAttributesPage extends SealPage {
             AttributeRule rule = rules.get(ruleIndex);
             int rowY = SealLayout.ruleRowY(row);
             Component text = describe(rule, level);
-            this.addText(new SealLayout.Box(SealLayout.RULE_X, rowY, SealLayout.RULE_LABEL_WIDTH, SealLayout.RULE_ROW_HEIGHT), text, text);
+            this.addText(new SealLayout.Box(SealLayout.RULE_X, rowY, SealLayout.RULE_LABEL_WIDTH, SealLayout.RULE_ROW_HEIGHT), text,
+                    tooltip(rule, text));
 
             boolean inverted = rule.inverted();
             this.textButton(new SealLayout.Box(SealLayout.RULE_INVERT_X, rowY, SealLayout.RULE_INVERT_WIDTH, SealLayout.RULE_ROW_HEIGHT),
-                    Component.translatable(inverted ? "gui.principiamagica.seal.attributes.not" : "gui.principiamagica.seal.attributes.in"),
-                    Component.translatable(inverted ? "gui.principiamagica.seal.attributes.not.tooltip" : "gui.principiamagica.seal.attributes.in.tooltip"),
+                    Component.translatable(inverted ? IS_NOT : IS),
+                    Component.translatable(inverted ? IS_NOT_TOOLTIP : IS_TOOLTIP),
                     true, () -> this.send(new SealAction(SealAction.Kind.INVERT_RULE, ruleIndex, 0, ItemStack.EMPTY)));
             this.textButton(new SealLayout.Box(SealLayout.RULE_REMOVE_X, rowY, SealLayout.RULE_REMOVE_WIDTH, SealLayout.RULE_ROW_HEIGHT),
                     Component.translatable("gui.principiamagica.seal.remove"),
@@ -168,16 +179,43 @@ final class SealAttributesPage extends SealPage {
         }
 
         for (ItemAttributeType type : ItemAttributes.all()) {
-            candidates.addAll(type.collectCandidates(reference, level));
+            for (AttributeCandidate candidate : type.collectCandidates(reference, level)) {
+                Identifier tag = tagId(candidate.rule());
+                candidates.add(tag == null ? candidate : new AttributeCandidate(candidate.rule(), Component.translatable(IN_TAG, SealTags.text(tag))));
+            }
         }
 
         return candidates;
     }
 
     /**
+     * @return the tag a rule matches, or null if the rule is not a tag rule. The library's own tag text shows the raw id, so the seal names tags itself.
+     */
+    private static Identifier tagId(AttributeRule rule) {
+        if (!rule.typeId().equals(TAG_TYPE.id())) {
+            return null;
+        }
+
+        return Identifier.tryParse(rule.payload().copyTag().getString("id").orElse(""));
+    }
+
+    /**
+     * @return the tooltip of a rule or candidate: the full tag id for a tag, otherwise the label itself
+     */
+    private static Component tooltip(AttributeRule rule, Component label) {
+        Identifier tag = tagId(rule);
+        return tag == null ? label : Component.translatable(IN_TAG_TOOLTIP, tag.toString());
+    }
+
+    /**
      * @return the rule's description without its invert, which the toggle shows
      */
     private static Component describe(AttributeRule rule, Level level) {
+        Identifier tag = tagId(rule);
+        if (tag != null) {
+            return Component.translatable(IN_TAG, SealTags.text(tag));
+        }
+
         ItemAttributeType type = ItemAttributes.get(rule.typeId());
         if (type == null || level == null) {
             return Component.literal(rule.typeId().toString());

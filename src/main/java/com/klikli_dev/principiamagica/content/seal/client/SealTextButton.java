@@ -22,6 +22,11 @@ import net.minecraft.network.chat.Component;
  */
 final class SealTextButton extends AbstractWidget {
 
+    /**
+     * The label of a disabled button: darker than the golem's disabled text, which is too light on the grey disabled sprite.
+     */
+    private static final int DISABLED_TEXT = 0xFF5C4336;
+
     private final Component label;
     private final Runnable onPress;
 
@@ -40,7 +45,7 @@ final class SealTextButton extends AbstractWidget {
 
         Font font = Minecraft.getInstance().font;
         String shown = font.plainSubstrByWidth(this.label.getString(), this.getWidth() - 4);
-        int color = this.active ? GuiStyles.TEXT_PRIMARY : GuiStyles.TEXT_DISABLED;
+        int color = this.active ? GuiStyles.TEXT_PRIMARY : DISABLED_TEXT;
         graphics.text(font, shown, this.getX() + (this.getWidth() - font.width(shown)) / 2, this.getY() + (this.getHeight() - 8) / 2, color, false);
     }
 

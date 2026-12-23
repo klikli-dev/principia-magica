@@ -181,11 +181,11 @@ public final class SealLayout {
 
     public static final int COLUMN_GAP = 4;
     public static final int COLUMN_Y = 50;
-    public static final Box CANDIDATE_PANEL = new Box(0, COLUMN_Y, 112, CONTENT_HEIGHT - COLUMN_Y);
+    public static final Box CANDIDATE_PANEL = new Box(0, COLUMN_Y, 100, CONTENT_HEIGHT - COLUMN_Y);
     public static final Box CANDIDATE_LIST = new Box(CANDIDATE_PANEL.x() + PAD, CANDIDATE_PANEL.y() + PAD,
             CANDIDATE_PANEL.width() - 2 * PAD, 48);
-    public static final Box CANDIDATE_ADD = new Box(CANDIDATE_PANEL.x() + PAD, CANDIDATE_PANEL.bottom() - PAD - BUTTON_HEIGHT, 50, BUTTON_HEIGHT);
-    public static final Box CANDIDATE_NOT = new Box(CANDIDATE_ADD.right() + PAD, CANDIDATE_ADD.y(), 50, BUTTON_HEIGHT);
+    public static final Box CANDIDATE_ADD = new Box(CANDIDATE_PANEL.x() + PAD, CANDIDATE_PANEL.bottom() - PAD - BUTTON_HEIGHT, 44, BUTTON_HEIGHT);
+    public static final Box CANDIDATE_NOT = new Box(CANDIDATE_ADD.right() + PAD, CANDIDATE_ADD.y(), 44, BUTTON_HEIGHT);
     public static final int CANDIDATE_ROW_HEIGHT = 12;
 
     public static final Box RULE_PANEL = new Box(CANDIDATE_PANEL.right() + COLUMN_GAP, COLUMN_Y,
@@ -196,11 +196,11 @@ public final class SealLayout {
     public static final int RULE_X = RULE_PANEL.x() + PAD;
     public static final int RULE_LABEL_WIDTH = 64;
     public static final int RULE_INVERT_X = RULE_X + RULE_LABEL_WIDTH + 2;
-    public static final int RULE_INVERT_WIDTH = 22;
+    public static final int RULE_INVERT_WIDTH = 34;
     public static final int RULE_REMOVE_X = RULE_INVERT_X + RULE_INVERT_WIDTH + 2;
     public static final int RULE_REMOVE_WIDTH = RULE_PANEL.right() - PAD - RULE_REMOVE_X;
     public static final int RULE_Y = RULE_PANEL.y() + PAD;
-    public static final Box RULE_UP = new Box(RULE_X, RULE_PANEL.bottom() - PAD - BUTTON_HEIGHT, 50, BUTTON_HEIGHT);
+    public static final Box RULE_UP = new Box(RULE_X, RULE_PANEL.bottom() - PAD - BUTTON_HEIGHT, 54, BUTTON_HEIGHT);
     public static final Box RULE_DOWN = new Box(RULE_UP.right() + PAD, RULE_UP.y(), RULE_PANEL.right() - PAD - (RULE_UP.right() + PAD), BUTTON_HEIGHT);
 
     private SealLayout() {

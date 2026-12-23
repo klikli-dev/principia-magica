@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.seal.SealEdits;
 import com.klikli_dev.principiamagica.content.seal.SealEntry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -115,7 +116,7 @@ final class SealItemsPage extends SealPage {
         this.addText(SealLayout.DETAIL_NAME, name, name);
 
         Component match = tagged
-                ? Component.translatable("gui.principiamagica.seal.items.match_tag_all", readableName(entry.tag().get().location()))
+                ? Component.translatable("gui.principiamagica.seal.items.match_tag_all", SealTags.text(entry.tag().get().location()))
                 : Component.translatable("gui.principiamagica.seal.items.match_this");
         Component matchTooltip = tagged
                 ? Component.translatable("gui.principiamagica.seal.items.match_tag_all.tooltip", entry.tag().get().location().toString())
@@ -182,7 +183,9 @@ final class SealItemsPage extends SealPage {
     private static void drawTag(GuiGraphicsExtractor graphics, TagKey<Item> tag, TagKey<Item> current, int x, int y, int width, int height,
                                 boolean hovered, int textColor) {
         boolean highlighted = hovered || tag.equals(current);
-        drawRow(graphics, Component.literal(readableName(tag.location())), x, y, width, height, highlighted, textColor);
+        Identifier id = tag.location();
+        String namespace = id.getNamespace();
+        drawRow(graphics, Component.literal(SealTags.text(id)), namespace, x, y, width, height, highlighted, textColor);
     }
 
     /**
@@ -197,7 +200,7 @@ final class SealItemsPage extends SealPage {
         int maxRow = Math.max(0, rows - SealLayout.PICKER_ROWS);
         int row = Math.min(Math.max(0, ui.iconRow), maxRow);
 
-        this.addTitle(Component.translatable("gui.principiamagica.seal.items.icon_page", readableName(tag.location())),
+        this.addTitle(Component.translatable("gui.principiamagica.seal.items.icon_page", SealTags.text(tag.location())),
                 SealLayout.UP_BUTTON.x() - SealLayout.PAD);
         this.textButton(SealLayout.BACK_BUTTON, Component.translatable("gui.principiamagica.seal.nav.back"),
                 Component.translatable("gui.principiamagica.seal.nav.back.tooltip"), true, () -> screen.update(state -> state.iconPicker = false));

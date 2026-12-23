@@ -22,7 +22,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -184,29 +183,17 @@ abstract class SealPage implements Tab {
     /**
      * Draws one row of a list: the row's highlight, then the label cut to the row's width. The label's full text is the row's tooltip.
      */
-    static void drawRow(GuiGraphicsExtractor graphics, Component label, int x, int y, int width, int height, boolean highlighted, int textColor) {
+    static void drawRow(GuiGraphicsExtractor graphics, Component label, String suffix, int x, int y, int width, int height, boolean highlighted,
+                        int textColor) {
         Font font = Minecraft.getInstance().font;
         if (highlighted) {
             graphics.fill(x, y, x + width, y + height, GuiStyles.ROW_HIGHLIGHT);
         }
-        String shown = font.plainSubstrByWidth(label.getString(), width - 8);
+        int suffixWidth = suffix == null ? 0 : font.width(suffix) + 6;
+        String shown = font.plainSubstrByWidth(label.getString(), width - 8 - suffixWidth);
         graphics.text(font, shown, x + 4, y + (height - 8) / 2, textColor, false);
-    }
-
-    /**
-     * @return the name of a tag or any identifier, readable: the path's words capitalised, without the namespace
-     */
-    static String readableName(Identifier id) {
-        StringBuilder out = new StringBuilder();
-        for (String word : id.getPath().replace('/', '_').split("_")) {
-            if (word.isEmpty()) {
-                continue;
-            }
-            if (!out.isEmpty()) {
-                out.append(' ');
-            }
-            out.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        if (suffix != null) {
+            graphics.text(font, suffix, x + width - 4 - font.width(suffix), y + (height - 8) / 2, GuiStyles.TEXT_SECONDARY, false);
         }
-        return out.toString();
     }
 }
