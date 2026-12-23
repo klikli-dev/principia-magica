@@ -158,7 +158,10 @@ public class BlockRegistry {
                     .mapColor(MapColor.TERRACOTTA_ORANGE)
                     .strength(HARDNESS)
                     .sound(SoundType.STONE)
-                    .noOcclusion());
+                    .noOcclusion()
+                    // A flat seal on the front of a container must not block the cell in front of it: golems stand there to reach the container.
+                    // Clicks still hit the seal, since the player's target uses the outline shape.
+                    .noCollision());
 
     public static final DeferredBlock<AlembicBlock> ALEMBIC = BLOCKS.registerBlock("alembic", AlembicBlock::new,
             () -> BlockBehaviour.Properties.of()
