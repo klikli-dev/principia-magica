@@ -35,6 +35,10 @@ public final class GuiStyles {
     public static final int TEXT_ON_DARK = 0xFFF6E2B8;
     public static final int TEXT_DISABLED = 0xFF9C7F69;
     public static final int ROW_HIGHLIGHT = 0x33F1C995;
+    /**
+     * The gold of the selected button's frame, for a selected cell's frame.
+     */
+    public static final int GOLD = 0xFFFACD45;
 
     /**
      * Sprite name to the sprite's size. The sprite id is {@code principiamagica:golem/<name>}.

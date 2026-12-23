@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,12 +24,18 @@ import java.util.function.Predicate;
  * A scrolling grid of items, with a scrollbar at its right. Only the cells in view exist: the grid keeps one cell per visible slot, and a scroll
  * changes the items the cells show, not their number. The mouse wheel and the scrollbar's thumb scroll it by rows.
  * <p>
- * The grid is a widget of its own, which draws the scrollbar. Its cells are added with it, see {@link #widgets()}, so the page adds all of them.
+ * The grid takes the clicks of its whole area itself: a click on the scrollbar scrolls, a click on a cell with an item picks that item, and
+ * a click elsewhere in the grid does nothing. The cells only draw and show their tooltips. So the grid answers a click the same way whatever
+ * the order of its children, and the cells behind it never miss one. The page adds the grid and its cells with {@link #widgets()}.
  */
 public final class SealItemGrid extends AbstractWidget {
 
     private static final int GAP = SealLayout.SCROLL_GAP;
     private static final int BAR_WIDTH = SealLayout.SCROLL_BAR_WIDTH;
+    /**
+     * The light fill of a cell under the mouse, drawn over the slot and under the item.
+     */
+    static final int HOVER_FILL = 0x33FFFFFF;
 
     private final int columns;
     private final int rows;
@@ -55,15 +63,15 @@ public final class SealItemGrid extends AbstractWidget {
         this.cells = new ArrayList<>();
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
-                this.cells.add(new Cell(x + column * SealLayout.SLOT, y + row * SealLayout.SLOT, this::pick));
+                this.cells.add(new Cell(x + column * SealLayout.SLOT, y + row * SealLayout.SLOT));
             }
         }
     }
 
     /**
-     * @return the grid and its cells, to be added to the page in this order: the grid draws the scrollbar behind the cells
+     * @return the grid and its cells, to be added to the page in this order. The grid draws the scrollbar behind the cells, and takes the clicks.
      */
-    List<AbstractWidget> widgets() {
+    public List<AbstractWidget> widgets() {
         List<AbstractWidget> widgets = new ArrayList<>();
         widgets.add(this);
         widgets.addAll(this.cells);
@@ -87,7 +95,7 @@ public final class SealItemGrid extends AbstractWidget {
     }
 
     /**
-     * Sets which items are drawn highlighted, such as the one a tag shows.
+     * Sets which items are drawn with the selection frame, such as the one the seal shows.
      */
     void setHighlighted(Predicate<ItemStack> predicate) {
         this.highlighted = predicate;
@@ -108,6 +116,11 @@ public final class SealItemGrid extends AbstractWidget {
     }
 
     private void pick(ItemStack stack) {
+        Minecraft client = Minecraft.getInstance();
+        if (client != null) {
+            // The dedicated server that runs the gametests has no client, so the click sound is only played with one.
+            playButtonClickSound(client.getSoundManager());
+        }
         this.onPick.accept(stack.copy());
     }
 
@@ -128,6 +141,19 @@ public final class SealItemGrid extends AbstractWidget {
 
     private boolean overBar(double mouseX, double mouseY) {
         return mouseX >= this.barX() && mouseX < this.barX() + BAR_WIDTH && mouseY >= this.getY() && mouseY < this.getY() + this.getHeight();
+    }
+
+    /**
+     * @return the cell under the mouse, or null if the mouse is in the gap before the scrollbar or outside the cells
+     */
+    private @Nullable Cell cellAt(double mouseX, double mouseY) {
+        int column = (int) Math.floor((mouseX - this.getX()) / SealLayout.SLOT);
+        int row = (int) Math.floor((mouseY - this.getY()) / SealLayout.SLOT);
+        if (column < 0 || column >= this.columns || row < 0 || row >= this.rows) {
+            return null;
+        }
+
+        return this.cells.get(row * this.columns + column);
     }
 
     /**
@@ -155,11 +181,31 @@ public final class SealItemGrid extends AbstractWidget {
         return true;
     }
 
+    /**
+     * The grid answers a left click in its area itself, whatever its children, so the cells never need to. A click outside the area is not the
+     * grid's.
+     */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (!this.active || event.button() != 0 || !this.isMouseOver(event.x(), event.y())) {
+            return false;
+        }
+
+        this.onClick(event, doubleClick);
+        return true;
+    }
+
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
         if (this.overBar(event.x(), event.y())) {
             this.dragging = true;
             this.scrollToBar(event.y());
+            return;
+        }
+
+        Cell cell = this.cellAt(event.x(), event.y());
+        if (cell != null && !cell.stack().isEmpty()) {
+            this.pick(cell.stack());
         }
     }
 
@@ -201,42 +247,56 @@ public final class SealItemGrid extends AbstractWidget {
     }
 
     /**
-     * One visible cell: the slot's frame, the item in it, its highlight, and its tooltip. A click picks the item.
+     * One visible cell: the slot's frame, the item in it, its hover fill and its selection frame, and its tooltip. It takes no clicks: the grid
+     * answers them, see {@link SealItemGrid#mouseClicked}.
      */
     private static final class Cell extends AbstractWidget {
 
-        private final Consumer<ItemStack> onPick;
         private ItemStack stack = ItemStack.EMPTY;
         private boolean highlight;
 
-        Cell(int x, int y, Consumer<ItemStack> onPick) {
+        Cell(int x, int y) {
             super(x, y, SealLayout.SLOT, SealLayout.SLOT, Component.empty());
-            this.onPick = onPick;
         }
 
-        void show(ItemStack shown, boolean highlighted) {
+        ItemStack stack() {
+            return this.stack;
+        }
+
+        /**
+         * Shows the item in the cell, with its name as the tooltip.
+         */
+        void show(ItemStack shown, boolean selected) {
             this.stack = shown;
-            this.highlight = highlighted;
+            this.highlight = selected;
             this.setTooltip(shown.isEmpty() ? null : Tooltip.create(shown.getHoverName()));
         }
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            GuiStyles.sprite("slot").extractRenderState(graphics, this.getX(), this.getY(), SealLayout.SLOT, SealLayout.SLOT);
+            int left = this.getX();
+            int top = this.getY();
+            int right = left + SealLayout.SLOT;
+            int bottom = top + SealLayout.SLOT;
+            GuiStyles.sprite("slot").extractRenderState(graphics, left, top, SealLayout.SLOT, SealLayout.SLOT);
+            if (this.isMouseOver(mouseX, mouseY)) {
+                graphics.fill(left + 1, top + 1, right - 1, bottom - 1, HOVER_FILL);
+            }
             if (this.highlight) {
-                graphics.fill(this.getX() + 1, this.getY() + 1, this.getX() + SealLayout.SLOT - 1, this.getY() + SealLayout.SLOT - 1,
-                        GuiStyles.ROW_HIGHLIGHT);
+                // A 1 pixel gold frame around the slot, on its outer edge, so the item at the inside is not covered.
+                graphics.fill(left, top, right, top + 1, GuiStyles.GOLD);
+                graphics.fill(left, bottom - 1, right, bottom, GuiStyles.GOLD);
+                graphics.fill(left, top + 1, left + 1, bottom - 1, GuiStyles.GOLD);
+                graphics.fill(right - 1, top + 1, right, bottom - 1, GuiStyles.GOLD);
             }
             if (!this.stack.isEmpty()) {
-                graphics.item(this.stack, this.getX() + 1, this.getY() + 1);
+                graphics.item(this.stack, left + 1, top + 1);
             }
         }
 
         @Override
-        public void onClick(MouseButtonEvent event, boolean doubleClick) {
-            if (!this.stack.isEmpty()) {
-                this.onPick.accept(this.stack);
-            }
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            return false;
         }
 
         @Override

@@ -517,6 +517,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEM_GRID_KEEPS_ITS_SCROLL =
         TEST_FUNCTIONS.register("seal_item_grid_keeps_its_scroll", () -> SealScrollGameTests::itemGridKeepsItsScrollWhenItsEntriesChange);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEM_GRID_PICKS_ON_DISPATCH =
+        TEST_FUNCTIONS.register("seal_item_grid_picks_on_dispatch", () -> SealScrollGameTests::itemGridPicksWhenTheScreenDispatchesTheClick);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_GRASS_OPENS_SETTINGS =
             TEST_FUNCTIONS.register("seal_held_sneak_on_grass_opens_settings", () -> SealHeldClickGameTests::sealHeldSneakOnGrassOpensSettings);
 
@@ -2948,6 +2951,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_DISPLAY_MATCHING_COST, environment, structure, 600, 0);
         registerTest(event, SEAL_KEPT_SCROLLING_KEEPS_ITS_PLACE, environment, structure, 100, 0);
         registerTest(event, SEAL_ITEM_GRID_KEEPS_ITS_SCROLL, environment, structure, 100, 0);
+        registerTest(event, SEAL_ITEM_GRID_PICKS_ON_DISPATCH, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_OUTCOMES_ON_BLOCKS, environment, structure, 100, 0);
         registerTest(event, SEAL_FORWARDED_CLICK_REACHES_CONTAINER, environment, structure, 100, 0);
         registerTest(event, SEAL_PROTECTION_AT_CONTAINER_STOPS_CLICK, environment, structure, 100, 0);

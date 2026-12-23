@@ -8,6 +8,9 @@ import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
 import com.klikli_dev.principiamagica.content.seal.client.SealItemGrid;
 import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.klikli_dev.principiamagica.content.seal.client.SealScrollKeeper;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,6 +70,48 @@ public class SealScrollGameTests {
         grid.setEntries(items(rows * columns));
         helper.assertTrue(grid.firstRow() == 0, "Entries that fit the rows should scroll back to the top, the grid is at row " + grid.firstRow());
         helper.succeed();
+    }
+
+    /**
+     * A click reaches the grid's items the way the screen sends it: the container offers the click to its children in order, and the first one
+     * that takes it wins. A click on a cell with an item picks it, a click in the gap before the scrollbar, on an empty cell, or outside the grid
+     * picks nothing, and only the outside click is not taken by the grid.
+     */
+    public static void itemGridPicksWhenTheScreenDispatchesTheClick(GameTestHelper helper) {
+        List<ItemStack> picked = new ArrayList<>();
+        SealItemGrid grid = new SealItemGrid(10, 10, SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, picked::add);
+        grid.setEntries(items(3));
+        List<GuiEventListener> children = new ArrayList<>(grid.widgets());
+
+        helper.assertTrue(dispatch(children, click(10 + 8, 10 + 8)), "A click on the first cell should be taken");
+        helper.assertTrue(picked.size() == 1, "A click on the first cell should pick its item, it picked " + picked.size());
+
+        helper.assertTrue(dispatch(children, click(10 + SealLayout.SLOT + 8, 10 + 8)) && picked.size() == 2,
+                "A click on the second cell should pick its item, it picked " + picked.size());
+
+        int gapX = 10 + SealLayout.PICKER_COLUMNS * SealLayout.SLOT + 1;
+        dispatch(children, click(gapX, 18));
+        dispatch(children, click(10 + 8, 10 + SealLayout.SLOT + 8));
+        helper.assertTrue(picked.size() == 2, "A click in the gap or on an empty cell should pick nothing, it picked " + picked.size());
+
+        helper.assertTrue(!dispatch(children, click(0, 0)), "A click outside the grid should not be taken by it");
+        helper.succeed();
+    }
+
+    /**
+     * The container's dispatch: the first child that takes the click, in order, takes it.
+     */
+    private static boolean dispatch(List<GuiEventListener> children, MouseButtonEvent event) {
+        for (GuiEventListener child : children) {
+            if (child.mouseClicked(event, false)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static MouseButtonEvent click(double x, double y) {
+        return new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0));
     }
 
     private static SealItemGrid grid(int x, int y) {
