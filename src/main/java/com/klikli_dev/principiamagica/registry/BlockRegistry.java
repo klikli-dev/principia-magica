@@ -20,6 +20,8 @@ import com.klikli_dev.principiamagica.content.libation.vessel.PapyrusVaseBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
+import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
+import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthBlock;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
@@ -122,6 +124,30 @@ public class BlockRegistry {
                     .strength(2.0F)
                     .sound(SoundType.WOOD)
                     .noOcclusion());
+
+    /**
+     * The clay coffers, see {@link CofferBlock}. The tiers share their look and their hardness, clay-like as in vanilla, and differ only in size.
+     */
+    public static final DeferredBlock<CofferBlock> CLAY_COFFER = BLOCKS.registerBlock("clay_coffer",
+            properties -> new CofferBlock(properties, CofferTier.CLAY),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE));
+
+    public static final DeferredBlock<CofferBlock> PITCH_LINED_COFFER = BLOCKS.registerBlock("pitch_lined_coffer",
+            properties -> new CofferBlock(properties, CofferTier.PITCH_LINED),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE));
+
+    public static final DeferredBlock<CofferBlock> GLAZED_COFFER = BLOCKS.registerBlock("glazed_coffer",
+            properties -> new CofferBlock(properties, CofferTier.GLAZED),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE));
 
     public static final DeferredBlock<AlembicBlock> ALEMBIC = BLOCKS.registerBlock("alembic", AlembicBlock::new,
             () -> BlockBehaviour.Properties.of()

@@ -30,6 +30,7 @@ import com.klikli_dev.principiamagica.gametest.GameTestRegistry;
 import com.klikli_dev.principiamagica.registry.ActivityRegistry;
 import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
+import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ConditionRegistry;
@@ -137,6 +138,7 @@ public class PrincipiaMagica {
         modEventBus.addListener(SeepJarBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(VesselBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ImbuingTroughBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(CofferBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ClayPhialItem::onRegisterCapabilities);
         modEventBus.addListener(FireLiftBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(PrincipiaMagicaDataGenerators::onGatherData);

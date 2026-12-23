@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.coffer.CofferMenu;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskMenu;
 import net.minecraft.core.registries.Registries;
@@ -21,4 +22,10 @@ public class MenuRegistry {
 
     public static final DeferredHolder<MenuType<?>, MenuType<GolemMenu>> GOLEM = MENU_TYPES.register("golem",
             () -> IMenuTypeExtension.<GolemMenu>create((windowId, inventory, data) -> new GolemMenu(windowId, inventory, data.readVarInt())));
+
+    /**
+     * The menu of every coffer tier, see {@link CofferMenu#fromNetwork}.
+     */
+    public static final DeferredHolder<MenuType<?>, MenuType<CofferMenu>> COFFER = MENU_TYPES.register("coffer",
+            () -> IMenuTypeExtension.<CofferMenu>create(CofferMenu::fromNetwork));
 }

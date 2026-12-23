@@ -22,6 +22,7 @@ import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabIn
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
+import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.research.desk.client.ScribesDeskScreen;
 import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
@@ -167,6 +168,7 @@ public class PrincipiaMagicaClient {
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(MenuRegistry.GOLEM.get(), GolemScreen::new);
         event.register(MenuRegistry.SCRIBES_DESK.get(), ScribesDeskScreen::new);
+        event.register(MenuRegistry.COFFER.get(), CofferScreen::new);
     }
 
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
