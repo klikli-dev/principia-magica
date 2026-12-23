@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -42,6 +43,11 @@ import org.jspecify.annotations.Nullable;
  */
 public class SealBlock extends BaseEntityBlock {
 
+    /**
+     * Whether the seal shows the "more" mark: its display has more icons than the two shown. Set by the block entity with its display.
+     */
+    public static final BooleanProperty MORE = BooleanProperty.create("more");
+
     private static final VoxelShape NORTH = Block.box(3, 3, 15, 13, 13, 16);
     private static final VoxelShape SOUTH = Block.box(3, 3, 0, 13, 13, 1);
     private static final VoxelShape EAST = Block.box(0, 3, 3, 1, 13, 13);
@@ -49,7 +55,7 @@ public class SealBlock extends BaseEntityBlock {
 
     public SealBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(MORE, false));
     }
 
     @Override
@@ -69,7 +75,7 @@ public class SealBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BlockStateProperties.HORIZONTAL_FACING);
+        builder.add(BlockStateProperties.HORIZONTAL_FACING, MORE);
     }
 
     /**

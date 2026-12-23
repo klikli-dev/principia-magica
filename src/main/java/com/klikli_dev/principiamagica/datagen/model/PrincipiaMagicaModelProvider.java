@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.datagen.model;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
@@ -266,6 +267,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             generator.with(facingCondition(facing), plainVariant("clay_seal").with(yRotation(facing)));
+            generator.with(facingCondition(facing).term(SealBlock.MORE, true), plainVariant("clay_seal_more").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

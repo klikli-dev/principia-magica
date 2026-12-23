@@ -97,11 +97,18 @@ public class SealBlockEntity extends BlockEntity {
 
         BlockState state = this.getBlockState();
         SealDisplay next = SealDisplay.of(this.config, supportHandler(this.level, this.worldPosition, state));
-        if (!next.equals(this.display)) {
-            this.display = next;
-            this.setChanged();
-            this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS);
+        if (next.equals(this.display)) {
+            return;
         }
+
+        this.display = next;
+        this.setChanged();
+        // The more mark is part of the model, so it is a block state. Updating only the clients does not notify neighbours.
+        BlockState updated = state.setValue(SealBlock.MORE, next.more());
+        if (updated != state) {
+            this.level.setBlock(this.worldPosition, updated, Block.UPDATE_CLIENTS);
+        }
+        this.level.sendBlockUpdated(this.worldPosition, updated, updated, Block.UPDATE_CLIENTS);
     }
 
     /**

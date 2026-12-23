@@ -44,6 +44,7 @@ import com.klikli_dev.principiamagica.content.libation.client.ImbuingTroughRende
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.VesselRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.DryingSlabRenderer;
+import com.klikli_dev.principiamagica.content.seal.client.SealRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationEffects;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSlabRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ChannelRenderer;
@@ -148,6 +149,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SLAB.get(), LibationSlabRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SPOUT.get(), LibationSpoutRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DRYING_SLAB.get(), DryingSlabRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEAL.get(), SealRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.IMBUING_TROUGH.get(), ImbuingTroughRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.WABET_BASIN.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.STEEPING_JAR.get(), VesselRenderer::new);
