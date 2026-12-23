@@ -47,7 +47,7 @@ public class CofferBlockEntity extends BaseContainerBlockEntity {
 
     private final CofferTier tier;
     private NonNullList<ItemStack> items;
-    private final ResourceHandler<ItemResource> itemCapability = VanillaContainerWrapper.of(this);
+    private final ResourceHandler<ItemResource> itemCapability;
 
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         {
@@ -80,6 +80,7 @@ public class CofferBlockEntity extends BaseContainerBlockEntity {
         super(BlockEntityTypeRegistry.COFFER.get(), pos, state);
         this.tier = ((CofferBlock) state.getBlock()).tier();
         this.items = NonNullList.withSize(this.tier.slots(), ItemStack.EMPTY);
+        this.itemCapability = VanillaContainerWrapper.of(this);
     }
 
     /**
