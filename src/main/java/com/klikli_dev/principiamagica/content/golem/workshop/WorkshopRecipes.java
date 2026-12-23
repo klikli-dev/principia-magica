@@ -21,9 +21,11 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -35,7 +37,14 @@ import java.util.UUID;
  */
 public final class WorkshopRecipes {
 
-    private static final Map<UUID, List<ShelfTablet>> CACHE = new HashMap<>();
+    /**
+     * The resolved tablets of a workshop, with the shelves that were loaded when they were resolved. A cache entry is stale once the loaded shelves
+     * differ, so a shelf whose chunk loads or unloads is resolved again.
+     */
+    private record Cached(List<ShelfTablet> tablets, Set<BlockPos> loaded) {
+    }
+
+    private static final Map<UUID, Cached> CACHE = new HashMap<>();
 
     private WorkshopRecipes() {
     }
@@ -62,7 +71,26 @@ public final class WorkshopRecipes {
      * @return the resolved tablets on the loaded shelves of the workshop, in part and slot order. Cached until a change drops them.
      */
     public static List<ShelfTablet> shelfTablets(ServerLevel level, Workshop workshop) {
-        return CACHE.computeIfAbsent(workshop.id(), id -> resolve(level, workshop));
+        Set<BlockPos> loaded = loadedShelves(level, workshop);
+        Cached cached = CACHE.get(workshop.id());
+        if (cached == null || !cached.loaded().equals(loaded)) {
+            cached = new Cached(resolve(level, workshop), loaded);
+            CACHE.put(workshop.id(), cached);
+        }
+        return cached.tablets();
+    }
+
+    /**
+     * @return the positions of the workshop's shelves whose chunks are loaded now
+     */
+    private static Set<BlockPos> loadedShelves(ServerLevel level, Workshop workshop) {
+        Set<BlockPos> loaded = new HashSet<>();
+        for (WorkshopPart part : workshop.parts()) {
+            if (part.kind() == PartKind.SHELF && level.isLoaded(part.pos())) {
+                loaded.add(part.pos().immutable());
+            }
+        }
+        return Set.copyOf(loaded);
     }
 
     private static List<ShelfTablet> resolve(ServerLevel level, Workshop workshop) {
