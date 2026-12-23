@@ -15,12 +15,12 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributeType;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributes;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemTagAttributeType;
+import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ final class SealAttributesPage extends SealPage {
     private static final String IS_NOT_TOOLTIP = "gui.principiamagica.seal.attributes.is_not.tooltip";
 
     SealAttributesPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), new ItemStack(Items.COMPARATOR));
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), GuiStyles.sprite("icon_seal_attributes"));
         SealConfig config = this.config();
         AttributeFilterState attributes = config.attributes();
         SealScreen.Ui ui = screen.ui();

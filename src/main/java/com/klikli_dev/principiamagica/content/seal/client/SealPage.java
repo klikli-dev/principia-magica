@@ -8,6 +8,7 @@ import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.screen.page.PageContext;
 import com.klikli_dev.codedefinedgui.api.screen.page.Tab;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
+import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ItemIconWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
@@ -60,12 +61,12 @@ abstract class SealPage implements Tab {
     private final List<AbstractWidget> widgets = new ArrayList<>();
     private final List<Cell> cells = new ArrayList<>();
 
-    protected SealPage(SealScreen screen, ContentRect bounds, StyleContext style, Component title, ItemStack iconStack) {
+    protected SealPage(SealScreen screen, ContentRect bounds, StyleContext style, Component title, GuiSprite icon) {
         this.screen = screen;
         this.bounds = bounds;
         this.style = style;
         this.title = title;
-        this.icon = (graphics, x, y) -> graphics.item(iconStack, x, y);
+        this.icon = TabIcon.sprite(icon);
     }
 
     @Override

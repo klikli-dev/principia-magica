@@ -21,7 +21,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +39,7 @@ final class SealItemsPage extends SealPage {
     }
 
     SealItemsPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.items"), new ItemStack(Items.CHEST));
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.items"), GuiStyles.sprite("icon_seal_items"));
         SealConfig config = this.config();
         List<SealEntry> entries = config.entries();
         SealScreen.Ui ui = screen.ui();

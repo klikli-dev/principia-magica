@@ -8,9 +8,9 @@ import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.widget.ItemIconWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
+import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealDisplay;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -22,7 +22,7 @@ import java.util.List;
 final class SealContentsPage extends SealPage {
 
     SealContentsPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.contents"), new ItemStack(Items.ITEM_FRAME));
+        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.contents"), GuiStyles.sprite("icon_seal_contents"));
         this.addTitle(Component.translatable("gui.principiamagica.seal.contents.title"), SealLayout.TITLE_WIDTH);
 
         this.addFrame(SealLayout.SHOWCASE);
