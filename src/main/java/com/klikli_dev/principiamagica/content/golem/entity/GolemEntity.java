@@ -499,6 +499,32 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
+     * Takes the tablet out of the golem's slot, as the golem menu does. The run ends and the pouch stays with the golem, the same as a swap by
+     * right-click. The golem menu hands the tablet to the player.
+     *
+     * @return the tablet taken, empty if the golem held none
+     */
+    public ItemStack takeTablet() {
+        ItemStack taken = this.tablet.copy();
+        if (taken.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        this.endCraftRun();
+        this.setTablet(ItemStack.EMPTY);
+        return taken;
+    }
+
+    /**
+     * Puts a tablet into the golem's slot, as the golem menu does, and ends a run of the tablet it replaces. The replaced tablet is not returned
+     * here: the menu's slot hands it to the cursor, so it is never kept twice.
+     */
+    public void putTablet(ItemStack stack) {
+        this.endCraftRun();
+        this.setTablet(stack);
+    }
+
+    /**
      * @return the crafting pouch. The pouch is the golem's own state: changes to it are seen by the golem at once.
      */
     public CraftPouch getPouch() {

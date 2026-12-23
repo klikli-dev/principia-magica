@@ -133,6 +133,11 @@ final class GolemMainTab extends GolemTab {
         Slot back = this.menu.backSlot();
         this.add(GolemSlotWidgets.background(this.screen, back, this.slotSprite(), -1, -1));
         this.backHint = this.add(GolemSlotWidgets.hint(this.screen, back, Component.translatable("gui.principiamagica.golem.back.tooltip")));
+
+        // The tablet slot of the golem tab: always shown here, so a tablet can be taken out without a crafting axiom
+        Slot tablet = this.menu.tabletSlot();
+        this.add(GolemSlotWidgets.background(this.screen, tablet, this.slotSprite(), -1, -1));
+        this.add(GolemSlotWidgets.hint(this.screen, tablet, Component.translatable("gui.principiamagica.golem.tablet.tooltip")));
     }
 
     private void buildJobLabels(ContentRect bounds) {

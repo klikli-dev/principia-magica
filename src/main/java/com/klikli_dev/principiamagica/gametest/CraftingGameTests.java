@@ -21,6 +21,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
+import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
@@ -54,6 +55,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -891,6 +893,74 @@ public class CraftingGameTests {
         List<ItemStack> pool = CraftPlanner.pool(List.of(new ItemStack(Items.ARROW, 4), new ItemStack(Items.STICK, 2)), arrows);
         helper.assertTrue(pool.size() == 1 && pool.get(0).is(Items.STICK) && pool.get(0).getCount() == 2,
                 "Only the sticks should be in the pool, it holds " + pool);
+        helper.succeed();
+    }
+
+    /**
+     * Taking the tablet out with the golem tab's slot: the tablet goes to the cursor, the golem holds none, the run ends, and the pouch stays with
+     * the golem, the same as a swap by right-click.
+     */
+    public static void tabletSlotTakesTheTabletOutAndEndsTheRun(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
+        fillPouch(golem, Items.COAL, 2);
+        golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), new ItemStack(Items.TORCH, 4), 1));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        golem.setOwnerUUID(player.getUUID());
+        player.setPos(golem.getX(), golem.getY(), golem.getZ());
+        GolemMenu menu = new GolemMenu(0, player.getInventory(), golem.getId());
+
+        menu.clicked(menu.slots.indexOf(menu.tabletSlot()), 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(RecipeTabletItem.isWritten(menu.getCarried()), "The tablet should be on the cursor, it is " + menu.getCarried());
+        helper.assertTrue(golem.getTablet().isEmpty(), "The golem should hold no tablet");
+        helper.assertTrue(golem.getCraftRun() == null, "Taking the tablet out should end the run");
+        helper.assertTrue(countPouch(golem, Items.COAL) == 2, "The pouch should stay with the golem");
+        player.discard();
+        helper.succeed();
+    }
+
+    /**
+     * Putting a tablet in over the golem's tablet: the old tablet goes to the cursor and the new one is the golem's. The two tablets are both kept.
+     */
+    public static void tabletSlotPutInReplacesWithoutDuplicating(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        golem.setOwnerUUID(player.getUUID());
+        player.setPos(golem.getX(), golem.getY(), golem.getZ());
+        GolemMenu menu = new GolemMenu(0, player.getInventory(), golem.getId());
+        ItemStack newTablet = tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, null, Items.OAK_PLANKS, Items.OAK_PLANKS, null, null, null, null);
+        menu.setCarried(newTablet);
+
+        menu.clicked(menu.slots.indexOf(menu.tabletSlot()), 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(RecipeTabletItem.recipeOf(golem.getTablet()).pattern().stream().anyMatch(stack -> stack.is(Items.OAK_PLANKS)),
+                "The golem should hold the new tablet");
+        helper.assertTrue(RecipeTabletItem.recipeOf(menu.getCarried()).pattern().stream().anyMatch(stack -> stack.is(Items.COAL)),
+                "The cursor should hold the old tablet, it holds " + menu.getCarried());
+        helper.assertTrue(menu.getCarried().getCount() == 1, "Exactly one old tablet should be on the cursor");
+        player.discard();
+        helper.succeed();
+    }
+
+    /**
+     * Without the crafting axiom the tablet is still there to take out: the golem tab's slot is shown, the job tab's is not, and the tablet comes
+     * out on the cursor.
+     */
+    public static void tabletRetrievableWithoutCraftingAxiom(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
+        golem.takeJob();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        golem.setOwnerUUID(player.getUUID());
+        player.setPos(golem.getX(), golem.getY(), golem.getZ());
+        GolemMenu menu = new GolemMenu(0, player.getInventory(), golem.getId());
+
+        helper.assertTrue(!menu.jobTabletSlot().isActive(), "The job tab's tablet slot should not show without the crafting axiom");
+        helper.assertTrue(menu.tabletSlot().isActive(), "The golem tab's tablet slot should show without an axiom");
+        menu.clicked(menu.slots.indexOf(menu.tabletSlot()), 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(RecipeTabletItem.isWritten(menu.getCarried()), "The tablet should come out on the cursor, it is " + menu.getCarried());
+        helper.assertTrue(golem.getTablet().isEmpty(), "The golem should hold no tablet");
+        player.discard();
         helper.succeed();
     }
 

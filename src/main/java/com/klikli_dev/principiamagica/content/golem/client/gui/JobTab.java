@@ -20,6 +20,8 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.LinkRenderer;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
+import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.job.JobOption;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
@@ -36,6 +38,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -126,6 +129,10 @@ final class JobTab extends GolemTab {
     private static final int TITLE_X = 28;
     private static final int TITLE_WIDTH = 160;
     private static final int TITLE_GAP = 2;
+    /**
+     * The crafting job's tablet slot, relative to the tab, in the header row beside the title. Its item is at x 172, its sprite reaches x 191.
+     */
+    private static final int JOB_TABLET_X = 172;
 
     /**
      * The vanilla font's visible rows inside a line, measured from the font texture. Digits and brackets use rows 0 to 6 of their 8px cell,
@@ -189,9 +196,18 @@ final class JobTab extends GolemTab {
     private WrappedTextWidget sharedLabel;
     private TooltipAreaWidget sharedHint;
     private ScaledIconButtonWidget leaveSharedButton;
+    /**
+     * The Recipe Tablet of the crafting job, in the header right of the title. Shown for the crafting job only.
+     */
+    private final GolemMenu menu;
+    private final ContentRect screen;
+    private GuiSpriteWidget tabletBackground;
+    private TooltipAreaWidget tabletHint;
 
-    JobTab(Supplier<GolemView> viewSupplier) {
+    JobTab(Supplier<GolemView> viewSupplier, GolemMenu menu, ContentRect screen) {
         super(viewSupplier);
+        this.menu = menu;
+        this.screen = screen;
     }
 
     @Override
@@ -265,6 +281,10 @@ final class JobTab extends GolemTab {
                 CLEAR_BUTTON_SIZE, GuiStyles.sprite("icon_unlink"), CLEAR_ICON_SIZE,
                 CLEAR_ICON_INK_LEFT, CLEAR_ICON_INK_TOP, CLEAR_ICON_INK_RIGHT, CLEAR_ICON_INK_BOTTOM, leaveTooltip, this::leaveSharedStorage));
         this.leaveSharedButton.withStyle(this.style);
+
+        Slot tablet = this.menu.jobTabletSlot();
+        this.tabletBackground = this.add(GolemSlotWidgets.background(this.screen, tablet, this.sprite("slot"), -1, -1));
+        this.tabletHint = this.add(GolemSlotWidgets.hint(this.screen, tablet, Component.translatable("gui.principiamagica.golem.job_tablet.tooltip")));
     }
 
     @Override
@@ -317,7 +337,12 @@ final class JobTab extends GolemTab {
         }
 
         // The title stops before the controls at its right: the shared count and leave button if shared, else the clear button
-        int titleWidth = zoned ? TITLE_WIDTH : ((shared ? STORAGE_SHARED_X : STORAGE_CLEAR_X) - TITLE_GAP - TITLE_X);
+        // The crafting job's tablet sits in the header, so the title stops before it
+        boolean crafting = this.view().job().map(job -> job.value() instanceof CraftingJob).orElse(false);
+        this.tabletBackground.visible = crafting;
+        this.tabletHint.visible = crafting;
+        int titleWidth = zoned ? (crafting ? JOB_TABLET_X - TITLE_GAP - TITLE_X : TITLE_WIDTH)
+                : ((shared ? STORAGE_SHARED_X : STORAGE_CLEAR_X) - TITLE_GAP - TITLE_X);
         this.jobTitleText.setWidth(titleWidth);
 
         this.deposit.tick(links, zoned);

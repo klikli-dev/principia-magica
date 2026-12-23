@@ -275,6 +275,8 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("tooltip.principiamagica.recipe_tablet.blank", "Blank: no pattern written yet");
         this.add("tooltip.principiamagica.recipe_tablet.makes_nothing", "Pattern written, but it makes nothing");
         this.add("tooltip.principiamagica.recipe_tablet.makes", "Makes %s x%s");
+        this.add("gui.principiamagica.golem.tablet.tooltip", "Recipe Tablet. Put one in to give the golem a recipe, or take it out. Taking it out ends the current run.");
+        this.add("gui.principiamagica.golem.job_tablet.tooltip", "Recipe Tablet, the recipe this golem crafts. Taking it out ends the current run, and the pouch stays with the golem.");
         this.add("tooltip.principiamagica.recipe_tablet.hint_write", "Right-click to write the recipe");
         this.add("gui.principiamagica.seal.display.search.hint", "Search items");
         this.add("gui.principiamagica.seal.display.hint.no_rules", "No attribute rules added yet.");

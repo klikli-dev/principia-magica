@@ -759,6 +759,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("tablet_layout_fits_the_screen", () -> RecipeTabletGameTests::tabletLayoutFitsTheScreen);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_IGNORES_A_STALE_SLOT =
             TEST_FUNCTIONS.register("tablet_write_ignores_a_stale_slot", () -> RecipeTabletGameTests::tabletWriteIgnoresAStaleSlot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SLOT_TAKES_OUT_AND_ENDS_RUN =
+            TEST_FUNCTIONS.register("craft_tablet_slot_takes_out_and_ends_run", () -> CraftingGameTests::tabletSlotTakesTheTabletOutAndEndsTheRun);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SLOT_PUT_IN_REPLACES =
+            TEST_FUNCTIONS.register("craft_tablet_slot_put_in_replaces", () -> CraftingGameTests::tabletSlotPutInReplacesWithoutDuplicating);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_RETRIEVABLE_WITHOUT_AXIOM =
+            TEST_FUNCTIONS.register("craft_tablet_retrievable_without_axiom", () -> CraftingGameTests::tabletRetrievableWithoutCraftingAxiom);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE =
             TEST_FUNCTIONS.register("craft_count_mismatch_pick_is_missing_not_gone", () -> CraftingGameTests::countMismatchPickIsMissingNotGone);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS =
@@ -3093,6 +3099,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TABLET_LAYOUT_FITS_THE_SCREEN, environment, structure, 40, 0);
         registerTest(event, TABLET_STATUS_TELLS_BLANK_FROM_MAKES_NOTHING, environment, structure, 40, 0);
         registerTest(event, TABLET_WRITE_IGNORES_A_STALE_SLOT, environment, structure, 40, 0);
+        registerTest(event, CRAFT_TABLET_SLOT_TAKES_OUT_AND_ENDS_RUN, environment, structure, 40, 0);
+        registerTest(event, CRAFT_TABLET_SLOT_PUT_IN_REPLACES, environment, structure, 40, 0);
+        registerTest(event, CRAFT_TABLET_RETRIEVABLE_WITHOUT_AXIOM, environment, structure, 40, 0);
         registerTest(event, CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE, environment, structure, 40, 0);
         registerTest(event, CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS, environment, structure, 40, 0);
         registerTest(event, CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS, environment, structure, 40, 0);
