@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards.ConnectResult;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards.PartResult;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
@@ -81,6 +82,7 @@ final class StylusWorkshopInteraction {
         }
 
         PartResult result = WorkshopBoards.togglePart(player, level, board.pos(), part, golem);
+        WorkshopSelection.sync(level, workshop.get().id());
         switch (result) {
             case LINKED -> feedback(level, part, player, SoundRegistry.STYLUS_LINK_SUPPLY.get(), "message.principiamagica.workshop.part_linked");
             case UNLINKED -> feedback(level, part, player, SoundRegistry.STYLUS_UNLINK.get(), "message.principiamagica.workshop.part_unlinked");

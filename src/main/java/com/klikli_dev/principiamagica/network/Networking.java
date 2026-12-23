@@ -19,6 +19,7 @@ import com.klikli_dev.principiamagica.network.messages.MessageTabletAction;
 import com.klikli_dev.principiamagica.network.messages.MessageSetGolemMode;
 import com.klikli_dev.principiamagica.network.messages.MessageSetJobOption;
 import com.klikli_dev.principiamagica.network.messages.MessageSightPreview;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopHighlights;
 import com.klikli_dev.principiamagica.network.messages.MessageSightPreviewRequest;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead;
 import com.klikli_dev.principiamagica.network.messages.MessageScribesDeskAction;
@@ -42,6 +43,7 @@ public class Networking {
         registrar.playToClient(MessageScribesDeskView.TYPE, MessageScribesDeskView.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageScarabFeedback.TYPE, MessageScarabFeedback.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSightPreview.TYPE, MessageSightPreview.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageWorkshopHighlights.TYPE, MessageWorkshopHighlights.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageScribesDeskAction.TYPE, MessageScribesDeskAction.STREAM_CODEC, MessageHandler::handle);
 
         //to server

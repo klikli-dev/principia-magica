@@ -134,6 +134,7 @@ public final class WorkshopBoards {
 
         found.get().storage().ifPresent(storage -> dissolveGroup(level, storage));
         workshops.remove(workshopId);
+        WorkshopSelection.sync(level, workshopId);
     }
 
     /**

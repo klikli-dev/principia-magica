@@ -6,6 +6,9 @@ package com.klikli_dev.principiamagica.content.golem.item;
 
 import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -111,6 +114,12 @@ public class StylusItem extends Item {
         // A seal is the container behind it: a stylus click on it acts on that container, with a golem selected or not
         boolean onSeal = serverLevel.getBlockState(clicked).getBlock() instanceof SealBlock;
         boolean golemSelected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) != null;
+
+        // A board with no golem selected selects its workshop, so the parts of the workshop glow for the holder
+        if (!golemSelected && serverLevel.getBlockState(clicked).getBlock() instanceof OrderBoardBlock && WorkshopBoards.at(serverLevel, clicked).isPresent()) {
+            WorkshopSelection.toggle(serverLevel, player, stack, clicked);
+            return InteractionResult.SUCCESS;
+        }
         if (!golemSelected) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_golem_selected"));

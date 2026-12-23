@@ -106,6 +106,14 @@ public class DataComponentRegistry {
     );
 
     /**
+     * The workshop the stylus has selected on a board. The holder sees its parts glow, see WorkshopSelection.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_WORKSHOP = DATA_COMPONENTS.registerComponentType("stylus_workshop", builder -> builder
+            .persistent(UUIDUtil.CODEC)
+            .networkSynchronized(UUIDUtil.STREAM_CODEC)
+    );
+
+    /**
      * The golem whose seal hint the stylus has shown, so the hint shows once per selection. Server side only.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_SEAL_HINT = DATA_COMPONENTS.registerComponentType("stylus_seal_hint", builder -> builder

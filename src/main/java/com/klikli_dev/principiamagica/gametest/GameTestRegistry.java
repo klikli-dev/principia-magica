@@ -1523,6 +1523,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> QUERY_STANDING_ORDERS =
             TEST_FUNCTIONS.register("query_standing_orders", () -> WorkshopQueryGameTests::standingOrdersListTheSealTargets);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_CLICK =
+            TEST_FUNCTIONS.register("selection_board_click", () -> WorkshopSelectionGameTests::boardClickSelectsAndClears);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_ONLY_HOLDERS =
+            TEST_FUNCTIONS.register("selection_only_holders", () -> WorkshopSelectionGameTests::onlyHoldersGetTheSelection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_WITHOUT_WORKSHOP =
+            TEST_FUNCTIONS.register("selection_board_without_workshop", () -> WorkshopSelectionGameTests::boardWithoutWorkshopSelectsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_HIGHLIGHT_CONTENTS =
+            TEST_FUNCTIONS.register("selection_highlight_contents", () -> WorkshopSelectionGameTests::highlightCarriesBoardAndParts);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS =
             TEST_FUNCTIONS.register("workshop_link_board_connects_and_disconnects", () -> WorkshopLinkGameTests::boardConnectsAndDisconnectsAGolem);
 
@@ -3250,6 +3262,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, QUERY_CRAFTABLE_COUNTS_STEP, environment, structure, 40, 0);
         registerTest(event, QUERY_ACTIVE_ORDERS_AND_PREVIEW, environment, structure, 40, 0);
         registerTest(event, QUERY_STANDING_ORDERS, environment, structure, 40, 0);
+        registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
+        registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
+        registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
+        registerTest(event, SELECTION_HIGHLIGHT_CONTENTS, environment, structure, 40, 0);
         registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS, environment, structure, 2400, 0);
         registerTest(event, CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS, environment, structure, 1200, 0);
         registerTest(event, CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE, environment, structure, 2400, 0);
