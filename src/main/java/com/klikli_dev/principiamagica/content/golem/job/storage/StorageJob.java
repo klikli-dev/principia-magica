@@ -11,13 +11,20 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Sorts items. The player dumps items into a catch-all container, and the golem moves each item it can to a sorted container that
@@ -90,13 +97,41 @@ public final class StorageJob implements GolemJob {
     }
 
     /**
-     * Without a usable sorted or catch-all link, the golem has nowhere to sort to.
+     * Without a usable sorted or catch-all link, the golem has nowhere to sort to. A container with items that the golem cannot reach is
+     * reported as such, instead of leaving the golem idle without a reason.
      */
     @Override
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
-        return golem.getWorkplace(level).map(workplace -> StorageItems.hasUsableLinks(level, workplace)).orElse(false)
-                ? Optional.empty()
-                : Optional.of(GolemStatus.NO_STORAGE);
+        Optional<Workplace> workplace = golem.getWorkplace(level);
+        if (workplace.map(current -> StorageItems.hasUsableLinks(level, current)).orElse(false)) {
+            return workplace.filter(current -> hasUnreachableContainer(level, golem, current)).map(current -> GolemStatus.CONTAINER_UNREACHABLE);
+        }
+
+        return Optional.of(GolemStatus.NO_STORAGE);
+    }
+
+    /**
+     * @return true if a sorted or catch-all container holding items is blacklisted as unreachable for the golem
+     */
+    private static boolean hasUnreachableContainer(ServerLevel level, GolemEntity golem, Workplace workplace) {
+        Set<BlockPos> unreachable = golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Set.of());
+        if (unreachable.isEmpty()) {
+            return false;
+        }
+
+        return Stream.concat(StorageItems.containers(level, workplace, StorageRank.SORTED).stream(), StorageItems.containers(level, workplace, StorageRank.CATCH_ALL).stream())
+                .filter(container -> unreachable.contains(container.pos()))
+                .anyMatch(container -> hasItems(container.handler()));
+    }
+
+    private static boolean hasItems(ResourceHandler<ItemResource> handler) {
+        for (int slot = 0; slot < handler.size(); slot++) {
+            if (!handler.getResource(slot).isEmpty()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override

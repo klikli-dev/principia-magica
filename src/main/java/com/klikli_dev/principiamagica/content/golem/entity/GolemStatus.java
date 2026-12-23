@@ -30,6 +30,10 @@ public enum GolemStatus {
      * The storage job carries items that no sorted container has room for, and no catch-all container takes them back.
      */
     STORAGE_FULL,
+    /**
+     * The storage job has items in a sorted or catch-all container that the golem cannot reach, e.g. the container has no free side to stand on.
+     */
+    CONTAINER_UNREACHABLE,
     NEEDS_SUPPLIES;
 
     /**
@@ -69,7 +73,7 @@ public enum GolemStatus {
             case OK -> Severity.OK;
             case NO_PURPOSE -> Severity.IDLE;
             case MISSING_TOOL, NEEDS_SUPPLIES -> Severity.WARNING;
-            case NO_ZONE, OTHER_DIMENSION, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL -> Severity.PROBLEM;
+            case NO_ZONE, OTHER_DIMENSION, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL, CONTAINER_UNREACHABLE -> Severity.PROBLEM;
         };
     }
 

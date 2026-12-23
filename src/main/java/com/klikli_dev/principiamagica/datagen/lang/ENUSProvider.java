@@ -734,6 +734,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_status.principiamagica.storage_full", "Storage full");
         this.add("golem_status.principiamagica.no_storage.description", "Link a sorted and a catch-all container for it to sort items between.");
         this.add("golem_status.principiamagica.storage_full.description", "It holds items that no sorted container has room for.");
+        this.add("golem_status.principiamagica.container_unreachable", "Container unreachable");
+        this.add("golem_status.principiamagica.container_unreachable.description", "A container with items has no free side the golem can reach.");
         this.add("golem_status.principiamagica.other_dimension", "Links in another dimension");
         this.add("golem_status.principiamagica.other_dimension.description", "Its container links belong to another dimension. They are kept, but not used here.");
         this.add("golem_status.principiamagica.ok.description", "The golem is working on its job.");

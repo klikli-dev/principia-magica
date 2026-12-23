@@ -965,6 +965,8 @@
   "golem_role.principiamagica.deposit": "Deposit",
   "golem_role.principiamagica.sorted": "Sorted: holds the items it already contains",
   "golem_role.principiamagica.supply": "Supply",
+  "golem_status.principiamagica.container_unreachable": "Container unreachable",
+  "golem_status.principiamagica.container_unreachable.description": "A container with items has no free side the golem can reach.",
   "golem_status.principiamagica.deposit_full": "Deposit full",
   "golem_status.principiamagica.deposit_full.description": "The containers it deposits into have no room left.",
   "golem_status.principiamagica.missing_tool": "Missing tool",

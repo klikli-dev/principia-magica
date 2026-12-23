@@ -620,6 +620,28 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("shared_storage_codec_round_trip", () -> SharedStorageGameTests::sharedStorageCodecRoundTrip);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_STORAGE_CODEC_LOADS_OLD_FORMAT =
             TEST_FUNCTIONS.register("shared_storage_codec_loads_old_format", () -> SharedStorageGameTests::sharedStorageCodecLoadsOldFormat);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_USER_CASE =
+            TEST_FUNCTIONS.register("storage_real_path_user_case", () -> StorageRealPathGameTests::storageRealPathUserCase);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_LINKS_DURING_COOLDOWN =
+            TEST_FUNCTIONS.register("storage_real_path_links_during_cooldown", () -> StorageRealPathGameTests::storageRealPathLinksDuringCooldown);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_FULL_CARRY =
+            TEST_FUNCTIONS.register("storage_real_path_full_carry", () -> StorageRealPathGameTests::storageRealPathFullCarry);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_RELOAD_AFTER_LINKS =
+            TEST_FUNCTIONS.register("storage_real_path_reload_after_links", () -> StorageRealPathGameTests::storageRealPathReloadAfterLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_RELOAD_BEFORE_LINKS =
+            TEST_FUNCTIONS.register("storage_real_path_reload_before_links", () -> StorageRealPathGameTests::storageRealPathReloadBeforeLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_FAR_CONTAINERS =
+            TEST_FUNCTIONS.register("storage_real_path_far_containers", () -> StorageRealPathGameTests::storageRealPathFarContainers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_ENCLOSED_CATCH_ALL =
+            TEST_FUNCTIONS.register("storage_real_path_enclosed_catch_all", () -> StorageRealPathGameTests::storageRealPathEnclosedCatchAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_NO_ANCHOR =
+            TEST_FUNCTIONS.register("storage_real_path_no_anchor", () -> StorageRealPathGameTests::storageRealPathNoAnchor);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_UNREACHABLE_MEMORY =
+            TEST_FUNCTIONS.register("storage_real_path_unreachable_memory", () -> StorageRealPathGameTests::storageRealPathUnreachableMemory);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_CLAY_COFFERS =
+            TEST_FUNCTIONS.register("storage_real_path_clay_coffers", () -> StorageRealPathGameTests::storageRealPathClayCoffers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_STALE_LINK_DIMENSION =
+            TEST_FUNCTIONS.register("storage_real_path_stale_link_dimension", () -> StorageRealPathGameTests::storageRealPathStaleLinkDimension);
 
     // --- Lumberjack ---
 
@@ -2666,6 +2688,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, RESERVATION_OF_DEAD_GOLEM_EXPIRES, environment, structure, 80, 0);
         registerTest(event, SHARED_STORAGE_CODEC_ROUND_TRIP, environment, structure, 40, 0);
         registerTest(event, SHARED_STORAGE_CODEC_LOADS_OLD_FORMAT, environment, structure, 40, 0);
+        registerTest(event, REAL_PATH_USER_CASE, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_LINKS_DURING_COOLDOWN, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_FULL_CARRY, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_RELOAD_AFTER_LINKS, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_RELOAD_BEFORE_LINKS, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_FAR_CONTAINERS, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_ENCLOSED_CATCH_ALL, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_NO_ANCHOR, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_UNREACHABLE_MEMORY, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_CLAY_COFFERS, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_STALE_LINK_DIMENSION, environment, structure, 900, 0);
     }
 
     private static void registerLibationTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
