@@ -561,6 +561,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("storage_intake_stays_without_destination", () -> StorageGameTests::storageIntakeStaysWithoutDestination);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_NEVER_RETURNS_CARRY_TO_INTAKE =
             TEST_FUNCTIONS.register("storage_never_returns_carry_to_intake", () -> StorageGameTests::storageNeverReturnsCarryToIntake);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_ERASE_REFUSED_WITHOUT_WORK_AREA =
+            TEST_FUNCTIONS.register("storage_erase_refused_without_work_area", () -> StorageGameTests::storageEraseRefusedWithoutWorkArea);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_RETURNS_CARRY_ONCE =
             TEST_FUNCTIONS.register("storage_intake_returns_carry_once_without_looping", () -> StorageGameTests::storageIntakeReturnsCarryOnceWithoutLooping);
 
@@ -2670,6 +2672,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, STORAGE_INTAKE_STAYS_WITHOUT_DESTINATION, environment, structure, 400, 0);
         registerTest(event, STORAGE_NEVER_RETURNS_CARRY_TO_INTAKE, environment, structure, 600, 0);
         registerTest(event, STORAGE_INTAKE_RETURNS_CARRY_ONCE, environment, structure, 400, 0);
+        registerTest(event, STORAGE_ERASE_REFUSED_WITHOUT_WORK_AREA, environment, structure, 20, 0);
         registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
         registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);
         registerTest(event, STORAGE_DEATH_DROPS_EXTRA_STACKS, environment, structure, 60, 0);

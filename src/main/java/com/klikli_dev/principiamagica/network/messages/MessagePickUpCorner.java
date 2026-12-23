@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusActions;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkArea;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -61,6 +62,11 @@ public record MessagePickUpCorner(int entityId, int footprintIndex, int cornerIn
         ItemStack stack = stylus.get();
         PendingGlyph existingPending = stack.get(DataComponentRegistry.STYLUS_PENDING_GLYPH.get());
         if (existingPending != null && existingPending.pos().dimension().equals(level.dimension())) {
+            return;
+        }
+
+        if (!WorkArea.usedBy(golem)) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_work_area"));
             return;
         }
 

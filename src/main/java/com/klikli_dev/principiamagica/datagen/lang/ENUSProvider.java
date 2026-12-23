@@ -736,6 +736,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_status.principiamagica.storage_full.description", "It holds items that no sorted container has room for.");
         this.add("golem_status.principiamagica.container_unreachable", "Container unreachable");
         this.add("golem_status.principiamagica.container_unreachable.description", "A container with items has no free side the golem can reach.");
+        this.add("message.principiamagica.stylus.no_work_area", "The storage golem works from its containers, it has no work area");
         this.add("golem_status.principiamagica.intake_stuck", "Intake stuck");
         this.add("golem_status.principiamagica.intake_stuck.description", "An item in an intake has no sorted container or catch-all with room.");
         this.add("golem_status.principiamagica.other_dimension", "Links in another dimension");

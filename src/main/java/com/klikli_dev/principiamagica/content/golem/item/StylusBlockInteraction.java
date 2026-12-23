@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkArea;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -163,6 +164,11 @@ final class StylusBlockInteraction {
      * The first corner is set on the stylus, the second corner places the footprint between them.
      */
     private static void placeCorner(ServerLevel level, ServerPlayer player, ItemStack stack, GolemEntity golem, Workplace workplace, BlockPos pos, Direction face) {
+        if (!WorkArea.usedBy(golem)) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_work_area"));
+            return;
+        }
+
         if (level.getBlockState(pos).canBeReplaced()) {
             BlockPos below = pos.below();
             if (!level.getBlockState(below).isAir() && !level.getBlockState(below).canBeReplaced()) {

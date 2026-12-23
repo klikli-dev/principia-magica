@@ -1556,6 +1556,7 @@
   "message.principiamagica.stylus.link_set_pruned": "Container link: %s, removed %s",
   "message.principiamagica.stylus.links_other_dimension": "Its container links belong to another dimension",
   "message.principiamagica.stylus.no_golem_selected": "Select a golem first by right-clicking it",
+  "message.principiamagica.stylus.no_work_area": "The storage golem works from its containers, it has no work area",
   "message.principiamagica.stylus.not_owner": "You do not own this golem",
   "message.principiamagica.stylus.nothing_to_remove": "Nothing to remove here",
   "message.principiamagica.stylus.out_of_bounds": "Reached the world height limit",

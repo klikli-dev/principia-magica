@@ -17,14 +17,20 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.item.StylusActions;
 import com.klikli_dev.principiamagica.content.golem.item.StylusClick;
+import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
+import com.klikli_dev.principiamagica.network.messages.MessageEraseZone;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkArea;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -35,8 +41,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -375,6 +383,33 @@ public class StorageGameTests {
                     "The unplaceable dirt should rest in the intake once, intake has " + intake + ", carried " + carried(golem, Items.DIRT));
             helper.succeed();
         });
+    }
+
+    /**
+     * A storage golem has no work area: an erase sent for its stored footprint is refused, and the footprint stays for another axiom.
+     */
+    public static void storageEraseRefusedWithoutWorkArea(GameTestHelper helper) {
+        GolemEntity golem = spawnStorage(helper, GOLEM_POS, List.of(), 0);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        golem.setOwnerUUID(player.getUUID());
+        WorkFootprint footprint = WorkFootprint.ofBox(helper.absolutePos(new BlockPos(1, 1, 1)), helper.absolutePos(new BlockPos(5, 1, 5)), helper.getLevel().dimension());
+        golem.updateWorkplace(workplace -> workplace.withFootprints(List.of(footprint)).markInitialized());
+        // Next to the footprint's corner, so the corner reach of the handler is not what refuses the erase
+        player.setPos(golem.getX() + 1.0, golem.getY(), golem.getZ() + 1.0);
+
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        stylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), golem.getUUID());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+
+        helper.assertTrue(!WorkArea.usedBy(golem), "A storage golem should have no work area");
+        helper.assertTrue(StylusItem.isWithinRange(player, golem) && StylusItem.holdsSelection(player, golem),
+                "The erase must reach the handler: the golem should be in range and selected");
+        helper.assertTrue(GlyphTargeting.isCornerEditable(player.getEyePosition(), footprint),
+                "The footprint's corner should be in reach, so only the work area refuses the erase");
+        new MessageEraseZone(golem.getId(), 0).onServerReceived(helper.getLevel().getServer(), player);
+        helper.assertTrue(golem.getWorkplace(helper.getLevel()).orElseThrow().footprints().size() == 1,
+                "The work area of a storage golem should not be erased");
+        helper.succeed();
     }
 
     /**

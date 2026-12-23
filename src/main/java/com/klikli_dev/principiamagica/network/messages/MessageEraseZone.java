@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusActions;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkArea;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.network.Message;
@@ -45,6 +46,11 @@ public record MessageEraseZone(int entityId, int index) implements Message {
                 || !player.getUUID().equals(golem.getOwnerUUID())
                 || !StylusItem.isWithinRange(player, golem)
                 || !StylusItem.holdsSelection(player, golem)) {
+            return;
+        }
+
+        if (!WorkArea.usedBy(golem)) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_work_area"));
             return;
         }
 
