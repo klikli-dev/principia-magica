@@ -117,10 +117,11 @@ public final class CraftingJob implements GolemJob {
     }
 
     /**
-     * Deliver first, then craft, gather and return the pouch: see the behaviours. A run goes through gather, craft and deliver in that order.
+     * Deliver first, then return the pouch's leftovers, then craft and gather: see the behaviours. A run goes through gather, craft and deliver in that
+ * order, and it starts only once the pouch holds no leftovers from an earlier run.
      */
     @Override
     public List<BehaviorControl<? super GolemEntity>> createJobBehaviours() {
-        return List.of(new DeliverCrafted(), new CraftOnce(), new GatherIngredients(), new ReturnLeftovers());
+        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new CraftOnce(), new GatherIngredients());
     }
 }

@@ -423,26 +423,6 @@ public final class CraftPlanning {
     }
 
     /**
-     * Returns the whole pouch to the storage, at once, into any container that admits it. Used when the tablet is swapped, so the pouch is never
-     * kept while a new tablet is given.
-     *
-     * @return true if the pouch is empty afterwards
-     */
-    public static boolean returnAll(ServerLevel level, GolemEntity golem) {
-        CraftPouch pouch = golem.getPouch();
-        if (pouch.isEmpty()) {
-            return true;
-        }
-
-        golem.getWorkplace(level).ifPresent(workplace -> {
-            for (StorageContainer container : returnTargets(level, workplace)) {
-                returnInto(level, container, pouch);
-            }
-        });
-        return pouch.isEmpty();
-    }
-
-    /**
      * @return the container of the workplace that the run is for: the linked sorted container at the canonical position, or empty if it is gone
      */
     public static Optional<StorageContainer> stockOf(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {

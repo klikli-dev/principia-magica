@@ -1500,7 +1500,6 @@
   "message.principiamagica.golem.mode": "Golem mode: %s",
   "message.principiamagica.golem.no_job": "This golem has no job",
   "message.principiamagica.golem.not_owner": "You do not own this golem",
-  "message.principiamagica.golem.pouch_not_empty": "The golem's pouch does not fit into its storage. Make room first.",
   "message.principiamagica.golem.slots_full": "Both of the golem's slots are full",
   "message.principiamagica.golem.tablet_given": "The golem has the recipe tablet",
   "message.principiamagica.imprint_tablet.cleared": "Cleared clipboard",

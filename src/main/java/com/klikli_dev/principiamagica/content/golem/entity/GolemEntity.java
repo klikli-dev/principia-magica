@@ -17,7 +17,6 @@ import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SupplyWantCache;
-import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
@@ -1036,15 +1035,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * Gives the golem a Recipe Tablet. A tablet already in the slot is replaced: the pouch goes back to the storage first, and if the storage cannot
-     * take all of it the swap is refused. The run ends with the old tablet. The old tablet goes back to the player.
+     * Gives the golem a Recipe Tablet. A tablet already in the slot is replaced at once: the run ends, and the pouch stays with the golem, which
+     * walks its leftovers back to the storage before it starts a new run. The old tablet goes back to the player.
      */
     private void giveTablet(ServerPlayer player, ItemStack held) {
-        if (!this.tablet.isEmpty() && this.level() instanceof ServerLevel level && !CraftPlanning.returnAll(level, this)) {
-            player.sendOverlayMessage(Component.translatable("message.principiamagica.golem.pouch_not_empty"));
-            return;
-        }
-
         ItemStack previous = this.tablet;
         this.endCraftRun();
         this.setTablet(held.split(1));
