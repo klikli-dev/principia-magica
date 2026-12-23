@@ -561,6 +561,22 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("storage_intake_stays_without_destination", () -> StorageGameTests::storageIntakeStaysWithoutDestination);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_NEVER_RETURNS_CARRY_TO_INTAKE =
             TEST_FUNCTIONS.register("storage_never_returns_carry_to_intake", () -> StorageGameTests::storageNeverReturnsCarryToIntake);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_WALK_WORK_SPEED =
+            TEST_FUNCTIONS.register("haul_walk_thirty_two_work_speed", () -> HaulGameTests::walkThirtyTwoBlocksAtWorkSpeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_WALK_FULL_SPEED =
+            TEST_FUNCTIONS.register("haul_walk_thirty_two_full_speed", () -> HaulGameTests::walkThirtyTwoBlocksAtFullSpeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_WALK_MID_SPEED =
+            TEST_FUNCTIONS.register("haul_walk_thirty_two_mid_speed", () -> HaulGameTests::walkThirtyTwoBlocksAtMidSpeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_OPEN =
+            TEST_FUNCTIONS.register("haul_thirty_two_open", () -> HaulGameTests::haulThirtyTwoBlocksOpen);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_AROUND_WALL =
+            TEST_FUNCTIONS.register("haul_thirty_two_around_wall", () -> HaulGameTests::haulThirtyTwoBlocksAroundWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_CHEST_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("haul_chest_wall_bottom_row", () -> HaulGameTests::haulToBottomRowOfChestWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_CHEST_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("haul_chest_wall_middle_row", () -> HaulGameTests::haulToMiddleRowOfChestWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_CHEST_WALL_TOP =
+            TEST_FUNCTIONS.register("haul_chest_wall_top_row", () -> HaulGameTests::haulToTopRowOfChestWall);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_ERASE_REFUSED_WITHOUT_WORK_AREA =
             TEST_FUNCTIONS.register("storage_erase_refused_without_work_area", () -> StorageGameTests::storageEraseRefusedWithoutWorkArea);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_RETURNS_CARRY_ONCE =
@@ -2449,6 +2465,25 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerScribesBrushTests(event, environment, structure);
         registerRelicTests(event, environment, structure);
         registerCofferTests(event, environment, structure);
+        registerHaulTests(event);
+    }
+
+    /**
+     * Hauling over 32 blocks, in the larger structure {@code haul_test}. The walks take about 200 to 400 ticks, so the limits are generous.
+     */
+    private static void registerHaulTests(RegisterGameTestsEvent event) {
+        // Its own environment, so the haul tests run in a batch of their own. Golems in the neighbouring test plots of the golem environment
+        // would otherwise run in the same batch and share the world's timing.
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("haul"));
+        var structure = PrincipiaMagica.loc("haul_test");
+        registerTest(event, HAUL_WALK_WORK_SPEED, environment, structure, 900, 0);
+        registerTest(event, HAUL_WALK_MID_SPEED, environment, structure, 900, 0);
+        registerTest(event, HAUL_WALK_FULL_SPEED, environment, structure, 900, 0);
+        registerTest(event, HAUL_OPEN, environment, structure, 3000, 0);
+        registerTest(event, HAUL_AROUND_WALL, environment, structure, 3000, 0);
+        registerTest(event, HAUL_CHEST_WALL_BOTTOM, environment, structure, 3000, 0);
+        registerTest(event, HAUL_CHEST_WALL_MIDDLE, environment, structure, 3000, 0);
+        registerTest(event, HAUL_CHEST_WALL_TOP, environment, structure, 3000, 0);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

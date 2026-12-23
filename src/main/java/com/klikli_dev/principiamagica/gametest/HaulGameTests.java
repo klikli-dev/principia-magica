@@ -1,0 +1,348 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageCarry;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
+import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
+import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
+import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
+import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Walking and hauling over distances the storage job has to cover: 32 blocks on open floor, around a wall with a gap, and to sorted
+ * containers in the bottom, middle and top row of a three-high wall of chests with only its front free.
+ * <p>
+ * The structure {@code haul_test} is 40 by 8 by 16 blocks. The floor is stone at y 1, the golem stands at y 2.
+ * Every measurement is logged with the prefix {@code HAUL} so the numbers can be read from the test log.
+ */
+public class HaulGameTests {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    private static final BlockPos GOLEM_POS = new BlockPos(2, 2, 8);
+    private static final BlockPos INTAKE = new BlockPos(4, 2, 8);
+    /** The sorted container is 32 blocks east of the intake. */
+    private static final int SORTED_X = 36;
+    private static final int LOGS = 20;
+    private static final int SETTLE_TICKS = 300;
+    private static final int SIZE_X = 40;
+    private static final int SIZE_Z = 16;
+
+    /**
+     * How the containers are laid out.
+     */
+    private enum Layout {
+        OPEN,
+        WALL_WITH_GAP,
+        CHEST_WALL
+    }
+
+    /**
+     * Walks the golem 32 blocks in a straight line on open floor, with the given speed of the walk target, and logs the ticks it takes.
+     */
+    public static void walkThirtyTwoBlocksAtWorkSpeed(GameTestHelper helper) {
+        walkThirtyTwoBlocks(helper, 0.6F);
+    }
+
+    /**
+     * The same walk at the golem's full speed, for comparison with the work speed.
+     */
+    public static void walkThirtyTwoBlocksAtFullSpeed(GameTestHelper helper) {
+        walkThirtyTwoBlocks(helper, 1.0F);
+    }
+
+    /**
+     * The same walk at speed 0.8, between the work speed and the full speed.
+     */
+    public static void walkThirtyTwoBlocksAtMidSpeed(GameTestHelper helper) {
+        walkThirtyTwoBlocks(helper, 0.8F);
+    }
+
+    /**
+     * One item trip of 32 blocks from the intake to the sorted container on open floor, then a second trip back to the intake and on to the
+     * sorted container again. The round trip is the second delivery.
+     */
+    public static void haulThirtyTwoBlocksOpen(GameTestHelper helper) {
+        haul(helper, Layout.OPEN, SORTED_X, 2, "open");
+    }
+
+    /**
+     * The same haul around a wall that has a gap at z 12, four blocks to one side of the straight line.
+     */
+    public static void haulThirtyTwoBlocksAroundWall(GameTestHelper helper) {
+        haul(helper, Layout.WALL_WITH_GAP, SORTED_X, 2, "wall_with_gap");
+    }
+
+    /**
+     * The sorted container is the bottom chest of a three-high wall of chests. Only its front cell is free.
+     */
+    public static void haulToBottomRowOfChestWall(GameTestHelper helper) {
+        haul(helper, Layout.CHEST_WALL, SORTED_X, 2, "chest_wall_bottom");
+    }
+
+    /**
+     * The sorted container is the middle chest of the wall. The golem reaches it from the floor in front of the wall.
+     */
+    public static void haulToMiddleRowOfChestWall(GameTestHelper helper) {
+        haul(helper, Layout.CHEST_WALL, SORTED_X, 3, "chest_wall_middle");
+    }
+
+    /**
+     * The sorted container is the top chest of the wall, two blocks above the floor the golem stands on.
+     */
+    public static void haulToTopRowOfChestWall(GameTestHelper helper) {
+        haul(helper, Layout.CHEST_WALL, SORTED_X, 4, "chest_wall_top");
+    }
+
+    private static void walkThirtyTwoBlocks(GameTestHelper helper, float speed) {
+        buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(20, 2, 15))));
+        GolemEntity golem = placeGolem(helper, player);
+
+        Vec3 target = Vec3.atCenterOf(helper.absolutePos(new BlockPos(34, 2, 8)));
+        // A golem spawns in the air and only walks once it is on the ground, so the walk starts after it has landed.
+        // Navigation at the same speed the work behaviours use: the speed multiplies the golem's movement speed attribute.
+        long[] start = {-1};
+        long[] arrival = {-1};
+        helper.runAfterDelay(20, () -> {
+            boolean started = golem.getNavigation().moveTo(target.x, target.y, target.z, speed);
+            LOGGER.info("HAUL walk started {} on ground {} at {}", started, golem.onGround(), golem.position());
+            start[0] = level.getGameTime();
+        });
+        helper.succeedWhen(() -> {
+            if (start[0] < 0) {
+                helper.assertTrue(false, "waiting for the golem to land");
+            }
+
+            // The golem stops within its reach of the end cell, which is up to two blocks from the centre of the target block
+            if (arrival[0] < 0 && golem.position().multiply(1, 0, 1).distanceTo(target.multiply(1, 0, 1)) < 2.0) {
+                arrival[0] = level.getGameTime() - start[0];
+                LOGGER.info("HAUL walk 32 blocks at speed {} took {} ticks ({} blocks per tick)", speed, arrival[0], 32.0 / arrival[0]);
+            }
+
+            helper.assertTrue(arrival[0] >= 0, "The golem should reach the target 32 blocks away, it is at " + golem.position() + " status " + golem.getStatus());
+        });
+    }
+
+    private static void haul(GameTestHelper helper, Layout layout, int sortedX, int sortedY, String name) {
+        buildFloor(helper);
+        buildLayout(helper, layout);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(20, 2, 15))));
+
+        BlockPos sorted = new BlockPos(sortedX, sortedY, 8);
+        helper.setBlock(sorted, Blocks.CHEST);
+        ContainerAccess.containerAt(level, helper.absolutePos(sorted)).setItem(0, new ItemStack(Items.OAK_LOG, 1));
+        helper.setBlock(INTAKE, Blocks.CHEST);
+
+        GolemEntity golem = placeGolem(helper, player);
+        golem.installJob(PrincipiaMagicaRegistries.GOLEM_JOB.get(StorageJob.KEY).orElseThrow(), null, player);
+
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+        ((StylusItem) stylus.getItem()).interactLivingEntity(player.getMainHandItem(), player, golem, InteractionHand.MAIN_HAND);
+        click(helper, player, INTAKE, ContainerRole.INTAKE);
+        click(helper, player, sorted, ContainerRole.SORTED);
+
+        long[] marks = {-1, -1};
+        // The golem settles for a while after the links are made, as in the real-path tests, before the logs arrive
+        helper.runAfterDelay(SETTLE_TICKS, () -> insertLogs(helper, INTAKE));
+        long[] firstStartHolder = {-1};
+        helper.runAfterDelay(SETTLE_TICKS, () -> firstStartHolder[0] = level.getGameTime());
+        helper.succeedWhen(() -> {
+            if (firstStartHolder[0] < 0) {
+                helper.assertTrue(false, name + ": waiting for the logs");
+            }
+
+            long firstStart = firstStartHolder[0];
+            int delivered = count(helper, sorted);
+            if (marks[0] < 0) {
+                helper.assertTrue(delivered == LOGS + 1, name + ": the first 20 logs should reach the sorted container, it holds " + delivered
+                        + ", intake holds " + count(helper, INTAKE) + ", " + describe(helper, golem));
+                marks[0] = level.getGameTime() - firstStart;
+                LOGGER.info("HAUL {} first delivery {} ticks", name, marks[0]);
+                insertLogs(helper, INTAKE);
+                marks[1] = level.getGameTime();
+            }
+
+            helper.assertTrue(delivered == 2 * LOGS + 1, name + ": the second 20 logs should reach the sorted container, it holds " + delivered
+                    + ", " + describe(helper, golem));
+            LOGGER.info("HAUL {} second delivery (round trip) {} ticks", name, level.getGameTime() - marks[1]);
+        });
+    }
+
+    /**
+     * Builds the wall or the wall of chests. The open layout builds nothing.
+     */
+    private static void buildLayout(GameTestHelper helper, Layout layout) {
+        if (layout == Layout.WALL_WITH_GAP) {
+            for (int z = 0; z < SIZE_Z; z++) {
+                if (z == 12) {
+                    continue;
+                }
+
+                for (int y = 2; y <= 4; y++) {
+                    helper.setBlock(new BlockPos(20, y, z), Blocks.STONE);
+                }
+            }
+        }
+
+        if (layout == Layout.CHEST_WALL) {
+            // Chests on x 36, z 4 to 12, three high. Stone at the back and at the sides, so the front cell at x 35 is the only free one.
+            for (int y = 2; y <= 4; y++) {
+                for (int z = 3; z <= 13; z++) {
+                    helper.setBlock(new BlockPos(37, y, z), Blocks.STONE);
+                }
+
+                helper.setBlock(new BlockPos(SORTED_X, y, 3), Blocks.STONE);
+                helper.setBlock(new BlockPos(SORTED_X, y, 13), Blocks.STONE);
+                for (int z = 4; z <= 12; z++) {
+                    helper.setBlock(new BlockPos(SORTED_X, y, z), Blocks.CHEST);
+                }
+            }
+        }
+    }
+
+    private static void buildFloor(GameTestHelper helper) {
+        for (int x = 0; x < SIZE_X; x++) {
+            for (int z = 0; z < SIZE_Z; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+    }
+
+    private static GolemEntity placeGolem(GameTestHelper helper, ServerPlayer player) {
+        ItemStack golemStack = new ItemStack(ItemRegistry.GOLEM.get());
+        golemStack.set(DataComponentRegistry.GOLEM_SPEC.get(), GolemSpec.of(GolemMaterialRegistry.WOOD));
+        player.setItemInHand(InteractionHand.MAIN_HAND, golemStack);
+        BlockPos floor = helper.absolutePos(GOLEM_POS.below());
+        golemStack.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+        List<GolemEntity> placed = helper.getLevel().getEntitiesOfClass(GolemEntity.class, new AABB(helper.absolutePos(GOLEM_POS)).inflate(1));
+        helper.assertTrue(placed.size() == 1, "The golem item should place one golem, placed " + placed.size());
+        return placed.getFirst();
+    }
+
+    /**
+     * Clicks the container with the stylus until it has the wanted role, the way a player clicks.
+     */
+    private static void click(GameTestHelper helper, ServerPlayer player, BlockPos pos, ContainerRole wanted) {
+        BlockPos abs = helper.absolutePos(pos);
+        for (int i = 0; i < 3; i++) {
+            ItemStack stylus = player.getMainHandItem();
+            stylus.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false)));
+            GolemEntity golem = golemOf(helper);
+            if (golem != null && golem.getWorkplace(helper.getLevel()).orElseThrow().links().stream().anyMatch(link -> link.pos().equals(abs) && link.role() == wanted)) {
+                return;
+            }
+        }
+
+        helper.assertTrue(false, "The container at " + pos + " should be linked as " + wanted);
+    }
+
+    private static GolemEntity golemOf(GameTestHelper helper) {
+        List<GolemEntity> golems = helper.getLevel().getEntitiesOfClass(GolemEntity.class, new AABB(helper.absolutePos(GOLEM_POS)).inflate(1));
+        return golems.isEmpty() ? null : golems.getFirst();
+    }
+
+    private static void insertLogs(GameTestHelper helper, BlockPos rel) {
+        Container container = ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(rel));
+        container.setItem(0, new ItemStack(Items.OAK_LOG, LOGS));
+    }
+
+    private static int count(GameTestHelper helper, BlockPos rel) {
+        Container container = ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(rel));
+        int count = 0;
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            if (container.getItem(slot).is(Items.OAK_LOG)) {
+                count += container.getItem(slot).getCount();
+            }
+        }
+
+        return count;
+    }
+
+    private static String describe(GameTestHelper helper, GolemEntity golem) {
+        return "golem at " + golem.blockPosition() + " on ground " + golem.onGround() + " task " + golem.getTask().type() + " status " + golem.getStatus()
+                + " mode " + golem.getMode() + " anchor " + golem.getAnchor().isPresent()
+                + " activity " + golem.getBrain().getActiveNonCoreActivity().map(Object::toString).orElse("none")
+                + " intake cooldown " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_INTAKE_COOLDOWN.value()).orElse(-1)
+                + " collect cooldown " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value()).orElse(-1)
+                + " deliver cooldown " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value()).orElse(-1)
+                + " pause " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_PAUSE.value()).orElse(-1)
+                + " unreachable " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).map(Set::size).orElse(0)
+                + " links " + golem.getWorkplace(helper.getLevel()).map(w -> w.links().stream().map(l -> l.role() + "@" + l.pos()).toList()).orElse(List.of())
+                + " link dimension " + golem.linkDimension() + " links active " + golem.linksActive()
+                + " carried logs " + carriedLogs(golem) + diagnose(helper, golem);
+    }
+
+    /**
+     * What the storage job sees from the golem: the containers of each rank, whether the logs have a destination, and the carry room.
+     */
+    private static String diagnose(GameTestHelper helper, GolemEntity golem) {
+        ServerLevel level = helper.getLevel();
+        return golem.getWorkplace(level).map(workplace -> {
+            ItemStack logs = new ItemStack(Items.OAK_LOG, LOGS);
+            StringBuilder perIntake = new StringBuilder();
+            for (var container : StorageItems.containers(level, workplace, StorageRank.INTAKE)) {
+                perIntake.append(" [intake ").append(container.pos()).append(" available ")
+                        .append(MoveToAndInteract.isAvailable(level, golem, container.pos()))
+                        .append(" slot0 ").append(container.handler().getResource(0).isEmpty() ? "empty" : container.handler().getResource(0).toStack())
+                        .append(" x").append(container.handler().getAmountAsInt(0))
+                        .append(" destination ").append(StorageItems.destination(level, golem, workplace, new ItemStack(Items.OAK_LOG), 20, container.key(), true).isPresent())
+                        .append(']');
+            }
+
+            return perIntake + " containers intake " + StorageItems.containers(level, workplace, StorageRank.INTAKE).size()
+                    + " sorted " + StorageItems.containers(level, workplace, StorageRank.SORTED).size()
+                    + " catch-all " + StorageItems.containers(level, workplace, StorageRank.CATCH_ALL).size()
+                    + " destination " + StorageItems.destination(level, golem, workplace, logs, LOGS, null, true).isPresent()
+                    + " carry room " + StorageCarry.room(golem, logs) + " free slot " + StorageCarry.hasFreeSlot(golem);
+        }).orElse(" no workplace");
+    }
+
+    private static int carriedLogs(GolemEntity golem) {
+        int count = 0;
+        for (int slot = 0; slot < golem.carrySlotCount(); slot++) {
+            if (golem.getCarriedSlot(slot).is(Items.OAK_LOG)) {
+                count += golem.getCarriedSlot(slot).getCount();
+            }
+        }
+
+        return count;
+    }
+}
