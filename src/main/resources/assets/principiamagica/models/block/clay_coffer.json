@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "particle": "principiamagica:block/clay_coffer_side",
+    "front": "principiamagica:block/clay_coffer_front",
+    "side": "principiamagica:block/clay_coffer_side",
+    "top": "principiamagica:block/clay_coffer_top",
+    "bottom": "principiamagica:block/clay_coffer_bottom"
+  }
+}
