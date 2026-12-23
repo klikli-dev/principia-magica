@@ -11,19 +11,17 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Which rule a seal shows and applies. Every mode keeps its own settings in the {@link SealConfig}, so switching the mode does not lose them.
+ * Which filter a seal uses: its Items entries, or its attribute rules. Each filter keeps its own settings in the {@link SealConfig}, so switching
+ * does not lose them. The active filter is the one selected; a filter with nothing set does not filter, and the seal shows what its container
+ * holds.
  */
 public enum SealMode implements StringRepresentable {
-    /**
-     * Shows the first kinds the container holds. Does not sort.
-     */
-    CONTENTS("contents"),
     /**
      * Matches the item and tag entries. Sorts with them, when at least one entry is set.
      */
     ITEMS("items"),
     /**
-     * Matches the attribute rules of the code-defined filter. Sorts with them, when at least one rule is set.
+     * Matches the attribute rules. Sorts with them, when at least one rule is set.
      */
     ATTRIBUTES("attributes");
 

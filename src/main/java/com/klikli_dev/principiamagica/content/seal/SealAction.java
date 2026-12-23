@@ -80,7 +80,11 @@ public record SealAction(Kind kind, int index, int value, ItemStack stack, Optio
         /**
          * Inverts the attribute rule at the index.
          */
-        INVERT_RULE
+        INVERT_RULE,
+        /**
+         * Sets the item the attribute filter shows: a single item that passes the rules. An empty stack shows the container's contents again.
+         */
+        SET_DISPLAY
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SealAction> STREAM_CODEC = StreamCodec.composite(

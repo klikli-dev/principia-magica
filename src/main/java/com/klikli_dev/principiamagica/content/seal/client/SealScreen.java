@@ -180,7 +180,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         this.ui.tab = index;
         this.ui.tagChooser = false;
         this.ui.iconPicker = false;
-        SealMode mode = SealMode.values()[index];
+        SealMode mode = index == 1 ? SealMode.ITEMS : SealMode.ATTRIBUTES;
         if (this.menu.config().mode() != mode) {
             this.send(new SealAction(SealAction.Kind.MODE, 0, mode.ordinal(), ItemStack.EMPTY));
         }
@@ -237,7 +237,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             return blockEntity instanceof SealBlockEntity seal ? seal.display() : SealDisplay.EMPTY;
         }
 
-        return SealDisplay.of(this.menu.config(), null);
+        return SealDisplay.of(this.menu.config(), this.level(), null);
     }
 
     /**

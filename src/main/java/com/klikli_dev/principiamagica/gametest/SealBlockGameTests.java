@@ -207,13 +207,13 @@ public class SealBlockGameTests {
     }
 
     /**
-     * Items or attributes modes without entries or rules count as contents: they show the contents and do not filter.
+     * A selected filter without entries or rules does not filter: the seal shows its container's contents.
      */
     public static void sealUnconfiguredModesCountAsContents(GameTestHelper helper) {
         SealConfig items = SealConfig.DEFAULT.withMode(SealMode.ITEMS);
         SealConfig attributes = SealConfig.DEFAULT.withMode(SealMode.ATTRIBUTES);
-        helper.assertTrue(items.effectiveMode() == SealMode.CONTENTS && !items.filters(), "Items without entries should count as contents");
-        helper.assertTrue(attributes.effectiveMode() == SealMode.CONTENTS && !attributes.filters(), "Attributes without rules should count as contents");
+        helper.assertTrue(!items.filters(), "Items without entries should not filter");
+        helper.assertTrue(!attributes.filters(), "Attributes without rules should not filter");
         helper.assertTrue(!items.matches(new ItemStack(Items.DIRT), helper.getLevel()), "An unconfigured seal matches nothing");
         helper.succeed();
     }

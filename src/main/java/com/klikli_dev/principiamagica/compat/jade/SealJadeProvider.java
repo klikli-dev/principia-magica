@@ -34,8 +34,9 @@ public class SealJadeProvider implements IBlockComponentProvider {
             return;
         }
 
-        SealMode mode = SealMode.valueOf(data.getStringOr(SealJadeDataProvider.MODE, SealMode.CONTENTS.name()));
-        List<Component> lines = SealText.lines(mode, data.getIntOr(SealJadeDataProvider.COUNT, 0), data.getBooleanOr(SealJadeDataProvider.EXACT, false));
+        SealMode mode = SealMode.valueOf(data.getStringOr(SealJadeDataProvider.MODE, SealMode.ITEMS.name()));
+        List<Component> lines = SealText.lines(data.getBooleanOr(SealJadeDataProvider.FILTERS, false), mode,
+                data.getIntOr(SealJadeDataProvider.COUNT, 0), data.getBooleanOr(SealJadeDataProvider.EXACT, false));
         for (Component line : lines) {
             tooltip.add(line);
         }

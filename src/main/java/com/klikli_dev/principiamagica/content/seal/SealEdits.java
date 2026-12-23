@@ -50,7 +50,30 @@ public final class SealEdits {
             case ADD_RULE -> addRule(config, action.rule(), level);
             case REMOVE_RULE -> removeRule(config, action.index());
             case INVERT_RULE -> invertRule(config, action.index());
+            case SET_DISPLAY -> setDisplay(config, action.stack(), level);
         };
+    }
+
+    /**
+     * The shown item is a single item that passes the attribute settings of the seal, the same match the sorting uses. An empty stack clears it,
+     * which always works. A pick needs rules to pass, since without rules there is nothing to choose by.
+     */
+    private static Optional<SealConfig> setDisplay(SealConfig config, ItemStack stack, Level level) {
+        if (stack.isEmpty()) {
+            return Optional.of(config.withShown(ItemStack.EMPTY));
+        }
+
+        AttributeFilterState attributes = config.attributes();
+        if (attributes.rules().isEmpty()) {
+            return Optional.empty();
+        }
+
+        ItemStack picked = stack.copyWithCount(1);
+        if (!SealConfig.matchesAttributes(attributes, picked, level)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(config.withShown(picked));
     }
 
     private static Optional<SealConfig> mode(SealConfig config, int value) {

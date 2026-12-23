@@ -175,7 +175,6 @@ public class SealSettingsGameTests {
         helper.assertTrue(player.getInventory().getItem(0).has(DataComponentRegistry.SEAL_CONFIG.get()), "A configured seal should carry its config");
 
         menu.apply(player, action(SealAction.Kind.REMOVE_ENTRY, 0, 0, ItemStack.EMPTY));
-        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.CONTENTS.ordinal(), ItemStack.EMPTY));
         ItemStack stack = player.getInventory().getItem(0);
         helper.assertTrue(!stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "A default config should be removed from the item, the item has " + stack.getComponents());
         helper.assertTrue(ItemStack.isSameItemSameComponents(stack, new ItemStack(ItemRegistry.CLAY_SEAL.get())), "The item should be a plain seal again");
@@ -339,7 +338,7 @@ public class SealSettingsGameTests {
         SealMenu menu = menuFor(helper, player);
 
         menu.apply(player, action(SealAction.Kind.MODE, 0, 9, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).mode() == SealMode.CONTENTS, "An unknown mode should be refused");
+        helper.assertTrue(current(helper).mode() == SealMode.ITEMS, "An unknown mode should be refused");
 
         menu.apply(player, action(SealAction.Kind.NONE, 0, 0, ItemStack.EMPTY));
         menu.apply(player, action(SealAction.Kind.ADD_ITEM, 0, 0, ItemStack.EMPTY));
@@ -385,8 +384,8 @@ public class SealSettingsGameTests {
         standNear(helper, player, 20);
         SealMenu menu = menuFor(helper, player);
 
-        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
-        helper.assertTrue(current(helper).mode() == SealMode.CONTENTS, "A player far from the seal should not change it");
+        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ATTRIBUTES.ordinal(), ItemStack.EMPTY));
+        helper.assertTrue(current(helper).mode() == SealMode.ITEMS, "A player far from the seal should not change it");
         helper.succeed();
     }
 
@@ -548,7 +547,7 @@ public class SealSettingsGameTests {
                 "A config without attributes should load with no rules");
 
         SealConfig bare = SealConfig.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow();
-        helper.assertTrue(bare.mode() == SealMode.CONTENTS && bare.entries().isEmpty(), "An empty saved config should load as the default");
+        helper.assertTrue(bare.mode() == SealMode.ITEMS && bare.entries().isEmpty(), "An empty saved config should load as the default");
         helper.succeed();
     }
 

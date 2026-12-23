@@ -10,14 +10,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The small picture a seal shows on its face: up to two icons and a mark that more follow. This is the only data a seal syncs to the
@@ -73,26 +74,25 @@ public record SealDisplay(List<ItemStack> icons, boolean more) {
     }
 
     /**
-     * The display of a seal with the config, given the item handler behind it (null if there is none).
+     * The display of a seal with the config, given the level and the item handler behind it (both null if unknown).
      * <p>
-     * A configured seal shows its entries or its reference, a seal without a filter shows the kinds the container holds.
+     * An Items seal with entries shows the entries' icons. An Attributes seal with rules shows its picked item while the item passes the rules,
+     * and the container's contents otherwise. Every other seal shows the kinds the container holds: a seal without a filter, and a held seal,
+     * which has no container and shows nothing.
      */
-    public static SealDisplay of(SealConfig config, @Nullable ResourceHandler<ItemResource> support) {
-        return switch (config.effectiveMode()) {
-            case ITEMS -> {
-                List<ItemStack> icons = config.entries().stream().map(SealEntry::stack).toList();
-                yield new SealDisplay(first(icons), icons.size() > MAX_ICONS);
-            }
-            case ATTRIBUTES -> {
-                ItemStack reference = config.attributes().referenceStack();
-                ItemStack icon = reference.isEmpty() ? Items.NAME_TAG.getDefaultInstance() : reference.copyWithCount(1);
-                yield new SealDisplay(List.of(icon), config.attributes().rules().size() > 1);
-            }
-            case CONTENTS -> {
-                List<ItemStack> kinds = contentKinds(support);
-                yield new SealDisplay(first(kinds), kinds.size() > MAX_ICONS);
-            }
-        };
+    public static SealDisplay of(SealConfig config, @Nullable Level level, @Nullable ResourceHandler<ItemResource> support) {
+        if (config.mode() == SealMode.ITEMS && config.filters()) {
+            List<ItemStack> icons = config.entries().stream().map(SealEntry::stack).toList();
+            return new SealDisplay(first(icons), icons.size() > MAX_ICONS);
+        }
+
+        Optional<ItemStack> picked = level == null ? Optional.empty() : config.pickedDisplay(level);
+        if (picked.isPresent()) {
+            return new SealDisplay(List.of(picked.get().copyWithCount(1)), false);
+        }
+
+        List<ItemStack> kinds = contentKinds(support);
+        return new SealDisplay(first(kinds), kinds.size() > MAX_ICONS);
     }
 
     /**

@@ -108,7 +108,7 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
         }
 
         BlockState state = this.getBlockState();
-        SealDisplay next = SealDisplay.of(this.config, supportHandler(this.level, this.worldPosition, state));
+        SealDisplay next = SealDisplay.of(this.config, this.level, supportHandler(this.level, this.worldPosition, state));
         if (next.equals(this.display)) {
             return false;
         }

@@ -19,6 +19,7 @@ import snownee.jade.api.IServerDataProvider;
  */
 public class SealJadeDataProvider implements IServerDataProvider<BlockAccessor> {
     static final String MODE = "mode";
+    static final String FILTERS = "filters";
     static final String COUNT = "count";
     static final String EXACT = "exact";
 
@@ -34,7 +35,8 @@ public class SealJadeDataProvider implements IServerDataProvider<BlockAccessor> 
         }
 
         SealConfig config = seal.config();
-        data.putString(MODE, config.effectiveMode().name());
+        data.putString(MODE, config.mode().name());
+        data.putBoolean(FILTERS, config.filters());
         data.putInt(COUNT, SealText.count(config));
         data.putBoolean(EXACT, config.respectComponents());
     }
