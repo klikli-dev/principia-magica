@@ -186,6 +186,16 @@ public class SharedStorages extends SavedData {
     }
 
     /**
+     * Deletes the storage with its members and claims, whatever they are. Used when a workshop ends: its golems that are not loaded keep the id,
+     * and fall back to their own copy of the links, as with any unknown storage. Does nothing if no storage has this id.
+     */
+    public void dissolve(UUID storage) {
+        if (this.storages.remove(storage) != null) {
+            this.setDirty();
+        }
+    }
+
+    /**
      * Replaces a member id, for example when a picked-up golem is placed again as a new entity with a new id. The new id is added even if the
      * old one was not a member. Does nothing if the storage does not exist.
      */

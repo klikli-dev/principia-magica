@@ -1475,6 +1475,42 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_FAVOURITES_PIN_AND_UNPIN =
             TEST_FUNCTIONS.register("workshop_favourites_pin_and_unpin", () -> WorkshopGameTests::favouritesPinAndUnpin);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS =
+            TEST_FUNCTIONS.register("workshop_link_board_connects_and_disconnects", () -> WorkshopLinkGameTests::boardConnectsAndDisconnectsAGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_TWO_BOARDS_NEVER_MERGE =
+            TEST_FUNCTIONS.register("workshop_link_two_boards_never_merge", () -> WorkshopLinkGameTests::twoBoardsNeverMerge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_GROUP_WITHOUT_BOARD_JOINS =
+            TEST_FUNCTIONS.register("workshop_link_group_without_board_joins", () -> WorkshopLinkGameTests::groupWithoutBoardJoinsTheBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_PARTS_RANGE_AND_DIMENSION =
+            TEST_FUNCTIONS.register("workshop_link_parts_range_and_dimension", () -> WorkshopLinkGameTests::partsLinkWithinRangeAndDimension);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_ONLY_OWNER_CONNECTS =
+            TEST_FUNCTIONS.register("workshop_link_only_owner_connects", () -> WorkshopLinkGameTests::onlyTheOwnerConnectsAndLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_OTHER_DIMENSION_LINKS_REFUSED =
+            TEST_FUNCTIONS.register("workshop_link_other_dimension_links_refused", () -> WorkshopLinkGameTests::linksFromAnotherDimensionAreRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SHELF_IS_NEVER_A_CONTAINER =
+            TEST_FUNCTIONS.register("workshop_link_shelf_is_never_a_container", () -> WorkshopLinkGameTests::shelfIsNeverAStorageContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SHELF_TAKES_WRITTEN_TABLETS =
+            TEST_FUNCTIONS.register("workshop_link_shelf_takes_written_tablets", () -> WorkshopLinkGameTests::shelfTakesWrittenTabletsThroughUse);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SHELF_DROPS_TABLETS =
+            TEST_FUNCTIONS.register("workshop_link_shelf_drops_tablets", () -> WorkshopLinkGameTests::shelfDropsItsTabletsWhenBroken);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_BOARD_BREAK_ENDS =
+            TEST_FUNCTIONS.register("workshop_link_board_break_ends", () -> WorkshopLinkGameTests::boardBreakEndsTheWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_ALL_GONE_THEN_NEW_CONNECTS =
+            TEST_FUNCTIONS.register("workshop_link_all_gone_then_new_connects", () -> WorkshopLinkGameTests::allGolemsGoneThenNewOneConnects);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SAVE_KEEPS_LINKS =
+            TEST_FUNCTIONS.register("workshop_link_save_keeps_links", () -> WorkshopLinkGameTests::workshopSaveKeepsItsLinks);
+
     // --- Test environments ---
 
     public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDNIGHT_ENVIRONMENT =
@@ -2908,6 +2944,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_ORDER_LIST_KEEPS_PRIORITY, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_ORDER_DELIVERED_NEVER_EXCEEDS_AMOUNT, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_FAVOURITES_PIN_AND_UNPIN, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_TWO_BOARDS_NEVER_MERGE, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_GROUP_WITHOUT_BOARD_JOINS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_PARTS_RANGE_AND_DIMENSION, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_ONLY_OWNER_CONNECTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_OTHER_DIMENSION_LINKS_REFUSED, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_SHELF_IS_NEVER_A_CONTAINER, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_SHELF_TAKES_WRITTEN_TABLETS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_SHELF_DROPS_TABLETS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_BOARD_BREAK_ENDS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_ALL_GONE_THEN_NEW_CONNECTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_SAVE_KEEPS_LINKS, environment, structure, 40, 0);
     }
 
     /**
