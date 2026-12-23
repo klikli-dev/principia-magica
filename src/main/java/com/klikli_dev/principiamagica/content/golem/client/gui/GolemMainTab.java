@@ -201,13 +201,14 @@ final class GolemMainTab extends GolemTab {
             button.setTooltipText(this.modeTooltip(entry.getKey(), hasAxiom));
         }
 
-        this.updateStatusTablet(view.status(), this.task());
+        this.updateStatusTablet(view, this.task());
     }
 
     /**
      * Places the status text and its item. A problem replaces the task, so the item of the task is only shown while the golem is OK.
      */
-    private void updateStatusTablet(GolemStatus status, GolemTask task) {
+    private void updateStatusTablet(GolemView view, GolemTask task) {
+        GolemStatus status = view.status();
         boolean showItem = status == GolemStatus.OK && !task.display().isEmpty();
         this.statusIcon.visible = !showItem;
         this.statusItem.visible = showItem;
@@ -217,7 +218,7 @@ final class GolemMainTab extends GolemTab {
         this.headlineLabel.place(textX, textRight - textX);
         this.hintLabel.place(textX, textRight - textX);
 
-        this.statusTooltip.setText(GolemGuiText.tooltip(status, task));
+        this.statusTooltip.setText(GolemGuiText.tooltip(status, task, view.missing(), view.crafting()));
     }
 
     private void updateHealthTooltip(GolemEntity golem) {
@@ -259,7 +260,8 @@ final class GolemMainTab extends GolemTab {
     }
 
     private Component hintLine() {
-        return GolemGuiText.hintLine(this.view().status(), this.task());
+        GolemView view = this.view();
+        return GolemGuiText.hintLine(view.status(), this.task(), view.missing(), view.crafting());
     }
 
     private Component modeTooltip(GolemMode mode, boolean hasAxiom) {

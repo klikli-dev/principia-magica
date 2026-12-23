@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.entity;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
 
@@ -111,5 +112,25 @@ public enum GolemStatus {
      */
     public Component description() {
         return Component.translatable(this.translationKey() + ".description");
+    }
+
+    /**
+     * The status text with the item it is about. A missing ingredient names the item and, if there is one, the result the golem crafts. Other
+     * statuses, and a missing ingredient without an item, have the plain description.
+     *
+     * @param missing  one example item of the ingredient the golem is short of, or empty
+     * @param crafting the result of the golem's tablet, or empty
+     * @return the one-line status text
+     */
+    public Component description(ItemStack missing, ItemStack crafting) {
+        if (this != MISSING_INGREDIENT || missing.isEmpty()) {
+            return this.description();
+        }
+
+        if (crafting.isEmpty()) {
+            return Component.translatable(this.translationKey() + ".named", missing.getHoverName());
+        }
+
+        return Component.translatable(this.translationKey() + ".named_for", missing.getHoverName(), crafting.getHoverName());
     }
 }

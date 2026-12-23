@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.ai.GolemPathNavigation;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipes;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SupplyWantCache;
@@ -86,6 +87,14 @@ import java.util.function.UnaryOperator;
 public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUser {
     private static final EntityDataAccessor<GolemSpec> DATA_SPEC = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializerRegistry.GOLEM_SPEC.get());
     private static final EntityDataAccessor<Integer> DATA_STATUS = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.INT);
+    /**
+     * One example item of the ingredient the golem is short of, empty unless the status is {@link GolemStatus#MISSING_INGREDIENT}.
+     */
+    private static final EntityDataAccessor<ItemStack> DATA_MISSING = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.ITEM_STACK);
+    /**
+     * The result of the golem's tablet, empty without a tablet or a recipe. Set when the tablet changes.
+     */
+    private static final EntityDataAccessor<ItemStack> DATA_RESULT = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> DATA_MODE = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<ItemStack> DATA_BACK = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<GolemTask> DATA_TASK = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializerRegistry.GOLEM_TASK.get());
@@ -115,6 +124,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      * in the hand, the back or the extra stacks, so it never competes with the storage job.
      */
     private ItemStack tablet = ItemStack.EMPTY;
+    /**
+     * The example item the missing-ingredient status names, kept on the server. Its synced copy is {@link #DATA_MISSING}.
+     */
+    private ItemStack missingExample = ItemStack.EMPTY;
     /**
      * The crafting pouch: the ingredients, results and remainders of the crafting golem. Server state, saved with the golem.
      */
@@ -153,6 +166,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         super.defineSynchedData(entityData);
         entityData.define(DATA_SPEC, DEFAULT_SPEC);
         entityData.define(DATA_STATUS, GolemStatus.OK.ordinal());
+        entityData.define(DATA_MISSING, ItemStack.EMPTY);
+        entityData.define(DATA_RESULT, ItemStack.EMPTY);
         entityData.define(DATA_MODE, GolemMode.WORK.ordinal());
         entityData.define(DATA_BACK, ItemStack.EMPTY);
         entityData.define(DATA_TASK, GolemTask.IDLE);
@@ -496,6 +511,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     public void setTablet(ItemStack stack) {
         this.tablet = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+        this.syncTabletResult();
     }
 
     /**
@@ -588,6 +604,57 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
     public void setStatus(GolemStatus status) {
         this.entityData.set(DATA_STATUS, status.ordinal());
+        if (status != GolemStatus.MISSING_INGREDIENT) {
+            this.missingExample = ItemStack.EMPTY;
+        }
+        this.syncMissing();
+    }
+
+    /**
+     * @return one example item of the ingredient the golem is short of, or empty if it is not short of one. Synced to the client.
+     */
+    public ItemStack getMissing() {
+        return this.entityData.get(DATA_MISSING).copy();
+    }
+
+    /**
+     * @return the result of the golem's tablet, or empty without a tablet or recipe. Synced to the client.
+     */
+    public ItemStack getTabletResult() {
+        return this.entityData.get(DATA_RESULT).copy();
+    }
+
+    /**
+     * Reports the golem short of an ingredient, with one example item of it, the item its tablet's cell holds. The status shows it until the
+     * status changes, see {@link #setStatus}.
+     */
+    public void reportMissing(ItemStack example) {
+        this.missingExample = example.isEmpty() ? ItemStack.EMPTY : example.copyWithCount(1);
+        this.syncMissing();
+        this.reportBlocker(GolemStatus.MISSING_INGREDIENT);
+    }
+
+    /**
+     * Syncs the example only when it differs from the synced one, so the client gets it once per change.
+     */
+    private void syncMissing() {
+        if (!ItemStack.isSameItemSameComponents(this.entityData.get(DATA_MISSING), this.missingExample)) {
+            this.entityData.set(DATA_MISSING, this.missingExample.copy());
+        }
+    }
+
+    /**
+     * Syncs the tablet's result, resolved from the tablet's recipe on the server. Only a change is sent.
+     */
+    private void syncTabletResult() {
+        ItemStack result = ItemStack.EMPTY;
+        if (this.level() instanceof ServerLevel level && !this.tablet.isEmpty()) {
+            result = TabletRecipes.resolve(level, RecipeTabletItem.recipeOf(this.tablet)).result();
+        }
+
+        if (!ItemStack.isSameItemSameComponents(this.entityData.get(DATA_RESULT), result)) {
+            this.entityData.set(DATA_RESULT, result.copy());
+        }
     }
 
     /**
@@ -981,7 +1048,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         // The tablet and the pouch are kept by the golem until now, so death returns them too. The run ends: its claim goes with the golem.
         this.endCraftRun();
         drops.add(this.tablet);
-        this.tablet = ItemStack.EMPTY;
+        this.setTablet(ItemStack.EMPTY);
         drops.addAll(this.pouch.stacks());
         this.pouch.clear();
 

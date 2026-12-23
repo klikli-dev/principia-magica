@@ -84,8 +84,17 @@ public final class CraftPlanning {
      *
      * @param achievable how many crafts the pouch holds the ingredients for
      * @param missing    the predicate of the cell that stops the next craft, empty if the whole batch is achievable or no cell can be named
+     * @param example    one example item of that cell, the item its tablet's pattern holds there; empty if no cell stops the craft
      */
-    public record Shortfall(int achievable, Optional<Predicate<ItemStack>> missing) {
+    public record Shortfall(int achievable, Optional<Predicate<ItemStack>> missing, ItemStack example) {
+    }
+
+    /**
+     * @return one example item of the tablet's cell, the item the pattern holds there, or empty for no cell or an empty one
+     */
+    public static ItemStack exampleOf(GolemEntity golem, int cell) {
+        List<ItemStack> pattern = RecipeTabletItem.recipeOf(golem.getTablet()).pattern();
+        return cell >= 0 && cell < pattern.size() && !pattern.get(cell).isEmpty() ? pattern.get(cell).copyWithCount(1) : ItemStack.EMPTY;
     }
 
     /**
@@ -581,8 +590,9 @@ public final class CraftPlanning {
         return setupOf(level, golem).map(setup -> {
             List<ItemStack> pool = CraftPlanner.pool(golem.getPouch().stacks(), run.result());
             CraftPlanner.Progress progress = CraftPlanner.progress(pool, setup.cells(), setup.crafting(), run.crafts());
-            Optional<Predicate<ItemStack>> missing = progress.missingCell() < 0 ? Optional.empty() : setup.cells().get(progress.missingCell());
-            return new Shortfall(progress.achievable(), missing);
-        }).orElse(new Shortfall(0, Optional.empty()));
+            int cell = progress.missingCell();
+            Optional<Predicate<ItemStack>> missing = cell < 0 ? Optional.empty() : setup.cells().get(cell);
+            return new Shortfall(progress.achievable(), missing, exampleOf(golem, cell));
+        }).orElse(new Shortfall(0, Optional.empty(), ItemStack.EMPTY));
     }
 }

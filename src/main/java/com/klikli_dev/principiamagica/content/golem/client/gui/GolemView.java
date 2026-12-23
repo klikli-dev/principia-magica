@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.core.Holder;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -29,6 +30,8 @@ import java.util.UUID;
  * @param status the current status of the golem
  * @param sharedStorage the shared storage of the golem, if it is a member
  * @param sharedMembers the ids of all members of the shared storage, including the golem. Empty if the golem is not a member
+ * @param missing       one example item of the ingredient the golem is short of, empty otherwise. Named by the missing-ingredient status
+ * @param crafting      the result of the golem's tablet, empty without one. Named by the missing-ingredient status
  */
 public record GolemView(
         int golemId,
@@ -39,6 +42,8 @@ public record GolemView(
         Optional<Holder<GolemJob>> job,
         GolemStatus status,
         Optional<UUID> sharedStorage,
-        List<UUID> sharedMembers
+        List<UUID> sharedMembers,
+        ItemStack missing,
+        ItemStack crafting
 ) {
 }

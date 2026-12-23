@@ -103,7 +103,7 @@ public class GatherIngredients extends MoveToAndInteract {
 
         CraftPlanner.Plan plan = CraftPlanning.plan(level, golem, workplace, goal.get().container(), setup.get(), goal.get().crafts());
         if (plan.crafts() <= 0) {
-            golem.reportBlocker(plan.blocker().orElse(GolemStatus.MISSING_INGREDIENT));
+            reportBlocked(golem, plan.blocker().orElse(GolemStatus.MISSING_INGREDIENT), CraftPlanning.exampleOf(golem, plan.missingCell()));
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
             return null;
         }
@@ -149,7 +149,19 @@ public class GatherIngredients extends MoveToAndInteract {
         int moved = CraftPlanning.gather(level, golem, run, container.get(), missing.get());
         if (moved == 0) {
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
-            golem.reportBlocker(golem.getPouch().isFull() ? GolemStatus.NO_ROOM : GolemStatus.MISSING_INGREDIENT);
+            reportBlocked(golem, golem.getPouch().isFull() ? GolemStatus.NO_ROOM : GolemStatus.MISSING_INGREDIENT,
+                    CraftPlanning.shortfall(level, golem, run).example());
+        }
+    }
+
+    /**
+     * Reports why the golem cannot gather: a missing ingredient with the example item it is short of, or another blocker.
+     */
+    private static void reportBlocked(GolemEntity golem, GolemStatus blocker, ItemStack example) {
+        if (blocker == GolemStatus.MISSING_INGREDIENT) {
+            golem.reportMissing(example);
+        } else {
+            golem.reportBlocker(blocker);
         }
     }
 
@@ -183,6 +195,6 @@ public class GatherIngredients extends MoveToAndInteract {
 
         golem.endCraftRun();
         golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
-        golem.reportBlocker(GolemStatus.MISSING_INGREDIENT);
+        golem.reportMissing(shortfall.example());
     }
 }

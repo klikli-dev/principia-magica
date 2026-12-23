@@ -48,6 +48,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -378,6 +379,50 @@ public class CraftingGameTests {
 
         helper.succeedWhen(() -> helper.assertTrue(golem.getStatus() == GolemStatus.MISSING_INGREDIENT,
                 "A missing coal should be reported, got " + golem.getStatus()));
+    }
+
+    /**
+     * A golem short of an ingredient names it: the item its tablet's cell holds, here the coal of the torch recipe. It names what it crafts too.
+     * Both are synced, so the GUI and the HUD on the client show them.
+     */
+    public static void stuckMissingIngredientNamesTheItem(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64), new ItemStack(Items.STICK, 16));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(golem.getStatus() == GolemStatus.MISSING_INGREDIENT, "The golem should be short of an ingredient, got " + golem.getStatus());
+            helper.assertTrue(golem.getMissing().is(Items.COAL), "The golem should name the coal it is short of, it names " + golem.getMissing());
+            helper.assertTrue(golem.getTabletResult().is(Items.TORCH), "The golem should name what it crafts, it names " + golem.getTabletResult());
+        });
+    }
+
+    /**
+     * The tablet's result is synced with the tablet: the torch while the golem holds a torch tablet, nothing once the tablet is gone.
+     */
+    public static void tabletResultFollowsTheTablet(GameTestHelper helper) {
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
+        helper.assertTrue(golem.getTabletResult().is(Items.TORCH), "A torch tablet should sync the torch, it syncs " + golem.getTabletResult());
+        golem.setTablet(ItemStack.EMPTY);
+        helper.assertTrue(golem.getTabletResult().isEmpty(), "Without a tablet nothing should be synced, it syncs " + golem.getTabletResult());
+        helper.succeed();
+    }
+
+    /**
+     * The missing-ingredient description carries the item and the result as its arguments. Without an item it is the plain description.
+     */
+    public static void missingIngredientDescriptionNamesItems(GameTestHelper helper) {
+        Component named = GolemStatus.MISSING_INGREDIENT.description(new ItemStack(Items.COAL), new ItemStack(Items.TORCH));
+        helper.assertTrue(named.getContents() instanceof TranslatableContents contents && contents.getKey().endsWith(".named_for")
+                        && contents.getArgs().length == 2,
+                "A missing item with a result should use the named description with two arguments, it is " + named.getContents());
+        Component bare = GolemStatus.MISSING_INGREDIENT.description(new ItemStack(Items.COAL), ItemStack.EMPTY);
+        helper.assertTrue(bare.getContents() instanceof TranslatableContents bareContents && bareContents.getKey().endsWith(".named"),
+                "A missing item without a result should use the named description, it is " + bare.getContents());
+        Component plain = GolemStatus.MISSING_INGREDIENT.description(ItemStack.EMPTY, ItemStack.EMPTY);
+        helper.assertTrue(plain.getContents() instanceof TranslatableContents plainContents && plainContents.getKey().endsWith(".description"),
+                "Without an item the plain description should show, it is " + plain.getContents());
+        helper.succeed();
     }
 
     public static void stuckNoRoom(GameTestHelper helper) {

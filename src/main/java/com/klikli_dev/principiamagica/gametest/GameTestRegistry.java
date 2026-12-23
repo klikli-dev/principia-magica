@@ -705,6 +705,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("craft_stuck_no_target", () -> CraftingGameTests::stuckNoTarget);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_MISSING_INGREDIENT =
             TEST_FUNCTIONS.register("craft_stuck_missing_ingredient", () -> CraftingGameTests::stuckMissingIngredient);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_MISSING_INGREDIENT_NAMES_THE_ITEM =
+            TEST_FUNCTIONS.register("craft_stuck_missing_ingredient_names_the_item", () -> CraftingGameTests::stuckMissingIngredientNamesTheItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_RESULT_FOLLOWS_THE_TABLET =
+            TEST_FUNCTIONS.register("craft_tablet_result_follows_the_tablet", () -> CraftingGameTests::tabletResultFollowsTheTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MISSING_INGREDIENT_DESCRIPTION_NAMES_ITEMS =
+            TEST_FUNCTIONS.register("craft_missing_ingredient_description_names_items", () -> CraftingGameTests::missingIngredientDescriptionNamesItems);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_NO_ROOM =
             TEST_FUNCTIONS.register("craft_stuck_no_room", () -> CraftingGameTests::stuckNoRoom);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CONTAINER_BROKEN_MID_RUN_CONSERVES =
@@ -3083,6 +3090,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_STUCK_RECIPE_GONE, environment, structure, 400, 0);
         registerTest(event, CRAFT_STUCK_NO_TARGET, environment, structure, 400, 0);
         registerTest(event, CRAFT_STUCK_MISSING_INGREDIENT, environment, structure, 600, 0);
+        registerTest(event, CRAFT_STUCK_MISSING_INGREDIENT_NAMES_THE_ITEM, environment, structure, 600, 0);
+        registerTest(event, CRAFT_TABLET_RESULT_FOLLOWS_THE_TABLET, environment, structure, 40, 0);
+        registerTest(event, CRAFT_MISSING_INGREDIENT_DESCRIPTION_NAMES_ITEMS, environment, structure, 40, 0);
         registerTest(event, CRAFT_STUCK_NO_ROOM, environment, structure, 800, 0);
         registerTest(event, CRAFT_CONTAINER_BROKEN_MID_RUN_CONSERVES, environment, structure, 800, 0);
         registerTest(event, CRAFT_STORAGE_GOLEM_DOES_NOT_CARRY_STOCK_OUT, environment, structure, 1000, 0);

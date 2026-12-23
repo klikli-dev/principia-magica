@@ -216,7 +216,9 @@ public final class StylusHud {
         GolemStatus status = golem.getStatus();
         List<InfoRow> rows = new ArrayList<>();
         rows.add(InfoRow.plain(golem.getName()).marked(statusColor(status)));
-        if (status != GolemStatus.OK) {
+        if (status == GolemStatus.MISSING_INGREDIENT && !golem.getMissing().isEmpty()) {
+            rows.add(InfoRow.plain(status.description(golem.getMissing(), golem.getTabletResult())));
+        } else if (status != GolemStatus.OK) {
             rows.add(InfoRow.plain(hintOf(status)));
         }
         String hintKey = selected ? "hud.principiamagica.stylus.hint.deselect" : "hud.principiamagica.stylus.hint.select";

@@ -36,6 +36,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -199,7 +200,9 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
                 golem != null ? golem.getSpec().job() : Optional.empty(),
                 golem != null ? golem.getStatus() : GolemStatus.OK,
                 entry.flatMap(Entry::sharedStorage),
-                entry.map(Entry::sharedMembers).orElse(List.of())
+                entry.map(Entry::sharedMembers).orElse(List.of()),
+                golem != null ? golem.getMissing() : ItemStack.EMPTY,
+                golem != null ? golem.getTabletResult() : ItemStack.EMPTY
         );
     }
 

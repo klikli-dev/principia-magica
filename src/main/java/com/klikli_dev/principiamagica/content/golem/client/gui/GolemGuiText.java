@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
 
@@ -81,7 +82,11 @@ final class GolemGuiText {
      * The second line of the status tablet: the short hint of the status, what to do about it, or the position of the work target while the
      * golem works.
      */
-    static Component hintLine(GolemStatus status, GolemTask task) {
+    static Component hintLine(GolemStatus status, GolemTask task, ItemStack missing, ItemStack crafting) {
+        if (status == GolemStatus.MISSING_INGREDIENT && !missing.isEmpty()) {
+            return status.description(missing, crafting);
+        }
+
         if (status != GolemStatus.OK) {
             return Component.translatable("gui.principiamagica.golem.status_hint." + status.name().toLowerCase(Locale.ROOT));
         }
@@ -94,7 +99,7 @@ final class GolemGuiText {
     /**
      * The tooltip of the whole status tablet: the full text of the status and its explanation, so nothing is lost to the ellipsis.
      */
-    static Component tooltip(GolemStatus status, GolemTask task) {
+    static Component tooltip(GolemStatus status, GolemTask task, ItemStack missing, ItemStack crafting) {
         if (status == GolemStatus.OK) {
             MutableComponent text = Component.empty().append(task.describe());
             return task.target()
@@ -104,7 +109,7 @@ final class GolemGuiText {
 
         return Component.empty()
                 .append(Component.translatable(status.translationKey()).withStyle(Style.EMPTY.withColor(headlineColor(status))))
-                .append("\n").append(hintLine(status, task))
+                .append("\n").append(hintLine(status, task, missing, crafting))
                 .append("\n").append(status.description());
     }
 

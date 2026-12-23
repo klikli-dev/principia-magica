@@ -770,6 +770,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_status.principiamagica.no_target.description", "No container has a stock target for this item. Set one on a Clay Seal.");
         this.add("golem_status.principiamagica.missing_ingredient", "Missing ingredient");
         this.add("golem_status.principiamagica.missing_ingredient.description", "No linked container holds an ingredient it may take.");
+        this.add("golem_status.principiamagica.missing_ingredient.named", "Short of %s.");
+        this.add("golem_status.principiamagica.missing_ingredient.named_for", "Short of %s to craft %s.");
         this.add("golem_status.principiamagica.no_room", "No room");
         this.add("golem_status.principiamagica.no_room.description", "The container that keeps the item in stock is full.");
         this.add("golem_status.principiamagica.other_dimension", "Links in another dimension");
