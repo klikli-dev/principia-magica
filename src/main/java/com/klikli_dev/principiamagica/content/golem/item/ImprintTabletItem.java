@@ -102,6 +102,8 @@ public class ImprintTabletItem extends Item {
                     Plurals.of(Plurals.FOOTPRINTS, copied.footprints().size()), Plurals.of(Plurals.CONTAINER_LINKS, copied.links().size())));
         } else {
             BlockPos anchor = StylusItem.anchorOf(golem);
+            // A pasted workplace is independent: a member of a shared storage is disconnected first, keeping its links as its own
+            golem.leaveSharedStorage();
             golem.updateWorkplace(current -> StylusActions.paste(current, clipboard, anchor, level.dimension()));
             level.playSound(null, golem.blockPosition(), SoundRegistry.IMPRINT_TABLET_PASTE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.imprint_tablet.pasted"));
