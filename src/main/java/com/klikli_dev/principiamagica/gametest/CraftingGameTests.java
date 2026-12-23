@@ -38,6 +38,7 @@ import com.mojang.serialization.DataResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -45,6 +46,8 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,6 +59,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -825,6 +829,57 @@ public class CraftingGameTests {
 
         helper.assertTrue(CraftPlanner.pick(pool, List.of(Optional.of(stick)), never).isEmpty(), "A rejected craft should not be picked");
         helper.assertTrue(pool.get(0).getCount() == 2, "A rejected craft should leave the pool as it was, it holds " + pool.get(0).getCount());
+        helper.succeed();
+    }
+
+    /**
+     * Picks whose craft makes a different count than the run's result are no craft. The pool keeps its items and the pick reports nothing, so the
+     * golem waits as missing an ingredient and the tablet's recipe still resolves. The real craft check is used, with the torch recipe: coal and a
+     * stick make four torches, and the same picks against a result of eight torches must not pass.
+     */
+    public static void countMismatchPickIsMissingNotGone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        CraftingRecipe torch = (CraftingRecipe) level.getServer().getRecipeManager()
+                .byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("minecraft", "torch"))).orElseThrow().value();
+        List<Optional<Predicate<ItemStack>>> cells = List.of(Optional.of(stack -> stack.is(Items.COAL)), Optional.empty(), Optional.empty(),
+                Optional.of(stack -> stack.is(Items.STICK)), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+
+        List<ItemStack> fourTorches = new ArrayList<>(List.of(new ItemStack(Items.COAL), new ItemStack(Items.STICK)));
+        helper.assertTrue(CraftPlanner.pick(fourTorches, cells, CraftPlanning.crafting(level, torch, new ItemStack(Items.TORCH, 4))).isPresent(),
+                "Coal and a stick should make the four torches of the recipe");
+
+        List<ItemStack> eightTorches = new ArrayList<>(List.of(new ItemStack(Items.COAL), new ItemStack(Items.STICK)));
+        helper.assertTrue(CraftPlanner.pick(eightTorches, cells, CraftPlanning.crafting(level, torch, new ItemStack(Items.TORCH, 8))).isEmpty(),
+                "Picks that make four torches should not pass for a result of eight");
+        helper.assertTrue(eightTorches.size() == 2 && eightTorches.stream().allMatch(stack -> stack.getCount() == 1),
+                "A rejected pick should leave the pool as it was, it holds " + eightTorches);
+        helper.succeed();
+    }
+
+    /**
+     * A special recipe takes a cell's item with its components only: a plain leather helmet fills the cell, a named one does not. The recipe is
+     * the first special crafting recipe the game has, found in the recipe manager, so it is one the crafting grid really resolves.
+     */
+    public static void specialRecipeCellMatchesComponents(GameTestHelper helper) {
+        CraftingRecipe special = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
+                .map(holder -> holder.value())
+                .filter(recipe -> recipe instanceof CraftingRecipe crafting && crafting.isSpecial())
+                .map(recipe -> (CraftingRecipe) recipe)
+                .findFirst().orElseThrow(() -> new IllegalStateException("The game should have a special crafting recipe"));
+        ItemStack plain = new ItemStack(Items.LEATHER_HELMET);
+        ItemStack named = new ItemStack(Items.LEATHER_HELMET);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("Named"));
+
+        List<ItemStack> pattern = new ArrayList<>(List.of(plain));
+        for (int cell = 1; cell < 9; cell++) {
+            pattern.add(ItemStack.EMPTY);
+        }
+        List<Optional<Predicate<ItemStack>>> cells = TabletRecipes.cellPredicates(special, pattern);
+        helper.assertTrue(cells.get(0).isPresent(), "A filled cell should have a predicate");
+        Predicate<ItemStack> cell = cells.get(0).get();
+        helper.assertTrue(cell.test(plain), "A plain helmet should fill the cell of a plain helmet");
+        helper.assertTrue(!cell.test(named), "A named helmet should not fill the cell of a plain helmet");
+        helper.assertTrue(cells.get(1).isEmpty(), "An empty cell should have no predicate");
         helper.succeed();
     }
 

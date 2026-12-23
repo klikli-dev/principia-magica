@@ -739,6 +739,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("codec_golem_storage_with_blank_tablet_round_trips", () -> CodecGameTests::golemStorageWithBlankTabletRoundTrips);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_SEAL_CONFIG_WITH_STOCK_ROUND_TRIPS =
             TEST_FUNCTIONS.register("codec_seal_config_with_stock_round_trips", () -> CodecGameTests::sealConfigWithStockRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE =
+            TEST_FUNCTIONS.register("craft_count_mismatch_pick_is_missing_not_gone", () -> CraftingGameTests::countMismatchPickIsMissingNotGone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS =
+            TEST_FUNCTIONS.register("craft_special_recipe_cell_matches_components", () -> CraftingGameTests::specialRecipeCellMatchesComponents);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS =
             TEST_FUNCTIONS.register("craft_pick_backtracks_overlapping_cells", () -> CraftingGameTests::pickBacktracksOverlappingCells);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICK_FAILURE_LEAVES_POOL_UNCHANGED =
@@ -3059,6 +3063,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_IRON_BLOCK_STOCK_OF_SIXTY_FOUR_FINISHES, environment, structure, 12000, 0);
         registerTest(event, CRAFT_NO_WALKING_WITHOUT_COAL, environment, structure, 500, 0);
         registerTest(event, CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND, environment, structure, 4000, 0);
+        registerTest(event, CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE, environment, structure, 40, 0);
+        registerTest(event, CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS, environment, structure, 40, 0);
         registerTest(event, CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS, environment, structure, 40, 0);
         registerTest(event, CRAFT_PICK_FAILURE_LEAVES_POOL_UNCHANGED, environment, structure, 40, 0);
         registerTest(event, CRAFT_POOL_LEAVES_OUT_THE_RUNS_RESULTS, environment, structure, 40, 0);
