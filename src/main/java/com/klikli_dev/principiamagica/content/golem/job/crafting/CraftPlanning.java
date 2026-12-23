@@ -498,6 +498,7 @@ public final class CraftPlanning {
      * @return what the golem's tablet makes, if its recipe still exists and still makes the pattern's result: the cells and the craft check
      */
     public static Optional<CraftSetup> setupOf(ServerLevel level, GolemEntity golem) {
+        golem.refreshTabletResult();
         TabletRecipe tablet = RecipeTabletItem.recipeOf(golem.getTablet());
         return TabletRecipes.stillResolves(level, tablet).map(resolved -> new CraftSetup(resolved,
                 TabletRecipes.cellPredicates(resolved.recipe(), tablet.pattern()),

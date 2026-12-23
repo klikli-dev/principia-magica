@@ -511,7 +511,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     public void setTablet(ItemStack stack) {
         this.tablet = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
-        this.syncTabletResult();
+        this.refreshTabletResult();
     }
 
     /**
@@ -644,9 +644,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * Syncs the tablet's result, resolved from the tablet's recipe on the server. Only a change is sent.
+     * Syncs the tablet's result, resolved from the tablet's recipe on the server. Only a change is sent. Called when the tablet is set, and by the
+     * crafting job's scan, so a datapack reload that renames the result shows up without re-setting the tablet.
      */
-    private void syncTabletResult() {
+    public void refreshTabletResult() {
         ItemStack result = ItemStack.EMPTY;
         if (this.level() instanceof ServerLevel level && !this.tablet.isEmpty()) {
             result = TabletRecipes.resolve(level, RecipeTabletItem.recipeOf(this.tablet)).result();
