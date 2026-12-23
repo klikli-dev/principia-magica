@@ -109,6 +109,51 @@ public final class WorkshopOrders {
     }
 
     /**
+     * What an order would be for the board to show before it is placed: the amount rounded to whole crafts, the crafts, and the items per craft.
+     *
+     * @param amount  the amount the order would ask for
+     * @param crafts  how many crafts that is
+     * @param perCraft how many items one craft makes
+     */
+    public record Preview(int amount, int crafts, int perCraft) {
+    }
+
+    /**
+     * @return the preview of an order for the item, or empty if no tablet of the workshop makes it
+     */
+    public static Optional<Preview> preview(ServerLevel level, Workshop workshop, ItemStack result, int requested) {
+        OptionalInt perCraft = perCraftOf(level, workshop, result);
+        if (perCraft.isEmpty()) {
+            return Optional.empty();
+        }
+
+        int amount = amountFor(requested, perCraft.getAsInt());
+        return Optional.of(new Preview(amount, amount / perCraft.getAsInt(), perCraft.getAsInt()));
+    }
+
+    /**
+     * An order that is not finished, and why it is not moving yet.
+     *
+     * @param order the order
+     * @param state its state, see {@link OrderAccounting.State}
+     */
+    public record Active(Order order, OrderAccounting.State state) {
+    }
+
+    /**
+     * @return the orders that are not finished, in priority order, each with its state
+     */
+    public static List<Active> active(ServerLevel level, Workshop workshop) {
+        List<Active> active = new ArrayList<>();
+        for (Order order : workshop.orders()) {
+            if (!order.finished()) {
+                active.add(new Active(order, OrderAccounting.stateOf(level, workshop, order)));
+            }
+        }
+        return List.copyOf(active);
+    }
+
+    /**
      * Ends the runs of the loaded golems whose order is gone. Called after a cancel, so the change shows at once and not at the next job tick.
      */
     private static void endRunsOf(ServerLevel level, Workshop workshop) {
