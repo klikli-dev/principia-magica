@@ -174,9 +174,10 @@ public final class WorkshopOrders {
         }
 
         for (GolemEntity golem : OrderAccounting.loadedGolems(level, workshop)) {
-            Optional<WorkshopRecipes.Source> source = WorkshopRecipes.sourceFor(level, golem);
-            if (source.isPresent() && ItemStack.isSameItemSameComponents(source.get().tablet().result(), wanted)) {
-                return OptionalInt.of(Math.max(1, source.get().tablet().result().getCount()));
+            for (WorkshopRecipes.Source source : WorkshopRecipes.sourcesFor(level, golem)) {
+                if (ItemStack.isSameItemSameComponents(source.tablet().result(), wanted)) {
+                    return OptionalInt.of(Math.max(1, source.tablet().result().getCount()));
+                }
             }
         }
         return OptionalInt.empty();

@@ -122,18 +122,20 @@ public final class CraftingJob implements GolemJob {
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
         repairLegacyRun(level, golem);
         CraftPlanning.endIfOrderGone(level, golem);
-        if (golem.getCraftRun() == null && WorkshopRecipes.sourceFor(level, golem).isEmpty()) {
-            // No open run and nothing to craft from: no tablet at all, or tablets whose recipes are gone
-            return Optional.of(WorkshopRecipes.hasAnyTablet(level, golem) ? GolemStatus.RECIPE_GONE : GolemStatus.NO_RECIPE);
-        }
+        if (golem.getCraftRun() == null) {
+            // Idle: any recipe the golem can craft from is enough, the run is chosen when the golem gathers
+            if (WorkshopRecipes.sourcesFor(level, golem).isEmpty()) {
+                return Optional.of(WorkshopRecipes.hasAnyTablet(level, golem) ? GolemStatus.RECIPE_GONE : GolemStatus.NO_RECIPE);
+            }
+        } else {
+            TabletRecipe tablet = golem.getCraftRun().tablet();
+            if (tablet.isBlankPattern() || tablet.recipe().isEmpty()) {
+                return Optional.of(GolemStatus.NO_RECIPE);
+            }
 
-        TabletRecipe tablet = CraftPlanning.tabletOf(golem);
-        if (tablet.isBlankPattern() || tablet.recipe().isEmpty()) {
-            return Optional.of(GolemStatus.NO_RECIPE);
-        }
-
-        if (TabletRecipes.stillResolves(level, tablet).isEmpty()) {
-            return Optional.of(GolemStatus.RECIPE_GONE);
+            if (TabletRecipes.stillResolves(level, tablet).isEmpty()) {
+                return Optional.of(GolemStatus.RECIPE_GONE);
+            }
         }
 
         if (golem.getWorkplace(level).map(workplace -> workplace.links().isEmpty()).orElse(true)) {

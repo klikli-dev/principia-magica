@@ -98,7 +98,14 @@ public final class CraftPlanning {
      * @return one example item of the tablet's cell, the item the pattern holds there, or empty for no cell or an empty one
      */
     public static ItemStack exampleOf(GolemEntity golem, int cell) {
-        List<ItemStack> pattern = tabletOf(golem).pattern();
+        return exampleOf(tabletOf(golem), cell);
+    }
+
+    /**
+     * @return one example item of the cell of the tablet's pattern, see {@link #exampleOf(GolemEntity, int)}
+     */
+    public static ItemStack exampleOf(TabletRecipe tablet, int cell) {
+        List<ItemStack> pattern = tablet.pattern();
         return cell >= 0 && cell < pattern.size() && !pattern.get(cell).isEmpty() ? pattern.get(cell).copyWithCount(1) : ItemStack.EMPTY;
     }
 
@@ -120,17 +127,7 @@ public final class CraftPlanning {
      */
     public static TabletRecipe tabletOf(GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
-        if (run != null) {
-            return run.tablet();
-        }
-
-        if (golem.level() instanceof ServerLevel level) {
-            Optional<WorkshopRecipes.Source> source = WorkshopRecipes.sourceFor(level, golem);
-            if (source.isPresent()) {
-                return source.get().tablet();
-            }
-        }
-        return RecipeTabletItem.recipeOf(golem.getTablet());
+        return run != null ? run.tablet() : RecipeTabletItem.recipeOf(golem.getTablet());
     }
 
     /**
@@ -247,49 +244,6 @@ public final class CraftPlanning {
     }
 
     /**
-     * The goal of a new run: the order or the stock that comes first, by the workshop's setting. Orders come first unless the setting says not. A
-     * golem with no workshop has no orders, so its goal is the stock goal.
-     */
-    public static Optional<Goal> chooseGoal(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack result) {
-        Optional<Goal> stock = findGoal(level, golem, workplace, result);
-        Optional<Goal> order = findOrderGoal(level, golem, workplace, result);
-        boolean ordersFirst = WorkshopBoards.boardWorkshopOf(level, golem).map(workshop -> workshop.settings().ordersFirst()).orElse(true);
-        return ordersFirst ? order.or(() -> stock) : stock.or(() -> order);
-    }
-
-    /**
-     * The order the golem's workshop takes next for the result: the first order in priority order that the workshop has free for crafting (see
-     * {@link OrderAccounting#free}), and that a sorted container of the workplace can take. The container is the order's target, else the
-     * workshop's delivery setting, else the nearest sorted container that accepts the result.
-     *
-     * @return the goal with the order's purpose and the container the run delivers to, or empty if no order can start
-     */
-    public static Optional<Goal> findOrderGoal(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack result) {
-        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-        if (workshop.isEmpty()) {
-            return Optional.empty();
-        }
-
-        int perCraft = Math.max(1, result.getCount());
-        for (Order order : workshop.get().orders()) {
-            if (order.finished() || !ItemStack.isSameItemSameComponents(order.result(), result)) {
-                continue;
-            }
-
-            int crafts = Math.min(BATCH_MAX, OrderAccounting.free(level, workshop.get(), order) / perCraft);
-            if (crafts <= 0) {
-                continue;
-            }
-
-            Optional<StorageContainer> container = deliveryFor(level, golem, workplace, order, workshop.get().settings().delivery(), result);
-            if (container.isPresent()) {
-                return Optional.of(new Goal(container.get(), crafts, new CraftPurpose.Order(order.id(), container.get().key())));
-            }
-        }
-        return Optional.empty();
-    }
-
-    /**
      * Ends the golem's run if it is for an order that is gone: no workshop, no such order, or the order is finished. The run's pouch stays, and goes
      * back to storage as leftovers. A stock run is never ended here.
      *
@@ -341,7 +295,7 @@ public final class CraftPlanning {
     /**
      * @return the sorted container an order delivers to: its target, else the delivery setting, else the nearest sorted container that accepts the item
      */
-    private static Optional<StorageContainer> deliveryFor(ServerLevel level, GolemEntity golem, Workplace workplace, Order order,
+    public static Optional<StorageContainer> deliveryFor(ServerLevel level, GolemEntity golem, Workplace workplace, Order order,
                                                           Optional<BlockPos> delivery, ItemStack result) {
         List<StorageContainer> sorted = StorageItems.containers(level, workplace, StorageRank.SORTED);
         Optional<BlockPos> wanted = order.target().or(() -> delivery);
@@ -643,7 +597,13 @@ public final class CraftPlanning {
      */
     public static Optional<CraftSetup> setupOf(ServerLevel level, GolemEntity golem) {
         golem.refreshTabletResult();
-        TabletRecipe tablet = tabletOf(golem);
+        return setupFor(level, tabletOf(golem));
+    }
+
+    /**
+     * @return the setup of a tablet, whichever it is: the run's, the golem's own or a shelf's. Empty if its recipe no longer makes its result.
+     */
+    public static Optional<CraftSetup> setupFor(ServerLevel level, TabletRecipe tablet) {
         return TabletRecipes.stillResolves(level, tablet).map(resolved -> new CraftSetup(resolved,
                 TabletRecipes.cellPredicates(resolved.recipe(), tablet.pattern()),
                 crafting(level, resolved.recipe(), resolved.result()),

@@ -90,25 +90,17 @@ public class GatherIngredients extends MoveToAndInteract {
      * @return the new run, or null if no container needs a craft, the tablet does not resolve, or no batch fits
      */
     private @Nullable CraftRun start(ServerLevel level, GolemEntity golem, Workplace workplace) {
-        Optional<CraftPlanning.CraftSetup> setup = CraftPlanning.setupOf(level, golem);
-        if (setup.isEmpty()) {
+        RunChooser.Outcome outcome = RunChooser.choose(level, golem, workplace);
+        if (outcome.choice().isEmpty()) {
+            outcome.blocked().ifPresent(blocked -> {
+                reportBlocked(golem, blocked.status(), blocked.example());
+                golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
+            });
             return null;
         }
 
-        ItemStack result = setup.get().resolved().result();
-        Optional<CraftPlanning.Goal> goal = CraftPlanning.chooseGoal(level, golem, workplace, result);
-        if (goal.isEmpty()) {
-            return null;
-        }
-
-        CraftPlanner.Plan plan = CraftPlanning.plan(level, golem, workplace, goal.get().container(), setup.get(), goal.get().crafts());
-        if (plan.crafts() <= 0) {
-            reportBlocked(golem, plan.blocker().orElse(GolemStatus.MISSING_INGREDIENT), CraftPlanning.exampleOf(golem, plan.missingCell()));
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
-            return null;
-        }
-
-        CraftRun run = new CraftRun(CraftStage.GATHER, goal.get().purpose(), setup.get().tablet(), plan.crafts());
+        RunChooser.Choice choice = outcome.choice().get();
+        CraftRun run = new CraftRun(CraftStage.GATHER, choice.purpose(), choice.tablet(), choice.crafts());
         golem.setCraftRun(run);
         return run;
     }

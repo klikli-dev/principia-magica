@@ -153,9 +153,8 @@ public final class OrderAccounting {
     }
 
     private static boolean makes(ServerLevel level, GolemEntity golem, Order order) {
-        return WorkshopRecipes.sourceFor(level, golem)
-                .map(source -> ItemStack.isSameItemSameComponents(source.tablet().result(), order.result()))
-                .orElse(false);
+        return WorkshopRecipes.sourcesFor(level, golem).stream()
+                .anyMatch(source -> ItemStack.isSameItemSameComponents(source.tablet().result(), order.result()));
     }
 
     private static boolean hasDelivery(ServerLevel level, List<GolemEntity> golems, Workshop workshop, Order order) {

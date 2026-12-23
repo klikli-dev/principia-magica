@@ -89,27 +89,27 @@ public final class WorkshopRecipes {
      * loaded shelves of its workshop. Empty if neither exists.
      */
     public static Optional<Source> sourceFor(ServerLevel level, GolemEntity golem) {
+        return sourcesFor(level, golem).stream().findFirst();
+    }
+
+    /**
+     * Every recipe a golem can craft from: its own tablet first if that still makes a result, then every resolved tablet of the loaded shelves of its
+     * workshop, in part and slot order. A run picks among them, see {@link com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser}.
+     */
+    public static List<Source> sourcesFor(ServerLevel level, GolemEntity golem) {
+        List<Source> sources = new ArrayList<>();
         TabletRecipe own = RecipeTabletItem.recipeOf(golem.getTablet());
         if (!own.isBlankPattern()) {
-            Optional<TabletRecipes.Resolved> resolved = TabletRecipes.stillResolves(level, own);
-            if (resolved.isPresent()) {
-                return Optional.of(new Source(new TabletRecipe(own.pattern(), Optional.of(resolved.get().key()), resolved.get().result()),
-                        Optional.empty()));
+            TabletRecipes.stillResolves(level, own).ifPresent(resolved -> sources.add(new Source(
+                    new TabletRecipe(own.pattern(), Optional.of(resolved.key()), resolved.result()), Optional.empty())));
+        }
+
+        WorkshopBoards.boardWorkshopOf(level, golem).ifPresent(workshop -> {
+            for (ShelfTablet shelf : shelfTablets(level, workshop)) {
+                sources.add(new Source(shelf.tablet(), Optional.of(shelf.shelf())));
             }
-        }
-
-        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-        if (workshop.isEmpty()) {
-            return Optional.empty();
-        }
-
-        List<ShelfTablet> shelves = shelfTablets(level, workshop.get());
-        if (shelves.isEmpty()) {
-            return Optional.empty();
-        }
-
-        ShelfTablet first = shelves.getFirst();
-        return Optional.of(new Source(first.tablet(), Optional.of(first.shelf())));
+        });
+        return List.copyOf(sources);
     }
 
     /**

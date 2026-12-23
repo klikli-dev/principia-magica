@@ -84,7 +84,9 @@ public final class CraftableCounts {
             addResult(results, shelf.tablet().result());
         }
         for (var golem : OrderAccounting.loadedGolems(level, workshop)) {
-            WorkshopRecipes.sourceFor(level, golem).ifPresent(source -> addResult(results, source.tablet().result()));
+            for (WorkshopRecipes.Source source : WorkshopRecipes.sourcesFor(level, golem)) {
+                addResult(results, source.tablet().result());
+            }
         }
         return results;
     }

@@ -652,6 +652,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (this.level() instanceof ServerLevel level && !this.tablet.isEmpty()) {
             result = TabletRecipes.resolve(level, RecipeTabletItem.recipeOf(this.tablet)).result();
         }
+        // The open run's result is what the golem makes now, whichever tablet it crafts from
+        if (this.craftRun != null) {
+            result = this.craftRun.result();
+        }
 
         if (!ItemStack.isSameItemSameComponents(this.entityData.get(DATA_RESULT), result)) {
             this.entityData.set(DATA_RESULT, result.copy());
