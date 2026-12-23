@@ -125,6 +125,7 @@ public final class WorkshopBoards {
      * golems that are not loaded keep their id, and fall back to their own copy of the links, as with any unknown storage.
      */
     public static void dissolve(ServerLevel level, UUID workshopId) {
+        WorkshopRecipes.invalidate(workshopId);
         Workshops workshops = Workshops.of(level);
         Optional<Workshop> found = workshops.get(workshopId);
         if (found.isEmpty()) {
@@ -180,6 +181,7 @@ public final class WorkshopBoards {
         }
 
         Workshop workshop = open(level, board);
+        WorkshopRecipes.invalidate(workshop.id());
         if (workshop.owner().isPresent() && !workshop.owner().get().equals(player.getUUID())) {
             return ConnectResult.NOT_OWNER;
         }
@@ -275,6 +277,7 @@ public final class WorkshopBoards {
         }
 
         Workshop workshop = found.get();
+        WorkshopRecipes.invalidate(workshop.id());
         if (workshop.board().isEmpty() || !workshop.board().get().dimension().equals(level.dimension())) {
             return PartResult.OTHER_DIMENSION;
         }

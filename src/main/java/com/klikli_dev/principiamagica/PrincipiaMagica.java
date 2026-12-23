@@ -31,6 +31,7 @@ import com.klikli_dev.principiamagica.registry.ActivityRegistry;
 import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
@@ -118,6 +119,8 @@ public class PrincipiaMagica {
         modEventBus.addListener(GolemEntity::onEntityAttributeCreation);
         modEventBus.addListener(Networking::register);
         NeoForge.EVENT_BUS.addListener(PrincipiaMagica::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(WorkshopRecipes::onAddServerReloadListeners);
+        NeoForge.EVENT_BUS.addListener(WorkshopRecipes::onServerStopped);
         NeoForge.EVENT_BUS.addListener(SandalsItem::onItemAttributeModifier);
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(PrincipleGaugeBlockEntity::onRightClickBlock);

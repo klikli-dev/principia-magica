@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.job.crafting;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
@@ -110,11 +111,22 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return the tablet the golem crafts from: the tablet of its open run, or else its own tablet. A run keeps its copy, see {@link CraftRun}.
+     * @return the tablet the golem crafts from: the tablet of its open run, else the source of a new run, see {@link WorkshopRecipes#sourceFor}.
+     * A run keeps its copy, see {@link CraftRun}. Without a source, the golem's own tablet.
      */
     public static TabletRecipe tabletOf(GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
-        return run != null ? run.tablet() : RecipeTabletItem.recipeOf(golem.getTablet());
+        if (run != null) {
+            return run.tablet();
+        }
+
+        if (golem.level() instanceof ServerLevel level) {
+            Optional<WorkshopRecipes.Source> source = WorkshopRecipes.sourceFor(level, golem);
+            if (source.isPresent()) {
+                return source.get().tablet();
+            }
+        }
+        return RecipeTabletItem.recipeOf(golem.getTablet());
     }
 
     /**

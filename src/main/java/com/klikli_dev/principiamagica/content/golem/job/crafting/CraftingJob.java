@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -120,6 +121,11 @@ public final class CraftingJob implements GolemJob {
     @Override
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
         repairLegacyRun(level, golem);
+        if (golem.getCraftRun() == null && WorkshopRecipes.sourceFor(level, golem).isEmpty()) {
+            // No open run and nothing to craft from: no tablet at all, or tablets whose recipes are gone
+            return Optional.of(WorkshopRecipes.hasAnyTablet(level, golem) ? GolemStatus.RECIPE_GONE : GolemStatus.NO_RECIPE);
+        }
+
         TabletRecipe tablet = CraftPlanning.tabletOf(golem);
         if (tablet.isBlankPattern() || tablet.recipe().isEmpty()) {
             return Optional.of(GolemStatus.NO_RECIPE);

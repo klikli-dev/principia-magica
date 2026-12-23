@@ -10,6 +10,8 @@ import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.ContainerHelper;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -126,12 +128,27 @@ public class TabletShelfBlockEntity extends BlockEntity implements Container {
     }
 
     /**
-     * The tablets are dropped with the shelf, like a coffer's contents.
+     * Every change of the shelf's items drops the cached recipes of the workshop the shelf is in, see {@link WorkshopRecipes}. A change while the
+     * shelf loads has no level yet, and nothing is cached then.
+     */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (this.level instanceof ServerLevel server) {
+            WorkshopRecipes.invalidateShelf(server, this.worldPosition);
+        }
+    }
+
+    /**
+     * The tablets are dropped with the shelf, like a coffer's contents. The shelf's recipes are dropped from the workshop's cache too.
      */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (this.level != null) {
             Containers.dropContents(this.level, pos, this);
+            if (this.level instanceof ServerLevel server) {
+                WorkshopRecipes.invalidateShelf(server, pos);
+            }
         }
         super.preRemoveSideEffects(pos, state);
     }

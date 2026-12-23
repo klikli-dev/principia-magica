@@ -1,0 +1,175 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.workshop;
+
+import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipes;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * The recipes a workshop's golems craft from when they have no run open: the written tablets of the workshop's loaded shelves, resolved to their
+ * recipes. A golem looks at its own tablet first, and then at these, in the order of the shelves' parts and the shelves' slots.
+ * <p>
+ * Resolving every shelf tablet on each scan of each golem is wasted work, so the resolved list is cached per workshop. It is dropped when a shelf
+ * changes, when a part is linked or unlinked, when the workshop's group changes, when the datapack reloads, and when the server stops.
+ */
+public final class WorkshopRecipes {
+
+    private static final Map<UUID, List<ShelfTablet>> CACHE = new HashMap<>();
+
+    private WorkshopRecipes() {
+    }
+
+    /**
+     * A written tablet on a loaded shelf of a workshop, resolved to its recipe.
+     *
+     * @param shelf  the position of the shelf
+     * @param tablet the tablet's recipe, with its key and its result
+     */
+    public record ShelfTablet(BlockPos shelf, TabletRecipe tablet) {
+    }
+
+    /**
+     * What a golem with no open run crafts from.
+     *
+     * @param tablet the recipe, with its key and its result
+     * @param shelf  the shelf the recipe is on, or empty if it is the golem's own tablet
+     */
+    public record Source(TabletRecipe tablet, Optional<BlockPos> shelf) {
+    }
+
+    /**
+     * @return the resolved tablets on the loaded shelves of the workshop, in part and slot order. Cached until a change drops them.
+     */
+    public static List<ShelfTablet> shelfTablets(ServerLevel level, Workshop workshop) {
+        return CACHE.computeIfAbsent(workshop.id(), id -> resolve(level, workshop));
+    }
+
+    private static List<ShelfTablet> resolve(ServerLevel level, Workshop workshop) {
+        List<ShelfTablet> found = new ArrayList<>();
+        for (WorkshopPart part : workshop.parts()) {
+            if (part.kind() != PartKind.SHELF || !level.isLoaded(part.pos())) {
+                continue;
+            }
+
+            if (!(level.getBlockEntity(part.pos()) instanceof TabletShelfBlockEntity shelf)) {
+                continue;
+            }
+
+            for (TabletRecipe recipe : shelf.recipes()) {
+                TabletRecipes.stillResolves(level, recipe).ifPresent(resolved -> found.add(new ShelfTablet(part.pos().immutable(),
+                        new TabletRecipe(recipe.pattern(), Optional.of(resolved.key()), resolved.result()))));
+            }
+        }
+        return List.copyOf(found);
+    }
+
+    /**
+     * @return the tablet a golem with no open run crafts from: its own tablet if that still makes a result, else the first resolved tablet of the
+     * loaded shelves of its workshop. Empty if neither exists.
+     */
+    public static Optional<Source> sourceFor(ServerLevel level, GolemEntity golem) {
+        TabletRecipe own = RecipeTabletItem.recipeOf(golem.getTablet());
+        if (!own.isBlankPattern()) {
+            Optional<TabletRecipes.Resolved> resolved = TabletRecipes.stillResolves(level, own);
+            if (resolved.isPresent()) {
+                return Optional.of(new Source(new TabletRecipe(own.pattern(), Optional.of(resolved.get().key()), resolved.get().result()),
+                        Optional.empty()));
+            }
+        }
+
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        if (workshop.isEmpty()) {
+            return Optional.empty();
+        }
+
+        List<ShelfTablet> shelves = shelfTablets(level, workshop.get());
+        if (shelves.isEmpty()) {
+            return Optional.empty();
+        }
+
+        ShelfTablet first = shelves.getFirst();
+        return Optional.of(new Source(first.tablet(), Optional.of(first.shelf())));
+    }
+
+    /**
+     * @return whether the golem's tablet holds a pattern, or its workshop's shelves hold a written tablet. A blank tablet does not count: it tells
+     * "no recipe" from "recipe gone" for the status.
+     */
+    public static boolean hasAnyTablet(ServerLevel level, GolemEntity golem) {
+        if (!RecipeTabletItem.recipeOf(golem.getTablet()).isBlankPattern()) {
+            return true;
+        }
+
+        return WorkshopBoards.boardWorkshopOf(level, golem).map(workshop -> !shelfTablets(level, workshop).isEmpty()).orElse(false);
+    }
+
+    /**
+     * Drops the cache of the workshop, so its shelves are resolved again on the next use.
+     */
+    public static void invalidate(UUID workshop) {
+        CACHE.remove(workshop);
+    }
+
+    /**
+     * Drops the cache of every workshop that has a part at the position: a shelf that changed or was broken.
+     */
+    public static void invalidateShelf(ServerLevel level, BlockPos shelf) {
+        for (Workshop workshop : Workshops.of(level).all()) {
+            if (workshop.parts().stream().anyMatch(part -> part.pos().equals(shelf))) {
+                CACHE.remove(workshop.id());
+            }
+        }
+    }
+
+    /**
+     * Drops every cache: the datapack reloaded, so the recipes may resolve differently, or the server stopped.
+     */
+    public static void invalidateAll() {
+        CACHE.clear();
+    }
+
+    /**
+     * Drops every cache when the datapack reloads. A reload resolves the tablets again, even if their recipes did not change.
+     */
+    public static void onAddServerReloadListeners(AddServerReloadListenersEvent event) {
+        event.addListener(Identifier.fromNamespaceAndPath(PrincipiaMagica.MODID, "workshop_recipes"), new SimplePreparableReloadListener<Void>() {
+            @Override
+            protected Void prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+                return null;
+            }
+
+            @Override
+            protected void apply(Void prepared, ResourceManager resourceManager, ProfilerFiller profiler) {
+                invalidateAll();
+            }
+        });
+    }
+
+    /**
+     * Drops every cache when the server stops, so a later world with the same workshop ids starts clean.
+     */
+    public static void onServerStopped(ServerStoppedEvent event) {
+        invalidateAll();
+    }
+}

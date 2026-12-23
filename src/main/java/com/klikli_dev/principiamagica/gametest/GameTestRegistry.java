@@ -1523,6 +1523,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SAVE_KEEPS_LINKS =
             TEST_FUNCTIONS.register("workshop_link_save_keeps_links", () -> WorkshopLinkGameTests::workshopSaveKeepsItsLinks);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_OWN_THEN_SHELF =
+            TEST_FUNCTIONS.register("workshop_recipe_own_then_shelf", () -> WorkshopRecipeGameTests::ownTabletThenShelf);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_WITHOUT_TABLET_CRAFTS_FROM_SHELF =
+            TEST_FUNCTIONS.register("workshop_recipe_without_tablet_crafts_from_shelf", () -> WorkshopRecipeGameTests::golemWithoutTabletCraftsFromItsShelf);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_NO_TABLET_IS_NO_RECIPE =
+            TEST_FUNCTIONS.register("workshop_recipe_no_tablet_is_no_recipe", () -> WorkshopRecipeGameTests::noTabletIsNoRecipe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_SHELF_TAKEN_MID_RUN =
+            TEST_FUNCTIONS.register("workshop_recipe_shelf_taken_mid_run", () -> WorkshopRecipeGameTests::shelfTabletTakenMidRunKeepsTheRun);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_CACHE_FOLLOWS =
+            TEST_FUNCTIONS.register("workshop_recipe_cache_follows", () -> WorkshopRecipeGameTests::cacheFollowsShelfAndLinks);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
 
@@ -2972,6 +2987,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_LINK_ALL_GONE_THEN_NEW_CONNECTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_SAVE_KEEPS_LINKS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_STYLUS_CLICKS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_OWN_THEN_SHELF, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_WITHOUT_TABLET_CRAFTS_FROM_SHELF, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_NO_TABLET_IS_NO_RECIPE, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_SHELF_TAKEN_MID_RUN, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_CACHE_FOLLOWS, environment, structure, 40, 0);
     }
 
     /**
