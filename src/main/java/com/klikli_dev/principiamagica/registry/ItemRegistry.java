@@ -152,6 +152,8 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> PITCH_LINED_COFFER = ITEMS.registerSimpleBlockItem("pitch_lined_coffer", BlockRegistry.PITCH_LINED_COFFER);
     public static final DeferredItem<BlockItem> GLAZED_COFFER = ITEMS.registerSimpleBlockItem("glazed_coffer", BlockRegistry.GLAZED_COFFER);
 
+    public static final DeferredItem<BlockItem> CLAY_SEAL = ITEMS.registerSimpleBlockItem("clay_seal", BlockRegistry.CLAY_SEAL);
+
     /**
      * A seshta papyrus, one per seshta and player. Not stackable, each papyrus holds its own progress.
      */

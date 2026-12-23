@@ -1,0 +1,122 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.seal;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A clay seal: a thin block mounted on a horizontal face of a block with an item handler, like a wall sign. Its facing is the direction it
+ * faces out of the support, so the support is the block on the opposite side of the facing.
+ * <p>
+ * A seal is not a container. Clicking it is the click on the container behind it: the use calls are forwarded to the support, with the hit
+ * on the support's face that the seal covers. A seal pops off when its support loses its item handler, so it never floats.
+ */
+public class SealBlock extends Block {
+
+    private static final VoxelShape NORTH = Block.box(3, 3, 15, 13, 13, 16);
+    private static final VoxelShape SOUTH = Block.box(3, 3, 0, 13, 13, 1);
+    private static final VoxelShape EAST = Block.box(0, 3, 3, 1, 13, 13);
+    private static final VoxelShape WEST = Block.box(15, 3, 3, 16, 13, 13);
+
+    public SealBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(BlockStateProperties.HORIZONTAL_FACING);
+    }
+
+    /**
+     * @return the block the seal is mounted on, the one behind it.
+     */
+    public static BlockPos supportPos(BlockState state, BlockPos pos) {
+        return pos.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite());
+    }
+
+    /**
+     * The seal is placed on a horizontal face that has an item handler behind it. Placed on the top or bottom, it has no place.
+     */
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction face = context.getClickedFace();
+        if (!face.getAxis().isHorizontal()) {
+            return null;
+        }
+
+        BlockState state = this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, face);
+        return this.canSurvive(state, context.getLevel(), context.getClickedPos()) ? state : null;
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (!(level instanceof Level realLevel)) {
+            return false;
+        }
+
+        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        return realLevel.getCapability(Capabilities.Item.BLOCK, supportPos(state, pos), facing) != null;
+    }
+
+    /**
+     * Pops the seal off when its support no longer has an item handler. The seal drops as an item.
+     */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+        if (!this.canSurvive(state, level, pos)) {
+            level.destroyBlock(pos, true);
+        }
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
+            case SOUTH -> SOUTH;
+            case EAST -> EAST;
+            case WEST -> WEST;
+            default -> NORTH;
+        };
+    }
+
+    /**
+     * The click on the seal is the click on its support: the same interaction, with the hit on the support's face the seal covers.
+     */
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        BlockPos support = supportPos(state, pos);
+        return level.getBlockState(support).useItemOn(stack, level, player, hand, this.supportHit(state, pos, hit));
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        BlockPos support = supportPos(state, pos);
+        return level.getBlockState(support).useWithoutItem(level, player, this.supportHit(state, pos, hit));
+    }
+
+    private BlockHitResult supportHit(BlockState state, BlockPos pos, BlockHitResult hit) {
+        return new BlockHitResult(hit.getLocation(), state.getValue(BlockStateProperties.HORIZONTAL_FACING), supportPos(state, pos), hit.isInside());
+    }
+}

@@ -209,6 +209,8 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "An unsolved research text. Solve it at a Scribe's Desk.");
         this.addTooltip(ItemRegistry.SCRIBES_DESK,
                 "A desk for solving seshta papyruses.");
+        this.addTooltip(ItemRegistry.CLAY_SEAL,
+                "A thin clay label. Mount it on the side of a container, and clicking it works like clicking the container.");
         this.addTooltip(ItemRegistry.CLAY_COFFER,
                 "A coffer of fired clay with 36 slots. Golems can sort items into it.");
         this.addTooltip(ItemRegistry.PITCH_LINED_COFFER,
@@ -236,6 +238,7 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
 this.add("block.principiamagica.alembic", "Alembic");
 this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.scribes_desk", "Scribe's Desk");
+        this.add("block.principiamagica.clay_seal", "Clay Seal");
         this.add("block.principiamagica.clay_coffer", "Clay Coffer");
         this.add("block.principiamagica.pitch_lined_coffer", "Pitch-Lined Coffer");
         this.add("block.principiamagica.glazed_coffer", "Glazed Coffer");

@@ -37,6 +37,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
         this.dropSelf(BlockRegistry.DRYING_SLAB.get());
         this.add(BlockRegistry.SCRIBES_DESK.get(), this.createScribesDeskTable());
+        this.dropSelf(BlockRegistry.CLAY_SEAL.get());
         this.add(BlockRegistry.CLAY_COFFER.get(), this.createCofferTable(BlockRegistry.CLAY_COFFER.get()));
         this.add(BlockRegistry.PITCH_LINED_COFFER.get(), this.createCofferTable(BlockRegistry.PITCH_LINED_COFFER.get()));
         this.add(BlockRegistry.GLAZED_COFFER.get(), this.createCofferTable(BlockRegistry.GLAZED_COFFER.get()));

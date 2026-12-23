@@ -22,6 +22,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
+import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthBlock;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
@@ -148,6 +149,16 @@ public class BlockRegistry {
                     .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
                     .strength(HARDNESS)
                     .sound(SoundType.STONE));
+
+    /**
+     * The clay seal, a thin label mounted on a horizontal face of a container, see {@link SealBlock}. It is clay, so it breaks with the rest of the clay.
+     */
+    public static final DeferredBlock<SealBlock> CLAY_SEAL = BLOCKS.registerBlock("clay_seal", SealBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
 
     public static final DeferredBlock<AlembicBlock> ALEMBIC = BLOCKS.registerBlock("alembic", AlembicBlock::new,
             () -> BlockBehaviour.Properties.of()

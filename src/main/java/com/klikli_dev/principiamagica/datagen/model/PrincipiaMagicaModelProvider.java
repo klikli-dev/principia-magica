@@ -146,6 +146,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         cofferBlockState(blockModels, BlockRegistry.CLAY_COFFER.get(), "clay_coffer");
         cofferBlockState(blockModels, BlockRegistry.PITCH_LINED_COFFER.get(), "pitch_lined_coffer");
         cofferBlockState(blockModels, BlockRegistry.GLAZED_COFFER.get(), "glazed_coffer");
+        sealBlockState(blockModels, BlockRegistry.CLAY_SEAL.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.CLAY_SEAL.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_seal")));
         itemModels.itemModelOutput.accept(ItemRegistry.CLAY_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.PITCH_LINED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_lined_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_coffer")));
@@ -253,6 +255,17 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             VariantMutator rotation = yRotation(facing);
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(id).with(rotation));
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(id + "_open").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * A seal is modelled for north, with its front at north, and turns to its facing.
+     */
+    private static void sealBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("clay_seal").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }
