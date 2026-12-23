@@ -1580,6 +1580,30 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELEASE_AXIOM_REMOVAL =
             TEST_FUNCTIONS.register("release_axiom_removal", () -> WorkshopConservationGameTests::axiomRemovalReleasesThePouchOnTheGround);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_CREATIVE_KEEPS_HAND =
+            TEST_FUNCTIONS.register("shelf_creative_keeps_hand", () -> WorkshopGapGameTests::shelfCreativeKeepsTheHandsTablet);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_PASSES_ON_STACK =
+            TEST_FUNCTIONS.register("shelf_passes_on_stack_in_hand", () -> WorkshopGapGameTests::shelfPassesOnAStackInHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_FULL_INVENTORY_DROPS =
+            TEST_FUNCTIONS.register("shelf_full_inventory_drops_tablet", () -> WorkshopGapGameTests::shelfDropsTheLastTabletWithAFullInventory);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_WAITS_FOR_ROOM =
+            TEST_FUNCTIONS.register("delivery_waits_for_room_then_finishes", () -> WorkshopGapGameTests::deliveryWaitsForRoomThenFinishes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_ONLY_STORAGE_GOLEM =
+            TEST_FUNCTIONS.register("order_waits_with_only_storage_golem", () -> WorkshopGapGameTests::orderWaitsWithOnlyAStorageGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SECOND_RECIPE_INGREDIENTS =
+            TEST_FUNCTIONS.register("second_recipe_with_ingredients_crafts", () -> WorkshopGapGameTests::secondRecipeWithIngredientsCraftsWhenTheFirstHasNone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNTS_PAUSE_THEN_RESCAN =
+            TEST_FUNCTIONS.register("counts_pause_then_rescan", () -> WorkshopGapGameTests::countsPauseAfterAScanThenRescan);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNTS_UNREACHABLE =
+            TEST_FUNCTIONS.register("counts_unloaded_container_unreachable", () -> WorkshopGapGameTests::unloadedContainerIsCountedUnreachable);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_CLICK =
             TEST_FUNCTIONS.register("selection_board_click", () -> WorkshopSelectionGameTests::boardClickSelectsAndClears);
 
@@ -3336,6 +3360,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CONSERVE_BOARD_BREAK, environment, structure, 600, 0);
         registerTest(event, CONSERVE_SAVE_LOAD, environment, structure, 600, 0);
         registerTest(event, SHELF_BREAK_NINE_TABLETS, environment, structure, 200, 0);
+        registerTest(event, SHELF_CREATIVE_KEEPS_HAND, environment, structure, 200, 0);
+        registerTest(event, SHELF_PASSES_ON_STACK, environment, structure, 200, 0);
+        registerTest(event, SHELF_FULL_INVENTORY_DROPS, environment, structure, 200, 0);
+        registerTest(event, DELIVERY_WAITS_FOR_ROOM, environment, structure, 400, 0);
+        registerTest(event, ORDER_ONLY_STORAGE_GOLEM, environment, structure, 200, 0);
+        registerTest(event, SECOND_RECIPE_INGREDIENTS, environment, structure, 400, 0);
+        registerTest(event, COUNTS_PAUSE_THEN_RESCAN, environment, structure, 200, 0);
+        registerTest(event, COUNTS_UNREACHABLE, environment, structure, 200, 0);
         registerTest(event, RELEASE_JOB_CHANGE, environment, structure, 200, 0);
         registerTest(event, RELEASE_AXIOM_REMOVAL, environment, structure, 200, 0);
         registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
