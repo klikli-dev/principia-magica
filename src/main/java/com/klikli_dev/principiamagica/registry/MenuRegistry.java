@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.coffer.CofferMenu;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskMenu;
+import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -26,6 +27,12 @@ public class MenuRegistry {
     /**
      * The menu of every coffer tier, see {@link CofferMenu#fromNetwork}.
      */
+    /**
+     * The menu of a clay seal's settings, see {@link SealMenu#fromNetwork}.
+     */
+    public static final DeferredHolder<MenuType<?>, MenuType<SealMenu>> SEAL = MENU_TYPES.register("seal",
+            () -> IMenuTypeExtension.<SealMenu>create(SealMenu::fromNetwork));
+
     public static final DeferredHolder<MenuType<?>, MenuType<CofferMenu>> COFFER = MENU_TYPES.register("coffer",
             () -> IMenuTypeExtension.<CofferMenu>create(CofferMenu::fromNetwork));
 }

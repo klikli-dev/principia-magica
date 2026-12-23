@@ -34,12 +34,12 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
     /**
      * The most entries an Items seal keeps.
      */
-    public static final int MAX_ENTRIES = 16;
+    public static final int MAX_ENTRIES = 5;
 
     /**
      * The most attribute rules a seal keeps on the network.
      */
-    public static final int MAX_RULES = 16;
+    public static final int MAX_RULES = 5;
 
     /**
      * The seal as placed without configuration. A seal with this config drops as a plain item, so default seals stack.

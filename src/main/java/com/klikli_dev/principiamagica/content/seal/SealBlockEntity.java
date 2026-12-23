@@ -7,6 +7,12 @@ package com.klikli_dev.principiamagica.content.seal;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -31,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The configuration is saved with the world and is kept on the item when the seal breaks, see {@link #collectImplicitComponents}.
  */
-public class SealBlockEntity extends BlockEntity {
+public class SealBlockEntity extends BlockEntity implements MenuProvider {
 
     /**
      * How often the server checks the support's contents for the display.
@@ -109,6 +115,31 @@ public class SealBlockEntity extends BlockEntity {
             this.level.setBlock(this.worldPosition, updated, Block.UPDATE_CLIENTS);
         }
         this.level.sendBlockUpdated(this.worldPosition, updated, updated, Block.UPDATE_CLIENTS);
+    }
+
+    /**
+     * The settings menu, opened by the stylus. The menu is given the config, so the screen shows it at once.
+     */
+    /**
+     * Opens the settings for the player, the menu's position and config are sent with the open.
+     */
+    public void openSettings(ServerPlayer player) {
+        BlockPos pos = this.worldPosition;
+        SealConfig current = this.config();
+        player.openMenu(this, buf -> {
+            buf.writeBlockPos(pos);
+            SealConfig.STREAM_CODEC.encode(buf, current);
+        });
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return new SealMenu(containerId, playerInventory, this.worldPosition, this.config, this);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.principiamagica.clay_seal");
     }
 
     /**
