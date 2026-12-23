@@ -169,6 +169,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.CLAY_COFFER.get(),
                 BlockRegistry.PITCH_LINED_COFFER.get(),
                 BlockRegistry.GLAZED_COFFER.get(),
+                BlockRegistry.CLAY_SEAL.get(),
                 BlockRegistry.LIBATION_SLAB.get(),
                 BlockRegistry.LIBATION_SPOUT.get(),
                 BlockRegistry.LIBATION_RISER.get(),
