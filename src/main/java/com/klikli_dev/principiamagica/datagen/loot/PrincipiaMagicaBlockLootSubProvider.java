@@ -44,6 +44,9 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.CLAY_COFFER.get(), this.createCofferTable(BlockRegistry.CLAY_COFFER.get()));
         this.add(BlockRegistry.PITCH_LINED_COFFER.get(), this.createCofferTable(BlockRegistry.PITCH_LINED_COFFER.get()));
         this.add(BlockRegistry.GLAZED_COFFER.get(), this.createCofferTable(BlockRegistry.GLAZED_COFFER.get()));
+        // The board and the shelf drop with their name; a shelf's tablets are dropped by its block entity when it is removed
+        this.dropSelf(BlockRegistry.ORDER_BOARD.get());
+        this.dropSelf(BlockRegistry.TABLET_SHELF.get());
         this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.IMBUING_TROUGH.get()));
         this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
         this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
@@ -185,6 +188,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.CLAY_COFFER.get(),
                 BlockRegistry.PITCH_LINED_COFFER.get(),
                 BlockRegistry.GLAZED_COFFER.get(),
+                BlockRegistry.ORDER_BOARD.get(),
+                BlockRegistry.TABLET_SHELF.get(),
                 BlockRegistry.CLAY_SEAL.get(),
                 BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(),
                 BlockRegistry.LIBATION_SLAB.get(),

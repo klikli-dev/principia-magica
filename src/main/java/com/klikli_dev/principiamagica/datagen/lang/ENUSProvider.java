@@ -221,6 +221,10 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "A thin clay label that sorts by attribute rules. Mount it on the side of a container, and clicking it works like clicking the container.");
         this.addTooltip(ItemRegistry.CLAY_COFFER,
                 "A coffer of fired clay with 36 slots. Golems can sort items into it.");
+        this.addTooltip(ItemRegistry.ORDER_BOARD,
+                "The workshop's board. Connect a golem to it with a stylus to start a workshop, then place orders on it.");
+        this.addTooltip(ItemRegistry.TABLET_SHELF,
+                "Holds up to nine written recipe tablets. The golems of the workshop may craft their recipes.");
         this.addTooltip(ItemRegistry.PITCH_LINED_COFFER,
                 "A coffer lined with pitch with 54 slots. Golems can sort items into it.");
         this.addTooltip(ItemRegistry.GLAZED_COFFER,
@@ -326,6 +330,8 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.clay_coffer", "Clay Coffer");
         this.add("block.principiamagica.pitch_lined_coffer", "Pitch-Lined Coffer");
         this.add("block.principiamagica.glazed_coffer", "Glazed Coffer");
+        this.add("block.principiamagica.order_board", "Order Board");
+        this.add("block.principiamagica.tablet_shelf", "Tablet Shelf");
         this.add("block.principiamagica.dregs_jar", "Dregs Jar");
         this.add("block.principiamagica.nemset_jar", "Nemset Jar");
         this.add("block.principiamagica.lotus_vase", "Lotus Vase");

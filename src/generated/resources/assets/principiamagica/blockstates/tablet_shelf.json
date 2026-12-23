@@ -1,0 +1,1794 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf"
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_8"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_8"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_9"
+      },
+      "when": {
+        "facing": "north",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_8",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_8",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_9",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_8",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_8",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_9",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_8",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_3",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_4",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_5",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_6",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_7",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_8",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/tablet_shelf_tablet_9",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tablets": "9"
+      }
+    }
+  ]
+}

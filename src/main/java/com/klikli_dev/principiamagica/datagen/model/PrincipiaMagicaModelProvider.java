@@ -25,6 +25,8 @@ import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -158,6 +160,10 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         scribesDeskBlockState(blockModels, BlockRegistry.SCRIBES_DESK.get());
         itemModels.itemModelOutput.accept(ItemRegistry.SCRIBES_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("item/scribes_desk")));
 
+        orderBoardBlockState(blockModels, BlockRegistry.ORDER_BOARD.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.ORDER_BOARD.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/order_board")));
+        tabletShelfBlockState(blockModels, BlockRegistry.TABLET_SHELF.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.TABLET_SHELF.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/tablet_shelf")));
         cofferBlockState(blockModels, BlockRegistry.CLAY_COFFER.get(), "clay_coffer");
         cofferBlockState(blockModels, BlockRegistry.PITCH_LINED_COFFER.get(), "pitch_lined_coffer");
         cofferBlockState(blockModels, BlockRegistry.GLAZED_COFFER.get(), "glazed_coffer");
@@ -259,6 +265,36 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             VariantMutator rotation = yRotation(facing);
             generator.with(facingCondition(facing).term(ScribesDeskBlock.PART, DeskPart.SCRIBE), plainVariant("scribes_desk_scribe").with(rotation));
             generator.with(facingCondition(facing).term(ScribesDeskBlock.PART, DeskPart.OFFERING), plainVariant("scribes_desk_offering").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The order board is modelled for north, with its back to the wall on the south side, and turns to its facing.
+     */
+    private static void orderBoardBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("order_board").with(yRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The tablet shelf is its plate, with one tablet model per slot. A count of tablets shows the models of the first slots up to it. Each count
+     * has its own entries, so exactly one count matches at a time and no slot is shown twice.
+     */
+    private static void tabletShelfBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        int slots = TabletShelfBlockEntity.SLOTS;
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("tablet_shelf").with(yRotation(facing)));
+            for (int count = 1; count <= slots; count++) {
+                for (int slot = 1; slot <= count; slot++) {
+                    generator.with(facingCondition(facing).term(TabletShelfBlock.TABLETS, count),
+                            plainVariant("tablet_shelf_tablet_" + slot).with(yRotation(facing)));
+                }
+            }
         }
         blockModels.blockStateOutput.accept(generator);
     }
