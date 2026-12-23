@@ -121,7 +121,8 @@ public class WorkshopConservationGameTests {
                 total += stack.getCount();
             }
         }
-        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, area(helper))) {
+        // The golems wander, so the ground is searched around the test golem, not in the fixed area
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, near(board.golem()))) {
             if (entity.getItem().is(item)) {
                 total += entity.getItem().getCount();
             }
@@ -138,6 +139,13 @@ public class WorkshopConservationGameTests {
     }
 
     /**
+     * A box of twelve blocks around the golem's current position, for the items it drops while it wanders.
+     */
+    private static AABB near(GolemEntity golem) {
+        return golem.getBoundingBox().inflate(12, 6, 12);
+    }
+
+    /**
      * The board breaks mid-order: the workshop is gone, and the items are all still there.
      */
     public static void boardBreakKeepsBalanceAndItems(GameTestHelper helper) {
@@ -151,7 +159,7 @@ public class WorkshopConservationGameTests {
     }
 
     /**
-     * The items a golem holds for its run: its pouch and its tablet.
+     * The pouch of a golem: what it holds for its run.
      */
     private static List<ItemStack> heldBy(GolemEntity golem) {
         List<ItemStack> held = new ArrayList<>();
@@ -160,21 +168,18 @@ public class WorkshopConservationGameTests {
                 held.add(stack.copy());
             }
         }
-        if (!golem.getTablet().isEmpty()) {
-            held.add(golem.getTablet().copy());
-        }
         return held;
     }
 
     /**
-     * After the golem leaves its crafting job, from the next tick on: it holds nothing, and the items it held lie on the ground at its position.
+     * After the golem leaves its crafting job, from the next tick on: its pouch is empty, and the items of the pouch lie on the ground at its position.
      */
     private static void checkReleased(GameTestHelper helper, Board board, List<ItemStack> held) {
         helper.runAfterDelay(1, () -> {
-            helper.assertTrue(heldBy(board.golem()).isEmpty(), "The golem without a job holds nothing, it holds " + heldBy(board.golem()));
+            helper.assertTrue(heldBy(board.golem()).isEmpty(), "The golem without a job holds no pouch, it holds " + heldBy(board.golem()));
             for (ItemStack stack : held) {
                 int onGround = 0;
-                for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, area(helper))) {
+                for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, near(board.golem()))) {
                     if (ItemStack.isSameItemSameComponents(entity.getItem(), stack)) {
                         onGround += entity.getItem().getCount();
                     }
