@@ -105,7 +105,7 @@ public class SealMenu extends AbstractContainerMenu {
             return;
         }
 
-        SealEdits.apply(this.seal.config(), action).ifPresent(next -> {
+        SealEdits.apply(this.seal.config(), action, this.seal.getLevel()).ifPresent(next -> {
             this.seal.setConfig(next);
             this.config = next;
             Networking.sendTo(player, new MessageSealConfig(this.pos, next));

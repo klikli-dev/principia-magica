@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
+import com.klikli_dev.principiamagica.content.seal.client.SealScreen;
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientHelper;
@@ -199,6 +200,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
             }
         });
         registration.addGlobalGuiHandler(new EyeSlotGuiHandler());
+        registration.addGhostIngredientHandler(SealScreen.class, new SealGhostHandler());
     }
 
     @Override

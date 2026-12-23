@@ -4,25 +4,33 @@
 
 package com.klikli_dev.principiamagica.content.seal;
 
+import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Optional;
+
 /**
  * One edit of a seal's settings, asked for by the seal screen. The server applies it with {@link SealEdits#apply}, which validates every
- * field, so a client cannot set anything a seal could not hold.
+ * field against the config and the world, so a client cannot set anything a seal could not hold.
  *
  * @param kind  the edit
  * @param index the entry or rule the edit is about, where the edit has one
- * @param value the mode, attribute mode or tag index the edit sets, where the edit has one
- * @param stack the item the edit uses: the item to add, or the reference item. Empty where the edit has none.
+ * @param value the mode, the attribute mode or the index of a tag, where the edit has one
+ * @param stack the item the edit uses: the item to add, the icon of a tag entry, or the reference item. Empty where the edit has none.
+ * @param rule  the attribute rule an {@link Kind#ADD_RULE} adds. Empty otherwise.
  */
-public record SealAction(Kind kind, int index, int value, ItemStack stack) {
+public record SealAction(Kind kind, int index, int value, ItemStack stack, Optional<AttributeRule> rule) {
+
+    public SealAction(Kind kind, int index, int value, ItemStack stack) {
+        this(kind, index, value, stack, Optional.empty());
+    }
 
     public enum Kind {
         /**
-         * Asked for by a client that sent no known edit. The server ignores it.
+         * Sent by a client that knows no edit of this number. The server ignores it.
          */
         NONE,
         /**
@@ -42,13 +50,17 @@ public record SealAction(Kind kind, int index, int value, ItemStack stack) {
          */
         REMOVE_ENTRY,
         /**
-         * Turns the entry at the index into a tag entry of its item's first tag, or back into an item entry.
+         * Turns an item entry into a tag entry of its item's first tag, or a tag entry back into an item entry.
          */
         TOGGLE_TAG,
         /**
-         * Moves a tag entry's icon to the next item of its tag.
+         * Sets the tag of a tag entry to the tag at the value, in the order the icon item's tags are listed.
          */
-        NEXT_TAG_ICON,
+        SET_ENTRY_TAG,
+        /**
+         * Sets the icon of a tag entry to the stack, which must be an item of the entry's tag.
+         */
+        SET_ICON,
         /**
          * Sets the reference item of the Attributes mode, or clears it when the stack is empty.
          */
@@ -58,9 +70,9 @@ public record SealAction(Kind kind, int index, int value, ItemStack stack) {
          */
         ATTRIBUTE_MODE,
         /**
-         * Adds a rule that the item is in the tag at the value of the reference item's tags.
+         * Adds the rule, which must be one of the rules the library offers for the reference item.
          */
-        ADD_TAG_RULE,
+        ADD_RULE,
         /**
          * Removes the attribute rule at the index.
          */
@@ -76,6 +88,7 @@ public record SealAction(Kind kind, int index, int value, ItemStack stack) {
             ByteBufCodecs.VAR_INT, SealAction::index,
             ByteBufCodecs.VAR_INT, SealAction::value,
             ItemStack.OPTIONAL_STREAM_CODEC, SealAction::stack,
+            ByteBufCodecs.optional(AttributeRule.STREAM_CODEC), SealAction::rule,
             SealAction::new
     );
 

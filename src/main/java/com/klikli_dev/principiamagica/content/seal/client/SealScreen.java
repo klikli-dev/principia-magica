@@ -28,28 +28,68 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
- * The settings screen of a clay seal. A vertical tab rail selects the mode: Contents, Items or Attributes. The panel shows the page of the
- * mode, and the player inventory is its own panel below, the same as on the golem screen.
+ * The settings screen of a clay seal, in the golem GUI's look: a tab rail on the left, the mode's page in its own panel, and the player inventory
+ * in the golem's inventory panel below. Every edit is sent to the server as a {@link SealAction}, and the screen is rebuilt when the server
+ * sends the new config. The screen is also rebuilt when the seal's display changes, so the Contents page stays live.
  * <p>
- * Every edit is sent to the server as a {@link SealAction}, and the screen is rebuilt when the server sends the new config. The screen is also
- * rebuilt when the seal's display changes, so the Contents page stays live while the container is open.
+ * The screen keeps its own state, the {@link Ui}: the selected tab, the selected entry, the open tag chooser or icon picker, the pages and the
+ * scroll positions. The state survives every rebuild.
  */
 public class SealScreen extends AbstractContainerScreen<SealMenu> implements GuiHost {
 
     public static final int WIDTH = GolemMenuLayout.WIDTH;
     public static final int HEIGHT = GolemMenuLayout.HEIGHT;
 
+    /**
+     * What the player has open on the screen, kept across rebuilds. Client side only.
+     */
+    static final class Ui {
+        /**
+         * The selected tab, the mode's ordinal.
+         */
+        int tab;
+        /**
+         * The selected entry of the Items grid, or -1.
+         */
+        int selected = -1;
+        /**
+         * Whether the tag chooser is open for the selected entry.
+         */
+        boolean tagChooser;
+        /**
+         * Whether the icon picker is open for the selected entry.
+         */
+        boolean iconPicker;
+        /**
+         * The page of the icon picker.
+         */
+        int iconPage;
+        /**
+         * The selected candidate of the Attributes list, or -1.
+         */
+        int candidate = -1;
+        /**
+         * The first rule shown on the Attributes page.
+         */
+        int ruleScroll;
+    }
+
+    private final Ui ui = new Ui();
     private @Nullable TabHost tabs;
     private final List<SealPage> pages = new ArrayList<>();
     private SealDisplay builtDisplay = SealDisplay.EMPTY;
@@ -63,6 +103,11 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         super.init();
         this.pages.clear();
         this.builtDisplay = this.display();
+
+        int entries = this.menu.config().entries().size();
+        if (this.ui.selected >= entries) {
+            this.ui.selected = -1;
+        }
 
         ContentRect screen = new ContentRect(this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
         ContentRect panel = new ContentRect(this.leftPos + GolemMenuLayout.PANEL_X, this.topPos + GolemMenuLayout.PANEL_Y,
@@ -87,8 +132,8 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         this.pages.add(new SealAttributesPage(this, content, style));
         List<Tab> tabs = List.copyOf(this.pages);
 
-        this.tabs = new TabHost(this, panel, tabs, index -> this.selectMode(SealMode.values()[index]), style);
-        this.tabs.select(this.menu.config().mode().ordinal());
+        this.tabs = new TabHost(this, panel, tabs, this::selectTab, style);
+        this.tabs.select(this.ui.tab);
     }
 
     /**
@@ -110,14 +155,36 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * Asks the server to set the mode. The mode is kept per page, so switching keeps every page's settings.
+     * Changes the screen's state and rebuilds the page for it.
      */
-    private void selectMode(SealMode mode) {
-        if (this.menu.config().mode() == mode) {
-            return;
-        }
+    void update(Consumer<Ui> change) {
+        change.accept(this.ui);
+        this.rebuildWidgets();
+    }
 
-        this.send(new SealAction(SealAction.Kind.MODE, 0, mode.ordinal(), ItemStack.EMPTY));
+    /**
+     * A tab click: the mode becomes the tab's mode, as before, and the tab's view resets to its default.
+     */
+    private void selectTab(int index) {
+        this.ui.tab = index;
+        this.ui.tagChooser = false;
+        this.ui.iconPicker = false;
+        SealMode mode = SealMode.values()[index];
+        if (this.menu.config().mode() != mode) {
+            this.send(new SealAction(SealAction.Kind.MODE, 0, mode.ordinal(), ItemStack.EMPTY));
+        }
+    }
+
+    /**
+     * Selects an entry of the Items grid, and closes the views of the previous selection.
+     */
+    void select(int index) {
+        this.update(state -> {
+            state.selected = index;
+            state.tagChooser = false;
+            state.iconPicker = false;
+            state.iconPage = 0;
+        });
     }
 
     /**
@@ -131,8 +198,19 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         return this.menu.config();
     }
 
+    Ui ui() {
+        return this.ui;
+    }
+
     /**
-     * @return a copy of the cursor's item, the item a ghost slot takes
+     * @return the level the client is in, which the library's candidates need for the registries
+     */
+    Level level() {
+        return this.minecraft == null ? null : this.minecraft.level;
+    }
+
+    /**
+     * @return a copy of the cursor's item, the item a dropped slot takes
      */
     ItemStack cursorStack() {
         return this.menu.getCarried().copy();
@@ -147,19 +225,59 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * A click on a ghost slot of the shown page sends its action. Every other click is handled as usual.
+     * An area of the screen that takes a dropped item: a slot cell that takes items, and the edit the drop becomes.
+     *
+     * @param area the area of the cell, in screen coordinates
+     * @param drop the edit the dropped item becomes
+     */
+    public record DropTarget(Rect2i area, Function<ItemStack, SealAction> drop) {
+    }
+
+    /**
+     * @return the areas of the shown page that take a dropped item, for JEI's ghost drag. The drop goes to the server like a click with an item.
+     */
+    public List<DropTarget> dropTargets() {
+        return this.cells().stream()
+                .filter(cell -> cell.drop() != null)
+                .map(cell -> new DropTarget(new Rect2i(cell.x(), cell.y(), SealLayout.SLOT, SealLayout.SLOT), cell.drop()))
+                .toList();
+    }
+
+    /**
+     * Sends a dropped item for a drop target, as the screen sends a click with an item on the cursor.
+     */
+    public void drop(DropTarget target, ItemStack stack) {
+        this.send(target.drop().apply(stack.copy()));
+    }
+
+    /**
+     * The slot cells of the shown page. JEI drops its ingredients on the cells that take items.
+     */
+    List<SealPage.Cell> cells() {
+        if (this.tabs == null || this.tabs.selected() < 0 || this.tabs.selected() >= this.pages.size()) {
+            return List.of();
+        }
+
+        return this.pages.get(this.tabs.selected()).cells();
+    }
+
+    /**
+     * A click on a cell: with an item on the cursor, an empty cell takes it; otherwise the cell's selection runs. Every other click is handled as
+     * usual.
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && this.tabs != null) {
-            int index = this.tabs.selected();
-            if (index >= 0 && index < this.pages.size()) {
-                for (SealPage.Ghost ghost : this.pages.get(index).ghosts()) {
-                    if (event.x() >= ghost.x() && event.x() < ghost.x() + SealPage.GHOST_SIZE
-                            && event.y() >= ghost.y() && event.y() < ghost.y() + SealPage.GHOST_SIZE) {
-                        this.send(ghost.action().get());
-                        return true;
+        if (event.button() == 0) {
+            for (SealPage.Cell cell : this.cells()) {
+                if (event.x() >= cell.x() && event.x() < cell.x() + SealLayout.SLOT
+                        && event.y() >= cell.y() && event.y() < cell.y() + SealLayout.SLOT) {
+                    ItemStack cursor = this.cursorStack();
+                    if (cell.drop() != null && !cursor.isEmpty()) {
+                        this.send(cell.drop().apply(cursor));
+                    } else if (cell.select() != null) {
+                        cell.select().run();
                     }
+                    return true;
                 }
             }
         }

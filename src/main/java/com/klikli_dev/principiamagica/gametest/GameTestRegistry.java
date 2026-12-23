@@ -412,17 +412,59 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REFUSES_FAR_PLAYER =
             TEST_FUNCTIONS.register("seal_menu_refuses_far_player", () -> SealSettingsGameTests::sealMenuRefusesFarPlayer);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_TAG_ENTRIES_FOLLOW_THEIR_ITEM =
-            TEST_FUNCTIONS.register("seal_menu_tag_entries_follow_their_item", () -> SealSettingsGameTests::sealMenuTagEntriesFollowTheirItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_TAG_CHOICE =
+            TEST_FUNCTIONS.register("seal_menu_tag_choice", () -> SealSettingsGameTests::sealMenuTagChoice);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ATTRIBUTE_RULES_FOLLOW_REFERENCE =
-            TEST_FUNCTIONS.register("seal_menu_attribute_rules_follow_reference", () -> SealSettingsGameTests::sealMenuAttributeRulesFollowReference);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ICON_MUST_BELONG_TO_TAG =
+            TEST_FUNCTIONS.register("seal_menu_icon_must_belong_to_tag", () -> SealSettingsGameTests::sealMenuIconMustBelongToTag);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ATTRIBUTE_RULES_ARE_THE_LIBRARYS_OWN =
+            TEST_FUNCTIONS.register("seal_menu_attribute_rules_are_the_librarys_own", () -> SealSettingsGameTests::sealMenuAttributeRulesAreTheLibrarysOwn);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ENTRY_LIMIT_IS_EIGHTEEN =
+            TEST_FUNCTIONS.register("seal_menu_entry_limit_is_eighteen", () -> SealSettingsGameTests::sealMenuEntryLimitIsEighteen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_RULE_LIMIT_IS_SIXTEEN =
+            TEST_FUNCTIONS.register("seal_menu_rule_limit_is_sixteen", () -> SealSettingsGameTests::sealMenuRuleLimitIsSixteen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_OLD_CONFIGS_STILL_LOAD =
+            TEST_FUNCTIONS.register("seal_old_configs_still_load", () -> SealSettingsGameTests::oldConfigsStillLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_OUTCOMES_ON_BLOCKS =
+            TEST_FUNCTIONS.register("seal_stylus_outcomes_on_blocks", () -> SealClickGameTests::stylusOutcomesOnBlocks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FORWARDED_CLICK_REACHES_CONTAINER =
+            TEST_FUNCTIONS.register("seal_forwarded_click_reaches_container", () -> SealClickGameTests::forwardedClickReachesTheContainerBehindTheSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PROTECTION_AT_CONTAINER_STOPS_CLICK =
+            TEST_FUNCTIONS.register("seal_protection_at_container_stops_click", () -> SealClickGameTests::protectionAtTheContainerStopsForwardedClick);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UNPROTECTED_CLICK_OPENS_CHEST =
+            TEST_FUNCTIONS.register("seal_unprotected_click_opens_chest", () -> SealClickGameTests::unprotectedForwardedClickOpensTheChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PANELS_FIT_AND_DO_NOT_OVERLAP =
+            TEST_FUNCTIONS.register("seal_panels_fit_and_do_not_overlap", () -> SealLayoutGameTests::sealPanelsFitAndDoNotOverlap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_GRID_KEEPS_EQUAL_PADDING =
+            TEST_FUNCTIONS.register("seal_grid_keeps_equal_padding", () -> SealLayoutGameTests::sealGridKeepsEqualPadding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ROWS_FIT_THEIR_PANELS =
+            TEST_FUNCTIONS.register("seal_rows_fit_their_panels", () -> SealLayoutGameTests::sealRowsFitTheirPanels);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SPRITES_ARE_REGISTERED_AND_EXIST =
+            TEST_FUNCTIONS.register("seal_sprites_are_registered_and_exist", () -> SealLayoutGameTests::sealSpritesAreRegisteredAndExist);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COFFER_IS_FORWARD_TARGET =
+            TEST_FUNCTIONS.register("seal_coffer_is_forward_target", () -> SealClickGameTests::cofferBehindSealIsTheForwardTarget);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TOOLTIP_SHOWS_CONFIGURATION =
             TEST_FUNCTIONS.register("seal_tooltip_shows_configuration", () -> SealSettingsGameTests::sealTooltipShowsConfiguration);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER =
             TEST_FUNCTIONS.register("seal_stylus_with_golem_acts_on_container", () -> SealSettingsGameTests::stylusOnSealWithGolemActsOnContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING =
+            TEST_FUNCTIONS.register("seal_stylus_redirect_denied_links_nothing", () -> SealSettingsGameTests::stylusRedirectDeniedByProtectionLinksNothing);
 
     // --- Storage ---
 
@@ -2552,9 +2594,23 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REFUSES_FAR_PLAYER, environment, structure, 100, 0);
-        registerTest(event, SEAL_MENU_TAG_ENTRIES_FOLLOW_THEIR_ITEM, environment, structure, 100, 0);
-        registerTest(event, SEAL_MENU_ATTRIBUTE_RULES_FOLLOW_REFERENCE, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_TAG_CHOICE, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_ICON_MUST_BELONG_TO_TAG, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_ATTRIBUTE_RULES_ARE_THE_LIBRARYS_OWN, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_ENTRY_LIMIT_IS_EIGHTEEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_RULE_LIMIT_IS_SIXTEEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_OLD_CONFIGS_STILL_LOAD, environment, structure, 100, 0);
+        registerTest(event, SEAL_STYLUS_OUTCOMES_ON_BLOCKS, environment, structure, 100, 0);
+        registerTest(event, SEAL_FORWARDED_CLICK_REACHES_CONTAINER, environment, structure, 100, 0);
+        registerTest(event, SEAL_PROTECTION_AT_CONTAINER_STOPS_CLICK, environment, structure, 100, 0);
+        registerTest(event, SEAL_UNPROTECTED_CLICK_OPENS_CHEST, environment, structure, 100, 0);
+        registerTest(event, SEAL_COFFER_IS_FORWARD_TARGET, environment, structure, 100, 0);
+        registerTest(event, SEAL_PANELS_FIT_AND_DO_NOT_OVERLAP, environment, structure, 100, 0);
+        registerTest(event, SEAL_GRID_KEEPS_EQUAL_PADDING, environment, structure, 100, 0);
+        registerTest(event, SEAL_ROWS_FIT_THEIR_PANELS, environment, structure, 100, 0);
+        registerTest(event, SEAL_SPRITES_ARE_REGISTERED_AND_EXIST, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER, environment, structure, 100, 0);
+        registerTest(event, SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING, environment, structure, 100, 0);
         registerTest(event, SEAL_TOOLTIP_SHOWS_CONFIGURATION, environment, structure, 100, 0);
         registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
         registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);

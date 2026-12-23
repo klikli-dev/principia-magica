@@ -8,9 +8,11 @@ import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.screen.page.PageContext;
 import com.klikli_dev.codedefinedgui.api.screen.page.Tab;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
+import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ItemIconWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
 import com.klikli_dev.codedefinedgui.api.widget.tab.TabIcon;
+import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -19,29 +21,28 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Base for the pages of the seal screen, one per mode. A page creates its widgets once, when the screen is built, and adds them to the
- * screen when it is shown. The screen is rebuilt whenever the server sends a new config, so a page always shows the config it was built from.
+ * Base for the pages of the seal screen, one per mode. A page builds its widgets when the screen is built, and adds them when it is shown.
+ * The screen is rebuilt whenever the server sends a new config or the player changes the selection, so a page always shows the state it was
+ * built from.
  * <p>
- * Ghost slots are not widgets: a click on one is handled by {@link SealScreen#mouseClicked}, so the item icon drawn in it never takes clicks.
+ * Slot cells are not widgets: a click on a cell is handled by {@link SealScreen}, and a dropped ingredient (from the cursor or from JEI) goes
+ * through the cell's {@link Cell#drop()} action. The item drawn in a cell never takes clicks.
  */
 abstract class SealPage implements Tab {
 
     /**
-     * The side of a ghost slot, in pixels.
-     */
-    static final int GHOST_SIZE = 18;
-
-    /**
-     * A ghost slot: a place a click puts the action's item into. Its position is absolute, on the screen.
+     * A slot cell of a page, in screen coordinates.
      *
      * @param x      the left edge
      * @param y      the top edge
-     * @param action the action the click sends, built from the cursor at the time of the click
+     * @param drop   the action an item dropped on the empty cell becomes, or null if the cell takes no items
+     * @param select the action a click on the cell runs with an empty cursor, or null if the click does nothing
      */
-    record Ghost(int x, int y, Supplier<SealAction> action) {
+    record Cell(int x, int y, Function<ItemStack, SealAction> drop, Runnable select) {
     }
 
     protected final SealScreen screen;
@@ -50,7 +51,7 @@ abstract class SealPage implements Tab {
     private final TabIcon icon;
     private final Component title;
     private final List<AbstractWidget> widgets = new ArrayList<>();
-    private final List<Ghost> ghosts = new ArrayList<>();
+    private final List<Cell> cells = new ArrayList<>();
 
     protected SealPage(SealScreen screen, ContentRect bounds, StyleContext style, Component title, ItemStack iconStack) {
         this.screen = screen;
@@ -78,10 +79,10 @@ abstract class SealPage implements Tab {
     }
 
     /**
-     * @return the ghost slots of the page, which a click on puts an item into
+     * @return the slot cells of the page, in screen coordinates
      */
-    List<Ghost> ghosts() {
-        return this.ghosts;
+    List<Cell> cells() {
+        return this.cells;
     }
 
     protected SealConfig config() {
@@ -92,6 +93,9 @@ abstract class SealPage implements Tab {
         this.screen.send(action);
     }
 
+    /**
+     * The content area's coordinates, as absolute screen coordinates.
+     */
     protected int x(int relative) {
         return this.bounds.x() + relative;
     }
@@ -106,21 +110,38 @@ abstract class SealPage implements Tab {
     }
 
     /**
-     * The title line at the top of the page, in the page's own style.
+     * The title line of the page, in the page's own style.
      */
-    protected void addTitle(Component text) {
-        this.add(new LabelWidget(this.x(0), this.y(0), this.bounds.width(), 10, () -> text)
+    protected void addTitle(Component text, int width) {
+        this.add(new LabelWidget(this.x(0), this.y(SealLayout.TITLE.y()), width, SealLayout.TITLE_HEIGHT, () -> text)
                 .withStyle(this.style)
                 .withMaxLines(1));
     }
 
     /**
-     * Adds a ghost slot at the relative position: the slot frame, the icon of the item it holds, and the click target.
+     * A slot with a frame and the item it shows, at the content-relative position. The frame is the golem GUI's slot sprite.
+     *
+     * @param cell   the cell, in screen coordinates, see {@link #cell}
+     * @param shown  the item the slot shows
      */
-    protected void addGhost(int relativeX, int relativeY, Supplier<ItemStack> shown, Supplier<SealAction> action) {
-        int x = this.x(relativeX);
-        int y = this.y(relativeY);
-        this.ghosts.add(new Ghost(x, y, action));
-        this.add(new ItemIconWidget(x + 1, y + 1, 16, shown));
+    protected void addSlot(Cell cell, Supplier<ItemStack> shown) {
+        this.cells.add(cell);
+        this.add(new GuiSpriteWidget(cell.x(), cell.y(), GuiStyles.sprite("slot")));
+        this.add(new ItemIconWidget(cell.x() + 1, cell.y() + 1, 16, shown));
     }
+
+    /**
+     * Adds a cell at the content-relative position, of the size of a slot.
+     */
+    protected Cell cell(int relativeX, int relativeY, Function<ItemStack, SealAction> drop, Runnable select) {
+        return new Cell(this.x(relativeX), this.y(relativeY), drop, select);
+    }
+
+    /**
+     * An empty cell that takes dropped items. A click with an empty cursor does nothing.
+     */
+    protected Cell dropCell(int relativeX, int relativeY, Function<ItemStack, SealAction> drop) {
+        return this.cell(relativeX, relativeY, drop, null);
+    }
+
 }
