@@ -104,7 +104,7 @@ public class WorkshopLinkGameTests {
         helper.assertTrue(workshop.owner().equals(Optional.of(player.getUUID())), "The connecting player owns the workshop");
 
         helper.assertTrue(WorkshopBoards.connect(player, level, board, golem) == ConnectResult.DISCONNECTED, "The same click should disconnect");
-        helper.assertTrue(golem.sharedStorage().isEmpty(), "A disconnected golem shares no storage");
+        helper.assertTrue(golem.sharedStorage().isPresent(), "A disconnected golem keeps its storage: only the tie to the workshop is cut");
         helper.assertTrue(workshopAt(helper, BOARD_POS).orElseThrow().storage().isEmpty(), "The workshop has no live storage any more");
         helper.succeed();
     }
@@ -324,7 +324,7 @@ public class WorkshopLinkGameTests {
 
         level.destroyBlock(board, true);
         helper.assertTrue(Workshops.of(level).get(workshopId).isEmpty(), "The workshop ends with its board");
-        helper.assertTrue(golem.sharedStorage().isEmpty(), "The golem leaves the workshop's storage");
+        helper.assertTrue(golem.sharedStorage().isPresent(), "The golem keeps its storage when the board breaks: only the tie to the workshop is cut");
         helper.assertTrue(golem.isAlive(), "The golem itself stays");
         helper.succeed();
     }

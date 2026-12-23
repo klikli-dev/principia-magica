@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
@@ -132,23 +133,20 @@ public final class WorkshopBoards {
             return;
         }
 
-        found.get().storage().ifPresent(storage -> dissolveGroup(level, storage));
+        // The golems keep their sharing: only the workshop goes. Its order runs end with it, its stock runs go on.
+        List<GolemEntity> golems = OrderAccounting.loadedGolems(level, found.get());
         workshops.remove(workshopId);
+        endOrderRuns(level, golems);
         WorkshopSelection.sync(level, workshopId);
     }
 
     /**
-     * Ends the runs of the loaded golems of the storage, takes them out of it, and deletes the storage.
+     * Ends the order runs of the golems that are no longer in a workshop. Stock runs are left alone.
      */
-    private static void dissolveGroup(ServerLevel level, UUID storage) {
-        SharedStorages data = SharedStorages.of(level);
-        for (UUID member : data.members(storage)) {
-            if (level.getEntity(member) instanceof GolemEntity golem) {
-                golem.endCraftRun();
-                golem.leaveSharedStorage();
-            }
+    private static void endOrderRuns(ServerLevel level, List<GolemEntity> golems) {
+        for (GolemEntity golem : golems) {
+            CraftPlanning.endIfOrderGone(level, golem);
         }
-        data.dissolve(storage);
     }
 
     /**
@@ -189,8 +187,10 @@ public final class WorkshopBoards {
 
         Optional<UUID> live = liveStorage(level, workshop);
         if (live.isPresent() && golem.sharedStorage().equals(live)) {
-            dissolveGroup(level, live.get());
+            // Only the tie between the workshop and the storage is cut: the golems keep sharing, and the order runs of the workshop end
+            List<GolemEntity> golems = OrderAccounting.loadedGolems(level, workshop);
             Workshops.of(level).put(workshop.withStorage(Optional.empty()));
+            endOrderRuns(level, golems);
             return ConnectResult.DISCONNECTED;
         }
 
