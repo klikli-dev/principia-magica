@@ -588,6 +588,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT =
             TEST_FUNCTIONS.register("libation_drying_slab_dries_into_output", () -> LibationGameTests::dryingSlabDriesIntoOutput);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_SUGAR_CANE_INTO_TWO_PAPER =
+            TEST_FUNCTIONS.register("libation_drying_slab_dries_sugar_cane_into_two_paper", () -> LibationGameTests::dryingSlabDriesSugarCaneIntoTwoPaper);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_BY_TORCHLIGHT =
             TEST_FUNCTIONS.register("libation_drying_slab_dries_by_torchlight", () -> LibationGameTests::dryingSlabDriesByTorchlight);
 
@@ -2302,6 +2305,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT, environment, structure, 40, 0);
         registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_DRYING_SLAB_DRIES_BY_TORCHLIGHT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_DRIES_SUGAR_CANE_INTO_TWO_PAPER, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_DRYING_RATE_SCALES_WITH_LIGHT, environment, structure, 40, 0);
         registerTest(event, DRYING_CLAY_PHIAL_DRIES, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, DRYING_SLAB_HOLDS_NO_LIBATION, environment, structure, 40, 0);
