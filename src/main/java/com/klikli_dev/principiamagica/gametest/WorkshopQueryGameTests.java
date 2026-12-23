@@ -24,6 +24,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Gametests of what a workshop's board shows: the craftables and how many the storage holds (in budgeted steps, only while a board is open), the
@@ -33,6 +34,7 @@ public class WorkshopQueryGameTests {
     private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
     private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
     private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
+    private static final UUID VIEWER = new UUID(1L, 1L);
 
     /**
      * A golem linked to the sorted chest, connected to a board of its owner. Returns the workshop.
@@ -60,7 +62,7 @@ public class WorkshopQueryGameTests {
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, sortedLink(helper), CraftingGameTests.torchTablet(helper));
         Workshop workshop = connected(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
 
-        CraftableCounts.open(workshop.id());
+        CraftableCounts.open(workshop.id(), VIEWER);
         CraftableCounts.advance(level, 1);
         helper.assertTrue(!CraftableCounts.finished(workshop.id()), "One slot of budget does not finish a chest of 27 slots");
         helper.assertTrue(CraftableCounts.counts(workshop.id()).isEmpty(), "Nothing is published before the scan finishes");
@@ -72,11 +74,41 @@ public class WorkshopQueryGameTests {
         helper.assertTrue(CraftableCounts.countOf(workshop.id(), new ItemStack(Items.TORCH)) == 10,
                 "The storage holds ten torches, the scan counted " + CraftableCounts.countOf(workshop.id(), new ItemStack(Items.TORCH)));
 
-        CraftableCounts.close(workshop.id());
+        CraftableCounts.close(workshop.id(), VIEWER);
         helper.assertTrue(!CraftableCounts.isOpen(workshop.id()) && CraftableCounts.counts(workshop.id()).isEmpty(),
                 "Closing the board drops the counts");
         CraftableCounts.advance(level, 1000);
         helper.assertTrue(CraftableCounts.counts(workshop.id()).isEmpty(), "A closed board is not counted");
+        helper.succeed();
+    }
+
+    /**
+     * A board stays counted while any player has it open. A player who logs out stops viewing; the last one to leave drops the counts.
+     */
+    public static void countedWhileAnyViewerHasItOpen(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0), new ItemStack(Items.TORCH, 3));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, sortedLink(helper), CraftingGameTests.torchTablet(helper));
+        Workshop workshop = connected(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
+        UUID second = UUID.randomUUID();
+
+        CraftableCounts.open(workshop.id(), VIEWER);
+        CraftableCounts.open(workshop.id(), second);
+        CraftableCounts.open(workshop.id(), second);
+        // The scan starts with the first advance: before it, nothing is scanning, so finished() already holds
+        CraftableCounts.advance(level, CraftableCounts.DEFAULT_BUDGET);
+        for (int step = 0; step < 200 && !CraftableCounts.finished(workshop.id()); step++) {
+            CraftableCounts.advance(level, CraftableCounts.DEFAULT_BUDGET);
+        }
+        helper.assertTrue(CraftableCounts.countOf(workshop.id(), new ItemStack(Items.TORCH)) == 3, "The scan counts the three torches");
+
+        CraftableCounts.close(workshop.id(), VIEWER);
+        helper.assertTrue(CraftableCounts.isOpen(workshop.id()) && !CraftableCounts.counts(workshop.id()).isEmpty(),
+                "The second viewer keeps the board counted");
+        CraftableCounts.forget(second);
+        helper.assertTrue(!CraftableCounts.isOpen(workshop.id()) && CraftableCounts.counts(workshop.id()).isEmpty(),
+                "The last viewer logging out drops the counts");
         helper.succeed();
     }
 

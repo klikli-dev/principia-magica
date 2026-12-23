@@ -6,9 +6,14 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -24,11 +29,12 @@ import java.util.UUID;
 /**
  * How many of each craftable item the workshop's storage holds. The craftables are the results of the workshop's recipes, merged per result, see
  * {@link #results}. The counts are made in steps: each {@link #advance} looks at a budget of slots and resumes where it stopped, so a large storage
- * does not cost a tick. A scan is only kept while a board of the workshop is open, see {@link #open} and {@link #close}; the counts of the last
- * finished scan are what the board shows.
+ * does not cost a tick. A scan is only kept while a board of the workshop is open for some player, see {@link #open} and {@link #close}; the counts of
+ * the last finished scan are what the board shows. After a scan finishes, the next one waits {@link #RESCAN_PAUSE_TICKS} ticks.
  * <p>
  * The counts only cover the containers the workshop's golems are linked to, through the first loaded golem of the storage. A scan that has no golem to
- * read the links from finishes with zero counts.
+ * read the links from finishes with zero counts. Containers that are linked but whose chunk is not loaded are not counted: they are reported as
+ * {@link #unreachable}.
  */
 public final class CraftableCounts {
 
@@ -36,6 +42,11 @@ public final class CraftableCounts {
      * The most slots one {@link #advance} looks at for one workshop, unless the caller gives a smaller budget.
      */
     public static final int DEFAULT_BUDGET = 256;
+
+    /**
+     * Ticks a workshop waits after a finished scan before it scans again.
+     */
+    public static final int RESCAN_PAUSE_TICKS = 40;
 
     /**
      * One craftable and how many the storage holds of it.
@@ -47,19 +58,30 @@ public final class CraftableCounts {
     }
 
     /**
+     * A finished scan: the counts, and how many linked containers were not loaded, so not counted.
+     *
+     * @param counts      one per craftable
+     * @param unreachable how many linked containers have an unloaded chunk
+     */
+    public record Finished(List<Count> counts, int unreachable) {
+    }
+
+    /**
      * A scan in progress: the containers it reads, its cursor, and the counts it has so far.
      */
     private static final class Scan {
         private final List<ItemStack> results;
         private final List<StorageItems.StorageContainer> containers;
         private final int[] partial;
+        private final int unreachable;
         private int container;
         private int slot;
 
-        private Scan(List<ItemStack> results, List<StorageItems.StorageContainer> containers) {
+        private Scan(List<ItemStack> results, List<StorageItems.StorageContainer> containers, int unreachable) {
             this.results = results;
             this.containers = containers;
             this.partial = new int[results.size()];
+            this.unreachable = unreachable;
         }
 
         private boolean done() {
@@ -67,9 +89,13 @@ public final class CraftableCounts {
         }
     }
 
+    /**
+     * The viewers of each open workshop: a board is counted while at least one player has it open.
+     */
+    private static final Map<UUID, Set<UUID>> VIEWERS = new HashMap<>();
     private static final Map<UUID, Scan> SCANS = new HashMap<>();
-    private static final Map<UUID, List<Count>> FINISHED = new HashMap<>();
-    private static final Set<UUID> OPEN = new HashSet<>();
+    private static final Map<UUID, Finished> FINISHED = new HashMap<>();
+    private static final Map<UUID, Integer> PAUSES = new HashMap<>();
 
     private CraftableCounts() {
     }
@@ -99,57 +125,131 @@ public final class CraftableCounts {
     }
 
     /**
-     * Marks a board of the workshop as open: its counts are kept up to date by {@link #advance}. Opening an open board does nothing.
+     * Marks a board of the workshop as open for a player: the workshop is counted while any player has it open. Opening it again for the same player
+     * does nothing.
      */
-    public static void open(UUID workshop) {
-        OPEN.add(workshop);
+    public static void open(UUID workshop, UUID viewer) {
+        VIEWERS.computeIfAbsent(workshop, id -> new HashSet<>()).add(viewer);
     }
 
     /**
-     * Marks the board as closed: its scan and its counts are dropped, so nothing counts while no board is open.
+     * Marks the board as closed for a player. When no player has it open any more, its scan and its counts are dropped, so nothing counts while no
+     * board is open.
      */
-    public static void close(UUID workshop) {
-        OPEN.remove(workshop);
+    public static void close(UUID workshop, UUID viewer) {
+        Set<UUID> viewers = VIEWERS.get(workshop);
+        if (viewers == null) {
+            return;
+        }
+
+        viewers.remove(viewer);
+        if (viewers.isEmpty()) {
+            drop(workshop);
+        }
+    }
+
+    /**
+     * Closes every board the player had open: called when the player logs out, so a stale viewer never keeps a workshop counted.
+     */
+    public static void forget(UUID viewer) {
+        for (UUID workshop : List.copyOf(VIEWERS.keySet())) {
+            close(workshop, viewer);
+        }
+    }
+
+    /**
+     * Drops every scan, count and viewer: called when the server stops, so a later world starts clean.
+     */
+    public static void clear() {
+        VIEWERS.clear();
+        SCANS.clear();
+        FINISHED.clear();
+        PAUSES.clear();
+    }
+
+    private static void drop(UUID workshop) {
+        VIEWERS.remove(workshop);
         SCANS.remove(workshop);
         FINISHED.remove(workshop);
+        PAUSES.remove(workshop);
     }
 
     /**
-     * @return true if a board of the workshop is open
+     * @return true if a board of the workshop is open for some player
      */
     public static boolean isOpen(UUID workshop) {
-        return OPEN.contains(workshop);
+        Set<UUID> viewers = VIEWERS.get(workshop);
+        return viewers != null && !viewers.isEmpty();
     }
 
     /**
      * Advances the scan of every open workshop by up to {@code budget} slots. Workshops that are not open, and workshops that are gone, are skipped.
+     * A workshop whose scan has just finished waits {@link #RESCAN_PAUSE_TICKS} ticks before the next scan starts.
      */
     public static void advance(ServerLevel level, int budget) {
-        for (UUID workshop : List.copyOf(OPEN)) {
+        for (UUID workshop : List.copyOf(VIEWERS.keySet())) {
             Optional<Workshop> found = Workshops.of(level).get(workshop);
             if (found.isEmpty()) {
-                close(workshop);
+                drop(workshop);
                 continue;
             }
 
             Scan scan = SCANS.get(workshop);
             if (scan == null) {
+                int pause = PAUSES.getOrDefault(workshop, 0);
+                if (pause > 0) {
+                    PAUSES.put(workshop, pause - 1);
+                    continue;
+                }
                 scan = start(level, found.get());
                 SCANS.put(workshop, scan);
             }
+
             step(scan, Math.max(1, budget));
             if (scan.done()) {
-                FINISHED.put(workshop, counts(scan));
+                FINISHED.put(workshop, new Finished(counts(scan), scan.unreachable));
                 SCANS.remove(workshop);
+                PAUSES.put(workshop, RESCAN_PAUSE_TICKS);
             }
         }
+    }
+
+    /**
+     * The server tick hook: advances the scans of the open workshops, which live in the overworld's data, by the default budget.
+     */
+    public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        advance(server.overworld(), DEFAULT_BUDGET);
+    }
+
+    /**
+     * Drops every count when the server stops, see {@link #clear}.
+     */
+    public static void onServerStopped(ServerStoppedEvent event) {
+        clear();
+    }
+
+    /**
+     * Stops the player's viewing when they log out, see {@link #forget}.
+     */
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        forget(event.getEntity().getUUID());
     }
 
     /**
      * @return the counts of the last finished scan of the workshop, one per craftable; empty if no scan has finished yet
      */
     public static List<Count> counts(UUID workshop) {
-        return FINISHED.getOrDefault(workshop, List.of());
+        Finished finished = FINISHED.get(workshop);
+        return finished == null ? List.of() : finished.counts();
+    }
+
+    /**
+     * @return how many linked containers of the workshop were unloaded at the last finished scan, so not counted
+     */
+    public static int unreachable(UUID workshop) {
+        Finished finished = FINISHED.get(workshop);
+        return finished == null ? 0 : finished.unreachable();
     }
 
     /**
@@ -173,14 +273,20 @@ public final class CraftableCounts {
     private static Scan start(ServerLevel level, Workshop workshop) {
         List<ItemStack> results = results(level, workshop);
         List<StorageItems.StorageContainer> containers = new ArrayList<>();
+        int unreachable = 0;
         for (var golem : OrderAccounting.loadedGolems(level, workshop)) {
             Optional<Workplace> place = golem.getWorkplace(level);
             if (place.isPresent()) {
                 containers.addAll(CraftPlanning.linked(level, place.get()));
+                for (ContainerLink link : place.get().links()) {
+                    if (!level.isLoaded(link.pos())) {
+                        unreachable++;
+                    }
+                }
                 break;
             }
         }
-        return new Scan(results, containers);
+        return new Scan(results, containers, unreachable);
     }
 
     private static void step(Scan scan, int budget) {

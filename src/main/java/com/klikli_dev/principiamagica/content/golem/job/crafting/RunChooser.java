@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -139,6 +140,13 @@ public final class RunChooser {
      */
     public static void forgetAll() {
         CURSOR.clear();
+    }
+
+    /**
+     * Forgets every cursor when the server stops, see {@link #forgetAll}.
+     */
+    public static void onServerStopped(ServerStoppedEvent event) {
+        forgetAll();
     }
 
     /**
