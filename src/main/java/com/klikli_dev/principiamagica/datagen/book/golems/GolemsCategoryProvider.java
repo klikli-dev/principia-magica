@@ -85,6 +85,10 @@ y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
         var coffer = this.add(new CofferEntry(this).generate());
         this.layout().entry(coffer).at(4, 4);
         coffer.withParent(axiomOfStorage);
+
+        var claySeal = this.add(new ClaySealEntry(this).generate());
+        this.layout().entry(claySeal).at(4, 6);
+        claySeal.withParent(coffer);
     }
 
     @Override

@@ -958,6 +958,12 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_clay_seal",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_coffer"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_seshta",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_scribes_desk"

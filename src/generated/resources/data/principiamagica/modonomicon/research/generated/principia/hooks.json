@@ -398,6 +398,12 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_coffer",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_coffer_hook",
+    "trigger_target": "principiamagica:golems/coffer",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_scribes_desk",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_scribes_desk_hook",
     "trigger_target": "principiamagica:lost_knowledge/scribes_desk",
