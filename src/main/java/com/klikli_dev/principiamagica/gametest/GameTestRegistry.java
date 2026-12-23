@@ -572,6 +572,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BOXES_KEEP_PADDING =
             TEST_FUNCTIONS.register("seal_boxes_keep_padding", () -> SealLayoutGameTests::sealBoxesKeepPadding);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEMS_COLUMN_IS_CENTRED_AND_STACKED =
+            TEST_FUNCTIONS.register("seal_items_column_is_centred_and_stacked", () -> SealLayoutGameTests::sealItemsColumnIsCentredAndStacked);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ATTRIBUTE_COLUMNS_FIT_THEIR_BUTTONS =
             TEST_FUNCTIONS.register("seal_attribute_columns_fit_their_buttons", () -> SealLayoutGameTests::sealAttributeColumnsFitTheirButtons);
 
@@ -2970,6 +2973,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_PAGES_FIT_AND_DO_NOT_OVERLAP, environment, structure, 100, 0);
         registerTest(event, SEAL_TITLES_STOP_BEFORE_THEIR_BUTTONS, environment, structure, 100, 0);
         registerTest(event, SEAL_BOXES_KEEP_PADDING, environment, structure, 100, 0);
+        registerTest(event, SEAL_ITEMS_COLUMN_IS_CENTRED_AND_STACKED, environment, structure, 100, 0);
         registerTest(event, SEAL_ATTRIBUTE_COLUMNS_FIT_THEIR_BUTTONS, environment, structure, 100, 0);
         registerTest(event, SEAL_COLUMNS_ARE_BALANCED_AND_READABLE, environment, structure, 100, 0);
         registerTest(event, SEAL_REFERENCE_PANEL_FITS, environment, structure, 100, 0);

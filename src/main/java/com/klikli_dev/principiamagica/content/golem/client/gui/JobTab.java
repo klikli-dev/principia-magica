@@ -10,11 +10,11 @@ import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ItemIconWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
-import com.klikli_dev.codedefinedgui.api.widget.ToggleSwitch;
 import com.klikli_dev.codedefinedgui.api.widget.TooltipAreaWidget;
 import com.klikli_dev.codedefinedgui.api.widget.WrappedTextWidget;
 import com.klikli_dev.codedefinedgui.api.widget.tab.TabIcon;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
+import com.klikli_dev.principiamagica.client.gui.ToggleRow;
 import com.klikli_dev.principiamagica.content.Plurals;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.LinkRenderer;
@@ -72,7 +72,6 @@ final class JobTab extends GolemTab {
     private static final int ROW_TEXT_X = 34;
     private static final int GROUP_TEXT_X = 22;
     private static final int ROW_TEXT_GAP = 4;
-    private static final int SWITCH_MARGIN = 2;
     private static final int LABEL_MARGIN = 4;
     /**
      * The storage groups in the order they are listed, the same order as the stylus cycles them.
@@ -396,15 +395,7 @@ final class JobTab extends GolemTab {
      * Draws the option's name on the left and its switch on the right. The name is cut before the switch, never behind it.
      */
     private void renderOption(GuiGraphicsExtractor graphics, JobOption option, int index, int x, int y, int width, int height, boolean hovered, int textColor) {
-        Font font = Minecraft.getInstance().font;
-        int switchX = x + width - ToggleSwitch.WIDTH - SWITCH_MARGIN;
-        int switchY = y + (height - ToggleSwitch.HEIGHT) / 2;
-
-        String name = Component.translatable(option.translationKey()).getString();
-        String shown = font.plainSubstrByWidth(name, switchX - x - LABEL_MARGIN * 2);
-        graphics.text(font, shown, x + LABEL_MARGIN, y + (height - 8) / 2, textColor, false);
-
-        ToggleSwitch.extract(graphics, this.style, switchX, switchY, this.isOn(option), hovered);
+        ToggleRow.draw(graphics, this.style, Component.translatable(option.translationKey()), this.isOn(option), x, y, width, height, hovered, textColor);
     }
 
     private Component zoneText() {

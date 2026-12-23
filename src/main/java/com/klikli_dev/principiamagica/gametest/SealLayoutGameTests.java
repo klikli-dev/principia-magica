@@ -43,16 +43,15 @@ public class SealLayoutGameTests {
     /**
      * The sprite names the seal screen and its pages draw, all of them through {@link GuiStyles#sprite(String)}.
      */
-    private static final List<String> SPRITES = List.of("button", "button_hover", "button_disabled", "button_selected", "icon_attributes",
-            "icon_contents", "icon_items", "inset", "inventory_panel", "panel", "slot");
+    private static final List<String> SPRITES = List.of("button", "button_hover", "button_disabled", "icon_attributes",
+            "icon_contents", "icon_items", "inset", "inventory_panel", "panel", "slot", "toggle_on", "toggle_off", "toggle_on_hover", "toggle_off_hover");
 
     /**
      * The parts of each page, in content coordinates. Every one must sit in the content area and must not overlap its siblings.
      */
     private static final Box TITLE = new Box(0, 0, SealLayout.TITLE_WIDTH, SealLayout.BUTTON_HEIGHT);
     private static final Box TAG_TITLE = new Box(0, 0, SealLayout.BACK_BUTTON.x() - SealLayout.PAD, SealLayout.BUTTON_HEIGHT);
-    private static final List<Box> ITEMS_PAGE = List.of(TITLE, SealLayout.ITEMS_ALLOW, SealLayout.ITEMS_DENY, SealLayout.ITEMS_RESPECT,
-            SealLayout.ITEMS_IGNORE, SealLayout.GRID_INSET, SealLayout.ITEMS_HINT);
+    private static final List<Box> ITEMS_PAGE = List.of(TITLE, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET, SealLayout.ITEMS_HINT);
     private static final List<Box> TAG_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ICON_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ATTRIBUTES_PAGE = List.of(TITLE, SealLayout.ATTRIBUTE_MODE, SealLayout.REFERENCE_PANEL,
@@ -135,7 +134,36 @@ public class SealLayoutGameTests {
                 "The entry grid should keep " + SealLayout.PAD + " pixels on every side, it has left " + left + ", top " + top + ", right " + right
                         + ", bottom " + bottom);
 
-        helper.assertTrue(SealLayout.ITEMS_HINT.y() - inset.bottom() >= SealLayout.PAD, "The items hint should keep a pad under the entry grid");
+        helper.assertTrue(SealLayout.ITEMS_HINT.y() - SealLayout.OPTIONS_INSET.bottom() >= SealLayout.PAD,
+                "The items hint should keep a pad under the switches");
+        helper.succeed();
+    }
+
+    /**
+     * The Items page is one centred column as wide as the grid's inset: the grid inset starts under the title band with a pad, the switches' inset
+     * sits a pad under the grid and keeps two pixels of padding around two 16 pixel rows, and the hint runs to the content's bottom in two lines.
+     */
+    public static void sealItemsColumnIsCentredAndStacked(GameTestHelper helper) {
+        Box grid = SealLayout.GRID_INSET;
+        Box options = SealLayout.OPTIONS_INSET;
+        helper.assertTrue(grid.y() == SealLayout.TITLE_BAND.bottom() + SealLayout.PAD, "The grid inset should sit a pad under the title band, it is at " + grid.y());
+        helper.assertTrue(grid.bottom() == 60, "The grid inset should end at 60, it ends at " + grid.bottom());
+        helper.assertTrue(options.x() == grid.x() && options.width() == grid.width() && grid.width() == 170,
+                "The switches' inset should be as wide as the grid's inset, 170 pixels, it is " + options.width());
+        helper.assertTrue(options.x() * 2 + options.width() == SealLayout.CONTENT_WIDTH, "The column should be centred in the content");
+        helper.assertTrue(options.y() == 64 && options.height() == 36 && options.bottom() == 100,
+                "The switches' inset should sit at 64 and be 36 high, it is at " + options.y() + " with height " + options.height());
+
+        Box list = SealLayout.OPTIONS_LIST;
+        helper.assertTrue(list.x() - options.x() == SealLayout.OPTION_PAD && options.right() - list.right() == SealLayout.OPTION_PAD
+                        && list.y() - options.y() == SealLayout.OPTION_PAD && options.bottom() - list.bottom() == SealLayout.OPTION_PAD,
+                "The switch rows should keep " + SealLayout.OPTION_PAD + " pixels of padding inside their inset");
+        helper.assertTrue(list.height() == 2 * SealLayout.OPTION_ROW_HEIGHT && SealLayout.OPTION_ROW_HEIGHT == 16,
+                "The two switch rows should be 16 pixels each");
+
+        Box hint = SealLayout.ITEMS_HINT;
+        helper.assertTrue(hint.y() == 104 && hint.height() == 2 * SealLayout.TEXT_HEIGHT && hint.bottom() == SealLayout.CONTENT_HEIGHT,
+                "The hint should run in two lines from 104 to the content's bottom, it is " + hint);
         helper.succeed();
     }
 
@@ -238,8 +266,7 @@ public class SealLayoutGameTests {
      * with a tooltip, so this is a floor, not a fit.
      */
     public static void sealButtonsFitTheirBoxes(GameTestHelper helper) {
-        List<Box> buttons = List.of(SealLayout.BACK_BUTTON, SealLayout.ITEMS_ALLOW, SealLayout.ITEMS_DENY, SealLayout.ITEMS_RESPECT,
-                SealLayout.ITEMS_IGNORE, SealLayout.ATTRIBUTE_MODE, SealLayout.CANDIDATE_ADD, SealLayout.CANDIDATE_NOT,
+        List<Box> buttons = List.of(SealLayout.BACK_BUTTON, SealLayout.ATTRIBUTE_MODE, SealLayout.CANDIDATE_ADD, SealLayout.CANDIDATE_NOT,
                 SealLayout.RULE_INVERT, SealLayout.RULE_REMOVE, SealLayout.RULE_CLEAR);
         for (Box button : buttons) {
             helper.assertTrue(button.height() == SealLayout.BUTTON_HEIGHT, "A button should be " + SealLayout.BUTTON_HEIGHT + " pixels tall: " + button);

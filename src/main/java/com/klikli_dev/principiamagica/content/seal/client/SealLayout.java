@@ -126,18 +126,7 @@ public final class SealLayout {
      */
     public static final int PICKER_X = PAGE_INNER.x() + (PAGE_INNER.width() - PICKER_WIDTH) / 2;
 
-    // --- Items: the options of the library's list filter, the entry grid, and a line of hint
-
-    /**
-     * The options row under the title: Allow and Deny, then Respect data and Ignore data. Each pair is one radio group.
-     */
-    public static final int ITEMS_OPTION_WIDTH = 60;
-    public static final int ITEMS_OPTION_GAP = 4;
-    public static final int ITEMS_OPTION_PAIR_GAP = 10;
-    public static final Box ITEMS_ALLOW = new Box(0, 16, ITEMS_OPTION_WIDTH, BUTTON_HEIGHT);
-    public static final Box ITEMS_DENY = new Box(ITEMS_ALLOW.right() + ITEMS_OPTION_GAP, 16, ITEMS_OPTION_WIDTH, BUTTON_HEIGHT);
-    public static final Box ITEMS_RESPECT = new Box(ITEMS_DENY.right() + ITEMS_OPTION_PAIR_GAP, 16, ITEMS_OPTION_WIDTH, BUTTON_HEIGHT);
-    public static final Box ITEMS_IGNORE = new Box(ITEMS_RESPECT.right() + ITEMS_OPTION_GAP, 16, ITEMS_OPTION_WIDTH, BUTTON_HEIGHT);
+    // --- Items: the entry grid, the two switches of the library's list filter, and a hint. One centred column, as wide as the grid's inset.
 
     public static final int GRID_COLUMNS = 9;
     public static final int GRID_ROWS = 2;
@@ -145,11 +134,27 @@ public final class SealLayout {
     public static final int GRID_WIDTH = GRID_COLUMNS * SLOT;
     public static final int GRID_HEIGHT = GRID_ROWS * SLOT;
     /**
-     * The inset of the entry grid, with {@link #PAD} pixels around the slots on all four sides.
+     * The inset of the entry grid, with {@link #PAD} pixels around the slots on all four sides. It is centred, and sits under the title band.
      */
-    public static final Box GRID_INSET = new Box((CONTENT_WIDTH - GRID_WIDTH - 2 * PAD) / 2, 34, GRID_WIDTH + 2 * PAD, GRID_HEIGHT + 2 * PAD);
+    public static final Box GRID_INSET = new Box((CONTENT_WIDTH - GRID_WIDTH - 2 * PAD) / 2, TITLE_BAND.bottom() + PAD, GRID_WIDTH + 2 * PAD,
+            GRID_HEIGHT + 2 * PAD);
     public static final int GRID_X = GRID_INSET.x() + PAD;
     public static final int GRID_Y = GRID_INSET.y() + PAD;
+
+    /**
+     * The padding of the options inset, and the height of a row of it: one switch row each, the golem's list rows.
+     */
+    public static final int OPTION_PAD = 2;
+    public static final int OPTION_ROW_HEIGHT = 16;
+    /**
+     * The inset of the two switches, under the grid, as wide as the grid's inset. It is {@link #OPTION_PAD} pixels of padding around two rows.
+     */
+    public static final Box OPTIONS_INSET = new Box(GRID_INSET.x(), GRID_INSET.bottom() + PAD, GRID_INSET.width(), 2 * OPTION_ROW_HEIGHT + 2 * OPTION_PAD);
+    /**
+     * The rows of the switches, inside the inset.
+     */
+    public static final Box OPTIONS_LIST = new Box(OPTIONS_INSET.x() + OPTION_PAD, OPTIONS_INSET.y() + OPTION_PAD, OPTIONS_INSET.width() - 2 * OPTION_PAD,
+            2 * OPTION_ROW_HEIGHT);
 
     /**
      * @return the content-relative x of the entry grid's slot with the index, which fills the grid row by row
@@ -166,9 +171,10 @@ public final class SealLayout {
     }
 
     /**
-     * The hint under the entry grid: how a slot is set and cleared. It may wrap onto two lines.
+     * The hint under the switches: how a slot is set and cleared. It spans the content width and may wrap onto two lines, which end exactly at the
+     * content's bottom.
      */
-    public static final Box ITEMS_HINT = new Box(0, GRID_INSET.bottom() + PAD, CONTENT_WIDTH, 2 * TEXT_HEIGHT + 2);
+    public static final Box ITEMS_HINT = new Box(0, OPTIONS_INSET.bottom() + PAD, CONTENT_WIDTH, 2 * TEXT_HEIGHT);
 
     // --- Attributes: the reference panel with the display choice, then the candidate column and the rule column
 
