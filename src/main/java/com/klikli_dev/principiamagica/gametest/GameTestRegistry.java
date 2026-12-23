@@ -447,6 +447,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("shared_imprint_paste_disconnects", () -> SharedStorageGameTests::sharedImprintPasteDisconnects);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_STYLUS_SNEAK_REMOVES_STORAGE_LINK =
             TEST_FUNCTIONS.register("shared_stylus_sneak_removes_storage_link", () -> SharedStorageGameTests::sharedStylusSneakRemovesStorageLink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_MEMBER_COUNT_FOLLOWS_JOIN_LEAVE_DEATH_AND_PLACEMENT =
+            TEST_FUNCTIONS.register("shared_member_count_follows_join_leave_death_and_placement", () -> SharedStorageGameTests::sharedMemberCountFollowsJoinLeaveDeathAndPlacement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_EMPTY_STORAGE_IS_DELETED =
+            TEST_FUNCTIONS.register("shared_empty_storage_is_deleted", () -> SharedStorageGameTests::sharedEmptyStorageIsDeleted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_PLACED_AFTER_DELETE_FALLS_BACK_TO_COPY =
+            TEST_FUNCTIONS.register("shared_placed_after_delete_falls_back_to_copy", () -> SharedStorageGameTests::sharedPlacedAfterDeleteFallsBackToCopy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_MENU_DATA_UPDATES_AFTER_EDIT_THROUGH_OTHER_MEMBER =
+            TEST_FUNCTIONS.register("shared_menu_data_updates_after_edit_through_other_member", () -> SharedStorageGameTests::sharedMenuDataUpdatesAfterEditThroughOtherMember);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_LEAVE_BUTTON_ACTION =
+            TEST_FUNCTIONS.register("shared_leave_button_action", () -> SharedStorageGameTests::sharedLeaveButtonAction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_OTHER_DIMENSION_MEMBER_DOES_NOT_TOUCH_CONTAINERS =
+            TEST_FUNCTIONS.register("shared_other_dimension_member_does_not_touch_containers", () -> SharedStorageGameTests::sharedOtherDimensionMemberDoesNotTouchContainers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RESERVATION_OF_DEAD_GOLEM_EXPIRES =
+            TEST_FUNCTIONS.register("reservation_of_dead_golem_expires", () -> SharedStorageGameTests::reservationOfDeadGolemExpires);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_STORAGE_CODEC_ROUND_TRIP =
+            TEST_FUNCTIONS.register("shared_storage_codec_round_trip", () -> SharedStorageGameTests::sharedStorageCodecRoundTrip);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_STORAGE_CODEC_LOADS_OLD_FORMAT =
+            TEST_FUNCTIONS.register("shared_storage_codec_loads_old_format", () -> SharedStorageGameTests::sharedStorageCodecLoadsOldFormat);
 
     // --- Lumberjack ---
 
@@ -2433,6 +2451,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SHARED_TWO_MEMBERS_EMPTY_ONE_CATCH_ALL, environment, structure, 800, 0);
         registerTest(event, SHARED_IMPRINT_PASTE_DISCONNECTS, environment, structure, 40, 0);
         registerTest(event, SHARED_STYLUS_SNEAK_REMOVES_STORAGE_LINK, environment, structure, 40, 0);
+        registerTest(event, SHARED_MEMBER_COUNT_FOLLOWS_JOIN_LEAVE_DEATH_AND_PLACEMENT, environment, structure, 80, 0);
+        registerTest(event, SHARED_EMPTY_STORAGE_IS_DELETED, environment, structure, 60, 0);
+        registerTest(event, SHARED_PLACED_AFTER_DELETE_FALLS_BACK_TO_COPY, environment, structure, 60, 0);
+        registerTest(event, SHARED_MENU_DATA_UPDATES_AFTER_EDIT_THROUGH_OTHER_MEMBER, environment, structure, 40, 0);
+        registerTest(event, SHARED_LEAVE_BUTTON_ACTION, environment, structure, 40, 0);
+        registerTest(event, SHARED_OTHER_DIMENSION_MEMBER_DOES_NOT_TOUCH_CONTAINERS, environment, structure, 40, 0);
+        registerTest(event, RESERVATION_OF_DEAD_GOLEM_EXPIRES, environment, structure, 80, 0);
+        registerTest(event, SHARED_STORAGE_CODEC_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, SHARED_STORAGE_CODEC_LOADS_OLD_FORMAT, environment, structure, 40, 0);
     }
 
     private static void registerLibationTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
