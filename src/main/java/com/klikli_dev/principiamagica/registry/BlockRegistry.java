@@ -6,6 +6,10 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlock;
+import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeBlock;
+import com.klikli_dev.principiamagica.content.libation.incense.CenserBlock;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
@@ -17,6 +21,8 @@ import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
+import com.klikli_dev.principiamagica.content.soil.BlackEarthBlock;
+import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlock;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
@@ -27,6 +33,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.WabetBasinBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -179,6 +186,57 @@ public class BlockRegistry {
                     .sound(SoundType.STONE)
                     .noOcclusion()
                     .forceSolidOn());
+
+    public static final DeferredBlock<GlazedLampBlock> GLAZED_LAMP = BLOCKS.registerBlock("glazed_lamp", GlazedLampBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(HARDNESS, 4.2F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion()
+                    .lightLevel(GlazedLampBlock::emittedLight));
+
+    public static final DeferredBlock<CenserBlock> CENSER = BLOCKS.registerBlock("censer", CenserBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 6 : 0));
+
+    public static final DeferredBlock<SeepJarBlock> SEEP_JAR = BLOCKS.registerBlock("seep_jar", SeepJarBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GREEN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion());
+
+    public static final DeferredBlock<PrincipleGaugeBlock> PRINCIPLE_GAUGE = BLOCKS.registerBlock("principle_gauge", PrincipleGaugeBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .forceSolidOn());
+
+    /**
+     * Black earth, Kemet soil: dirt imbued with Loam. A hoe tills it into {@link BlackEarthFarmlandBlock}.
+     */
+    public static final DeferredBlock<BlackEarthBlock> BLACK_EARTH = BLOCKS.registerBlock("black_earth", BlackEarthBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DIRT)
+                    .strength(0.5F)
+                    .sound(SoundType.GRAVEL));
+
+    /**
+     * Farmland tilled from black earth. Unlike vanilla farmland it has its own item, so it can be placed directly from the
+     * creative tab and shows in JEI; broken, it still drops black earth.
+     */
+    public static final DeferredBlock<BlackEarthFarmlandBlock> BLACK_EARTH_FARMLAND = BLOCKS.registerBlock("black_earth_farmland", BlackEarthFarmlandBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DIRT)
+                    .strength(0.6F)
+                    .sound(SoundType.GRAVEL)
+                    .randomTicks());
 
     /**
      * Storage block of brass ingots, with the strength and sound of an iron block. It needs a pickaxe to drop.

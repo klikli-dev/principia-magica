@@ -21,7 +21,8 @@ public class SettlingEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "what is left alone sinks and stills");
-        this.notebookPage("notebook", "how libations settle over time");
+        this.notebookPage("notebook", "How libations settle over time: when a libation joins another, the addition arrives at the end of the base, and if the meeting links are the same principle their multiplicities stack; adjacent links of one principle always merge into one. No Ka is lost by joining, and an unsettled offering (rotten flesh, Sap then Ash) settles its own links the same way when it dissolves.");
+        this.notebookPage("opposed", "Opposed principles do not annul: they sit side by side in the chain and keep their Ka, inert at this tier, though a vessel union refuses them. Only a vessel's operation dissipates Ka, never settling itself.");
     }
 
     @Override

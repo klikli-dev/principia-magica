@@ -1,0 +1,31 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:glaze"
+    },
+    {
+      "multiplicity": 2,
+      "principle": "principiamagica:ash"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 200
+  },
+  "input": "principiamagica:clay_lamp",
+  "result": {
+    "components": {
+      "principiamagica:imbuement": {
+        "links": [
+          {
+            "multiplicity": 2,
+            "principle": "principiamagica:ash"
+          }
+        ]
+      }
+    },
+    "id": "principiamagica:glazed_lamp"
+  },
+  "time": 200
+}

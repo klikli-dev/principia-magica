@@ -22,11 +22,11 @@ public class ClayPhialEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a small vessel for carrying a libation");
-        this.notebookPage("notebook", "drawing a libation into a phial and pouring it out again");
+        this.notebookPage("notebook", "A clay phial carries 250 mB of one libation and stacks to 16 when empty or identically filled. Right-click a slab, trough or vessel to fill from it or pour into it; sneak-right-click tops the phial up from the container.");
         this.craftingTab("recipe", "Unfired Clay Phial", "unfired_clay_phial");
-        this.smeltingTab("recipe_smelting", "Clay Phial", "smelting/clay_phial");
-        this.campfireTab("recipe_campfire", "Clay Phial", "campfire/clay_phial");
-        this.dryingTab("recipe_drying", "Clay Phial", "drying/clay_phial", ItemRegistry.CLAY_PHIAL.get());
+        this.recipesTab("recipe_firing", "Firing the Clay Phial", ItemRegistry.CLAY_PHIAL.get(),
+                "smelting/clay_phial", "campfire/clay_phial", "drying/clay_phial");
+        this.notebookPage("firing", "Craft unfired phials from clay balls, then fire one: smelt it, campfire-cook it, or dry it on a drying slab in the light; all three give the same phial.");
     }
 
     @Override

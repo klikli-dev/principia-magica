@@ -22,9 +22,10 @@ public class ImbuingTroughEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "pouring a libation over a thing");
-        this.notebookPage("notebook", "items in the trough take on the poured libation");
+        this.notebookPage("notebook", "Pour a libation into the trough (it holds one chain within the usual vessel limits) and place one item in it: the item imbues in 200 ticks only if the libation is the exact chain of its recipe, link by link; any other chain crafts nothing and the item waits. Crystallisation also runs here (see Crystallisation).");
+        this.notebookPage("kiln", "A lit Kiln Lamp (a Glazed Lamp with Ash) within 4 blocks speeds up both the imbuing and the crystallisation by 25% per Ash, up to twice as fast. Crystallisation still needs light.");
         this.craftingTab("recipe", "Imbuing Trough", "imbuing_trough");
-        this.notebookPage("cost", "what an imbuing costs in Ka, and the modifiers it leaves");
+        this.notebookPage("cost", "Each imbuing spends Ka from the libation: a fixed price per item (50 to 250 Ka for the base works, scaled up with the weight of longer variant chains), or 50 Ka per restored charge for the seeking scarab. The result waits in the output slot until it is taken.");
     }
 
     @Override

@@ -1,0 +1,22 @@
+{
+  "anchor": "more",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "minecraft:packed_mud"
+  },
+  "id": "recipe_packed_mud",
+  "page": {
+    "type": "principiamagica:drying_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_packed_mud",
+    "recipe_id_1": "principiamagica:drying/mud"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.drying_slab.tab.recipe_packed_mud.title"
+  }
+}

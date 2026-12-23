@@ -21,11 +21,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, and the sparkles of each of them,
- * see {@link SightSparkles}. {@link SightSparkleRenderer} draws the sparkles, and this class ticks them.
+ * The state of the Sight glint: the suspicious blocks that glint through cover, see {@link SightGlintRule}, the ores the Silt perk senses, see
+ * {@link SightOres}, and the sparkles of each of them, see {@link SightSparkles}. {@link SightSparkleRenderer} draws the sparkles, and this class
+ * ticks them.
  * <p>
- * The scan is incremental and cached. Each client tick checks a budget of blocks from a cube around the player, the sweep, and keeps the
- * glints it finds. A sweep of the cube takes {@code volume / budget} ticks, so a block change is seen within one sweep, without a hook on
+ * The scan is incremental and cached. Each client tick spends a budget on section palettes and on blocks of matching sections from a cube
+ * around the player, the sweep, see {@link SightGlintRule.Scanner}, and keeps the glints it finds. Sections whose palette holds no suspicious
+ * block, air-only sections, and unloaded chunks are skipped whole, and any glint stored in a skipped section is retired, so no stale glint
+ * lingers there. A sweep of the cube takes a number of ticks set by the budget, so a block change is seen within one sweep, without a hook on
  * block updates. Nothing is scanned unless the Sight is active, and a radius of zero turns the glint off.
  * <p>
  * A glint that is lost, by a block change, by leaving the cube, or by the Sight ending, is not removed at once. It is retired and fades out over
@@ -52,6 +55,12 @@ public final class SightGlints {
     private static final Map<BlockPos, Glint> GLINTS = new HashMap<>();
 
     /**
+     * The glints of the sensed ores, fed in by {@link SightOres} at each of its scans, see {@link #setOreGlints}. Drawn and faded like the
+     * suspicious glints, only warm-tinted, see {@link SightSparkleRenderer}.
+     */
+    private static final Map<BlockPos, Glint> ORE_GLINTS = new HashMap<>();
+
+    /**
      * The glints that are fading out: lost, but not yet gone.
      */
     private static final List<Glint> RETIRING = new ArrayList<>();
@@ -68,7 +77,46 @@ public final class SightGlints {
      */
     private static int sweepRadius;
     private static BlockPos sweepCentre = BlockPos.ZERO;
-    private static int sweepCursor;
+    private static SightGlintRule.Scanner sweepScanner;
+
+    /**
+     * Reconciles each visited block with the suspicious glints, and retires the glints of each skipped section: an ore
+     * mined or a suspicious block dug away leaves its section palette without a match, and the stored glint must fade
+     * even though its blocks are no longer visited.
+     */
+    private static final SightGlintRule.Visitor GLINT_VISITOR = new SightGlintRule.Visitor() {
+        @Override
+        public void visit(BlockPos.MutableBlockPos pos, boolean glints) {
+            if (glints) {
+                if (!GLINTS.containsKey(pos)) {
+                    BlockPos target = pos.immutable();
+                    GLINTS.put(target, new Glint(target));
+                }
+            } else {
+                Glint lost = GLINTS.remove(pos);
+                if (lost != null) {
+                    retire(lost);
+                }
+            }
+        }
+
+        @Override
+        public void skipped(int sectionX, int sectionY, int sectionZ) {
+            if (GLINTS.isEmpty()) {
+                return;
+            }
+            Iterator<Glint> glints = GLINTS.values().iterator();
+            while (glints.hasNext()) {
+                Glint glint = glints.next();
+                BlockPos target = glint.target;
+                if ((target.getX() >> 4) == sectionX && (target.getY() >> 4) == sectionY
+                        && (target.getZ() >> 4) == sectionZ) {
+                    glints.remove();
+                    retire(glint);
+                }
+            }
+        }
+    };
 
     private SightGlints() {
     }
@@ -78,10 +126,11 @@ public final class SightGlints {
      */
     public static void reset() {
         GLINTS.clear();
+        ORE_GLINTS.clear();
         RETIRING.clear();
         frameCount = 0;
         sweepRadius = 0;
-        sweepCursor = 0;
+        sweepScanner = null;
     }
 
     /**
@@ -92,8 +141,38 @@ public final class SightGlints {
             retire(glint);
         }
         GLINTS.clear();
+        for (Glint glint : ORE_GLINTS.values()) {
+            retire(glint);
+        }
+        ORE_GLINTS.clear();
         sweepRadius = 0;
-        sweepCursor = 0;
+        sweepScanner = null;
+    }
+
+    /**
+     * Reconciles the ore glints with one scan of the ore sense, see {@link SightOres}: an ore that is new gets a glint, which fades in, and an
+     * ore the scan no longer reports, by being mined, by leaving the radius, or by the perk ending, is retired and fades out. Called at each scan,
+     * so a mined or placed ore is seen at the next scan.
+     *
+     * @param positions the sensed ores of the scan, nearest first.
+     */
+    public static void setOreGlints(List<BlockPos> positions) {
+        // The scan reports at most a frameful of ores, so a plain contains over its list needs no set allocation, and
+        // clearing an empty map is a no-op.
+        Iterator<Glint> ores = ORE_GLINTS.values().iterator();
+        while (ores.hasNext()) {
+            Glint glint = ores.next();
+            if (!positions.contains(glint.target)) {
+                ores.remove();
+                retire(glint);
+            }
+        }
+        for (BlockPos pos : positions) {
+            if (!ORE_GLINTS.containsKey(pos)) {
+                BlockPos target = pos.immutable();
+                ORE_GLINTS.put(target, new Glint(target, true));
+            }
+        }
     }
 
     /**
@@ -115,22 +194,39 @@ public final class SightGlints {
         ClientLevel level = minecraft.level;
         LocalPlayer player = minecraft.player;
         if (level == null || player == null) {
-            reset();
+            if (hasAnyGlint() || sweepScanner != null || frameCount != 0) {
+                reset();
+            }
+            return;
+        }
+
+        if (!ClientSight.isActive()) {
+            retireAndFadeOut(player);
+            return;
+        }
+        int radius = ClientConfig.SIGHT_GLINT_RADIUS.get();
+        if (radius <= 0) {
+            retireAndFadeOut(player);
             return;
         }
 
         BlockPos playerPos = player.blockPosition();
-        int radius = ClientConfig.SIGHT_GLINT_RADIUS.get();
-        if (!ClientSight.isActive() || radius <= 0) {
+        if (radius != sweepRadius) {
             retireAll();
-        } else {
-            if (radius != sweepRadius) {
-                retireAll();
-                sweepRadius = radius;
-                sweepCentre = playerPos;
-            }
-            sweep(level, playerPos, ClientConfig.SIGHT_GLINT_BUDGET.get());
+            sweepRadius = radius;
+            sweepCentre = playerPos.immutable();
+            sweepScanner = new SightGlintRule.Scanner(sweepCentre, radius);
+        } else if (sweepScanner == null) {
+            sweepCentre = playerPos.immutable();
+            sweepScanner = new SightGlintRule.Scanner(sweepCentre, radius);
+        } else if (!inCube(playerPos, sweepCentre, sweepRadius)) {
+            // The player drifted out of the cube being swept: restart the sweep around the player instead of waiting
+            // for the wrap, and retire the glints the new cube no longer covers.
+            sweepCentre = playerPos.immutable();
+            sweepScanner.reset(sweepCentre, sweepRadius);
+            retireOutsideCube(sweepCentre, sweepRadius);
         }
+        sweep(level, playerPos, ClientConfig.SIGHT_GLINT_BUDGET.get());
 
         fade();
         selectFrames(playerPos);
@@ -138,37 +234,54 @@ public final class SightGlints {
     }
 
     /**
-     * Checks up to {@code budget} blocks of the cube around the sweep centre, and records or forgets their glint. When the cube is done, the next
-     * sweep starts around the player, and glints that lie outside the new cube are retired.
+     * @return true if any glint is live or fading out.
+     */
+    private static boolean hasAnyGlint() {
+        return !GLINTS.isEmpty() || !ORE_GLINTS.isEmpty() || !RETIRING.isEmpty();
+    }
+
+    /**
+     * The inactive path: retire every live glint once, then advance the fade-out of the retiring ones. When nothing is
+     * stored and nothing is retiring, returns without touching the config, the player position, or any collection, so an
+     * inactive tick allocates nothing and loops over nothing.
+     */
+    private static void retireAndFadeOut(LocalPlayer player) {
+        if (!GLINTS.isEmpty() || !ORE_GLINTS.isEmpty()) {
+            retireAll();
+        } else {
+            sweepRadius = 0;
+            sweepScanner = null;
+        }
+        if (RETIRING.isEmpty()) {
+            frameCount = 0;
+            return;
+        }
+        BlockPos playerPos = player.blockPosition();
+        fade();
+        selectFrames(playerPos);
+        tickSparkles();
+    }
+
+    /**
+     * Spends up to {@code budget} section palettes and matching blocks of the cube around the sweep centre, and records
+     * or forgets their glint through {@link #GLINT_VISITOR}. When the cube is done, the next sweep starts around the
+     * player, and glints that lie outside the new cube are retired.
      */
     private static void sweep(ClientLevel level, BlockPos playerPos, int budget) {
-        int side = 2 * sweepRadius + 1;
-        int volume = side * side * side;
-        for (int step = 0; step < budget; step++) {
-            BlockPos pos = offset(sweepCentre, sweepCursor, side);
-            if (SightGlintRule.anchor(level, pos).isPresent()) {
-                if (!GLINTS.containsKey(pos)) {
-                    GLINTS.put(pos, new Glint(pos));
-                }
-            } else {
-                Glint lost = GLINTS.remove(pos);
-                if (lost != null) {
-                    retire(lost);
-                }
-            }
+        if (sweepScanner.advance(level, budget, GLINT_VISITOR)) {
+            sweepCentre = playerPos.immutable();
+            sweepScanner.reset(sweepCentre, sweepRadius);
+            retireOutsideCube(sweepCentre, sweepRadius);
+        }
+    }
 
-            sweepCursor++;
-            if (sweepCursor >= volume) {
-                sweepCursor = 0;
-                sweepCentre = playerPos;
-                Iterator<Glint> glints = GLINTS.values().iterator();
-                while (glints.hasNext()) {
-                    Glint glint = glints.next();
-                    if (!inCube(glint.target, playerPos, sweepRadius)) {
-                        glints.remove();
-                        retire(glint);
-                    }
-                }
+    private static void retireOutsideCube(BlockPos centre, int radius) {
+        Iterator<Glint> glints = GLINTS.values().iterator();
+        while (glints.hasNext()) {
+            Glint glint = glints.next();
+            if (!inCube(glint.target, centre, radius)) {
+                glints.remove();
+                retire(glint);
             }
         }
     }
@@ -186,6 +299,9 @@ public final class SightGlints {
         for (Glint glint : GLINTS.values()) {
             glint.fade = Math.min(1.0F, glint.fade + step);
         }
+        for (Glint glint : ORE_GLINTS.values()) {
+            glint.fade = Math.min(1.0F, glint.fade + step);
+        }
         for (int i = RETIRING.size() - 1; i >= 0; i--) {
             Glint glint = RETIRING.get(i);
             glint.fade -= step;
@@ -201,6 +317,9 @@ public final class SightGlints {
     private static void selectFrames(BlockPos playerPos) {
         frameCount = 0;
         for (Glint glint : GLINTS.values()) {
+            consider(glint, playerPos);
+        }
+        for (Glint glint : ORE_GLINTS.values()) {
             consider(glint, playerPos);
         }
         for (Glint glint : RETIRING) {
@@ -241,17 +360,6 @@ public final class SightGlints {
         }
     }
 
-    /**
-     * @return the block at the index of the cube, counted in x, then y, then z, from the corner at minus the radius.
-     */
-    private static BlockPos offset(BlockPos centre, int index, int side) {
-        int radius = (side - 1) / 2;
-        int x = index % side - radius;
-        int y = index / side % side - radius;
-        int z = index / (side * side) - radius;
-        return centre.offset(x, y, z);
-    }
-
     private static boolean inCube(BlockPos pos, BlockPos centre, int radius) {
         return Math.abs(pos.getX() - centre.getX()) <= radius
                 && Math.abs(pos.getY() - centre.getY()) <= radius
@@ -259,10 +367,16 @@ public final class SightGlints {
     }
 
     /**
-     * A suspicious block that glints, and how far it has faded in or out.
+     * A block that glints, and how far it has faded in or out. An ore glint is a sensed ore, see {@link SightOres}; a plain glint is a suspicious
+     * block, see {@link SightGlintRule}.
      */
     static final class Glint {
         final BlockPos target;
+
+        /**
+         * True for a sensed ore. The renderer tints ore sparkles warm, so they read apart from the suspicious glints.
+         */
+        final boolean ore;
 
         /**
          * The sparkles of the glint, see {@link SightSparkles}. Their pattern is a function of the block, so it is the same each time the glint is found.
@@ -280,7 +394,12 @@ public final class SightGlints {
         boolean retiring;
 
         Glint(BlockPos target) {
+            this(target, false);
+        }
+
+        Glint(BlockPos target, boolean ore) {
             this.target = target;
+            this.ore = ore;
             this.sparkles = new SightSparkles(target);
         }
     }

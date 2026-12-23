@@ -18,15 +18,18 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.datagen.lang.ENUSProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaGlobalLootModifierProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaBlockLootSubProvider;
+import com.klikli_dev.principiamagica.datagen.model.PrincipiaEquipmentAssetProvider;
 import com.klikli_dev.principiamagica.datagen.model.PrincipiaMagicaModelProvider;
 import com.klikli_dev.principiamagica.datagen.particle.PrincipiaMagicaParticleDescriptionProvider;
 import com.klikli_dev.principiamagica.datagen.research.PrincipiaResearch;
 import com.klikli_dev.principiamagica.datagen.recipe.CookingRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.ShapedRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.ShapelessRecipeProvider;
+import com.klikli_dev.principiamagica.datagen.recipe.OreKernelRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.PrincipleRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.sound.PrincipiaMagicaSoundDefinitionsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaBlockTagsProvider;
+import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaEntityTypeTagsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaItemTagsProvider;
 import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaStructureTagsProvider;
 import net.minecraft.core.RegistrySetBuilder;
@@ -48,6 +51,7 @@ public class PrincipiaMagicaDataGenerators {
         generator.addProvider(true, new PrincipiaMagicaBlockTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaItemTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaStructureTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new PrincipiaMagicaEntityTypeTagsProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new LootTableProvider(generator.getPackOutput(), Set.of(), List.of(
                 new LootTableProvider.SubProviderEntry(PrincipiaMagicaBlockLootSubProvider::new, LootContextParamSets.BLOCK)
         ), event.getLookupProvider()));
@@ -66,10 +70,12 @@ public class PrincipiaMagicaDataGenerators {
         //Important: the lang provider needs to be added after the book provider to process the texts added by the book provider
         generator.addProvider(true, new ENUSProvider(generator.getPackOutput(), langCache));
         generator.addProvider(true, new PrincipiaMagicaModelProvider(generator.getPackOutput()));
+        generator.addProvider(true, new PrincipiaEquipmentAssetProvider(generator.getPackOutput()));
         generator.addProvider(true, new ShapedRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new ShapelessRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new CookingRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipleRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new OreKernelRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaDataMapProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipiaMagicaGlobalLootModifierProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new DatapackBuiltinEntriesProvider(generator.getPackOutput(), event.getLookupProvider(),

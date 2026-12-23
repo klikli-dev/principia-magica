@@ -22,9 +22,10 @@ public class ScribesDeskEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the desk where the unfinished is finished");
-        this.notebookPage("notebook", "the two halves of the desk and what goes where");
+        this.notebookPage("notebook", "The Scribe's Desk has a papyrus slot, an offering slot and a seal slot. Place an unbound seshta papyrus in it and work on its gaps: every action is decided by what the offering slot holds.");
         this.craftingTab("recipe", "Scribe's Desk", "scribes_desk");
-        this.notebookPage("papyrus", "placing a papyrus on the desk");
+        this.notebookPage("papyrus", "Placing a papyrus shows its known principles, its open gaps and the readings that fit it. Select a gap first: sacrifices and pours probe only that gap, and a reading fills only the one place it fits that covers that gap.");
+        this.notebookPage("actions", "Sacrifice an item to probe the selected gap and consume it (profane items and repeat probes are refused, nothing consumed); pour a filled clay phial or a formula ostracon to fill what its chain fits at the selected gap, or probe it otherwise; spend a known reading to fill its fitting place for good. A cylinder seal in the seal slot probes every open gap at once instead.");
     }
 
     @Override

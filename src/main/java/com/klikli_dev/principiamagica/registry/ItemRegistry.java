@@ -19,11 +19,18 @@ import com.klikli_dev.principiamagica.content.golem.item.ImprintTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
+import com.klikli_dev.principiamagica.content.item.NatronPelletsItem;
+import com.klikli_dev.principiamagica.content.item.SandalsItem;
+import com.klikli_dev.principiamagica.content.item.UnguentSalveItem;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
+import com.klikli_dev.principiamagica.content.kernel.OreKernelItem;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
+import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.sight.KohlMakeupItem;
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
@@ -35,8 +42,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.equipment.ArmorType;
+import java.util.List;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -153,9 +163,51 @@ public class ItemRegistry {
     public static final DeferredItem<Item> NATRON = registerStackable("natron", MATERIAL_STACK_SIZE);
 
     /**
+     * Natron pellets, pressed with sugar: eaten, they wash out every harmful effect. Always edible and quick to eat.
+     */
+    public static final DeferredItem<NatronPelletsItem> NATRON_PELLETS = ITEMS.registerItem("natron_pellets", p -> new NatronPelletsItem(p
+            .food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build(),
+                    Consumable.builder().consumeSeconds(0.8F).build())));
+
+    /**
      * Pitch, imbued from charcoal with bitumen.
      */
     public static final DeferredItem<Item> PITCH = registerStackable("pitch", MATERIAL_STACK_SIZE);
+
+    /**
+     * A cake of pitch, pressed with charcoal: furnace fuel that burns four times as long as coal, also in the Fire Lift.
+     */
+    public static final DeferredItem<Item> PITCH_CAKE = registerStackable("pitch_cake", MATERIAL_STACK_SIZE);
+
+    /**
+     * Rotten flesh stiffened with natron: on the Drying Slab it dries into leather.
+     */
+    public static final DeferredItem<Item> SALTED_FLESH = registerStackable("salted_flesh", MATERIAL_STACK_SIZE);
+
+    /**
+     * Raw meat or fish stiffened with natron, not yet cured: on the Drying Slab it dries into cured meat.
+     */
+    public static final DeferredItem<Item> SALTED_MEAT = registerStackable("salted_meat", MATERIAL_STACK_SIZE);
+
+    /**
+     * Meat cured on the Drying Slab from salted meat: keeps well and eats well.
+     */
+    public static final DeferredItem<Item> CURED_MEAT = ITEMS.registerItem("cured_meat", p -> new Item(p
+            .food(new FoodProperties.Builder().nutrition(6).saturationModifier(1.0F).build())));
+
+    /**
+     * Unguent salve, imbued from honeycomb: heals the user and cures poison, or fully repairs the golems around a clicked one.
+     */
+    public static final DeferredItem<UnguentSalveItem> UNGUENT_SALVE = ITEMS.registerItem("unguent_salve", p -> new UnguentSalveItem(p
+            .stacksTo(16)
+            .component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(1.6F).build())));
+
+    /**
+     * Sandals, imbued from leather boots with a Sap chain: leather protection, a little speed of their own, and more speed, step
+     * height and softer falls from the extra principles of their imbuement, see {@link SandalsItem}.
+     */
+    public static final DeferredItem<SandalsItem> SANDALS = ITEMS.registerItem("sandals",
+            p -> new SandalsItem(p.humanoidArmor(SandalsItem.MATERIAL, ArmorType.BOOTS)));
 
     /**
      * Crude kohl: charcoal and bone meal in an empty clay phial, the early Sight. Anointing the eyes takes about a second, the phial comes back.
@@ -169,7 +221,7 @@ public class ItemRegistry {
                     .build())));
 
     /**
-     * Kohl makeup, imbued in the Imbuing Trough from a kohl core. It gives the Sight for three minutes. The clay phial comes back.
+     * Kohl makeup, imbued in the Imbuing Trough with a kohl chain. It gives the Sight for three minutes. The clay phial comes back.
      */
     public static final DeferredItem<KohlMakeupItem> KOHL_MAKEUP = ITEMS.registerItem("kohl_makeup", p -> new KohlMakeupItem(p
             .stacksTo(KOHL_STACK_SIZE)
@@ -191,6 +243,59 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> BRASS_BLOCK = ITEMS.registerSimpleBlockItem("brass_block", BlockRegistry.BRASS_BLOCK);
 
     /**
+     * A clay oil lamp before firing. Fired in a furnace or on a campfire it becomes a clay lamp, see the cooking recipes.
+     */
+    public static final DeferredItem<Item> UNFIRED_CLAY_LAMP = registerStackable("unfired_clay_lamp", MATERIAL_STACK_SIZE);
+
+    /**
+     * A fired clay oil lamp: plain, it gives no light. Imbued with a Glaze chain at the Imbuing Trough it becomes a glazed lamp.
+     */
+    public static final DeferredItem<Item> CLAY_LAMP = registerStackable("clay_lamp", MATERIAL_STACK_SIZE);
+
+    /**
+     * The glazed lamp: a placeable oil lamp that lights at level 14, the light of a torch. Its extra principles give it effects and a
+     * name of its type, see {@link GlazedLampItem} and {@code LampType}.
+     */
+    public static final DeferredItem<GlazedLampItem> GLAZED_LAMP = ITEMS.registerItem("glazed_lamp", p -> new GlazedLampItem(BlockRegistry.GLAZED_LAMP.get(), p));
+
+    /**
+     * A plain incense cone of charcoal and honeycomb. It burns in a censer without extra principles.
+     */
+    public static final DeferredItem<Item> INCENSE_CONE = registerStackable("incense_cone", MATERIAL_STACK_SIZE);
+
+    /**
+     * An incense cone imbued with a Myrrh chain: its extra principles strengthen the censer it burns in, see {@code CenserBlockEntity}.
+     */
+    public static final DeferredItem<Item> MYRRH_INCENSE_CONE = registerStackable("myrrh_incense_cone", MATERIAL_STACK_SIZE);
+
+    /**
+     * The censer, a clay body on brass feet: burns one incense cone at a time, growing crops and regenerating players around it.
+     */
+    public static final DeferredItem<BlockItem> CENSER = ITEMS.registerSimpleBlockItem("censer", BlockRegistry.CENSER);
+
+    /**
+     * A storage jar imbued with a Mire chain: it seeps water into its tank and streams it to the water receivers within five blocks.
+     */
+    public static final DeferredItem<BlockItem> SEEP_JAR = ITEMS.registerSimpleBlockItem("seep_jar", BlockRegistry.SEEP_JAR);
+
+    /**
+     * A brass gauge for the side of a libation container: fill level, or one principle's share of the chain with a filter.
+     */
+    public static final DeferredItem<BlockItem> PRINCIPLE_GAUGE = ITEMS.registerSimpleBlockItem("principle_gauge", BlockRegistry.PRINCIPLE_GAUGE);
+
+    /**
+     * Black earth, dirt imbued with a Loam chain. Tilled with a hoe it becomes farmland that never dries out.
+     */
+    public static final DeferredItem<BlockItem> BLACK_EARTH = ITEMS.registerSimpleBlockItem("black_earth", BlockRegistry.BLACK_EARTH);
+
+    /**
+     * The farmland tilled from black earth, as an item: places the farmland directly (falling back to black earth where the
+     * farmland cannot survive, see {@link BlackEarthFarmlandBlock#getStateForPlacement}). Vanilla farmland has no item, this
+     * one exists so the farmland is reachable from the creative tab and JEI; breaking it still drops black earth.
+     */
+    public static final DeferredItem<BlockItem> BLACK_EARTH_FARMLAND = ITEMS.registerSimpleBlockItem("black_earth_farmland", BlockRegistry.BLACK_EARTH_FARMLAND);
+
+    /**
      * Axioms imbued in the trough, before they are dried into axioms.
      */
     public static final DeferredItem<Item> WET_AXIOM_OF_HARVEST = registerStackable("wet_axiom_of_harvest", WET_AXIOM_STACK_SIZE);
@@ -203,6 +308,13 @@ public class ItemRegistry {
 
     public static final DeferredItem<SeekingScarabItem> SEEKING_SCARAB = ITEMS.registerItem("seeking_scarab",
             p -> new SeekingScarabItem(p.stacksTo(1).component(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.EMPTY)));
+
+    /**
+     * The ore kernels, one per metal in {@link OreKernels#METALS}. Crystallised from ore in the Imbuing Trough, smelted into the ingot of the metal.
+     */
+    public static final List<DeferredItem<OreKernelItem>> ORE_KERNELS = OreKernels.METALS.stream()
+            .map(metal -> ITEMS.registerItem(OreKernels.itemName(metal), p -> new OreKernelItem(p.stacksTo(MATERIAL_STACK_SIZE), metal)))
+            .toList();
 
     /**
      * A plain item with the given maximum stack size.

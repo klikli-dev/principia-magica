@@ -1,0 +1,25 @@
+{
+  "anchor": "gleam",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/works_sandals",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_sandals/stages/sandals"
+  },
+  "icon": {
+    "id": "principiamagica:sandals"
+  },
+  "id": "recipe_gleam",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_gleam",
+    "recipe_id_1": "principiamagica:imbuing/sandals_gleam",
+    "recipe_id_2": "principiamagica:imbuing/sandals_gleam_2"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.works.sandals.tab.recipe_gleam.title"
+  }
+}

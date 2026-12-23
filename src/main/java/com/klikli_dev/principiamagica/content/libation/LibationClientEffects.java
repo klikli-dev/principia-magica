@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation;
 
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
@@ -68,6 +69,15 @@ public final class LibationClientEffects {
         }
 
         default void tickFireLift(Level level, BlockPos pos, BlockState state, FireLiftBlockEntity lift) {
+        }
+
+        default void tickSeepJar(Level level, BlockPos pos, BlockState state, SeepJarBlockEntity jar) {
+        }
+
+        /**
+         * Shows the area of a censer to the player who shift-right-clicked it.
+         */
+        default void showCenserRange(BlockPos pos, int radius) {
         }
     }
 }

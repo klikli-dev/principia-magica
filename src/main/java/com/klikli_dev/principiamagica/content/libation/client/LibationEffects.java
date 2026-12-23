@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.PrincipleDripOptions;
 import com.klikli_dev.principiamagica.content.libation.PrincipleSplashOptions;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
@@ -43,6 +44,11 @@ import org.jspecify.annotations.Nullable;
  * Client-only particles of the libation slab, drying slab, imbuing trough and spouts. Driven by the synced block entity state.
  */
 public final class LibationEffects implements LibationClientEffects.Handler {
+
+    @Override
+    public void showCenserRange(BlockPos pos, int radius) {
+        CenserRangeRenderer.show(pos, radius);
+    }
 
     private static final float FIZZ_CHANCE = 0.5F;
     private static final float DISSOLVING_SOUND_CHANCE = 0.08F;
@@ -82,6 +88,14 @@ public final class LibationEffects implements LibationClientEffects.Handler {
                         SoundRegistry.LIBATION_SLAB_DISSOLVING.get(), SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
         }
+    }
+
+    /**
+     * The essentia streams of seeped water from the jar to the receivers that took its water, see {@link SeepJarEffects}.
+     */
+    @Override
+    public void tickSeepJar(Level level, BlockPos pos, BlockState state, SeepJarBlockEntity jar) {
+        SeepJarEffects.tick(level, pos, jar);
     }
 
     /**

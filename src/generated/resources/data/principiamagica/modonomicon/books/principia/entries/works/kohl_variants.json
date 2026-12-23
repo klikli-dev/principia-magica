@@ -1,0 +1,36 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
+    "width": 26
+  },
+  "category": "principiamagica:works",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_kohl_variants",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.works.kohl_variants.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.works.kohl_variants.description",
+  "icon": "principiamagica:textures/gui/book/icon/kohl_variants.png",
+  "id": "principiamagica:works/kohl_variants",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.works.kohl_variants.name",
+  "parents": [
+    {
+      "entry": "principiamagica:works/kohl_makeup"
+    }
+  ],
+  "sort_number": 2,
+  "x": -4,
+  "y": -2
+}

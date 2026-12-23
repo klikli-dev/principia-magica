@@ -22,7 +22,7 @@ public class AxiomTabletEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a blank law");
-        this.notebookPage("notebook", "the blank tablet that becomes an axiom");
+        this.notebookPage("notebook", "The blank tablet that becomes an axiom: craft it from a copper stylus and quickened clay (the stylus is returned after crafting). Imbued in the trough it becomes a wet axiom, which dries into an axiom.");
         this.craftingTab("recipe", "Axiom Tablet", "axiom_tablet");
         this.stage("axiom_tablet", s -> s
                 .title("An axiom tablet")

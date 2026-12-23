@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "misc",
+  "cookingtime": 600,
+  "experience": 0.1,
+  "ingredient": "principiamagica:unfired_clay_lamp",
+  "result": {
+    "id": "principiamagica:clay_lamp"
+  }
+}

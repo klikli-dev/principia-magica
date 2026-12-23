@@ -29,6 +29,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
@@ -42,7 +43,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.List;
 
 /**
- * Gametests of imbuing in the Imbuing Trough, the axiom modifiers, drying of imbued items on the Drying Slab and
+ * Gametests of imbuing in the Imbuing Trough, the axiom extra principles, drying of imbued items on the Drying Slab and
  * crystallisation in the Imbuing Trough.
  * <p>
  * Ka is the stored quantity and the volume follows from it. Consumption takes exactly the Ka it costs, see {@link Libation#consumeKa}.
@@ -67,6 +68,9 @@ public class ImbuingGameTests {
     private static final Chain LOAM_ASH = Chain.of(new Link(PrincipleRegistry.LOAM, 1), new Link(PrincipleRegistry.ASH, 1));
     private static final Chain GLAZE_GLEAM = Chain.of(new Link(PrincipleRegistry.GLAZE, 1), new Link(PrincipleRegistry.GLEAM, 1));
     private static final Chain BITUMEN = Chain.of(new Link(PrincipleRegistry.BITUMEN, 1));
+    private static final Chain KOHL = Chain.of(new Link(PrincipleRegistry.KOHL, 1));
+    private static final Chain KOHL_ASH = Chain.of(new Link(PrincipleRegistry.KOHL, 1), new Link(PrincipleRegistry.ASH, 1));
+    private static final Chain KOHL_GLEAM = Chain.of(new Link(PrincipleRegistry.KOHL, 1), new Link(PrincipleRegistry.GLEAM, 1));
 
     /**
      * Quickened clay: 50 Ka of unguent per clay ball. Unguent weighs 2, so 100 mB (200 Ka) gives 150 Ka after one clay.
@@ -105,7 +109,7 @@ public class ImbuingGameTests {
 
     /**
      * Shard and Sap weigh 3, so 300 mB is 900 Ka. The imbuing takes its fixed 250 Ka however rich the libation is, leaving
-     * exactly 650 Ka in the trough.
+     * exactly 650 Ka in the trough. The base chain crafts the base variant, with no imbuement.
      */
     public static void imbuingAxiomTakesFixedKaFromRichLibation(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
@@ -115,8 +119,7 @@ public class ImbuingGameTests {
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 10, () -> {
             ItemStack output = trough.getOutput();
             helper.assertTrue(output.is(ItemRegistry.WET_AXIOM_OF_FELLING.get()), "The tablet should imbue into a wet axiom of felling, output is " + output);
-            Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
-            helper.assertTrue(imbuement != null && imbuement.modifiers().isEmpty(), "A plain core should give no modifiers, got " + imbuement);
+            helper.assertTrue(output.get(DataComponentRegistry.IMBUEMENT.get()) == null, "A base variant should carry no imbuement, got " + output.get(DataComponentRegistry.IMBUEMENT.get()));
             helper.assertTrue(trough.getLibation().ka() == 650, "The fixed 250 Ka should leave 650 Ka, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
@@ -131,52 +134,109 @@ public class ImbuingGameTests {
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 10, () -> {
-            Imbuement imbuement = trough.getOutput().get(DataComponentRegistry.IMBUEMENT.get());
-            helper.assertTrue(imbuement != null, "The axiom should carry an imbuement, got " + imbuement);
+            helper.assertTrue(trough.getOutput().get(DataComponentRegistry.IMBUEMENT.get()) == null,
+                    "A base axiom should carry no imbuement, got " + trough.getOutput().get(DataComponentRegistry.IMBUEMENT.get()));
             helper.assertTrue(trough.getLibation().ka() == 150, "The fixed 250 Ka should leave 150 Ka, the libation holds " + trough.getLibation().ka());
             helper.succeed();
         });
     }
 
     /**
-     * Links after the core are the modifiers: Loam Sap Gleam imbued with the harvest core Loam Sap keeps Gleam as its modifier.
+     * Loam Sap Gleam is the exact chain of the Gleam variant of the wet axiom of harvest: the variant keeps Gleam as its extra principle.
      */
-    public static void imbuingKeepsModifiersAfterTheCore(GameTestHelper helper) {
+    public static void imbuingGleamVariantKeepsExtraLink(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
         trough.libationTank().set(Libation.ofVolume(LOAM_SAP_GLEAM, 100));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
-        helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_harvest") + 10, () -> {
+        helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_harvest_gleam") + 10, () -> {
             ItemStack output = trough.getOutput();
             helper.assertTrue(output.is(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), "The tablet should imbue into a wet axiom of harvest, output is " + output);
             Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
             helper.assertTrue(imbuement != null, "The axiom should carry an imbuement");
-            helper.assertTrue(imbuement != null && imbuement.modifiers().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
-                    "The modifiers should be Gleam, got " + imbuement);
+            helper.assertTrue(imbuement != null && imbuement.links().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
+                    "The extra principles should be Gleam, got " + imbuement);
             helper.succeed();
         });
     }
 
     /**
-     * The libation must start with the core link for link: Shard Sap squared does not start with Shard Sap. The input waits with the reason.
+     * The libation must be the exact chain of a recipe: Shard Sap squared is no felling chain, base or variant. The input waits with the reason.
      */
-    public static void imbuingRefusesWrongCore(GameTestHelper helper) {
+    public static void imbuingRefusesWrongChain(GameTestHelper helper) {
         ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
         trough.libationTank().set(Libation.ofVolume(SHARD_SAP_TWICE, 300));
         insert(helper, ORIGIN, new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
 
         helper.runAfterDelay(recipeTime(helper, "imbuing/wet_axiom_of_felling") + 60, () -> {
-            helper.assertTrue(trough.getOutput().isEmpty(), "A libation with the wrong core should not imbue, output is " + trough.getOutput());
+            helper.assertTrue(trough.getOutput().isEmpty(), "A libation with the wrong chain should not imbue, output is " + trough.getOutput());
             helper.assertTrue(trough.getInput().is(ItemRegistry.AXIOM_TABLET.get()), "The tablet should stay in the input, input is " + trough.getInput());
             helper.assertTrue(trough.getLibation().equals(Libation.ofVolume(SHARD_SAP_TWICE, 300)), "A refused imbuing should keep the libation, holds " + trough.getLibation());
-            helper.assertTrue(trough.blockedReason() == Outcome.Reason.NO_MATCHING_CORE, "The trough should say the core does not match, reason " + trough.blockedReason());
+            helper.assertTrue(trough.blockedReason() == Outcome.Reason.WRONG_CHAIN, "The trough should say the chain is wrong, reason " + trough.blockedReason());
             helper.assertTrue(trough.holdsOtherLibation(), "The trough should hold leftover libation for its tablet");
             helper.succeed();
         });
     }
 
     /**
-     * Drying copies the imbuement of the wet axiom into the axiom, so its modifiers survive the drying.
+     * Ash is no extra principle of kohl makeup: Kohl Ash is the exact chain of no recipe, so an unfired phial crafts nothing and waits.
+     */
+    public static void imbuingKohlAshCraftsNothing(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        trough.libationTank().set(Libation.ofVolume(KOHL_ASH, 200));
+        insert(helper, ORIGIN, new ItemStack(ItemRegistry.UNFIRED_CLAY_PHIAL.get()));
+
+        helper.runAfterDelay(recipeTime(helper, "imbuing/kohl_makeup") + 60, () -> {
+            helper.assertTrue(trough.getOutput().isEmpty(), "Kohl Ash should craft nothing, output is " + trough.getOutput());
+            helper.assertTrue(trough.getInput().is(ItemRegistry.UNFIRED_CLAY_PHIAL.get()), "The phial should stay in the input, input is " + trough.getInput());
+            helper.assertTrue(trough.getLibation().equals(Libation.ofVolume(KOHL_ASH, 200)), "A refused imbuing should keep the libation, holds " + trough.getLibation());
+            helper.assertTrue(trough.blockedReason() == Outcome.Reason.WRONG_CHAIN, "The trough should say the chain is wrong, reason " + trough.blockedReason());
+            helper.assertTrue(trough.holdsOtherLibation(), "The trough should hold leftover libation for its phial");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Kohl Gleam is the exact chain of the Gleam variant of kohl makeup: Kohl weighs 2, so 200 mB of Kohl Gleam are 600 Ka,
+     * the variant takes 375 Ka scaled by chain weight, and the result carries Gleam as its extra principle.
+     */
+    public static void imbuingKohlGleamCraftsGleamVariant(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        trough.libationTank().set(Libation.ofVolume(KOHL_GLEAM, 200));
+        insert(helper, ORIGIN, new ItemStack(ItemRegistry.UNFIRED_CLAY_PHIAL.get()));
+
+        helper.runAfterDelay(recipeTime(helper, "imbuing/kohl_makeup_gleam") + 10, () -> {
+            ItemStack output = trough.getOutput();
+            helper.assertTrue(output.is(ItemRegistry.KOHL_MAKEUP.get()), "The phial should imbue into kohl makeup, output is " + output);
+            Imbuement imbuement = output.get(DataComponentRegistry.IMBUEMENT.get());
+            helper.assertTrue(imbuement != null && imbuement.links().equals(List.of(new Link(PrincipleRegistry.GLEAM, 1))),
+                    "The extra principles should be Gleam, got " + imbuement);
+            helper.assertTrue(trough.getLibation().ka() == 225, "The variant should take 375 Ka leaving 225, the libation holds " + trough.getLibation().ka());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Base Kohl is the exact chain of the base kohl makeup: 200 mB of Kohl are 400 Ka at weight 2, the base recipe takes 250 Ka,
+     * and the result carries no imbuement.
+     */
+    public static void imbuingBaseKohlCraftsBase(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        trough.libationTank().set(Libation.ofVolume(KOHL, 200));
+        insert(helper, ORIGIN, new ItemStack(ItemRegistry.UNFIRED_CLAY_PHIAL.get()));
+
+        helper.runAfterDelay(recipeTime(helper, "imbuing/kohl_makeup") + 10, () -> {
+            ItemStack output = trough.getOutput();
+            helper.assertTrue(output.is(ItemRegistry.KOHL_MAKEUP.get()), "The phial should imbue into kohl makeup, output is " + output);
+            helper.assertTrue(output.get(DataComponentRegistry.IMBUEMENT.get()) == null,
+                    "A base variant should carry no imbuement, got " + output.get(DataComponentRegistry.IMBUEMENT.get()));
+            helper.assertTrue(trough.getLibation().ka() == 150, "The base recipe should take 250 Ka leaving 150, the libation holds " + trough.getLibation().ka());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Drying copies the imbuement of the wet axiom into the axiom, so its extra principles survive the drying.
      */
     public static void dryingCopiesImbuement(GameTestHelper helper) {
         DryingSlabBlockEntity slab = slab(helper, ORIGIN, true);
@@ -214,7 +274,18 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Raw iron and Shard crystallise into two iron ingots. Shard weighs 2, so the 500 Ka are 250 mB of Shard, which the tank loses in full.
+     * The ore kernel item of the metal, see {@link ItemRegistry#ORE_KERNELS}.
+     */
+    private static Item kernel(String metal) {
+        return ItemRegistry.ORE_KERNELS.stream()
+                .map(kernel -> kernel.get())
+                .filter(kernel -> kernel.metal().name().equals(metal))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    /**
+     * Raw iron and Shard crystallise into two iron ore kernels. Shard weighs 2, so the 500 Ka are 250 mB of Shard, which the tank loses in full.
      */
     public static void crystallisationIronWithSeed(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
@@ -222,9 +293,9 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.ofVolume(SHARD, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 10, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_iron_from_raw") + 10, () -> {
                 ItemStack output = slab.getOutput();
-                helper.assertTrue(output.is(Items.IRON_INGOT) && output.getCount() == 2, "The seed should crystallise into two iron ingots, output is " + output);
+                helper.assertTrue(output.is(kernel("iron")) && output.getCount() == 2, "The seed should crystallise into two iron kernels, output is " + output);
                 helper.assertTrue(slab.getInput().isEmpty(), "The seed should be used up, input is " + slab.getInput());
                 helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all 250 mB of Shard, holds " + slab.getLibation());
                 helper.succeed();
@@ -279,9 +350,9 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.fromKa(LOAM_ASH, 500));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/copper_ingot") + 10, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_copper_from_raw") + 10, () -> {
                 ItemStack output = slab.getOutput();
-                helper.assertTrue(output.is(Items.COPPER_INGOT) && output.getCount() == 2, "Raw copper should crystallise into two copper ingots, output is " + output);
+                helper.assertTrue(output.is(kernel("copper")) && output.getCount() == 2, "Raw copper should crystallise into two copper kernels, output is " + output);
                 helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all of the Loam Ash, holds " + slab.getLibation());
                 helper.succeed();
             });
@@ -289,18 +360,18 @@ public class ImbuingGameTests {
     }
 
     /**
-     * Raw gold crystallises into two gold ingots from Glaze Gleam: the refining chain of gold, with its 1000 Ka.
+     * Raw gold crystallises into two gold kernels from Glaze Gleam: the refining chain of gold, with its base Ka of 500.
      */
     public static void crystallisationGoldWithGlazeAndGleam(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            slab.libationTank().set(Libation.fromKa(GLAZE_GLEAM, 1000));
+            slab.libationTank().set(Libation.fromKa(GLAZE_GLEAM, 500));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_GOLD));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/gold_ingot") + 10, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_gold_from_raw") + 10, () -> {
                 ItemStack output = slab.getOutput();
-                helper.assertTrue(output.is(Items.GOLD_INGOT) && output.getCount() == 2, "Raw gold should crystallise into two gold ingots, output is " + output);
-                helper.assertTrue(slab.getLibation().isEmpty(), "1000 Ka should use all of the Glaze Gleam, holds " + slab.getLibation());
+                helper.assertTrue(output.is(kernel("gold")) && output.getCount() == 2, "Raw gold should crystallise into two gold kernels, output is " + output);
+                helper.assertTrue(slab.getLibation().isEmpty(), "500 Ka should use all of the Glaze Gleam, holds " + slab.getLibation());
                 helper.succeed();
             });
         });
@@ -315,7 +386,7 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/copper_ingot") + 60, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_copper_from_raw") + 60, () -> {
                 helper.assertTrue(slab.getOutput().isEmpty(), "A wrong chain should not crystallise, output is " + slab.getOutput());
                 helper.assertTrue(slab.getInput().is(Items.RAW_COPPER), "The seed should stay in the input, input is " + slab.getInput());
                 helper.assertTrue(slab.getLibation().volume() == 250, "A refused crystallisation should keep the libation, holds " + slab.getLibation());
@@ -335,7 +406,7 @@ public class ImbuingGameTests {
             slab.libationTank().set(Libation.ofVolume(SHARD, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
-            helper.runAfterDelay(recipeTime(helper, "crystallisation/iron_ingot") + 60, () -> {
+            helper.runAfterDelay(recipeTime(helper, "crystallisation/ore_kernel_iron_from_raw") + 60, () -> {
                 helper.assertTrue(slab.getOutput().isEmpty(), "Nothing should crystallise in the dark, output is " + slab.getOutput());
                 helper.assertTrue(slab.getLibation().volume() == 250, "The libation should keep its Ka in the dark, holds " + slab.getLibation());
                 helper.assertTrue(slab.blockedReason() == Outcome.Reason.NO_LIGHT, "The slab should say it needs light, reason " + slab.blockedReason());
@@ -379,7 +450,7 @@ public class ImbuingGameTests {
         });
     }
 
-    private static int recipeTime(GameTestHelper helper, String id) {
+    static int recipeTime(GameTestHelper helper, String id) {
         Recipe<?> recipe = helper.getLevel().getServer().getRecipeManager()
                 .byKey(ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc(id))).orElseThrow().value();
         if (recipe instanceof ImbuingRecipe imbuing) {

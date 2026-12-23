@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,8 +24,8 @@ import java.util.Optional;
 
 /**
  * The server side of a sight reading. The client names a target, and this class checks it: the player must have the Sight, the target must be
- * within reach, and a slot must belong to the menu the player has open. The item is then resolved here, from the world or the menu, and read by
- * the readings. The client's item is never trusted.
+ * within reach (lengthened by the Sap perk of kohl makeup, see {@link #reachBuffer(Player)}), and a slot must belong to the menu the player has
+ * open. The item is then resolved here, from the world or the menu, and read by the readings. The client's item is never trusted.
  */
 public final class SightReading {
 
@@ -39,6 +40,15 @@ public final class SightReading {
     private static final float NEW_READING_VOLUME = 0.5F;
 
     private SightReading() {
+    }
+
+    /**
+     * @return the buffer on top of the interaction ranges within which a reading is accepted: the usual {@link #REACH_MARGIN},
+     * lengthened by the Sap perk of kohl makeup, see {@link KohlPerks#gazeReachBonus()}. The client picks with the same lengthened
+     * reach, see the eye reader.
+     */
+    public static double reachBuffer(Player player) {
+        return REACH_MARGIN + KohlPerks.active(player).gazeReachBonus();
     }
 
     /**
@@ -76,7 +86,7 @@ public final class SightReading {
     }
 
     private static Optional<ItemStack> blockStack(ServerPlayer player, BlockPos pos) {
-        if (!player.isWithinBlockInteractionRange(pos, REACH_MARGIN)) {
+        if (!player.isWithinBlockInteractionRange(pos, reachBuffer(player))) {
             return Optional.empty();
         }
         if (!(player.level() instanceof ServerLevel level) || level.getBlockState(pos).isAir()) {
@@ -91,7 +101,7 @@ public final class SightReading {
         }
 
         Entity entity = level.getEntity(entityId);
-        if (entity == null || entity.isRemoved() || !player.isWithinEntityInteractionRange(entity, REACH_MARGIN)) {
+        if (entity == null || entity.isRemoved() || !player.isWithinEntityInteractionRange(entity, reachBuffer(player))) {
             return Optional.empty();
         }
         return Optional.of(SightTargets.entityStack(entity));

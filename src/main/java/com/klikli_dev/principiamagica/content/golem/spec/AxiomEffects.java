@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.spec;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
+import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
@@ -25,7 +26,7 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 
 /**
- * What the axiom of a golem does, from its imbuement. The strength of a primal principle is the number of its units in the modifiers: a
+ * What the axiom of a golem does, from its imbuement. The strength of a primal principle is the number of its units in the extra principles: a
  * link adds its multiplicity to its primal, a compound link adds its multiplicity to each of its two component primals, and an exalted
  * link adds it to every primal its components reach.
  * <p>
@@ -58,26 +59,14 @@ public final class AxiomEffects {
      * @return how many units of the primal the principle contains: 1 for the primal itself, the sum over the components for a compound or exalted principle, 0 if the principle does not contain it
      */
     public static int primalShare(Holder<Principle> principle, ResourceKey<Principle> primal) {
-        if (principle.is(primal)) {
-            return 1;
-        }
-
-        int share = 0;
-        for (Holder<Principle> component : principle.value().components()) {
-            share += primalShare(component, primal);
-        }
-        return share;
+        return ImbuementStrength.primalShare(principle, primal);
     }
 
     /**
-     * @return the strength of the primal in the modifiers of the imbuement
+     * @return the strength of the primal in the extra principles of the imbuement
      */
     public static int strength(Imbuement imbuement, ResourceKey<Principle> primal) {
-        int strength = 0;
-        for (Link link : imbuement.modifiers()) {
-            strength += link.multiplicity() * primalShare(link.principle(), primal);
-        }
-        return strength;
+        return ImbuementStrength.strength(imbuement, primal);
     }
 
     /**
@@ -102,36 +91,35 @@ public final class AxiomEffects {
     }
 
     /**
-     * The lines of an axiom's tooltip: for every modifier one line per primal it contains, with the effect of that link's strength,
-     * e.g. {@code Gleam² — speed +20%, work speed +20%}.
+     * The lines of an axiom's tooltip, shaped like the other imbued variants: the extra principles header of the imbuement,
+     * then one gray effect line per primal present, at that primal's total strength in the imbuement, e.g.
+     * {@code Extra principles: Gleam²} followed by {@code Gleam² — +20% movement speed, +20% work speed}.
      */
     public static List<Component> tooltip(Imbuement imbuement) {
-        List<Component> lines = new ArrayList<>();
+        List<Component> lines = new ArrayList<>(imbuement.tooltip());
 
-        for (Link link : imbuement.modifiers()) {
-            int silt = link.multiplicity() * primalShare(link.principle(), SILT);
-            if (silt > 0) {
-                lines.add(effectLine(PrincipleRegistry.SILT, silt,
-                        Component.translatable("tooltip.principiamagica.axiom.effect.silt", number(SILT_HEALTH * silt))));
-            }
+        int silt = strength(imbuement, SILT);
+        if (silt > 0) {
+            lines.add(effectLine(PrincipleRegistry.SILT, silt,
+                    Component.translatable("tooltip.principiamagica.axiom.effect.silt", number(SILT_HEALTH * silt))));
+        }
 
-            int gleam = link.multiplicity() * primalShare(link.principle(), GLEAM);
-            if (gleam > 0) {
-                lines.add(effectLine(PrincipleRegistry.GLEAM, gleam,
-                        Component.translatable("tooltip.principiamagica.axiom.effect.gleam", number(GLEAM_SPEED * 100 * gleam), number(GLEAM_WORK_SPEED * 100 * gleam))));
-            }
+        int gleam = strength(imbuement, GLEAM);
+        if (gleam > 0) {
+            lines.add(effectLine(PrincipleRegistry.GLEAM, gleam,
+                    Component.translatable("tooltip.principiamagica.axiom.effect.gleam", number(GLEAM_SPEED * 100 * gleam), number(GLEAM_WORK_SPEED * 100 * gleam))));
+        }
 
-            int sap = link.multiplicity() * primalShare(link.principle(), SAP);
-            if (sap > 0) {
-                lines.add(effectLine(PrincipleRegistry.SAP, sap,
-                        Component.translatable("tooltip.principiamagica.axiom.effect.sap", number(Math.min(100.0, SAP_CHANCE * 100 * sap)))));
-            }
+        int sap = strength(imbuement, SAP);
+        if (sap > 0) {
+            lines.add(effectLine(PrincipleRegistry.SAP, sap,
+                    Component.translatable("tooltip.principiamagica.axiom.effect.sap", number(Math.min(100.0, SAP_CHANCE * 100 * sap)))));
+        }
 
-            int ash = link.multiplicity() * primalShare(link.principle(), ASH);
-            if (ash > 0) {
-                lines.add(effectLine(PrincipleRegistry.ASH, ash,
-                        Component.translatable("tooltip.principiamagica.axiom.effect.ash", number(ASH_REACH * ash))));
-            }
+        int ash = strength(imbuement, ASH);
+        if (ash > 0) {
+            lines.add(effectLine(PrincipleRegistry.ASH, ash,
+                    Component.translatable("tooltip.principiamagica.axiom.effect.ash", number(ASH_REACH * ash))));
         }
 
         return lines;

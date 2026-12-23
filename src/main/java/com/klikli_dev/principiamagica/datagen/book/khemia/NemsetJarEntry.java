@@ -22,7 +22,7 @@ public class NemsetJarEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the vessel of one water");
-        this.notebookPage("notebook", "a pool that holds a single chain");
+        this.notebookPage("notebook", "A pool that holds a single chain: up to 2000 mB of one identical libation and no other chain, within the vessel limits. It runs no pass; its libation drains out through an open spout, a tap or a phial like any vessel's.");
         this.craftingTab("recipe", "Nemset Jar", "nemset_jar");
     }
 

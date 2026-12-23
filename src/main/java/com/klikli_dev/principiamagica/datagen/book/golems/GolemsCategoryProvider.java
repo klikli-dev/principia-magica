@@ -8,7 +8,6 @@ import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.ModonomiconProviderBase;
 import com.klikli_dev.modonomicon.api.datagen.book.BookCategoryModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
-import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class GolemsCategoryProvider extends CategoryProvider {
@@ -26,7 +25,7 @@ public class GolemsCategoryProvider extends CategoryProvider {
                 .withBackground(this.modLoc("textures/gui/sprites/modonomicon/themes/clay/background.png"))
                 .withBackgroundSize(140, 140)
                 .withSortNumber(3)
-                .withCondition(PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_golems", "quickened"));
+                .withCondition(this.entryStageCompleted("first_principles/discovering_golems", "quickened"));
     }
 
     /*

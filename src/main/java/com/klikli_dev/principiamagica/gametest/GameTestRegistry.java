@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -16,12 +17,31 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public class GameTestRegistry {
 
     public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
             DeferredRegister.create(BuiltInRegistries.TEST_FUNCTION, PrincipiaMagica.MODID);
+
+    /**
+     * The codecs of the test environment definitions of this mod. A definition is saved and synced by its codec, and the codec is found by
+     * identity in this registry, so each definition returns one codec registered here.
+     */
+    public static final DeferredRegister<MapCodec<? extends TestEnvironmentDefinition<?>>> TEST_ENVIRONMENT_DEFINITION_TYPES =
+            DeferredRegister.create(BuiltInRegistries.TEST_ENVIRONMENT_DEFINITION_TYPE, PrincipiaMagica.MODID);
+
+    /**
+     * The ids of the test functions a {@code registerTest} call has wired to a test in this JVM. Checked at the end of
+     * {@link #onRegisterGameTests} by {@link #assertEveryTestFunctionIsRegistered}, so a {@link #TEST_FUNCTIONS} entry
+     * without its {@code registerTest} call fails registration loudly instead of silently never running.
+     */
+    private static final Set<Identifier> REGISTERED_TESTS = new HashSet<>();
 
     // --- Golem ---
 
@@ -568,6 +588,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT =
             TEST_FUNCTIONS.register("libation_drying_slab_dries_into_output", () -> LibationGameTests::dryingSlabDriesIntoOutput);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_SUGAR_CANE_INTO_TWO_PAPER =
+            TEST_FUNCTIONS.register("libation_drying_slab_dries_sugar_cane_into_two_paper", () -> LibationGameTests::dryingSlabDriesSugarCaneIntoTwoPaper);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_DRYING_SLAB_DRIES_BY_TORCHLIGHT =
             TEST_FUNCTIONS.register("libation_drying_slab_dries_by_torchlight", () -> LibationGameTests::dryingSlabDriesByTorchlight);
 
@@ -597,6 +620,207 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_ONE =
             TEST_FUNCTIONS.register("libation_natron_sponge_recipe_produces_one", () -> LibationGameTests::natronSpongeRecipeProducesOne);
+
+    // --- Seep jar ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_SUPPLIES_BLOCK_BELOW =
+            TEST_FUNCTIONS.register("seep_jar_supplies_block_below", () -> SeepJarGameTests::suppliesBlockBelow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_SUPPLIES_NEARBY_SLAB_WITHIN_RANGE =
+            TEST_FUNCTIONS.register("seep_jar_supplies_nearby_slab_within_range", () -> SeepJarGameTests::suppliesNearbySlabWithinRange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_OUT_OF_RANGE_GETS_NOTHING =
+            TEST_FUNCTIONS.register("seep_jar_out_of_range_gets_nothing", () -> SeepJarGameTests::outOfRangeGetsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_MULTIPLE_TARGETS_SHARE =
+            TEST_FUNCTIONS.register("seep_jar_multiple_targets_share", () -> SeepJarGameTests::multipleTargetsShare);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_TARGET_PLACED_AFTER_JAR_IS_PICKED_UP =
+            TEST_FUNCTIONS.register("seep_jar_target_placed_after_jar_is_picked_up", () -> SeepJarGameTests::targetPlacedAfterJarIsPickedUp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_REMOVED_TARGET_IS_DROPPED =
+            TEST_FUNCTIONS.register("seep_jar_removed_target_is_dropped", () -> SeepJarGameTests::removedTargetIsDropped);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_OTHER_SEEP_JAR_IS_NOT_A_TARGET =
+            TEST_FUNCTIONS.register("seep_jar_other_seep_jar_is_not_a_target", () -> SeepJarGameTests::otherSeepJarIsNotATarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_STREAM_ARCS_FROM_JAR_TO_RECEIVER =
+            TEST_FUNCTIONS.register("seep_jar_stream_arcs_from_jar_to_receiver", () -> SeepJarGameTests::streamArcsFromJarToReceiver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_WATER_LEVEL_FOLLOWS_TANK_FILL =
+            TEST_FUNCTIONS.register("seep_jar_water_level_follows_tank_fill", () -> SeepJarGameTests::waterLevelFollowsTankFill);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_DELIVERY_WAITS_FOR_STREAM_TRAVEL =
+            TEST_FUNCTIONS.register("seep_jar_delivery_waits_for_stream_travel", () -> SeepJarGameTests::deliveryWaitsForStreamTravel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_HYSTERESIS_AFTER_RUNNING_DRY =
+            TEST_FUNCTIONS.register("seep_jar_hysteresis_after_running_dry", () -> SeepJarGameTests::hysteresisAfterRunningDry);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_IN_FLIGHT_RETURNS_WHEN_RECEIVER_REMOVED =
+            TEST_FUNCTIONS.register("seep_jar_in_flight_returns_when_receiver_removed", () -> SeepJarGameTests::inFlightReturnsWhenReceiverRemoved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEEP_JAR_STREAM_RADIUS_FOLLOWS_FLOW =
+            TEST_FUNCTIONS.register("seep_jar_stream_radius_follows_flow", () -> SeepJarGameTests::streamRadiusFollowsFlow);
+
+    // --- Censer ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_DOUSED_CONE_KEEPS_REMAINING_BURN =
+            TEST_FUNCTIONS.register("censer_doused_cone_keeps_remaining_burn", () -> CenserGameTests::dousedConeKeepsRemainingBurn);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_SNEAK_CLICK_KEEPS_THE_CONE_BURNING =
+            TEST_FUNCTIONS.register("censer_sneak_click_keeps_the_cone_burning", () -> CenserGameTests::sneakClickKeepsTheConeBurning);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_HEALING_FOLLOWS_SAP =
+            TEST_FUNCTIONS.register("censer_healing_follows_sap", () -> CenserGameTests::healingFollowsSap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_SAP_GLEAM_SILT_KEEP_THEIR_EFFECTS =
+            TEST_FUNCTIONS.register("censer_sap_gleam_silt_keep_their_effects", () -> CenserGameTests::sapGleamSiltKeepTheirEffects);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_RUNS_HARMFUL_EFFECTS_OUT_FASTER =
+            TEST_FUNCTIONS.register("censer_ash_runs_harmful_effects_out_faster", () -> CenserGameTests::ashRunsHarmfulEffectsOutFaster);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_RUNS_HIDDEN_HARMFUL_EFFECTS_OUT_FASTER =
+            TEST_FUNCTIONS.register("censer_ash_runs_hidden_harmful_effects_out_faster", () -> CenserGameTests::ashRunsHiddenHarmfulEffectsOutFaster);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_LEAVES_OTHER_EFFECTS_ALONE =
+            TEST_FUNCTIONS.register("censer_ash_leaves_other_effects_alone", () -> CenserGameTests::ashLeavesOtherEffectsAlone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_KEEPS_AMPLIFIER_AND_FLAGS =
+            TEST_FUNCTIONS.register("censer_ash_keeps_amplifier_and_flags", () -> CenserGameTests::ashKeepsAmplifierAndFlags);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_DOES_NOT_REACH_OUT_OF_RANGE =
+            TEST_FUNCTIONS.register("censer_ash_does_not_reach_out_of_range", () -> CenserGameTests::ashDoesNotReachPlayersOutOfRange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_SEVERANCES_DO_NOT_STACK =
+            TEST_FUNCTIONS.register("censer_severances_do_not_stack", () -> CenserGameTests::severancesOfSeveralCensersDoNotStack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_ASH_DEALS_NO_MORE_DAMAGE_WITH_POISON =
+            TEST_FUNCTIONS.register("censer_ash_deals_no_more_damage_with_poison", () -> CenserGameTests::ashDealsNoMoreDamageWithPoison);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_EXTINGUISHED_CUTS_NOTHING =
+            TEST_FUNCTIONS.register("censer_extinguished_cuts_nothing", () -> CenserGameTests::extinguishedCenserCutsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_LIT_WITH_ASH_CUTS_HARMFUL_EFFECT =
+            TEST_FUNCTIONS.register("censer_lit_with_ash_cuts_harmful_effect", () -> CenserGameTests::litCenserWithAshCutsHarmfulEffect);
+
+    // --- Test environments ---
+
+    public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDNIGHT_ENVIRONMENT =
+            TEST_ENVIRONMENT_DEFINITION_TYPES.register("glazed_lamp_midnight", () -> GlazedLampGameTests.Midnight.CODEC);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TEST_ENVIRONMENTS_ENCODE =
+            TEST_FUNCTIONS.register("test_environments_encode", () -> TestEnvironmentGameTests::everyEnvironmentEncodes);
+
+    // --- Glazed lamp ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_RIGHT_CLICK_TOGGLES =
+            TEST_FUNCTIONS.register("glazed_lamp_right_click_toggles", () -> GlazedLampGameTests::glazedLampRightClickToggles);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_GLEAM_REPELS_WITHIN_EIGHT_BLOCKS =
+            TEST_FUNCTIONS.register("glazed_lamp_gleam_repels_within_eight_blocks", () -> GlazedLampGameTests::glazedLampGleamRepelsWithinEightBlocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_GLEAM_TWO_REPELS_WITHIN_TEN_BLOCKS =
+            TEST_FUNCTIONS.register("glazed_lamp_gleam_two_repels_within_ten_blocks", () -> GlazedLampGameTests::glazedLampGleamTwoRepelsWithinTenBlocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_KEEPS_ZOMBIE_OUT =
+            TEST_FUNCTIONS.register("glazed_lamp_keeps_zombie_out", () -> GlazedLampGameTests::glazedLampKeepsZombieOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_LETS_ZOMBIE_IN =
+            TEST_FUNCTIONS.register("glazed_lamp_unlit_lets_zombie_in", () -> GlazedLampGameTests::glazedLampUnlitLetsZombieIn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_KEEPS_BABY_ZOMBIE_OUT =
+            TEST_FUNCTIONS.register("glazed_lamp_keeps_baby_zombie_out", () -> GlazedLampGameTests::glazedLampKeepsBabyZombieOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_LETS_BABY_ZOMBIE_IN =
+            TEST_FUNCTIONS.register("glazed_lamp_unlit_lets_baby_zombie_in", () -> GlazedLampGameTests::glazedLampUnlitLetsBabyZombieIn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_KEEPS_SPIDER_OUT =
+            TEST_FUNCTIONS.register("glazed_lamp_keeps_spider_out", () -> GlazedLampGameTests::glazedLampKeepsSpiderOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_LETS_SPIDER_IN =
+            TEST_FUNCTIONS.register("glazed_lamp_unlit_lets_spider_in", () -> GlazedLampGameTests::glazedLampUnlitLetsSpiderIn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_MOVES_MOB_INSIDE_OUT =
+            TEST_FUNCTIONS.register("glazed_lamp_moves_mob_inside_out", () -> GlazedLampGameTests::glazedLampMovesMobInsideOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_AT_NIGHT =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_ash_burns_undead_at_night", () -> GlazedLampGameTests::glazedLampTierTwoAshBurnsUndeadAtNight);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DECODES_OLD_LIGHT_STATE =
+            TEST_FUNCTIONS.register("glazed_lamp_decodes_old_light_state", () -> GlazedLampGameTests::glazedLampDecodesOldLightState);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_DOES_NOT_REPEL =
+            TEST_FUNCTIONS.register("glazed_lamp_unlit_does_not_repel", () -> GlazedLampGameTests::glazedLampUnlitDoesNotRepel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_WITHOUT_GLEAM_DOES_NOT_REPEL =
+            TEST_FUNCTIONS.register("glazed_lamp_without_gleam_does_not_repel", () -> GlazedLampGameTests::glazedLampWithoutGleamDoesNotRepel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DOES_NOT_REPEL_TAGGED_OR_PASSIVE_MOBS =
+            TEST_FUNCTIONS.register("glazed_lamp_does_not_repel_tagged_or_passive_mobs", () -> GlazedLampGameTests::glazedLampDoesNotRepelTaggedOrPassiveMobs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DOES_NOT_PUSH_RIDERS =
+            TEST_FUNCTIONS.register("glazed_lamp_does_not_push_riders", () -> GlazedLampGameTests::glazedLampDoesNotPushRiders);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DOES_NOT_DEFLECT_ARROWS =
+            TEST_FUNCTIONS.register("glazed_lamp_does_not_deflect_arrows", () -> GlazedLampGameTests::glazedLampDoesNotDeflectArrows);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_DOES_NOT_PUSH_PLAYERS =
+            TEST_FUNCTIONS.register("glazed_lamp_does_not_push_players", () -> GlazedLampGameTests::glazedLampDoesNotPushPlayers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_REPEL_HANDLES_MOB_AT_THE_CENTRE =
+            TEST_FUNCTIONS.register("glazed_lamp_repel_handles_mob_at_the_centre", () -> GlazedLampGameTests::glazedLampRepelHandlesMobAtTheCentre);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_IN_RANGE =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_ash_burns_undead_in_range", () -> GlazedLampGameTests::glazedLampTierTwoAshBurnsUndeadInRange);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_ONE_ASH_DOES_NOT_BURN_UNDEAD =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_one_ash_does_not_burn_undead", () -> GlazedLampGameTests::glazedLampTierOneAshDoesNotBurnUndead);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_WITHOUT_ASH_DOES_NOT_BURN_UNDEAD =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_without_ash_does_not_burn_undead", () -> GlazedLampGameTests::glazedLampTierTwoWithoutAshDoesNotBurnUndead);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_HELMET_PROTECTS =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_helmet_protects", () -> GlazedLampGameTests::glazedLampTierTwoHelmetProtects);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN =
+            TEST_FUNCTIONS.register("glazed_lamp_tier_two_unlit_does_not_burn", () -> GlazedLampGameTests::glazedLampTierTwoUnlitDoesNotBurn);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_NAMES_BY_TYPE =
+            TEST_FUNCTIONS.register("glazed_lamp_names_by_type", () -> GlazedLampGameTests::glazedLampNamesByType);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TOOLTIP_BY_TYPE =
+            TEST_FUNCTIONS.register("glazed_lamp_tooltip_by_type", () -> GlazedLampGameTests::glazedLampTooltipByType);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_ANVIL_NAME_WINS =
+            TEST_FUNCTIONS.register("glazed_lamp_anvil_name_wins", () -> GlazedLampGameTests::glazedLampAnvilNameWins);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_PICK_NAMES_PLACED_LAMP =
+            TEST_FUNCTIONS.register("glazed_lamp_pick_names_placed_lamp", () -> GlazedLampGameTests::glazedLampPickNamesPlacedLamp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_KEEPS_TYPE_WHEN_BROKEN_AND_PICKED_UP =
+            TEST_FUNCTIONS.register("glazed_lamp_keeps_type_when_broken_and_picked_up", () -> GlazedLampGameTests::glazedLampKeepsTypeWhenBrokenAndPickedUp);
+
+    // --- Kiln boost of the Ash lamps on the timed alchemy ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_DRYING_SLAB =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_drying_slab", () -> KilnBoostGameTests::kilnBoostSpeedsUpDryingSlab);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_LIBATION_SLAB =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_libation_slab", () -> KilnBoostGameTests::kilnBoostSpeedsUpLibationSlab);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_WABET_BASIN =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_wabet_basin", () -> KilnBoostGameTests::kilnBoostSpeedsUpWabetBasin);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_STEEPING_JAR =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_steeping_jar", () -> KilnBoostGameTests::kilnBoostSpeedsUpSteepingJar);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_NATRON_BED =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_natron_bed", () -> KilnBoostGameTests::kilnBoostSpeedsUpNatronBed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_ALEMBIC =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_alembic", () -> KilnBoostGameTests::kilnBoostSpeedsUpAlembic);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_IMBUING_TROUGH_IMBUING =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_imbuing_trough_imbuing", () -> KilnBoostGameTests::kilnBoostSpeedsUpImbuingTroughImbuing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_SPEEDS_UP_IMBUING_TROUGH_CRYSTALLISATION =
+            TEST_FUNCTIONS.register("kiln_boost_speeds_up_imbuing_trough_crystallisation", () -> KilnBoostGameTests::kilnBoostSpeedsUpImbuingTroughCrystallisation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_STACKS_LAMPS_BY_SUM =
+            TEST_FUNCTIONS.register("kiln_boost_stacks_lamps_by_sum", () -> KilnBoostGameTests::kilnBoostStacksLampsBySum);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_CAPS_AT_TWICE =
+            TEST_FUNCTIONS.register("kiln_boost_caps_at_twice", () -> KilnBoostGameTests::kilnBoostCapsAtTwice);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_NEEDS_LIT_LAMP =
+            TEST_FUNCTIONS.register("kiln_boost_needs_lit_lamp", () -> KilnBoostGameTests::kilnBoostNeedsLitLamp);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_STOPS_WHEN_LAMP_IS_REMOVED =
+            TEST_FUNCTIONS.register("kiln_boost_stops_when_lamp_is_removed", () -> KilnBoostGameTests::kilnBoostStopsWhenLampIsRemoved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_DOES_NOT_REPLACE_DARKNESS =
+            TEST_FUNCTIONS.register("kiln_boost_does_not_replace_darkness", () -> KilnBoostGameTests::kilnBoostDoesNotReplaceDarkness);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_LOOKS_AT_AT_MOST_FOUR_CHUNKS =
+            TEST_FUNCTIONS.register("kiln_boost_looks_at_at_most_four_chunks", () -> KilnBoostGameTests::kilnBoostLooksAtAtMostFourChunks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> KILN_BOOST_DOES_NOT_REPLACE_DARKNESS_IN_BASIN =
+            TEST_FUNCTIONS.register("kiln_boost_does_not_replace_darkness_in_basin", () -> KilnBoostGameTests::kilnBoostDoesNotReplaceDarknessInBasin);
+
+    // --- Principle gauge ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS =
+            TEST_FUNCTIONS.register("gauge_filled_phial_sets_filter_sneak_empty_clears", () -> GaugeGameTests::filledPhialSetsFilterSneakEmptyClears);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_SNEAK_CLEAR_WITH_ITEM_IN_OFFHAND =
+            TEST_FUNCTIONS.register("gauge_sneak_clear_with_item_in_offhand", () -> GaugeGameTests::sneakClearWithItemInOffhand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE =
+            TEST_FUNCTIONS.register("gauge_signal_fill_level_and_filter_share", () -> GaugeGameTests::signalFillLevelAndFilterShare);
 
     // --- Sherds ---
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_EVERY_SHERD_HAS_AN_OFFERING =
@@ -666,6 +890,42 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_MESSAGE_READS_OPEN_SLOT =
             TEST_FUNCTIONS.register("sight_message_reads_open_slot", () -> SightGameTests::messageReadsOpenSlot);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_GLEAM_GRANTS_NIGHT_VISION =
+            TEST_FUNCTIONS.register("sight_kohl_gleam_grants_night_vision", () -> SightGameTests::kohlGleamGrantsNightVision);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_WITHOUT_EXTRA_LINKS_GRANTS_ONLY_SIGHT =
+            TEST_FUNCTIONS.register("sight_kohl_without_extra_links_grants_only_sight", () -> SightGameTests::kohlWithoutExtraLinksGrantsOnlySight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_CRUDE_KOHL_GRANTS_ONLY_SIGHT =
+            TEST_FUNCTIONS.register("sight_crude_kohl_grants_only_sight", () -> SightGameTests::crudeKohlGrantsOnlySight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_SAP_EXTENDS_BLOCK_REACH =
+            TEST_FUNCTIONS.register("sight_kohl_sap_extends_block_reach", () -> SightGameTests::kohlSapExtendsBlockReach);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_SAP_EXTENDS_ENTITY_REACH =
+            TEST_FUNCTIONS.register("sight_kohl_sap_extends_entity_reach", () -> SightGameTests::kohlSapExtendsEntityReach);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_PERKS_CLEAR_WHEN_SIGHT_ENDS =
+            TEST_FUNCTIONS.register("sight_kohl_perks_clear_when_sight_ends", () -> SightGameTests::kohlPerksClearWhenSightEnds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_PERKS_EXPIRE_WITH_SIGHT =
+            TEST_FUNCTIONS.register("sight_kohl_perks_expire_with_sight", () -> SightGameTests::kohlPerksExpireWithSight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_KOHL_PERK_REACH_AND_RADIUS_SCALE =
+            TEST_FUNCTIONS.register("sight_kohl_perk_reach_and_radius_scale", () -> SightGameTests::kohlPerkReachAndRadiusScale);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_FINDS_ORES_WITHIN_RADIUS =
+            TEST_FUNCTIONS.register("sight_ore_sense_finds_ores_within_radius", () -> SightGameTests::oreSenseFindsOresWithinRadius);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_FINDS_ORES_ACROSS_MIXED_SECTIONS =
+            TEST_FUNCTIONS.register("sight_ore_sense_finds_ores_across_mixed_sections", () -> SightGameTests::oreSenseFindsOresAcrossMixedSections);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_SCANNER_STAGGERS_ACROSS_TICKS =
+            TEST_FUNCTIONS.register("sight_ore_sense_scanner_staggers_across_ticks", () -> SightGameTests::oreSenseScannerStaggersAcrossTicks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_ORE_SENSE_KEEPS_ONLY_NEAREST_ORES =
+            TEST_FUNCTIONS.register("sight_ore_sense_keeps_only_nearest_ores", () -> SightGameTests::oreSenseKeepsOnlyNearestOres);
+
     // --- Sight preview ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_PREVIEW_FAVOURS_FIRST_FOCUS =
@@ -708,6 +968,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_TAG_HOLDS_SUSPICIOUS_BLOCKS =
             TEST_FUNCTIONS.register("sight_glint_tag_holds_suspicious_blocks", () -> SightGlintGameTests::glintTagHoldsSuspiciousSandAndGravel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SCAN_FINDS_SUSPICIOUS_ACROSS_MIXED_SECTIONS =
+            TEST_FUNCTIONS.register("sight_glint_scan_finds_suspicious_across_mixed_sections", () -> SightGlintGameTests::glintScanFindsSuspiciousAcrossMixedSections);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL =
             TEST_FUNCTIONS.register("sight_glint_sparkle_slots_in_cube", () -> SightGlintGameTests::sparkleSlotsSitInTheCube);
@@ -911,11 +1174,20 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXIOM_COMPOUND_COUNTS_FOR_BOTH_PRIMALS =
             TEST_FUNCTIONS.register("axiom_compound_counts_for_both_primals", () -> AxiomGameTests::compoundCountsForBothPrimals);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE =
-            TEST_FUNCTIONS.register("imbuing_keeps_modifiers_after_the_core", () -> ImbuingGameTests::imbuingKeepsModifiersAfterTheCore);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_GLEAM_VARIANT_KEEPS_EXTRA_LINK =
+            TEST_FUNCTIONS.register("imbuing_gleam_variant_keeps_extra_link", () -> ImbuingGameTests::imbuingGleamVariantKeepsExtraLink);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_REFUSES_WRONG_CORE =
-            TEST_FUNCTIONS.register("imbuing_refuses_wrong_core", () -> ImbuingGameTests::imbuingRefusesWrongCore);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_REFUSES_WRONG_CHAIN =
+            TEST_FUNCTIONS.register("imbuing_refuses_wrong_chain", () -> ImbuingGameTests::imbuingRefusesWrongChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KOHL_ASH_CRAFTS_NOTHING =
+            TEST_FUNCTIONS.register("imbuing_kohl_ash_crafts_nothing", () -> ImbuingGameTests::imbuingKohlAshCraftsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_KOHL_GLEAM_CRAFTS_GLEAM_VARIANT =
+            TEST_FUNCTIONS.register("imbuing_kohl_gleam_crafts_gleam_variant", () -> ImbuingGameTests::imbuingKohlGleamCraftsGleamVariant);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_BASE_KOHL_CRAFTS_BASE =
+            TEST_FUNCTIONS.register("imbuing_base_kohl_crafts_base", () -> ImbuingGameTests::imbuingBaseKohlCraftsBase);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_DRYING_COPIES_IMBUEMENT =
             TEST_FUNCTIONS.register("imbuing_drying_copies_imbuement", () -> ImbuingGameTests::dryingCopiesImbuement);
@@ -940,6 +1212,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM =
             TEST_FUNCTIONS.register("imbuing_crystallisation_gold_with_glaze_and_gleam", () -> ImbuingGameTests::crystallisationGoldWithGlazeAndGleam);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> METAL_FREE_IRON_ROUTE =
+            TEST_FUNCTIONS.register("metal_free_iron_route", () -> MetalRefiningGameTests::metalFreeIronRouteCrystallisesIron);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> METAL_FREE_COPPER_ROUTE =
+            TEST_FUNCTIONS.register("metal_free_copper_route", () -> MetalRefiningGameTests::metalFreeCopperRouteCrystallisesCopper);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> METAL_FREE_GOLD_ROUTE =
+            TEST_FUNCTIONS.register("metal_free_gold_route", () -> MetalRefiningGameTests::metalFreeGoldRouteCrystallisesGold);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_VESSEL_BREAK_KEEPS_PROCESSED =
             TEST_FUNCTIONS.register("imbuing_vessel_break_keeps_processed", () -> ImbuingGameTests::vesselBreakKeepsProcessed);
@@ -1251,8 +1532,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_PURIFICATION_EXAMPLES =
             TEST_FUNCTIONS.register("chain_purification_examples", () -> ChainGameTests::purificationExamples);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_IMBUING_CORE_AND_CONSUMPTION =
-            TEST_FUNCTIONS.register("chain_imbuing_core_and_consumption", () -> ChainGameTests::imbuingCoreAndConsumption);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_CONSUMPTION_IS_EXACT =
+            TEST_FUNCTIONS.register("chain_consumption_is_exact", () -> ChainGameTests::consumptionIsExact);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHAIN_DISSIPATION_ROUNDS_KA_DOWN =
             TEST_FUNCTIONS.register("chain_dissipation_rounds_ka_down", () -> ChainGameTests::dissipationRoundsKaDown);
@@ -1543,6 +1824,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
+        registerGlazedLampNightTests(event);
+        registerTestEnvironmentTests(event);
         registerProgressionTests(event);
         registerChainTests(event);
         registerReadingsTests(event);
@@ -1550,6 +1833,26 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerSightTests(event);
         registerSeshtaTests(event);
         registerDeskTests(event);
+        assertEveryTestFunctionIsRegistered();
+    }
+
+    /**
+     * Fails registration, listing every {@link #TEST_FUNCTIONS} entry that no {@code registerTest} call wired to a test.
+     * A test function without a registered test is never run and never missed, so its absence must be loud here instead.
+     */
+    private static void assertEveryTestFunctionIsRegistered() {
+        List<String> missing = new ArrayList<>();
+        for (var entry : TEST_FUNCTIONS.getEntries()) {
+            Identifier id = entry.getId();
+            if (!REGISTERED_TESTS.contains(id)) {
+                missing.add(String.valueOf(id));
+            }
+        }
+        if (!missing.isEmpty()) {
+            Collections.sort(missing);
+            throw new IllegalStateException(
+                    "GameTest functions without a registered test (missing registerTest call in GameTestRegistry): " + missing);
+        }
     }
 
     private static void registerDeskTests(RegisterGameTestsEvent event) {
@@ -1652,11 +1955,25 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SIGHT_READ_REFUSES_FAR_ENTITY, environment, structure, 40, 0);
         registerTest(event, SIGHT_MESSAGE_READS_OPEN_SLOT, environment, structure, 40, 0);
 
+        registerTest(event, SIGHT_KOHL_GLEAM_GRANTS_NIGHT_VISION, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_WITHOUT_EXTRA_LINKS_GRANTS_ONLY_SIGHT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_CRUDE_KOHL_GRANTS_ONLY_SIGHT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_SAP_EXTENDS_BLOCK_REACH, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_SAP_EXTENDS_ENTITY_REACH, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_PERKS_CLEAR_WHEN_SIGHT_ENDS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_PERKS_EXPIRE_WITH_SIGHT, environment, structure, 40, 0);
+        registerTest(event, SIGHT_KOHL_PERK_REACH_AND_RADIUS_SCALE, environment, structure, 40, 0);
+        registerTest(event, SIGHT_ORE_SENSE_FINDS_ORES_WITHIN_RADIUS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_ORE_SENSE_FINDS_ORES_ACROSS_MIXED_SECTIONS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_ORE_SENSE_SCANNER_STAGGERS_ACROSS_TICKS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_ORE_SENSE_KEEPS_ONLY_NEAREST_ORES, environment, structure, 40, 0);
+
         registerTest(event, SIGHT_GLINT_EXPOSED_GLINTS_ABOVE_ITSELF, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_ONE_AND_TWO_COVER_GLINT, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_THREE_COVER_DOES_NOT_GLINT, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_PLAIN_BLOCK_NEVER_GLINTS, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_TAG_HOLDS_SUSPICIOUS_BLOCKS, environment, structure, 40, 0);
+        registerTest(event, SIGHT_GLINT_SCAN_FINDS_SUSPICIOUS_ACROSS_MIXED_SECTIONS, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_SLOTS_ON_SHELL, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_DETERMINISTIC_PER_BLOCK, environment, structure, 40, 0);
         registerTest(event, SIGHT_GLINT_SPARKLE_STAGGER_AND_LOOP, environment, structure, 40, 0);
@@ -1714,7 +2031,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHAIN_UNION_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_DISTILLATION_EXAMPLES, environment, structure, 40, 0);
         registerTest(event, CHAIN_PURIFICATION_EXAMPLES, environment, structure, 40, 0);
-        registerTest(event, CHAIN_IMBUING_CORE_AND_CONSUMPTION, environment, structure, 40, 0);
+        registerTest(event, CHAIN_CONSUMPTION_IS_EXACT, environment, structure, 40, 0);
         registerTest(event, CHAIN_DISSIPATION_ROUNDS_KA_DOWN, environment, structure, 40, 0);
         registerTest(event, CHAIN_PARTIAL_AND_FULL_PORTIONS_RULE, environment, structure, 40, 0);
         registerTest(event, CHAIN_CODEC_SHORTHAND_AND_ROUND_TRIP, environment, structure, 40, 0);
@@ -1742,6 +2059,23 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GOLEM_MILESTONES_ARE_HIDDEN_ROOTS, environment, structure, 40, 0);
         registerTest(event, BOOK_CATEGORIES_AND_MOVED_ENTRIES_LOAD, environment, structure, 40, 0);
         registerTest(event, LOST_KNOWLEDGE_ROOTS_LOCKED_UNTIL_DISCOVERY_STAGES, environment, structure, 40, 0);
+    }
+
+    /**
+     * The night test runs in its own batch, whose environment sets the overworld clock to midnight and restores it afterwards.
+     */
+    private static void registerGlazedLampNightTests(RegisterGameTestsEvent event) {
+        var midnight = event.registerEnvironment(PrincipiaMagica.loc("glazed_lamp_midnight"), new GlazedLampGameTests.Midnight());
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_AT_NIGHT, midnight, structure, 1600, 0);
+    }
+
+    private static void registerTestEnvironmentTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("test_environments"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, TEST_ENVIRONMENTS_ENCODE, environment, structure, 40, 0);
     }
 
     private static void registerGolemTests(RegisterGameTestsEvent event) {
@@ -1971,6 +2305,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_DISPLAYED_AMOUNT_EASES_TOWARDS_SYNCED_AMOUNT, environment, structure, 40, 0);
         registerTest(event, LIBATION_DRYING_SLAB_DRIES_INTO_OUTPUT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_DRYING_SLAB_DRIES_BY_TORCHLIGHT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, LIBATION_DRYING_SLAB_DRIES_SUGAR_CANE_INTO_TWO_PAPER, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_DRYING_RATE_SCALES_WITH_LIGHT, environment, structure, 40, 0);
         registerTest(event, DRYING_CLAY_PHIAL_DRIES, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, DRYING_SLAB_HOLDS_NO_LIBATION, environment, structure, 40, 0);
@@ -1987,6 +2322,78 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LIBATION_ALEMBIC_RECIPE_TAKES_ONLY_EMPTY_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_CLAY_PHIAL_FIRES_INTO_PHIAL, environment, structure, 40, 0);
         registerTest(event, LIBATION_NATRON_SPONGE_RECIPE_PRODUCES_ONE, environment, structure, 40, 0);
+        registerTest(event, GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS, environment, structure, 40, 0);
+        registerTest(event, GAUGE_SNEAK_CLEAR_WITH_ITEM_IN_OFFHAND, environment, structure, 40, 0);
+        registerTest(event, GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE, environment, structure, 40, 0);
+        registerTest(event, CENSER_DOUSED_CONE_KEEPS_REMAINING_BURN, environment, structure, 200, 0);
+        registerTest(event, CENSER_SNEAK_CLICK_KEEPS_THE_CONE_BURNING, environment, structure, 40, 0);
+        registerTest(event, CENSER_HEALING_FOLLOWS_SAP, environment, structure, 40, 0);
+        registerTest(event, CENSER_SAP_GLEAM_SILT_KEEP_THEIR_EFFECTS, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_RUNS_HARMFUL_EFFECTS_OUT_FASTER, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_RUNS_HIDDEN_HARMFUL_EFFECTS_OUT_FASTER, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_LEAVES_OTHER_EFFECTS_ALONE, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_KEEPS_AMPLIFIER_AND_FLAGS, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_DOES_NOT_REACH_OUT_OF_RANGE, environment, structure, 40, 0);
+        registerTest(event, CENSER_SEVERANCES_DO_NOT_STACK, environment, structure, 40, 0);
+        registerTest(event, CENSER_ASH_DEALS_NO_MORE_DAMAGE_WITH_POISON, environment, structure, 40, 0);
+        registerTest(event, CENSER_EXTINGUISHED_CUTS_NOTHING, environment, structure, 100, 0);
+        registerTest(event, CENSER_LIT_WITH_ASH_CUTS_HARMFUL_EFFECT, environment, structure, 100, 0);
+        registerTest(event, GLAZED_LAMP_RIGHT_CLICK_TOGGLES, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_GLEAM_REPELS_WITHIN_EIGHT_BLOCKS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_GLEAM_TWO_REPELS_WITHIN_TEN_BLOCKS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_KEEPS_ZOMBIE_OUT, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_UNLIT_LETS_ZOMBIE_IN, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_KEEPS_BABY_ZOMBIE_OUT, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_UNLIT_LETS_BABY_ZOMBIE_IN, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_KEEPS_SPIDER_OUT, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_UNLIT_LETS_SPIDER_IN, environment, structure, 260, 0);
+        registerTest(event, GLAZED_LAMP_MOVES_MOB_INSIDE_OUT, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DECODES_OLD_LIGHT_STATE, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_UNLIT_DOES_NOT_REPEL, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_WITHOUT_GLEAM_DOES_NOT_REPEL, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DOES_NOT_REPEL_TAGGED_OR_PASSIVE_MOBS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DOES_NOT_PUSH_RIDERS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DOES_NOT_DEFLECT_ARROWS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_DOES_NOT_PUSH_PLAYERS, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_REPEL_HANDLES_MOB_AT_THE_CENTRE, environment, structure, 120, 0);
+        registerTest(event, GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_IN_RANGE, environment, structure, 1600, 0);
+        registerTest(event, GLAZED_LAMP_TIER_ONE_ASH_DOES_NOT_BURN_UNDEAD, environment, structure, 400, 0);
+        registerTest(event, GLAZED_LAMP_TIER_TWO_WITHOUT_ASH_DOES_NOT_BURN_UNDEAD, environment, structure, 400, 0);
+        registerTest(event, GLAZED_LAMP_TIER_TWO_HELMET_PROTECTS, environment, structure, 1600, 0);
+        registerTest(event, GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN, environment, structure, 400, 0);
+        registerTest(event, GLAZED_LAMP_NAMES_BY_TYPE, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_TOOLTIP_BY_TYPE, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_ANVIL_NAME_WINS, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_PICK_NAMES_PLACED_LAMP, environment, structure, 40, 0);
+        registerTest(event, GLAZED_LAMP_KEEPS_TYPE_WHEN_BROKEN_AND_PICKED_UP, environment, structure, 40, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_DRYING_SLAB, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_LIBATION_SLAB, environment, structure, 80, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_WABET_BASIN, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_STEEPING_JAR, environment, structure, 400, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_NATRON_BED, environment, structure, 300, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_ALEMBIC, environment, structure, 200, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_IMBUING_TROUGH_IMBUING, environment, structure, 400, 0);
+        registerTest(event, KILN_BOOST_SPEEDS_UP_IMBUING_TROUGH_CRYSTALLISATION, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_STACKS_LAMPS_BY_SUM, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_CAPS_AT_TWICE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_NEEDS_LIT_LAMP, environment, structure, 900 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_STOPS_WHEN_LAMP_IS_REMOVED, environment, structure, 900 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_DOES_NOT_REPLACE_DARKNESS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_DOES_NOT_REPLACE_DARKNESS_IN_BASIN, environment, structure, 300 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, KILN_BOOST_LOOKS_AT_AT_MOST_FOUR_CHUNKS, environment, structure, 40, 0);
+        registerTest(event, SEEP_JAR_SUPPLIES_BLOCK_BELOW, environment, structure, 200, 0);
+        registerTest(event, SEEP_JAR_SUPPLIES_NEARBY_SLAB_WITHIN_RANGE, environment, structure, 400, 0);
+        registerTest(event, SEEP_JAR_OUT_OF_RANGE_GETS_NOTHING, environment, structure, 300, 0);
+        registerTest(event, SEEP_JAR_MULTIPLE_TARGETS_SHARE, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_TARGET_PLACED_AFTER_JAR_IS_PICKED_UP, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_REMOVED_TARGET_IS_DROPPED, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_OTHER_SEEP_JAR_IS_NOT_A_TARGET, environment, structure, 200, 0);
+        registerTest(event, SEEP_JAR_STREAM_ARCS_FROM_JAR_TO_RECEIVER, environment, structure, 40, 0);
+        registerTest(event, SEEP_JAR_WATER_LEVEL_FOLLOWS_TANK_FILL, environment, structure, 40, 0);
+        registerTest(event, SEEP_JAR_DELIVERY_WAITS_FOR_STREAM_TRAVEL, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_HYSTERESIS_AFTER_RUNNING_DRY, environment, structure, 400, 0);
+        registerTest(event, SEEP_JAR_IN_FLIGHT_RETURNS_WHEN_RECEIVER_REMOVED, environment, structure, 500, 0);
+        registerTest(event, SEEP_JAR_STREAM_RADIUS_FOLLOWS_FLOW, environment, structure, 40, 0);
     }
 
     private static void registerAlchemyTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -2078,8 +2485,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_PITCH_FROM_CHARCOAL, environment, structure, 300, 0);
         registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA_FROM_RICH_LIBATION, environment, structure, 300, 0);
         registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA, environment, structure, 300, 0);
-        registerTest(event, IMBUING_KEEPS_MODIFIERS_AFTER_THE_CORE, environment, structure, 300, 0);
-        registerTest(event, IMBUING_REFUSES_WRONG_CORE, environment, structure, 400, 0);
+        registerTest(event, IMBUING_GLEAM_VARIANT_KEEPS_EXTRA_LINK, environment, structure, 300, 0);
+        registerTest(event, IMBUING_REFUSES_WRONG_CHAIN, environment, structure, 400, 0);
+        registerTest(event, IMBUING_KOHL_ASH_CRAFTS_NOTHING, environment, structure, 400, 0);
+        registerTest(event, IMBUING_KOHL_GLEAM_CRAFTS_GLEAM_VARIANT, environment, structure, 300, 0);
+        registerTest(event, IMBUING_BASE_KOHL_CRAFTS_BASE, environment, structure, 300, 0);
         registerTest(event, IMBUING_DRYING_COPIES_IMBUEMENT, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_IRON_WITH_SEED, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_REFUSES_WRONG_CHAIN, environment, structure, 550 + LightSettle.MAX_WAIT_TICKS, 0);
@@ -2088,6 +2498,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_CRYSTALLISATION_BRASS_FROM_COPPER, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_COPPER_WITH_LOAM_AND_ASH, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_CRYSTALLISATION_GOLD_WITH_GLAZE_AND_GLEAM, environment, structure, 500 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, METAL_FREE_IRON_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, METAL_FREE_COPPER_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, METAL_FREE_GOLD_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
     }
 
@@ -2161,6 +2574,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             int setupTicks
     ) {
         var testData = new TestData<>(environment, structure, maxTicks, setupTicks, true);
+        REGISTERED_TESTS.add(test.getId());
         event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(), testData));
     }
 }

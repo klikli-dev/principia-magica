@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/brass",
+    "brass": "principiamagica:block/brass",
+    "face": "principiamagica:block/principle_gauge_face"
+  },
+  "elements": [
+    {
+      "name": "plate",
+      "from": [3, 3, 14],
+      "to": [13, 13, 16],
+      "faces": {
+        "north": {"uv": [3, 3, 13, 13], "texture": "#face"},
+        "east": {"uv": [0, 3, 2, 13], "texture": "#brass"},
+        "south": {"uv": [3, 3, 13, 13], "texture": "#brass", "cullface": "south"},
+        "west": {"uv": [14, 3, 16, 13], "texture": "#brass"},
+        "up": {"uv": [3, 14, 13, 16], "texture": "#brass"},
+        "down": {"uv": [3, 0, 13, 2], "texture": "#brass"}
+      }
+    },
+    {
+      "name": "flange",
+      "from": [6.5, 6.5, 16],
+      "to": [9.5, 9.5, 17],
+      "faces": {
+        "east": {"uv": [0, 6.5, 1, 9.5], "texture": "#brass"},
+        "south": {"uv": [6.5, 6.5, 9.5, 9.5], "texture": "#brass"},
+        "west": {"uv": [15, 6.5, 16, 9.5], "texture": "#brass"},
+        "up": {"uv": [6.5, 0, 9.5, 1], "texture": "#brass"},
+        "down": {"uv": [6.5, 15, 9.5, 16], "texture": "#brass"}
+      }
+    },
+    {
+      "name": "axle",
+      "from": [7, 7, 17],
+      "to": [9, 9, 19],
+      "faces": {
+        "east": {"uv": [1, 7, 3, 9], "texture": "#brass"},
+        "south": {"uv": [7, 7, 9, 9], "texture": "#brass"},
+        "west": {"uv": [13, 7, 15, 9], "texture": "#brass"},
+        "up": {"uv": [7, 1, 9, 3], "texture": "#brass"},
+        "down": {"uv": [7, 13, 9, 15], "texture": "#brass"}
+      }
+    },
+    {
+      "name": "bezel_top",
+      "from": [4, 11, 12.5],
+      "to": [12, 12, 14],
+      "faces": {
+        "north": {"uv": [4, 4, 12, 5], "texture": "#face"},
+        "east": {"uv": [2, 4, 3.5, 5], "texture": "#face"},
+        "west": {"uv": [12.5, 4, 14, 5], "texture": "#face"},
+        "up": {"uv": [4, 12.5, 12, 14], "texture": "#brass"},
+        "down": {"uv": [4, 2, 12, 3.5], "texture": "#brass"}
+      }
+    },
+    {
+      "name": "bezel_bottom",
+      "from": [4, 4, 12.5],
+      "to": [12, 5, 14],
+      "faces": {
+        "north": {"uv": [4, 11, 12, 12], "texture": "#face"},
+        "east": {"uv": [2, 11, 3.5, 12], "texture": "#face"},
+        "west": {"uv": [12.5, 11, 14, 12], "texture": "#face"},
+        "up": {"uv": [4, 12.5, 12, 14], "texture": "#brass"},
+        "down": {"uv": [4, 2, 12, 3.5], "texture": "#brass"}
+      }
+    },
+    {
+      "name": "bezel_west",
+      "from": [4, 5, 12.5],
+      "to": [5, 11, 14],
+      "faces": {
+        "north": {"uv": [11, 5, 12, 11], "texture": "#face"},
+        "east": {"uv": [2, 5, 3.5, 11], "texture": "#brass"},
+        "west": {"uv": [12.5, 5, 14, 11], "texture": "#face"}
+      }
+    },
+    {
+      "name": "bezel_east",
+      "from": [11, 5, 12.5],
+      "to": [12, 11, 14],
+      "faces": {
+        "north": {"uv": [4, 5, 5, 11], "texture": "#face"},
+        "east": {"uv": [2, 5, 3.5, 11], "texture": "#face"},
+        "west": {"uv": [12.5, 5, 14, 11], "texture": "#brass"}
+      }
+    },
+    {
+      "name": "dial",
+      "from": [5, 5, 13],
+      "to": [11, 11, 14],
+      "faces": {
+        "north": {"uv": [5, 5, 11, 11], "texture": "#face"}
+      }
+    },
+    {
+      "name": "hub",
+      "from": [7.5, 7.5, 12.5],
+      "to": [8.5, 8.5, 13],
+      "faces": {
+        "north": {"uv": [7, 7, 8, 8], "texture": "#brass"},
+        "east": {"uv": [7, 7, 7.5, 8], "texture": "#brass"},
+        "south": {"uv": [7, 7, 8, 8], "texture": "#brass"},
+        "west": {"uv": [7, 7, 7.5, 8], "texture": "#brass"},
+        "up": {"uv": [7, 7, 8, 7.5], "texture": "#brass"},
+        "down": {"uv": [7, 7, 8, 7.5], "texture": "#brass"}
+      }
+    },
+    {
+      "name": "needle",
+      "from": [7.5, 8, 12.6],
+      "to": [8.5, 11, 12.9],
+      "rotation": {"angle": -22.5, "axis": "z", "origin": [8, 8, 12.75]},
+      "faces": {
+        "north": {"uv": [0, 0, 1, 3], "texture": "#face"},
+        "east": {"uv": [0, 0, 0.5, 3], "texture": "#face"},
+        "south": {"uv": [0, 0, 1, 3], "texture": "#face"},
+        "west": {"uv": [0, 0, 0.5, 3], "texture": "#face"},
+        "up": {"uv": [0, 0, 1, 0.5], "texture": "#face"}
+      }
+    }
+  ]
+}

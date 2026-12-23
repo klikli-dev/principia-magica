@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/zinc"
+      }
+    }
+  ],
+  "type": "principiamagica:ore_kernel_smelting",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingot": "#c:ingots/zinc",
+  "ingredient": "principiamagica:ore_kernel_zinc"
+}

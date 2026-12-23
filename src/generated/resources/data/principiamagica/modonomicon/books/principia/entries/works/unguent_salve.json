@@ -2,7 +2,7 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
     "width": 26
   },
   "category": "principiamagica:works",
@@ -19,7 +19,9 @@
     }
   },
   "description": "book.principiamagica.principia.works.unguent_salve.description",
-  "icon": "principiamagica:textures/principle/unguent.png",
+  "icon": {
+    "id": "principiamagica:unguent_salve"
+  },
   "id": "principiamagica:works/unguent_salve",
   "marker_condition": {
     "type": "modonomicon:none"
@@ -30,7 +32,10 @@
       "entry": "principiamagica:works/imbuement"
     }
   ],
-  "sort_number": 8,
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/works_unguent_salve"
+  },
+  "sort_number": 9,
   "x": 0,
   "y": 4
 }

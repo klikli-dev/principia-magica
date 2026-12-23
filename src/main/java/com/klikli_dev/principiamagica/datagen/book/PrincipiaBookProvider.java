@@ -45,7 +45,7 @@ public class PrincipiaBookProvider extends SingleBookSubProvider {
 
     @Override
     protected String bookTooltip() {
-        return "A notebook of copied tablets.\n\u00A7o(In-Game Guide for Principia Magica)\u00A7r";
+        return "\u00A7oIn-game guide for Principia Magica.\u00A7r";
     }
 
     @Override

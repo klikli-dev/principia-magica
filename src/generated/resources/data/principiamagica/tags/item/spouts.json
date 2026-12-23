@@ -1,6 +1,7 @@
 {
   "values": [
     "principiamagica:libation_spout",
-    "principiamagica:vessel_tap"
+    "principiamagica:vessel_tap",
+    "principiamagica:principle_gauge"
   ]
 }

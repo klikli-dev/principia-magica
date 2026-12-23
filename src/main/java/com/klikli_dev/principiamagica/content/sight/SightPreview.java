@@ -68,7 +68,7 @@ public final class SightPreview {
         if (!player.hasEffect(MobEffectRegistry.SIGHT)) {
             return Optional.empty();
         }
-        if (!player.isWithinBlockInteractionRange(pos, SightReading.REACH_MARGIN)) {
+        if (!player.isWithinBlockInteractionRange(pos, SightReading.reachBuffer(player))) {
             return Optional.empty();
         }
         if (!(player.level() instanceof ServerLevel level) || !SightGlintRule.isSuspicious(level.getBlockState(pos))) {

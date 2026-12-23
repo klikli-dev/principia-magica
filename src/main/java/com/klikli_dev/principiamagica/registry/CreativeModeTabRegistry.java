@@ -5,14 +5,27 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.archaeology.relic.EncrustedRelicItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.TeachingOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.TeachingOstracon;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
+import com.klikli_dev.principiamagica.content.archaeology.seal.Attunement;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
+import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -52,21 +65,88 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.NATRON_SPONGE.get());
                 output.accept(ItemRegistry.COPPER_STYLUS.get());
         output.accept(ItemRegistry.SCRIBES_BRUSH.get());
+                // The finds of excavation and the research they feed, as working stacks: an encrusted relic holding a teaching
+                // ostracon of dirt, that ostracon, a formula ostracon of the dirt chain, and a seal per attunement at full charges.
+                // One representative each for the ostraca and the relic, whose payloads are hidden: in the finds every offering
+                // item and chain can turn up. The papyruses are unbound, one per seshta in the registry, and bind on first use.
+                Offerings.get(Items.DIRT).ifPresent(offering -> {
+                    output.accept(EncrustedRelicItem.create(new TeachingOstracon(BuiltInRegistries.ITEM.getKey(Items.DIRT))));
+                    output.accept(TeachingOstraconItem.create(BuiltInRegistries.ITEM.getKey(Items.DIRT)));
+                    output.accept(FormulaOstraconItem.create(offering.chain()));
+                });
+                for (Attunement attunement : Attunement.values()) {
+                    output.accept(CylinderSealItem.create(attunement));
+                }
+                parameters.holders().lookupOrThrow(PrincipiaMagicaRegistries.Keys.SESHTA).listElements()
+                        .forEach(holder -> output.accept(SeshtaPapyrusItem.unboundTemplate(holder.getKey().identifier()).create()));
                 output.accept(ItemRegistry.IMPRINT_TABLET.get());
                 output.accept(ItemRegistry.AXIOM_TABLET.get());
                 output.accept(ItemRegistry.QUICKENED_CLAY.get());
                 output.accept(ItemRegistry.NATRON.get());
+                output.accept(ItemRegistry.NATRON_PELLETS.get());
+                output.accept(ItemRegistry.SALTED_FLESH.get());
+                output.accept(ItemRegistry.SALTED_MEAT.get());
+                output.accept(ItemRegistry.CURED_MEAT.get());
+                output.accept(ItemRegistry.UNGUENT_SALVE.get());
+                acceptVariants(output, ItemRegistry.UNGUENT_SALVE.get());
+                output.accept(ItemRegistry.SANDALS.get());
+                acceptVariants(output, ItemRegistry.SANDALS.get());
                 output.accept(ItemRegistry.PITCH.get());
+                output.accept(ItemRegistry.PITCH_CAKE.get());
                 output.accept(ItemRegistry.CRUDE_KOHL.get());
                 output.accept(ItemRegistry.KOHL_MAKEUP.get());
+                acceptVariants(output, ItemRegistry.KOHL_MAKEUP.get());
                 output.accept(ItemRegistry.BRASS_INGOT.get());
                 output.accept(ItemRegistry.BRASS_NUGGET.get());
                 output.accept(ItemRegistry.BRASS_BLOCK.get());
+                // Only the ore kernels that a crystallisation makes: a metal without its mod's ores has no kernel to list, see OreKernels.
+                for (var kernel : ItemRegistry.ORE_KERNELS) {
+                    if (OreKernels.isActive(OreKernels.Side.CLIENT, kernel.get())) {
+                        output.accept(kernel.get());
+                    }
+                }
+                output.accept(ItemRegistry.UNFIRED_CLAY_LAMP.get());
+                output.accept(ItemRegistry.CLAY_LAMP.get());
+                output.accept(ItemRegistry.GLAZED_LAMP.get());
+                acceptVariants(output, ItemRegistry.GLAZED_LAMP.get());
+                output.accept(ItemRegistry.INCENSE_CONE.get());
+                output.accept(ItemRegistry.MYRRH_INCENSE_CONE.get());
+                acceptVariants(output, ItemRegistry.MYRRH_INCENSE_CONE.get());
+                output.accept(ItemRegistry.CENSER.get());
+                output.accept(ItemRegistry.SEEP_JAR.get());
+                acceptVariants(output, ItemRegistry.SEEP_JAR.get());
+                output.accept(ItemRegistry.PRINCIPLE_GAUGE.get());
+                output.accept(ItemRegistry.BLACK_EARTH.get());
+                output.accept(ItemRegistry.BLACK_EARTH_FARMLAND.get());
                 output.accept(ItemRegistry.WET_AXIOM_OF_HARVEST.get());
+                acceptVariants(output, ItemRegistry.WET_AXIOM_OF_HARVEST.get());
                 output.accept(ItemRegistry.WET_AXIOM_OF_FELLING.get());
+                acceptVariants(output, ItemRegistry.WET_AXIOM_OF_FELLING.get());
                 output.accept(ItemRegistry.AXIOM_OF_HARVEST.get());
+                acceptDriedVariants(output, ItemRegistry.AXIOM_OF_HARVEST.get());
                 output.accept(ItemRegistry.AXIOM_OF_FELLING.get());
+                acceptDriedVariants(output, ItemRegistry.AXIOM_OF_FELLING.get());
                 output.accept(ItemRegistry.SEEKING_SCARAB.get());
                 output.accept(SeekingScarabItem.createCharged());
             }).build());
+
+    /**
+     * Accepts every variant of the imbued item right after its base item: for each relevant primal the single and the
+     * doubled extra principle, in family order, see {@link ImbuedVariants}.
+     */
+    private static void acceptVariants(CreativeModeTab.Output output, Item result) {
+        ImbuedVariants.families().stream()
+                .filter(family -> family.result() == result)
+                .findFirst()
+                .ifPresent(family -> ImbuedVariants.variantStacks(family).forEach(stack -> output.accept(stack)));
+    }
+
+    /**
+     * Accepts the dried variants of a dry axiom right after it: the extra principles drying copies from the wet axiom.
+     */
+    private static void acceptDriedVariants(CreativeModeTab.Output output, Item result) {
+        ImbuedVariants.driedVariantStacks().stream()
+                .filter(stack -> stack.is(result))
+                .forEach(stack -> output.accept(stack));
+    }
 }

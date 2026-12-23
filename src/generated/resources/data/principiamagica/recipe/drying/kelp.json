@@ -1,0 +1,8 @@
+{
+  "type": "principiamagica:drying",
+  "ingredient": "minecraft:kelp",
+  "result": {
+    "id": "minecraft:dried_kelp"
+  },
+  "time": 400
+}

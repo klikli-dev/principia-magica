@@ -2,7 +2,7 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
     "width": 26
   },
   "category": "principiamagica:works",
@@ -19,7 +19,9 @@
     }
   },
   "description": "book.principiamagica.principia.works.incense.description",
-  "icon": "principiamagica:textures/principle/myrrh.png",
+  "icon": {
+    "id": "principiamagica:myrrh_incense_cone"
+  },
   "id": "principiamagica:works/incense",
   "marker_condition": {
     "type": "modonomicon:none"
@@ -30,7 +32,10 @@
       "entry": "principiamagica:works/glazed_lamp"
     }
   ],
-  "sort_number": 4,
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/works_incense"
+  },
+  "sort_number": 5,
   "x": 4,
   "y": -2
 }

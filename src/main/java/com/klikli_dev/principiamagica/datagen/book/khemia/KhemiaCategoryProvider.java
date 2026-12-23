@@ -7,8 +7,8 @@ package com.klikli_dev.principiamagica.datagen.book.khemia;
 import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.ModonomiconProviderBase;
 import com.klikli_dev.modonomicon.api.datagen.book.BookCategoryModel;
+import com.klikli_dev.modonomicon.api.datagen.book.BookEntryParentModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
-import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class KhemiaCategoryProvider extends CategoryProvider {
@@ -26,7 +26,7 @@ public class KhemiaCategoryProvider extends CategoryProvider {
                 .withBackground(this.modLoc("textures/gui/sprites/modonomicon/themes/clay/background.png"))
                 .withBackgroundSize(140, 140)
                 .withSortNumber(1)
-                .withCondition(PrincipiaEntryProvider.stageCompletedCondition("first_principles/discovering_libation", "slab"));
+                .withCondition(this.entryStageCompleted("first_principles/discovering_libation", "slab"));
     }
 
     /*
@@ -36,14 +36,14 @@ public class KhemiaCategoryProvider extends CategoryProvider {
      * vessel entries stay cross-parents without lines, as lined parents would draw long lines across the whole tree.
      *
              x=-4              x=-2                   x=0                  x=2                x=4        x=6              x=8
-y=-8                                                natron_pellets(planned)                       brass
-y=-6                natron_sponge         natron                                            metal_refining
-y=-4                natron_preserving(pl.)                         crystallisation
-y=-2                                                drying_slab         imbuing_trough       pitch          pitch_cake(pl.)
+y=-8                                                natron_pellets                          brass              iron
+y=-6                natron_sponge         natron                                            metal_refining                                   copper
+y=-4                natron_preserving                        crystallisation                   gold
+y=-2                                                drying_slab         imbuing_trough       pitch          pitch_cake
 y=0                 offerings             libation_slab       spout_and_jar
 y=2   nemset_jar                                            clay_phial                                          alembic
 y=4                         storage_jar                                             separation                 libation_channel  fire_lift
-y=6   principle_gauge(planned)  vessel_tap            steeping_jar                                          wabet_basin
+y=6   principle_gauge  vessel_tap            steeping_jar                                          wabet_basin
 y=8                                                natron_bed            sema_table
      */
     @Override
@@ -77,7 +77,7 @@ y=8                                                natron_bed            sema_ta
 
         var natron = this.add(new NatronEntry(this).generate());
         this.layout().entry(natron).at(0, -6);
-        natron.withParent(crystallisation).withParent(PrincipiaEntryProvider.crossParent("lost_knowledge/seshta"));
+        natron.withParent(crystallisation).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("lost_knowledge/seshta")));
 
         var natronSponge = this.add(new NatronSpongeEntry(this).generate());
         this.layout().entry(natronSponge).at(-2, -6);
@@ -86,22 +86,48 @@ y=8                                                natron_bed            sema_ta
         var natronPellets = this.add(new NatronPelletsEntry(this).generate());
         this.layout().entry(natronPellets).at(0, -8);
         natronPellets.withParent(natron);
+        // An explicit condition replaces the generated hierarchy research, so both gates are combined here. Natron
+        // has research, so its hierarchy gate is completion of its last stage (seshta); the extra gate is the same
+        // stage, spelled out as its own child so both gates visibly apply.
+        natronPellets.withCondition(this.condition().and(
+                this.entryStageCompleted("khemia/natron", "seshta"),
+                this.entryStageCompleted("khemia/natron", "seshta")));
 
         var natronPreserving = this.add(new NatronPreservingEntry(this).generate());
         this.layout().entry(natronPreserving).at(-2, -4);
         natronPreserving.withParent(dryingSlab).withParent(natron);
+        // As above, both gates are combined: the hierarchy gates are drying_slab viewed once (it has no research)
+        // and natron's seshta stage completed (its research completion), plus the extra seshta gate.
+        natronPreserving.withCondition(this.condition().and(
+                this.research().entryViewedOnce(dryingSlab),
+                this.entryStageCompleted("khemia/natron", "seshta"),
+                this.entryStageCompleted("khemia/natron", "seshta")));
 
         var metalRefining = this.add(new MetalRefiningEntry(this).generate());
         this.layout().entry(metalRefining).at(4, -6);
         metalRefining.withParent(crystallisation);
 
+        // The routes of the vanilla metals hang off metal refining. Iron, copper and gold need the wabet basin, so those are parents without lines,
+        // as the brass entry does.
+        var metalRefiningIron = this.add(new MetalRefiningIronEntry(this).generate());
+        this.layout().entry(metalRefiningIron).at(6, -8);
+        metalRefiningIron.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
+
+        var metalRefiningCopper = this.add(new MetalRefiningCopperEntry(this).generate());
+        this.layout().entry(metalRefiningCopper).at(6, -6);
+        metalRefiningCopper.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
+
+        var metalRefiningGold = this.add(new MetalRefiningGoldEntry(this).generate());
+        this.layout().entry(metalRefiningGold).at(6, -4);
+        metalRefiningGold.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin")));
+
         var brass = this.add(new BrassEntry(this).generate());
         this.layout().entry(brass).at(4, -8);
-        brass.withParent(metalRefining).withParent(PrincipiaEntryProvider.crossParent("khemia/wabet_basin")).withParent(PrincipiaEntryProvider.crossParent("khemia/sema_table"));
+        brass.withParent(metalRefining).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/wabet_basin"))).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/sema_table")));
 
         var pitch = this.add(new PitchEntry(this).generate());
         this.layout().entry(pitch).at(4, -2);
-        pitch.withParent(imbuingTrough).withParent(PrincipiaEntryProvider.crossParent("khemia/steeping_jar"));
+        pitch.withParent(imbuingTrough).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/steeping_jar")));
 
         var pitchCake = this.add(new PitchCakeEntry(this).generate());
         this.layout().entry(pitchCake).at(6, -2);
@@ -122,11 +148,11 @@ y=8                                                natron_bed            sema_ta
 
         var vesselTap = this.add(new VesselTapEntry(this).generate());
         this.layout().entry(vesselTap).at(-2, 6);
-        vesselTap.withParent(storageJar).withParent(PrincipiaEntryProvider.crossParent("khemia/brass"));
+        vesselTap.withParent(storageJar).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/brass")));
 
         var principleGauge = this.add(new PrincipleGaugeEntry(this).generate());
         this.layout().entry(principleGauge).at(-4, 6);
-        principleGauge.withParent(vesselTap).withParent(PrincipiaEntryProvider.crossParent("khemia/brass"));
+        principleGauge.withParent(vesselTap).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/brass")));
 
         var steepingJar = this.add(new SteepingJarEntry(this).generate());
         this.layout().entry(steepingJar).at(0, 6);
@@ -146,11 +172,11 @@ y=8                                                natron_bed            sema_ta
 
         var natronBed = this.add(new NatronBedEntry(this).generate());
         this.layout().entry(natronBed).at(0, 8);
-        natronBed.withParent(separation).withParent(PrincipiaEntryProvider.crossParent("khemia/natron"));
+        natronBed.withParent(separation).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/natron")));
 
         var libationChannel = this.add(new LibationChannelEntry(this).generate());
         this.layout().entry(libationChannel).at(6, 4);
-        libationChannel.withParent(separation).withParent(PrincipiaEntryProvider.crossParent("khemia/pitch"));
+        libationChannel.withParent(separation).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/pitch")));
 
         var fireLift = this.add(new FireLiftEntry(this).generate());
         this.layout().entry(fireLift).at(8, 4);

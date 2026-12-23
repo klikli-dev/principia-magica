@@ -1,0 +1,25 @@
+{
+  "anchor": "silt",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/works_seep_jar",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_seep_jar/stages/seep"
+  },
+  "icon": {
+    "id": "principiamagica:seep_jar"
+  },
+  "id": "recipe_silt",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_silt",
+    "recipe_id_1": "principiamagica:imbuing/seep_jar_silt",
+    "recipe_id_2": "principiamagica:imbuing/seep_jar_silt_2"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.works.seep_jar.tab.recipe_silt.title"
+  }
+}

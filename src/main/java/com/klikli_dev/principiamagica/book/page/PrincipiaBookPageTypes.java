@@ -26,6 +26,9 @@ public final class PrincipiaBookPageTypes {
     public static final BookPageType<BookLibationRecipePage> LIBATION_RECIPE =
             BookPageTypeRegistry.register(BookLibationRecipePage.ID, BookLibationRecipePage.CODEC, BookLibationRecipePage.STREAM_CODEC);
 
+    public static final BookPageType<BookMultiRecipePage> MULTI_RECIPE =
+            BookPageTypeRegistry.register(BookMultiRecipePage.ID, BookMultiRecipePage.CODEC, BookMultiRecipePage.STREAM_CODEC);
+
     private PrincipiaBookPageTypes() {
     }
 

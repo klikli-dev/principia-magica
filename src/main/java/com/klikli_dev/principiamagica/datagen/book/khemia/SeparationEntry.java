@@ -22,10 +22,10 @@ public class SeparationEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "what was joined can be parted");
-        this.notebookPage("notebook", "vessels run passes on a libation: union, distillation and purification");
-        this.notebookPage("limits", "pass times and vessel limits");
+        this.notebookPage("notebook", "A vessel runs one pass on its libation, then holds the result as processed and takes no input until emptied: union in light (wabet basin) or dark (steeping jar), distillation (alembic) and purification (natron bed). A pass takes (100 + volume/10) ticks times the vessel's factor (wabet and natron bed 100%, alembic 50%, steeping jar 200%); the wabet basin also needs light 9 or more and runs at light/15 speed.");
+        this.notebookPage("limits", "Every vessel holds chains of at most 4 links, multiplicity at most 3 per link and 2000 mB (the Sema Table's vases hold 1000 mB, its output 500 mB). Each pass dissipates Ka: union 20%, purification 10%, distillation 5%. Spouts and phials hold a vessel's libation back until its result is ready.");
         this.scribePage("pouring", "a libation poured into the right vessel is changed");
-        this.notebookPage("vessels", "vessels hold libations and run passes on them; craft a storage jar to begin with vessels");
+        this.notebookPage("vessels", "Vessels hold libations and run passes on them; a vessel refuses a libation it can never process (no unitable pair for a union, fewer than two links for distillation, a single link of one for purification). Craft a storage jar to begin with vessels.");
         this.stage("vessel", s -> s
                 .title("A vessel to pour into")
                 .craft(ItemRegistry.STORAGE_JAR.get()));

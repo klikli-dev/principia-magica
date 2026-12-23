@@ -1,0 +1,43 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/iron"
+      }
+    },
+    {
+      "type": "principiamagica:tags_intersect",
+      "a": "c:ores/iron",
+      "b": "c:ore_rates/sparse"
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "byproduct": {
+    "candidates": [
+      "principiamagica:ore_kernel_nickel",
+      "principiamagica:ore_kernel_copper",
+      "principiamagica:ore_kernel_osmium"
+    ],
+    "chance": 0.25
+  },
+  "chain": [
+    {
+      "principle": "principiamagica:shard"
+    }
+  ],
+  "ka": 250,
+  "result": {
+    "count": 1,
+    "id": "principiamagica:ore_kernel_iron"
+  },
+  "seed": {
+    "neoforge:ingredient_type": "neoforge:intersection",
+    "children": [
+      "#c:ores/iron",
+      "#c:ore_rates/sparse"
+    ]
+  },
+  "time": 200
+}

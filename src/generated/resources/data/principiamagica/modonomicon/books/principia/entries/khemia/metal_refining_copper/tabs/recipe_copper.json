@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:ore_kernel_copper"
+  },
+  "id": "recipe_copper",
+  "page": {
+    "type": "principiamagica:crystallisation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_copper",
+    "recipe_id_1": "principiamagica:crystallisation/ore_kernel_copper_from_raw"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.metal_refining_copper.tab.recipe_copper.title"
+  }
+}

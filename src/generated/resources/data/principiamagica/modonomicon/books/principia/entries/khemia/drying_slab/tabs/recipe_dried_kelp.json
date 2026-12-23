@@ -1,0 +1,22 @@
+{
+  "anchor": "more",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "minecraft:dried_kelp"
+  },
+  "id": "recipe_dried_kelp",
+  "page": {
+    "type": "principiamagica:drying_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_dried_kelp",
+    "recipe_id_1": "principiamagica:drying/kelp"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.drying_slab.tab.recipe_dried_kelp.title"
+  }
+}

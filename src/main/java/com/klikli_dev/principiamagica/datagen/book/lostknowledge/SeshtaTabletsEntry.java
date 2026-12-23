@@ -21,7 +21,7 @@ public class SeshtaTabletsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the scribes' own copies, broken and whole");
-        this.notebookPage("notebook", "weathered tablets come partly filled, complete tablets reveal their seshta at once");
+        this.notebookPage("notebook", "Weathered seshta tablets are found in encrusted relics, bound to you like your own papyrus: for a seshta you have taken up with at least two open gaps, about a third of its gaps (at least one, never all) come already filled, and you finish it at the desk as usual. A complete tablet is the rare find with every gap filled: read it in hand to grant its seshta's fact at once. Neither can be crafted.");
     }
 
     @Override

@@ -1,6 +1,6 @@
 {
   "type": "principiamagica:imbuing",
-  "core": [
+  "chain": [
     {
       "principle": "principiamagica:gleam"
     }

@@ -22,7 +22,7 @@ public class BrassEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the scribes' metal, yellow as the sun");
-        this.notebookPage("notebook", "copper crystallised in a joined libation becomes brass");
+        this.notebookPage("notebook", "Copper crystallised in a joined libation becomes brass: a copper ingot seeded in the trough with the exact chain Gleam, Loam, Ash (250 Ka, in the light) yellows into 1 brass ingot. Brass nuggets (9 from an ingot) and a block of brass (9 ingots) craft from it, and craft back.");
         this.crystallisationTab("recipe_crystallised", "Brass Ingot", "crystallisation/brass_ingot", ItemRegistry.BRASS_INGOT.get());
         this.craftingTab("recipe_nugget", "Brass Nugget", "brass_nugget");
         this.craftingTab("recipe_block", "Block of Brass", "brass_block");

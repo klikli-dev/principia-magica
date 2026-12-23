@@ -10,10 +10,12 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabItem;
 import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -37,6 +39,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -54,10 +57,6 @@ public class PrincipleRecipeProvider implements DataProvider {
     private static final int RELIC_DRYING_TIME = 1200;
     private static final int IMBUING_TIME = 200;
     private static final int CRYSTALLISATION_TIME = 400;
-
-    private static final int AXIOM_KA = 250;
-
-    private static final int KOHL_KA = 250;
 
     private final PackOutput.PathProvider pathProvider;
     private final CompletableFuture<HolderLookup.Provider> lookupProvider;
@@ -101,6 +100,11 @@ public class PrincipleRecipeProvider implements DataProvider {
         this.drying(consumer, "axiom_of_harvest", ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ItemRegistry.AXIOM_OF_HARVEST.get());
         this.drying(consumer, "axiom_of_felling", ItemRegistry.WET_AXIOM_OF_FELLING.get(), ItemRegistry.AXIOM_OF_FELLING.get());
         this.drying(consumer, "clay_phial", ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ItemRegistry.CLAY_PHIAL.get());
+        this.drying(consumer, "salted_flesh", ItemRegistry.SALTED_FLESH.get(), Items.LEATHER);
+        this.drying(consumer, "salted_meat", ItemRegistry.SALTED_MEAT.get(), ItemRegistry.CURED_MEAT.get());
+        this.drying(consumer, "mud", Items.MUD, Items.PACKED_MUD);
+        this.drying(consumer, "kelp", Items.KELP, Items.DRIED_KELP);
+        this.drying(consumer, "sugar_cane", Items.SUGAR_CANE, Items.PAPER, 2);
         this.unwrapDrying(consumer, "encrusted_relic", ItemRegistry.ENCRUSTED_RELIC.get());
     }
 
@@ -113,7 +117,14 @@ public class PrincipleRecipeProvider implements DataProvider {
     }
 
     private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item wet, Item result) {
-        consumer.accept(PrincipiaMagica.loc("drying/" + name), new DryingRecipe(Ingredient.of(wet), new ItemStackTemplate(result, 1), DRYING_TIME));
+        this.drying(consumer, name, wet, result, 1);
+    }
+
+    /**
+     * A drying recipe that gives {@code count} of the result for each wet item, at the standard drying time.
+     */
+    private void drying(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item wet, Item result, int count) {
+        consumer.accept(PrincipiaMagica.loc("drying/" + name), new DryingRecipe(Ingredient.of(wet), new ItemStackTemplate(result, count), DRYING_TIME));
     }
 
     private void imbuings(BiConsumer<Identifier, Recipe<?>> consumer) {
@@ -127,21 +138,15 @@ public class PrincipleRecipeProvider implements DataProvider {
                 new ImbuingRecipe.Cost.PerItem(50),
                 ItemRegistry.PITCH.get());
 
-        this.imbuing(consumer, "wet_axiom_of_felling", ItemRegistry.AXIOM_TABLET.get(),
-                Chain.of(link(PrincipleRegistry.SHARD, 1), link(PrincipleRegistry.SAP, 1)),
-                new ImbuingRecipe.Cost.PerItem(AXIOM_KA, true),
-                ItemRegistry.WET_AXIOM_OF_FELLING.get());
+        // Every variant family: the base recipe and, per relevant primal, the single and doubled extra principle.
+        for (ImbuedVariants.Family family : ImbuedVariants.families()) {
+            this.imbuingFamily(consumer, family);
+        }
 
-        this.imbuing(consumer, "wet_axiom_of_harvest", ItemRegistry.AXIOM_TABLET.get(),
-                Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.SAP, 1)),
-                new ImbuingRecipe.Cost.PerItem(AXIOM_KA, true),
-                ItemRegistry.WET_AXIOM_OF_HARVEST.get());
-
-        // Kohl makeup is imbued into an unfired phial: a fired phial may hold a libation, which the ingredient would consume
-        this.imbuing(consumer, "kohl_makeup", ItemRegistry.UNFIRED_CLAY_PHIAL.get(),
-                Chain.of(link(PrincipleRegistry.KOHL, 1)),
-                new ImbuingRecipe.Cost.PerItem(KOHL_KA, true),
-                ItemRegistry.KOHL_MAKEUP.get());
+        this.imbuing(consumer, "black_earth", Items.DIRT,
+                Chain.of(link(PrincipleRegistry.LOAM, 1)),
+                new ImbuingRecipe.Cost.PerItem(50),
+                ItemRegistry.BLACK_EARTH.get());
 
         // Seeking Scarab recharges with pure Gleam at the Imbuing Trough.
         DataComponentPatch fullScarab = DataComponentPatch.builder()
@@ -157,25 +162,47 @@ public class PrincipleRecipeProvider implements DataProvider {
                 ));
     }
 
-    private void imbuing(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item input, Chain core, ImbuingRecipe.Cost cost, Item result) {
-        consumer.accept(PrincipiaMagica.loc("imbuing/" + name),
-                new ImbuingRecipe(Ingredient.of(input), core, new ItemStackTemplate(result, 1), cost, IMBUING_TIME));
+    private void imbuing(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item input, Chain chain, ImbuingRecipe.Cost cost, Item result) {
+        this.imbuingIngredient(consumer, name, Ingredient.of(input), chain, cost, result);
     }
 
+    private void imbuingIngredient(BiConsumer<Identifier, Recipe<?>> consumer, String name, Ingredient input, Chain chain, ImbuingRecipe.Cost cost, Item result) {
+        consumer.accept(PrincipiaMagica.loc("imbuing/" + name),
+                new ImbuingRecipe(input, chain, new ItemStackTemplate(result, 1), cost, IMBUING_TIME));
+    }
+
+    /**
+     * The variant family of one imbued item, see {@link ImbuedVariants}: the base recipe with the base chain and the plain
+     * result, then for each relevant primal the chain with the primal appended once and twice, the result carrying the
+     * {@link DataComponentRegistry#IMBUEMENT} component with that one extra principle. The Ka scales with the chain weight over
+     * the base chain weight: {@code baseKa * chainWeight / baseWeight}.
+     */
+    private void imbuingFamily(BiConsumer<Identifier, Recipe<?>> consumer, ImbuedVariants.Family family) {
+        this.imbuingIngredient(consumer, family.name(), family.input(), family.baseChain(),
+                new ImbuingRecipe.Cost.PerItem(family.baseKa()), family.result());
+        int baseWeight = family.baseChain().weight();
+        for (Holder<Principle> primal : family.primals()) {
+            String primalName = primal.getKey().identifier().getPath();
+            for (int multiplicity = 1; multiplicity <= 2; multiplicity++) {
+                Link extra = new Link(primal, multiplicity);
+                Chain chain = family.baseChain().append(List.of(extra));
+                int ka = family.baseKa() * chain.weight() / baseWeight;
+                DataComponentPatch patch = DataComponentPatch.builder()
+                        .set(DataComponentRegistry.IMBUEMENT.get(), new Imbuement(List.of(extra)))
+                        .build();
+                String suffix = multiplicity == 2 ? "_2" : "";
+                consumer.accept(PrincipiaMagica.loc("imbuing/" + family.name() + "_" + primalName + suffix),
+                        new ImbuingRecipe(family.input(), chain,
+                                new ItemStackTemplate(family.result(), patch),
+                                new ImbuingRecipe.Cost.PerItem(ka), IMBUING_TIME));
+            }
+        }
+    }
+
+    /**
+     * The ores of the metals are crystallised into their kernels, see {@link OreKernelRecipeProvider}. The recipes here are the other seeds.
+     */
     private void crystallisations(BiConsumer<Identifier, Recipe<?>> consumer) {
-        // Shard is the light union of Silt and Ash, so the ores need the Wabet Basin's union before they refine.
-        this.crystallisation(consumer, "iron_ingot", Ingredient.of(Items.RAW_IRON),
-                Chain.of(link(PrincipleRegistry.SHARD, 1)), 500,
-                Items.IRON_INGOT, 2);
-
-        this.crystallisation(consumer, "copper_ingot", Ingredient.of(Items.RAW_COPPER),
-                Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.ASH, 1)), 500,
-                Items.COPPER_INGOT, 2);
-
-        this.crystallisation(consumer, "gold_ingot", Ingredient.of(Items.RAW_GOLD),
-                Chain.of(link(PrincipleRegistry.GLAZE, 1), link(PrincipleRegistry.GLEAM, 1)), 1000,
-                Items.GOLD_INGOT, 2);
-
         // Natron is the sand refined by the Imbuing Trough: the same chain as sand dissolves to, with the light union of Gleam.
         this.crystallisation(consumer, "natron", Ingredient.of(this.items.getOrThrow(ItemTags.SAND)),
                 Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.ASH, 1), link(PrincipleRegistry.GLEAM, 1)), 100,

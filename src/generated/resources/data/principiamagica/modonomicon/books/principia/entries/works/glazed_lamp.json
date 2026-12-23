@@ -2,7 +2,7 @@
   "type": "modonomicon:content",
   "background": {
     "height": 26,
-    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gray",
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
     "width": 26
   },
   "category": "principiamagica:works",
@@ -19,7 +19,9 @@
     }
   },
   "description": "book.principiamagica.principia.works.glazed_lamp.description",
-  "icon": "principiamagica:textures/principle/glaze.png",
+  "icon": {
+    "id": "principiamagica:glazed_lamp"
+  },
   "id": "principiamagica:works/glazed_lamp",
   "marker_condition": {
     "type": "modonomicon:none"
@@ -34,7 +36,10 @@
       "line_enabled": false
     }
   ],
-  "sort_number": 3,
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/works_glazed_lamp"
+  },
+  "sort_number": 4,
   "x": 2,
   "y": -2
 }

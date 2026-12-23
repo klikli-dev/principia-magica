@@ -7,8 +7,8 @@ package com.klikli_dev.principiamagica.datagen.book.firstprinciples;
 import com.klikli_dev.modonomicon.api.datagen.CategoryProvider;
 import com.klikli_dev.modonomicon.api.datagen.ModonomiconProviderBase;
 import com.klikli_dev.modonomicon.api.datagen.book.BookCategoryModel;
+import com.klikli_dev.modonomicon.api.datagen.book.BookEntryParentModel;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
-import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class FirstPrinciplesCategoryProvider extends CategoryProvider {
@@ -69,11 +69,11 @@ y=4                       disc_golems  discovering_works
 
         var discoveringScribing = this.add(new DiscoveringScribingEntry(this).generate());
         this.layout().entry(discoveringScribing).at(2, -4);
-        discoveringScribing.withParent(sight).withParent(PrincipiaEntryProvider.crossParent("khemia/clay_phial"));
+        discoveringScribing.withParent(sight).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/clay_phial")));
 
         var discoveringExcavation = this.add(new DiscoveringExcavationEntry(this).generate());
         this.layout().entry(discoveringExcavation).at(4, -4);
-        discoveringExcavation.withParent(sight).withParent(discoveringScribing).withParent(PrincipiaEntryProvider.crossParent("khemia/drying_slab"));
+        discoveringExcavation.withParent(sight).withParent(discoveringScribing).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/drying_slab")));
 
         var discoveringLibation = this.add(new DiscoveringLibationEntry(this).generate());
         this.layout().entry(discoveringLibation).at(2, 2);
@@ -81,11 +81,11 @@ y=4                       disc_golems  discovering_works
 
         var discoveringGolems = this.add(new DiscoveringGolemsEntry(this).generate());
         this.layout().entry(discoveringGolems).at(0, 4);
-        discoveringGolems.withParent(discoveringLibation).withParent(PrincipiaEntryProvider.crossParent("khemia/imbuing_trough"));
+        discoveringGolems.withParent(discoveringLibation).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/imbuing_trough")));
 
         var discoveringWorks = this.add(new DiscoveringWorksEntry(this).generate());
         this.layout().entry(discoveringWorks).at(2, 4);
-        discoveringWorks.withParent(discoveringLibation).withParent(PrincipiaEntryProvider.crossParent("khemia/imbuing_trough"));
+        discoveringWorks.withParent(discoveringLibation).withParent(BookEntryParentModel.createWithoutLine(this.modLoc("khemia/imbuing_trough")));
     }
 
     @Override

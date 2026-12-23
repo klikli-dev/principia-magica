@@ -22,7 +22,7 @@ public class DiscoveringExcavationEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the sands keep what the scribes lost");
-        this.notebookPage("notebook", "old sites hold encrusted relics, and Sight shows where to dig");
+        this.notebookPage("notebook", "Old sites hold encrusted relics in suspicious sand and gravel, and Sight shows glints above them through up to 2 blocks of cover: brush the block to draw the find, then dry the relic on a drying slab to reveal it (see Lost Knowledge).");
         this.stage("relic", s -> s
                 .title("A relic from the sand")
                 .obtain(ItemRegistry.ENCRUSTED_RELIC.get()));

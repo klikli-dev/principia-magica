@@ -1,0 +1,22 @@
+{
+  "anchor": "food",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:cured_meat"
+  },
+  "id": "recipe_cured_meat",
+  "page": {
+    "type": "principiamagica:drying_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_cured_meat",
+    "recipe_id_1": "principiamagica:drying/salted_meat"
+  },
+  "sort_number": 3,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.natron_preserving.tab.recipe_cured_meat.title"
+  }
+}

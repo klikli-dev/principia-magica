@@ -1,0 +1,49 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/nickel"
+      }
+    },
+    {
+      "type": "principiamagica:tag_difference",
+      "base": "c:ores/nickel",
+      "subtracted": [
+        "c:ore_rates/dense",
+        "c:ore_rates/sparse"
+      ]
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "byproduct": {
+    "candidates": [
+      "principiamagica:ore_kernel_platinum",
+      "principiamagica:ore_kernel_iron"
+    ],
+    "chance": 0.25
+  },
+  "chain": [
+    {
+      "principle": "principiamagica:shard"
+    }
+  ],
+  "ka": 500,
+  "result": {
+    "count": 2,
+    "id": "principiamagica:ore_kernel_nickel"
+  },
+  "seed": {
+    "neoforge:ingredient_type": "neoforge:difference",
+    "base": "#c:ores/nickel",
+    "subtracted": {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        "#c:ore_rates/dense",
+        "#c:ore_rates/sparse"
+      ]
+    }
+  },
+  "time": 400
+}

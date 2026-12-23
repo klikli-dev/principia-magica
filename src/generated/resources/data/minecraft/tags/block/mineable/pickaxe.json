@@ -18,6 +18,10 @@
     "principiamagica:libation_riser",
     "principiamagica:libation_lift",
     "principiamagica:drying_slab",
+    "principiamagica:glazed_lamp",
+    "principiamagica:censer",
+    "principiamagica:seep_jar",
+    "principiamagica:principle_gauge",
     "principiamagica:brass_block",
     "principiamagica:scribes_desk"
   ]

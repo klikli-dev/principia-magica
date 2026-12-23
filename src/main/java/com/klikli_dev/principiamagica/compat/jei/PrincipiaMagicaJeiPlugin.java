@@ -8,29 +8,51 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
+import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientHelper;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientRenderer;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientType;
+import com.klikli_dev.principiamagica.content.archaeology.relic.EncrustedRelicItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.FormulaOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.ostracon.TeachingOstraconItem;
+import com.klikli_dev.principiamagica.content.archaeology.relic.payload.TeachingOstracon;
+import com.klikli_dev.principiamagica.content.archaeology.seal.Attunement;
+import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealItem;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
+import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
+import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleItemRecipe;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +63,49 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     @Override
     public Identifier getPluginUid() {
         return PrincipiaMagica.loc("jei");
+    }
+
+    /**
+     * Every imbued item is its own ingredient per imbuement: the {@link DataComponentRegistry#IMBUEMENT} component is the
+     * subtype data, for the wet axioms and for the dry axioms drying copies the component onto.
+     */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        for (ImbuedVariants.Family family : ImbuedVariants.families()) {
+            registration.registerFromDataComponentTypes(family.result(), DataComponentRegistry.IMBUEMENT.get());
+        }
+        registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_HARVEST.get(), DataComponentRegistry.IMBUEMENT.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_FELLING.get(), DataComponentRegistry.IMBUEMENT.get());
+        // The other component-carrying stacks of the creative tab, each variant its own ingredient: a filled phial per
+        // libation, a seal per attunement, and the finds and papyruses per payload, item, chain and seshta.
+        registration.registerFromDataComponentTypes(ItemRegistry.CLAY_PHIAL.get(), DataComponentRegistry.STORED_LIBATION.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.CYLINDER_SEAL.get(), DataComponentRegistry.CYLINDER_SEAL_DATA.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.TEACHING_OSTRACON.get(), DataComponentRegistry.OSTRACON_ITEM.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.FORMULA_OSTRACON.get(), DataComponentRegistry.OSTRACON_CHAIN.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.ENCRUSTED_RELIC.get(), DataComponentRegistry.RELIC_PAYLOAD.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.SESHTA_PAPYRUS.get(), DataComponentRegistry.SESHTA_PAPYRUS.get(), DataComponentRegistry.UNBOUND_SESHTA.get());
+    }
+
+    /**
+     * Every variant is listed in the ingredient list, so it can be cheated in: the base items are the creative menu entries.
+     */
+    @Override
+    public void registerExtraIngredients(IExtraIngredientRegistration registration) {
+        List<ItemStack> extras = new ArrayList<>(ImbuedVariants.allVariantStacks());
+        extras.addAll(ImbuedVariants.driedVariantStacks());
+        // The filled phials of the creative tab, one full phial per principle, and the working stacks of the finds and
+        // papyruses: the representatives of the creative tab (the dirt ostraca and relic, the seals per attunement).
+        PrincipiaMagicaRegistries.PRINCIPLE.listElements().forEach(principle -> extras.add(ClayPhialItem.createFilled(principle)));
+        for (Attunement attunement : Attunement.values()) {
+            extras.add(CylinderSealItem.create(attunement));
+        }
+        Offerings.get(Items.DIRT).ifPresent(offering -> {
+            extras.add(EncrustedRelicItem.create(new TeachingOstracon(BuiltInRegistries.ITEM.getKey(Items.DIRT))));
+            extras.add(TeachingOstraconItem.create(BuiltInRegistries.ITEM.getKey(Items.DIRT)));
+            extras.add(FormulaOstraconItem.create(offering.chain()));
+        });
+        extras.add(SeshtaPapyrusItem.unboundTemplate(PrincipiaMagica.loc("natron")).create());
+        registration.addExtraItemStacks(extras);
     }
 
     /**
@@ -72,7 +137,45 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         registration.addRecipes(JeiRecipeTypes.DISSOLUTION, dissolutions());
         registration.addRecipes(JeiRecipeTypes.DRYING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.DRYING.get())));
         registration.addRecipes(JeiRecipeTypes.IMBUING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.IMBUING.get())));
-        registration.addRecipes(JeiRecipeTypes.CRYSTALLISATION, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.CRYSTALLISATION.get())));
+
+        // A seed without items, like dense gold ore in a metal whose rate tag misses it, never matches: its recipe is not listed.
+        List<RecipeHolder<CrystallisationRecipe>> crystallisations = ClientRecipes.byType(RecipeTypeRegistry.CRYSTALLISATION.get()).stream()
+                .filter(holder -> holder.value().hasSeedItems())
+                .toList();
+        registration.addRecipes(JeiRecipeTypes.CRYSTALLISATION, crystallisations);
+
+        // The kernels that no crystallisation makes cannot be obtained, so they are removed from the ingredient list. The active set is refreshed
+        // from the same recipes that are listed, so the two agree whatever order the recipes arrived in.
+        OreKernels.refreshActive(OreKernels.Side.CLIENT, crystallisations.stream().map(RecipeHolder::value).toList());
+        // Valid here: JEI builds its ingredient index before it registers recipes, and the runtime's ingredient filter is built after this,
+        // so the kernels are gone from the list the player sees. Hiding recipes needs the runtime, see onRuntimeAvailable.
+        List<ItemStack> inactiveKernels = ItemRegistry.ORE_KERNELS.stream()
+                .map(kernel -> kernel.get())
+                .filter(kernel -> !OreKernels.isActive(OreKernels.Side.CLIENT, kernel))
+                .map(ItemStack::new)
+                .toList();
+        registration.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, inactiveKernels);
+    }
+
+    /**
+     * Hides the smelting and blasting recipes of the kernels that no crystallisation makes, so JEI does not show a route to an ingot from a kernel
+     * the player cannot get. Recipe hiding is on the runtime's recipe manager, so it happens here, once the runtime exists.
+     */
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        var recipes = jeiRuntime.getRecipeManager();
+        recipes.hideRecipes(RecipeTypes.SMELTING, inactiveKernelCooking(RecipeType.SMELTING));
+        recipes.hideRecipes(RecipeTypes.BLASTING, inactiveKernelCooking(RecipeType.BLASTING));
+    }
+
+    /**
+     * @return the synced cooking recipes whose ingredient is a kernel that no crystallisation makes.
+     */
+    private static <T extends SingleItemRecipe> List<RecipeHolder<T>> inactiveKernelCooking(RecipeType<T> type) {
+        return ClientRecipes.byType(type).stream()
+                .filter(holder -> holder.value().input().items()
+                        .anyMatch(ingredient -> OreKernels.isKernel(ingredient.value()) && !OreKernels.isActive(OreKernels.Side.CLIENT, ingredient.value())))
+                .toList();
     }
 
     /**

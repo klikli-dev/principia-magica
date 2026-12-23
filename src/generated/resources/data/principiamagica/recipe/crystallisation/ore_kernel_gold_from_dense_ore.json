@@ -1,0 +1,45 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/gold"
+      }
+    },
+    {
+      "type": "principiamagica:tags_intersect",
+      "a": "c:ores/gold",
+      "b": "c:ore_rates/dense"
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "byproduct": {
+    "candidates": [
+      "principiamagica:ore_kernel_silver",
+      "principiamagica:ore_kernel_copper"
+    ],
+    "chance": 0.25
+  },
+  "chain": [
+    {
+      "principle": "principiamagica:glaze"
+    },
+    {
+      "principle": "principiamagica:gleam"
+    }
+  ],
+  "ka": 1750,
+  "result": {
+    "count": 7,
+    "id": "principiamagica:ore_kernel_gold"
+  },
+  "seed": {
+    "neoforge:ingredient_type": "neoforge:intersection",
+    "children": [
+      "#c:ores/gold",
+      "#c:ore_rates/dense"
+    ]
+  },
+  "time": 1400
+}

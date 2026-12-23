@@ -22,7 +22,7 @@ public class ScribesBrushEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a brass brush for patient hands");
-        this.notebookPage("notebook", "the brush excavates faster than a plain brush");
+        this.notebookPage("notebook", "A scribe's brush excavates suspicious blocks about three times as fast as a plain brush: a stroke every 3 ticks instead of 10, 30 ticks a block instead of 100. It takes one durability per finished block (128 blocks), not per stroke. Needs a brass ingot, a feather and a stick (see the tab).");
         this.craftingTab("recipe", "Scribe's Brush", "scribes_brush");
     }
 

@@ -49,6 +49,12 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.LIBATION_CHANNEL.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_CHANNEL.get()));
         this.dropSelf(BlockRegistry.LIBATION_RISER.get());
         this.add(BlockRegistry.LIBATION_LIFT.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_LIFT.get()));
+        this.add(BlockRegistry.GLAZED_LAMP.get(), this.createImbuementTable(BlockRegistry.GLAZED_LAMP.get()));
+        this.dropSelf(BlockRegistry.CENSER.get());
+        this.add(BlockRegistry.SEEP_JAR.get(), this.createSeepJarTable());
+        this.add(BlockRegistry.PRINCIPLE_GAUGE.get(), this.createGaugeTable());
+        this.dropSelf(BlockRegistry.BLACK_EARTH.get());
+        this.add(BlockRegistry.BLACK_EARTH_FARMLAND.get(), this.createFarmlandTable());
         this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
     }
 
@@ -64,6 +70,55 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(DataComponentRegistry.STORED_LIBATION.get())
                                         .include(DataComponentRegistry.STORED_PASS.get()))));
+    }
+
+    /**
+     * Drops the block with its {@link DataComponentRegistry#IMBUEMENT} modifiers, so a broken imbued block keeps them
+     * when it is placed again. Used by the glazed lamp.
+     */
+    private LootTable.Builder createImbuementTable(Block block) {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(block)
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.IMBUEMENT.get()))));
+    }
+
+    /**
+     * Drops the seep jar with its {@link DataComponentRegistry#IMBUEMENT} modifiers and its seeped
+     * {@link DataComponentRegistry#STORED_WATER}, restored when the item is placed again.
+     */
+    private LootTable.Builder createSeepJarTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.SEEP_JAR.get())
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.IMBUEMENT.get())
+                                        .include(DataComponentRegistry.STORED_WATER.get()))));
+    }
+
+    /**
+     * Drops the gauge with its {@link DataComponentRegistry#GAUGE_FILTER}, restored when the item is placed again.
+     */
+    private LootTable.Builder createGaugeTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.PRINCIPLE_GAUGE.get())
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.GAUGE_FILTER.get()))));
+    }
+
+    /**
+     * Black earth farmland has no item of its own, like vanilla farmland: breaking it drops black earth.
+     */
+    private LootTable.Builder createFarmlandTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.BLACK_EARTH.get())));
     }
 
     /**
@@ -111,6 +166,12 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.SEMA_TABLE.get(),
                 BlockRegistry.LIBATION_CHANNEL.get(),
                 BlockRegistry.DRYING_SLAB.get(),
+                BlockRegistry.GLAZED_LAMP.get(),
+                BlockRegistry.CENSER.get(),
+                BlockRegistry.SEEP_JAR.get(),
+                BlockRegistry.PRINCIPLE_GAUGE.get(),
+                BlockRegistry.BLACK_EARTH.get(),
+                BlockRegistry.BLACK_EARTH_FARMLAND.get(),
                 BlockRegistry.BRASS_BLOCK.get()
         );
     }

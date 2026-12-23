@@ -85,7 +85,7 @@ public final class LibationUtils {
     }
 
     /**
-     * @return the imbuing recipe that takes the item and whose core the libation starts with, empty on the client.
+     * @return the imbuing recipe that takes the item and whose chain the libation exactly is, empty on the client.
      */
     public static Optional<RecipeHolder<ImbuingRecipe>> imbuing(Level level, ItemStack stack, Libation libation) {
         if (!(level instanceof ServerLevel serverLevel)) {

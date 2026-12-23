@@ -21,10 +21,10 @@ public class SightEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "eye paint that lets the wearer see what things are made of");
-        this.notebookPage("kohl", "Crude Kohl grants Sight for a short time");
+        this.notebookPage("kohl", "Crude kohl (charcoal and bone meal in an empty clay phial, which comes back) grants Sight for 1 minute. While Sight lasts you can read what things are made of; kohl makeup grants 3 minutes (see Imbued Works).");
         this.craftingTab("recipe", "Crude Kohl", "crude_kohl");
-        this.notebookPage("gazing", "gazing at things with the Eye slot records readings");
-        this.notebookPage("dissolving", "dissolving an offering by hand also records a reading");
+        this.notebookPage("gazing", "Gazing at a block, entity or menu item with the Eye slot records a reading for whatever you hold your gaze on: known things show their chain at once, unknown ones fill the ring and are then read, profane things show a hint. One reading records the item's whole kin group.");
+        this.notebookPage("dissolving", "Dissolving an offering by hand in a libation slab also records a reading of it; hopper-fed offerings do not.");
     }
 
     @Override

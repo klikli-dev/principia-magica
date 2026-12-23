@@ -21,7 +21,8 @@ public class KaEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the breath of life that dwells in water");
-        this.notebookPage("notebook", "what Ka is and where it goes when offerings dissolve");
+        this.notebookPage("notebook", "Ka is the stored quantity of a libation: offerings dissolve into Ka, its volume in mB is Ka divided by the chain's weight, and everything that spends or splits a libation (imbuing, crystallisation, vessel passes) moves or loses Ka. Joining two libations loses no Ka; only vessel operations dissipate it (union 20%, purification 10%, distillation 5% per pass).");
+        this.notebookPage("amounts", "An offering is worth Ka by tier: trace 50, common 100, basic 250, refined 500, precious 1000, rare 2000, into plain water. A heavier chain (compounds and exalted principles weigh more) gives less volume for the same Ka.");
     }
 
     @Override

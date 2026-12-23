@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:ore_kernel_gold"
+  },
+  "id": "recipe_gold",
+  "page": {
+    "type": "principiamagica:crystallisation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_gold",
+    "recipe_id_1": "principiamagica:crystallisation/ore_kernel_gold_from_raw"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.metal_refining_gold.tab.recipe_gold.title"
+  }
+}

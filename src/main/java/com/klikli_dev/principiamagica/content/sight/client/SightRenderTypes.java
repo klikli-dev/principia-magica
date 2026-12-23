@@ -19,8 +19,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
- * The render types of the Sight glint: the sparkles, see {@link SightSparkleRenderer}. The sparkles are drawn through the cover on
- * purpose, so their pipeline does not test or write depth.
+ * The render types of the Sight glint: the sparkles, see {@link SightSparkleRenderer}. They are drawn through the cover on purpose, so their
+ * pipeline does not test or write depth.
  */
 public final class SightRenderTypes {
 

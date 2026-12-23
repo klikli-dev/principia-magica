@@ -4,19 +4,207 @@
 
 package com.klikli_dev.principiamagica.datagen.lang;
 
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
+import com.klikli_dev.principiamagica.content.libation.lamp.LampType;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.compat.jade.JadeUids;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
-public class ENUSProvider extends LanguageProvider {
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
+
+public class ENUSProvider extends LanguageProvider implements TooltipLanguageProvider {
     private final LanguageProviderCache langCache;
+    private final Set<String> tooltipDescriptions = new HashSet<>();
+
+    @Override
+    public void addTooltip(Supplier<? extends Item> key, String tooltip) {
+        if (tooltip != null) {
+            this.tooltipDescriptions.add(key.get().getDescriptionId());
+        }
+        TooltipLanguageProvider.super.addTooltip(key, tooltip);
+    }
+
+    /**
+     * Every item of this mod must carry a base ({@code .tooltip}) tooltip, except the dummy icons that only exist
+     * to be drawn by the clay phial renderer and are never obtainable.
+     */
+    private void verifyEveryItemHasTooltip() {
+        Set<Identifier> excluded = Set.of(
+                PrincipiaMagica.loc("clay_phial_open_icon"),
+                PrincipiaMagica.loc("clay_phial_labeled_icon"));
+        List<String> missing = new ArrayList<>();
+        for (var entry : BuiltInRegistries.ITEM.entrySet()) {
+            Identifier id = entry.getKey().identifier();
+            if (!PrincipiaMagica.MODID.equals(id.getNamespace()) || excluded.contains(id)) {
+                continue;
+            }
+            if (!this.tooltipDescriptions.contains(entry.getValue().getDescriptionId())) {
+                missing.add(id.toString());
+            }
+        }
+        if (!missing.isEmpty()) {
+            throw new IllegalStateException("Items without a .tooltip lang key: " + missing);
+        }
+    }
 
     public ENUSProvider(PackOutput packOutput, LanguageProviderCache langCache) {
         super(packOutput, PrincipiaMagica.MODID, "en_us");
         this.langCache = langCache;
+    }
+
+    private void addLibationTooltips() {
+        this.addTooltip(ItemRegistry.LIBATION_SLAB,
+                "Holds water and dissolves the items placed in it into a libation.");
+        this.addTooltip(ItemRegistry.LIBATION_SPOUT,
+                "Drains the block it is set into down into the receiver below. Right-click to open or close it.");
+        this.addTooltip(ItemRegistry.VESSEL_TAP,
+                "Drains a vessel into the receiver below. Right-click to open or close it.");
+        this.addTooltip(ItemRegistry.IMBUING_TROUGH,
+                "Imbues an item with the exact libation chain poured into it.");
+        this.addTooltip(ItemRegistry.LIBATION_CHANNEL,
+                "Carries libation along a line of channels. Sneak-right-click a side to seal or unseal it.");
+        this.addTooltip(ItemRegistry.LIBATION_LIFT,
+                "Burns furnace fuel to pump libation up a column of risers.");
+        this.addTooltip(ItemRegistry.LIBATION_RISER,
+                "Stacked on a Fire Lift, passes pumped libation out to its sides.");
+        this.addTooltip(ItemRegistry.PRINCIPLE_GAUGE,
+                "Gives a comparator signal for a vessel's fill level or one principle's share. Right-click with a filled clay phial to set the filter.");
+        this.addTooltip(ItemRegistry.WABET_BASIN,
+                "Unites a neighbouring primal pair into a light compound. Needs light level 9 or more.");
+        this.addTooltip(ItemRegistry.STEEPING_JAR,
+                "Unites a neighbouring primal pair into a dark compound.");
+        this.addTooltip(ItemRegistry.ALEMBIC,
+                "Moves the first link of a libation chain to its end.");
+        this.addTooltip(ItemRegistry.NATRON_BED,
+                "Splits the last link off a libation chain into a Dregs Jar below it.");
+        this.addTooltip(ItemRegistry.STORAGE_JAR,
+                "Stores up to 2000 mB of libation without changing it.");
+        this.addTooltip(ItemRegistry.NEMSET_JAR,
+                "Stores up to 2000 mB of a single libation and accepts no other.");
+        this.addTooltip(ItemRegistry.LOTUS_VASE,
+                "Holds the base libation for a Sema Table beside it.");
+        this.addTooltip(ItemRegistry.PAPYRUS_VASE,
+                "Holds the libation a Sema Table adds to its base.");
+        this.addTooltip(ItemRegistry.SEMA_TABLE,
+                "Joins the libations of a Lotus Vase and a Papyrus Vase beside it into one chain.");
+        this.addTooltip(ItemRegistry.DREGS_JAR,
+                "Collects the byproduct a Natron Bed above it splits off.");
+        this.addTooltip(ItemRegistry.DRYING_SLAB,
+                "Dries the item placed on it while it is in the light.");
+        // The base key of the item, which the Glazed Lamp type uses, see LampType#tooltipKey
+        this.addTooltip(ItemRegistry.GLAZED_LAMP, "Lights up the area.");
+        this.add(LampType.WARDING.tooltipKey(), "Repels hostile mobs within 8 blocks.");
+        this.add(LampType.GREATER_WARDING.tooltipKey(), "Repels hostile mobs within 10 blocks.");
+        this.add(LampType.KILN.tooltipKey(), "Speeds up alchemy within 4 blocks.");
+        this.add(LampType.GREATER_KILN.tooltipKey(), "Greatly speeds up alchemy within 4 blocks.");
+        this.add(LampType.WARDING_KILN.tooltipKey(), "Repels hostile mobs within 8 blocks and speeds up alchemy within 4.");
+        this.add(LampType.SUNFIRE.tooltipKey(), "Burns undead and greatly speeds up alchemy within 4 blocks.");
+        this.addTooltip(ItemRegistry.CENSER,
+                "Burns incense cones so nearby crops grow faster and nearby players regenerate.");
+        this.addTooltip(ItemRegistry.SEEP_JAR,
+                "Streams its water to water-accepting blocks within five blocks.");
+        this.addTooltip(ItemRegistry.BLACK_EARTH,
+                "Fertile dirt that tills into farmland that never dries out.");
+        this.addTooltip(ItemRegistry.BLACK_EARTH_FARMLAND,
+                "Farmland that never dries out and never reverts when trampled.");
+        this.addTooltip(ItemRegistry.BRASS_BLOCK,
+                "A storage block of nine brass ingots.");
+    }
+
+    private void addPhialAndMaterialTooltips() {
+        this.addTooltip(ItemRegistry.CLAY_PHIAL,
+                "Carries up to 250 mB of one libation.");
+        this.addTooltip(ItemRegistry.UNFIRED_CLAY_PHIAL,
+                "An unfired phial. Fire it in a furnace, on a campfire or on a Drying Slab before use.");
+        this.addTooltip(ItemRegistry.NATRON_SPONGE,
+                "A reusable sponge that removes a vessel's libation.");
+        this.addTooltip(ItemRegistry.NATRON,
+                "A purifying salt used to preserve food and in many recipes.");
+        this.addTooltip(ItemRegistry.NATRON_PELLETS,
+                "Eating them removes all harmful effects.");
+        this.addTooltip(ItemRegistry.PITCH,
+                "A black sealing material used to craft pitch cakes, Nemset Jars and Fire Lifts.");
+        this.addTooltip(ItemRegistry.PITCH_CAKE,
+                "Furnace fuel that burns four times as long as coal.");
+        this.addTooltip(ItemRegistry.SALTED_FLESH,
+                "Rotten flesh salted with natron. Dry it on a Drying Slab to get leather.");
+        this.addTooltip(ItemRegistry.SALTED_MEAT,
+                "Raw meat salted with natron. Dry it on a Drying Slab to cure it.");
+        this.addTooltip(ItemRegistry.CURED_MEAT,
+                "A filling food made by drying salted meat.");
+        this.addTooltip(ItemRegistry.BRASS_INGOT,
+                "A metal made by crystallising copper in an Imbuing Trough, used for tools and devices.");
+        this.addTooltip(ItemRegistry.BRASS_NUGGET,
+                "A small piece of brass. Nine make an ingot.");
+        this.addTooltip(ItemRegistry.UNFIRED_CLAY_LAMP,
+                "An unfired clay lamp. Fire it in a furnace or on a campfire.");
+        this.addTooltip(ItemRegistry.CLAY_LAMP,
+                "A plain clay lamp that gives no light. Imbue it with Glaze to make a Glazed Lamp.");
+        this.addTooltip(ItemRegistry.INCENSE_CONE,
+                "Incense to burn in a Censer.");
+        this.addTooltip(ItemRegistry.MYRRH_INCENSE_CONE,
+                "Incense for a Censer, with extra effects from its principles.");
+        this.addTooltip(ItemRegistry.QUICKENED_CLAY,
+                "Living clay used to make golems and tablets.");
+    }
+
+    private void addWorkAndGolemTooltips() {
+        this.addTooltip(ItemRegistry.PRINCIPIA,
+                "Lists the research entries you have unlocked.");
+        this.addTooltip(ItemRegistry.GOLEM,
+                "A golem that works the area assigned to it. Give it an axiom to set its job.");
+        this.addTooltip(ItemRegistry.COPPER_STYLUS,
+                "Marks out golem workplaces and links their containers.");
+        this.addTooltip(ItemRegistry.IMPRINT_TABLET,
+                "Copies a golem's workplace and container links onto other golems.");
+        this.addTooltip(ItemRegistry.AXIOM_TABLET,
+                "A blank tablet that is imbued into an axiom.");
+        this.addTooltip(ItemRegistry.WET_AXIOM_OF_HARVEST,
+                "A wet Axiom of Harvest. Dry it on a Drying Slab to finish it.");
+        this.addTooltip(ItemRegistry.WET_AXIOM_OF_FELLING,
+                "A wet Axiom of Felling. Dry it on a Drying Slab to finish it.");
+        this.addTooltip(ItemRegistry.AXIOM_OF_HARVEST,
+                "Right-click a golem with it to make it tend, harvest and replant crops.");
+        this.addTooltip(ItemRegistry.AXIOM_OF_FELLING,
+                "Right-click a golem with it to make it fell trees and replant saplings.");
+        this.addTooltip(ItemRegistry.SANDALS,
+                "Leather boots that make you move slightly faster.");
+        this.addTooltip(ItemRegistry.UNGUENT_SALVE,
+                "Heals you, or every nearby golem when used on a golem.");
+        this.addTooltip(ItemRegistry.CRUDE_KOHL,
+                "Eye paint that grants Sight for one minute.");
+        this.addTooltip(ItemRegistry.KOHL_MAKEUP,
+                "Eye paint that grants Sight for three minutes.");
+    }
+
+    private void addExcavationAndResearchTooltips() {
+        this.addTooltip(ItemRegistry.SCRIBES_BRUSH,
+                "A brush that excavates about three times faster than a normal one.");
+        this.addTooltip(ItemRegistry.ENCRUSTED_RELIC,
+                "A crusted find. Dry it on a Drying Slab to reveal what is inside.");
+        this.addTooltip(ItemRegistry.TEACHING_OSTRACON,
+                "Right-click to learn the principles of an item you do not know yet.");
+        this.addTooltip(ItemRegistry.FORMULA_OSTRACON,
+                "A single-use libation chain to pour at a Scribe's Desk.");
+        this.addTooltip(ItemRegistry.CYLINDER_SEAL,
+                "Tests every open gap at a Scribe's Desk at once.");
+        this.addTooltip(ItemRegistry.SEEKING_SCARAB,
+                "Right-click to release it toward the nearest unvisited ruin.");
+        this.addTooltip(ItemRegistry.SESHTA_PAPYRUS,
+                "An unsolved research text. Solve it at a Scribe's Desk.");
+        this.addTooltip(ItemRegistry.SCRIBES_DESK,
+                "A desk for solving seshta papyruses.");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -70,6 +258,58 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.libation_riser", "Riser");
 this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.drying_slab", "Drying Slab");
+        this.add("block.principiamagica.glazed_lamp", "Glazed Lamp");
+        this.add("block.principiamagica.glazed_lamp.warding", "Warding Lamp");
+        this.add("block.principiamagica.glazed_lamp.greater_warding", "Greater Warding Lamp");
+        this.add("block.principiamagica.glazed_lamp.kiln", "Kiln Lamp");
+        this.add("block.principiamagica.glazed_lamp.greater_kiln", "Greater Kiln Lamp");
+        this.add("block.principiamagica.glazed_lamp.warding_kiln", "Warding Kiln Lamp");
+        this.add("block.principiamagica.glazed_lamp.sunfire", "Sunfire Lamp");
+        this.add("item.principiamagica.unfired_clay_lamp", "Unfired Clay Lamp");
+        this.add("item.principiamagica.clay_lamp", "Clay Lamp");
+        this.add("block.principiamagica.censer", "Censer");
+        this.add("item.principiamagica.incense_cone", "Incense Cone");
+        this.add("item.principiamagica.myrrh_incense_cone", "Myrrh Incense Cone");
+        this.add("message.principiamagica.censer.occupied", "The censer already burns a cone");
+        this.add("block.principiamagica.seep_jar", "Seep Jar");
+        this.add("message.principiamagica.seep_jar.not_enough_water", "The seep jar has not seeped a bucket yet");
+        this.add("message.principiamagica.seep_jar.extract_only", "The seep jar only gives water, it takes none");
+        this.add("block.principiamagica.principle_gauge", "Principle Gauge");
+        this.add("message.principiamagica.principle_gauge.filter_set", "Gauge filtered to %s");
+        this.add("message.principiamagica.principle_gauge.filter_is", "Gauge filter: %s");
+        this.add("message.principiamagica.principle_gauge.filter_cleared", "Gauge filter cleared: it reads the fill level");
+        this.add("message.principiamagica.principle_gauge.no_filter", "Gauge filter: none, it reads the fill level");
+        this.add("hud.principiamagica.gauge.reading_fill", "Reading: fill level");
+        this.add("hud.principiamagica.gauge.reading_filter", "Filter: %s");
+        this.add("hud.principiamagica.gauge.signal", "Comparator output: %s");
+        this.add("hud.principiamagica.gauge.hint.set_filter", "%s: set filter with a filled clay phial");
+        this.add("hud.principiamagica.gauge.hint.set_filter_to", "%s: set filter to %s");
+        this.add("hud.principiamagica.gauge.hint.clear_filter", "%s with empty hand: clear filter");
+        this.add("hud.principiamagica.censer.empty", "Out: no incense cone");
+        this.add("hud.principiamagica.censer.hint.light", "%s with an incense cone: light it");
+        this.add("hud.principiamagica.censer.burning", "Burning: %s s left");
+        this.add("hud.principiamagica.censer.unlit", "Not burning");
+        this.add("hud.principiamagica.censer.radius", "Range: %s blocks");
+        this.add("hud.principiamagica.censer.hint.douse", "%s empty-handed: douse it and take the cone back");
+        this.add("hud.principiamagica.censer.hint.range", "%s: show the range");
+        this.add("hud.principiamagica.censer.regen", "Regeneration %s nearby");
+        this.add("hud.principiamagica.censer.regen_off", "Regeneration off");
+        this.add("hud.principiamagica.censer.crops", "Crops: %s growth tries every 2 s");
+        this.add("hud.principiamagica.censer.crops_off", "Crops: no growth");
+        this.add("hud.principiamagica.censer.ash", "Harmful effects nearby run out %s times as fast");
+        this.add("hud.principiamagica.censer.ash_off", "Ailments run out normally");
+        this.add("hud.principiamagica.lamp.lit", "On");
+        this.add("hud.principiamagica.lamp.unlit", "Off");
+        this.add("hud.principiamagica.lamp.repel", "Repels hostile mobs within %s blocks");
+        this.add("hud.principiamagica.lamp.repel_off", "Repel off");
+        this.add("hud.principiamagica.lamp.kiln", "Alchemy +%s%% speed within %s blocks");
+        this.add("hud.principiamagica.lamp.kiln_off", "Alchemy boost off");
+        this.add("hud.principiamagica.lamp.burn", "Burns undead within %s blocks");
+        this.add("hud.principiamagica.lamp.burn_off", "Burning off");
+        this.add("hud.principiamagica.lamp.hint.switch_off", "%s: switch off");
+        this.add("hud.principiamagica.lamp.hint.switch_on", "%s: switch on");
+        this.add("block.principiamagica.black_earth", "Black Earth");
+        this.add("block.principiamagica.black_earth_farmland", "Black Earth Farmland");
 
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");
@@ -85,6 +325,10 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("config.principiamagica.sight_glint_radius", "Sight glint radius");
         this.add("config.principiamagica.sight_glint_budget", "Sight glint scan budget");
         this.add("config.principiamagica.scarab_line_of_sight_halo", "Seeking Scarab out-of-sight halo");
+        this.add("config.principiamagica.show_principle_tooltips", "Principles on item tooltips");
+        this.add("config.principiamagica.show_principle_tooltips.always", "Always");
+        this.add("config.principiamagica.show_principle_tooltips.when_shift_held", "When Shift is held");
+        this.add("config.principiamagica.show_principle_tooltips.never", "Never");
 
         this.add("key.principiamagica.sight_eye", "Sight Eye");
         this.add("key.category.principiamagica.principia_magica", "Principia Magica");
@@ -173,6 +417,12 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.axiom_tablet", "Axiom Tablet");
         this.add("item.principiamagica.quickened_clay", "Quickened Clay");
         this.add("item.principiamagica.natron", "Natron");
+        this.add("item.principiamagica.natron_pellets", "Natron Pellets");
+        this.add("item.principiamagica.salted_flesh", "Salted Flesh");
+        this.add("item.principiamagica.salted_meat", "Salted Meat");
+        this.add("item.principiamagica.cured_meat", "Cured Meat");
+        this.add("item.principiamagica.unguent_salve", "Unguent Salve");
+        this.add("item.principiamagica.sandals", "Sandals");
         this.add("item.principiamagica.seshta_papyrus", "Seshta Papyrus");
         this.add("item.principiamagica.weathered_seshta_tablet", "Weathered Seshta Tablet");
         this.add("item.principiamagica.complete_seshta_tablet", "Complete Seshta Tablet");
@@ -301,10 +551,17 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("message.principiamagica.scribes_desk.already_tried_chain", "This chain was already tried on this gap");
         this.add("message.principiamagica.scribes_desk.not_a_candidate", "That principle is not a candidate for this gap");
         this.add("item.principiamagica.pitch", "Pitch");
+        this.add("item.principiamagica.pitch_cake", "Pitch Cake");
         this.add("item.principiamagica.crude_kohl", "Crude Kohl");
         this.add("item.principiamagica.kohl_makeup", "Kohl Makeup");
         this.add("effect.principiamagica.sight", "Sight");
         this.add("item.principiamagica.brass_ingot", "Brass Ingot");
+        for (int i = 0; i < OreKernels.METALS.size(); i++) {
+            String metal = OreKernels.METALS.get(i).name();
+            String title = Character.toUpperCase(metal.charAt(0)) + metal.substring(1);
+            this.add("item." + PrincipiaMagica.MODID + "." + OreKernels.itemName(OreKernels.METALS.get(i)), title + " Ore Kernel");
+            this.addTooltip(ItemRegistry.ORE_KERNELS.get(i), "Crystallised from metal or ore in the Imbuing Trough. Smelts or blasts into one " + metal + " ingot.");
+        }
         this.add("item.principiamagica.brass_nugget", "Brass Nugget");
         this.add("block.principiamagica.brass_block", "Block of Brass");
         this.add("item.principiamagica.wet_axiom_of_harvest", "Wet Axiom of Harvest");
@@ -318,11 +575,12 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.clay_phial_open_icon", "Dummy item for rendering.");
         this.add("item.principiamagica.clay_phial_labeled_icon", "Dummy item for rendering.");
 
-        this.add("tooltip.principiamagica.clay_phial.hint_use", "%s container: draw or pour (up to 250 mB)");
-        this.add("tooltip.principiamagica.natron_sponge.hint_pour", "%s container: pour out its libation");
+        this.add("tooltip.principiamagica.clay_phial.hint_use", "%s a slab, trough or vessel to draw or pour (up to 250 mB).");
+        this.add("tooltip.principiamagica.natron_sponge.hint_pour", "%s a vessel to remove its libation.");
         this.add("tooltip.principiamagica.libation", "Libation: %s (%s mB, %s Ka)");
         this.add("tooltip.principiamagica.offering", "Principles: %s");
-        this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle Ã—%s");
+        this.add("tooltip.principiamagica.offering.hint", "Hold Shift for principles");
+        this.add("tooltip.principiamagica.unknown_principle", "Unknown Principle \u00D7%s");
         this.add("tooltip.principiamagica.slab.water", "Water: %s mB");
         this.add("tooltip.principiamagica.slab.queue", "Queued: %s items");
         this.add("fluid.principiamagica.libation", "Libation");
@@ -526,7 +784,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.blocked.empty", "Nothing to work on");
         this.add("hud.principiamagica.blocked.no_recipe", "Nothing takes this item");
         this.add("hud.principiamagica.blocked.no_light", "Needs light");
-        this.add("hud.principiamagica.blocked.no_matching_core", "The libation does not match the core of this item");
         this.add("hud.principiamagica.blocked.wrong_chain", "The libation is not the chain this takes");
         this.add("hud.principiamagica.blocked.not_enough_ka", "Not enough Ka");
         this.add("hud.principiamagica.blocked.output_full", "The output is full");
@@ -544,12 +801,26 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.trough.hint.take_input", "%s, empty hand: take input (cancels)");
         this.add("hud.principiamagica.trough.hint.put_in", "%s with an item: put it in");
         this.add("hud.principiamagica.crystallising", "Crystallising: %s%%");
-        this.add("tooltip.principiamagica.imbuement.modifiers", "Modifiers: %s");
-        this.add("tooltip.principiamagica.axiom.effect", "%s â€” %s");
-        this.add("tooltip.principiamagica.axiom.effect.silt", "endurance +%s health");
-        this.add("tooltip.principiamagica.axiom.effect.gleam", "speed +%s%%, work speed +%s%%");
-        this.add("tooltip.principiamagica.axiom.effect.sap", "yield +%s%% per block");
-        this.add("tooltip.principiamagica.axiom.effect.ash", "reach +%s blocks");
+        this.add("tooltip.principiamagica.imbuement.extra_principles", "Extra principles: %s");
+        this.add("tooltip.principiamagica.axiom.effect", "%s — %s");
+        this.add("tooltip.principiamagica.axiom.effect.silt", "+%s Max Health");
+        this.add("tooltip.principiamagica.axiom.effect.gleam", "+%s%% movement speed, +%s%% work speed");
+        this.add("tooltip.principiamagica.axiom.effect.sap", "+%s%% chance of a duplicate drop");
+        this.add("tooltip.principiamagica.axiom.effect.ash", "+%s blocks interaction reach");
+        this.add("tooltip.principiamagica.kohl_makeup.gleam", "Night Vision while the Sight lasts");
+        this.add("tooltip.principiamagica.kohl_makeup.sap", "Longer gaze reach while the Sight lasts");
+        this.add("tooltip.principiamagica.kohl_makeup.silt", "Sense nearby ores while the Sight lasts");
+        this.add("tooltip.principiamagica.sandals.sap", "More movement speed");
+        this.add("tooltip.principiamagica.sandals.gleam", "Step up higher ledges");
+        this.add("tooltip.principiamagica.sandals.silt", "Softer landings from greater falls");
+        this.add("tooltip.principiamagica.unguent_salve.sap", "Heals more");
+        this.add("tooltip.principiamagica.unguent_salve.silt", "Grants Absorption");
+        this.add("tooltip.principiamagica.myrrh_incense_cone.sap", "Grows crops faster, heals more nearby");
+        this.add("tooltip.principiamagica.myrrh_incense_cone.gleam", "Effects reach farther");
+        this.add("tooltip.principiamagica.myrrh_incense_cone.silt", "Burns longer");
+        this.add("tooltip.principiamagica.myrrh_incense_cone.ash", "Harmful effects nearby run out faster");
+        this.add("tooltip.principiamagica.seep_jar.sap", "Seeps 50% more per Sap link");
+        this.add("tooltip.principiamagica.seep_jar.silt", "Holds 1000 mB more per Silt link");
         this.add("principle.principiamagica.amount", "%s mB");
         this.add(Principle.PREFIXED_NAME_KEY, "Principle: %s");
         this.add("jei.principiamagica.principle.amount", "Amount: %s");
@@ -571,6 +842,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("jei.principiamagica.imbuing.cost_per_item", "%s Ka per item");
         this.add("jei.principiamagica.crystallisation", "Crystallisation");
         this.add("jei.principiamagica.crystallisation.ka", "%s Ka");
+        this.add("jei.principiamagica.crystallisation.chance", "%s%%");
+        this.add("jei.principiamagica.crystallisation.byproduct", "%s%% chance of also making %s");
         this.add("jei.principiamagica.time_at_full_light", "%s s at full light");
         this.add("jei.principiamagica.time", "%s s");
         this.add("gui.principiamagica.golem.status_hint.no_purpose", "Give it an axiom");
@@ -585,11 +858,10 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("item.principiamagica.copper_stylus", "Copper Stylus");
         this.add("item.principiamagica.scribes_brush", "Scribe's Brush");
         this.add("item.principiamagica.encrusted_relic", "Encrusted Relic");
-        this.add("tooltip.principiamagica.encrusted_relic", "Silt and salt crust it. Dry it on a Drying Slab in the light, and the crust crumbles to show what is inside.");
+
         this.add("item.principiamagica.teaching_ostracon", "Teaching Ostracon");
-        this.add("tooltip.principiamagica.teaching_ostracon", "A scribe's exercise. Read it in hand to learn the principles it teaches.");
+
         this.add("item.principiamagica.formula_ostracon", "Formula Ostracon");
-        this.add("tooltip.principiamagica.formula_ostracon", "Pour it into the offering slot of a Scribe's Desk, like a clay phial.");
         this.add("tooltip.principiamagica.scribes_desk.seal", "Probe every open gap with the seal, and cross out the candidates it rules out. Costs one charge.");
         this.add("tooltip.principiamagica.scribes_desk.idle_spent_seal", "The seal has crumbled. It can no longer be impressed.");
         this.add("message.principiamagica.scribes_desk.sealed", "The seal crossed out %s candidates for the %s.");
@@ -599,8 +871,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("item.principiamagica.cylinder_seal", "Cylinder Seal");
         this.add("tooltip.principiamagica.cylinder_seal.attunement", "Attuned to %s");
         this.add("tooltip.principiamagica.cylinder_seal.charges", "Charges: %s / %s");
-        this.add("tooltip.principiamagica.cylinder_seal.probe", "Set it in the offering slot of a Scribe's Desk: one charge probes every open gap at once.");
-        this.add("tooltip.principiamagica.cylinder_seal.crumble", "Crumbles after its last impression. It cannot be recharged.");
+        this.add("tooltip.principiamagica.cylinder_seal.probe", "Place it in the offering slot of a Scribe's Desk.");
+        this.add("tooltip.principiamagica.cylinder_seal.crumble", "Crumbles after its last charge and cannot be recharged.");
         this.add("attunement.principiamagica.silt", "Silt family");
         this.add("attunement.principiamagica.gleam", "Gleam family");
         this.add("attunement.principiamagica.sap", "Sap family");
@@ -656,13 +928,13 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.copper_stylus.yes", "yes");
         this.add("tooltip.principiamagica.copper_stylus.none", "none");
         this.add("tooltip.principiamagica.copper_stylus.pending_corner", "Pending glyph: %s, %s, %s");
-        this.add("tooltip.principiamagica.copper_stylus.hint_select", "%s golem: select / deselect");
-        this.add("tooltip.principiamagica.copper_stylus.hint_pickup", "%s own golem: pick up (keeps workplace)");
+        this.add("tooltip.principiamagica.copper_stylus.hint_select", "%s a golem to select or deselect it.");
+        this.add("tooltip.principiamagica.copper_stylus.hint_pickup", "%s your own golem to pick it up, keeping its workplace.");
 
         this.add("tooltip.principiamagica.imprint_tablet.clipboard_empty", "Clipboard: empty");
         this.add("tooltip.principiamagica.imprint_tablet.clipboard", "Clipboard: %s, %s");
-        this.add("tooltip.principiamagica.imprint_tablet.hint_copy_paste", "%s golem: copy workplace / paste clipboard");
-        this.add("tooltip.principiamagica.imprint_tablet.hint_clear", "%s: clear clipboard");
+        this.add("tooltip.principiamagica.imprint_tablet.hint_copy_paste", "%s a golem to copy its workplace, or to paste the clipboard onto it.");
+        this.add("tooltip.principiamagica.imprint_tablet.hint_clear", "%s to clear the clipboard.");
         this.add("message.principiamagica.imprint_tablet.copied", "Copied workplace: %s, %s");
         this.add("counts.principiamagica.footprints.zero", "%s footprints");
         this.add("counts.principiamagica.footprints.one", "%s footprint");
@@ -693,6 +965,12 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("subtitles.principiamagica.seeking_scarab.launch", "Scarab launches");
         this.add("subtitles.principiamagica.seeking_scarab.dissolve", "Scarab chimes");
         this.add("subtitles.principiamagica.seeking_scarab.fail", "Scarab twitches");
+
+        this.addLibationTooltips();
+        this.addPhialAndMaterialTooltips();
+        this.addWorkAndGolemTooltips();
+        this.addExcavationAndResearchTooltips();
+        this.verifyEveryItemHasTooltip();
 
         this.langCache.data().forEach(this::add);
     }

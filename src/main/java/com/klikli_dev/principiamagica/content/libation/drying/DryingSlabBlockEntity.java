@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
 import com.klikli_dev.principiamagica.content.libation.RecipeCache;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
+import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
@@ -73,6 +74,10 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
      * Why the process waits, or null if it runs or there is nothing to process.
      */
     private @Nullable Reason blocked;
+    /**
+     * The kiln boost of the nearby Ash lamps, applied to the drying rate after the light check, see {@link KilnBoost}.
+     */
+    private final KilnBoost kiln = new KilnBoost();
 
     public DryingSlabBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.DRYING_SLAB.get(), pos, state);
@@ -221,7 +226,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
         }
 
         this.setBlocked(null);
-        float rate = rate(light);
+        float rate = rate(light) * this.kiln.multiplier(level, pos);
         this.drying.advance(rate, dry.time(), () -> {
             try (Transaction transaction = Transaction.open(null)) {
                 this.items.extract(INPUT, ItemResource.of(input), 1, transaction);

@@ -9,10 +9,12 @@ import com.klikli_dev.principiamagica.book.page.BookCrystallisationRecipePage;
 import com.klikli_dev.principiamagica.book.page.BookDryingRecipePage;
 import com.klikli_dev.principiamagica.book.page.BookImbuingRecipePage;
 import com.klikli_dev.principiamagica.book.page.BookLibationRecipePage;
+import com.klikli_dev.principiamagica.book.page.BookMultiRecipePage;
 import com.klikli_dev.principiamagica.client.book.page.BookCrystallisationRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.book.page.BookDryingRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.book.page.BookImbuingRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.book.page.BookLibationRecipePageRenderer;
+import com.klikli_dev.principiamagica.client.book.page.BookMultiRecipePageRenderer;
 import com.klikli_dev.principiamagica.client.hud.CrosshairHud;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabClientState;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabEntityRenderer;
@@ -26,6 +28,7 @@ import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlot;
 import com.klikli_dev.principiamagica.content.sight.client.EyeReader;
 import com.klikli_dev.principiamagica.content.sight.client.SightGlints;
+import com.klikli_dev.principiamagica.content.sight.client.SightOres;
 import com.klikli_dev.principiamagica.content.sight.client.SightRenderTypes;
 import com.klikli_dev.principiamagica.content.sight.client.SightSparkleRenderer;
 import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
@@ -33,7 +36,9 @@ import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceOverlayRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
+import com.klikli_dev.principiamagica.content.item.client.SandalsArmor;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
+import com.klikli_dev.principiamagica.content.libation.client.CenserRangeRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ImbuingTroughRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.VesselRenderer;
@@ -41,12 +46,13 @@ import com.klikli_dev.principiamagica.content.libation.client.DryingSlabRenderer
 import com.klikli_dev.principiamagica.content.libation.client.LibationEffects;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSlabRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ChannelRenderer;
+import com.klikli_dev.principiamagica.content.libation.client.SeepJarRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.FireLiftRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.FireRiserRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSpoutRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.PrincipleDripParticle;
 import com.klikli_dev.principiamagica.content.libation.client.PrincipleSplashParticle;
-import com.klikli_dev.principiamagica.client.principle.PrincipleTooltips;
+import com.klikli_dev.principiamagica.client.tooltip.TooltipHandler;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.libation.client.LibationTint;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
@@ -83,7 +89,10 @@ public class PrincipiaMagicaClient {
         PageRendererRegistry.registerPageRenderer(BookDryingRecipePage.ID, page -> new BookDryingRecipePageRenderer((BookDryingRecipePage) page));
         PageRendererRegistry.registerPageRenderer(BookCrystallisationRecipePage.ID, page -> new BookCrystallisationRecipePageRenderer((BookCrystallisationRecipePage) page));
         PageRendererRegistry.registerPageRenderer(BookLibationRecipePage.ID, page -> new BookLibationRecipePageRenderer((BookLibationRecipePage) page));
+        PageRendererRegistry.registerPageRenderer(BookMultiRecipePage.ID, page -> new BookMultiRecipePageRenderer((BookMultiRecipePage) page));
 
+        modEventBus.addListener(SandalsArmor::onRegisterLayerDefinitions);
+        modEventBus.addListener(SandalsArmor::onRegisterClientExtensions);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterEntityRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterMenuScreens);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterParticleProviders);
@@ -98,6 +107,7 @@ public class PrincipiaMagicaClient {
         CrosshairHud crosshairHud = new CrosshairHud();
         modEventBus.addListener(crosshairHud::onRegisterGuiLayers);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(CenserRangeRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onClientTick);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onInteractionKeyMapping);
@@ -124,10 +134,11 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(SightGlints::onClientTick);
         SightSparkleRenderer sightSparkleRenderer = new SightSparkleRenderer();
         NeoForge.EVENT_BUS.addListener(sightSparkleRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(SightOres::onClientTick);
         NeoForge.EVENT_BUS.addListener(ScarabInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onClientTick);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onLoggingOut);
-        NeoForge.EVENT_BUS.addListener(PrincipleTooltips::onItemTooltip);
+        NeoForge.EVENT_BUS.addListener(TooltipHandler::onItemTooltip);
     }
 
     public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -150,6 +161,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_CHANNEL.get(), ChannelRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_LIFT.get(), FireLiftRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_RISER.get(), FireRiserRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEEP_JAR.get(), SeepJarRenderer::new);
     }
 
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {

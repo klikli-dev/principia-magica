@@ -1,5 +1,17 @@
 [
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/khemia_drying_slab",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/works_imbuement",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/copper_stylus",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
@@ -30,6 +42,18 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/principle_gauge",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_crafted/principiamagica/principle_gauge"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/censer",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_crafted/principiamagica/censer"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/axiom_tablet",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet"
@@ -51,6 +75,36 @@
     "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/kohl_makeup",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_acquired/principiamagica/kohl_makeup"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/black_earth",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/glazed_lamp",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/glazed_lamp"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/seep_jar",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/seep_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/sandals",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/sandals"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/unguent_salve",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/unguent_salve"
     ]
   },
   {
@@ -243,6 +297,181 @@
         "id": "principiamagica:generated/principia/nodes/entry_research/khemia_separation/stages/vessel",
         "required_facts": [
           "principiamagica:generated/principia/facts/item_crafted/principiamagica/storage_jar"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/khemia_principle_gauge",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_principle_gauge"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.khemia.principle_gauge.stage.gauge.description"
+          },
+          "icon": {
+            "id": "principiamagica:principle_gauge"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.khemia.principle_gauge.stage.gauge.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/khemia_principle_gauge/stages/gauge",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/principle_gauge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/works_black_earth",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_black_earth"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.works.black_earth.stage.earth.description"
+          },
+          "icon": {
+            "id": "principiamagica:black_earth"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.works.black_earth.stage.earth.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/works_black_earth/stages/earth",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/works_glazed_lamp",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.works.glazed_lamp.stage.lamp.description"
+          },
+          "icon": {
+            "id": "principiamagica:glazed_lamp"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.works.glazed_lamp.stage.lamp.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/works_glazed_lamp/stages/lamp",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/glazed_lamp"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/works_incense",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_incense"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.works.incense.stage.censer.description"
+          },
+          "icon": {
+            "id": "principiamagica:censer"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.works.incense.stage.censer.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/works_incense/stages/censer",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/censer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/works_seep_jar",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_seep_jar"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.works.seep_jar.stage.seep.description"
+          },
+          "icon": {
+            "id": "principiamagica:seep_jar"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.works.seep_jar.stage.seep.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/works_seep_jar/stages/seep",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/seep_jar"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/works_sandals",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_sandals"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.works.sandals.stage.sandals.description"
+          },
+          "icon": {
+            "id": "principiamagica:sandals"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.works.sandals.stage.sandals.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/works_sandals/stages/sandals",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/sandals"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/works_unguent_salve",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_unguent_salve"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.works.unguent_salve.stage.salve.description"
+          },
+          "icon": {
+            "id": "principiamagica:unguent_salve"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.works.unguent_salve.stage.salve.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/works_unguent_salve/stages/salve",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/unguent_salve"
         ]
       }
     ]
@@ -452,30 +681,30 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_pellets",
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
-      }
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_natron_preserving",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_drying_slab"
-    ],
-    "required_stages": [
-      {
-        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron",
-        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta"
-      }
-    ]
-  },
-  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_metal_refining",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/khemia_crystallisation"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_metal_refining_iron",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_metal_refining",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_metal_refining_copper",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_metal_refining",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_metal_refining_gold",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_metal_refining",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
     ]
   },
   {
@@ -607,9 +836,16 @@
     ]
   },
   {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_kohl_modifiers",
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_kohl_variants",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/works_kohl_makeup"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_black_earth",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement",
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
     ]
   },
   {
@@ -621,14 +857,11 @@
   },
   {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_incense",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/works_glazed_lamp"
-    ]
-  },
-  {
-    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/works_seep_jar",
-    "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/works_glazed_lamp",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_glazed_lamp/stages/lamp"
+      }
     ]
   },
   {

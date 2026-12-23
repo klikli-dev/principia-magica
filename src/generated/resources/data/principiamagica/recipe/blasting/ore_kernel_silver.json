@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/silver"
+      }
+    }
+  ],
+  "type": "principiamagica:ore_kernel_blasting",
+  "cookingtime": 100,
+  "experience": 1.0,
+  "ingot": "#c:ingots/silver",
+  "ingredient": "principiamagica:ore_kernel_silver"
+}

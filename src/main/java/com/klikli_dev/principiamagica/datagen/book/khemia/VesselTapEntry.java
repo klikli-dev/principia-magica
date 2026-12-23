@@ -22,7 +22,7 @@ public class VesselTapEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a brass tap for a vessel");
-        this.notebookPage("notebook", "draining vessels with a tap");
+        this.notebookPage("notebook", "Set a vessel tap against a vessel: it drains the vessel's libation downward into the receiver below it, 25 mB every 10 ticks. A vessel running a pass holds its contents back until the result is ready, like a spout.");
         this.craftingTab("recipe", "Vessel Tap", "vessel_tap");
     }
 

@@ -21,8 +21,8 @@ public class RevealingEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the finished text speaks");
-        this.notebookPage("notebook", "reading a revealed papyrus opens what it describes");
-        this.notebookPage("record", "the papyrus is kept as a record");
+        this.notebookPage("notebook", "Fill every gap of a papyrus at the Scribe's Desk and read the solved papyrus in hand: it grants the seshta's research fact and opens what it describes (a maker's knowledge, a chapter, a stage).");
+        this.notebookPage("record", "The papyrus is kept as a record: reading it again grants nothing new, and the fact once granted stays granted.");
     }
 
     @Override

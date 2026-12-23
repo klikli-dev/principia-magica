@@ -1,0 +1,23 @@
+{
+  "anchor": "gleam",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:kohl_makeup"
+  },
+  "id": "recipe_gleam",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_gleam",
+    "recipe_id_1": "principiamagica:imbuing/kohl_makeup_gleam",
+    "recipe_id_2": "principiamagica:imbuing/kohl_makeup_gleam_2"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.works.kohl_variants.tab.recipe_gleam.title"
+  }
+}

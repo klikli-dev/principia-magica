@@ -5,11 +5,8 @@
 package com.klikli_dev.principiamagica.content.principle.recipe;
 
 import com.klikli_dev.principiamagica.content.chain.Chain;
-import com.klikli_dev.principiamagica.content.chain.Imbuing;
-import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.KaChargeable;
 import com.klikli_dev.principiamagica.content.chain.Libation;
-import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.RecipeSerializerRegistry;
@@ -29,30 +26,29 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
- * Imbues an item in the Imbuing Trough. The libation must start with the core chain: the links after the core are the modifiers.
+ * Imbues an item in the Imbuing Trough. The libation's chain must equal the recipe's chain exactly, link by link
+ * including the multiplicities: every variant of an imbued item is its own recipe with its own, longer chain, and its
+ * result template carries the {@link DataComponentRegistry#IMBUEMENT} component
+ * of the extra principles beyond the base chain.
  * <p>
- * A {@link Cost.PerItem} recipe consumes a fixed amount of Ka per item; with {@code imbuement} set it gives the result the
- * {@link DataComponentRegistry#IMBUEMENT} component with the modifiers of the libation.
+ * A {@link Cost.PerItem} recipe consumes a fixed amount of Ka per item. A {@link Cost.PerCharge} recipe restores charges
+ * of a {@link KaChargeable} item at a Ka price per charge, its result is the input item with more charges.
  * <p>
  * The time is in ticks.
  *
  * @param input  the item to imbue.
- * @param core   the chain the libation must start with, matched link by link including the multiplicities.
- * @param result the item made from the input.
+ * @param chain  the exact chain the libation must have.
+ * @param result the item made from the input, entirely defined by this template.
  * @param cost   the Ka the imbuing takes, see {@link Cost}.
  * @param time   the time of the imbuing in ticks.
  */
-public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate result, Cost cost, int time) implements PrincipleRecipe<ImbuingInput> {
+public record ImbuingRecipe(Ingredient input, Chain chain, ItemStackTemplate result, Cost cost, int time) implements PrincipleRecipe<ImbuingInput> {
 
     public static final MapCodec<ImbuingRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Ingredient.CODEC.fieldOf("input").forGetter(ImbuingRecipe::input),
-            Chain.CODEC.fieldOf("core").forGetter(ImbuingRecipe::core),
+            Chain.CODEC.fieldOf("chain").forGetter(ImbuingRecipe::chain),
             ItemStackTemplate.CODEC.fieldOf("result").forGetter(ImbuingRecipe::result),
             Cost.CODEC.fieldOf("cost").forGetter(ImbuingRecipe::cost),
             Codec.INT.fieldOf("time").forGetter(ImbuingRecipe::time)
@@ -60,7 +56,7 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ImbuingRecipe> STREAM_CODEC = StreamCodec.composite(
             Ingredient.CONTENTS_STREAM_CODEC, ImbuingRecipe::input,
-            Chain.STREAM_CODEC, ImbuingRecipe::core,
+            Chain.STREAM_CODEC, ImbuingRecipe::chain,
             ItemStackTemplate.STREAM_CODEC, ImbuingRecipe::result,
             Cost.STREAM_CODEC, ImbuingRecipe::cost,
             ByteBufCodecs.VAR_INT, ImbuingRecipe::time,
@@ -68,15 +64,12 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
     );
 
     /**
-     * What an imbuing takes from the libation, and the imbuement or charges added to the result.
-     *
-     * @param consumedKa   the Ka removed from the libation.
-     * @param imbuement    the imbuement of the result, null for per-charge recipes and per-item recipes without the flag.
-     * @param addedCharges the charges added to a {@link KaChargeable} item, zero otherwise.
+     * @param consumedKa    the Ka removed from the libation.
+     * @param addedCharges  the charges added to a {@link KaChargeable} item, zero otherwise.
      */
-    public record Plan(int consumedKa, @Nullable Imbuement imbuement, int addedCharges) {
-        public Plan(int consumedKa, @Nullable Imbuement imbuement) {
-            this(consumedKa, imbuement, 0);
+    public record Plan(int consumedKa, int addedCharges) {
+        public Plan(int consumedKa) {
+            this(consumedKa, 0);
         }
     }
 
@@ -91,10 +84,10 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
      * @return the outcome of imbuing the input item with the libation: the plan, or the reason it cannot be imbued.
      */
     public Outcome<Plan> plan(ItemStack input, Libation libation) {
+        if (!libation.chain().equals(this.chain)) {
+            return new Outcome.Blocked<Plan>(Outcome.Reason.WRONG_CHAIN);
+        }
         if (this.cost instanceof Cost.PerCharge perCharge) {
-            if (!libation.chain().equals(this.core)) {
-                return new Outcome.Blocked<Plan>(Outcome.Reason.WRONG_CHAIN);
-            }
             if (!(input.getItem() instanceof KaChargeable chargeable)) {
                 return new Outcome.Blocked<Plan>(Outcome.Reason.NO_RECIPE);
             }
@@ -106,19 +99,14 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
             if (added < 1) {
                 return new Outcome.Blocked<Plan>(Outcome.Reason.NOT_ENOUGH_KA);
             }
-            return new Outcome.Ok<Plan>(new Plan(added * perCharge.kaPerCharge(), null, added));
+            return new Outcome.Ok<Plan>(new Plan(added * perCharge.kaPerCharge(), added));
         }
 
-        Optional<List<Link>> modifiers = Imbuing.startsWithCore(libation.chain(), this.core);
-        if (modifiers.isEmpty()) {
-            return new Outcome.Blocked<Plan>(Outcome.Reason.NO_MATCHING_CORE);
+        Cost.PerItem perItem = (Cost.PerItem) this.cost;
+        if (libation.ka() < perItem.ka()) {
+            return new Outcome.Blocked<Plan>(Outcome.Reason.NOT_ENOUGH_KA);
         }
-        return switch (this.cost) {
-            case Cost.PerItem perItem -> libation.ka() < perItem.ka()
-                    ? new Outcome.Blocked<Plan>(Outcome.Reason.NOT_ENOUGH_KA)
-                    : new Outcome.Ok<Plan>(new Plan(perItem.ka(), perItem.imbuement() ? new Imbuement(modifiers.get()) : null));
-            case Cost.PerCharge ignored -> throw new IllegalStateException("Handled above");
-        };
+        return new Outcome.Ok<Plan>(new Plan(perItem.ka()));
     }
 
     /**
@@ -136,17 +124,11 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
 
     @Override
     public boolean matches(ImbuingInput input, Level level) {
-        if (!this.acceptsItem(input.item())) {
-            return false;
-        }
-        if (this.cost instanceof Cost.PerCharge) {
-            return input.libation().chain().equals(this.core);
-        }
-        return Imbuing.startsWithCore(input.libation().chain(), this.core).isPresent();
+        return this.acceptsItem(input.item()) && input.libation().chain().equals(this.chain);
     }
 
     /**
-     * The result, with the imbuement of the modifiers for per-item recipes, or updated charges for per-charge recipes.
+     * The result template of the recipe, or for per-charge recipes the input item with the restored charges.
      */
     @Override
     public ItemStack assemble(ImbuingInput input) {
@@ -156,11 +138,7 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
             }
             return ItemStack.EMPTY;
         }
-        ItemStack stack = this.result.create();
-        if (this.plan(input.item(), input.libation()) instanceof Outcome.Ok<Plan> ok && ok.value().imbuement() != null) {
-            stack.set(DataComponentRegistry.IMBUEMENT.get(), ok.value().imbuement());
-        }
-        return stack;
+        return this.result.create();
     }
 
     @Override
@@ -179,19 +157,14 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
     }
 
     /**
-     * The Ka an imbuing takes. Per item: a fixed amount per item, optionally stamping the result with the modifiers
-     * of the libation as its imbuement.
+     * The Ka an imbuing takes: a fixed amount per item, or a price per restored charge.
      */
     public sealed interface Cost {
 
         /**
-         * @param ka        the Ka that one item takes.
-         * @param imbuement true if the result carries the libation's modifiers as its imbuement.
+         * @param ka the Ka that one item takes.
          */
-        record PerItem(int ka, boolean imbuement) implements Cost {
-            public PerItem(int ka) {
-                this(ka, false);
-            }
+        record PerItem(int ka) implements Cost {
         }
 
         /**
@@ -203,13 +176,12 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
         /**
          * The flat form of a cost, the type decides which of the amounts are used.
          */
-        record Raw(String type, int ka, boolean imbuement, int kaPerCharge) {
+        record Raw(String type, int ka, int kaPerCharge) {
         }
 
         Codec<Raw> RAW_CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("type").forGetter(Raw::type),
                 Codec.INT.optionalFieldOf("ka", 0).forGetter(Raw::ka),
-                Codec.BOOL.optionalFieldOf("imbuement", false).forGetter(Raw::imbuement),
                 Codec.INT.optionalFieldOf("ka_per_charge", 0).forGetter(Raw::kaPerCharge)
         ).apply(instance, Raw::new));
 
@@ -221,7 +193,6 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
         StreamCodec<RegistryFriendlyByteBuf, Raw> RAW_STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, Raw::type,
                 ByteBufCodecs.VAR_INT, Raw::ka,
-                ByteBufCodecs.BOOL, Raw::imbuement,
                 ByteBufCodecs.VAR_INT, Raw::kaPerCharge,
                 Raw::new
         );
@@ -234,7 +205,7 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
         private static DataResult<Cost> fromRaw(Raw raw) {
             return switch (raw.type()) {
                 case "per_item" -> raw.ka() > 0
-                        ? DataResult.success(new PerItem(raw.ka(), raw.imbuement()))
+                        ? DataResult.success(new PerItem(raw.ka()))
                         : DataResult.error(() -> "per_item cost needs a positive ka");
                 case "per_charge" -> raw.kaPerCharge() > 0
                         ? DataResult.success(new PerCharge(raw.kaPerCharge()))
@@ -245,8 +216,8 @@ public record ImbuingRecipe(Ingredient input, Chain core, ItemStackTemplate resu
 
         private static Raw toRaw(Cost cost) {
             return switch (cost) {
-                case PerItem perItem -> new Raw("per_item", perItem.ka(), perItem.imbuement(), 0);
-                case PerCharge perCharge -> new Raw("per_charge", 0, false, perCharge.kaPerCharge());
+                case PerItem perItem -> new Raw("per_item", perItem.ka(), 0);
+                case PerCharge perCharge -> new Raw("per_charge", 0, perCharge.kaPerCharge());
             };
         }
     }

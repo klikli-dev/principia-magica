@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.datagen.tag;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -29,6 +30,11 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
     private static final TagKey<Item> NUGGETS_BRASS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/brass"));
     private static final TagKey<Item> STORAGE_BLOCKS_BRASS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "storage_blocks/brass"));
 
+    /**
+     * Raw meat and raw fish together, for the natron preserving recipes.
+     */
+    public static final TagKey<Item> RAW_MEAT_OR_FISH = TagKey.create(Registries.ITEM, PrincipiaMagica.loc("raw_meat_or_fish"));
+
     public PrincipiaMagicaItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         super(output, lookupProvider, PrincipiaMagica.MODID);
     }
@@ -39,13 +45,24 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
                 .add(ItemRegistry.AXIOM_OF_HARVEST.get())
                 .add(ItemRegistry.AXIOM_OF_FELLING.get());
 
+        // The gauge joins the spouts here only so that a container lets its placement through its item use, like a spout.
         this.tag(LibationUtils.SPOUTS)
                 .add(ItemRegistry.LIBATION_SPOUT.get())
-                .add(ItemRegistry.VESSEL_TAP.get());
+                .add(ItemRegistry.VESSEL_TAP.get())
+                .add(ItemRegistry.PRINCIPLE_GAUGE.get());
 
         this.tag(NemsetJarBlock.CORNERS)
                 .addTag(Tags.Items.DYES_BLUE)
                 .add(Items.LAPIS_LAZULI);
+
+        this.tag(RAW_MEAT_OR_FISH)
+                .addTag(Tags.Items.FOODS_RAW_MEAT)
+                .addTag(Tags.Items.FOODS_RAW_FISH);
+
+        var oreKernels = this.tag(OreKernels.ITEM_TAG);
+        for (var kernel : ItemRegistry.ORE_KERNELS) {
+            oreKernels.add(kernel.get());
+        }
 
         this.tag(INGOTS_BRASS)
                 .add(ItemRegistry.BRASS_INGOT.get());

@@ -80,6 +80,10 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.LIBATION_RISER.get())
                 .add(BlockRegistry.LIBATION_LIFT.get())
                 .add(BlockRegistry.DRYING_SLAB.get())
+                .add(BlockRegistry.GLAZED_LAMP.get())
+                .add(BlockRegistry.CENSER.get())
+                .add(BlockRegistry.SEEP_JAR.get())
+                .add(BlockRegistry.PRINCIPLE_GAUGE.get())
                 .add(BlockRegistry.BRASS_BLOCK.get());
 
         // The desk is wooden furniture: an axe and a pickaxe both break it quickly, and it drops with either, or by hand.
@@ -90,6 +94,17 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
 
         this.tag(BlockTags.NEEDS_STONE_TOOL)
                 .add(BlockRegistry.BRASS_BLOCK.get());
+
+        this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
+                .add(BlockRegistry.BLACK_EARTH.get())
+                .add(BlockRegistry.BLACK_EARTH_FARMLAND.get());
+
+        // Black earth farmland counts as farmland for crops: plantable through supports_crops, fast through grows_crops.
+        this.tag(BlockTags.SUPPORTS_CROPS)
+                .add(BlockRegistry.BLACK_EARTH_FARMLAND.get());
+
+        this.tag(BlockTags.GROWS_CROPS)
+                .add(BlockRegistry.BLACK_EARTH_FARMLAND.get());
 
         // Metal storage blocks are beacon bases, like the iron and gold blocks.
         this.tag(BlockTags.BEACON_BASE_BLOCKS)

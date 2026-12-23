@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass_pane",
+    "N": "principiamagica:brass_nugget",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " N ",
+    "RGR",
+    " N "
+  ],
+  "result": {
+    "id": "principiamagica:principle_gauge"
+  }
+}

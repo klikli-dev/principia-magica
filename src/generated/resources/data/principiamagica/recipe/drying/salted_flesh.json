@@ -1,0 +1,8 @@
+{
+  "type": "principiamagica:drying",
+  "ingredient": "principiamagica:salted_flesh",
+  "result": {
+    "id": "minecraft:leather"
+  },
+  "time": 400
+}

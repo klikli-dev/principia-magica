@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "minecraft:torch"
+  },
+  "id": "recipe_torch",
+  "page": {
+    "type": "principiamagica:libation_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_torch",
+    "recipe_id_1": "minecraft:torch"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.khemia.metal_refining_gold.tab.recipe_torch.title"
+  }
+}

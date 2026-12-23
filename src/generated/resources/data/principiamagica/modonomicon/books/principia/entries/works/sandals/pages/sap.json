@@ -1,0 +1,13 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:research_stage_completed",
+    "node_id": "principiamagica:generated/principia/nodes/entry_research/works_sandals",
+    "stage_id": "principiamagica:generated/principia/nodes/entry_research/works_sandals/stages/sandals"
+  },
+  "id": "sap",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.works.sandals.sap.text",
+  "title": "book.principiamagica.principia.works.sandals.sap.title"
+}

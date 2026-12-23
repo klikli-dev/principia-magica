@@ -1,0 +1,8 @@
+{
+  "type": "principiamagica:drying",
+  "ingredient": "minecraft:mud",
+  "result": {
+    "id": "minecraft:packed_mud"
+  },
+  "time": 400
+}

@@ -1,0 +1,31 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:kohl"
+    },
+    {
+      "multiplicity": 2,
+      "principle": "principiamagica:gleam"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 500
+  },
+  "input": "principiamagica:unfired_clay_phial",
+  "result": {
+    "components": {
+      "principiamagica:imbuement": {
+        "links": [
+          {
+            "multiplicity": 2,
+            "principle": "principiamagica:gleam"
+          }
+        ]
+      }
+    },
+    "id": "principiamagica:kohl_makeup"
+  },
+  "time": 200
+}

@@ -9,9 +9,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.datagen.tag.PrincipiaMagicaItemTagsProvider;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentPatch;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -83,6 +85,18 @@ public class ShapelessRecipeProvider implements DataProvider {
                 Ingredient.of(Items.CHARCOAL),
                 Ingredient.of(Items.BONE_MEAL),
                 DataComponentIngredient.of(false, DataComponentPatch.builder().remove(DataComponentRegistry.STORED_LIBATION.get()).build(), ItemRegistry.CLAY_PHIAL.get())));
+
+        this.shapeless(consumer, ItemRegistry.PITCH_CAKE.get(), 1, List.of(ItemRegistry.PITCH.get(), ItemRegistry.PITCH.get(), Items.CHARCOAL));
+
+        this.shapeless(consumer, ItemRegistry.INCENSE_CONE.get(), 4, List.of(Items.CHARCOAL, Items.HONEYCOMB));
+
+        this.shapeless(consumer, ItemRegistry.NATRON_PELLETS.get(), 3, List.of(ItemRegistry.NATRON.get(), ItemRegistry.NATRON.get(), Items.SUGAR));
+
+        this.shapeless(consumer, ItemRegistry.SALTED_FLESH.get(), 1, List.of(ItemRegistry.NATRON.get(), Items.ROTTEN_FLESH));
+
+        this.shapelessIngredients(consumer, ItemRegistry.SALTED_MEAT.get(), 1, List.of(
+                Ingredient.of(ItemRegistry.NATRON.get()),
+                Ingredient.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, PrincipiaMagicaItemTagsProvider.RAW_MEAT_OR_FISH))));
 
         this.shapeless(consumer, ItemRegistry.BRASS_NUGGET.get(), 9, List.of(ItemRegistry.BRASS_INGOT.get()));
         this.shapelessIngredients(consumer, PrincipiaMagica.loc("brass_ingot_from_nuggets"), ItemRegistry.BRASS_INGOT.get(), 1,

@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.client.book.page;
 
 import com.klikli_dev.principiamagica.book.page.BookCrystallisationRecipePage;
+import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,6 +21,10 @@ public class BookCrystallisationRecipePageRenderer extends PrincipiaRecipePageRe
 
     private static final int KA_Y_OFFSET = CHAIN_Y_OFFSET + CHAIN_HEIGHT + 2;
     private static final int TIME_Y_OFFSET = KA_Y_OFFSET + 10;
+    /**
+     * The byproduct is a line of text, as the page has no room beside the result. The line is reserved for every recipe, so the pages line up.
+     */
+    private static final int BYPRODUCT_Y_OFFSET = TIME_Y_OFFSET + 10;
 
     public BookCrystallisationRecipePageRenderer(BookCrystallisationRecipePage page) {
         super(page);
@@ -27,7 +32,7 @@ public class BookCrystallisationRecipePageRenderer extends PrincipiaRecipePageRe
 
     @Override
     protected int recipeHeight() {
-        return TIME_Y_OFFSET + 9;
+        return BYPRODUCT_Y_OFFSET + 9;
     }
 
     @Override
@@ -42,5 +47,9 @@ public class BookCrystallisationRecipePageRenderer extends PrincipiaRecipePageRe
         this.drawChain(guiGraphics, recipe.chain(), y + CHAIN_Y_OFFSET, mouseX, mouseY);
         this.drawCentered(guiGraphics, Component.translatable("jei.principiamagica.crystallisation.ka", recipe.ka()), y + KA_Y_OFFSET);
         this.drawCentered(guiGraphics, timeAtFullLight(recipe.time()), y + TIME_Y_OFFSET);
+        recipe.byproduct().ifPresent(byproduct -> byproduct.available(OreKernels.Side.CLIENT).ifPresent(candidate -> this.drawCentered(guiGraphics,
+                Component.translatable("jei.principiamagica.crystallisation.byproduct", Math.round(byproduct.chance() * 100),
+                        candidate.create().getHoverName()),
+                y + BYPRODUCT_Y_OFFSET)));
     }
 }

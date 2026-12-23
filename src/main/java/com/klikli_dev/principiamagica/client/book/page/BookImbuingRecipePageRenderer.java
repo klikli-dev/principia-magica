@@ -13,7 +13,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
  * Draws an imbuing recipe like the JEI imbuing category: the item to imbue, the Imbuing Trough as the station and the
- * result in the background row, then the core chain the libation must start with, the Ka cost and the time.
+ * result in the background row, then the exact chain the libation must have, the Ka cost and the time.
  */
 public class BookImbuingRecipePageRenderer extends PrincipiaRecipePageRenderer<ImbuingRecipe, BookImbuingRecipePage> {
 
@@ -38,7 +38,7 @@ public class BookImbuingRecipePageRenderer extends PrincipiaRecipePageRenderer<I
         this.renderStation(guiGraphics, BG_X + STATION_X, y + SLOT_Y, mouseX, mouseY, ItemRegistry.IMBUING_TROUGH.get());
         this.renderResult(guiGraphics, BG_X + OUTPUT_X, y + SLOT_Y, mouseX, mouseY, recipe.result());
 
-        this.drawChain(guiGraphics, recipe.core(), y + CHAIN_Y_OFFSET, mouseX, mouseY);
+        this.drawChain(guiGraphics, recipe.chain(), y + CHAIN_Y_OFFSET, mouseX, mouseY);
         this.drawCentered(guiGraphics, cost(recipe.cost()), y + COST_Y_OFFSET);
         this.drawCentered(guiGraphics, time(recipe.time()), y + TIME_Y_OFFSET);
     }

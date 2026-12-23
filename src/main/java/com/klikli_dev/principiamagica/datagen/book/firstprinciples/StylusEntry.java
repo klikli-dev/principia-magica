@@ -22,12 +22,12 @@ public class StylusEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the cut reed and the copper wedge");
-        this.notebookPage("notebook", "what the stylus is used for: tablets, golem bodies, workplaces");
+        this.notebookPage("notebook", "The copper stylus is the scribe's tool for golems: use it on a golem to mark and edit its workplace (footprints between two corners, container links, picked-up corners), and to pick a placed golem back up. It is also a crafting ingredient for golem bodies and tablets.");
         this.craftingTab("recipe", "Copper Stylus", "copper_stylus");
         this.stage("wedge", s -> s
                 .title("A wedge of copper")
                 .craft(ItemRegistry.COPPER_STYLUS.get()));
-        this.notebookPage("crafting", "the stylus is a crafting tool that is never used up");
+        this.notebookPage("crafting", "The stylus is a crafting tool that is never used up: recipes that take it return it to your inventory after crafting.");
     }
 
     @Override

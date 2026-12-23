@@ -1,0 +1,51 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/copper"
+      }
+    },
+    {
+      "type": "principiamagica:tag_difference",
+      "base": "c:ores/copper",
+      "subtracted": [
+        "c:ore_rates/dense",
+        "c:ore_rates/sparse"
+      ]
+    }
+  ],
+  "type": "principiamagica:crystallisation",
+  "byproduct": {
+    "candidates": [
+      "principiamagica:ore_kernel_gold"
+    ],
+    "chance": 0.25
+  },
+  "chain": [
+    {
+      "principle": "principiamagica:loam"
+    },
+    {
+      "principle": "principiamagica:ash"
+    }
+  ],
+  "ka": 500,
+  "result": {
+    "count": 2,
+    "id": "principiamagica:ore_kernel_copper"
+  },
+  "seed": {
+    "neoforge:ingredient_type": "neoforge:difference",
+    "base": "#c:ores/copper",
+    "subtracted": {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        "#c:ore_rates/dense",
+        "#c:ore_rates/sparse"
+      ]
+    }
+  },
+  "time": 400
+}

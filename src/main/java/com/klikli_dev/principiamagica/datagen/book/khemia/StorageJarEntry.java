@@ -22,7 +22,7 @@ public class StorageJarEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a jar that keeps and does nothing else");
-        this.notebookPage("notebook", "plain storage for libations");
+        this.notebookPage("notebook", "Plain storage for libations: holds up to 2000 mB within the usual vessel limits (4 links, multiplicity 3), runs no pass, and drains freely through a spout, tap or phial. An empty storage jar is also the input for a seep jar.");
         this.craftingTab("recipe", "Storage Jar", "storage_jar");
     }
 

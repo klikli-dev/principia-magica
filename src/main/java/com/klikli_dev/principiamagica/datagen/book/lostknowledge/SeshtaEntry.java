@@ -22,8 +22,8 @@ public class SeshtaEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the hidden writings");
-        this.notebookPage("notebook", "a seshta is a hidden chain with gaps");
-        this.notebookPage("papyrus", "the book sells papyri for a sugar cane, and each papyrus takes its gaps from its owner");
+        this.notebookPage("notebook", "A seshta is a hidden sequence of principles with gaps in it: solving it at the Scribe's Desk reveals a research fact (a basic maker's knowledge, such as the Natron seshta). At the first tier only primal and compound principles can hide in gaps, some positions stay visible as anchors, and gaps are weighted toward the linking positions where readings join.");
+        this.notebookPage("papyrus", "This book sells you a papyrus of each seshta for a sugar cane (repeatable, in the entry's stages); the papyrus is bound to you, so its gaps are picked from your own seed and stay the same, and each papyrus takes its gaps from its owner.");
     }
 
     @Override

@@ -62,6 +62,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     protected void registerModels(@NotNull BlockModelGenerators blockModels, @NotNull ItemModelGenerators itemModels) {
         GolemItemModels.register(itemModels);
         ScarabItemModels.register(itemModels);
+        OreKernelModels.register(itemModels);
         itemModels.generateFlatItem(ItemRegistry.COPPER_STYLUS.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ItemRegistry.SCRIBES_BRUSH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ItemRegistry.ENCRUSTED_RELIC.get(), ModelTemplates.FLAT_ITEM);
@@ -75,19 +76,41 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.AXIOM_TABLET.get(), ItemModelUtils.plainModel(axiomTabletModel));
         itemModels.generateFlatItem(ItemRegistry.QUICKENED_CLAY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.NATRON_PELLETS.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.SALTED_FLESH.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.SALTED_MEAT.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.CURED_MEAT.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.UNGUENT_SALVE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.SANDALS.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.SESHTA_PAPYRUS.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.PITCH.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.PITCH_CAKE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.CRUDE_KOHL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.KOHL_MAKEUP.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.BRASS_INGOT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.BRASS_NUGGET.get(), ModelTemplates.FLAT_ITEM);
         blockModels.createTrivialCube(BlockRegistry.BRASS_BLOCK.get());
+        blockModels.createTrivialCube(BlockRegistry.BLACK_EARTH.get());
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.BLACK_EARTH_FARMLAND.get(), plainVariant("black_earth_farmland")));
+        itemModels.itemModelOutput.accept(ItemRegistry.BLACK_EARTH_FARMLAND.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/black_earth_farmland")));
         itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_HARVEST.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON_SPONGE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_LAMP.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.CLAY_LAMP.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.INCENSE_CONE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.MYRRH_INCENSE_CONE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.itemModelOutput.accept(ItemRegistry.CENSER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/censer")));
+        censerBlockState(blockModels, BlockRegistry.CENSER.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.SEEP_JAR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/seep_jar")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEEP_JAR.get(), plainVariant("seep_jar")));
+        itemModels.itemModelOutput.accept(ItemRegistry.PRINCIPLE_GAUGE.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/principle_gauge")));
+        principleGaugeBlockState(blockModels, BlockRegistry.PRINCIPLE_GAUGE.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_LAMP.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_lamp")));
+        glazedLampBlockState(blockModels, BlockRegistry.GLAZED_LAMP.get());
 
         // The fired phial is drawn by ClayPhialRenderer, which picks the open or closed body and draws the label and principle.
         // Its base model is a static resource and has no elements, like Theurgy's derivative_base.
@@ -301,6 +324,34 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             generator.with(new ConditionBuilder().term(property, ChannelSide.NONE), plainVariant("libation_channel_wall").with(yRotation(side)));
             generator.with(new ConditionBuilder().term(property, ChannelSide.PARTED), plainVariant("libation_channel_wall").with(yRotation(side)));
             generator.with(new ConditionBuilder().term(property, ChannelSide.SEALED), plainVariant("libation_channel_sealed").with(yRotation(side)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The lamp is modelled lit or unlit. The light level is light only and never changes the model.
+     */
+    private static void glazedLampBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, true), plainVariant("glazed_lamp"));
+        generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, false), plainVariant("glazed_lamp_off"));
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    private static void censerBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, false), plainVariant("censer"));
+        generator.with(new ConditionBuilder().term(BlockStateProperties.LIT, true), plainVariant("censer_lit"));
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The gauge is modelled for north, with its host to the south, so it turns to its facing like a spout.
+     */
+    private static void principleGaugeBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("principle_gauge").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

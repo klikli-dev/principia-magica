@@ -22,7 +22,7 @@ public class SpoutAndJarEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the slab must be emptied");
-        this.notebookPage("notebook", "a spout drains the slab into a jar");
+        this.notebookPage("notebook", "Set a spout into the side of a slab (or trough or vessel) above a storage jar: while open it drains 25 mB every 10 ticks into the receiver below, but only into an empty tank or one already holding the identical chain.");
         this.craftingTab("recipe_spout", "Libation Spout", "libation_spout");
         this.craftingTab("recipe_storage", "Storage Jar", "storage_jar");
     }

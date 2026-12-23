@@ -22,7 +22,7 @@ public class CylinderSealsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the seal that asks a question");
-        this.notebookPage("notebook", "a seal asks one gap a yes or no question about family or polarity");
+        this.notebookPage("notebook", "A cylinder seal is found in encrusted relics, never crafted: it carries 3 charges and is attuned to one family (Silt, Gleam, Sap or Ash) or one polarity (light or dark). In the Scribe's Desk seal slot, one charge probes every open gap of the papyrus at once, asking whether each gap's principle is in its attunement, and crosses out every candidate that gives the other answer; a use that rules out nothing new is refused and keeps its charge. The last charge crumbles the seal, and it cannot be recharged.");
     }
 
     @Override

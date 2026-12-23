@@ -1,0 +1,23 @@
+{
+  "anchor": "silt",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:wet_axiom_of_felling"
+  },
+  "id": "recipe_silt",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_silt",
+    "recipe_id_1": "principiamagica:imbuing/wet_axiom_of_felling_silt",
+    "recipe_id_2": "principiamagica:imbuing/wet_axiom_of_felling_silt_2"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.golems.axiom_of_felling.tab.recipe_silt.title"
+  }
+}

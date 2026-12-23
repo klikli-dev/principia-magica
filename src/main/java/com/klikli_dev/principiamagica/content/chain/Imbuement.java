@@ -16,43 +16,44 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The imbuing an item received at the Imbuing Trough: the modifiers (the links of the libation after the core).
+ * The extra principles an imbued variant was made with: the links of its recipe chain after the base chain of its item.
+ * A variant made by a longer chain carries exactly those links, a base variant carries no imbuement at all.
  * <p>
  * Stored as the {@code principiamagica:imbuement} data component of the result. Read it with {@code stack.get(IMBUEMENT)}, a stack
- * without the component has no imbuement (no modifiers, see {@link #of}).
+ * without the component has no extra principles (see {@link #of}).
  *
- * @param modifiers the links after the core of the libation the item was imbued with, in order. Never null, copied on construction.
+ * @param links the extra principles of the variant, in order. Never null, copied on construction.
  */
-public record Imbuement(List<Link> modifiers) {
+public record Imbuement(List<Link> links) {
 
     public static final Codec<Imbuement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Link.CODEC.listOf().optionalFieldOf("modifiers", List.of()).forGetter(Imbuement::modifiers)
+            Link.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(Imbuement::links)
     ).apply(instance, Imbuement::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Imbuement> STREAM_CODEC = StreamCodec.composite(
-            Link.STREAM_CODEC.apply(ByteBufCodecs.list()), Imbuement::modifiers,
+            Link.STREAM_CODEC.apply(ByteBufCodecs.list()), Imbuement::links,
             Imbuement::new
     );
 
     public Imbuement {
-        modifiers = List.copyOf(modifiers);
+        links = List.copyOf(links);
     }
 
     /**
      * @param imbuement the imbuement of a stack, or null if it has none.
-     * @return the imbuement the stack counts with: the given one, or one without modifiers.
+     * @return the imbuement the stack counts with: the given one, or one without extra principles.
      */
     public static Imbuement of(Imbuement imbuement) {
         return imbuement == null ? new Imbuement(List.of()) : imbuement;
     }
 
     /**
-     * @return the lines of the tooltip: the modifiers with their chain text when there are any.
+     * @return the lines of the tooltip: the extra principles with their chain text when there are any.
      */
     public List<Component> tooltip() {
         List<Component> lines = new ArrayList<>();
-        if (!this.modifiers.isEmpty()) {
-            lines.add(Component.translatable("tooltip.principiamagica.imbuement.modifiers", Chain.of(this.modifiers).text()).withStyle(ChatFormatting.GRAY));
+        if (!this.links.isEmpty()) {
+            lines.add(Component.translatable("tooltip.principiamagica.imbuement.extra_principles", Chain.of(this.links).text()).withStyle(ChatFormatting.GRAY));
         }
         return lines;
     }

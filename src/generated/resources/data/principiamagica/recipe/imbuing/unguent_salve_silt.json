@@ -1,0 +1,29 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:unguent"
+    },
+    {
+      "principle": "principiamagica:silt"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 150
+  },
+  "input": "minecraft:honeycomb",
+  "result": {
+    "components": {
+      "principiamagica:imbuement": {
+        "links": [
+          {
+            "principle": "principiamagica:silt"
+          }
+        ]
+      }
+    },
+    "id": "principiamagica:unguent_salve"
+  },
+  "time": 200
+}

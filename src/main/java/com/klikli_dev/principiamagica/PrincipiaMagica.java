@@ -11,8 +11,15 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.readings.ReadingsCommands;
+import com.klikli_dev.principiamagica.content.sight.KohlPerks;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.seep.SeepJarIndex;
+import com.klikli_dev.principiamagica.content.item.SandalsItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
@@ -25,6 +32,7 @@ import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.ConditionRegistry;
 import com.klikli_dev.principiamagica.registry.CreativeModeTabRegistry;
 import com.klikli_dev.principiamagica.registry.CriterionTriggerRegistry;
 import com.klikli_dev.principiamagica.registry.CropHandlerRegistry;
@@ -87,6 +95,7 @@ public class PrincipiaMagica {
         SensorTypeRegistry.SENSOR_TYPES.register(modEventBus);
         ActivityRegistry.ACTIVITIES.register(modEventBus);
         GameTestRegistry.TEST_FUNCTIONS.register(modEventBus);
+        GameTestRegistry.TEST_ENVIRONMENT_DEFINITION_TYPES.register(modEventBus);
 
         GolemMaterialRegistry.GOLEM_MATERIALS.register(modEventBus);
         GolemJobRegistry.GOLEM_JOBS.register(modEventBus);
@@ -96,6 +105,7 @@ public class PrincipiaMagica {
         PrincipleRegistry.PRINCIPLES.register(modEventBus);
         CriterionTriggerRegistry.CRITERION_TRIGGERS.register(modEventBus);
         RecipeSerializerRegistry.RECIPE_SERIALIZERS.register(modEventBus);
+        ConditionRegistry.CONDITIONS.register(modEventBus);
         RecipeTypeRegistry.RECIPE_TYPES.register(modEventBus);
 
         modEventBus.addListener(PrincipiaMagicaRegistries::onRegisterRegistries);
@@ -104,8 +114,13 @@ public class PrincipiaMagica {
         modEventBus.addListener(GolemEntity::onEntityAttributeCreation);
         modEventBus.addListener(Networking::register);
         NeoForge.EVENT_BUS.addListener(PrincipiaMagica::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(SandalsItem::onItemAttributeModifier);
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(PrincipleGaugeBlockEntity::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(ScarabVisitedSites::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(SeepJarIndex::onEntityPlace);
+        NeoForge.EVENT_BUS.addListener(SeepJarIndex::onBreakBlock);
+        NeoForge.EVENT_BUS.addListener(SeepJarIndex::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(Readings::onOfferingDissolved);
         NeoForge.EVENT_BUS.addListener(Readings::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(Readings::onPlayerRespawn);
@@ -114,9 +129,12 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(RecipeTypeRegistry::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(KilnBoost::onServerStopped);
         modEventBus.addListener(GameTestRegistry::onRegisterGameTests);
         modEventBus.addListener(LibationSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(DryingSlabBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(CenserBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(SeepJarBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(VesselBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ImbuingTroughBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ClayPhialItem::onRegisterCapabilities);
@@ -127,6 +145,7 @@ public class PrincipiaMagica {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             StylusItem.onPlayerTick(serverPlayer);
+            KohlPerks.onPlayerTick(serverPlayer);
         }
     }
 

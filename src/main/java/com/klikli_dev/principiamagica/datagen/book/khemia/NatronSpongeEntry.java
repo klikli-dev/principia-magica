@@ -22,7 +22,7 @@ public class NatronSpongeEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "salt that drinks");
-        this.notebookPage("notebook", "blotting an unwanted libation out of a vessel");
+        this.notebookPage("notebook", "A reusable natron sponge: right-click a vessel with it and its whole libation is blotted out and discarded; the sponge is kept. It refuses while a vessel pass is in progress, but still clears raw input and other libations.");
         this.craftingTab("recipe", "Natron Sponge", "natron_sponge");
     }
 

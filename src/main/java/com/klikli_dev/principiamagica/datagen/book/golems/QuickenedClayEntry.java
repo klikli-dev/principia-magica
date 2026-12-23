@@ -22,7 +22,7 @@ public class QuickenedClayEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "clay that remembers the breath");
-        this.notebookPage("notebook", "quickened clay is the stuff of golems and tablets");
+        this.notebookPage("notebook", "A clay ball imbued with the exact Unguent chain (50 Ka) becomes quickened clay, the stuff of golem bodies and tablets and an ingredient of the natron sponge.");
         this.imbuingTab("recipe", "Quickened Clay", "imbuing/quickened_clay", ItemRegistry.QUICKENED_CLAY.get());
     }
 

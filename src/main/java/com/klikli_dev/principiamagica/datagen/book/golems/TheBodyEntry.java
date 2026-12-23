@@ -23,13 +23,13 @@ public class TheBodyEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "a body shaped for work");
-        this.notebookPage("notebook", "shaping a golem body from quickened clay");
+        this.notebookPage("notebook", "Shape a wooden golem body from logs, planks, quickened clay and a copper stylus (returned after crafting), then place the golem item to stand it up. A wooden golem has 8 health and slowly regenerates 1 health every 10 seconds; unguent salve repairs it faster (see Unguent Salve).");
         this.craftingTab("recipe", "Wooden Golem", "golem/wood");
         this.stage("clay_that_stands", s -> s
                 .fact(PrincipiaResearch.GOLEM_PLACED)
                 .title("Clay that stands")
                 .icon(ItemRegistry.GOLEM.get()));
-        this.notebookPage("placed", "what a placed golem does without a purpose");
+        this.notebookPage("placed", "A placed golem without an axiom has no purpose: it stays where it stands (or follows, if set to follow) and cannot work until it is given one.");
     }
 
     @Override

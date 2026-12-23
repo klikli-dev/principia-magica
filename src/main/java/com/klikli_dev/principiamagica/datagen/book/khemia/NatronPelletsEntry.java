@@ -9,6 +9,7 @@ import com.klikli_dev.modonomicon.api.datagen.EntryBackground;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.principiamagica.datagen.book.PrincipiaEntryProvider;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 public class NatronPelletsEntry extends PrincipiaEntryProvider {
 
@@ -21,7 +22,8 @@ public class NatronPelletsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "salt pressed for the road");
-        this.plannedNotebookPage("notebook", "small pressed pellets of natron");
+        this.notebookPage("notebook", "Two natron and a sugar press into 3 natron pellets. Eating one (always edible, quick to eat, no nutrition) washes out every harmful mob effect on you and leaves beneficial and neutral ones untouched; knowing the Natron seshta is required first (see the entry condition).");
+        this.craftingTab("recipe", "Natron Pellets", "natron_pellets");
     }
 
     @Override
@@ -31,12 +33,12 @@ public class NatronPelletsEntry extends PrincipiaEntryProvider {
 
     @Override
     protected GuiSprite entryBackground() {
-        return EntryBackground.SQUARE_GRAY;
+        return EntryBackground.SQUARE_GOLD;
     }
 
     @Override
     protected BookIconModel entryIcon() {
-        return this.ptexIcon("alabaster");
+        return BookIconModel.create(ItemRegistry.NATRON_PELLETS.get());
     }
 
     @Override

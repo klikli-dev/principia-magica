@@ -17,10 +17,12 @@ import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
+import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.mojang.serialization.Codec;
+import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -102,7 +104,7 @@ public class DataComponentRegistry {
     );
 
     /**
-     * The imbuement of an item made at the Imbuing Trough: its modifiers. Copied through drying, read by golems.
+     * The imbuement of an item made at the Imbuing Trough: its extra principles. Copied through drying, read by golems.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Imbuement>> IMBUEMENT = DATA_COMPONENTS.registerComponentType("imbuement", builder -> builder
             .persistent(Imbuement.CODEC)
@@ -179,5 +181,21 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CylinderSealData>> CYLINDER_SEAL_DATA = DATA_COMPONENTS.registerComponentType("cylinder_seal_data", builder -> builder
             .persistent(CylinderSealData.CODEC)
             .networkSynchronized(CylinderSealData.STREAM_CODEC)
+    );
+
+    /**
+     * The principle a Principle Gauge is filtered to, kept on its item when it is broken and restored when placed.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Holder<Principle>>> GAUGE_FILTER = DATA_COMPONENTS.registerComponentType("gauge_filter", builder -> builder
+            .persistent(PrincipiaMagicaRegistries.PRINCIPLE.holderByNameCodec())
+            .networkSynchronized(ByteBufCodecs.holderRegistry(PrincipiaMagicaRegistries.Keys.PRINCIPLE))
+    );
+
+    /**
+     * The burn time in ticks an incense cone has left, stored when a censer douses or drops it. A cone without it burns its full time.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> INCENSE_REMAINING = DATA_COMPONENTS.registerComponentType("incense_remaining", builder -> builder
+            .persistent(Codec.INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
     );
 }

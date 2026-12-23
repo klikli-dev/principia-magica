@@ -372,6 +372,33 @@ public class LibationGameTests {
     }
 
     /**
+     * One sugar cane dries into exactly two paper at the standard drying time. The cane leaves the input, and a player takes both
+     * paper back from the output with an empty hand.
+     */
+    public static void dryingSlabDriesSugarCaneIntoTwoPaper(GameTestHelper helper) {
+        int time = ImbuingGameTests.recipeTime(helper, "drying/sugar_cane");
+        BlockPos slab = new BlockPos(3, 2, 3);
+        DryingSlabBlockEntity be = dryingSlabPlaced(helper, slab);
+        Player player = helper.makeMockServerPlayerInLevel();
+
+        LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
+            holdAndUse(player, new ItemStack(Items.SUGAR_CANE), be);
+            helper.runAfterDelay(time + 10, () -> {
+                helper.assertTrue(be.getOutput().is(Items.PAPER) && be.getOutput().getCount() == 2,
+                        "One sugar cane should dry into exactly two paper, output is " + be.getOutput());
+                helper.assertTrue(be.getInput().isEmpty(), "The cane should leave the input, holds " + be.getInput());
+
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                be.useWithoutItem(player);
+                helper.assertTrue(be.getOutput().isEmpty(), "The output should be empty once taken, holds " + be.getOutput());
+                helper.assertTrue(player.getInventory().countItem(Items.PAPER) == 2,
+                        "The player should get both paper back, has " + player.getInventory().countItem(Items.PAPER));
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
      * A torch beside the slab, under a roof, is the only light there is. It reads 12 above the slab, which is full speed, so the slab dries
      * in the full time, as it does in daylight.
      */

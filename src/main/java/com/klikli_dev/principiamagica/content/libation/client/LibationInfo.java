@@ -13,11 +13,17 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
+import com.klikli_dev.principiamagica.content.libation.incense.CenserBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.LiftStatus;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlock;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
@@ -62,10 +68,12 @@ public final class LibationInfo {
      * @param partialTick  the partial tick for the interpolated progress, zero on the server side of a tooltip.
      * @param hitLocation  the location the player's crosshair hits on the block. The channel hint picks the side from it, the same way the
      *                     sneak-use does, so every caller must pass the hit: the crosshair HUD and Jade both do.
+     * @param held         the item in the player's main hand, or null if there is none. The gauge hints name the filter a filled
+     *                     clay phial in hand would set.
      * @return the rows of the block, empty if it shows nothing.
      */
     public static List<InfoRow> rows(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, float partialTick,
-                                     Vec3 hitLocation) {
+                                     Vec3 hitLocation, @Nullable ItemStack held) {
         List<InfoRow> rows = new ArrayList<>();
         long gameTime = level.getGameTime();
 
@@ -128,6 +136,12 @@ public final class LibationInfo {
             if (sideHint != null) {
                 rows.add(sideHint);
             }
+        } else if (blockEntity instanceof PrincipleGaugeBlockEntity gauge) {
+            rows.addAll(gaugeRows(gauge, held));
+        } else if (blockEntity instanceof CenserBlockEntity censer) {
+            rows.addAll(censerRows(censer, held));
+        } else if (blockEntity instanceof GlazedLampBlockEntity lamp) {
+            rows.addAll(lampRows(lamp, state));
         } else if (blockEntity instanceof LibationContainer container) {
             Libation libation = container.getLibation();
             rows.add(libationRow(libation, libation.volume() / (float) container.libationTank().limits().maxVolume()));
@@ -178,6 +192,122 @@ public final class LibationInfo {
             rows.add(InfoRow.withItem(output, Component.translatable("hud.principiamagica.drying.result", output.getHoverName()), READY_COLOR));
         }
         rows.addAll(dryingHintRows(input, output));
+        return rows;
+    }
+
+    /**
+     * The rows of the Principle Gauge: what it reads (the fill level, or the principle it is filtered to, marked square in that
+     * principle's colour), its comparator output with its bar, and the hints of its interactions. A filled clay phial in hand
+     * names the filter it would set; the clear hint only shows while a filter is set, the way the sneak-use has an effect only then.
+     *
+     * @return the rows of the gauge.
+     */
+    private static List<InfoRow> gaugeRows(PrincipleGaugeBlockEntity gauge, @Nullable ItemStack held) {
+        List<InfoRow> rows = new ArrayList<>();
+        var filter = gauge.getFilter();
+        int signal = gauge.comparatorSignal();
+        int barColor = filter != null ? 0xFF000000 | filter.value().color() : PROGRESS_COLOR;
+        if (filter == null) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.gauge.reading_fill")));
+        } else {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.gauge.reading_filter", filter.value().name())).marked(barColor));
+        }
+        rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.gauge.signal", signal), signal / 15.0F, barColor));
+
+        Libation phial = held != null && held.is(ItemRegistry.CLAY_PHIAL.get()) ? ClayPhialItem.getStored(held) : Libation.EMPTY;
+        if (!phial.isEmpty()) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.gauge.hint.set_filter_to", KeyCombo.RIGHT_CLICK.component(),
+                    phial.chain().links().getFirst().principle().value().name())));
+        } else {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.gauge.hint.set_filter", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        if (filter != null) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.gauge.hint.clear_filter", KeyCombo.CROUCH_RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        return rows;
+    }
+
+    /**
+     * The rows of the censer: the cone it burns with the time the cone has left, counting down while it burns, and its range. An empty
+     * censer says so and names the way to light it. Then its effects while it burns: the Regeneration it gives the players in range, the
+     * crop growth tries of Sap and, with Ash, how much faster the harmful effects of the players run out. Unlit, each effect says it is
+     * off, the way the lamp does. The hints name the right-click that douses it and the shift-click that shows its range.
+     * The shift-click only reaches the censer with an empty hand, as vanilla skips the use of a block on a sneak-click with an item in hand.
+     *
+     * @param held the item in the player's main hand, or null if there is none.
+     * @return the rows of the censer.
+     */
+    private static List<InfoRow> censerRows(CenserBlockEntity censer, @Nullable ItemStack held) {
+        List<InfoRow> rows = new ArrayList<>();
+        ItemStack cone = censer.getCone();
+        boolean lit = censer.isBurning();
+        if (cone.isEmpty()) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.censer.empty")));
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.light", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        } else {
+            rows.add(InfoRow.withItem(cone, cone.getHoverName()));
+            int remaining = censer.burnTicks();
+            if (lit) {
+                float fraction = remaining / (float) CenserBlockEntity.burnDuration(cone);
+                int seconds = (remaining + 19) / 20;
+                rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.censer.burning", seconds), Mth.clamp(fraction, 0.0F, 1.0F), BURN_COLOR));
+            } else {
+                rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.censer.unlit")));
+            }
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.douse", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.censer.radius", censer.radius())));
+        if (!cone.isEmpty()) {
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.censer.regen", Component.translatable("enchantment.level." + (censer.regenAmplifier() + 1)))
+                    : Component.translatable("hud.principiamagica.censer.regen_off")));
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.censer.crops", CenserBlockEntity.cropAttempts(cone))
+                    : Component.translatable("hud.principiamagica.censer.crops_off")));
+            int ash = censer.ashStrength();
+            if (ash > 0) {
+                rows.add(InfoRow.plain(lit
+                        ? Component.translatable("hud.principiamagica.censer.ash", ash + 1)
+                        : Component.translatable("hud.principiamagica.censer.ash_off")));
+            }
+        }
+        if (held == null || held.isEmpty()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.censer.hint.range", KeyCombo.CROUCH_RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
+        }
+        return rows;
+    }
+
+    /**
+     * The rows of the Glazed Lamp: whether it is on or off, and its active effects: the repel range of Gleam, the alchemy boost of Ash
+     * and the burning of a tier 2 lamp. Unlit, each effect says it is off too. The right-click that switches the lamp is the last row.
+     *
+     * @return the rows of the lamp.
+     */
+    private static List<InfoRow> lampRows(GlazedLampBlockEntity lamp, BlockState state) {
+        List<InfoRow> rows = new ArrayList<>();
+        boolean lit = state.getValue(BlockStateProperties.LIT);
+        rows.add(InfoRow.plain(Component.translatable(lit ? "hud.principiamagica.lamp.lit" : "hud.principiamagica.lamp.unlit")));
+
+        int range = lamp.repelRange();
+        if (range > 0) {
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.lamp.repel", range)
+                    : Component.translatable("hud.principiamagica.lamp.repel_off")));
+        }
+        int ash = Math.min(lamp.ashStrength(), KilnBoost.MAX_ASH);
+        if (ash > 0) {
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.lamp.kiln", ash * 25, KilnBoost.RANGE)
+                    : Component.translatable("hud.principiamagica.lamp.kiln_off")));
+        }
+        if (lamp.burnsUndead()) {
+            rows.add(InfoRow.plain(lit
+                    ? Component.translatable("hud.principiamagica.lamp.burn", KilnBoost.RANGE)
+                    : Component.translatable("hud.principiamagica.lamp.burn_off")));
+        }
+        rows.add(InfoRow.colored(Component.translatable(lit
+                ? "hud.principiamagica.lamp.hint.switch_off"
+                : "hud.principiamagica.lamp.hint.switch_on", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         return rows;
     }
 

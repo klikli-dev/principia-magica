@@ -22,7 +22,7 @@ public class GlintsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the painted eye sees through sand");
-        this.notebookPage("notebook", "with Sight, suspicious sand and gravel glint through cover");
+        this.notebookPage("notebook", "With Sight active, suspicious sand and gravel glint on the surface above them, even under at most 2 blocks of cover, so buried sites show where to dig. The glint sits on the first air block above the cover, right over the find.");
     }
 
     @Override

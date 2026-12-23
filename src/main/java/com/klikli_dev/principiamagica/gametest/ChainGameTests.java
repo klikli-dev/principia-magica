@@ -8,7 +8,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
-import com.klikli_dev.principiamagica.content.chain.Imbuing;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Offering;
@@ -33,7 +32,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Pure chain math, in exact Ka: settling, operations, imbuing helpers and the principle rules, checked against the examples of the
+ * Pure chain math, in exact Ka: settling, operations and the principle rules, checked against the examples of the
  * design notes and the vault routes. Volumes are derived ({@code volume = Ka / W}, rounded down) and checked alongside the Ka.
  * No world state is needed, the tests only use the principle registry.
  */
@@ -379,19 +378,9 @@ public class ChainGameTests {
         helper.succeed();
     }
 
-    // --- imbuing and consumption ---
+    // --- consumption ---
 
-    public static void imbuingCoreAndConsumption(GameTestHelper helper) {
-        Chain core = Chain.of(l("shard"), l("sap"));
-        Chain trough = Chain.of(l("shard"), l("sap"), l("silt"));
-        List<Link> modifiers = Imbuing.startsWithCore(trough, core).orElseThrow(
-                () -> new IllegalStateException("core should match"));
-        helper.assertTrue(modifiers.equals(List.of(l("silt"))), "the modifier after the core should be Silt, was " + modifiers);
-
-        helper.assertTrue(Imbuing.startsWithCore(Chain.of(l("shard"), l("sap", 2)), core).isEmpty(),
-                "a different multiplicity of a core link is not the core");
-        helper.assertTrue(Imbuing.startsWithCore(Chain.of(l("sap"), l("shard")), core).isEmpty(), "the core must start the chain");
-
+    public static void consumptionIsExact(GameTestHelper helper) {
         // Consumption is exactly the Ka it costs: Ka 400 (Silt · Ash, 200 mB) minus 250 Ka is Ka 150, 75 mB
         expectLibation(helper, lib(400, l("silt"), l("ash")).consumeKa(250), lib(150, l("silt"), l("ash")), "consumption");
         helper.succeed();

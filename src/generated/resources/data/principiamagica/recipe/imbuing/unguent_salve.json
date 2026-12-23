@@ -1,0 +1,17 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:unguent"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 100
+  },
+  "input": "minecraft:honeycomb",
+  "result": {
+    "id": "principiamagica:unguent_salve"
+  },
+  "time": 200
+}

@@ -21,8 +21,8 @@ public class OfferingsEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "not every gift is accepted");
-        this.notebookPage("notebook", "what can be offered, offering tiers, and profane items that do not dissolve");
-        this.notebookPage("kin", "items with the same offering share a reading");
+        this.notebookPage("notebook", "An offering is an item with an entry in the offerings data map: dissolved in water it becomes a libation of its chain, worth Ka by its tier (trace 50, common 100, basic 250, refined 500, precious 1000, rare 2000). Items with no entry are profane and never dissolve.");
+        this.notebookPage("kin", "Items with the same offering (same chain and tier) are kin: reading one records its whole kin group at once, tag-wide, so one log reads every log.");
     }
 
     @Override

@@ -5,8 +5,10 @@
 package com.klikli_dev.principiamagica.compat.jei;
 
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
+import com.klikli_dev.principiamagica.content.principle.recipe.ImbuedVariants;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -16,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class DryingCategory extends AbstractRecipeCategory<RecipeHolder<DryingRecipe>> {
@@ -40,8 +43,19 @@ public class DryingCategory extends AbstractRecipeCategory<RecipeHolder<DryingRe
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<DryingRecipe> recipe, IFocusGroup focuses) {
-        builder.addInputSlot(JeiText.INPUT_X, JeiText.SLOT_Y).add(recipe.value().ingredient());
-        builder.addOutputSlot(OUTPUT_X, JeiText.SLOT_Y).add(recipe.value().result());
+        IRecipeSlotBuilder input = builder.addInputSlot(JeiText.INPUT_X, JeiText.SLOT_Y).add(recipe.value().ingredient());
+        // Drying copies the imbuement, so the variants of the input are inputs too, and their dried twins are outputs.
+        for (ItemStack variant : ImbuedVariants.allVariantStacks()) {
+            if (recipe.value().ingredient().test(variant)) {
+                input.add(variant);
+            }
+        }
+        IRecipeSlotBuilder output = builder.addOutputSlot(OUTPUT_X, JeiText.SLOT_Y).add(recipe.value().result());
+        for (ItemStack variant : ImbuedVariants.driedVariantStacks()) {
+            if (variant.getItem() == recipe.value().result().item().value()) {
+                output.add(variant);
+            }
+        }
     }
 
     @Override

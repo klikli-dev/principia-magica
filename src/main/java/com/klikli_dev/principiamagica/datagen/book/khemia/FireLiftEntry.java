@@ -22,7 +22,7 @@ public class FireLiftEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "fire that makes water climb");
-        this.notebookPage("notebook", "the lift pumps libation up a column of risers");
+        this.notebookPage("notebook", "The fire lift pumps libation up a column of risers stacked on it (up to 8 risers served; its tank holds 500 mB): outlets are the sides of the risers. While fueled it moves 25 mB every 10 ticks to the next outlet that accepts it, burning fuel only while a portion actually moves; a redstone signal pauses it. Feed the firebox by right-clicking with any furnace fuel that leaves no crafting remainder (pitch cakes burn longest, 6400 ticks); empty-hand use takes the fuel back out.");
         this.craftingTab("recipe_lift", "Fire Lift", "libation_lift");
         this.craftingTab("recipe_riser", "Riser", "libation_riser");
     }

@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
- * The imbuing: the input item, the core the libation must start with, what the libation costs in Ka, and the result.
+ * The imbuing: the input item, the exact chain the libation must have, what the libation costs in Ka, and the result.
  */
 public class ImbuingCategory extends AbstractRecipeCategory<RecipeHolder<ImbuingRecipe>> {
 
@@ -29,10 +29,10 @@ public class ImbuingCategory extends AbstractRecipeCategory<RecipeHolder<Imbuing
     public static final int HEIGHT = 62;
 
     /**
-     * The principle slots of the core, then the cost and the time, one line each under them.
+     * The principle slots of the chain, then the cost and the time, one line each under them.
      */
-    private static final int CORE_Y = JeiText.SLOT_Y + JeiText.SLOT_SIZE + 3;
-    private static final int COST_Y = CORE_Y + JeiText.SLOT_SIZE + 2;
+    private static final int CHAIN_Y = JeiText.SLOT_Y + JeiText.SLOT_SIZE + 3;
+    private static final int COST_Y = CHAIN_Y + JeiText.SLOT_SIZE + 2;
     private static final int TIME_Y = COST_Y + 9;
 
     private final IDrawableStatic arrow;
@@ -47,7 +47,7 @@ public class ImbuingCategory extends AbstractRecipeCategory<RecipeHolder<Imbuing
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<ImbuingRecipe> recipe, IFocusGroup focuses) {
         builder.addInputSlot(JeiText.INPUT_X, JeiText.SLOT_Y).add(recipe.value().input());
         builder.addOutputSlot(JeiText.OUTPUT_X, JeiText.SLOT_Y).add(recipe.value().result());
-        PrincipleSlots.addChain(builder, RecipeIngredientRole.INPUT, recipe.value().core(), WIDTH, CORE_Y);
+        PrincipleSlots.addChain(builder, RecipeIngredientRole.INPUT, recipe.value().chain(), WIDTH, CHAIN_Y);
     }
 
     @Override
