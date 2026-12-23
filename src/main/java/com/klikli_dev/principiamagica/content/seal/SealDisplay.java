@@ -1,0 +1,98 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.seal;
+
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The small picture a seal shows on its face: up to two icons and a mark that more follow. This is the only data a seal syncs to the
+ * clients for drawing.
+ *
+ * @param icons the icons to draw, at most {@link #MAX_ICONS}
+ * @param more  true if there are more icons than the ones shown
+ */
+public record SealDisplay(List<ItemStack> icons, boolean more) {
+
+    public static final int MAX_ICONS = 2;
+
+    public static final SealDisplay EMPTY = new SealDisplay(List.of(), false);
+
+    public static final Codec<SealDisplay> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            ItemStack.CODEC.listOf().optionalFieldOf("icons", List.of()).forGetter(SealDisplay::icons),
+            Codec.BOOL.optionalFieldOf("more", false).forGetter(SealDisplay::more)
+    ).apply(instance, SealDisplay::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, SealDisplay> STREAM_CODEC = StreamCodec.composite(
+            ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_ICONS)),
+            SealDisplay::icons,
+            ByteBufCodecs.BOOL,
+            SealDisplay::more,
+            SealDisplay::new
+    );
+
+    /**
+     * The display of a seal with the config, given the item handler behind it (null if there is none).
+     * <p>
+     * A configured seal shows its entries or its reference, a seal without a filter shows the kinds the container holds.
+     */
+    public static SealDisplay of(SealConfig config, @Nullable ResourceHandler<ItemResource> support) {
+        return switch (config.effectiveMode()) {
+            case ITEMS -> {
+                List<ItemStack> icons = config.entries().stream().map(SealEntry::stack).toList();
+                yield new SealDisplay(first(icons), icons.size() > MAX_ICONS);
+            }
+            case ATTRIBUTES -> {
+                ItemStack reference = config.attributes().referenceStack();
+                ItemStack icon = reference.isEmpty() ? Items.NAME_TAG.getDefaultInstance() : reference.copyWithCount(1);
+                yield new SealDisplay(List.of(icon), config.attributes().rules().size() > 1);
+            }
+            case CONTENTS -> {
+                List<ItemStack> kinds = contentKinds(support);
+                yield new SealDisplay(first(kinds), kinds.size() > MAX_ICONS);
+            }
+        };
+    }
+
+    /**
+     * The distinct kinds the handler holds, in slot order. Stops after one kind more than the icons, since that is all the mark needs.
+     */
+    private static List<ItemStack> contentKinds(@Nullable ResourceHandler<ItemResource> support) {
+        List<ItemStack> kinds = new ArrayList<>();
+        if (support == null) {
+            return kinds;
+        }
+
+        for (int slot = 0; slot < support.size() && kinds.size() <= MAX_ICONS; slot++) {
+            ItemResource resource = support.getResource(slot);
+            if (resource.isEmpty()) {
+                continue;
+            }
+
+            ItemStack stack = resource.toStack();
+            if (kinds.stream().noneMatch(kind -> StorageItems.sameKind(kind, stack))) {
+                kinds.add(StorageItems.kindOf(stack));
+            }
+        }
+
+        return kinds;
+    }
+
+    private static List<ItemStack> first(List<ItemStack> stacks) {
+        return List.copyOf(stacks.subList(0, Math.min(MAX_ICONS, stacks.size())));
+    }
+}

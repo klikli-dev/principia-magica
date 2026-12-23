@@ -37,7 +37,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
         this.dropSelf(BlockRegistry.DRYING_SLAB.get());
         this.add(BlockRegistry.SCRIBES_DESK.get(), this.createScribesDeskTable());
-        this.dropSelf(BlockRegistry.CLAY_SEAL.get());
+        this.add(BlockRegistry.CLAY_SEAL.get(), this.createSealTable());
         this.add(BlockRegistry.CLAY_COFFER.get(), this.createCofferTable(BlockRegistry.CLAY_COFFER.get()));
         this.add(BlockRegistry.PITCH_LINED_COFFER.get(), this.createCofferTable(BlockRegistry.PITCH_LINED_COFFER.get()));
         this.add(BlockRegistry.GLAZED_COFFER.get(), this.createCofferTable(BlockRegistry.GLAZED_COFFER.get()));
@@ -145,6 +145,19 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                         .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(DataComponents.CUSTOM_NAME))));
+    }
+
+    /**
+     * Drops the seal with its configuration, which the seal's block entity keeps in its implicit components.
+     * A default seal drops as a plain item, so it stacks.
+     */
+    private LootTable.Builder createSealTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.CLAY_SEAL.get())
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.SEAL_CONFIG.get()))));
     }
 
     /**

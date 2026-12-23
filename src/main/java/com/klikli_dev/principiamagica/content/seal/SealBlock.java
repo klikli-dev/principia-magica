@@ -4,6 +4,8 @@
 
 package com.klikli_dev.principiamagica.content.seal;
 
+import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -11,10 +13,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -24,6 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -33,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * A seal is not a container. Clicking it is the click on the container behind it: the use calls are forwarded to the support, with the hit
  * on the support's face that the seal covers. A seal pops off when its support loses its item handler, so it never floats.
  */
-public class SealBlock extends Block {
+public class SealBlock extends BaseEntityBlock {
 
     private static final VoxelShape NORTH = Block.box(3, 3, 15, 13, 13, 16);
     private static final VoxelShape SOUTH = Block.box(3, 3, 0, 13, 13, 1);
@@ -43,6 +50,21 @@ public class SealBlock extends Block {
     public SealBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(SealBlock::new);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SealBlockEntity(pos, state);
+    }
+
+    @Override
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return createTickerHelper(type, BlockEntityTypeRegistry.SEAL.get(), SealBlockEntity::serverTick);
     }
 
     @Override
