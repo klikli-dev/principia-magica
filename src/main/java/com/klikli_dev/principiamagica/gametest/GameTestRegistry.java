@@ -587,6 +587,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TAB_ICONS_ARE_CENTRED =
             TEST_FUNCTIONS.register("seal_tab_icons_are_centred", () -> SealLayoutGameTests::sealTabIconsAreCentred);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAB_ICONS_OF_ANY_KIND_CENTRE_ALIKE =
+        TEST_FUNCTIONS.register("tab_icons_of_any_kind_centre_alike", () -> SealLayoutGameTests::tabIconsOfAnyKindCentreAlike);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SPRITES_ARE_REGISTERED_AND_EXIST =
             TEST_FUNCTIONS.register("seal_sprites_are_registered_and_exist", () -> SealLayoutGameTests::sealSpritesAreRegisteredAndExist);
 
@@ -2966,6 +2969,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_CHOOSER_PAGE_FITS, environment, structure, 100, 0);
         registerTest(event, SEAL_BUTTONS_FIT_THEIR_BOXES, environment, structure, 100, 0);
         registerTest(event, SEAL_TAB_ICONS_ARE_CENTRED, environment, structure, 100, 0);
+        registerTest(event, TAB_ICONS_OF_ANY_KIND_CENTRE_ALIKE, environment, structure, 100, 0);
         registerTest(event, SEAL_SPRITES_ARE_REGISTERED_AND_EXIST, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING, environment, structure, 100, 0);

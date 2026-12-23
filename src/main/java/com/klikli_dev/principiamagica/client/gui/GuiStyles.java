@@ -96,10 +96,10 @@ public final class GuiStyles {
     }
 
     /**
-     * The horizontal shift of a tab's icon from the library's position, which is 6 pixels into the tab. The selected tab's sprite is visible over
-     * pixels 0 to 31, so its icon centre belongs at 15.5, and the library's 6 leaves it 2 pixels left of that. The unselected tab's sprite is
-     * visible over pixels 3 to 27, centre 15, and is clipped at the panel. With the shift of 2 the icon sits at 8, centre 15.5: exact for the
-     * selected tab and half a pixel right for the unselected one.
+     * The horizontal shift of a tab's icon from the library's position, which is 6 pixels into the tab. The tab art is 32 pixels wide, so its
+     * centre is at 16 in both states: the selected tab spans 0 to 32, and the unselected one spans 4 to 28, where the panel clips it. The library
+     * draws the 16 pixel icon at 6, centre 14, two pixels left of the tab's centre. The shift of 2 puts the icon at 8 to 24, centre 16, in both
+     * states. The item icon and the sprite icons all fill their 16 pixel box, so the same shift centres each of them.
      */
     public static final int TAB_ICON_SHIFT = 2;
 
@@ -107,7 +107,14 @@ public final class GuiStyles {
      * @return a tab icon of the sprite, drawn at the mod's tab position, see {@link #TAB_ICON_SHIFT}
      */
     public static TabIcon tabIcon(GuiSprite sprite) {
-        TabIcon icon = TabIcon.sprite(sprite);
+        return tabIcon(TabIcon.sprite(sprite));
+    }
+
+    /**
+     * @return a tab icon of any kind, such as an item, drawn at the mod's tab position, see {@link #TAB_ICON_SHIFT}. Every tab rail of the mod
+     * passes its icons through here, so they all centre alike.
+     */
+    public static TabIcon tabIcon(TabIcon icon) {
         return (graphics, x, y) -> icon.extract(graphics, x + TAB_ICON_SHIFT, y);
     }
 

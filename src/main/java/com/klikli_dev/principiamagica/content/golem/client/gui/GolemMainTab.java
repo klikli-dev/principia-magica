@@ -100,7 +100,7 @@ final class GolemMainTab extends GolemTab {
 
     @Override
     public TabIcon icon() {
-        return TabIcon.sprite(GuiStyles.sprite("icon_golem"));
+        return GuiStyles.tabIcon(GuiStyles.sprite("icon_golem"));
     }
 
     @Override

@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.codedefinedgui.api.widget.tab.TabIcon;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.klikli_dev.principiamagica.content.seal.client.SealLayout.Box;
@@ -13,6 +14,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -336,6 +338,29 @@ public class SealLayoutGameTests {
             helper.assertTrue(GuiStyles.sprite(name) != null, "The sprite " + name + " should be registered in the golem style");
             String path = "assets/principiamagica/textures/gui/sprites/golem/" + name + ".png";
             helper.assertTrue(SealLayoutGameTests.class.getClassLoader().getResource(path) != null, "The texture " + path + " should exist");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A tab icon of any kind goes through the mod's wrapper, so the item icon of the job tab is drawn where the sprite icons are. The wrapped
+     * icon's centre, the drawn x plus half of the 16 pixel icon, must match the visible centre of the tab in both states, as measured from the
+     * tab art: the selected tab, and the unselected one as the panel clips it.
+     */
+    public static void tabIconsOfAnyKindCentreAlike(GameTestHelper helper) {
+        List<Integer> drawn = new ArrayList<>();
+        TabIcon item = (graphics, x, y) -> drawn.add(x);
+        GuiStyles.tabIcon(item).extract(null, LIBRARY_TAB_ICON_X, LIBRARY_TAB_ICON_Y);
+        helper.assertTrue(drawn.size() == 1 && drawn.get(0) == LIBRARY_TAB_ICON_X + GuiStyles.TAB_ICON_SHIFT,
+                "The wrapper should draw the icon at the library's x plus the shift, it drew " + drawn);
+
+        double iconCentreX = drawn.get(0) + (ICON_SIZE - 1) / 2.0;
+        int[] selected = opaqueBounds(helper, "tab_selected", Integer.MAX_VALUE);
+        int[] unselected = opaqueBounds(helper, "tab", TAB_CLIP_X);
+        for (int[] bounds : List.of(selected, unselected)) {
+            double visibleX = (bounds[0] + bounds[1]) / 2.0;
+            helper.assertTrue(Math.abs(visibleX - iconCentreX) <= 0.5,
+                    "The wrapped icon's centre should match the tab's visible centre within half a pixel: icon " + iconCentreX + ", tab " + visibleX);
         }
         helper.succeed();
     }

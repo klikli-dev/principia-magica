@@ -201,10 +201,11 @@ final class JobTab extends GolemTab {
 
     @Override
     public TabIcon icon() {
-        return (graphics, x, y) -> {
+        TabIcon item = (graphics, x, y) -> {
             ItemStack stack = this.axiomStack();
             graphics.item(stack.isEmpty() ? new ItemStack(ItemRegistry.AXIOM_OF_HARVEST.get()) : stack, x, y);
         };
+        return GuiStyles.tabIcon(item);
     }
 
     @Override
