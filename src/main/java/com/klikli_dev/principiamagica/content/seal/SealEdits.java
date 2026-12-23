@@ -10,11 +10,8 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterSta
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributeType;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributes;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -24,8 +21,8 @@ import java.util.Optional;
 
 /**
  * The edits of a seal's settings. Every edit is checked here, on the server, against the config and the world: indices must exist, the mode
- * must be a known one, the entry and rule limits must hold, a tag must belong to its item, an icon must be in its tag, and an attribute rule
- * must be one the library offers for the reference item. A rejected edit leaves the config as it was.
+ * must be a known one, the entry and rule limits must hold, and an attribute rule must be one the library offers for the reference item. A
+ * rejected edit leaves the config as it was.
  */
 public final class SealEdits {
 
@@ -39,12 +36,9 @@ public final class SealEdits {
         return switch (action.kind()) {
             case NONE -> Optional.empty();
             case MODE -> mode(config, action.value());
-            case RESPECT_COMPONENTS -> Optional.of(config.withRespectComponents(!config.respectComponents()));
-            case ADD_ITEM -> addItem(config, action.stack());
-            case REMOVE_ENTRY -> removeEntry(config, action.index());
-            case TOGGLE_TAG -> toggleTag(config, action.index());
-            case SET_ENTRY_TAG -> setEntryTag(config, action.index(), action.value());
-            case SET_ICON -> setIcon(config, action.index(), action.stack());
+            case ITEMS_MODE -> itemsMode(config, action.value());
+            case RESPECT_DATA -> respectData(config, action.value());
+            case SET_ITEM -> setItem(config, action.index(), action.stack());
             case SET_REFERENCE -> Optional.of(config.withAttributes(withReferenceStack(config.attributes(), action.stack())));
             case ATTRIBUTE_MODE -> attributeMode(config, action.value());
             case ADD_RULE -> addRule(config, action.rule(), level);
@@ -86,92 +80,39 @@ public final class SealEdits {
     }
 
     /**
-     * An item entry for a single item of the stack. One entry per item and components, and at most {@link SealConfig#MAX_ENTRIES}.
+     * Sets the Items mode to allow or deny; the value is the {@link ListFilterMode} ordinal.
      */
-    private static Optional<SealConfig> addItem(SealConfig config, ItemStack stack) {
-        if (stack.isEmpty() || config.entries().size() >= SealConfig.MAX_ENTRIES) {
+    private static Optional<SealConfig> itemsMode(SealConfig config, int value) {
+        if (!inRange(value, ListFilterMode.values().length)) {
             return Optional.empty();
         }
 
-        SealEntry entry = SealEntry.ofItem(stack);
-        boolean duplicate = config.entries().stream().anyMatch(existing -> existing.tag().isEmpty()
-                && ItemStack.isSameItemSameComponents(existing.stack(), entry.stack()));
-        if (duplicate) {
-            return Optional.empty();
-        }
-
-        List<SealEntry> entries = new ArrayList<>(config.entries());
-        entries.add(entry);
-        return Optional.of(config.withEntries(entries));
-    }
-
-    private static Optional<SealConfig> removeEntry(SealConfig config, int index) {
-        if (!inRange(index, config.entries().size())) {
-            return Optional.empty();
-        }
-
-        List<SealEntry> entries = new ArrayList<>(config.entries());
-        entries.remove(index);
-        return Optional.of(config.withEntries(entries));
+        ListFilterState items = config.items();
+        return Optional.of(config.withItems(new ListFilterState(items.entries(), ListFilterMode.values()[value], items.respectDataComponents())));
     }
 
     /**
-     * An item entry becomes a tag entry of its item's first tag. A tag entry becomes an item entry of its icon item.
+     * Sets whether Items entries match the data components of their item; the value is 1 to respect the data and 0 to ignore it.
      */
-    private static Optional<SealConfig> toggleTag(SealConfig config, int index) {
-        if (!inRange(index, config.entries().size())) {
+    private static Optional<SealConfig> respectData(SealConfig config, int value) {
+        if (!inRange(value, 2)) {
             return Optional.empty();
         }
 
-        SealEntry entry = config.entries().get(index);
-        if (entry.tag().isPresent()) {
-            return Optional.of(replaceEntry(config, index, SealEntry.ofItem(entry.stack())));
-        }
-
-        List<TagKey<Item>> tags = referenceTags(entry.stack());
-        if (tags.isEmpty()) {
-            return Optional.empty();
-        }
-
-        return Optional.of(replaceEntry(config, index, SealEntry.ofTag(tags.get(0), entry.stack())));
+        ListFilterState items = config.items();
+        return Optional.of(config.withItems(new ListFilterState(items.entries(), items.mode(), value == 1)));
     }
 
     /**
-     * The tag of a tag entry becomes the tag at the value, among the tags of its icon item. The icon stays, since it is in every tag of its item.
+     * Sets an entry slot to one item of the stack, or clears it if the stack is empty. Like the library's filter slots, a slot takes any item,
+     * including one already in another slot.
      */
-    private static Optional<SealConfig> setEntryTag(SealConfig config, int index, int value) {
-        if (!inRange(index, config.entries().size())) {
+    private static Optional<SealConfig> setItem(SealConfig config, int index, ItemStack stack) {
+        if (!inRange(index, SealConfig.MAX_ENTRIES)) {
             return Optional.empty();
         }
 
-        SealEntry entry = config.entries().get(index);
-        if (entry.tag().isEmpty()) {
-            return Optional.empty();
-        }
-
-        List<TagKey<Item>> tags = referenceTags(entry.stack());
-        if (!inRange(value, tags.size())) {
-            return Optional.empty();
-        }
-
-        return Optional.of(replaceEntry(config, index, SealEntry.ofTag(tags.get(value), entry.stack())));
-    }
-
-    /**
-     * The icon of a tag entry becomes the stack, which must be an item of the entry's tag.
-     */
-    private static Optional<SealConfig> setIcon(SealConfig config, int index, ItemStack stack) {
-        if (!inRange(index, config.entries().size()) || stack.isEmpty()) {
-            return Optional.empty();
-        }
-
-        SealEntry entry = config.entries().get(index);
-        Optional<TagKey<Item>> tag = entry.tag();
-        if (tag.isEmpty() || !stack.is(tag.get())) {
-            return Optional.empty();
-        }
-
-        return Optional.of(replaceEntry(config, index, SealEntry.ofTag(tag.get(), stack)));
+        return Optional.of(config.withItems(SealConfig.withItemSlot(config.items(), index, stack)));
     }
 
     private static ItemStack withReference(AttributeFilterState attributes, ItemStack stack) {
@@ -266,31 +207,6 @@ public final class SealEdits {
         }
 
         return false;
-    }
-
-    /**
-     * @return the tags of the item, in the order the registry lists them, which is the order the tag chooser shows them in
-     */
-    public static List<TagKey<Item>> referenceTags(ItemStack stack) {
-        return BuiltInRegistries.ITEM.wrapAsHolder(stack.getItem()).tags().toList();
-    }
-
-    /**
-     * @return the items of the tag, in the order the registry lists them, which is the order the icon picker shows them in
-     */
-    public static List<Item> tagItems(TagKey<Item> tag) {
-        Optional<HolderSet.Named<Item>> items = BuiltInRegistries.ITEM.get(tag);
-        if (items.isEmpty()) {
-            return List.of();
-        }
-
-        return items.get().stream().map(Holder::value).toList();
-    }
-
-    private static SealConfig replaceEntry(SealConfig config, int index, SealEntry replacement) {
-        List<SealEntry> entries = new ArrayList<>(config.entries());
-        entries.set(index, replacement);
-        return config.withEntries(entries);
     }
 
     private static boolean inRange(int index, int size) {

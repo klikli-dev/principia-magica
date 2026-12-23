@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.seal;
 
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -23,7 +24,8 @@ public final class SealText {
      * @return the tooltip lines of the configuration, one per fact
      */
     public static List<Component> lines(SealConfig config) {
-        return lines(config.filters(), config.mode(), count(config), config.respectComponents());
+        return lines(config.filters(), config.mode(), count(config), config.items().mode() == ListFilterMode.DENY,
+                config.items().respectDataComponents());
     }
 
     /**
@@ -35,21 +37,22 @@ public final class SealText {
         }
 
         return switch (config.mode()) {
-            case ITEMS -> config.entries().size();
+            case ITEMS -> (int) SealConfig.itemSlots(config.items()).stream().filter(stack -> !stack.isEmpty()).count();
             case ATTRIBUTES -> config.attributes().rules().size();
         };
     }
 
     /**
-     * The lines for a filter with its count and the component option, as the server sends them to Jade, which has no config.
+     * The lines for a filter with its count and options, as the server sends them to Jade, which has no config.
      *
-     * @param filters whether the seal filters at all, see {@link SealConfig#filters()}
-     * @param mode    the selected filter
-     * @param count   the number {@link #count} gives
-     * @param exact   the component option
+     * @param filters  whether the seal filters at all, see {@link SealConfig#filters()}
+     * @param mode     the selected filter
+     * @param count    the number {@link #count} gives
+     * @param deny     whether the Items filter denies its entries instead of allowing them
+     * @param respectData whether the Items filter matches the data components of its entries
      * @return the lines, one per fact
      */
-    public static List<Component> lines(boolean filters, SealMode mode, int count, boolean exact) {
+    public static List<Component> lines(boolean filters, SealMode mode, int count, boolean deny, boolean respectData) {
         List<Component> lines = new ArrayList<>();
         if (!filters) {
             lines.add(Component.translatable("tooltip.principiamagica.clay_seal.contents").withStyle(ChatFormatting.GRAY));
@@ -58,9 +61,10 @@ public final class SealText {
 
         switch (mode) {
             case ITEMS -> {
-                lines.add(Component.translatable("tooltip.principiamagica.clay_seal.items", count).withStyle(ChatFormatting.GRAY));
-                if (exact) {
-                    lines.add(Component.translatable("tooltip.principiamagica.clay_seal.exact").withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable(deny ? "tooltip.principiamagica.clay_seal.items.deny" : "tooltip.principiamagica.clay_seal.items", count)
+                        .withStyle(ChatFormatting.GRAY));
+                if (respectData) {
+                    lines.add(Component.translatable("tooltip.principiamagica.clay_seal.respect_data").withStyle(ChatFormatting.GRAY));
                 }
             }
             case ATTRIBUTES -> lines.add(Component.translatable("tooltip.principiamagica.clay_seal.attributes", count).withStyle(ChatFormatting.GRAY));

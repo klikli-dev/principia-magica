@@ -108,13 +108,11 @@ public final class SealLayout {
     public static final Box BACK_BUTTON = new Box(CONTENT_WIDTH - 40, 0, 40, BUTTON_HEIGHT);
 
     /**
-     * The area of a full page under its title band: the icon picker and the display chooser. Its inner area is one pad inside.
+     * The area of a full page under its title band: the display chooser. Its inner area is one pad inside.
      */
     public static final Box PAGE = new Box(0, 16, CONTENT_WIDTH, CONTENT_HEIGHT - 16);
     public static final Box PAGE_INNER = new Box(PAD, PAGE.y() + PAD, PAGE.width() - 2 * PAD, PAGE.height() - 2 * PAD);
-    public static final int LIST_ROW_HEIGHT = 14;
-
-    // --- The scrolling item grid: the icon picker and the display chooser
+    // --- The scrolling item grid of the display chooser
 
     /**
      * The gap between the cells of a scrolling grid and its scrollbar, and the scrollbar's width.
@@ -130,12 +128,18 @@ public final class SealLayout {
     public static final int PICKER_X = PAGE_INNER.x() + (PAGE_INNER.width() - PICKER_WIDTH) / 2;
     public static final int PICKER_Y = PAGE_INNER.y();
 
-    // --- Items: the entry grid and the panel of the selected entry, and the tag list
+    // --- Items: the options of the library's list filter, the entry grid, and a line of hint
 
     /**
-     * The Any and Exact toggle, at the right end of the title band.
+     * The options row under the title: Allow and Deny, then Respect data and Ignore data. Each pair is one radio group.
      */
-    public static final Box ITEMS_MODE = new Box(CONTENT_WIDTH - 68, 0, 68, BUTTON_HEIGHT);
+    public static final int ITEMS_OPTION_WIDTH = 60;
+    public static final int ITEMS_OPTION_GAP = 4;
+    public static final int ITEMS_OPTION_PAIR_GAP = 10;
+    public static final Box ITEMS_ALLOW = new Box(0, 16, ITEMS_OPTION_WIDTH, BUTTON_HEIGHT);
+    public static final Box ITEMS_DENY = new Box(ITEMS_ALLOW.right() + ITEMS_OPTION_GAP, 16, ITEMS_OPTION_WIDTH, BUTTON_HEIGHT);
+    public static final Box ITEMS_RESPECT = new Box(ITEMS_DENY.right() + ITEMS_OPTION_PAIR_GAP, 16, ITEMS_OPTION_WIDTH, BUTTON_HEIGHT);
+    public static final Box ITEMS_IGNORE = new Box(ITEMS_RESPECT.right() + ITEMS_OPTION_GAP, 16, ITEMS_OPTION_WIDTH, BUTTON_HEIGHT);
 
     public static final int GRID_COLUMNS = 9;
     public static final int GRID_ROWS = 2;
@@ -145,7 +149,7 @@ public final class SealLayout {
     /**
      * The inset of the entry grid, with {@link #PAD} pixels around the slots on all four sides.
      */
-    public static final Box GRID_INSET = new Box((CONTENT_WIDTH - GRID_WIDTH - 2 * PAD) / 2, 18, GRID_WIDTH + 2 * PAD, GRID_HEIGHT + 2 * PAD);
+    public static final Box GRID_INSET = new Box((CONTENT_WIDTH - GRID_WIDTH - 2 * PAD) / 2, 34, GRID_WIDTH + 2 * PAD, GRID_HEIGHT + 2 * PAD);
     public static final int GRID_X = GRID_INSET.x() + PAD;
     public static final int GRID_Y = GRID_INSET.y() + PAD;
 
@@ -164,22 +168,9 @@ public final class SealLayout {
     }
 
     /**
-     * The panel of the selected entry, with its inner area one pad inside.
+     * The hint under the entry grid: how a slot is set and cleared. It may wrap onto two lines.
      */
-    public static final Box DETAIL = new Box(0, 66, CONTENT_WIDTH, CONTENT_HEIGHT - 66);
-    public static final Box DETAIL_INNER = new Box(DETAIL.x() + PAD, DETAIL.y() + PAD, DETAIL.width() - 2 * PAD, DETAIL.height() - 2 * PAD);
-    public static final Box DETAIL_ICON = new Box(DETAIL_INNER.x(), DETAIL_INNER.y(), ICON, ICON);
-    public static final Box DETAIL_NAME = new Box(DETAIL_INNER.x() + ICON + PAD, DETAIL_INNER.y(),
-            DETAIL_INNER.width() - ICON - PAD, TEXT_HEIGHT);
-    public static final Box DETAIL_MATCH = new Box(DETAIL_NAME.x(), DETAIL_INNER.y() + TEXT_HEIGHT + 2, DETAIL_NAME.width(), TEXT_HEIGHT);
-    /**
-     * The actions sit on the bottom pad of the detail panel.
-     */
-    public static final int ACTION_Y = DETAIL_INNER.bottom() - BUTTON_HEIGHT;
-    public static final Box ACTION_MODE = new Box(DETAIL_INNER.x(), ACTION_Y, 56, BUTTON_HEIGHT);
-    public static final Box ACTION_TAG = new Box(ACTION_MODE.right() + PAD, ACTION_Y, 56, BUTTON_HEIGHT);
-    public static final Box ACTION_ICON = new Box(ACTION_TAG.right() + PAD, ACTION_Y, 56, BUTTON_HEIGHT);
-    public static final Box ACTION_REMOVE = new Box(ACTION_ICON.right() + PAD, ACTION_Y, DETAIL_INNER.right() - (ACTION_ICON.right() + PAD), BUTTON_HEIGHT);
+    public static final Box ITEMS_HINT = new Box(0, GRID_INSET.bottom() + PAD, CONTENT_WIDTH, 2 * TEXT_HEIGHT + 2);
 
     // --- Attributes: the reference panel with the display choice, then the candidate column and the rule column
 

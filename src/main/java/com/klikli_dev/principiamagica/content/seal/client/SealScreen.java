@@ -51,10 +51,10 @@ import java.util.function.Function;
 /**
  * The settings screen of a clay seal, in the golem GUI's look: a tab rail on the left, the mode's page in its own panel, and the player inventory
  * in the golem's inventory panel below. Every edit is sent to the server as a {@link SealAction}, and the screen is rebuilt when the server
- * sends the new config. The screen is also rebuilt when the seal's display changes, so the Contents page stays live.
+ * sends the new config. The screen is also rebuilt when the seal's display changes, so the display chooser stays live.
  * <p>
- * The screen keeps its own state, the {@link Ui}: the selected tab, the selected entry, the open tag chooser or icon picker, the pages and the
- * scroll positions. The state survives every rebuild.
+ * The screen keeps its own state, the {@link Ui}: the selected tab, the open display chooser, the pages and the scroll positions. The state
+ * survives every rebuild.
  */
 public class SealScreen extends AbstractContainerScreen<SealMenu> implements GuiHost {
 
@@ -73,18 +73,6 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
          * The selected tab, the mode's ordinal.
          */
         int tab;
-        /**
-         * The selected entry of the Items grid, or -1.
-         */
-        int selected = -1;
-        /**
-         * Whether the tag chooser is open for the selected entry.
-         */
-        boolean tagChooser;
-        /**
-         * Whether the icon picker is open for the selected entry.
-         */
-        boolean iconPicker;
         /**
          * The selected candidate of the Attributes list, or -1.
          */
@@ -111,7 +99,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      * The scrolling lists and grids of the pages, kept across rebuilds with their scroll, see {@link SealScrollKeeper}.
      */
     enum Scrolling {
-        RULES, CANDIDATES, TAGS, PICKER, CHOOSER
+        RULES, CANDIDATES, CHOOSER
     }
 
     private final Ui ui = new Ui();
@@ -140,11 +128,6 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         this.pages.clear();
         this.chooserGrid = null;
         this.builtDisplay = this.display();
-
-        int entries = this.menu.config().entries().size();
-        if (this.ui.selected >= entries) {
-            this.ui.selected = -1;
-        }
 
         Level level = this.level();
         if (this.ui.displayChooser && level != null && !this.config().attributes().rules().isEmpty()) {
@@ -313,26 +296,21 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      * A tab click: the mode becomes the tab's mode, as before, and the tab's view resets to its default.
      */
     private void selectTab(int index) {
+        // The tabs report the tab they select when the screen builds its pages too. That is not a change: resetting the views then would close
+        // the display chooser right after it was built, and its matching would stop.
+        if (index != this.ui.tab) {
+            boolean chooserOpen = this.ui.displayChooser;
+            this.ui.displayChooser = false;
+            if (chooserOpen) {
+                // The open chooser's page is still built, so it is rebuilt with its view closed, rather than shown again stale.
+                this.minecraft.execute(this::rebuildWidgets);
+            }
+        }
         this.ui.tab = index;
-        this.ui.tagChooser = false;
-        this.ui.iconPicker = false;
-        this.ui.displayChooser = false;
         SealMode mode = index == 0 ? SealMode.ITEMS : SealMode.ATTRIBUTES;
         if (this.menu.config().mode() != mode) {
             this.send(new SealAction(SealAction.Kind.MODE, 0, mode.ordinal(), ItemStack.EMPTY));
         }
-    }
-
-    /**
-     * Selects an entry of the Items grid, and closes the views of the previous selection.
-     */
-    void select(int index) {
-        this.update(state -> {
-            state.selected = index;
-            state.tagChooser = false;
-            state.iconPicker = false;
-            state.displayChooser = false;
-        });
     }
 
     /**
@@ -446,17 +424,13 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * Escape goes back one page first: the tag chooser and the icon picker close to the entry's panel. Only when no page is open does it close
+     * Escape goes back one page first: the display chooser closes to the Attributes page. Only when no page is open does it close
      * the screen.
      */
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_ESCAPE && (this.ui.tagChooser || this.ui.iconPicker || this.ui.displayChooser)) {
-            this.update(state -> {
-                state.tagChooser = false;
-                state.iconPicker = false;
-                state.displayChooser = false;
-            });
+        if (event.key() == InputConstants.KEY_ESCAPE && this.ui.displayChooser) {
+            this.update(state -> state.displayChooser = false);
             return true;
         }
 

@@ -18,8 +18,8 @@ import java.util.Optional;
  *
  * @param kind  the edit
  * @param index the entry or rule the edit is about, where the edit has one
- * @param value the mode, the attribute mode or the index of a tag, where the edit has one
- * @param stack the item the edit uses: the item to add, the icon of a tag entry, or the reference item. Empty where the edit has none.
+ * @param value the mode, the Items mode or the attribute mode, where the edit has one
+ * @param stack the item the edit uses: the item of an Items slot, the display item, or the reference item. Empty where the edit has none.
  * @param rule  the attribute rule an {@link Kind#ADD_RULE} adds. Empty otherwise.
  */
 public record SealAction(Kind kind, int index, int value, ItemStack stack, Optional<AttributeRule> rule) {
@@ -38,29 +38,17 @@ public record SealAction(Kind kind, int index, int value, ItemStack stack, Optio
          */
         MODE,
         /**
-         * Toggles whether Items entries match the components of the item.
+         * Sets the Items mode to allow or deny; the value is the {@code ListFilterMode} ordinal.
          */
-        RESPECT_COMPONENTS,
+        ITEMS_MODE,
         /**
-         * Adds the stack as an item entry.
+         * Sets whether Items entries match the data components of the item, or only its item; the value is 1 to respect the data, 0 to ignore it.
          */
-        ADD_ITEM,
+        RESPECT_DATA,
         /**
-         * Removes the entry at the index.
+         * Sets the Items entry slot at the index to one item of the stack, or clears the slot if the stack is empty.
          */
-        REMOVE_ENTRY,
-        /**
-         * Turns an item entry into a tag entry of its item's first tag, or a tag entry back into an item entry.
-         */
-        TOGGLE_TAG,
-        /**
-         * Sets the tag of a tag entry to the tag at the value, in the order the icon item's tags are listed.
-         */
-        SET_ENTRY_TAG,
-        /**
-         * Sets the icon of a tag entry to the stack, which must be an item of the entry's tag.
-         */
-        SET_ICON,
+        SET_ITEM,
         /**
          * Sets the reference item of the Attributes mode, or clears it when the stack is empty.
          */

@@ -9,14 +9,18 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterMod
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterState;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.core.FilterMatchContext;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterDefinition;
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -24,20 +28,20 @@ import java.util.Optional;
 /**
  * The settings of one seal. Both filters are kept, so the mode only decides which one applies.
  * <p>
- * A filter with nothing set does not filter: a seal whose Items entries, or whose attribute rules, are empty shows what its container holds.
+ * The Items filter is the library's list filter: its entries, its allow or deny mode, and whether entries match the item's data components. A
+ * filter with nothing set does not filter: a seal whose Items entries, or whose attribute rules, are empty shows what its container holds.
  * The attribute filter also has a display setting, {@link #shown}: the item the seal shows instead of the container, if the item still passes the
  * rules. Its rule source is the reference item, which the display does not use.
  *
- * @param mode              the filter that is selected and applied
- * @param entries           the Items mode entries, matched with any
- * @param respectComponents whether Items entries match the same kind of item (with its data components) instead of the item only
- * @param attributes        the Attributes mode settings, the code-defined attribute filter
- * @param shown             the item an attribute filter shows instead of the container's contents, a single item, or empty for the contents
+ * @param mode       the filter that is selected and applied
+ * @param items      the Items mode filter, the code-defined list filter
+ * @param attributes the Attributes mode settings, the code-defined attribute filter
+ * @param shown      the item an attribute filter shows instead of the container's contents, a single item, or empty for the contents
  */
-public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respectComponents, AttributeFilterState attributes, ItemStack shown) {
+public record SealConfig(SealMode mode, ListFilterState items, AttributeFilterState attributes, ItemStack shown) {
 
     /**
-     * The most entries an Items seal keeps.
+     * The number of entry slots of the Items filter. The grid of the Items page has one cell per slot.
      */
     public static final int MAX_ENTRIES = 18;
 
@@ -49,28 +53,14 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
     /**
      * The seal as placed without configuration. A seal with this config drops as a plain item, so default seals stack.
      */
-    public static final SealConfig DEFAULT = new SealConfig(SealMode.ITEMS, List.of(), false, AttributeFilterState.EMPTY, ItemStack.EMPTY);
+    public static final SealConfig DEFAULT = new SealConfig(SealMode.ITEMS, ListFilterState.EMPTY, AttributeFilterState.EMPTY, ItemStack.EMPTY);
 
-    /**
-     * The mode name of seals saved before the Contents tab was removed. Those seals applied no filter, so they load unconfigured.
-     */
-    private static final String LEGACY_CONTENTS = "contents";
-
-    /**
-     * The saved form. The mode is a name, so a saved mode the code no longer has still loads.
-     */
-    private record Stored(String mode, List<SealEntry> entries, boolean respectComponents, AttributeFilterState attributes, ItemStack shown) {
-    }
-
-    private static final Codec<Stored> STORED_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.optionalFieldOf("mode", SealMode.ITEMS.getSerializedName()).forGetter(Stored::mode),
-            SealEntry.CODEC.listOf().optionalFieldOf("entries", List.of()).forGetter(Stored::entries),
-            Codec.BOOL.optionalFieldOf("respect_components", false).forGetter(Stored::respectComponents),
-            AttributeFilterState.CODEC.optionalFieldOf("attributes", AttributeFilterState.EMPTY).forGetter(Stored::attributes),
-            ItemStack.OPTIONAL_CODEC.optionalFieldOf("shown", ItemStack.EMPTY).forGetter(Stored::shown)
-    ).apply(instance, Stored::new));
-
-    public static final Codec<SealConfig> CODEC = STORED_CODEC.xmap(SealConfig::fromStored, SealConfig::toStored);
+    public static final Codec<SealConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            SealMode.CODEC.optionalFieldOf("mode", SealMode.ITEMS).forGetter(SealConfig::mode),
+            ListFilterState.CODEC.optionalFieldOf("items", ListFilterState.EMPTY).forGetter(SealConfig::items),
+            AttributeFilterState.CODEC.optionalFieldOf("attributes", AttributeFilterState.EMPTY).forGetter(SealConfig::attributes),
+            ItemStack.OPTIONAL_CODEC.optionalFieldOf("shown", ItemStack.EMPTY).forGetter(SealConfig::shown)
+    ).apply(instance, SealConfig::new));
 
     /**
      * The attribute settings on the network. The reference item may be empty, which the library's own stream codec does not allow.
@@ -88,10 +78,8 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
     public static final StreamCodec<RegistryFriendlyByteBuf, SealConfig> STREAM_CODEC = StreamCodec.composite(
             SealMode.STREAM_CODEC,
             SealConfig::mode,
-            SealEntry.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_ENTRIES)),
-            SealConfig::entries,
-            ByteBufCodecs.BOOL,
-            SealConfig::respectComponents,
+            ListFilterState.STREAM_CODEC,
+            SealConfig::items,
             ATTRIBUTES_STREAM_CODEC,
             SealConfig::attributes,
             ItemStack.OPTIONAL_STREAM_CODEC,
@@ -100,25 +88,30 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
     );
 
     /**
-     * Loads the saved form. A Contents seal loads as an unconfigured Items seal: its Items entries are dropped, since they never applied, and its
-     * attribute settings are kept for when that filter is selected. An unknown mode name loads as Items.
+     * @return the entry slots of the Items filter: {@link #MAX_ENTRIES} stacks, empty where no entry is set. The stacks are copies.
      */
-    private static SealConfig fromStored(Stored stored) {
-        if (LEGACY_CONTENTS.equals(stored.mode())) {
-            return new SealConfig(SealMode.ITEMS, List.of(), stored.respectComponents(), stored.attributes(), stored.shown());
+    public static List<ItemStack> itemSlots(ListFilterState items) {
+        List<ItemStack> slots = new ArrayList<>(MAX_ENTRIES);
+        for (int index = 0; index < MAX_ENTRIES; index++) {
+            slots.add(index < items.entries().getSlots() ? items.entries().getStackInSlot(index) : ItemStack.EMPTY);
         }
-
-        SealMode mode = SealMode.ITEMS;
-        for (SealMode candidate : SealMode.values()) {
-            if (candidate.getSerializedName().equals(stored.mode())) {
-                mode = candidate;
-            }
-        }
-        return new SealConfig(mode, stored.entries(), stored.respectComponents(), stored.attributes(), stored.shown());
+        return slots;
     }
 
-    private static Stored toStored(SealConfig config) {
-        return new Stored(config.mode().getSerializedName(), config.entries(), config.respectComponents(), config.attributes(), config.shown());
+    /**
+     * @return the Items filter with the entry slot at the index set to the stack, one item of it, or cleared if the stack is empty
+     */
+    public static ListFilterState withItemSlot(ListFilterState items, int index, ItemStack stack) {
+        List<ItemStack> slots = itemSlots(items);
+        slots.set(index, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+        return new ListFilterState(ItemContainerContents.fromItems(slots), items.mode(), items.respectDataComponents());
+    }
+
+    /**
+     * @return true if the candidate has at least one entry set in the Items filter, so the filter has something to match
+     */
+    public boolean itemsSet() {
+        return this.items.entries().nonEmptyItemCopyStream().findAny().isPresent();
     }
 
     /**
@@ -126,7 +119,7 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
      */
     public boolean filters() {
         return switch (this.mode) {
-            case ITEMS -> !this.entries.isEmpty();
+            case ITEMS -> this.itemsSet();
             case ATTRIBUTES -> !this.attributes.rules().isEmpty();
         };
     }
@@ -140,7 +133,7 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
         }
 
         return switch (this.mode) {
-            case ITEMS -> this.entries.stream().anyMatch(entry -> entry.matches(candidate, this.respectComponents));
+            case ITEMS -> ListFilterDefinition.INSTANCE.matches(candidate, this.items, new FilterMatchContext(level));
             case ATTRIBUTES -> matchesAttributes(this.attributes, candidate, level);
         };
     }
@@ -170,40 +163,33 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
      * @return a copy of this config with the mode set
      */
     public SealConfig withMode(SealMode newMode) {
-        return new SealConfig(newMode, this.entries, this.respectComponents, this.attributes, this.shown);
+        return new SealConfig(newMode, this.items, this.attributes, this.shown);
     }
 
     /**
-     * @return a copy of this config with the entries set
+     * @return a copy of this config with the Items filter set
      */
-    public SealConfig withEntries(List<SealEntry> newEntries) {
-        return new SealConfig(this.mode, List.copyOf(newEntries), this.respectComponents, this.attributes, this.shown);
-    }
-
-    /**
-     * @return a copy of this config with the component option set
-     */
-    public SealConfig withRespectComponents(boolean respect) {
-        return new SealConfig(this.mode, this.entries, respect, this.attributes, this.shown);
+    public SealConfig withItems(ListFilterState newItems) {
+        return new SealConfig(this.mode, newItems, this.attributes, this.shown);
     }
 
     /**
      * @return a copy of this config with the attribute settings set
      */
     public SealConfig withAttributes(AttributeFilterState newAttributes) {
-        return new SealConfig(this.mode, this.entries, this.respectComponents, newAttributes, this.shown);
+        return new SealConfig(this.mode, this.items, newAttributes, this.shown);
     }
 
     /**
      * @return a copy of this config with the shown item set: a single item, or empty for the container's contents
      */
     public SealConfig withShown(ItemStack newShown) {
-        return new SealConfig(this.mode, this.entries, this.respectComponents, this.attributes, newShown.isEmpty() ? ItemStack.EMPTY : newShown.copyWithCount(1));
+        return new SealConfig(this.mode, this.items, this.attributes, newShown.isEmpty() ? ItemStack.EMPTY : newShown.copyWithCount(1));
     }
 
     /**
-     * Equal configs have the same mode, entries, component option, attribute settings and shown item. The shown item is compared by kind, since
-     * ItemStack has no equality of its own.
+     * Equal configs have the same mode, Items filter, attribute settings and shown item. The stacks are compared by kind, since ItemStack has no
+     * equality of its own.
      */
     @Override
     public boolean equals(Object other) {
@@ -212,28 +198,9 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
         }
 
         return this.mode == that.mode
-                && this.respectComponents == that.respectComponents
-                && sameEntries(this.entries, that.entries)
+                && this.items.equals(that.items)
                 && sameAttributes(this.attributes, that.attributes)
                 && ItemStack.isSameItemSameComponents(this.shown, that.shown);
-    }
-
-    /**
-     * Equal entries have the same tag and the same item kind and components. ItemStack has no equality of its own, so the stacks are compared by kind.
-     */
-    private static boolean sameEntries(List<SealEntry> first, List<SealEntry> second) {
-        if (first.size() != second.size()) {
-            return false;
-        }
-
-        for (int index = 0; index < first.size(); index++) {
-            SealEntry a = first.get(index);
-            SealEntry b = second.get(index);
-            if (!a.tag().equals(b.tag()) || !ItemStack.isSameItemSameComponents(a.stack(), b.stack())) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /**
@@ -250,8 +217,8 @@ public record SealConfig(SealMode mode, List<SealEntry> entries, boolean respect
      */
     @Override
     public int hashCode() {
-        return Objects.hash(this.mode, this.respectComponents, this.entries.size(), this.attributes.mode(), this.attributes.rules(),
-                this.attributes.referenceStack().getItem(), this.shown.getItem());
+        return Objects.hash(this.mode, this.items, this.attributes.mode(), this.attributes.rules(), this.attributes.referenceStack().getItem(),
+                this.shown.getItem());
     }
 
     /**

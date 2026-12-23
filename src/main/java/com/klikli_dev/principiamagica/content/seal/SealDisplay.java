@@ -82,7 +82,7 @@ public record SealDisplay(List<ItemStack> icons, boolean more) {
      */
     public static SealDisplay of(SealConfig config, @Nullable Level level, @Nullable ResourceHandler<ItemResource> support) {
         if (config.mode() == SealMode.ITEMS && config.filters()) {
-            List<ItemStack> icons = config.entries().stream().map(SealEntry::stack).toList();
+            List<ItemStack> icons = SealConfig.itemSlots(config.items()).stream().filter(stack -> !stack.isEmpty()).toList();
             return new SealDisplay(first(icons), icons.size() > MAX_ICONS);
         }
 

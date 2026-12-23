@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.compat.jade;
 
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealText;
@@ -13,7 +14,7 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
 
 /**
- * The server half of a seal's Jade lines. The config is not synced to clients, so the mode, the count and the component option are sent
+ * The server half of a seal's Jade lines. The config is not synced to clients, so the mode, the count and the Items options are sent
  * with the Jade data. {@link SealJadeProvider} draws them. Jade refuses a data provider that is also a component provider, so the two
  * halves are separate classes.
  */
@@ -21,7 +22,8 @@ public class SealJadeDataProvider implements IServerDataProvider<BlockAccessor> 
     static final String MODE = "mode";
     static final String FILTERS = "filters";
     static final String COUNT = "count";
-    static final String EXACT = "exact";
+    static final String DENY = "deny";
+    static final String RESPECT_DATA = "respect_data";
 
     @Override
     public Identifier getUid() {
@@ -38,6 +40,7 @@ public class SealJadeDataProvider implements IServerDataProvider<BlockAccessor> 
         data.putString(MODE, config.mode().name());
         data.putBoolean(FILTERS, config.filters());
         data.putInt(COUNT, SealText.count(config));
-        data.putBoolean(EXACT, config.respectComponents());
+        data.putBoolean(DENY, config.items().mode() == ListFilterMode.DENY);
+        data.putBoolean(RESPECT_DATA, config.items().respectDataComponents());
     }
 }
