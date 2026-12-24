@@ -25,3 +25,9 @@ Do not use fully qualified class names in code. Always import classes and use th
 - Generated resources live in `src/generated/resources`; main assets/data live in `src/main/resources`.
 - Never manually create generated resources, always run the appropriate runData gradle task.
 - Several integrations are intentionally excluded in `build.gradle`; do not re-enable them.
+
+## Agent client run (`runClientAgent`)
+- Use it only for UI checks that gametests cannot do. Normal play is `runClient`, tests are `runGameTestServer`.
+- It runs in `run/agent` with JsMacrosCE and Minecraft MCP (`minecraft-mcp` skill, `127.0.0.1:28473`). Both mods are synced from pinned coordinates in `build.gradle` and are loaded only by this run.
+- Needs the Gradle property `minecraftMcpToken` in the user `~/.gradle/gradle.properties` (32 random bytes as hex). Never commit it or print it. The task fails with a clear message if it is missing.
+- Start it with a time limit, and stop the process tree you started when you are done: `./gradlew runClientAgent` (Windows: `gradlew.bat`).
