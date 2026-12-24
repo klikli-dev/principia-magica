@@ -9,7 +9,9 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -116,6 +118,45 @@ public class WorkshopBatchGameTests {
         helper.assertTrue(back.batchAt(gone).isEmpty(), "The batch with the unknown item is dropped");
         helper.assertTrue(back.batchAt(kept).isPresent(), "The other batch still loads");
         helper.assertTrue(back.get(id).isPresent(), "The workshop still loads");
+        helper.succeed();
+    }
+
+    /**
+     * A tick of a batch's progress is saved, but it does not wake the workshop or refresh its boards: only a change of state or claim does. The part
+     * index is not rebuilt by an order change either, only by a change of parts or board.
+     */
+    public static void ticksDoNotNotifyAndPartIndexStaysPut(GameTestHelper helper) {
+        UUID id = UUID.randomUUID();
+        GlobalPos machine = GlobalPos.of(Level.OVERWORLD, new BlockPos(1, 2, 3));
+        Workshop workshop = Workshop.empty(id);
+        Workshops data = new Workshops();
+        data.put(workshop);
+        int rebuilds = data.partIndexRebuilds();
+        int notes = data.notifications();
+
+        data.put(workshop.withOrders(List.of(new Order(UUID.randomUUID(), new ItemStack(Items.GLASS), 1, 0, Optional.empty(), Optional.empty(), 0L))));
+        helper.assertTrue(data.partIndexRebuilds() == rebuilds, "An order change does not rebuild the part index");
+        helper.assertTrue(data.notifications() == notes + 1, "An order change wakes the workshop once");
+        notes = data.notifications();
+
+        MachineBatch batch = MachineBatch.started(id, machine, new CraftPurpose.Stock(new BlockPos(4, 5, 6)), glass(1), 2);
+        data.putBatch(batch);
+        helper.assertTrue(data.notifications() == notes + 1, "A new batch wakes the workshop once");
+
+        int afterStart = data.notifications();
+        data.putBatch(batch.withLoadedTicks(10, MachineBatch.State.RUNNING));
+        data.putBatch(batch.withLoadedTicks(20, MachineBatch.State.RUNNING));
+        helper.assertTrue(data.notifications() == afterStart, "Ticks of progress do not wake the workshop");
+        helper.assertTrue(data.batchAt(machine).orElseThrow().loadedTicks() == 20, "The ticks are still stored");
+
+        Workshops back = Workshops.CODEC.parse(NbtOps.INSTANCE, Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow()).getOrThrow();
+        helper.assertTrue(back.batchAt(machine).orElseThrow().loadedTicks() == 20, "The stored ticks are saved");
+
+        data.putBatch(batch.withLoadedTicks(21, MachineBatch.State.STUCK));
+        helper.assertTrue(data.notifications() == afterStart + 1, "A state change wakes the workshop");
+
+        data.put(workshop.withParts(List.of(new WorkshopPart(new BlockPos(1, 2, 3), PartKind.MACHINE, Optional.empty()))));
+        helper.assertTrue(data.partIndexRebuilds() == rebuilds + 1, "A change of parts rebuilds the part index");
         helper.succeed();
     }
 

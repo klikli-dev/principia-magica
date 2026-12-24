@@ -146,6 +146,10 @@ public class Workshops extends SavedData {
      */
     private final Set<GlobalPos> linkedParts = new HashSet<>();
 
+    /** Counts for the tests, see {@link #notifications} and {@link #partIndexRebuilds}. Not saved. */
+    private int notifications;
+    private int partIndexRebuilds;
+
     /**
      * @return the workshops of the server, created empty if the server has none yet
      */
@@ -213,13 +217,37 @@ public class Workshops extends SavedData {
     public void put(Workshop workshop) {
         Workshop previous = this.workshops.put(workshop.id(), workshop);
         if (!workshop.equals(previous)) {
-            this.rebuildLinkedParts();
+            // The index of parts only depends on the parts and the board's dimension: a delivery or an order does not rebuild it
+            if (previous == null || !previous.parts().equals(workshop.parts()) || !previous.board().equals(workshop.board())) {
+                this.rebuildLinkedParts();
+            }
             this.setDirty();
-            // Any change of the workshop (orders, settings, links, deliveries) can make a place possible: the golems look again
-            RunChooser.wakeWorkshop(workshop.id());
-            // ... and the open boards show it on their next build
-            BoardSnapshots.markChanged(workshop.id());
+            this.notifyWorkshop(workshop.id());
         }
+    }
+
+    /**
+     * Any change of the workshop (orders, settings, links, deliveries) can make a place possible: the golems look again, and the open boards show it
+     * on their next build. Counted, so the tests can tell how often a change woke the workshop.
+     */
+    private void notifyWorkshop(UUID workshop) {
+        this.notifications++;
+        RunChooser.wakeWorkshop(workshop);
+        BoardSnapshots.markChanged(workshop);
+    }
+
+    /**
+     * @return how many times the workshops were woken or their boards refreshed, for the tests: a tick of a batch must not count
+     */
+    public int notifications() {
+        return this.notifications;
+    }
+
+    /**
+     * @return how many times the index of linked parts was rebuilt, for the tests: a delivery must not count
+     */
+    public int partIndexRebuilds() {
+        return this.partIndexRebuilds;
     }
 
     /**
@@ -233,15 +261,18 @@ public class Workshops extends SavedData {
     }
 
     /**
-     * Stores the batch at its machine's position, replacing the batch there. Wakes the workshop, since a batch is a place a golem may collect from or
-     * a machine a golem may not use.
+     * Stores the batch at its machine's position, replacing the batch there, and saves it. The workshop is woken and its boards refreshed only when the
+     * batch's state or claim changed, since those decide what a golem may do and what an order shows. A tick of progress is saved without either.
      */
     public void putBatch(MachineBatch batch) {
         MachineBatch previous = this.batches.put(batch.machine(), batch);
-        if (!batch.equals(previous)) {
-            this.setDirty();
-            RunChooser.wakeWorkshop(batch.workshop());
-            BoardSnapshots.markChanged(batch.workshop());
+        if (batch.equals(previous)) {
+            return;
+        }
+
+        this.setDirty();
+        if (previous == null || previous.state() != batch.state() || previous.claim() != batch.claim()) {
+            this.notifyWorkshop(batch.workshop());
         }
     }
 
@@ -252,8 +283,7 @@ public class Workshops extends SavedData {
         MachineBatch removed = this.batches.remove(machine);
         if (removed != null) {
             this.setDirty();
-            RunChooser.wakeWorkshop(removed.workshop());
-            BoardSnapshots.markChanged(removed.workshop());
+            this.notifyWorkshop(removed.workshop());
         }
     }
 
@@ -274,6 +304,7 @@ public class Workshops extends SavedData {
      * Rebuilds the index of linked parts from the workshops: a part is keyed by the dimension of its workshop's board.
      */
     private void rebuildLinkedParts() {
+        this.partIndexRebuilds++;
         this.linkedParts.clear();
         for (Workshop workshop : this.workshops.values()) {
             if (workshop.board().isEmpty()) {
