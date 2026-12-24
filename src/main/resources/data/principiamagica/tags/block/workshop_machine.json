@@ -3,6 +3,7 @@
     "minecraft:furnace",
     "minecraft:blast_furnace",
     "minecraft:smoker",
-    "principiamagica:drying_slab"
+    "principiamagica:drying_slab",
+    "principiamagica:imbuing_trough"
   ]
 }

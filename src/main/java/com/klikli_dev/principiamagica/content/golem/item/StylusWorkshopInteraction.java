@@ -55,7 +55,8 @@ final class StylusWorkshopInteraction {
             return true;
         }
 
-        boolean machineOfWorkshop = WorkshopParts.isMachineType(state) && WorkshopBoards.boardWorkshopOf(level, golem).isPresent();
+        // With a golem selected only the allowed machine blocks are marked: any other block stays a container link, so modded chests keep working
+        boolean machineOfWorkshop = WorkshopParts.isAllowed(state) && WorkshopBoards.boardWorkshopOf(level, golem).isPresent();
         if (state.getBlock() instanceof TabletShelfBlock || ContainerAccess.isWorkshopPart(level, pos) || machineOfWorkshop) {
             togglePart(level, player, golem, pos);
             StylusItem.syncWorkplace(player, golem);
@@ -76,7 +77,8 @@ final class StylusWorkshopInteraction {
         BlockState state = level.getBlockState(part);
         boolean linked = Workshops.of(level).isLinkedPart(level.dimension(), part);
         boolean shelf = state.getBlock() instanceof TabletShelfBlock;
-        if (!linked && !shelf && !WorkshopParts.isMachineType(state)) {
+        // An unlinked block is a part only if the selected workshop may mark it: a machine, with an item capability. Any other block is an ordinary one.
+        if (!linked && !shelf && !WorkshopParts.canMark(level, part, true)) {
             return false;
         }
 

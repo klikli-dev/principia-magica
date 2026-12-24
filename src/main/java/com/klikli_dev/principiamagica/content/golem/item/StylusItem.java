@@ -9,7 +9,9 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
@@ -279,11 +281,36 @@ public class StylusItem extends Item {
         boolean golemSelected = stack.has(DataComponentRegistry.STYLUS_SELECTION.get());
         boolean boardWithWorkshop = event.getLevel().getBlockEntity(event.getPos()) instanceof OrderBoardBlockEntity board
                 && board.workshop().isPresent();
-        // A part is a stylus click whatever is selected: a tablet shelf neither takes a tablet nor opens for it
-        boolean part = WorkshopParts.isLinkableType(event.getLevel().getBlockState(event.getPos()));
-        if (golemSelected || boardWithWorkshop || part) {
+        boolean workshopSelected = stack.has(DataComponentRegistry.STYLUS_WORKSHOP.get());
+        if (suppressesBlockUse(event.getLevel(), event.getPos(), golemSelected, boardWithWorkshop, workshopSelected)) {
             event.setUseBlock(TriState.FALSE);
         }
+    }
+
+    /**
+     * Whether a right-click with a stylus on the block is the stylus's click, so the block's own use does not happen: a golem or a workshop board
+     * with a selection always is; a tablet shelf is always a part; a linked machine is a part, and so is an unlinked machine that the selected workshop
+     * would mark. Any other block, such as an unmarked furnace with nothing selected, keeps its own use.
+     * <p>
+     * Only the server knows the links and the capability, so on the client a linked machine is left to the server, which cancels the use there.
+     *
+     * @return true if the block's use is suppressed
+     */
+    public static boolean suppressesBlockUse(Level level, BlockPos pos, boolean golemSelected, boolean boardWithWorkshop, boolean workshopSelected) {
+        if (golemSelected || boardWithWorkshop) {
+            return true;
+        }
+
+        if (level.getBlockState(pos).getBlock() instanceof TabletShelfBlock) {
+            return true;
+        }
+
+        if (!(level instanceof ServerLevel server)) {
+            return false;
+        }
+
+        return Workshops.of(server).isLinkedPart(server.dimension(), pos)
+                || (workshopSelected && WorkshopParts.canMark(server, pos, true));
     }
 
     /**

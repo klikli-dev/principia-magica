@@ -42,32 +42,51 @@ public final class WorkshopParts {
     }
 
     /**
-     * @return whether the block is of a type that may be linked as a part: a tablet shelf, or a block the machine tags allow. The type alone decides
-     * nothing about a position: a block is linked only with {@link #kindOf}, and only if the position has an item capability for a machine.
+     * @return whether the block is of a type that may be linked as a part by its type alone: a tablet shelf, or a block the machine tags allow. A
+     * type is only a hint: a block is linked only with {@link #kindOf}, which also checks the position.
      */
     public static boolean isLinkableType(BlockState state) {
-        return state.getBlock() instanceof TabletShelfBlock || isMachineType(state);
+        return state.getBlock() instanceof TabletShelfBlock || isAllowed(state);
     }
 
     /**
-     * @return whether the block is denied as a machine: a container of the storage kind, or a block that moves items on its own
+     * @return whether the block is denied as a machine, whatever else it is: a storage container such as a chest or a barrel, or a block that moves
+     * items on its own, such as a hopper
      */
     public static boolean isDenied(BlockState state) {
         return state.is(MACHINE_DENIED);
     }
 
     /**
-     * @return whether the block is of a type the machine tags allow, and not deny
+     * @return whether the machine tags allow the block, and it is not denied. An allowed block is marked with a golem or with the board, see
+     * {@link #markable}.
      */
-    public static boolean isMachineType(BlockState state) {
-        return state.is(MACHINE_ALLOWED) && !state.is(MACHINE_DENIED);
+    public static boolean isAllowed(BlockState state) {
+        return state.is(MACHINE_ALLOWED) && !isDenied(state);
+    }
+
+    /**
+     * The rule for marking a block as a machine, by the type of the block alone. Denied blocks never. An allowed block may be marked with a golem or
+     * with the board. Any other block may be marked only with the board selected and no golem, so a modded chest that a golem links stays a normal
+     * container link.
+     *
+     * @param viaBoard true if the click selects the workshop and no golem, see {@link #kindOf}
+     * @return whether a block of the state may be marked this way. Does not check the item capability, see {@link #canMark}.
+     */
+    public static boolean markable(BlockState state, boolean viaBoard) {
+        if (isDenied(state)) {
+            return false;
+        }
+        return isAllowed(state) || viaBoard;
     }
 
     /**
      * @return the kind of part a position would be linked as, now: a shelf for a tablet shelf, a machine for a block that {@link #canMark}. Empty for any
      * other block. Never loads a chunk.
+     *
+     * @param viaBoard true if the click selects the workshop and no golem, see {@link #markable}
      */
-    public static Optional<PartKind> kindOf(ServerLevel level, BlockPos pos) {
+    public static Optional<PartKind> kindOf(ServerLevel level, BlockPos pos, boolean viaBoard) {
         if (!level.hasChunkAt(pos)) {
             return Optional.empty();
         }
@@ -76,15 +95,17 @@ public final class WorkshopParts {
         if (state.getBlock() instanceof TabletShelfBlock) {
             return Optional.of(PartKind.SHELF);
         }
-        return canMark(level, pos) ? Optional.of(PartKind.MACHINE) : Optional.empty();
+        return canMark(level, pos, viaBoard) ? Optional.of(PartKind.MACHINE) : Optional.empty();
     }
 
     /**
-     * @return whether the block at the position may be marked as a machine: its type is an allowed machine type, and it exposes an item capability,
-     * so the golems can put items in and take them out. Never loads a chunk.
+     * @return whether the block at the position may be marked as a machine: {@link #markable} for its type, and it exposes an item capability, so the
+     * golems can put items in and take them out. Never loads a chunk.
+     *
+     * @param viaBoard true if the click selects the workshop and no golem, see {@link #markable}
      */
-    public static boolean canMark(ServerLevel level, BlockPos pos) {
-        return level.hasChunkAt(pos) && isMachineType(level.getBlockState(pos)) && ContainerAccess.hasItemCapability(level, pos);
+    public static boolean canMark(ServerLevel level, BlockPos pos, boolean viaBoard) {
+        return level.hasChunkAt(pos) && markable(level.getBlockState(pos), viaBoard) && ContainerAccess.hasItemCapability(level, pos);
     }
 
     /**

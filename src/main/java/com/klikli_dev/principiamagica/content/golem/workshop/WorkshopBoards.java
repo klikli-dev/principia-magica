@@ -307,7 +307,8 @@ public final class WorkshopBoards {
             return unlink(level, workshop, part);
         }
 
-        Optional<PartKind> kind = WorkshopParts.kindOf(level, part);
+        // Without a golem the click selects the workshop, so only the board may mark a block that no machine tag names
+        Optional<PartKind> kind = WorkshopParts.kindOf(level, part, selected == null);
         if (kind.isEmpty()) {
             return PartResult.NOT_A_PART;
         }

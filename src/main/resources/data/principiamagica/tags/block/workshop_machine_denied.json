@@ -7,6 +7,18 @@
     "minecraft:hopper",
     "minecraft:dispenser",
     "minecraft:dropper",
-    "#minecraft:shulker_boxes"
+    "#minecraft:shulker_boxes",
+    {
+      "id": "#c:chests",
+      "required": false
+    },
+    {
+      "id": "#c:barrels",
+      "required": false
+    },
+    {
+      "id": "#c:shulker_boxes",
+      "required": false
+    }
   ]
 }

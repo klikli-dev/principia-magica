@@ -1756,6 +1756,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_recipe_network_values", () -> MachineRecipeGameTests::networkValuesAreRefusedWhenUsed);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_EXTREMES =
             TEST_FUNCTIONS.register("batch_extremes", () -> WorkshopBatchGameTests::batchExtremesSaveAndClamp);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_NOTHING_SELECTED =
+            TEST_FUNCTIONS.register("mark_nothing_selected", () -> WorkshopMarkingGameTests::nothingSelectedLeavesAnUnmarkedFurnaceUsable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_LINKED_IS_CLICK =
+            TEST_FUNCTIONS.register("mark_linked_is_click", () -> WorkshopMarkingGameTests::linkedMachineIsTheStylusClick);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_BOARD_UNNAMED =
+            TEST_FUNCTIONS.register("mark_board_unnamed", () -> WorkshopMarkingGameTests::boardMarksAnUnnamedBlockButGolemDoesNot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_DENIED_NEVER =
+            TEST_FUNCTIONS.register("mark_denied_never", () -> WorkshopMarkingGameTests::deniedBlocksAreNeverMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_TROUGH_ALLOWED =
+            TEST_FUNCTIONS.register("mark_trough_allowed", () -> WorkshopMarkingGameTests::imbuingTroughIsAnAllowedMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_ALLOWED_GOLEM_BOARD =
+            TEST_FUNCTIONS.register("mark_allowed_golem_board", () -> WorkshopMarkingGameTests::allowedMachineIsMarkedWithGolemOrBoard);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_UNREADABLE_DROPPED =
             TEST_FUNCTIONS.register("batch_unreadable_dropped", () -> WorkshopBatchGameTests::unreadableBatchIsDroppedAloneYetOthersLoad);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_SAVES_WITH_WORKSHOP =
@@ -3445,6 +3457,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_RECIPE_EXTREMES, environment, structure, 40, 0);
         registerTest(event, MACHINE_RECIPE_NETWORK_VALUES, environment, structure, 40, 0);
         registerTest(event, BATCH_EXTREMES, environment, structure, 40, 0);
+        registerTest(event, MARK_NOTHING_SELECTED, environment, structure, 40, 0);
+        registerTest(event, MARK_LINKED_IS_CLICK, environment, structure, 40, 0);
+        registerTest(event, MARK_BOARD_UNNAMED, environment, structure, 40, 0);
+        registerTest(event, MARK_DENIED_NEVER, environment, structure, 40, 0);
+        registerTest(event, MARK_TROUGH_ALLOWED, environment, structure, 40, 0);
+        registerTest(event, MARK_ALLOWED_GOLEM_BOARD, environment, structure, 40, 0);
         registerTest(event, BATCH_UNREADABLE_DROPPED, environment, structure, 40, 0);
         registerTest(event, BATCH_SAVES_WITH_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, BATCH_WORKSHOP_LIST_LOADS, environment, structure, 40, 0);
