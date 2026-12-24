@@ -72,6 +72,14 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     private final Set<String> shown = new HashSet<>();
     private boolean rebuildPending;
     /**
+     * Whether the widgets are being rebuilt now, so a focus change is the rebuild's and not the player's.
+     */
+    private boolean rebuilding;
+    /**
+     * The client's tick count, counted by the screen, which the pauses of the fields are measured in.
+     */
+    private long ticks;
+    /**
      * The server's reason for the last refused action, shown until the next action is sent.
      */
     private @Nullable Component refusal;
@@ -145,16 +153,43 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
             return (T) existing;
         }
 
+        if (existing instanceof StandingField field) {
+            field.commitPending();
+        }
         T created = create.get();
         this.kept.put(key, created);
         return created;
     }
 
     /**
-     * Drops the kept widgets that this build did not show, so a field of a row that is gone does not stay around.
+     * Drops the kept widgets that this build did not show, so a field of a row that is gone does not stay around. A standing field that is dropped
+     * commits its typed amount first: the player typed it, and leaving the row is leaving the field.
      */
     private void dropUnshown() {
+        for (Map.Entry<String, AbstractWidget> entry : this.kept.entrySet()) {
+            if (!this.shown.contains(entry.getKey()) && entry.getValue() instanceof StandingField field) {
+                field.commitPending();
+            }
+        }
         this.kept.keySet().retainAll(this.shown);
+    }
+
+    /**
+     * Commits the typed amounts of every standing field: called when the screen closes or the tab changes, so nothing typed is lost.
+     */
+    void commitAll() {
+        for (AbstractWidget widget : this.kept.values()) {
+            if (widget instanceof StandingField field) {
+                field.commitPending();
+            }
+        }
+    }
+
+    /**
+     * @return whether the widgets are being rebuilt now
+     */
+    boolean isRebuilding() {
+        return this.rebuilding;
     }
 
     /**
@@ -173,6 +208,13 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     @Override
     protected void containerTick() {
         super.containerTick();
+        this.ticks++;
+        for (AbstractWidget widget : this.kept.values()) {
+            if (widget instanceof StandingField field) {
+                field.tick(this.ticks);
+            }
+        }
+
         if (this.minecraft != null && this.minecraft.player != null && !this.menu.stillValid(this.minecraft.player)) {
             this.onClose();
             return;
@@ -210,7 +252,12 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
      */
     void rebuild() {
         AbstractWidget focused = this.getFocused() instanceof AbstractWidget widget ? widget : null;
-        this.rebuildWidgets();
+        this.rebuilding = true;
+        try {
+            this.rebuildWidgets();
+        } finally {
+            this.rebuilding = false;
+        }
         if (focused != null && this.kept.containsValue(focused)) {
             this.setInitialFocus(focused);
         }
@@ -251,8 +298,23 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
         Networking.sendToServer(new MessageWorkshopAction(action));
     }
 
+    /**
+     * A tab the player picks commits the typed amounts first. The first selection of a build is not the player's, so it commits nothing.
+     */
     private void selectTab(int index) {
+        if (!this.rebuilding) {
+            this.commitAll();
+        }
         this.ui.selectTab(index);
+    }
+
+    /**
+     * The menu closes with the screen: the typed amounts are committed first, see {@link #commitAll}.
+     */
+    @Override
+    public void onClose() {
+        this.commitAll();
+        super.onClose();
     }
 
     @Override

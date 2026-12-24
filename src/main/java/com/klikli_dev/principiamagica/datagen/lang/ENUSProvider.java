@@ -376,7 +376,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.standing.unreachable", "Not reachable");
         this.add("gui.principiamagica.workshop.board.standing.unreachable.tooltip", "The container at %s is not loaded, so its target waits.");
         this.add("gui.principiamagica.workshop.board.standing.field", "Target");
-        this.add("gui.principiamagica.workshop.board.standing.field.tooltip", "The amount to keep in the container. The change is refused if the seal changed meanwhile.");
+        this.add("gui.principiamagica.workshop.board.standing.field.tooltip", "The amount to keep. Sent on Enter or when you leave the field. 0 removes the target.");
         this.add("gui.principiamagica.workshop.board.settings.delivery", "Delivery: %s");
         this.add("gui.principiamagica.workshop.board.settings.delivery.automatic", "automatic");
         this.add("gui.principiamagica.workshop.board.settings.delivery.at", "%1$s, %2$s, %3$s");

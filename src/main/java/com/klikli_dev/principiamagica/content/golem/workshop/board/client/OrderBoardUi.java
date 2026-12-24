@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -23,9 +24,9 @@ final class OrderBoardUi {
     static final int TAB_COUNT = 4;
 
     /**
-     * The largest amount an order may ask for on the screen, as the amount field allows.
+     * The largest amount an order may ask for, the server's own maximum, so the screen and the server agree.
      */
-    static final int MAX_AMOUNT = 1024;
+    static final int MAX_AMOUNT = Order.MAX_AMOUNT;
 
     int tab = CRAFT;
     String search = "";

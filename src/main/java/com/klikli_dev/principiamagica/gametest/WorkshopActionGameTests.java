@@ -228,6 +228,20 @@ public class WorkshopActionGameTests {
     }
 
     /**
+     * An amount of zero on a standing order removes the target: it is no longer a standing order of the workshop.
+     */
+    public static void standingZeroRemovesTheTarget(GameTestHelper helper) {
+        Setup setup = setup(helper, CraftingGameTests.stock(new Item[]{Items.TORCH}, 64));
+        StandingOrders.Standing seen = StandingOrders.list(setup.level(), setup.workshop()).get(0);
+        helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(),
+                        WorkshopAction.standingAmount(seen.seal(), seen.index(), seen.kind(), 64, 0)) == WorkshopBoardActions.Outcome.DONE,
+                "A zero amount is accepted");
+        helper.assertTrue(StandingOrders.list(setup.level(), setup.workshop()).stream()
+                .noneMatch(standing -> standing.seal().equals(seen.seal()) && standing.index() == seen.index()), "The target is removed");
+        helper.succeed();
+    }
+
+    /**
      * A standing order whose golems are not loaded is not in the list, so it cannot be edited: the edit is refused, and the chest gets nothing.
      */
     public static void standingEditRefusedWhenGolemsUnloaded(GameTestHelper helper) {

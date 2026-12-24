@@ -6,20 +6,24 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
-import com.klikli_dev.principiamagica.client.gui.AmountField;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The Standing tab: every keep-in-stock target of the workshop's seals, with the stock its container holds, and the target itself, which the
- * amount field edits. A container that is not loaded says so, and its target cannot be edited from here, as the server refuses it.
+ * amount field edits. The amount is sent when it is committed, with the amount the server holds at that moment, see {@link StandingField}.
+ * <p>
+ * A container that is not loaded says so, and its target cannot be edited from here. Only the workshop's owner may change a target: for anyone
+ * else the field is inactive, and its tooltip says why.
  */
 final class StandingPage extends BoardPage {
 
@@ -63,9 +67,54 @@ final class StandingPage extends BoardPage {
         this.text(new OrderBoardLayout.Box(NAME_WIDTH + 4, y + 3, STOCK_WIDTH, OrderBoardLayout.TEXT_HEIGHT), stock, stockTooltip);
 
         int fieldX = NAME_WIDTH + 4 + STOCK_WIDTH + 4;
-        AmountField field = this.add(new AmountField(this.x(fieldX), this.y(y + 1), FIELD_WIDTH, OrderBoardLayout.BUTTON_HEIGHT,
-                SealConfig.MAX_STOCK, row.amount(), Component.translatable("gui.principiamagica.workshop.board.standing.field"),
-                value -> this.screen.send(WorkshopAction.standingAmount(row.seal(), row.index(), row.kind(), row.amount(), value))));
-        field.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.standing.field.tooltip")));
+        int x = this.x(fieldX);
+        int fieldY = this.y(y + 1);
+        String key = "standing " + row.seal().asLong() + " " + row.index();
+        StandingField field = this.add(this.screen.keep(key, x, fieldY, FIELD_WIDTH, OrderBoardLayout.BUTTON_HEIGHT,
+                () -> this.standingField(x, fieldY, row)));
+        field.show(row.amount());
+        field.active = ClientOrderBoard.owner() && row.current() >= 0;
+        field.setTooltip(Tooltip.create(this.fieldTooltip(row)));
+    }
+
+    /**
+     * The field of a target. Its commit looks the target up again, so the amount it sends is the amount the server holds at the time.
+     */
+    private StandingField standingField(int x, int y, WorkshopSnapshot.StandingRow row) {
+        BlockPos seal = row.seal();
+        int index = row.index();
+        return new StandingField(Minecraft.getInstance().font, x, y, FIELD_WIDTH, OrderBoardLayout.BUTTON_HEIGHT,
+                Component.translatable("gui.principiamagica.workshop.board.standing.field"), SealConfig.MAX_STOCK, row.amount(),
+                this.screen::isRebuilding, typed -> this.commit(seal, index, typed));
+    }
+
+    /**
+     * Sends a typed amount for the target, if the server still has the target, the container is loaded, the player owns the workshop, and the amount
+     * differs from the one the server holds now. The server checks the amount the player saw, which is the one it holds now.
+     */
+    private void commit(BlockPos seal, int index, int typed) {
+        Optional<WorkshopSnapshot.StandingRow> now = ClientOrderBoard.snapshot().flatMap(board -> board.standing().stream()
+                .filter(target -> target.seal().equals(seal) && target.index() == index).findFirst());
+        if (now.isEmpty() || now.get().current() < 0 || !ClientOrderBoard.owner() || now.get().amount() == typed) {
+            return;
+        }
+
+        WorkshopSnapshot.StandingRow target = now.get();
+        this.screen.send(WorkshopAction.standingAmount(seal, index, target.kind(), target.amount(), typed));
+    }
+
+    /**
+     * The tooltip of the field: what it does, why it is inactive when it is, and that 0 removes the target.
+     */
+    private Component fieldTooltip(WorkshopSnapshot.StandingRow row) {
+        if (!ClientOrderBoard.owner()) {
+            return Component.translatable("gui.principiamagica.workshop.board.refused.not_owner");
+        }
+
+        if (row.current() < 0) {
+            return Component.translatable("gui.principiamagica.workshop.board.standing.unreachable.tooltip", row.container().toShortString());
+        }
+
+        return Component.translatable("gui.principiamagica.workshop.board.standing.field.tooltip");
     }
 }
