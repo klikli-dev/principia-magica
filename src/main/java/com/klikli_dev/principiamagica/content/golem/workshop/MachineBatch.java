@@ -87,9 +87,10 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
     ).apply(instance, MachineBatch::new));
 
     /**
-     * The time a machine may go without new output for each craft of the batch, when the recipe names no time limit: 60 seconds.
+     * The time a machine may go without new output, when the recipe names no time limit: 60 seconds. Not multiplied by the crafts: the limit is the time
+     * without new output, and a longer batch makes its results in the same steps.
      */
-    public static final long DEFAULT_TICKS_PER_CRAFT = 60L * 20L;
+    public static final long DEFAULT_LIMIT_TICKS = 60L * 20L;
 
     public MachineBatch {
         // Clamped where the batch is made, so every batch encodes; a bad value from a save is dropped when it loads, see Workshops
@@ -120,10 +121,10 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
     }
 
     /**
-     * @return the ticks the machine may go without new output: the recipe's time limit in seconds, else {@link #DEFAULT_TICKS_PER_CRAFT} per craft
+     * @return the ticks the machine may go without new output: the recipe's time limit in seconds, else {@link #DEFAULT_LIMIT_TICKS}
      */
     public long limitTicks() {
-        return this.recipe.timeLimit().map(seconds -> seconds * 20L).orElse(DEFAULT_TICKS_PER_CRAFT * this.crafts);
+        return this.recipe.timeLimit().map(seconds -> seconds * 20L).orElse(DEFAULT_LIMIT_TICKS);
     }
 
     /**

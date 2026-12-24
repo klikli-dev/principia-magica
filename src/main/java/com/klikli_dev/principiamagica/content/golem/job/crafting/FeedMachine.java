@@ -110,7 +110,8 @@ public class FeedMachine extends MoveToAndInteract {
         }
 
         // The claim changes hands in this step: the run gives up the fed crafts, and the batch takes them
-        Workshops.of(level).putBatch(MachineBatch.started(workshop.get().id(), GlobalPos.of(level.dimension(), pos), run.purpose(), recipe, fed, before));
+        Workshops.of(level).putBatch(MachineBatch.started(workshop.get().id(), GlobalPos.of(level.dimension(), pos), run.purpose(),
+                MachineBatches.batchRecipe(level, recipe), fed, before));
         int left = run.crafts() - fed;
         if (left <= 0) {
             golem.endCraftRun();

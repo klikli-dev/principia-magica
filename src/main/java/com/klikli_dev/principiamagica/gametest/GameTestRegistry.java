@@ -1833,6 +1833,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("workshop_machine_run_stuck_cleared", () -> WorkshopMachineRunGameTests::stuckBatchIsClearedAndFreesItsClaim);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_BATCH_SAVED =
             TEST_FUNCTIONS.register("workshop_machine_run_batch_saved", () -> WorkshopMachineRunGameTests::batchKeepsItsProgressThroughSave);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FEED_COUNTS_ENTRIES =
+            TEST_FUNCTIONS.register("machine_feed_counts_entries", () -> WorkshopMachineFeedGameTests::feedCountsEveryIngredientEntryOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FEED_TRIES_SIDES =
+            TEST_FUNCTIONS.register("machine_feed_tries_sides", () -> WorkshopMachineFeedGameTests::feedTriesEverySideOfTheInputRole);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TIME_LIMIT_NOT_MULTIPLIED =
+            TEST_FUNCTIONS.register("machine_time_limit_not_multiplied", () -> WorkshopMachineFeedGameTests::timeLimitIsNotMultipliedByTheCrafts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_VANILLA_TIME_LIMIT =
+            TEST_FUNCTIONS.register("machine_vanilla_time_limit", () -> WorkshopMachineFeedGameTests::vanillaCookingSetsTheTimeLimit);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
@@ -3570,6 +3578,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_MACHINE_RUN_END_TO_END, environment, structure, 1600, 0);
         registerTest(event, WORKSHOP_MACHINE_RUN_STUCK_CLEARED, environment, structure, 600, 0);
         registerTest(event, WORKSHOP_MACHINE_RUN_BATCH_SAVED, environment, structure, 40, 0);
+        registerTest(event, MACHINE_FEED_COUNTS_ENTRIES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_FEED_TRIES_SIDES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TIME_LIMIT_NOT_MULTIPLIED, environment, structure, 40, 0);
+        registerTest(event, MACHINE_VANILLA_TIME_LIMIT, environment, structure, 40, 0);
     }
 
     /**

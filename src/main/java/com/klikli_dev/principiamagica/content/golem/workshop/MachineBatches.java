@@ -11,17 +11,23 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,9 +36,10 @@ import java.util.UUID;
  * machines. A batch's claim is counted with the golems' claims, and only there: the golem that handed its crafts to the machine no longer claims
  * them, so {@link OrderAccounting} and the stock planning count each result once.
  * <p>
- * A machine is read and fed through its sides, see {@link MachineSide}: ingredients go in through an {@link MachineSide#INPUT} side, results come out
- * through an {@link MachineSide#OUTPUT} side, and a side that is {@link MachineSide#ANY} is used only where the machine has no side of the role. The
- * machine's item capability is read for each side, so a machine is never a storage container, see {@link ContainerAccess}.
+ * A machine is read and fed through its sides, see {@link MachineSide}: ingredients go in through the sides with the {@link MachineSide#INPUT} role,
+ * results come out through the sides with the {@link MachineSide#OUTPUT} role. A role with no side uses the sides that are {@link MachineSide#ANY}.
+ * Every side of the role is tried, and a handler that two sides share is used once. The machine's item capability is read per side, so a machine is
+ * never a storage container, see {@link ContainerAccess}.
  * <p>
  * The poll runs once per server tick, and looks at a machine once every {@link #POLL_TICKS} ticks, staggered per machine, while its chunk is loaded.
  * It never loads a chunk.
@@ -43,6 +50,16 @@ public final class MachineBatches {
      * The ticks between two looks at a machine while its batch runs: about once a second.
      */
     public static final int POLL_TICKS = 20;
+
+    /**
+     * The vanilla cooking time is multiplied by this to give a batch its time limit without new output.
+     */
+    public static final int VANILLA_TIME_FACTOR = 3;
+
+    /**
+     * The least time limit, in seconds, a vanilla cooking recipe gives a batch.
+     */
+    public static final int VANILLA_MIN_SECONDS = 30;
 
     private MachineBatches() {
     }
@@ -97,39 +114,45 @@ public final class MachineBatches {
     }
 
     /**
-     * The item capability of a machine side: the side with the role, or with {@link MachineSide#ANY} if the machine has no side of the role. Empty if
-     * the machine exposes no such side, or the block has no item capability there.
+     * The item handlers of a machine's sides with the role: every side with the role, or, if the machine has no side with the role, every side that
+     * is {@link MachineSide#ANY}. A handler that several sides share is listed once.
      */
-    public static @Nullable ResourceHandler<ItemResource> handlerOf(ServerLevel level, BlockPos machine, Machine data, MachineSide role) {
-        Optional<Direction> side = sideWith(data, role);
-        if (side.isEmpty()) {
-            side = sideWith(data, MachineSide.ANY);
+    public static List<ResourceHandler<ItemResource>> handlersOf(ServerLevel level, BlockPos machine, Machine data, MachineSide role) {
+        List<Direction> sides = sidesWith(data, role);
+        if (sides.isEmpty()) {
+            sides = sidesWith(data, MachineSide.ANY);
         }
-        return side.map(direction -> level.getCapability(Capabilities.Item.BLOCK, machine, direction)).orElse(null);
-    }
 
-    private static Optional<Direction> sideWith(Machine data, MachineSide role) {
-        for (Direction direction : Direction.values()) {
-            if (data.sideOf(direction) == role) {
-                return Optional.of(direction);
+        List<ResourceHandler<ItemResource>> handlers = new ArrayList<>();
+        for (Direction side : sides) {
+            ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, machine, side);
+            if (handler != null && handlers.stream().noneMatch(found -> found == handler)) {
+                handlers.add(handler);
             }
         }
-        return Optional.empty();
+        return handlers;
+    }
+
+    private static List<Direction> sidesWith(Machine data, MachineSide role) {
+        List<Direction> sides = new ArrayList<>();
+        for (Direction direction : Direction.values()) {
+            if (data.sideOf(direction) == role) {
+                sides.add(direction);
+            }
+        }
+        return sides;
     }
 
     /**
-     * @return how many results of the kind the machine's output holds, see {@link #handlerOf} with {@link MachineSide#OUTPUT}
+     * @return how many results of the kind the machine's output holds, over the output handlers, see {@link #handlersOf}
      */
     public static int outputOf(ServerLevel level, BlockPos machine, Machine data, ItemStack result) {
-        ResourceHandler<ItemResource> output = handlerOf(level, machine, data, MachineSide.OUTPUT);
-        if (output == null) {
-            return 0;
-        }
-
         int count = 0;
-        for (int slot = 0; slot < output.size(); slot++) {
-            if (ItemStack.isSameItemSameComponents(output.getResource(slot).toStack(), result)) {
-                count += output.getAmountAsInt(slot);
+        for (ResourceHandler<ItemResource> output : handlersOf(level, machine, data, MachineSide.OUTPUT)) {
+            for (int slot = 0; slot < output.size(); slot++) {
+                if (ItemStack.isSameItemSameComponents(output.getResource(slot).toStack(), result)) {
+                    count += output.getAmountAsInt(slot);
+                }
             }
         }
         return count;
@@ -137,37 +160,20 @@ public final class MachineBatches {
 
     /**
      * Feeds whole crafts of the recipe into the machine's input, from the pouch: as many crafts as the pouch holds ingredients for, up to the wanted
-     * crafts, and only the largest number of crafts that all go in. The insert is one transaction, so a craft that does not fit goes back to the pouch
-     * and nothing is half put in.
+     * crafts, and only the largest number of crafts that all go in. Each side with the input role is tried for the crafts, see {@link #insertAll}.
      *
      * @return the crafts that went into the machine, zero if none fits
      */
     public static int feed(ServerLevel level, BlockPos machine, Machine data, MachineRecipe recipe, CraftPouch pouch, int wanted) {
-        ResourceHandler<ItemResource> input = handlerOf(level, machine, data, MachineSide.INPUT);
-        if (input == null) {
-            return 0;
-        }
-
+        List<ResourceHandler<ItemResource>> inputs = handlersOf(level, machine, data, MachineSide.INPUT);
         for (int crafts = wanted; crafts >= 1; crafts--) {
-            if (!holdsCrafts(pouch, recipe, crafts)) {
+            List<Need> needs = needsOf(recipe, crafts);
+            if (!pouchHolds(pouch, needs)) {
                 continue;
             }
 
-            try (Transaction transaction = Transaction.openRoot()) {
-                boolean all = true;
-                for (MachineRecipe.Input ingredient : recipe.inputs()) {
-                    int needed = ingredient.count() * crafts;
-                    if (input.insert(ItemResource.of(ingredient.item()), needed, transaction) < needed) {
-                        all = false;
-                        break;
-                    }
-                }
-
-                if (all) {
-                    transaction.commit();
-                    for (MachineRecipe.Input ingredient : recipe.inputs()) {
-                        pouch.removeKind(ingredient.item(), ingredient.count() * crafts);
-                    }
+            for (ResourceHandler<ItemResource> input : inputs) {
+                if (insertAll(input, needs, pouch)) {
                     return crafts;
                 }
             }
@@ -175,13 +181,76 @@ public final class MachineBatches {
         return 0;
     }
 
-    private static boolean holdsCrafts(CraftPouch pouch, MachineRecipe recipe, int crafts) {
+    /**
+     * What one kind of ingredient the crafts need, summed over every entry of the recipe that names the kind.
+     *
+     * @param kind   the ingredient, a stack of the kind with its components
+     * @param amount how many of the kind the crafts need
+     */
+    private record Need(ItemStack kind, int amount) {
+    }
+
+    /**
+     * @return the needs of the crafts: one per kind, the entries of the recipe that name the same kind added up
+     */
+    static List<Need> needsOf(MachineRecipe recipe, int crafts) {
+        List<Need> needs = new ArrayList<>();
         for (MachineRecipe.Input ingredient : recipe.inputs()) {
-            if (pouch.count(stack -> ItemStack.isSameItemSameComponents(stack, ingredient.item())) < ingredient.count() * crafts) {
+            int amount = ingredient.count() * crafts;
+            int index = -1;
+            for (int i = 0; i < needs.size() && index < 0; i++) {
+                if (ItemStack.isSameItemSameComponents(needs.get(i).kind(), ingredient.item())) {
+                    index = i;
+                }
+            }
+
+            if (index < 0) {
+                needs.add(new Need(ingredient.item(), amount));
+            } else {
+                needs.set(index, new Need(needs.get(index).kind(), needs.get(index).amount() + amount));
+            }
+        }
+        return needs;
+    }
+
+    private static boolean pouchHolds(CraftPouch pouch, List<Need> needs) {
+        for (Need need : needs) {
+            if (pouch.count(stack -> ItemStack.isSameItemSameComponents(stack, need.kind())) < need.amount()) {
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * Puts every need into the input in one transaction, and takes the same amounts out of the pouch. Nothing is committed unless the machine takes
+     * all of it and the pouch gives up exactly what the machine took; otherwise the insert is rolled back and the pouch keeps what it had.
+     */
+    private static boolean insertAll(ResourceHandler<ItemResource> input, List<Need> needs, CraftPouch pouch) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (Need need : needs) {
+                if (input.insert(ItemResource.of(need.kind()), need.amount(), transaction) < need.amount()) {
+                    return false;
+                }
+            }
+
+            List<Need> taken = new ArrayList<>();
+            for (Need need : needs) {
+                int removed = pouch.removeKind(need.kind(), need.amount());
+                taken.add(new Need(need.kind(), removed));
+                if (removed != need.amount()) {
+                    for (Need back : taken) {
+                        if (back.amount() > 0) {
+                            pouch.insert(back.kind().copyWithCount(back.amount()));
+                        }
+                    }
+                    return false;
+                }
+            }
+
+            transaction.commit();
+            return true;
+        }
     }
 
     /**
@@ -192,24 +261,23 @@ public final class MachineBatches {
      * @return how many results went into the pouch
      */
     public static int collect(ServerLevel level, BlockPos machine, Machine data, ItemStack result, int limit, CraftPouch pouch) {
-        ResourceHandler<ItemResource> output = handlerOf(level, machine, data, MachineSide.OUTPUT);
-        if (output == null) {
-            return 0;
-        }
-
         int want = Math.min(limit, pouch.room(result));
         int moved = 0;
-        try (Transaction transaction = Transaction.openRoot()) {
-            for (int slot = 0; slot < output.size() && moved < want; slot++) {
-                ItemResource resource = output.getResource(slot);
-                if (!ItemStack.isSameItemSameComponents(resource.toStack(), result)) {
-                    continue;
-                }
+        for (ResourceHandler<ItemResource> output : handlersOf(level, machine, data, MachineSide.OUTPUT)) {
+            try (Transaction transaction = Transaction.openRoot()) {
+                int here = 0;
+                for (int slot = 0; slot < output.size() && moved + here < want; slot++) {
+                    ItemResource resource = output.getResource(slot);
+                    if (!ItemStack.isSameItemSameComponents(resource.toStack(), result)) {
+                        continue;
+                    }
 
-                int take = Math.min(output.getAmountAsInt(slot), want - moved);
-                moved += output.extract(slot, resource, take, transaction);
+                    int take = Math.min(output.getAmountAsInt(slot), want - moved - here);
+                    here += output.extract(slot, resource, take, transaction);
+                }
+                transaction.commit();
+                moved += here;
             }
-            transaction.commit();
         }
 
         if (moved > 0) {
@@ -247,8 +315,7 @@ public final class MachineBatches {
         }
 
         int taken = 0;
-        ResourceHandler<ItemResource> input = handlerOf(level, machine, marked.get(), MachineSide.INPUT);
-        if (input != null) {
+        for (ResourceHandler<ItemResource> input : handlersOf(level, machine, marked.get(), MachineSide.INPUT)) {
             for (int slot = 0; slot < input.size(); slot++) {
                 ItemResource resource = input.getResource(slot);
                 if (resource.toStack().isEmpty()) {
@@ -270,6 +337,56 @@ public final class MachineBatches {
 
         int inside = outputOf(level, machine, marked.get(), batch.get().recipe().result());
         return Optional.of(new Cleared(taken, inside));
+    }
+
+    /**
+     * The recipe a batch runs with: the recipe as the tablet names it, with a time limit if it has none. A cooking recipe of the furnace kinds gets the
+     * vanilla cooking time, see {@link #vanillaTimeLimit}.
+     */
+    public static MachineRecipe batchRecipe(ServerLevel level, MachineRecipe recipe) {
+        if (recipe.timeLimit().isPresent()) {
+            return recipe;
+        }
+
+        return vanillaTimeLimit(level, recipe)
+                .map(seconds -> new MachineRecipe(recipe.block(), recipe.inputs(), recipe.result(), Optional.of(seconds), recipe.tied()))
+                .orElse(recipe);
+    }
+
+    /**
+     * The time limit in seconds that a vanilla cooking recipe gives a batch: its cooking time times {@link #VANILLA_TIME_FACTOR}, at least
+     * {@link #VANILLA_MIN_SECONDS}. Empty if the machine is not a vanilla cooker, or no vanilla recipe of its first input is there.
+     */
+    public static Optional<Integer> vanillaTimeLimit(ServerLevel level, MachineRecipe recipe) {
+        if (recipe.inputs().isEmpty()) {
+            return Optional.empty();
+        }
+
+        SingleRecipeInput input = new SingleRecipeInput(recipe.inputs().get(0).item().copyWithCount(1));
+        Optional<RecipeHolder<?>> holder = cookingOf(level, recipe.block(), input);
+        if (holder.isEmpty() || !(holder.get().value() instanceof AbstractCookingRecipe cooking)) {
+            return Optional.empty();
+        }
+
+        int ticks = cooking.cookingTime() * VANILLA_TIME_FACTOR;
+        return Optional.of(Math.max(VANILLA_MIN_SECONDS, ticks / 20));
+    }
+
+    /**
+     * @return the vanilla cooking recipe of the block's kind for the input: smelting in a furnace, blasting in a blast furnace, smoking in a smoker.
+     * Empty for any other block, or if the input has no such recipe.
+     */
+    private static Optional<RecipeHolder<?>> cookingOf(ServerLevel level, Identifier block, SingleRecipeInput input) {
+        if (block.equals(Identifier.fromNamespaceAndPath("minecraft", "furnace"))) {
+            return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level).map(holder -> holder);
+        }
+        if (block.equals(Identifier.fromNamespaceAndPath("minecraft", "blast_furnace"))) {
+            return level.recipeAccess().getRecipeFor(RecipeType.BLASTING, input, level).map(holder -> holder);
+        }
+        if (block.equals(Identifier.fromNamespaceAndPath("minecraft", "smoker"))) {
+            return level.recipeAccess().getRecipeFor(RecipeType.SMOKING, input, level).map(holder -> holder);
+        }
+        return Optional.empty();
     }
 
     /**
