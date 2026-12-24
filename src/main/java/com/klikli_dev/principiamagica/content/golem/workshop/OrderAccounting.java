@@ -82,12 +82,13 @@ public final class OrderAccounting {
      * @return how many of the order's results the golems of the workshop's storage claim right now, in all their runs
      */
     public static int claimed(ServerLevel level, Workshop workshop, UUID order) {
+        // A machine batch claims its results from the moment the golem handed its crafts over, see MachineBatches
+        int total = MachineBatches.claimedForOrder(level, workshop.id(), order);
         Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
         if (storage.isEmpty()) {
-            return 0;
+            return total;
         }
 
-        int total = 0;
         for (Map.Entry<UUID, CraftClaim> entry : SharedStorages.of(level).claims(storage.get()).entrySet()) {
             if (entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)) {
                 total += entry.getValue().remaining();
@@ -97,15 +98,16 @@ public final class OrderAccounting {
     }
 
     /**
-     * @return how many of the order's results the golems of the workshop's storage claim, except the golem's own claim
+     * @return how many of the order's results the golems of the workshop's storage claim, except the golem's own claim. The batches of the workshop
+     * are never the golem's own, so they always count.
      */
     public static int claimedByOthers(ServerLevel level, Workshop workshop, UUID order, UUID golem) {
+        int total = MachineBatches.claimedForOrder(level, workshop.id(), order);
         Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
         if (storage.isEmpty()) {
-            return 0;
+            return total;
         }
 
-        int total = 0;
         for (Map.Entry<UUID, CraftClaim> entry : SharedStorages.of(level).claims(storage.get()).entrySet()) {
             if (!entry.getKey().equals(golem) && entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)) {
                 total += entry.getValue().remaining();

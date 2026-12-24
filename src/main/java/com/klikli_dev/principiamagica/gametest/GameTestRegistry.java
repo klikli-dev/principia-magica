@@ -1750,6 +1750,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_tablet_carries_form", () -> MachineRecipeGameTests::tabletCarriesTheMachineForm);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_SHELF_HOLDS_TABLET =
             TEST_FUNCTIONS.register("machine_shelf_holds_tablet", () -> MachineRecipeGameTests::shelfHoldsMachineTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_SAVES_WITH_WORKSHOP =
+            TEST_FUNCTIONS.register("batch_saves_with_workshop", () -> WorkshopBatchGameTests::batchSavesWithItsWorkshop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_WORKSHOP_LIST_LOADS =
+            TEST_FUNCTIONS.register("batch_workshop_list_loads", () -> WorkshopBatchGameTests::workshopListFromBeforeBatchesLoads);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_CLAIM_COUNTED_ONCE =
+            TEST_FUNCTIONS.register("batch_claim_counted_once", () -> WorkshopBatchGameTests::batchClaimIsCountedOnce);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_ONLY_OWNER_CONNECTS =
             TEST_FUNCTIONS.register("workshop_link_only_owner_connects", () -> WorkshopLinkGameTests::onlyTheOwnerConnectsAndLinks);
@@ -3428,6 +3434,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_RECIPE_ONLY_MACHINE_BLOCKS, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_CARRIES_FORM, environment, structure, 40, 0);
         registerTest(event, MACHINE_SHELF_HOLDS_TABLET, environment, structure, 40, 0);
+        registerTest(event, BATCH_SAVES_WITH_WORKSHOP, environment, structure, 40, 0);
+        registerTest(event, BATCH_WORKSHOP_LIST_LOADS, environment, structure, 40, 0);
+        registerTest(event, BATCH_CLAIM_COUNTED_ONCE, environment, structure, 200, 0);
         registerTest(event, WORKSHOP_LINK_ONLY_OWNER_CONNECTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_OTHER_DIMENSION_LINKS_REFUSED, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_SHELF_IS_NEVER_A_CONTAINER, environment, structure, 40, 0);

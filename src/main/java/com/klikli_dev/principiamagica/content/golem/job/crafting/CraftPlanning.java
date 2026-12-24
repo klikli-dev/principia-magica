@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
@@ -211,12 +212,15 @@ public final class CraftPlanning {
      * @return how many of the kind the other golems of the golem's shared storage claim for the container. Zero for a golem that is not shared.
      */
     public static int claimedByOthers(ServerLevel level, GolemEntity golem, BlockPos container, ItemStack kind) {
+        // The machine batches of the golem's workshop are nobody's run: they always count, see MachineBatches
+        int total = WorkshopBoards.boardWorkshopOf(level, golem)
+                .map(workshop -> MachineBatches.claimedForStock(level, workshop.id(), container, kind))
+                .orElse(0);
         Optional<UUID> storage = golem.sharedStorage();
         if (storage.isEmpty()) {
-            return 0;
+            return total;
         }
 
-        int total = 0;
         for (Map.Entry<UUID, CraftClaim> entry : SharedStorages.of(level).claims(storage.get()).entrySet()) {
             CraftClaim claim = entry.getValue();
             if (!entry.getKey().equals(golem.getUUID()) && claim.container().equals(container) && StorageItems.sameKind(claim.result(), kind)) {

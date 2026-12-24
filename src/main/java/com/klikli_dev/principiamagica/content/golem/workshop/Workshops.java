@@ -9,6 +9,9 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Encoder;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
@@ -28,12 +31,13 @@ import java.util.UUID;
 import java.util.function.UnaryOperator;
 
 /**
- * The workshops of the server, keyed by workshop id, see {@link Workshop}. Stored once for the whole server, in the overworld's saved data.
+ * The workshops of the server, keyed by workshop id, see {@link Workshop}, and the machine batches running in them, see {@link MachineBatch}. Stored
+ * once for the whole server, in the overworld's saved data.
  * <p>
  * Kept apart from the shared storages: a storage is deleted with its last golem, but a workshop keeps its board, its orders and its parts
- * until the board itself is broken.
+ * until the board itself is broken. A batch is kept here too, so it outlives the golem that put the crafts into its machine.
  * <p>
- * Saved as a list of workshops: the map keys are ids, and saved map keys must be strings.
+ * Saved as a list of workshops, with the batches beside them. The saved form before batches existed is the plain list of workshops, and still loads.
  */
 public class Workshops extends SavedData {
 
@@ -42,9 +46,43 @@ public class Workshops extends SavedData {
      */
     public static final int MAX_WORKSHOPS = 1024;
 
-    public static final Codec<Workshops> CODEC = Workshop.CODEC.listOf()
-            .validate(list -> list.size() > MAX_WORKSHOPS ? DataResult.error(() -> "Too many workshops") : DataResult.success(list))
-            .xmap(Workshops::fromList, Workshops::toList);
+    /**
+     * The most machine batches a save may hold: at most one per machine, and a workshop links at most {@link Workshop#MAX_PARTS} parts.
+     */
+    public static final int MAX_BATCHES = MAX_WORKSHOPS * Workshop.MAX_PARTS;
+
+    private static final Codec<List<Workshop>> WORKSHOP_LIST = Workshop.CODEC.listOf()
+            .validate(list -> list.size() > MAX_WORKSHOPS ? DataResult.error(() -> "Too many workshops") : DataResult.success(list));
+
+    /**
+     * The form with batches: the workshops and their batches, in one compound.
+     */
+    private static final Codec<Workshops> WITH_BATCHES = RecordCodecBuilder.create(instance -> instance.group(
+            WORKSHOP_LIST.fieldOf("workshops").forGetter(Workshops::toList),
+            MachineBatch.CODEC.listOf()
+                    .validate(list -> list.size() > MAX_BATCHES ? DataResult.error(() -> "Too many machine batches") : DataResult.success(list))
+                    .optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList)
+    ).apply(instance, Workshops::fromSaved));
+
+    /**
+     * The form without batches: the plain list of workshops, as it was saved before batches existed. Written whenever no batch runs, so a save with no
+     * batch is the same as before.
+     */
+    private static final Codec<Workshops> WITHOUT_BATCHES = WORKSHOP_LIST.xmap(Workshops::fromList, Workshops::toList);
+
+    /**
+     * Writes the plain list when no batch runs, and the compound with the batches otherwise. Reads either form.
+     */
+    private static final Encoder<Workshops> ENCODER = new Encoder<>() {
+        @Override
+        public <T> DataResult<T> encode(Workshops data, DynamicOps<T> ops, T prefix) {
+            return data.batches.isEmpty()
+                    ? WITHOUT_BATCHES.encode(data, ops, prefix)
+                    : WITH_BATCHES.encode(data, ops, prefix);
+        }
+    };
+
+    public static final Codec<Workshops> CODEC = Codec.of(ENCODER, Codec.withAlternative(WITHOUT_BATCHES, WITH_BATCHES));
 
     public static final SavedDataType<Workshops> TYPE = new SavedDataType<>(
             PrincipiaMagica.loc("workshops"),
@@ -54,6 +92,11 @@ public class Workshops extends SavedData {
     );
 
     private final Map<UUID, Workshop> workshops = new LinkedHashMap<>();
+
+    /**
+     * The machine batches, by the position of their machine. One batch per machine: a machine takes a batch only when it is free.
+     */
+    private final Map<GlobalPos, MachineBatch> batches = new LinkedHashMap<>();
 
     /**
      * The linked parts of all workshops, by the dimension of their board and their position. Rebuilt on every change of a workshop, so
@@ -102,6 +145,27 @@ public class Workshops extends SavedData {
     }
 
     /**
+     * @return the batch running in the machine at the position, if one is
+     */
+    public Optional<MachineBatch> batchAt(GlobalPos machine) {
+        return Optional.ofNullable(this.batches.get(machine));
+    }
+
+    /**
+     * @return the batches of the workshop, in the order they started
+     */
+    public List<MachineBatch> batchesOf(UUID workshop) {
+        return this.batches.values().stream().filter(batch -> batch.workshop().equals(workshop)).toList();
+    }
+
+    /**
+     * @return a copy of all batches of the server, in the order they started
+     */
+    public List<MachineBatch> allBatches() {
+        return List.copyOf(this.batches.values());
+    }
+
+    /**
      * Stores the workshop under its id, replacing the one it had. Only marks the data dirty when the workshop changed.
      */
     public void put(Workshop workshop) {
@@ -127,10 +191,37 @@ public class Workshops extends SavedData {
     }
 
     /**
-     * Removes the workshop. Its orders go with it; the caller ends the golems' runs for them first.
+     * Stores the batch at its machine's position, replacing the batch there. Wakes the workshop, since a batch is a place a golem may collect from or
+     * a machine a golem may not use.
+     */
+    public void putBatch(MachineBatch batch) {
+        MachineBatch previous = this.batches.put(batch.machine(), batch);
+        if (!batch.equals(previous)) {
+            this.setDirty();
+            RunChooser.wakeWorkshop(batch.workshop());
+            BoardSnapshots.markChanged(batch.workshop());
+        }
+    }
+
+    /**
+     * Removes the batch at the machine's position. Does nothing if none runs there.
+     */
+    public void removeBatch(GlobalPos machine) {
+        MachineBatch removed = this.batches.remove(machine);
+        if (removed != null) {
+            this.setDirty();
+            RunChooser.wakeWorkshop(removed.workshop());
+            BoardSnapshots.markChanged(removed.workshop());
+        }
+    }
+
+    /**
+     * Removes the workshop. Its orders go with it; the caller ends the golems' runs for them first. Its machine batches go with it too: the caller
+     * takes out what the machines still give back first, see {@link MachineBatches}.
      */
     public void remove(UUID id) {
         if (this.workshops.remove(id) != null) {
+            this.batches.values().removeIf(batch -> batch.workshop().equals(id));
             this.rebuildLinkedParts();
             RunChooser.forgetWorkshop(id);
             this.setDirty();
@@ -154,10 +245,21 @@ public class Workshops extends SavedData {
         }
     }
 
+    private List<MachineBatch> batchList() {
+        return List.copyOf(this.batches.values());
+    }
+
     private static Workshops fromList(List<Workshop> list) {
+        return fromSaved(list, List.of());
+    }
+
+    private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches) {
         Workshops data = new Workshops();
         for (Workshop workshop : list) {
             data.workshops.putIfAbsent(workshop.id(), workshop);
+        }
+        for (MachineBatch batch : savedBatches) {
+            data.batches.putIfAbsent(batch.machine(), batch);
         }
         data.rebuildLinkedParts();
         return data;
