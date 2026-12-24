@@ -1017,6 +1017,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.hint.clear_workshop", "%s: clear the workshop selection");
         this.add("hud.principiamagica.stylus.hint.connect_board", "%s: connect or disconnect the golem to this board");
         this.add("hud.principiamagica.stylus.hint.toggle_part", "%s: link or unlink this part to the golem's workshop");
+        this.add("hud.principiamagica.stylus.hint.toggle_part_of_workshop", "%s: link or unlink this part to the selected workshop");
         this.add("hud.principiamagica.libation.empty", "Empty");
 this.add("hud.principiamagica.vessel.processing", "Processing: %s%%");
 this.add("hud.principiamagica.vessel.processed", "Processed, empties to run again");
@@ -1198,6 +1199,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.full", "The workshop has the maximum of %d parts");
         this.add("message.principiamagica.stylus.no_golem_selected", "Select a golem first by right-clicking it");
         this.add("message.principiamagica.stylus.golem_not_found", "The selected golem is not nearby");
+        this.add("message.principiamagica.stylus.workshop_gone", "The selected workshop is gone");
         this.add("message.principiamagica.stylus.selected", "Golem selected");
         this.add("message.principiamagica.stylus.deselected", "Golem deselected");
         this.add("message.principiamagica.stylus.cleared", "Cleared selection");

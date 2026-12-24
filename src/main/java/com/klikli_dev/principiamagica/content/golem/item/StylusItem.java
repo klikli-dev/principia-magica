@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.item;
 import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
@@ -121,6 +122,12 @@ public class StylusItem extends Item {
             WorkshopSelection.toggle(serverLevel, player, stack, clicked);
             return InteractionResult.SUCCESS;
         }
+        // A workshop part with no golem selected acts for the workshop the stylus has selected, see StylusWorkshopInteraction
+        if (!golemSelected && WorkshopParts.isPart(serverLevel.getBlockState(clicked))) {
+            StylusWorkshopInteraction.partWithoutGolem(serverLevel, player, stack, clicked);
+            return InteractionResult.SUCCESS;
+        }
+
         if (!golemSelected) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_golem_selected"));
@@ -273,7 +280,9 @@ public class StylusItem extends Item {
         boolean golemSelected = stack.has(DataComponentRegistry.STYLUS_SELECTION.get());
         boolean boardWithWorkshop = event.getLevel().getBlockEntity(event.getPos()) instanceof OrderBoardBlockEntity board
                 && board.workshop().isPresent();
-        if (golemSelected || boardWithWorkshop) {
+        // A part is a stylus click whatever is selected: a tablet shelf neither takes a tablet nor opens for it
+        boolean part = WorkshopParts.isPart(event.getLevel().getBlockState(event.getPos()));
+        if (golemSelected || boardWithWorkshop || part) {
             event.setUseBlock(TriState.FALSE);
         }
     }

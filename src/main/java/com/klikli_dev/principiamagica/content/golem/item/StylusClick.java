@@ -42,7 +42,9 @@ public final class StylusClick {
         /** A golem selected on a board: the click connects its group to the board, or disconnects it. */
         CONNECT_BOARD,
         /** A golem selected on a part: the click links the part to the golem's workshop, or unlinks it. */
-        TOGGLE_PART
+        TOGGLE_PART,
+        /** No golem selected, the stylus's workshop selected on a part: the click links the part to that workshop, or unlinks it. */
+        TOGGLE_PART_OF_WORKSHOP
     }
 
     private StylusClick() {
@@ -65,11 +67,15 @@ public final class StylusClick {
     }
 
     /**
-     * @param golemSelected whether a golem is selected on the stylus
-     * @return the hint of a workshop part: without a golem the click fails, so the hint asks for one
+     * @param golemSelected    whether a golem is selected on the stylus; a golem's workshop wins over the selected workshop
+     * @param workshopSelected whether the stylus has a workshop selected
+     * @return the hint of a workshop part: with neither a golem nor a workshop the click says the part is not in one, so the hint asks for a golem
      */
-    public static TargetHint partHint(boolean golemSelected) {
-        return golemSelected ? TargetHint.TOGGLE_PART : TargetHint.SELECT_GOLEM;
+    public static TargetHint partHint(boolean golemSelected, boolean workshopSelected) {
+        if (golemSelected) {
+            return TargetHint.TOGGLE_PART;
+        }
+        return workshopSelected ? TargetHint.TOGGLE_PART_OF_WORKSHOP : TargetHint.SELECT_GOLEM;
     }
 
     /**

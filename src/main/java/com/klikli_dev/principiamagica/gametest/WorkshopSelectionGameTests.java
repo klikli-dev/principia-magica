@@ -228,8 +228,11 @@ public class WorkshopSelectionGameTests {
                 "With a golem selected the click connects it to the board");
         helper.assertTrue(StylusClick.boardHint(true, false, false) == StylusClick.TargetHint.CONNECT_BOARD,
                 "With a golem selected the click connects it even to a board with no workshop yet");
-        helper.assertTrue(StylusClick.partHint(false) == StylusClick.TargetHint.SELECT_GOLEM, "A part asks for a golem without one");
-        helper.assertTrue(StylusClick.partHint(true) == StylusClick.TargetHint.TOGGLE_PART, "With a golem the click links the part");
+        helper.assertTrue(StylusClick.partHint(false, false) == StylusClick.TargetHint.SELECT_GOLEM, "A part asks for a golem or a workshop without either");
+        helper.assertTrue(StylusClick.partHint(false, true) == StylusClick.TargetHint.TOGGLE_PART_OF_WORKSHOP,
+                "With a workshop selected the click links the part to it");
+        helper.assertTrue(StylusClick.partHint(true, false) == StylusClick.TargetHint.TOGGLE_PART, "With a golem the click links the part");
+        helper.assertTrue(StylusClick.partHint(true, true) == StylusClick.TargetHint.TOGGLE_PART, "With a golem and a workshop the golem's workshop wins");
         helper.succeed();
     }
 

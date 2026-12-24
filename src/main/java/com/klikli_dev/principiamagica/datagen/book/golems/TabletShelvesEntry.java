@@ -22,7 +22,7 @@ public class TabletShelvesEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the House of Life");
-        this.notebookPage("notebook", "A tablet shelf holds recipe tablets for a whole workshop. Right-click it with a recipe tablet to put the tablet in a free slot. Right-click it with an empty hand to take a tablet back. With a Stylus and a workshop golem selected, click the shelf to link it to the workshop as a part.");
+        this.notebookPage("notebook", "A tablet shelf holds recipe tablets for a whole workshop. Right-click it with a recipe tablet to put the tablet in a free slot. Right-click it with an empty hand to take a tablet back. With a Stylus, click the shelf to link it to a workshop as a part, and click it again to unlink it. The Stylus acts for the workshop of the golem it has selected, or else for the workshop it has selected by right-clicking the board with no golem selected.");
         this.notebookPage("order", "The shelf's tablets are used for orders and for the golems' work alike. Each tablet keeps its own recipe, so three tablets teach three recipes. A shelf that is not loaded is left out until it loads again. Breaking the shelf drops its tablets.");
     }
 

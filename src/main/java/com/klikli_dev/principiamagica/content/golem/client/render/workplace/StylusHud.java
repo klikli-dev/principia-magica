@@ -116,6 +116,7 @@ public final class StylusHud {
             case CLEAR_WORKSHOP -> "hud.principiamagica.stylus.hint.clear_workshop";
             case CONNECT_BOARD -> "hud.principiamagica.stylus.hint.connect_board";
             case TOGGLE_PART -> "hud.principiamagica.stylus.hint.toggle_part";
+            case TOGGLE_PART_OF_WORKSHOP -> "hud.principiamagica.stylus.hint.toggle_part_of_workshop";
         };
         return neutral(Component.translatable(key, KeyCombo.RIGHT_CLICK.component()));
     }
@@ -138,7 +139,7 @@ public final class StylusHud {
                 return List.of(workshopHint(StylusClick.boardHint(golem != null, workshop.isPresent(), selectedHere)));
             }
             if (WorkshopParts.isPart(state)) {
-                return List.of(workshopHint(StylusClick.partHint(golem != null)));
+                return List.of(workshopHint(StylusClick.partHint(golem != null, stylus.has(DataComponentRegistry.STYLUS_WORKSHOP.get()))));
             }
         }
 

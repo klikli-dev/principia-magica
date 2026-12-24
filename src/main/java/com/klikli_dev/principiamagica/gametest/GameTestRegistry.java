@@ -1877,6 +1877,27 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_DOUBLE_CHEST =
             TEST_FUNCTIONS.register("stall_double_chest_other_half", () -> WorkshopChooseGameTests::stallDoubleChestOtherHalf);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_LINKS =
+            TEST_FUNCTIONS.register("stylus_part_links_through_workshop", () -> StylusPartGameTests::partLinksAndUnlinksThroughSelectedWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_STRANGER =
+            TEST_FUNCTIONS.register("stylus_part_stranger_refused", () -> StylusPartGameTests::strangerIsRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_FAR =
+            TEST_FUNCTIONS.register("stylus_part_far_and_other_dimension", () -> StylusPartGameTests::farPartAndOtherDimensionAreRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_GONE =
+            TEST_FUNCTIONS.register("stylus_part_gone_workshop_clears", () -> StylusPartGameTests::goneWorkshopClearsTheSelection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_SHELF =
+            TEST_FUNCTIONS.register("stylus_part_shelf_not_used", () -> StylusPartGameTests::shelfIsNotUsedByTheClick);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_HINTS =
+            TEST_FUNCTIONS.register("stylus_part_hint_table", () -> StylusPartGameTests::partHintTable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_SHARED =
+            TEST_FUNCTIONS.register("stylus_part_golem_and_workshop_share", () -> StylusPartGameTests::golemAndWorkshopShareTheRule);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AUTO_SEAL_MOVES_DELIVERY =
             TEST_FUNCTIONS.register("auto_seal_change_moves_delivery", () -> AutomaticDeliveryGameTests::sealChangeMidRunMovesDeliveryToAnotherPlace);
 
@@ -3396,6 +3417,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CLAIMS_BALANCED_AFTER_RESTORE, environment, structure, 1000, 0);
         registerTest(event, AUTO_SEAL_MOVES_DELIVERY, environment, structure, 900, 0);
         registerTest(event, AUTO_SEAL_RETURNS_TO_STORAGE, environment, structure, 900, 0);
+        registerTest(event, STYLUS_PART_LINKS, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_STRANGER, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_FAR, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_GONE, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_SHELF, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_HINTS, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_SHARED, environment, structure, 120, 0);
         registerTest(event, STALL_SORTED_WITHOUT_ITEM, environment, structure, 600, 0);
         registerTest(event, STALL_SORTED_REFUSING_SEAL, environment, structure, 600, 0);
         registerTest(event, STALL_SORTED_HOLDING_ITEM, environment, structure, 600, 0);
