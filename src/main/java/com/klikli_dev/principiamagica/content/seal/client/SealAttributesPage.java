@@ -112,14 +112,14 @@ final class SealAttributesPage extends SealPage {
         SealChoice choice = this.add(new SealChoice(this.x(SealLayout.DISPLAY_CHOICE.x()), this.y(SealLayout.DISPLAY_CHOICE.y()),
                 SealLayout.DISPLAY_CHOICE.width(), SealLayout.DISPLAY_CHOICE.height(), picked, GuiStyles.sprite("icon_contents"),
                 Component.translatable("gui.principiamagica.seal.display.title"), screen::openDisplayChooser));
-        choice.explain(displayTooltip(picked));
+        choice.explain(displayTooltip(picked, screen.isHeld()));
     }
 
     /**
-     * The display button's tooltip: its title, what the seal shows now, and how to change it.
+     * The display button's tooltip: its title, what the seal shows now, and how to change it. A held seal shows its container once it is placed.
      */
-    private static Component displayTooltip(ItemStack picked) {
-        Component shown = picked.isEmpty() ? Component.translatable("gui.principiamagica.seal.display.shows_container") : picked.getHoverName();
+    private static Component displayTooltip(ItemStack picked, boolean held) {
+        Component shown = picked.isEmpty() ? Component.translatable(SealDisplayWording.shownKey(held)) : picked.getHoverName();
         return Component.empty()
                 .append(Component.translatable("gui.principiamagica.seal.display.title").withStyle(ChatFormatting.BOLD))
                 .append(Component.literal("\n"))
@@ -249,7 +249,7 @@ final class SealAttributesPage extends SealPage {
         int gridY = this.y(grid.y());
         SealItemGrid items = screen.keepScrolling(SealScreen.Scrolling.CHOOSER, gridX, gridY, () -> new SealItemGrid(gridX, gridY,
                 SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> {
-                }));
+                }, Component.translatable(SealDisplayWording.clearKey(screen.isHeld()))));
         // The kept grid keeps its scroll, but takes the current pick and highlight with every build.
         items.setOnPick(stack -> this.send(new SealAction(SealAction.Kind.SET_DISPLAY, 0, 0,
                 ItemStack.isSameItemSameComponents(stack, shown) ? ItemStack.EMPTY : stack)));

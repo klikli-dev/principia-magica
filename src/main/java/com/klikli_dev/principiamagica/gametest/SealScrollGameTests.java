@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -79,7 +80,7 @@ public class SealScrollGameTests {
      */
     public static void itemGridPicksWhenTheScreenDispatchesTheClick(GameTestHelper helper) {
         List<ItemStack> picked = new ArrayList<>();
-        SealItemGrid grid = new SealItemGrid(10, 10, SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, picked::add);
+        SealItemGrid grid = new SealItemGrid(10, 10, SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, picked::add, Component.empty());
         grid.setEntries(items(3));
         List<GuiEventListener> children = new ArrayList<>(grid.widgets());
 
@@ -116,7 +117,7 @@ public class SealScrollGameTests {
 
     private static SealItemGrid grid(int x, int y) {
         return new SealItemGrid(x, y, SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> {
-        });
+        }, Component.empty());
     }
 
     private static List<ItemStack> items(int count) {

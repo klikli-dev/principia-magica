@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 import com.klikli_dev.codedefinedgui.api.widget.ToggleSwitch;
 import com.klikli_dev.principiamagica.client.gui.ToggleRow;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.client.SealDisplayWording;
 import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.gui.Font;
@@ -88,6 +89,32 @@ public class SealFontGameTests {
         int width = width(advances, "Display settings");
         LOGGER.info("SEAL FONT calibration: 'Display settings' measures {} pixels", width);
         helper.assertTrue(width == 79, "The font widths should measure 'Display settings' as 79 pixels in the default font, they give " + width);
+        helper.succeed();
+    }
+
+    /**
+     * A held seal has no container until it is placed, so its display texts say that the container shows once it is placed. A placed seal's texts
+     * do not say so, and the keys the chooser picks from are in the English language file.
+     */
+    public static void sealHeldDisplayWordingSaysOnceTheSealIsPlaced(GameTestHelper helper) {
+        Map<String, String> lang = lang(helper);
+        String heldShown = lang.get(SealDisplayWording.shownKey(true));
+        String heldClear = lang.get(SealDisplayWording.clearKey(true));
+        String placedShown = lang.get(SealDisplayWording.shownKey(false));
+        String placedClear = lang.get(SealDisplayWording.clearKey(false));
+        helper.assertTrue("Shows what the container holds once placed".equals(heldShown),
+                "A held seal's display should say what it shows once placed, it says " + heldShown);
+        helper.assertTrue(heldClear != null && heldClear.contains("once placed"),
+                "A held seal's clear line should say the container shows once placed, it says " + heldClear);
+        helper.assertTrue(placedShown != null && !placedShown.contains("once placed"),
+                "A placed seal's display should not say once placed, it says " + placedShown);
+        helper.assertTrue(placedClear != null && !placedClear.contains("once placed"),
+                "A placed seal's clear line should not say once placed, it says " + placedClear);
+        String itemContents = lang.get("tooltip.principiamagica.clay_seal.contents.held");
+        helper.assertTrue(itemContents != null && itemContents.contains("once placed"),
+                "The item's contents line should say the container shows once placed, it says " + itemContents);
+        helper.assertTrue(!lang.get("tooltip.principiamagica.clay_seal.contents").contains("once placed"),
+                "Jade's contents line for a placed seal should not say once placed");
         helper.succeed();
     }
 

@@ -543,16 +543,22 @@ public class SealSettingsGameTests {
      * option when it is on. A mode without entries or rules falls back to Contents, which is what the seal does.
      */
     public static void sealTooltipShowsConfiguration(GameTestHelper helper) {
+        // The item's tooltip: an item is not placed, so its contents line says the container shows once it is placed.
         List<Component> contents = SealText.lines(SealConfig.DEFAULT);
-        helper.assertTrue(contents.size() == 1 && keyOf(contents.get(0)).equals("tooltip.principiamagica.clay_seal.contents"),
-                "A default seal should say it shows its contents, lines are " + contents);
+        helper.assertTrue(contents.size() == 1 && keyOf(contents.get(0)).equals("tooltip.principiamagica.clay_seal.contents.held"),
+                "A default seal item should say it shows its contents once placed, lines are " + contents);
 
         helper.assertTrue(keyOf(SealText.lines(SealConfig.DEFAULT.withMode(SealMode.ITEMS)).get(0))
-                        .equals("tooltip.principiamagica.clay_seal.contents"),
+                        .equals("tooltip.principiamagica.clay_seal.contents.held"),
                 "Items without entries should fall back to the contents line");
         helper.assertTrue(keyOf(SealText.lines(SealConfig.DEFAULT.withMode(SealMode.ATTRIBUTES)).get(0))
-                        .equals("tooltip.principiamagica.clay_seal.contents"),
+                        .equals("tooltip.principiamagica.clay_seal.contents.held"),
                 "Attributes without rules should fall back to the contents line");
+
+        // Jade's line for a placed seal, which shows its container now.
+        helper.assertTrue(keyOf(SealText.lines(false, SealMode.ITEMS, 0, false, false, true).get(0))
+                        .equals("tooltip.principiamagica.clay_seal.contents"),
+                "A placed seal without filters should say it shows its contents");
 
         SealConfig items = SealGameTests.itemsConfig(Items.COBBLESTONE, Items.DIRT);
         List<Component> itemLines = SealText.lines(items);

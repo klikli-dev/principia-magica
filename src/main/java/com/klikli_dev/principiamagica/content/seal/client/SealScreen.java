@@ -203,6 +203,13 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     /**
      * Opens the display chooser with its search focused, at the end of the search text.
      */
+    /**
+     * @return whether the seal is in the player's hand, which has no container until the seal is placed
+     */
+    boolean isHeld() {
+        return this.menu.target() instanceof SealTarget.Held;
+    }
+
     void openDisplayChooser() {
         this.update(state -> {
             state.displayChooser = true;

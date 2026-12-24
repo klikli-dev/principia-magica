@@ -25,7 +25,7 @@ public final class SealText {
      */
     public static List<Component> lines(SealConfig config) {
         return lines(config.filters(), config.mode(), count(config), config.items().mode() == ListFilterMode.DENY,
-                config.items().respectDataComponents());
+                config.items().respectDataComponents(), false);
     }
 
     /**
@@ -50,12 +50,14 @@ public final class SealText {
      * @param count    the number {@link #count} gives
      * @param deny     whether the Items filter denies its entries instead of allowing them
      * @param respectData whether the Items filter matches the data components of its entries
+     * @param placed      whether the seal is placed, so that it shows its container now; an item is not placed, and shows its container once it is
      * @return the lines, one per fact
      */
-    public static List<Component> lines(boolean filters, SealMode mode, int count, boolean deny, boolean respectData) {
+    public static List<Component> lines(boolean filters, SealMode mode, int count, boolean deny, boolean respectData, boolean placed) {
         List<Component> lines = new ArrayList<>();
         if (!filters) {
-            lines.add(Component.translatable("tooltip.principiamagica.clay_seal.contents").withStyle(ChatFormatting.GRAY));
+            String key = placed ? "tooltip.principiamagica.clay_seal.contents" : "tooltip.principiamagica.clay_seal.contents.held";
+            lines.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
             return lines;
         }
 

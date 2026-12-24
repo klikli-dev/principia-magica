@@ -43,6 +43,7 @@ public final class SealItemGrid extends AbstractWidget {
     private final int rows;
     private final List<Cell> cells;
     private Consumer<ItemStack> onPick;
+    private final Component clearLine;
     private List<ItemStack> entries = List.of();
     private Predicate<ItemStack> highlighted = stack -> false;
     private @Nullable Component message;
@@ -56,13 +57,15 @@ public final class SealItemGrid extends AbstractWidget {
      * @param y       the top edge of the cells
      * @param columns the cells per row
      * @param rows    the rows in view
-     * @param onPick  what a click on an item does, with a copy of the item
+     * @param onPick    what a click on an item does, with a copy of the item
+     * @param clearLine the grey line under the name of the selected item, which says what a second click does
      */
-    public SealItemGrid(int x, int y, int columns, int rows, Consumer<ItemStack> onPick) {
+    public SealItemGrid(int x, int y, int columns, int rows, Consumer<ItemStack> onPick, Component clearLine) {
         super(x, y, columns * SealLayout.SLOT + GAP + BAR_WIDTH, rows * SealLayout.SLOT, Component.empty());
         this.columns = columns;
         this.rows = rows;
         this.onPick = onPick;
+        this.clearLine = clearLine;
         this.cells = new ArrayList<>();
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
@@ -148,7 +151,7 @@ public final class SealItemGrid extends AbstractWidget {
         for (int index = 0; index < this.cells.size(); index++) {
             int entry = (this.firstRow * this.columns) + index;
             ItemStack stack = entry < this.entries.size() ? this.entries.get(entry) : ItemStack.EMPTY;
-            this.cells.get(index).show(stack, !stack.isEmpty() && this.highlighted.test(stack));
+            this.cells.get(index).show(stack, !stack.isEmpty() && this.highlighted.test(stack), this.clearLine);
         }
     }
 
@@ -299,13 +302,13 @@ public final class SealItemGrid extends AbstractWidget {
         /**
          * Shows the item in the cell. The tooltip is its name; a selected cell adds a grey line saying that a second click clears the selection.
          */
-        void show(ItemStack shown, boolean selected) {
+        void show(ItemStack shown, boolean selected, Component clearLine) {
             this.stack = shown;
             this.highlight = selected;
-            this.setTooltip(shown.isEmpty() ? null : Tooltip.create(tooltip(shown, selected)));
+            this.setTooltip(shown.isEmpty() ? null : Tooltip.create(tooltip(shown, selected, clearLine)));
         }
 
-        private static Component tooltip(ItemStack shown, boolean selected) {
+        private static Component tooltip(ItemStack shown, boolean selected, Component clearLine) {
             Component name = shown.getHoverName();
             if (!selected) {
                 return name;
@@ -313,7 +316,7 @@ public final class SealItemGrid extends AbstractWidget {
 
             return Component.empty().append(name)
                     .append(Component.literal("\n"))
-                    .append(Component.translatable("gui.principiamagica.seal.display.clear").withStyle(ChatFormatting.GRAY));
+                    .append(clearLine.copy().withStyle(ChatFormatting.GRAY));
         }
 
         @Override
