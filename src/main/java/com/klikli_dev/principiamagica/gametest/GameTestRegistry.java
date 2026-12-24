@@ -1877,6 +1877,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_DOUBLE_CHEST =
             TEST_FUNCTIONS.register("stall_double_chest_other_half", () -> WorkshopChooseGameTests::stallDoubleChestOtherHalf);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CLAIMS_BALANCED_WHILE_FULL =
+            TEST_FUNCTIONS.register("claims_balanced_while_full", () -> WorkshopClaimGameTests::claimsStayBalancedWhileFull);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CLAIMS_BALANCED_AFTER_RESTORE =
+            TEST_FUNCTIONS.register("claims_balanced_after_pickup_restore", () -> WorkshopClaimGameTests::claimsStayBalancedAfterPickupAndRestore);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANCEL_RETURNS_EVERYTHING =
             TEST_FUNCTIONS.register("cancel_returns_everything", () -> WorkshopChooseGameTests::cancelReturnsEverythingExactly);
 
@@ -3380,6 +3386,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHOOSE_SCANS_BOUNDED, environment, structure, 200, 0);
         registerTest(event, CHOOSE_INCOMPLETE_PASS, environment, structure, 200, 0);
         registerTest(event, CANCEL_RETURNS_EVERYTHING, environment, structure, 500, 0);
+        registerTest(event, CLAIMS_BALANCED_WHILE_FULL, environment, structure, 1000, 0);
+        registerTest(event, CLAIMS_BALANCED_AFTER_RESTORE, environment, structure, 1000, 0);
         registerTest(event, STALL_SORTED_WITHOUT_ITEM, environment, structure, 600, 0);
         registerTest(event, STALL_SORTED_REFUSING_SEAL, environment, structure, 600, 0);
         registerTest(event, STALL_SORTED_HOLDING_ITEM, environment, structure, 600, 0);

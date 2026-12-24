@@ -8,8 +8,6 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
-import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
-import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
@@ -109,8 +107,7 @@ public final class OrderAccounting {
 
         int total = 0;
         for (Map.Entry<UUID, CraftClaim> entry : SharedStorages.of(level).claims(storage.get()).entrySet()) {
-            if (!entry.getKey().equals(golem) && entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)
-                    && !deliveryBlocked(level, entry.getKey(), order)) {
+            if (!entry.getKey().equals(golem) && entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)) {
                 total += entry.getValue().remaining();
             }
         }
@@ -118,39 +115,12 @@ public final class OrderAccounting {
     }
 
     /**
-     * @return how many of the order's results the golems claim while their delivery for it has no room: such a claim waits for room, and does not
-     * hold back the other golems' share of the order
+     * @return true if the order has a delivery place among the crafting golems' storage, and none of them has room for the result. A claim is kept
+     * reserved while its place is full, because the place is full for every golem. The check depends on the workshop's delivery places, not on whether
+     * the claiming golem is loaded: a claim carries no stage, so an unloaded golem's claim is judged the same way as a loaded one's.
      */
-    private static int blockedClaims(ServerLevel level, Workshop workshop, UUID order) {
-        Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
-        if (storage.isEmpty()) {
-            return 0;
-        }
-
-        int total = 0;
-        for (Map.Entry<UUID, CraftClaim> entry : SharedStorages.of(level).claims(storage.get()).entrySet()) {
-            if (entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)
-                    && deliveryBlocked(level, entry.getKey(), order)) {
-                total += entry.getValue().remaining();
-            }
-        }
-        return total;
-    }
-
-    /**
-     * @return true if the golem is delivering the order's results into a container that has no room for them
-     */
-    private static boolean deliveryBlocked(ServerLevel level, UUID golemId, UUID order) {
-        if (!(level.getEntity(golemId) instanceof GolemEntity golem)) {
-            return false;
-        }
-
-        CraftRun run = golem.getCraftRun();
-        if (run == null || run.stage() != CraftStage.DELIVER || !(run.purpose() instanceof CraftPurpose.Order owned) || !owned.order().equals(order)) {
-            return false;
-        }
-
-        return CraftPlanning.stockOf(level, golem, run.purpose()).map(target -> !CraftPlanning.hasRoom(target, run.result())).orElse(false);
+    private static boolean deliveryFull(WorkshopLookups lookups, List<GolemEntity> golems, Workshop workshop, Order order) {
+        return !golems.isEmpty() && hasDelivery(lookups, golems, workshop, order) && !hasRoom(lookups, golems, workshop, order);
     }
 
     /**
@@ -205,10 +175,9 @@ public final class OrderAccounting {
             return State.FINISHED;
         }
 
-        int claimedNow = claimed(level, workshop, order.id());
-        if (claimedNow > 0) {
-            // A run whose every claim waits on a full delivery shows that, not a run in progress
-            return claimedNow == blockedClaims(level, workshop, order.id()) ? State.NO_ROOM : State.IN_PROGRESS;
+        if (claimed(level, workshop, order.id()) > 0) {
+            // Claimed results wait on a full delivery place: the order says so, not that a run is in progress
+            return deliveryFull(lookups, craftingGolems(level, workshop), workshop, order) ? State.NO_ROOM : State.IN_PROGRESS;
         }
 
         List<GolemEntity> golems = craftingGolems(level, workshop);
