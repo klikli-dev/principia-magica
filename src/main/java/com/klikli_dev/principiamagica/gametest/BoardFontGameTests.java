@@ -70,6 +70,8 @@ public class BoardFontGameTests {
                 // Craft tab: the search, the grid's hints and notice, and the order panel
                 new Check("gui.principiamagica.workshop.board.craft.search", List.of(), OrderBoardLayout.SEARCH.width() - EDIT_INSET, 1,
                         "search placeholder"),
+                new Check("gui.principiamagica.workshop.board.craft.search.hint", List.of(), OrderBoardLayout.SEARCH.width() - EDIT_INSET, 1,
+                        "search hint"),
                 new Check("gui.principiamagica.workshop.board.craft.cut", List.of("512", "1234"), OrderBoardLayout.NOTE.width(), 1, "cut notice"),
                 new Check("gui.principiamagica.workshop.board.craft.no_recipes", List.of(), content, 2, "no recipes hint"),
                 new Check("gui.principiamagica.workshop.board.craft.no_match", List.of(), content, 1, "no match hint"),
@@ -113,8 +115,18 @@ public class BoardFontGameTests {
                 // Orders: the none hint, and a row's name and state
                 new Check("gui.principiamagica.workshop.board.orders.none", List.of(), list, 2, "orders: none hint"),
                 new Check("gui.principiamagica.workshop.board.orders.row", List.of("Golden Apple", "12", "64"), orderName, 1, "orders: row name"),
-                new Check("message.principiamagica.workshop.order.waiting_ingredients", List.of(), orderState, 1, "orders: waiting state"),
-                new Check("message.principiamagica.workshop.order.finished", List.of(), orderState, 1, "orders: finished state"),
+                // every state's short label is drawn in the state box, on one line; the full sentence is in the tooltip
+                new Check("gui.principiamagica.workshop.board.orders.short.finished", List.of(), orderState, 1, "orders: finished label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.in_progress", List.of(), orderState, 1, "orders: crafting label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.no_golem", List.of(), orderState, 1, "orders: no golem label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.no_storage", List.of(), orderState, 1, "orders: no storage label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.no_recipe", List.of(), orderState, 1, "orders: no recipe label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.no_target", List.of(), orderState, 1, "orders: no place label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.no_acceptor", List.of(), orderState, 1, "orders: no chest label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.unreachable", List.of(), orderState, 1, "orders: unloaded label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.no_room", List.of(), orderState, 1, "orders: no room label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.waiting_ingredients", List.of(), orderState, 1, "orders: waiting label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.queued", List.of(), orderState, 1, "orders: queued label"),
                 // Standing: the none hint, and a row
                 new Check("gui.principiamagica.workshop.board.standing.none", List.of(), list, 2, "standing: none hint"),
                 new Check("gui.principiamagica.workshop.board.standing.stock", List.of("4096", "4096"), standingStock, 1, "standing: stock"),
