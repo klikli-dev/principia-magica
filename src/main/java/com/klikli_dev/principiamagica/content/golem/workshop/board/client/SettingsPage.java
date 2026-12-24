@@ -6,7 +6,6 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
-import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
@@ -166,7 +165,7 @@ final class SettingsPage extends BoardPage {
                 owner ? Component.translatable("gui.principiamagica.workshop.board.settings.stock_first.tooltip") : notOwner, owner,
                 () -> this.screen.send(WorkshopAction.ordersFirst(false)));
         OrderBoardLayout.Box framed = ordersFirst ? left : right;
-        this.add(new GuiSpriteWidget(this.x(framed.x()), this.y(framed.y()), framed.width(), framed.height(), GuiStyles.sprite("button_selected")));
+        this.add(new SelectionFrame(this.x(framed.x()), this.y(framed.y()), framed.width(), framed.height()));
     }
 
     /**
