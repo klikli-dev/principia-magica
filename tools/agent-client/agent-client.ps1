@@ -43,6 +43,18 @@ function Get-SameProcess([int]$ProcessId, [long]$Ticks) {
     return $null
 }
 
+# Regex for this worktree's path in a command line. Accepts either slash style and requires the path to end
+# there (end, separator, whitespace or quote), so 'principia-magica' does not match 'principia-magica-golem-automation'.
+function Get-RepoPathPattern {
+    $segments = $repo -split '[\\/]' | ForEach-Object { [regex]::Escape($_) }
+    return (($segments -join '[\\/]') + '(?=$|[\\/\s"''])')
+}
+
+# True if a java command line is a clientAgent run of this worktree.
+function Test-AgentCommandLine([string]$CommandLine) {
+    return ($CommandLine -match 'clientAgent' -and $CommandLine -match (Get-RepoPathPattern))
+}
+
 # All processes that belong to the agent run: the recorded tree plus clientAgent java processes of this worktree.
 function Get-AgentProcesses($state) {
     $all = @(Get-CimInstance Win32_Process)
@@ -63,7 +75,7 @@ function Get-AgentProcesses($state) {
             if ($p -and $p.CreationDate.Ticks -eq [long]$k.ticks) { $found[[int]$k.pid] = $p.CreationDate.Ticks }
         }
     }
-    foreach ($p in ($all | Where-Object { $_.Name -eq 'java.exe' -and $_.CommandLine -match 'clientAgent' -and $_.CommandLine -match [regex]::Escape('principia-magica-golem-automation') })) {
+    foreach ($p in ($all | Where-Object { $_.Name -eq 'java.exe' -and (Test-AgentCommandLine $_.CommandLine) })) {
         $found[[int]$p.ProcessId] = $p.CreationDate.Ticks
     }
     return $found
