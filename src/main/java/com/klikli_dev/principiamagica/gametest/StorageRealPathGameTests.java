@@ -160,7 +160,7 @@ public class StorageRealPathGameTests {
     private static void run(GameTestHelper helper, Variant variant) {
         buildFloor(helper, 16, 8);
         ServerLevel level = helper.getLevel();
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         // Out of the way: a player standing in the golem's path blocks it, which is not what these variants test
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(12, 2, 7))));
 

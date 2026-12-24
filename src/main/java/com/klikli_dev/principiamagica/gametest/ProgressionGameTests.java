@@ -169,7 +169,7 @@ public class ProgressionGameTests {
     }
 
     public static void golemPlacementGrantsResearchFact(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         BlockPos clicked = helper.absolutePos(new BlockPos(1, 1, 1));
         ItemStack stack = GolemItem.createStack(GolemSpec.of(GolemMaterialRegistry.WOOD));
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
@@ -184,7 +184,7 @@ public class ProgressionGameTests {
     public static void axiomGivenGrantsResearchFact(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(1, 2, 1));
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         ItemStack axiom = ItemRegistry.AXIOM_OF_HARVEST.get().getDefaultInstance();
         player.setItemInHand(InteractionHand.MAIN_HAND, axiom);
@@ -248,7 +248,7 @@ public class ProgressionGameTests {
      * needs the relic stage of discovering_excavation.
      */
     public static void lostKnowledgeRootsLockedUntilDiscoveryStages(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         var book = BookDataManager.get().getBook(PrincipiaItem.PRINCIPIA);
         helper.assertTrue(book != null, "Modonomicon book principia is missing");
         var category = book.getCategory(PrincipiaMagica.loc("lost_knowledge"));

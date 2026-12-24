@@ -81,7 +81,7 @@ public class SealClickGameTests {
      */
     public static void stylusNeverOpensSettings(GameTestHelper helper) {
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
 
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
@@ -119,7 +119,7 @@ public class SealClickGameTests {
     public static void protectionAtTheContainerStopsForwardedClick(GameTestHelper helper) {
         ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
 
         BlockPos chest = helper.absolutePos(CHEST_POS);
@@ -147,7 +147,7 @@ public class SealClickGameTests {
     public static void unprotectedForwardedClickOpensTheChest(GameTestHelper helper) {
         ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         BlockPos seal = helper.absolutePos(SEAL_POS);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(seal), Direction.EAST, seal, false);
@@ -169,7 +169,7 @@ public class SealClickGameTests {
         StorageGameTests.buildFloor(helper);
         helper.setBlock(CHEST_POS, BlockRegistry.CLAY_COFFER.get());
         SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.DEFAULT);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
 
         BlockPos seal = helper.absolutePos(SEAL_POS);
@@ -189,7 +189,7 @@ public class SealClickGameTests {
     public static void sneakOnPlacedSealMayOpenSettings(GameTestHelper helper) {
         ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
 
         BlockPos seal = helper.absolutePos(SEAL_POS);
@@ -214,31 +214,25 @@ public class SealClickGameTests {
 
     /**
      * Dispatches the main hand's use of the item in it on the seal, through the server's own use of an item on a block, as a packet from the
-     * client would. The menu's packet is the one the mock player cannot receive: when the settings open is reached, the mock refuses that packet,
-     * and the refusal is what this reports.
+     * client would.
      *
-     * @return true if the settings open was reached, false if the dispatch finished without opening them
+     * @return true if the player has the seal's settings open afterwards
      */
     private static boolean dispatchMainHandClick(GameTestHelper helper, ServerPlayer player, BlockPos seal) {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(seal), Direction.EAST, seal, false);
-        try {
-            player.gameMode.useItemOn(player, helper.getLevel(), player.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND, hit);
-            return false;
-        } catch (RuntimeException e) {
-            if (reachedSettingsOpen(e)) {
-                return true;
-            }
-            throw e;
-        }
+        return useMainHandOn(helper, player, hit);
     }
 
-    private static boolean reachedSettingsOpen(Throwable error) {
-        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause.getMessage() != null && cause.getMessage().contains("advanced_open_screen")) {
-                return true;
-            }
-        }
-        return false;
+    /**
+     * Dispatches the main hand's use of the item in it on the block at the hit, as a packet from the client would, after closing any menu the
+     * player has open, so that a menu only counts when this click opened it.
+     *
+     * @return true if the player has a seal's settings open afterwards
+     */
+    static boolean useMainHandOn(GameTestHelper helper, ServerPlayer player, BlockHitResult hit) {
+        player.closeContainer();
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND, hit);
+        return player.containerMenu instanceof SealMenu;
     }
 
     /**
@@ -248,7 +242,7 @@ public class SealClickGameTests {
     public static void sneakWithOffhandItemOpensSettings(GameTestHelper helper) {
         ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         BlockPos seal = helper.absolutePos(SEAL_POS);
 
@@ -279,7 +273,7 @@ public class SealClickGameTests {
     public static void sneakWithOffhandItemDeniedOpensNothing(GameTestHelper helper) {
         ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         BlockPos seal = helper.absolutePos(SEAL_POS);
         BlockPos chest = helper.absolutePos(CHEST_POS);
@@ -310,7 +304,7 @@ public class SealClickGameTests {
     public static void sneakWithMainHandItemIsUnaffected(GameTestHelper helper) {
         ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         BlockPos seal = helper.absolutePos(SEAL_POS);
 
@@ -335,7 +329,7 @@ public class SealClickGameTests {
     public static void plainClickWithOffhandItemStillOpensChest(GameTestHelper helper) {
         ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         BlockPos seal = helper.absolutePos(SEAL_POS);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -355,7 +349,7 @@ public class SealClickGameTests {
     public static void sneakDeniedByProtectionOpensNothing(GameTestHelper helper) {
         ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         player.setShiftKeyDown(true);
 

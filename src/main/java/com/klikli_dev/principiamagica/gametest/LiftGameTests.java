@@ -330,7 +330,7 @@ public class LiftGameTests {
      */
     private static void placeFromItem(GameTestHelper helper, ItemStack stack, BlockPos at, Direction looking) {
         helper.setBlock(at.below(), Blocks.STONE);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         player.setYRot(looking.toYRot());
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos clicked = helper.absolutePos(at.below());

@@ -85,7 +85,7 @@ public class GolemGameTests {
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
         golem.setHealth(4.0F);
 
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         player.getAbilities().instabuild = false;
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.QUICKENED_CLAY.get(), 3));
         player.interactOn(golem, InteractionHand.MAIN_HAND, golem.position());

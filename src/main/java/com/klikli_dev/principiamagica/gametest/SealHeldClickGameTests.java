@@ -22,8 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * hand, and places nothing. A container a seal can go on places the seal on its side, and never opens the settings, on its top or bottom or at a
  * taken side. Without a crouch the click is the item's use as before.
  * <p>
- * The settings open sends a menu packet the mock player cannot receive, so the open is checked by catching that refusal, see
- * {@link #reachedSettingsOpen}, as the other seal click tests do. These tests use mock players, so they run in their own environment.
+ * The open is checked on the player's open menu, see {@link SealClickGameTests#useMainHandOn}.
  */
 public class SealHeldClickGameTests {
 
@@ -42,27 +41,10 @@ public class SealHeldClickGameTests {
     /**
      * Dispatches the main hand's click on the block through the server's use of an item on a block, as the client's packet would.
      *
-     * @return true if the click opened the seal's settings, which the mock player's refused menu packet shows
+     * @return true if the click opened the seal's settings
      */
     private static boolean dispatch(GameTestHelper helper, ServerPlayer player, BlockHitResult hit) {
-        try {
-            player.gameMode.useItemOn(player, helper.getLevel(), player.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND, hit);
-            return false;
-        } catch (RuntimeException e) {
-            if (reachedSettingsOpen(e)) {
-                return true;
-            }
-            throw e;
-        }
-    }
-
-    private static boolean reachedSettingsOpen(Throwable error) {
-        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause.getMessage() != null && cause.getMessage().contains("advanced_open_screen")) {
-                return true;
-            }
-        }
-        return false;
+        return SealClickGameTests.useMainHandOn(helper, player, hit);
     }
 
     /**
@@ -86,7 +68,7 @@ public class SealHeldClickGameTests {
      */
     public static void sealHeldSneakOnGrassOpensSettings(GameTestHelper helper) {
         helper.setBlock(GRASS_POS, Blocks.GRASS_BLOCK);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         holdSeal(player, true);
 
         boolean opened = dispatch(helper, player, topHit(helper, GRASS_POS));
@@ -103,7 +85,7 @@ public class SealHeldClickGameTests {
     public static void sealHeldSneakOnContainerSidePlacesSeal(GameTestHelper helper) {
         helper.setBlock(CHEST_POS, Blocks.CHEST);
         helper.setBlock(SEAL_POS, Blocks.AIR);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         holdSeal(player, true);
 
         boolean opened = dispatch(helper, player, eastHit(helper, CHEST_POS));
@@ -117,7 +99,7 @@ public class SealHeldClickGameTests {
      */
     public static void sealHeldSneakOnContainerTopDoesNotOpen(GameTestHelper helper) {
         helper.setBlock(CHEST_POS, Blocks.CHEST);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         holdSeal(player, true);
 
         boolean opened = dispatch(helper, player, topHit(helper, CHEST_POS));
@@ -131,7 +113,7 @@ public class SealHeldClickGameTests {
      */
     public static void sealHeldSneakOnOccupiedContainerSideDoesNotOpen(GameTestHelper helper) {
         SealSettingsGameTests.sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         holdSeal(player, true);
 
@@ -147,7 +129,7 @@ public class SealHeldClickGameTests {
      */
     public static void sealHeldNotSneakingOnGrassDoesNotOpen(GameTestHelper helper) {
         helper.setBlock(GRASS_POS, Blocks.GRASS_BLOCK);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         holdSeal(player, false);
 
         boolean opened = dispatch(helper, player, topHit(helper, GRASS_POS));
@@ -162,7 +144,7 @@ public class SealHeldClickGameTests {
      */
     public static void sealHeldSneakOnPlacedSealIsUnchanged(GameTestHelper helper) {
         SealSettingsGameTests.sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         holdSeal(player, true);
 

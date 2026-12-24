@@ -144,7 +144,7 @@ public class HaulGameTests {
      */
     public static void pathAroundLotusVaseRim(GameTestHelper helper) {
         buildFloor(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity golem = placeGolem(helper, player);
         // The rim of the vase reaches z 8.9375 at most. A golem 0.7 wide at z 9.2875 has its north face at z 8.9375, on the rim.
         golem.setPos(helper.absoluteVec(new Vec3(2.5, 2, 9.2875)));
@@ -216,7 +216,7 @@ public class HaulGameTests {
 
     private static void standsBesideContainerNotOnBlocker(GameTestHelper helper, BlockState blocker, String name) {
         buildFloor(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity golem = placeGolem(helper, player);
         BlockPos chest = new BlockPos(6, 2, 8);
         helper.setBlock(chest, Blocks.CHEST);
@@ -232,7 +232,7 @@ public class HaulGameTests {
 
     private static GolemEntity walledIntakeSetup(GameTestHelper helper, int logs) {
         buildFloor(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(20, 2, 15))));
         GolemEntity golem = placeGolem(helper, player);
         golem.installJob(PrincipiaMagicaRegistries.GOLEM_JOB.get(StorageJob.KEY).orElseThrow(), null, player);
@@ -282,7 +282,7 @@ public class HaulGameTests {
      */
     public static void pathThroughLowBlocks(GameTestHelper helper) {
         buildFloor(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity golem = placeGolem(helper, player);
         Lane[] lanes = lanes();
         for (int i = 0; i < lanes.length; i++) {
@@ -364,7 +364,7 @@ public class HaulGameTests {
     private static void walkThirtyTwoBlocks(GameTestHelper helper, float speed) {
         buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(20, 2, 15))));
         GolemEntity golem = placeGolem(helper, player);
 
@@ -397,7 +397,7 @@ public class HaulGameTests {
         buildFloor(helper);
         buildLayout(helper, layout);
         ServerLevel level = helper.getLevel();
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(20, 2, 15))));
 
         BlockPos sorted = new BlockPos(sortedX, sortedY, 8);

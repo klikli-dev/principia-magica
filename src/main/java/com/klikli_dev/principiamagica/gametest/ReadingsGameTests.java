@@ -15,15 +15,10 @@ import com.klikli_dev.principiamagica.content.libation.Offerings;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
-import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.JsonOps;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -71,7 +66,7 @@ public class ReadingsGameTests {
     }
 
     public static void creativeRecordsNothing(GameTestHelper helper) {
-        ServerPlayer creative = helper.makeMockServerPlayerInLevel();
+        ServerPlayer creative = MockPlayers.serverPlayer(helper);
         helper.assertTrue(creative.isCreative(), "The mock player should be in creative mode");
         helper.assertTrue(Readings.read(creative, new ItemStack(Items.OAK_LOG)) == ReadResult.ALREADY_KNOWN, "Creative players see everything, so the reading is already known");
         helper.assertTrue(Readings.data(creative).readItems().isEmpty(), "Creative players should record nothing");
@@ -225,17 +220,7 @@ public class ReadingsGameTests {
      * player is placed in the player list, so that the owner of an offering can be found.
      */
     static ServerPlayer survivalPlayer(GameTestHelper helper) {
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "readings-test-player"), false);
-        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
-            @Override
-            public GameType gameMode() {
-                return GameType.SURVIVAL;
-            }
-        };
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
-        return player;
+        return MockPlayers.serverPlayer(helper, GameType.SURVIVAL);
     }
 
     private static void fillWater(GameTestHelper helper, ServerPlayer player, LibationSlabBlockEntity slab) {

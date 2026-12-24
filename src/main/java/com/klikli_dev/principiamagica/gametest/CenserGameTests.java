@@ -37,7 +37,7 @@ public class CenserGameTests {
      */
     public static void dousedConeKeepsRemainingBurn(GameTestHelper helper) {
         var censer = placeCenser(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         useOnCenser(helper, player, new ItemStack(ItemRegistry.INCENSE_CONE.get()), false);
         helper.assertTrue(censer.isBurning(), "A cone should light the censer");
 
@@ -65,7 +65,7 @@ public class CenserGameTests {
      */
     public static void sneakClickKeepsTheConeBurning(GameTestHelper helper) {
         var censer = placeCenser(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         useOnCenser(helper, player, new ItemStack(ItemRegistry.INCENSE_CONE.get()), false);
         int burnTicks = censer.burnTicks();
 
@@ -114,17 +114,17 @@ public class CenserGameTests {
      * in a third. A cut never makes the effect end early: a 25 tick effect with two Ash ends on the cut tick, where vanilla leaves it at one.
      */
     public static void ashRunsHarmfulEffectsOutFaster(GameTestHelper helper) {
-        ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+        ServerPlayer plain = MockPlayers.serverPlayer(helper);
         int none = runOut(helper, plain, new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_TICKS, 0), 0, 1000);
         helper.assertTrue(none == SLOWNESS_TICKS, "Without Ash the effect should run out at 600, ran out at " + none);
 
-        int one = runOut(helper, helper.makeMockServerPlayerInLevel(), new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_TICKS, 0), 1, 1000);
+        int one = runOut(helper, MockPlayers.serverPlayer(helper), new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_TICKS, 0), 1, 1000);
         helper.assertTrue(one == 300, "One Ash should run the effect out at 300, ran out at " + one);
 
-        int two = runOut(helper, helper.makeMockServerPlayerInLevel(), new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_TICKS, 0), 2, 1000);
+        int two = runOut(helper, MockPlayers.serverPlayer(helper), new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_TICKS, 0), 2, 1000);
         helper.assertTrue(two == 200, "Two Ash should run the effect out at 200, ran out at " + two);
 
-        int short25 = runOut(helper, helper.makeMockServerPlayerInLevel(), new MobEffectInstance(MobEffects.SLOWNESS, 25, 0), 2, 1000);
+        int short25 = runOut(helper, MockPlayers.serverPlayer(helper), new MobEffectInstance(MobEffects.SLOWNESS, 25, 0), 2, 1000);
         helper.assertTrue(short25 == 20, "A cut should stop at one tick, the 25 tick effect with two Ash should end on the cut tick 20, ended on " + short25);
         helper.succeed();
     }
@@ -134,7 +134,7 @@ public class CenserGameTests {
      * effect under it, with one Ash, changes to the hidden one around tick 50 and runs out around tick 150, not at 300.
      */
     public static void ashRunsHiddenHarmfulEffectsOutFaster(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         MobEffectInstance hidden = new MobEffectInstance(MobEffects.SLOWNESS, 300, 0);
         MobEffectInstance top = new MobEffectInstance(MobEffects.SLOWNESS, 100, 1, false, true, true, hidden);
         player.addEffect(top);
@@ -161,7 +161,7 @@ public class CenserGameTests {
      * Ash cuts only harmful effects: a beneficial effect, a neutral one and an infinite harmful effect keep their duration.
      */
     public static void ashLeavesOtherEffectsAlone(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, 0));
         player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600, 0));
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, MobEffectInstance.INFINITE_DURATION, 0));
@@ -179,7 +179,7 @@ public class CenserGameTests {
      * A cut keeps the amplifier and the flags of the effect: only its duration changes.
      */
     public static void ashKeepsAmplifierAndFlags(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 600, 2, true, false, false));
         CenserBlockEntity.severAilments(List.of(player), player.position(), CenserBlockEntity.BASE_RADIUS, BASE_TIME + 20, 1);
 
@@ -194,7 +194,7 @@ public class CenserGameTests {
      * A player beyond the radius of the censer keeps the duration of the effect.
      */
     public static void ashDoesNotReachPlayersOutOfRange(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 600, 0));
         Vec3 center = player.position();
         player.setPos(center.x + CenserBlockEntity.BASE_RADIUS + 2, center.y, center.z);
@@ -210,7 +210,7 @@ public class CenserGameTests {
      * ticks, not 60. The next game time cuts again from its own count.
      */
     public static void severancesOfSeveralCensersDoNotStack(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 600, 0));
         MobEffectInstance effect = player.getEffect(MobEffects.SLOWNESS);
         Vec3 center = player.position();
@@ -244,7 +244,7 @@ public class CenserGameTests {
      */
     public static void extinguishedCenserCutsNothing(GameTestHelper helper) {
         placeCenser(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(CENSER)));
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 600, 0));
         helper.runAfterDelay(60, () -> {
@@ -259,7 +259,7 @@ public class CenserGameTests {
      */
     public static void litCenserWithAshCutsHarmfulEffect(GameTestHelper helper) {
         var censer = placeCenser(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(CENSER)));
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 600, 0));
         useOnCenser(helper, player, cone(ash(1)), false);
@@ -303,7 +303,7 @@ public class CenserGameTests {
      * not take the poison damage in the test world, so the ticks are counted instead of the health.
      */
     private static int poisonDamageTicks(GameTestHelper helper, int ash) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.addEffect(new MobEffectInstance(MobEffects.POISON, SLOWNESS_TICKS, 0));
         MobEffectInstance active = player.getEffect(MobEffects.POISON);
         Vec3 center = player.position();

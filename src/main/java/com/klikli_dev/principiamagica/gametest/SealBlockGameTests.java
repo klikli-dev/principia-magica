@@ -150,7 +150,7 @@ public class SealBlockGameTests {
      */
     public static void sealClickOpensSingleChest(GameTestHelper helper) {
         sealOnChest(helper, SealConfig.DEFAULT);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
 
         clickSeal(helper, player, SEAL_POS, Direction.EAST);
         helper.assertTrue(player.containerMenu instanceof ChestMenu, "A click on the seal should open the chest behind it, menu is " + player.containerMenu);
@@ -164,7 +164,7 @@ public class SealBlockGameTests {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.doubleChest(helper);
         SealGameTests.seal(helper, new BlockPos(2, 2, 3), Direction.NORTH, SealConfig.DEFAULT);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
 
         clickSeal(helper, player, new BlockPos(2, 2, 3), Direction.NORTH);
         helper.assertTrue(player.containerMenu instanceof ChestMenu, "A click on a seal of a double chest should open the chest, menu is " + player.containerMenu);

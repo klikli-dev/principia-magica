@@ -74,7 +74,7 @@ public class SharedStorageGameTests {
      * to lose. The storage is the one A's links went to.
      */
     public static void sharedJoinStoresLinksOnBoth(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
 
@@ -90,7 +90,7 @@ public class SharedStorageGameTests {
      * An edit through either member applies to both: a link added through A is seen by B and a link removed through B is gone for A.
      */
     public static void sharedEditThroughEitherMemberAppliesToBoth(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -108,7 +108,7 @@ public class SharedStorageGameTests {
      * A third golem joins through any member, not only the first one: it sees the storage and its own links are merged in.
      */
     public static void sharedThirdGolemJoinsThroughAnyMember(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         GolemEntity c = storageGolem(helper, C_POS, List.of(link(helper, OTHER_POS, ContainerRole.SORTED)), player);
@@ -126,7 +126,7 @@ public class SharedStorageGameTests {
      * edits do not reach it.
      */
     public static void sharedDisconnectKeepsACopy(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -146,7 +146,7 @@ public class SharedStorageGameTests {
      * other container of the joining golem is added.
      */
     public static void sharedMergeKeepsTheSelectedModes(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(link(helper, SORTED_POS, ContainerRole.CATCH_ALL), link(helper, OTHER_POS, ContainerRole.CATCH_ALL)), player);
 
@@ -164,7 +164,7 @@ public class SharedStorageGameTests {
      * A golem without the storage job cannot share: the click is refused and nothing changes.
      */
     public static void sharedRefusesGolemWithoutStorage(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), player);
         GolemEntity plain = helper.spawn(EntityTypeRegistry.GOLEM.get(), B_POS);
         plain.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
@@ -180,7 +180,7 @@ public class SharedStorageGameTests {
      * Death of one member leaves the storage and the other member as they were.
      */
     public static void sharedDeathOfOneMemberLeavesOthers(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -200,7 +200,7 @@ public class SharedStorageGameTests {
      */
     public static void sharedPickUpAndPlaceKeepsMembership(GameTestHelper helper) {
         buildFloor(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -226,7 +226,7 @@ public class SharedStorageGameTests {
      * Membership and the storage survive save and load.
      */
     public static void sharedSaveLoadKeepsMembership(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -247,7 +247,7 @@ public class SharedStorageGameTests {
      * Removing the axiom keeps the membership and the links, and putting the axiom back reconnects the golem to the storage.
      */
     public static void sharedAxiomRemovalKeepsMembership(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -268,7 +268,7 @@ public class SharedStorageGameTests {
      * A golem whose storage is unknown falls back to its own last known links, and reading them does not fail.
      */
     public static void sharedUnknownStorageFallsBackToCopy(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity golem = storageGolem(helper, A_POS, List.of(), player);
         List<ContainerLink> lastKnown = List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL));
         golem.attachSharedStorage(UUID.randomUUID(), lastKnown);
@@ -282,7 +282,7 @@ public class SharedStorageGameTests {
      */
     public static void sharedTwoMembersEmptyOneCatchAll(GameTestHelper helper) {
         buildFloor(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         helper.setBlock(CATCH_ALL_POS, Blocks.CHEST);
         helper.setBlock(SORTED_POS, Blocks.CHEST);
         Container catchAll = ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(CATCH_ALL_POS));
@@ -305,7 +305,7 @@ public class SharedStorageGameTests {
      * Pasting an imprint onto a member gives it an independent storage: it disconnects first, and the storage it left is unchanged.
      */
     public static void sharedImprintPasteDisconnects(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -324,7 +324,7 @@ public class SharedStorageGameTests {
      * A stylus that selects a storage golem removes a link it has to a chest, and the other member sees it removed.
      */
     public static void sharedStylusSneakRemovesStorageLink(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         BlockPos chest = helper.absolutePos(SORTED_POS);
@@ -349,7 +349,7 @@ public class SharedStorageGameTests {
      */
     public static void sharedMemberCountFollowsJoinLeaveDeathAndPlacement(GameTestHelper helper) {
         buildFloor(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         GolemEntity c = storageGolem(helper, C_POS, List.of(), player);
@@ -385,7 +385,7 @@ public class SharedStorageGameTests {
      * When the last member leaves, the storage is deleted. Also when the last member dies.
      */
     public static void sharedEmptyStorageIsDeleted(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -417,7 +417,7 @@ public class SharedStorageGameTests {
      */
     public static void sharedPlacedAfterDeleteFallsBackToCopy(GameTestHelper helper) {
         buildFloor(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -440,7 +440,7 @@ public class SharedStorageGameTests {
      * after that until the next edit.
      */
     public static void sharedMenuDataUpdatesAfterEditThroughOtherMember(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -462,7 +462,7 @@ public class SharedStorageGameTests {
      * The job tab's leave button: the golem found for the player disconnects, keeps its links, and the storage keeps the other member.
      */
     public static void sharedLeaveButtonAction(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);
         SharedStorageActions.toggle(player, a, b);
@@ -483,7 +483,7 @@ public class SharedStorageGameTests {
      * links stay. A check on the golem's dimension is used, since the test has only one dimension.
      */
     public static void sharedOtherDimensionMemberDoesNotTouchContainers(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ServerLevel level = helper.getLevel();
         GolemEntity a = storageGolem(helper, A_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), link(helper, SORTED_POS, ContainerRole.SORTED)), player);
         GolemEntity b = storageGolem(helper, B_POS, List.of(), player);

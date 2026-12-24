@@ -125,7 +125,7 @@ public class SealSettingsGameTests {
      * Edits of a seal item in the hand apply to the item, for the whole stack, and the stack keeps its count.
      */
     public static void sealHeldEditsWriteTheItem(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack stack = heldSeal(player, 0);
         SealMenu menu = heldMenuFor(player, 0);
 
@@ -144,7 +144,7 @@ public class SealSettingsGameTests {
     public static void sealHeldConfigCarriedOntoPlacement(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         helper.setBlock(CHEST_POS, Blocks.CHEST);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack stack = heldSeal(player, 0);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         heldMenuFor(player, 0).apply(player, addItem(0, Items.DIRT));
@@ -164,7 +164,7 @@ public class SealSettingsGameTests {
      * A held seal whose config is back to the default loses its component, so it stacks with fresh seals again.
      */
     public static void sealHeldDefaultStacksAgain(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         heldSeal(player, 0);
         SealMenu menu = heldMenuFor(player, 0);
 
@@ -184,7 +184,7 @@ public class SealSettingsGameTests {
      * Once the held seal is gone from its slot, the menu is no longer valid and its edits change nothing, even to a stack that was put there after.
      */
     public static void sealHeldClosesWhenStackIsGone(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack stack = heldSeal(player, 0);
         SealMenu menu = heldMenuFor(player, 0);
         helper.assertTrue(menu.stillValid(player), "The menu should be valid while the seal is in its slot");
@@ -201,7 +201,7 @@ public class SealSettingsGameTests {
      * The held seal's slot is locked while its settings are open: no pickup, throw, copy of a creative player, or swap with its hotbar slot moves it.
      */
     public static void sealHeldSlotIsLocked(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack stack = heldSeal(player, 0);
         SealMenu menu = heldMenuFor(player, 0);
         int locked = menuSlotOf(menu, player, 0);
@@ -230,7 +230,7 @@ public class SealSettingsGameTests {
      * A seal in the offhand is not shown in the menu, but its swap key is still a swap with the locked slot: the swap is refused.
      */
     public static void sealHeldOffhandSwapIsRefused(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(Inventory.SLOT_OFFHAND, new ItemStack(ItemRegistry.CLAY_SEAL.get(), 4));
         ItemStack offhand = player.getInventory().getItem(Inventory.SLOT_OFFHAND);
         SealMenu menu = new SealMenu(0, player.getInventory(), new SealTarget.Held(Inventory.SLOT_OFFHAND), SealConfig.DEFAULT, null);
@@ -246,7 +246,7 @@ public class SealSettingsGameTests {
      * mock player cannot receive, so that open is checked in game.
      */
     public static void sealHeldPlainUseIsPassed(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack stack = heldSeal(player, 0);
         player.getInventory().setSelectedSlot(0);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
@@ -260,7 +260,7 @@ public class SealSettingsGameTests {
      * A held seal's settings reopen with the config the item carries, so the menu shows the item's own settings.
      */
     public static void sealHeldMenuShowsItsOwnConfig(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         heldSeal(player, 0);
         heldMenuFor(player, 0).apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
         SealMenu reopened = heldMenuFor(player, 0);
@@ -320,7 +320,7 @@ public class SealSettingsGameTests {
      */
     public static void sealMenuEditsApplyOnServer(GameTestHelper helper) {
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
 
@@ -345,7 +345,7 @@ public class SealSettingsGameTests {
      */
     public static void sealMenuRejectsInvalidEdits(GameTestHelper helper) {
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
 
@@ -375,7 +375,7 @@ public class SealSettingsGameTests {
     public static void sealMenuEntryLimitIsEighteen(GameTestHelper helper) {
         helper.assertTrue(SealConfig.MAX_ENTRIES == 18, "The seal should keep eighteen entries, MAX_ENTRIES is " + SealConfig.MAX_ENTRIES);
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
 
@@ -394,7 +394,7 @@ public class SealSettingsGameTests {
      */
     public static void sealMenuRefusesFarPlayer(GameTestHelper helper) {
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 20);
         SealMenu menu = menuFor(helper, player);
 
@@ -409,7 +409,7 @@ public class SealSettingsGameTests {
      */
     public static void sealMenuAttributeRulesAreTheLibrarysOwn(GameTestHelper helper) {
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
 
@@ -455,7 +455,7 @@ public class SealSettingsGameTests {
     public static void sealMenuRuleLimitIsSixteen(GameTestHelper helper) {
         helper.assertTrue(SealConfig.MAX_RULES == 16, "The seal should keep sixteen rules, MAX_RULES is " + SealConfig.MAX_RULES);
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
         ItemStack reference = new ItemStack(Items.DIAMOND_SWORD);
@@ -477,7 +477,7 @@ public class SealSettingsGameTests {
      */
     public static void stylusOnSealWithGolemActsOnContainer(GameTestHelper helper) {
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
 
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(1, 2, 1));
@@ -507,7 +507,7 @@ public class SealSettingsGameTests {
     public static void stylusRedirectDeniedByProtectionLinksNothing(GameTestHelper helper) {
         SealClickGameTests.ProtectionProbe.install();
         sealOnChest(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
 
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(1, 2, 1));

@@ -394,7 +394,7 @@ public class StylusGameTests {
 
     public static void cancelMoveKeptUntilGolemIsReachable(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
 
         WorkFootprint original = WorkFootprint.ofBox(new BlockPos(1, 1, 1), new BlockPos(5, 1, 5), helper.getLevel().dimension());
@@ -429,7 +429,7 @@ public class StylusGameTests {
 
     public static void crouchRightClickDiscardsStuckCornerMove(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
 
         WorkFootprint original = WorkFootprint.ofBox(new BlockPos(1, 1, 1), new BlockPos(5, 1, 5), helper.getLevel().dimension());
@@ -467,7 +467,7 @@ public class StylusGameTests {
 
     public static void sneakRightClickInsideFootprintKeepsFootprint(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
 
         BlockPos minCorner = helper.absolutePos(new BlockPos(1, 1, 1));
@@ -501,7 +501,7 @@ public class StylusGameTests {
      */
     public static void stylusUnlinksBrokenContainer(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))));
 
@@ -533,7 +533,7 @@ public class StylusGameTests {
      */
     public static void newLinkPrunesBrokenContainerLinks(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))));
 
@@ -592,7 +592,7 @@ public class StylusGameTests {
      */
     public static void targetedContainerLinksOnClickedFace(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))));
 
@@ -622,7 +622,7 @@ public class StylusGameTests {
      */
     public static void targetedAirLinkCyclesAndRemoves(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         Vec3 near = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
         player.setPos(near);
@@ -692,7 +692,7 @@ public class StylusGameTests {
         BlockPos chest = helper.absolutePos(new BlockPos(3, 2, 3));
         helper.setBlock(new BlockPos(3, 2, 3), Blocks.CHEST);
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))));
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
@@ -732,7 +732,7 @@ public class StylusGameTests {
      */
     public static void creativeStylusSelectsGolem(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getAbilities().instabuild = true;
         golem.setOwnerUUID(player.getUUID());
 
@@ -752,7 +752,7 @@ public class StylusGameTests {
     public static void imprintTabletCopiesPastesAndClears(GameTestHelper helper) {
         GolemEntity source = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
         GolemEntity target = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(6, 2, 2));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         source.setOwnerUUID(player.getUUID());
         target.setOwnerUUID(player.getUUID());
 
@@ -815,7 +815,7 @@ public class StylusGameTests {
      */
     public static void pickUpRefusedWhileCornerPending(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
 
         WorkFootprint original = WorkFootprint.ofBox(new BlockPos(1, 1, 1), new BlockPos(5, 1, 5), helper.getLevel().dimension());
@@ -839,7 +839,7 @@ public class StylusGameTests {
      */
     public static void pickUpClearsStaleSelection(GameTestHelper helper) {
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), new BlockPos(2, 2, 2));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
 
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());

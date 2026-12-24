@@ -146,7 +146,7 @@ public class SeekingScarabGameTests {
     }
 
     public static void visitedSitesSkipsAndPersists(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         Identifier id = Identifier.withDefaultNamespace("desert_pyramid");
         ChunkPos chunkA = new ChunkPos(10, -20);
         ChunkPos chunkB = new ChunkPos(12, -20);
@@ -164,7 +164,7 @@ public class SeekingScarabGameTests {
     }
 
     public static void noneInRangeDoesNotSpendCharge(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack scarab = new ItemStack(ItemRegistry.SEEKING_SCARAB.get());
         SeekingScarabItem.setData(scarab, new ScarabData(ScarabTarget.DESERT, 5));
         player.setItemInHand(InteractionHand.MAIN_HAND, scarab);
@@ -199,7 +199,7 @@ public class SeekingScarabGameTests {
     }
 
     public static void searchSessionRefundsWhenEmpty(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack scarab = new ItemStack(ItemRegistry.SEEKING_SCARAB.get());
         SeekingScarabItem.setData(scarab, new ScarabData(ScarabTarget.DESERT, 4));
         player.setItemInHand(InteractionHand.MAIN_HAND, scarab);
@@ -261,7 +261,7 @@ public class SeekingScarabGameTests {
 
     public static void swimLeashHoldsScarabNearOwner(GameTestHelper helper) {
         buildPool(helper);
-        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer owner = MockPlayers.serverPlayer(helper);
         owner.setPos(helper.absoluteVec(new Vec3(2.5, 3.0, 2.5)));
         Vec3 start = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
         Vec3 dest = helper.absoluteVec(new Vec3(14.5, 3.0, 14.5));
@@ -295,7 +295,7 @@ public class SeekingScarabGameTests {
 
     public static void launchedInWaterSwimsAheadThenTurns(GameTestHelper helper) {
         buildPool(helper);
-        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer owner = MockPlayers.serverPlayer(helper);
         Vec3 start = helper.absoluteVec(new Vec3(2.5, 3.0, 2.5));
         owner.setPos(start);
         // Released facing +X, but the target lies to the +Z side, so the scarab has to turn.
@@ -484,7 +484,7 @@ public class SeekingScarabGameTests {
      */
     public static void waterTripDissolvesAtLifetimeCap(GameTestHelper helper) {
         buildPool(helper);
-        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer owner = MockPlayers.serverPlayer(helper);
         owner.setPos(helper.absoluteVec(new Vec3(2.5, 3.0, 2.5)));
         Vec3 start = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
         Vec3 dest = helper.absoluteVec(new Vec3(14.5, 3.0, 14.5));

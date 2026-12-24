@@ -572,6 +572,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BOXES_KEEP_PADDING =
             TEST_FUNCTIONS.register("seal_boxes_keep_padding", () -> SealLayoutGameTests::sealBoxesKeepPadding);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SWING_REACHES_MOCK_PLAYER_IN_RANGE =
+            TEST_FUNCTIONS.register("golem_swing_reaches_mock_player_in_range", () -> GolemAnimationGameTests::golemSwingReachesMockPlayerInRange);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FONT_WIDTHS_MATCH_THE_DEFAULT_FONT =
             TEST_FUNCTIONS.register("seal_font_widths_match_the_default_font", () -> SealFontGameTests::sealFontWidthsMatchTheDefaultFont);
 
@@ -2687,6 +2690,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         // would otherwise run in the same batch and share the world's timing.
         var environment = event.registerEnvironment(PrincipiaMagica.loc("haul"));
         var structure = PrincipiaMagica.loc("haul_test");
+        registerTest(event, GOLEM_SWING_REACHES_MOCK_PLAYER_IN_RANGE, environment, structure, 100, 0);
         registerTest(event, HAUL_WALK_WORK_SPEED, environment, structure, 900, 0);
         registerTest(event, HAUL_WALK_MID_SPEED, environment, structure, 900, 0);
         registerTest(event, HAUL_WALK_FULL_SPEED, environment, structure, 900, 0);
@@ -2937,19 +2941,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_HELD_MENU_SHOWS_ITS_OWN_CONFIG, environment, structure, 100, 0);
         registerTest(event, SEAL_SNEAK_ON_PLACED_MAY_OPEN_SETTINGS, environment, structure, 100, 0);
         registerTest(event, SEAL_SNEAK_DENIED_BY_PROTECTION_OPENS_NOTHING, environment, structure, 100, 0);
-        // The offhand clicks get a batch of their own. The golem batch runs golems whose work animations are sent to every mock player tracking
-        // them, and a mock player cannot receive those packets; batches run one after another, so these mock players are never tracked by a golem.
-        var offhandClicks = event.registerEnvironment(PrincipiaMagica.loc("seal_offhand_clicks"));
-        registerTest(event, SEAL_SNEAK_OFFHAND_OPENS_SETTINGS, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_SNEAK_OFFHAND_DENIED_OPENS_NOTHING, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_SNEAK_MAIN_HAND_ITEM_IS_UNAFFECTED, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_PLAIN_CLICK_OFFHAND_OPENS_CHEST, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_HELD_SNEAK_ON_GRASS_OPENS_SETTINGS, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_HELD_SNEAK_ON_CONTAINER_SIDE_PLACES_SEAL, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_HELD_SNEAK_ON_CONTAINER_TOP_DOES_NOT_OPEN, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_HELD_SNEAK_ON_OCCUPIED_CONTAINER_SIDE_DOES_NOT_OPEN, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_HELD_NOT_SNEAKING_ON_GRASS_DOES_NOT_OPEN, offhandClicks, structure, 100, 0);
-        registerTest(event, SEAL_HELD_SNEAK_ON_PLACED_SEAL_IS_UNCHANGED, offhandClicks, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_OFFHAND_OPENS_SETTINGS, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_OFFHAND_DENIED_OPENS_NOTHING, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_MAIN_HAND_ITEM_IS_UNAFFECTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_PLAIN_CLICK_OFFHAND_OPENS_CHEST, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_GRASS_OPENS_SETTINGS, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_CONTAINER_SIDE_PLACES_SEAL, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_CONTAINER_TOP_DOES_NOT_OPEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_OCCUPIED_CONTAINER_SIDE_DOES_NOT_OPEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_NOT_SNEAKING_ON_GRASS_DOES_NOT_OPEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_PLACED_SEAL_IS_UNCHANGED, environment, structure, 100, 0);
         registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);

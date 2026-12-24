@@ -116,7 +116,7 @@ public class GolemRemovalGameTests {
         BlockPos pos = new BlockPos(1, 2, 1);
         GolemEntity golem = helper.spawn(EntityTypeRegistry.GOLEM.get(), pos);
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         golem.setHandItem(new ItemStack(Items.WHEAT, 3));
         golem.setBackItem(new ItemStack(Items.IRON_AXE));
@@ -158,7 +158,7 @@ public class GolemRemovalGameTests {
         var job = PrincipiaMagicaRegistries.GOLEM_JOB.get(FarmingJob.KEY).orElseThrow();
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD).withJob(job));
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         golem.setAnchor(GlobalPos.of(level.dimension(), helper.absolutePos(originalPos)));
 

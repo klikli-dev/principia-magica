@@ -50,7 +50,7 @@ public final class CylinderSealGameTests {
      * and nothing else is. The gap's own principle is never crossed out, and one charge is spent.
      */
     public static void sealCrossesOutInconsistentCandidates(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack papyrus = RelicGameTests.natronPapyrus(player);
         SeshtaPapyrusData before = SeshtaPapyrusItem.data(papyrus).orElseThrow();
         Seshta seshta = RelicGameTests.natron(helper);
@@ -93,7 +93,7 @@ public final class CylinderSealGameTests {
      * A seal that rules out nothing new is refused, and keeps its charge and the papyrus unchanged.
      */
     public static void sealRefusesWhenNothingNewToCross(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack papyrus = RelicGameTests.natronPapyrus(player);
 
         SimpleContainer papyrusSlot = new SimpleContainer(1);
@@ -116,7 +116,7 @@ public final class CylinderSealGameTests {
      * charges left stays in the slot.
      */
     public static void sealCrumblesAfterItsLastCharge(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack papyrus = RelicGameTests.natronPapyrus(player);
         SeshtaPapyrusData before = SeshtaPapyrusItem.data(papyrus).orElseThrow();
 
@@ -136,7 +136,7 @@ public final class CylinderSealGameTests {
      * stack with no charges left.
      */
     public static void spentSealIsRefused(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack papyrus = RelicGameTests.natronPapyrus(player);
         SeshtaPapyrusData before = SeshtaPapyrusItem.data(papyrus).orElseThrow();
 

@@ -146,7 +146,7 @@ public class GlazedLampGameTests {
      */
     public static void glazedLampRightClickToggles(GameTestHelper helper) {
         helper.setBlock(LAMP, BlockRegistry.GLAZED_LAMP.get().defaultBlockState());
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         helper.assertTrue(helper.getBlockState(LAMP).getValue(BlockStateProperties.LIT), "A placed lamp should start lit");
         helper.assertTrue(helper.getBlockState(LAMP).getLightEmission() == LIT_LIGHT,
                 "A lit lamp should emit light 14, got " + helper.getBlockState(LAMP).getLightEmission());
@@ -293,7 +293,7 @@ public class GlazedLampGameTests {
     public static void glazedLampDoesNotPushPlayers(GameTestHelper helper) {
         cage(helper);
         GlazedLampBlockEntity lamp = lamp(helper, gleam(1), true);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         BlockPos spot = helper.absolutePos(new BlockPos(7, 2, 3));
         player.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
         Vec3 before = player.getDeltaMovement();
@@ -624,7 +624,7 @@ public class GlazedLampGameTests {
         // A solid floor under the lamp: the lamp is placed on top of the clicked block, an air block would be replaced instead
         BlockPos floor = absolute.below();
         helper.getLevel().setBlock(floor, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         player.setItemInHand(InteractionHand.MAIN_HAND, item);
         item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
 

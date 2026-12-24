@@ -390,7 +390,7 @@ public class StorageGameTests {
      */
     public static void storageEraseRefusedWithoutWorkArea(GameTestHelper helper) {
         GolemEntity golem = spawnStorage(helper, GOLEM_POS, List.of(), 0);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         golem.setOwnerUUID(player.getUUID());
         WorkFootprint footprint = WorkFootprint.ofBox(helper.absolutePos(new BlockPos(1, 1, 1)), helper.absolutePos(new BlockPos(5, 1, 5)), helper.getLevel().dimension());
         golem.updateWorkplace(workplace -> workplace.withFootprints(List.of(footprint)).markInitialized());

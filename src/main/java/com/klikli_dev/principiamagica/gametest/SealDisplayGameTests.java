@@ -88,7 +88,7 @@ public class SealDisplayGameTests {
      * A pick of an item that passes the rules is stored as a single item, whatever the count of the stack it came from.
      */
     public static void sealDisplayPickIsAcceptedWhenItPasses(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealMenu menu = attributesSeal(helper, player, true);
 
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS, 5)));
@@ -103,7 +103,7 @@ public class SealDisplayGameTests {
      * A pick that fails the rules is refused, and the display stays with the container.
      */
     public static void sealDisplayPickIsRejectedWhenItFails(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealMenu menu = attributesSeal(helper, player, true);
 
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.COBBLESTONE)));
@@ -115,7 +115,7 @@ public class SealDisplayGameTests {
      * Without rules nothing can be picked: the display choice is refused, even for an item the reference would pass.
      */
     public static void sealDisplayPickNeedsRules(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealMenu menu = attributesSeal(helper, player, false);
 
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
@@ -127,7 +127,7 @@ public class SealDisplayGameTests {
      * The display is independent of the reference: changing the reference keeps the pick, since the rules are the same.
      */
     public static void sealDisplayIsIndependentOfReference(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealMenu menu = attributesSeal(helper, player, true);
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
 
@@ -144,7 +144,7 @@ public class SealDisplayGameTests {
      * again.
      */
     public static void sealDisplayFallsBackAfterRuleChange(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealMenu menu = attributesSeal(helper, player, true);
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
 
@@ -164,7 +164,7 @@ public class SealDisplayGameTests {
      * clear, with nothing to clear, changes nothing.
      */
     public static void sealClearRulesRemovesEveryRule(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealMenu menu = attributesSeal(helper, player, true);
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
         menu.apply(player, action(SealAction.Kind.INVERT_RULE, 0, 0, ItemStack.EMPTY));
@@ -188,7 +188,7 @@ public class SealDisplayGameTests {
      * container to show.
      */
     public static void sealDisplayPayloadCarriesOnlyThePick(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealMenu menu = attributesSeal(helper, player, true);
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
 

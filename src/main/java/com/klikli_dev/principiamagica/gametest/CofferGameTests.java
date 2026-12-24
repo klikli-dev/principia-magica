@@ -250,7 +250,7 @@ public class CofferGameTests {
      */
     public static void cofferOpensForPlayerAndCloses(GameTestHelper helper) {
         CofferBlockEntity coffer = coffer(helper, CLAY_POS, CofferTier.CLAY);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         CofferMenu menu = new CofferMenu(1, player.getInventory(), coffer, CofferTier.CLAY);
         player.containerMenu = menu;
 
@@ -267,7 +267,7 @@ public class CofferGameTests {
         helper.setBlock(CLAY_POS.above(), Blocks.STONE);
         helper.setBlock(CLAY_POS.north(), Blocks.STONE);
         CofferBlockEntity coffer = coffer(helper, CLAY_POS, CofferTier.CLAY);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         CofferMenu menu = new CofferMenu(1, player.getInventory(), coffer, CofferTier.CLAY);
         player.containerMenu = menu;
 
@@ -330,7 +330,7 @@ public class CofferGameTests {
      * Shift-click moves a stack from the player into the coffer and back, without losing any, in every tier.
      */
     public static void cofferMenuShiftClickKeepsEveryStack(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         for (CofferTier tier : CofferTier.values()) {
             CofferBlockEntity coffer = coffer(helper, positionOf(tier), tier);
             player.getInventory().clearContent();
