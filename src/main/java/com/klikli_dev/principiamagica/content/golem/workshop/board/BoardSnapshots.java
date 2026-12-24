@@ -4,9 +4,11 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot.OrderRow;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -19,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -119,11 +122,15 @@ public final class BoardSnapshots {
 
         int size = open.size();
         int start = memory.cursor % size;
+        // The golems' sources are the same for every order evaluated in this build, so each golem resolves them once per build
+        Map<UUID, List<WorkshopRecipes.Source>> sources = new HashMap<>();
+        Function<GolemEntity, List<WorkshopRecipes.Source>> resolved = golem -> sources.computeIfAbsent(golem.getUUID(),
+                id -> WorkshopRecipes.sourcesFor(level, golem));
         for (int i = 0; i < size; i++) {
             Order order = open.get((start + i) % size);
             Known known = memory.known.get(order.id());
             if (known == null || i < RECHECK_PER_BUILD) {
-                memory.known.put(order.id(), evaluate(level, workshop, order));
+                memory.known.put(order.id(), evaluate(level, workshop, order, resolved));
             }
         }
         memory.cursor = (start + RECHECK_PER_BUILD) % size;
@@ -136,8 +143,8 @@ public final class BoardSnapshots {
         return List.copyOf(rows);
     }
 
-    private static Known evaluate(ServerLevel level, Workshop workshop, Order order) {
-        OrderAccounting.State state = OrderAccounting.stateOf(level, workshop, order);
+    private static Known evaluate(ServerLevel level, Workshop workshop, Order order, Function<GolemEntity, List<WorkshopRecipes.Source>> sources) {
+        OrderAccounting.State state = OrderAccounting.stateOf(level, workshop, order, sources);
         List<ItemStack> missing = List.of();
         if (state == OrderAccounting.State.WAITING_INGREDIENTS) {
             missing = OrderAccounting.missing(level, workshop, order).stream()

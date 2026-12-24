@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * The accounting of a workshop's orders: how much of each order is delivered, how much the golems claim for it, and what is still free to start.
@@ -151,6 +152,16 @@ public final class OrderAccounting {
      * @return the state of the order, see {@link State}. Checked in this order, the first that holds is the state.
      */
     public static State stateOf(ServerLevel level, Workshop workshop, Order order) {
+        return stateOf(level, workshop, order, golem -> WorkshopRecipes.sourcesFor(level, golem));
+    }
+
+    /**
+     * The state of the order, as {@link #stateOf(ServerLevel, Workshop, Order)}, with the sources of each golem given by the caller. A caller that
+     * evaluates many orders at the same instant resolves each golem's sources once, and passes the same answers to every order.
+     *
+     * @param sources the sources of a golem, see {@link WorkshopRecipes#sourcesFor}
+     */
+    public static State stateOf(ServerLevel level, Workshop workshop, Order order, Function<GolemEntity, List<WorkshopRecipes.Source>> sources) {
         if (order.finished()) {
             return State.FINISHED;
         }
@@ -168,7 +179,7 @@ public final class OrderAccounting {
             return State.NO_STORAGE;
         }
 
-        if (golems.stream().noneMatch(golem -> makes(level, golem, order))) {
+        if (golems.stream().noneMatch(golem -> makes(sources.apply(golem), order))) {
             return State.NO_RECIPE;
         }
 
@@ -243,8 +254,8 @@ public final class OrderAccounting {
         return false;
     }
 
-    private static boolean makes(ServerLevel level, GolemEntity golem, Order order) {
-        return WorkshopRecipes.sourcesFor(level, golem).stream()
+    private static boolean makes(List<WorkshopRecipes.Source> sources, Order order) {
+        return sources.stream()
                 .anyMatch(source -> ItemStack.isSameItemSameComponents(source.tablet().result(), order.result()));
     }
 
