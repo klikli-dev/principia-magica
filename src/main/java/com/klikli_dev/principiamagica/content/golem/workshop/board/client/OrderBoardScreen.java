@@ -19,8 +19,11 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnaps
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopAction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -185,6 +188,19 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     @Override
     public void removeGuiWidget(AbstractWidget widget) {
         this.removeWidget(widget);
+    }
+
+    /**
+     * While a text field of the board has the focus (the Craft tab's search), every key but Escape and Tab goes to that field, so the inventory key
+     * and the other game keys do not close the screen or act. Escape still closes the screen, and Tab moves the focus, as on the seal screen.
+     */
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (this.getFocused() instanceof EditBox field && event.key() != InputConstants.KEY_ESCAPE && event.key() != InputConstants.KEY_TAB) {
+            field.keyPressed(event);
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     /**
