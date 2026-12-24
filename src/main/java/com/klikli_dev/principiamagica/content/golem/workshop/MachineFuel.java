@@ -152,24 +152,55 @@ public final class MachineFuel {
      * @return how much fuel went into the machine
      */
     public static int insert(ServerLevel level, BlockPos machine, Machine data, Machine.Fuel fuel, int wanted, CraftPouch pouch) {
-        Optional<ItemStack> kind = stackOf(fuel);
-        if (kind.isEmpty() || wanted <= 0) {
-            return 0;
+        int inserted = 0;
+        for (ItemStack kind : kindsIn(pouch, fuel)) {
+            int left = wanted - inserted;
+            if (left <= 0) {
+                break;
+            }
+            int available = Math.min(left, pouch.count(stack -> ItemStack.isSameItemSameComponents(stack, kind)));
+            inserted += insertKind(level, machine, data, kind, available, pouch);
         }
+        return inserted;
+    }
 
-        int available = Math.min(wanted, pouch.count(stack -> fuel.matches(stack)));
+    /**
+     * @return one stack of each kind of the fuel that the pouch holds, with the components the pouch's stacks have: a renamed coal is its own kind
+     */
+    private static List<ItemStack> kindsIn(CraftPouch pouch, Machine.Fuel fuel) {
+        List<ItemStack> kinds = new ArrayList<>();
+        for (ItemStack stack : pouch.stacks()) {
+            if (fuel.matches(stack) && kinds.stream().noneMatch(kind -> ItemStack.isSameItemSameComponents(kind, stack))) {
+                kinds.add(stack.copyWithCount(1));
+            }
+        }
+        return kinds;
+    }
+
+    /**
+     * Puts the kind into the first fuel handler that takes it. The pouch gives up exactly what the handler took, or the insert is rolled back: a
+     * handler that took more than the pouch gave up is never committed.
+     */
+    private static int insertKind(ServerLevel level, BlockPos machine, Machine data, ItemStack kind, int available, CraftPouch pouch) {
         if (available <= 0) {
             return 0;
         }
 
-        for (ResourceHandler<ItemResource> handler : fuelHandlers(level, machine, data, kind.get())) {
+        for (ResourceHandler<ItemResource> handler : fuelHandlers(level, machine, data, kind)) {
             try (Transaction transaction = Transaction.openRoot()) {
-                int inserted = handler.insert(ItemResource.of(kind.get()), available, transaction);
-                if (inserted > 0) {
-                    pouch.removeKind(kind.get(), inserted);
+                int inserted = handler.insert(ItemResource.of(kind), available, transaction);
+                if (inserted <= 0) {
+                    continue;
+                }
+
+                int removed = pouch.removeKind(kind, inserted);
+                if (removed == inserted) {
                     transaction.commit();
                     return inserted;
                 }
+
+                // The pouch gave up less than the handler took: the pouch gets back what it gave, and the transaction is not committed
+                pouch.insert(kind.copyWithCount(removed));
             }
         }
         return 0;

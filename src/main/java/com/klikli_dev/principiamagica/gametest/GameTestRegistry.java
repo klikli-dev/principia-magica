@@ -1919,6 +1919,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("fuel_logs_fuel_and_ingredient", () -> WorkshopFuelGameTests::logsAreFuelAndIngredientOfTheSameRecipe);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_TARGET_REMOVED_MIDWAY =
             TEST_FUNCTIONS.register("fuel_target_removed_midway", () -> WorkshopFuelGameTests::targetRemovedMidWayStopsTheFuel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_RENAMED_COAL_NOT_COPIED =
+            TEST_FUNCTIONS.register("fuel_renamed_coal_not_copied", () -> WorkshopFuelGameTests::renamedCoalIsFuelAndIsNotCopied);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACTION_OWNER_ONLY =
             TEST_FUNCTIONS.register("machine_action_owner_only", () -> WorkshopMachineActionGameTests::machineFuelAndSidesAreTheOwnersAndValidated);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_LIT_KEEPS_BATCH =
@@ -3705,6 +3707,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, FUEL_LOGS_FUEL_AND_INGREDIENT, environment, structure, 2000, 0);
         registerTest(event, FUEL_TARGET_REMOVED_MIDWAY, environment, structure, 1100, 0);
         registerTest(event, MACHINE_ACTION_OWNER_ONLY, environment, structure, 400, 0);
+        registerTest(event, FUEL_RENAMED_COAL_NOT_COPIED, environment, structure, 700, 0);
     }
 
     /**

@@ -18,8 +18,10 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -198,6 +200,39 @@ public class WorkshopFuelGameTests {
             helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.GLASS) == 2,
                     "The glass run is delivered although the other furnace has no fuel in storage, the chest holds "
                             + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.GLASS));
+        });
+    }
+
+    /**
+     * Renamed coal is fuel too: the furnace takes that very renamed stack out of the pouch, and no coal is made. The coal stays at ten at every tick,
+     * and the furnace holds its target of four.
+     */
+    public static void renamedCoalIsFuelAndIsNotCopied(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        ItemStack renamed = new ItemStack(Items.COAL, 10);
+        renamed.set(DataComponents.CUSTOM_NAME, Component.literal("Ember"));
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), renamed);
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = golemWith(helper, GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        setFuel(level, workshop.id(), helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS), Optional.of(fuel(COAL_ID, 4)));
+
+        boolean[] ended = {false};
+        helper.onEachTick(() -> {
+            if (ended[0]) {
+                return;
+            }
+            helper.assertTrue(WorkshopMachineFlowGameTests.countItem(helper, player, Items.COAL) == 10,
+                    "The coal is conserved at every tick, it is " + WorkshopMachineFlowGameTests.countItem(helper, player, Items.COAL));
+        });
+        helper.runAfterDelay(600, () -> {
+            helper.assertTrue(fuelCoal(WorkshopMachineRunGameTests.furnace(helper)) == 4, "The furnace holds its target of four coal, it holds "
+                    + fuelCoal(WorkshopMachineRunGameTests.furnace(helper)));
+            ended[0] = true;
+            helper.succeed();
         });
     }
 
