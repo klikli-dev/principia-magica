@@ -191,7 +191,8 @@ public class WorkshopChooseGameTests {
 
     /**
      * A pass that stops at the place limit is not a finished pass, so the golem does not wait: with 40 blocked stick orders before a torch order, the
-     * golem's own brain starts the torch run within 12 ticks. Without the retry the brain's cooldown from the unfinished pass delays it past that.
+     * golem's own brain starts the torch run within 9 ticks. The six scans of the pass each run on the tick after the one before. A one-tick cooldown
+     * between the scans would take two ticks each, twelve in all.
      */
     public static void incompletePassLooksAgainNextTick(GameTestHelper helper) {
         Connected connected = connect(helper);
@@ -207,18 +208,18 @@ public class WorkshopChooseGameTests {
         }
         WorkshopOrders.place(connected.level(), connected.workshop(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
 
-        // The golem runs its own brain here: the torch run must start within 12 ticks, which needs the unfinished passes to continue
+        // The golem runs its own brain here: the torch run must start within 9 ticks, which needs the unfinished passes to continue on the next tick
         GolemEntity golem = connected.golem();
         AtomicBoolean started = new AtomicBoolean();
-        for (int tick = 1; tick <= 12; tick++) {
+        for (int tick = 1; tick <= 9; tick++) {
             helper.runAfterDelay(tick, () -> {
                 if (golem.getCraftRun() != null) {
                     started.set(true);
                 }
             });
         }
-        helper.runAfterDelay(13, () -> {
-            helper.assertTrue(started.get(), "The torch run past the first 40 blocked sticks starts within 12 ticks, not after an idle wait");
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(started.get(), "The torch run past the first 40 blocked sticks starts within 9 ticks, not after an idle wait");
             helper.succeed();
         });
     }
