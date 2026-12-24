@@ -34,6 +34,7 @@ Do not use fully qualified class names in code. Always import classes and use th
   - `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-client/agent-client.ps1 start`
   - `... wait -TimeoutSeconds 120`: exit 2 means timeout, with the log tail printed. Then run `stop`.
   - `... stop`: always run it, on success, failure and timeout. Exit 0 means nothing is left and port 28473 is free.
+  - Do not redirect the helper's own output (`> file`) in the calling shell: in testing, `start` then hung until the watchdog exited.
 - Rules:
   1. No single wait longer than 120 s: client start, world load, a script, a screenshot. On timeout, stop and report the logs. Do not retry blindly.
   2. `start` arms a watchdog that stops the run after 15 minutes, even if nobody calls `stop`.
