@@ -161,17 +161,7 @@ public final class CraftPlanning {
      * @return every usable container of the workplace's storage links, of the intake, sorted and catch-all ranks, in link order
      */
     public static List<StorageContainer> linked(ServerLevel level, Workplace workplace) {
-        List<StorageContainer> containers = new ArrayList<>();
-        Set<BlockPos> keys = new HashSet<>();
-        for (StorageRank rank : List.of(StorageRank.INTAKE, StorageRank.SORTED, StorageRank.CATCH_ALL)) {
-            for (StorageContainer container : StorageItems.containers(level, workplace, rank)) {
-                // A double chest with its halves linked to two ranks is still one container: the first rank it is found in keeps it
-                if (keys.add(container.key())) {
-                    containers.add(container);
-                }
-            }
-        }
-        return containers;
+        return new StorageIndex(level, workplace).linked();
     }
 
     /**
@@ -237,8 +227,16 @@ public final class CraftPlanning {
      * @return the goal, or empty if no container needs a craft of the result
      */
     public static Optional<Goal> findGoal(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack result) {
+        return findGoal(new StorageIndex(level, workplace), golem, result);
+    }
+
+    /**
+     * {@link #findGoal(ServerLevel, GolemEntity, Workplace, ItemStack)} with the containers taken from a shared index.
+     */
+    public static Optional<Goal> findGoal(StorageIndex index, GolemEntity golem, ItemStack result) {
+        ServerLevel level = index.level();
         int perCraft = Math.max(1, result.getCount());
-        return StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
+        return index.containers(StorageRank.SORTED).stream()
                 .filter(container -> targetOf(level, container, result) > 0)
                 .map(container -> {
                     int deficit = targetOf(level, container, result)
@@ -359,20 +357,29 @@ public final class CraftPlanning {
      */
     public static Optional<StorageContainer> deliveryFor(ServerLevel level, GolemEntity golem, Workplace workplace, Order order,
                                                           Optional<BlockPos> delivery, ItemStack result) {
+        return deliveryFor(new StorageIndex(level, workplace), golem, order, delivery, result);
+    }
+
+    /**
+     * {@link #deliveryFor(ServerLevel, GolemEntity, Workplace, Order, Optional, ItemStack)} with the containers taken from a shared index.
+     */
+    public static Optional<StorageContainer> deliveryFor(StorageIndex index, GolemEntity golem, Order order, Optional<BlockPos> delivery,
+                                                          ItemStack result) {
+        ServerLevel level = index.level();
         Optional<BlockPos> wanted = order.target().or(() -> delivery);
         if (wanted.isPresent()) {
-            return linked(level, workplace).stream().filter(container -> container.key().equals(wanted.get())).findFirst();
+            return index.linked().stream().filter(container -> container.key().equals(wanted.get())).findFirst();
         }
 
         Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
-        Optional<StorageContainer> home = StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
+        Optional<StorageContainer> home = index.containers(StorageRank.SORTED).stream()
                 .filter(container -> StorageItems.accepts(level, container, result))
                 .min(nearest);
         if (home.isPresent()) {
             return home;
         }
 
-        return StorageItems.containers(level, workplace, StorageRank.CATCH_ALL).stream()
+        return index.containers(StorageRank.CATCH_ALL).stream()
                 .filter(container -> StorageItems.accepts(level, container, result))
                 .min(nearest);
     }
@@ -742,10 +749,15 @@ public final class CraftPlanning {
      * the pool, see {@link CraftPlanner#pool}.
      */
     public static List<ItemStack> poolOf(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack result) {
+        return poolOf(new StorageIndex(level, workplace), golem, result);
+    }
+
+    /**
+     * {@link #poolOf(ServerLevel, GolemEntity, Workplace, ItemStack)} with the containers and their kinds taken from a shared index.
+     */
+    public static List<ItemStack> poolOf(StorageIndex index, GolemEntity golem, ItemStack result) {
         List<ItemStack> stacks = new ArrayList<>(golem.getPouch().stacks());
-        for (StorageContainer container : linked(level, workplace)) {
-            stacks.addAll(surplus(level, container));
-        }
+        stacks.addAll(index.surplus());
         return CraftPlanner.pool(stacks, result);
     }
 
@@ -753,8 +765,16 @@ public final class CraftPlanning {
      * @return one stack per kind in the container with the amount that may leave it, see {@link #takeable}
      */
     public static List<ItemStack> surplus(Level level, StorageContainer container) {
+        return surplus(level, container, kindsOf(container));
+    }
+
+    /**
+     * @param kinds the kinds the container holds, see {@link #kindsOf}
+     * @return one stack per kind in the container with the amount that may leave it, see {@link #takeable}
+     */
+    public static List<ItemStack> surplus(Level level, StorageContainer container, List<ItemStack> kinds) {
         List<ItemStack> surplus = new ArrayList<>();
-        for (ItemStack kind : kindsOf(container)) {
+        for (ItemStack kind : kinds) {
             int amount = Math.max(0, kind.getCount() - targetOf(level, container, kind));
             if (amount > 0) {
                 surplus.add(kind.copyWithCount(amount));
@@ -766,7 +786,7 @@ public final class CraftPlanning {
     /**
      * @return one stack per kind the container holds, with the amount it holds of the kind
      */
-    private static List<ItemStack> kindsOf(StorageContainer container) {
+    static List<ItemStack> kindsOf(StorageContainer container) {
         List<ItemStack> kinds = new ArrayList<>();
         ResourceHandler<ItemResource> handler = container.handler();
         for (int slot = 0; slot < handler.size(); slot++) {
@@ -782,11 +802,18 @@ public final class CraftPlanning {
      * @return how many items the linked containers hold that match the predicate and that their stock targets keep back from the crafts
      */
     static int keptOf(ServerLevel level, Workplace workplace, Predicate<ItemStack> wanted) {
+        return keptOf(new StorageIndex(level, workplace), wanted);
+    }
+
+    /**
+     * {@link #keptOf(ServerLevel, Workplace, Predicate)} with the containers and their kinds taken from a shared index.
+     */
+    static int keptOf(StorageIndex index, Predicate<ItemStack> wanted) {
         int kept = 0;
-        for (StorageContainer container : linked(level, workplace)) {
-            for (ItemStack kind : kindsOf(container)) {
+        for (StorageContainer container : index.linked()) {
+            for (ItemStack kind : index.kindsOf(container)) {
                 if (wanted.test(kind)) {
-                    kept += Math.min(kind.getCount(), targetOf(level, container, kind));
+                    kept += Math.min(kind.getCount(), targetOf(index.level(), container, kind));
                 }
             }
         }
@@ -801,9 +828,16 @@ public final class CraftPlanning {
      */
     public static CraftPlanner.Plan plan(ServerLevel level, GolemEntity golem, Workplace workplace, StorageContainer target, CraftSetup setup,
                                          int maxCrafts) {
+        return plan(new StorageIndex(level, workplace), golem, target, setup, maxCrafts);
+    }
+
+    /**
+     * {@link #plan(ServerLevel, GolemEntity, Workplace, StorageContainer, CraftSetup, int)} with the pool taken from a shared index.
+     */
+    public static CraftPlanner.Plan plan(StorageIndex index, GolemEntity golem, StorageContainer target, CraftSetup setup, int maxCrafts) {
         ItemStack result = setup.resolved().result();
         int perCraft = Math.max(1, result.getCount());
-        List<ItemStack> pool = poolOf(level, golem, workplace, result);
+        List<ItemStack> pool = poolOf(index, golem, result);
         // The room is asked for the largest batch, since a simulated insert stops at the amount it is given.
         int room = StorageItems.simulateInsert(target.handler(), result, BATCH_MAX * perCraft);
         return CraftPlanner.plan(pool, golem.getPouch(), setup.cells(), setup.crafting(), maxCrafts, room, perCraft);
@@ -828,8 +862,15 @@ public final class CraftPlanning {
      * cell order, so two cells that fit the same stack share it, as they do when crafting. Empty if the tablet's recipe no longer makes its result.
      */
     public static List<Ingredient> ingredientsOf(ServerLevel level, GolemEntity golem, Workplace workplace, TabletRecipe tablet, int crafts) {
-        return setupFor(level, tablet).map(setup -> {
-            List<ItemStack> pool = poolOf(level, golem, workplace, setup.resolved().result());
+        return ingredientsOf(new StorageIndex(level, workplace), golem, tablet, crafts);
+    }
+
+    /**
+     * {@link #ingredientsOf(ServerLevel, GolemEntity, Workplace, TabletRecipe, int)} with the containers taken from a shared index.
+     */
+    public static List<Ingredient> ingredientsOf(StorageIndex index, GolemEntity golem, TabletRecipe tablet, int crafts) {
+        return setupFor(index.level(), tablet).map(setup -> {
+            List<ItemStack> pool = poolOf(index, golem, setup.resolved().result());
             int[] left = new int[pool.size()];
             for (int i = 0; i < pool.size(); i++) {
                 left[i] = pool.get(i).getCount();
@@ -850,7 +891,7 @@ public final class CraftPlanning {
                         taken += take;
                     }
                 }
-                ingredients.add(new Ingredient(exampleOf(tablet, cell), crafts, taken, keptOf(level, workplace, wanted.get())));
+                ingredients.add(new Ingredient(exampleOf(tablet, cell), crafts, taken, keptOf(index, wanted.get())));
             }
             return List.copyOf(ingredients);
         }).orElse(List.of());

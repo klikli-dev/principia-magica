@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
@@ -22,7 +23,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 
 /**
  * The accounting of a workshop's orders: how much of each order is delivered, how much the golems claim for it, and what is still free to start.
@@ -152,16 +152,16 @@ public final class OrderAccounting {
      * @return the state of the order, see {@link State}. Checked in this order, the first that holds is the state.
      */
     public static State stateOf(ServerLevel level, Workshop workshop, Order order) {
-        return stateOf(level, workshop, order, golem -> WorkshopRecipes.sourcesFor(level, golem));
+        return stateOf(new WorkshopLookups(level), workshop, order);
     }
 
     /**
-     * The state of the order, as {@link #stateOf(ServerLevel, Workshop, Order)}, with the sources of each golem given by the caller. A caller that
-     * evaluates many orders at the same instant resolves each golem's sources once, and passes the same answers to every order.
-     *
-     * @param sources the sources of a golem, see {@link WorkshopRecipes#sourcesFor}
+     * The state of the order, as {@link #stateOf(ServerLevel, Workshop, Order)}, with the lookups taken from a shared evaluation. A caller that
+     * evaluates many orders at the same instant passes one {@link WorkshopLookups} to all of them, so each golem's sources and storage are resolved
+     * once.
      */
-    public static State stateOf(ServerLevel level, Workshop workshop, Order order, Function<GolemEntity, List<WorkshopRecipes.Source>> sources) {
+    public static State stateOf(WorkshopLookups lookups, Workshop workshop, Order order) {
+        ServerLevel level = lookups.level();
         if (order.finished()) {
             return State.FINISHED;
         }
@@ -179,7 +179,7 @@ public final class OrderAccounting {
             return State.NO_STORAGE;
         }
 
-        if (golems.stream().noneMatch(golem -> makes(sources.apply(golem), order))) {
+        if (golems.stream().noneMatch(golem -> makes(lookups.sourcesOf(golem), order))) {
             return State.NO_RECIPE;
         }
 
@@ -188,15 +188,15 @@ public final class OrderAccounting {
             return State.UNREACHABLE;
         }
 
-        if (!hasDelivery(level, golems, workshop, order)) {
+        if (!hasDelivery(lookups, golems, workshop, order)) {
             return wanted.isPresent() ? State.NO_TARGET : State.NO_ACCEPTOR;
         }
 
-        if (!hasRoom(level, golems, workshop, order)) {
+        if (!hasRoom(lookups, golems, workshop, order)) {
             return State.NO_ROOM;
         }
 
-        if (!missing(level, workshop, order).isEmpty()) {
+        if (!missing(lookups, workshop, order).isEmpty()) {
             return State.WAITING_INGREDIENTS;
         }
         return State.QUEUED;
@@ -207,7 +207,14 @@ public final class OrderAccounting {
      * no crafting golem makes the item. The crafts are the ones a golem would start now, see {@link WorkshopOrders#ingredients}.
      */
     public static List<CraftPlanning.Ingredient> missing(ServerLevel level, Workshop workshop, Order order) {
-        return WorkshopOrders.ingredientsForNext(level, workshop, order).stream()
+        return missing(new WorkshopLookups(level), workshop, order);
+    }
+
+    /**
+     * {@link #missing(ServerLevel, Workshop, Order)} with the lookups taken from a shared evaluation.
+     */
+    public static List<CraftPlanning.Ingredient> missing(WorkshopLookups lookups, Workshop workshop, Order order) {
+        return WorkshopOrders.ingredientsForNext(lookups, workshop, order).stream()
                 .filter(ingredient -> ingredient.missing() > 0)
                 .toList();
     }
@@ -239,14 +246,14 @@ public final class OrderAccounting {
     /**
      * @return true if some golem's delivery container for the order has room for the result
      */
-    private static boolean hasRoom(ServerLevel level, List<GolemEntity> golems, Workshop workshop, Order order) {
+    private static boolean hasRoom(WorkshopLookups lookups, List<GolemEntity> golems, Workshop workshop, Order order) {
         for (GolemEntity golem : golems) {
-            Optional<Workplace> place = golem.getWorkplace(level);
-            if (place.isEmpty()) {
+            Optional<StorageIndex> storage = lookups.storageOf(golem);
+            if (storage.isEmpty()) {
                 continue;
             }
 
-            Optional<StorageContainer> target = CraftPlanning.deliveryFor(level, golem, place.get(), order, workshop.settings().delivery(), order.result());
+            Optional<StorageContainer> target = CraftPlanning.deliveryFor(storage.get(), golem, order, workshop.settings().delivery(), order.result());
             if (target.isPresent() && CraftPlanning.hasRoom(target.get(), order.result())) {
                 return true;
             }
@@ -259,14 +266,14 @@ public final class OrderAccounting {
                 .anyMatch(source -> ItemStack.isSameItemSameComponents(source.tablet().result(), order.result()));
     }
 
-    private static boolean hasDelivery(ServerLevel level, List<GolemEntity> golems, Workshop workshop, Order order) {
+    private static boolean hasDelivery(WorkshopLookups lookups, List<GolemEntity> golems, Workshop workshop, Order order) {
         for (GolemEntity golem : golems) {
-            Optional<Workplace> place = golem.getWorkplace(level);
-            if (place.isEmpty()) {
+            Optional<StorageIndex> storage = lookups.storageOf(golem);
+            if (storage.isEmpty()) {
                 continue;
             }
 
-            if (CraftPlanning.deliveryFor(level, golem, place.get(), order, workshop.settings().delivery(), order.result()).isPresent()) {
+            if (CraftPlanning.deliveryFor(storage.get(), golem, order, workshop.settings().delivery(), order.result()).isPresent()) {
                 return true;
             }
         }

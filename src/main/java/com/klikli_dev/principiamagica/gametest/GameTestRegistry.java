@@ -1823,6 +1823,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_BUILD_SCANS_BOUNDED =
             TEST_FUNCTIONS.register("board_build_scans_bounded", () -> WorkshopBoundedWorkGameTests::buildScansDoNotGrowWithOrders);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_IDLE_WAITS =
+            TEST_FUNCTIONS.register("choose_idle_waits", () -> WorkshopChooseGameTests::idleGolemWaitsBeforeNextScan);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_WAKES_ON_ORDER =
+            TEST_FUNCTIONS.register("choose_wakes_on_order", () -> WorkshopChooseGameTests::placedOrderWakesIdleGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_64TH_REACHED =
+            TEST_FUNCTIONS.register("choose_64th_reached", () -> WorkshopChooseGameTests::sixtyFourthOrderIsReachedWhileFirstBlocked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SCANS_BOUNDED =
+            TEST_FUNCTIONS.register("choose_scans_bounded", () -> WorkshopChooseGameTests::choiceScansDoNotGrowWithOrders);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_TYPED_AMOUNT_CLAMPED =
             TEST_FUNCTIONS.register("board_typed_amount_clamped", () -> BoardAmountRulesGameTests::typedAmountIsClampedAndEmptyIsNoAmount);
 
@@ -3313,6 +3325,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, VIEWERS_END_ON_DEATH, environment, structure, 100, 0);
         registerTest(event, VIEWERS_END_ON_DIMENSION, environment, structure, 100, 0);
         registerTest(event, BOARD_BUILD_SCANS_BOUNDED, environment, structure, 40, 0);
+        registerTest(event, CHOOSE_IDLE_WAITS, environment, structure, 200, 0);
+        registerTest(event, CHOOSE_WAKES_ON_ORDER, environment, structure, 200, 0);
+        registerTest(event, CHOOSE_64TH_REACHED, environment, structure, 600, 0);
+        registerTest(event, CHOOSE_SCANS_BOUNDED, environment, structure, 200, 0);
         registerTest(event, BOARD_TYPED_AMOUNT_CLAMPED, environment, structure, 40, 0);
         registerTest(event, BOARD_CLIENT_SERVER_MAXIMUMS, environment, structure, 40, 0);
         registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);

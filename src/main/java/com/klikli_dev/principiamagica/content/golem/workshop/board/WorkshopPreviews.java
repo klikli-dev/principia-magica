@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopLookups;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -61,7 +62,7 @@ public final class WorkshopPreviews {
             return WorkshopPreview.none(WorkshopPreview.Status.NO_CRAFTER);
         }
 
-        Optional<WorkshopOrders.Preview> preview = WorkshopOrders.preview(level, workshop, item, amount);
+        Optional<WorkshopOrders.Preview> preview = WorkshopOrders.preview(new WorkshopLookups(level), workshop, item, amount);
         if (preview.isEmpty()) {
             return WorkshopPreview.none(WorkshopPreview.Status.NO_RECIPE);
         }

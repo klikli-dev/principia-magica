@@ -94,7 +94,7 @@ public class GatherIngredients extends MoveToAndInteract {
         if (outcome.choice().isEmpty()) {
             outcome.blocked().ifPresent(blocked -> {
                 reportBlocked(golem, blocked.status(), blocked.example());
-                golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
+                golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), rescanTicks(golem));
             });
             return null;
         }
@@ -140,10 +140,18 @@ public class GatherIngredients extends MoveToAndInteract {
 
         int moved = CraftPlanning.gather(level, golem, run, container.get(), missing.get());
         if (moved == 0) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), rescanTicks(golem));
             reportBlocked(golem, golem.getPouch().isFull() ? GolemStatus.NO_ROOM : GolemStatus.MISSING_INGREDIENT,
                     CraftPlanning.shortfall(level, golem, run).example());
         }
+    }
+
+    /**
+     * @return how long a blocked golem waits before it looks again: the blocked rescan, plus the golem's own offset, so golems blocked on the same tick
+     * do not call the chooser on the same ticks
+     */
+    private static int rescanTicks(GolemEntity golem) {
+        return CraftPlanning.BLOCKED_RESCAN_TICKS + RunChooser.staggerOf(golem.getUUID());
     }
 
     /**
@@ -165,7 +173,7 @@ public class GatherIngredients extends MoveToAndInteract {
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
         if (run == null) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.BLOCKED_RESCAN_TICKS);
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), rescanTicks(golem));
             // Nothing to do is only a stuck reason when no sorted container keeps the tablet's result in stock at all. A container that is full
             // is not reported here: the craft stage reports what it runs into.
             Optional<ItemStack> result = CraftPlanning.setupOf(level, golem).map(setup -> setup.resolved().result());

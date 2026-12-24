@@ -6,6 +6,8 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -77,13 +79,14 @@ public final class WorkshopOrders {
             return new Placement(PlaceResult.BAD_TARGET, Optional.empty());
         }
 
-        OptionalInt perCraft = perCraftOf(level, found.get(), result);
+        OptionalInt perCraft = perCraftOf(new WorkshopLookups(level), found.get(), result);
         if (perCraft.isEmpty()) {
             return new Placement(PlaceResult.NO_RECIPE, Optional.empty());
         }
 
         Order order = new Order(UUID.randomUUID(), result, amountFor(requested, perCraft.getAsInt()), 0, target, placedBy, level.getGameTime());
         Workshops.of(level).update(workshop, current -> current.withOrders(append(current.orders(), order)));
+        RunChooser.wakeAll(level);
         return new Placement(PlaceResult.PLACED, Optional.of(order));
     }
 
@@ -105,6 +108,7 @@ public final class WorkshopOrders {
      */
     public static void cancel(ServerLevel level, UUID workshop, UUID order) {
         Workshops.of(level).update(workshop, current -> current.removeOrder(order));
+        RunChooser.wakeAll(level);
         Workshops.of(level).get(workshop).ifPresent(current -> endRunsOf(level, current));
     }
 
@@ -113,6 +117,7 @@ public final class WorkshopOrders {
      */
     public static void moveToTop(ServerLevel level, UUID workshop, UUID order) {
         Workshops.of(level).update(workshop, current -> current.moveOrderToTop(order));
+        RunChooser.wakeAll(level);
     }
 
     /**
@@ -136,30 +141,44 @@ public final class WorkshopOrders {
      * @return the preview of an order for the item, or empty if no tablet of the workshop makes it
      */
     public static Optional<Preview> preview(ServerLevel level, Workshop workshop, ItemStack result, int requested) {
-        OptionalInt perCraft = perCraftOf(level, workshop, result);
+        return preview(new WorkshopLookups(level), workshop, result, requested);
+    }
+
+    /**
+     * {@link #preview(ServerLevel, Workshop, ItemStack, int)} with the lookups taken from a shared evaluation.
+     */
+    public static Optional<Preview> preview(WorkshopLookups lookups, Workshop workshop, ItemStack result, int requested) {
+        OptionalInt perCraft = perCraftOf(lookups, workshop, result);
         if (perCraft.isEmpty()) {
             return Optional.empty();
         }
 
         int amount = amountFor(requested, perCraft.getAsInt());
         int crafts = amount / perCraft.getAsInt();
-        return Optional.of(new Preview(amount, crafts, perCraft.getAsInt(), ingredients(level, workshop, result, crafts)));
+        return Optional.of(new Preview(amount, crafts, perCraft.getAsInt(), ingredients(lookups, workshop, result, crafts)));
     }
 
     /**
      * @return the ingredients of the crafts for the item, from the first crafting golem whose tablet makes it, see {@link CraftPlanning#ingredientsOf}
      */
     public static List<CraftPlanning.Ingredient> ingredients(ServerLevel level, Workshop workshop, ItemStack result, int crafts) {
+        return ingredients(new WorkshopLookups(level), workshop, result, crafts);
+    }
+
+    /**
+     * {@link #ingredients(ServerLevel, Workshop, ItemStack, int)} with the lookups taken from a shared evaluation.
+     */
+    public static List<CraftPlanning.Ingredient> ingredients(WorkshopLookups lookups, Workshop workshop, ItemStack result, int crafts) {
         ItemStack wanted = result.copyWithCount(1);
-        for (GolemEntity golem : OrderAccounting.craftingGolems(level, workshop)) {
-            Optional<Workplace> workplace = golem.getWorkplace(level);
-            if (workplace.isEmpty()) {
+        for (GolemEntity golem : OrderAccounting.craftingGolems(lookups.level(), workshop)) {
+            Optional<StorageIndex> storage = lookups.storageOf(golem);
+            if (storage.isEmpty()) {
                 continue;
             }
 
-            for (WorkshopRecipes.Source source : WorkshopRecipes.sourcesFor(level, golem)) {
+            for (WorkshopRecipes.Source source : lookups.sourcesOf(golem)) {
                 if (ItemStack.isSameItemSameComponents(source.tablet().result(), wanted)) {
-                    return CraftPlanning.ingredientsOf(level, golem, workplace.get(), source.tablet(), crafts);
+                    return CraftPlanning.ingredientsOf(storage.get(), golem, source.tablet(), crafts);
                 }
             }
         }
@@ -170,10 +189,17 @@ public final class WorkshopOrders {
      * @return the ingredients of the next crafts of an order: as many as one run starts with, see {@link CraftPlanning#BATCH_MAX}
      */
     public static List<CraftPlanning.Ingredient> ingredientsForNext(ServerLevel level, Workshop workshop, Order order) {
+        return ingredientsForNext(new WorkshopLookups(level), workshop, order);
+    }
+
+    /**
+     * {@link #ingredientsForNext(ServerLevel, Workshop, Order)} with the lookups taken from a shared evaluation.
+     */
+    public static List<CraftPlanning.Ingredient> ingredientsForNext(WorkshopLookups lookups, Workshop workshop, Order order) {
         // The results per craft come from the tablet that makes the item, not from the order's one-item stack
-        int perCraft = Math.max(1, perCraftOf(level, workshop, order.result()).orElse(1));
-        int crafts = Math.min(CraftPlanning.BATCH_MAX, OrderAccounting.free(level, workshop, order) / perCraft);
-        return crafts <= 0 ? List.of() : ingredients(level, workshop, order.result(), crafts);
+        int perCraft = Math.max(1, perCraftOf(lookups, workshop, order.result()).orElse(1));
+        int crafts = Math.min(CraftPlanning.BATCH_MAX, OrderAccounting.free(lookups.level(), workshop, order) / perCraft);
+        return crafts <= 0 ? List.of() : ingredients(lookups, workshop, order.result(), crafts);
     }
 
     /**
@@ -190,12 +216,13 @@ public final class WorkshopOrders {
      * @return the orders that are not finished, in priority order, each with its state
      */
     public static List<Active> active(ServerLevel level, Workshop workshop) {
+        WorkshopLookups lookups = new WorkshopLookups(level);
         List<Active> active = new ArrayList<>();
         for (Order order : workshop.orders()) {
             if (!order.finished()) {
-                OrderAccounting.State state = OrderAccounting.stateOf(level, workshop, order);
+                OrderAccounting.State state = OrderAccounting.stateOf(lookups, workshop, order);
                 List<CraftPlanning.Ingredient> missing = state == OrderAccounting.State.WAITING_INGREDIENTS
-                        ? OrderAccounting.missing(level, workshop, order) : List.of();
+                        ? OrderAccounting.missing(lookups, workshop, order) : List.of();
                 active.add(new Active(order, state, missing));
             }
         }
@@ -214,16 +241,16 @@ public final class WorkshopOrders {
     /**
      * @return the number of items one craft of the item's recipe makes, from a loaded golem's tablet or a shelf of the workshop, if any makes it
      */
-    private static OptionalInt perCraftOf(ServerLevel level, Workshop workshop, ItemStack result) {
+    private static OptionalInt perCraftOf(WorkshopLookups lookups, Workshop workshop, ItemStack result) {
         ItemStack wanted = result.copyWithCount(1);
-        for (WorkshopRecipes.ShelfTablet shelf : WorkshopRecipes.shelfTablets(level, workshop)) {
+        for (WorkshopRecipes.ShelfTablet shelf : WorkshopRecipes.shelfTablets(lookups.level(), workshop)) {
             if (ItemStack.isSameItemSameComponents(shelf.tablet().result(), wanted)) {
                 return OptionalInt.of(Math.max(1, shelf.tablet().result().getCount()));
             }
         }
 
-        for (GolemEntity golem : OrderAccounting.loadedGolems(level, workshop)) {
-            for (WorkshopRecipes.Source source : WorkshopRecipes.sourcesFor(level, golem)) {
+        for (GolemEntity golem : OrderAccounting.loadedGolems(lookups.level(), workshop)) {
+            for (WorkshopRecipes.Source source : lookups.sourcesOf(golem)) {
                 if (ItemStack.isSameItemSameComponents(source.tablet().result(), wanted)) {
                     return OptionalInt.of(Math.max(1, source.tablet().result().getCount()));
                 }
