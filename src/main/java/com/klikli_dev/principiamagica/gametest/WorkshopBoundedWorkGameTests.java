@@ -25,10 +25,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Gametests of the work a snapshot build does: a build re-checks a window of orders, not all of them, so its container scans do not grow with the
- * number of orders beyond that window.
+ * Gametests of the work a snapshot does: a game tick re-checks one order of an open board, not all of them, so its container scans do not grow with
+ * the number of orders.
  */
 public class WorkshopBoundedWorkGameTests {
     private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
@@ -47,14 +48,13 @@ public class WorkshopBoundedWorkGameTests {
     }
 
     /**
-     * The container scans of one snapshot build in steady state: the build is run once more after its warm-up, so every order's state is known and
-     * the build re-checks only its window.
+     * The container scans of one re-check of a board's workshop: the build first makes every order's state known, then one tick re-checks one order.
      */
-    private static long steadyBuildScans(ServerLevel level, UUID workshop) {
+    private static long recheckScans(ServerLevel level, UUID workshop) {
         Workshop current = Workshops.of(level).get(workshop).orElseThrow();
         BoardSnapshots.rebuild(level, current);
         long before = StorageItems.containerScans();
-        BoardSnapshots.rebuild(level, current);
+        BoardSnapshots.recheckOne(level, current);
         return StorageItems.containerScans() - before;
     }
 
@@ -75,23 +75,26 @@ public class WorkshopBoundedWorkGameTests {
     }
 
     /**
-     * A build with 64 open orders scans the containers no more than a build with 16 open orders: the window of re-checked orders is the same, so
-     * the scans are the same.
+     * A re-check with 64 open orders scans the containers no more than one with 16 open orders: a tick re-checks one order, so the scans are the same.
      */
     public static void buildScansDoNotGrowWithOrders(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer owner = MockPlayers.spawn(helper);
         UUID workshop = connectWorkshop(helper, owner);
 
+        // One re-check is one order per game tick, so the two measurements are on different ticks
         List<Order> sixtyFour = torchOrders(64);
         Workshops.of(level).update(workshop, current -> current.withOrders(sixtyFour));
-        long scans64 = steadyBuildScans(level, workshop);
-
-        Workshops.of(level).update(workshop, current -> current.withOrders(sixtyFour.subList(0, 16)));
-        long scans16 = steadyBuildScans(level, workshop);
-
-        helper.assertTrue(scans64 > 0, "The builds scan the containers at all, the counter counts " + scans64);
-        helper.assertTrue(scans64 == scans16, "A build with 64 orders scans as often as one with 16: " + scans64 + " against " + scans16);
-        helper.succeed();
+        AtomicLong scans64 = new AtomicLong(-1);
+        AtomicLong scans16 = new AtomicLong(-1);
+        helper.runAfterDelay(1, () -> scans64.set(recheckScans(level, workshop)));
+        helper.runAfterDelay(2, () -> Workshops.of(level).update(workshop, current -> current.withOrders(sixtyFour.subList(0, 16))));
+        helper.runAfterDelay(3, () -> scans16.set(recheckScans(level, workshop)));
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(scans64.get() > 0, "A re-check scans the containers at all, the counter counts " + scans64.get());
+            helper.assertTrue(scans64.get() == scans16.get(),
+                    "A re-check with 64 orders scans as often as one with 16: " + scans64.get() + " against " + scans16.get());
+            helper.succeed();
+        });
     }
 }

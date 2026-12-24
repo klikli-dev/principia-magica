@@ -12,6 +12,9 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopLookups;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -158,6 +161,30 @@ public class WorkshopMenuGameTests {
         WorkshopOrders.place(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 2, Optional.empty(), Optional.empty());
         BoardSnapshots.Built changed = BoardSnapshots.rebuild(setup.level(), saved(setup));
         helper.assertTrue(sync.update(changed.encoded(), false), "A changed workshop is sent");
+        helper.succeed();
+    }
+
+    /**
+     * A new order is in the next build at once, with the state the storage gives it, and a cancelled order is gone from the next build at once. A
+     * build of an unchanged workshop is the copy it had.
+     */
+    public static void newAndCancelledOrdersShowAtOnce(GameTestHelper helper) {
+        Setup setup = setup(helper);
+        BoardSnapshots.Built empty = BoardSnapshots.rebuild(setup.level(), saved(setup));
+        helper.assertTrue(BoardSnapshots.rebuild(setup.level(), saved(setup)) == empty, "An unchanged workshop gives the copy it had");
+
+        WorkshopOrders.place(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+        Workshop placedWorkshop = saved(setup);
+        Order placed = placedWorkshop.orders().get(0);
+        WorkshopSnapshot withOrder = BoardSnapshots.rebuild(setup.level(), placedWorkshop).snapshot();
+        helper.assertTrue(withOrder.active().size() == 1, "The new order is listed in the next build, there are " + withOrder.active().size());
+        OrderAccounting.State expected = OrderAccounting.stateOf(new WorkshopLookups(setup.level()), placedWorkshop, placed);
+        helper.assertTrue(withOrder.active().get(0).state() == expected,
+                "The new order's state is the storage's: " + withOrder.active().get(0).state() + " against " + expected);
+
+        WorkshopOrders.cancel(setup.level(), setup.workshop().id(), placed.id());
+        WorkshopSnapshot cancelled = BoardSnapshots.rebuild(setup.level(), saved(setup)).snapshot();
+        helper.assertTrue(cancelled.active().isEmpty(), "The cancelled order is gone from the next build");
         helper.succeed();
     }
 

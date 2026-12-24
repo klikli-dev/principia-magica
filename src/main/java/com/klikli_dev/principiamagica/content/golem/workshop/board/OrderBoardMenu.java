@@ -185,9 +185,21 @@ public class OrderBoardMenu extends AbstractContainerMenu {
             // A dead player, or one whose board is not there any more (another dimension, a removed board), ends the menu, and the count with it
             if (player.isDeadOrDying() || !menu.stillValid(player)) {
                 player.closeContainer();
-            } else if (menu.dirty || periodic) {
-                menu.sync(player, false);
+            } else {
+                menu.recheck(player);
+                if (menu.dirty || periodic) {
+                    menu.sync(player, false);
+                }
             }
+        }
+    }
+
+    /**
+     * Re-checks one order of the board's workshop, see {@link BoardSnapshots#recheckOne}: the kept states follow the storage at one order a tick.
+     */
+    private void recheck(ServerPlayer player) {
+        if (player.level() instanceof ServerLevel level) {
+            WorkshopBoards.at(level, this.board).ifPresent(workshop -> BoardSnapshots.recheckOne(level, workshop));
         }
     }
 

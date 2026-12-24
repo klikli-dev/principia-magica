@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import net.minecraft.core.GlobalPos;
@@ -90,6 +91,8 @@ public class Workshops extends SavedData {
             this.setDirty();
             // Any change of the workshop (orders, settings, links, deliveries) can make a place possible: the golems look again
             RunChooser.wakeAll();
+            // ... and the open boards show it on their next build
+            BoardSnapshots.markChanged(workshop.id());
         }
     }
 
