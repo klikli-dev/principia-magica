@@ -367,6 +367,15 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.refused.no_workshop", "This board has no workshop.");
         this.add("gui.principiamagica.workshop.board.refused.refused", "The server refused that change.");
 
+        this.add("gui.principiamagica.workshop.board.settings.choose", "Choose");
+        this.add("gui.principiamagica.workshop.board.settings.choose.tooltip", "Deliver the orders to this container.");
+        this.add("gui.principiamagica.workshop.board.settings.choose.unloaded", "The container is not loaded, so it cannot take orders now.");
+        this.add("gui.principiamagica.workshop.board.settings.choose.automatic", "Automatic: the golems pick the container.");
+        this.add("gui.principiamagica.workshop.board.settings.choose.link", "%1$s at %2$s %3$s %4$s: %5$s");
+        this.add("gui.principiamagica.workshop.board.settings.choose.link.unloaded", "%1$s at %2$s %3$s %4$s: %5$s, not loaded");
+        this.add("gui.principiamagica.workshop.board.settings.back", "Back");
+        this.add("gui.principiamagica.workshop.board.settings.back.tooltip", "Return to the settings without a change.");
+
         this.add("gui.principiamagica.workshop.board.preview.waiting", "Counting the ingredients...");
         this.add("gui.principiamagica.workshop.board.preview.crafts", "%1$s crafts make %2$s");
         this.add("gui.principiamagica.workshop.board.preview.tooltip", "The ingredients the crafts need, with the workshop's stock. A red number is missing.");

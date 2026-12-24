@@ -42,6 +42,11 @@ final class OrderBoardUi {
      * The scroll of the ingredient preview, in rows, reset when another craftable is selected.
      */
     int previewScroll;
+    /**
+     * Whether the Settings tab shows the delivery chooser instead of its settings, and the chooser's scroll.
+     */
+    boolean chooser;
+    int chooserScroll;
 
     /**
      * Selects the tab, clamped to the tabs there are.
