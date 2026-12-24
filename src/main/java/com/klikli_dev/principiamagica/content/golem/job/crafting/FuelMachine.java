@@ -88,6 +88,7 @@ public class FuelMachine extends MoveToAndInteract {
      * @return the storage container the fuel comes from, after the claim of the first machine that needs fuel and that the storage can supply
      */
     private Optional<BlockPos> claim(ServerLevel level, GolemEntity golem, Workshop workshop) {
+
         for (WorkshopPart part : workshop.parts()) {
             if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || part.machine().get().fuel().isEmpty()) {
                 continue;
@@ -147,10 +148,10 @@ public class FuelMachine extends MoveToAndInteract {
     }
 
     /**
-     * @return true if the machine takes the fuel: a handler of its fuel sides, or of its any sides when no input side takes the fuel
+     * @return true if the machine takes the fuel now, see {@link MachineFuel#takes}, and did not refuse it as its contents are
      */
     private static boolean takesFuel(ServerLevel level, BlockPos pos, Machine machine, Machine.Fuel fuel) {
-        return MachineFuel.stackOf(fuel).map(stack -> !MachineFuel.fuelHandlers(level, pos, machine, stack).isEmpty()).orElse(false);
+        return MachineFuel.takes(level, pos, machine, fuel) && !MachineFuel.refused(level, pos, machine, fuel);
     }
 
     /**
@@ -212,9 +213,14 @@ public class FuelMachine extends MoveToAndInteract {
         if (pos.equals(machinePos)) {
             // The machine takes what it still needs, and the claim ends once it holds its target or the pouch has no fuel left
             int need = fuel.amount() - MachineFuel.fuelIn(level, machinePos, machine, fuel);
-            MachineFuel.insert(level, machinePos, machine, fuel, need, golem.getPouch());
+            boolean hadFuel = golem.getPouch().count(fuel::matches) > 0;
+            int inserted = MachineFuel.insert(level, machinePos, machine, fuel, need, golem.getPouch());
+            if (inserted == 0 && hadFuel && need > 0) {
+                // The machine took none of the fuel the golem holds: it refuses it until its contents change, and the claim ends
+                MachineFuel.refuse(level, machinePos, machine, fuel);
+            }
             boolean pouchEmpty = golem.getPouch().count(fuel::matches) == 0;
-            if (pouchEmpty || fuel.amount() - MachineFuel.fuelIn(level, machinePos, machine, fuel) <= 0) {
+            if (inserted == 0 || pouchEmpty || fuel.amount() - MachineFuel.fuelIn(level, machinePos, machine, fuel) <= 0) {
                 MachineFuel.release(golem.getUUID());
             }
             return;

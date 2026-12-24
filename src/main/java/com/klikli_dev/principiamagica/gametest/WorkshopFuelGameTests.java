@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
@@ -52,6 +53,7 @@ public class WorkshopFuelGameTests {
 
     private static final Identifier COAL_ID = BuiltInRegistries.ITEM.getKey(Items.COAL);
     private static final Identifier LOG_ID = BuiltInRegistries.ITEM.getKey(Items.OAK_LOG);
+    private static final Identifier LAVA_ID = BuiltInRegistries.ITEM.getKey(Items.LAVA_BUCKET);
 
     /**
      * The fuel target of the machine: an amount of the item.
@@ -232,6 +234,95 @@ public class WorkshopFuelGameTests {
             helper.assertTrue(fuelCoal(WorkshopMachineRunGameTests.furnace(helper)) == 4, "The furnace holds its target of four coal, it holds "
                     + fuelCoal(WorkshopMachineRunGameTests.furnace(helper)));
             ended[0] = true;
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The fuel slot holds birch logs, so the furnace takes no coal: no golem claims the machine, and the coal in storage stays where it is. A claim
+     * that could never insert would keep the golem for ever.
+     */
+    public static void fuelSlotHoldingOtherFuelIsNotClaimed(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.COAL, 10));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = golemWith(helper, GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        setFuel(level, workshop.id(), helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS), Optional.of(fuel(COAL_ID, 4)));
+        WorkshopMachineRunGameTests.furnace(helper).setItem(1, new ItemStack(Items.BIRCH_LOG, 2));
+
+        helper.onEachTick(() -> helper.assertTrue(MachineFuel.claimOf(golem.getUUID()).isEmpty(), "No golem claims a furnace whose fuel slot holds other fuel"));
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.COAL) == 10,
+                    "The coal stays in storage, the chest holds " + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.COAL));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The furnace's fuel slot holds one lava bucket, which stacks to one, and the target is sixteen lava buckets: no more fits, so the target counts as
+     * reached. The lava in storage stays there, and no golem claims the furnace.
+     */
+    public static void fuelThatNoMoreFitsIsNotClaimed(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        // Lava buckets stack to one: three buckets are three stacks
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.LAVA_BUCKET, 1), new ItemStack(Items.LAVA_BUCKET, 1), new ItemStack(Items.LAVA_BUCKET, 1));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = golemWith(helper, GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        setFuel(level, workshop.id(), helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS), Optional.of(fuel(LAVA_ID, 16)));
+        WorkshopMachineRunGameTests.furnace(helper).setItem(1, new ItemStack(Items.LAVA_BUCKET, 1));
+
+        helper.onEachTick(() -> helper.assertTrue(MachineFuel.claimOf(golem.getUUID()).isEmpty(), "No golem claims a furnace that takes no more lava"));
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.LAVA_BUCKET) == 3,
+                    "The lava stays in storage, the chest holds " + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.LAVA_BUCKET));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A furnace refused its fuel while its contents were empty: no golem claims it while its contents stay so. Once the fuel slot holds a coal, the
+     * contents differ and the golem brings the fuel, and the furnace holds its target.
+     */
+    public static void refusedFuelIsNotClaimedAgainUntilTheMachineChanges(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.COAL, 10));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = golemWith(helper, GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        BlockPos furnacePos = helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS);
+        Machine.Fuel target = fuel(COAL_ID, 4);
+        setFuel(level, workshop.id(), furnacePos, Optional.of(target));
+        Machine machine = Workshops.of(level).get(workshop.id()).flatMap(found -> found.partAt(furnacePos)).flatMap(WorkshopPart::machine).orElseThrow();
+        MachineFuel.refuse(level, furnacePos, machine, target);
+        int[] tick = {0};
+        helper.onEachTick(() -> {
+            tick[0]++;
+            if (tick[0] == 200) {
+                WorkshopMachineRunGameTests.furnace(helper).setItem(1, new ItemStack(Items.COAL, 1));
+            }
+            if (tick[0] < 200) {
+                helper.assertTrue(MachineFuel.claimOf(golem.getUUID()).isEmpty(), "The refused furnace is not claimed while its contents stay as they are");
+                helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.COAL) == 10,
+                        "No coal leaves storage for the refused furnace");
+            }
+        });
+        helper.runAfterDelay(600, () -> {
+            helper.assertTrue(fuelCoal(WorkshopMachineRunGameTests.furnace(helper)) == 4,
+                    "Once the contents change, the furnace holds its target of four, it holds " + fuelCoal(WorkshopMachineRunGameTests.furnace(helper)));
             helper.succeed();
         });
     }

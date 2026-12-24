@@ -39,7 +39,56 @@ public final class MachineFuel {
      */
     private static final Map<UUID, GlobalPos> CARRIED = new HashMap<>();
 
+    /**
+     * The contents of the fuel handlers when a golem last found the machine refusing its fuel, see {@link #refuse}.
+     */
+    private static final Map<GlobalPos, String> REFUSED = new HashMap<>();
+
     private MachineFuel() {
+    }
+
+    /**
+     * @return true if the machine takes at least one of the fuel now: a fuel handler accepts it, simulated and rolled back. A machine whose fuel slot
+     * holds other fuel, or a stack that is full, takes none, and no golem claims it.
+     */
+    public static boolean takes(ServerLevel level, BlockPos machine, Machine data, Machine.Fuel fuel) {
+        Optional<ItemStack> kind = stackOf(fuel);
+        return kind.isPresent() && fuelHandlers(level, machine, data, kind.get()).stream().anyMatch(handler -> acceptsOne(handler, kind.get()));
+    }
+
+    /**
+     * Remembers that the machine refused the fuel the golem brought, while its contents were as they are now. The machine is not claimed for that fuel
+     * again until its contents change, see {@link #refused}.
+     */
+    public static void refuse(ServerLevel level, BlockPos machine, Machine data, Machine.Fuel fuel) {
+        REFUSED.put(GlobalPos.of(level.dimension(), machine), signature(level, machine, data, fuel));
+    }
+
+    /**
+     * @return true if the machine refused the fuel while its contents are still as they were then
+     */
+    public static boolean refused(ServerLevel level, BlockPos machine, Machine data, Machine.Fuel fuel) {
+        String known = REFUSED.get(GlobalPos.of(level.dimension(), machine));
+        return known != null && known.equals(signature(level, machine, data, fuel));
+    }
+
+    /**
+     * @return the contents of the fuel handlers, and the fuel's target: it changes with every change the machine's fuel can see
+     */
+    private static String signature(ServerLevel level, BlockPos machine, Machine data, Machine.Fuel fuel) {
+        StringBuilder text = new StringBuilder(fuel.item() + "x" + fuel.amount());
+        Optional<ItemStack> kind = stackOf(fuel);
+        if (kind.isEmpty()) {
+            return text.toString();
+        }
+
+        for (ResourceHandler<ItemResource> handler : fuelHandlers(level, machine, data, kind.get())) {
+            for (int slot = 0; slot < handler.size(); slot++) {
+                ItemStack stack = handler.getResource(slot).toStack();
+                text.append('|').append(handler.getAmountAsInt(slot)).append(' ').append(stack.getItem()).append(stack.getComponents());
+            }
+        }
+        return text.toString();
     }
 
     /**
@@ -93,6 +142,7 @@ public final class MachineFuel {
      */
     public static void forgetAll() {
         CARRIED.clear();
+        REFUSED.clear();
     }
 
     /**
@@ -126,6 +176,9 @@ public final class MachineFuel {
     }
 
     /**
+     * How many of the fuel the machine holds. The fuel sides of a machine give its one fuel inventory, and each side's handler is a view of the same
+     * slots, so the count is the largest total of the handlers, not their sum: a furnace with coal on four fuel sides holds the coal once.
+     *
      * @return how many of the fuel the machine holds, in the handlers the fuel goes into
      */
     public static int fuelIn(ServerLevel level, BlockPos machine, Machine data, Machine.Fuel fuel) {
@@ -136,11 +189,13 @@ public final class MachineFuel {
 
         int count = 0;
         for (ResourceHandler<ItemResource> handler : fuelHandlers(level, machine, data, kind.get())) {
+            int inHandler = 0;
             for (int slot = 0; slot < handler.size(); slot++) {
                 if (fuel.matches(handler.getResource(slot).toStack())) {
-                    count += handler.getAmountAsInt(slot);
+                    inHandler += handler.getAmountAsInt(slot);
                 }
             }
+            count = Math.max(count, inHandler);
         }
         return count;
     }
