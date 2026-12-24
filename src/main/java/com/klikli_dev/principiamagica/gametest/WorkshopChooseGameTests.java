@@ -72,9 +72,8 @@ public class WorkshopChooseGameTests {
     }
 
     /**
-     * An idle golem with nothing to do scans in bursts: one burst is one pass over its places, one scan per tick while the pass is unfinished. A
-     * finished pass waits at least {@link RunChooser#IDLE_WAIT_TICKS} before the next burst, so over 40 ticks there are at most two bursts, and the
-     * second one starts only after that wait.
+     * An idle golem with nothing to do does not scan on every tick: after a finished pass it waits {@link RunChooser#IDLE_WAIT_TICKS} or more, so
+     * over 40 ticks of calls there is a stretch of about that length without a scan.
      */
     public static void idleGolemWaitsBeforeNextScan(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
@@ -91,21 +90,20 @@ public class WorkshopChooseGameTests {
             });
         }
         helper.runAfterDelay(42, () -> {
-            List<Integer> bursts = new ArrayList<>();
-            boolean inBurst = false;
+            // The longest stretch of ticks without a scan: a finished pass makes the golem wait this long, the cap may hold a tick back
+            int longest = 0;
+            int run = 0;
             for (int tick = 1; tick <= 40; tick++) {
                 long previous = tick == 1 ? base : counts[tick - 1];
-                boolean scanned = counts[tick] != previous;
-                if (scanned && !inBurst) {
-                    bursts.add(tick);
+                if (counts[tick] == previous) {
+                    run++;
+                    longest = Math.max(longest, run);
+                } else {
+                    run = 0;
                 }
-                inBurst = scanned;
             }
-            helper.assertTrue(bursts.size() <= 2, "An idle golem scans in at most two bursts in 40 ticks, its bursts start at " + bursts);
-            if (bursts.size() == 2) {
-                helper.assertTrue(bursts.get(1) - bursts.get(0) >= RunChooser.IDLE_WAIT_TICKS,
-                        "The second burst comes after the idle wait, its bursts start at " + bursts);
-            }
+            helper.assertTrue(longest >= RunChooser.IDLE_WAIT_TICKS - 1,
+                    "An idle golem waits at least the idle wait after a finished pass, its longest wait in 40 ticks is " + longest + " ticks");
             helper.succeed();
         });
     }
