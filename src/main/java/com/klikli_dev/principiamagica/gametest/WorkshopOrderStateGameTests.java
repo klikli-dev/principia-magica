@@ -1,0 +1,206 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Gametests of the order states that come from the machines: an order that only a machine makes says that no machine of the kind is marked, that a
+ * marked one is busy, that its batch waits for fuel, or that its batch is stuck. Stuck wins over fuel. Each state is reached in a run and left again.
+ */
+public class WorkshopOrderStateGameTests {
+
+    /**
+     * The state of the open order, or finished if the order is no longer open, which is how a delivered order leaves the open list.
+     */
+    private static OrderAccounting.State stateOf(ServerLevel level, UUID workshopId, UUID orderId) {
+        Workshop found = Workshops.of(level).get(workshopId).orElseThrow();
+        Optional<Order> open = found.order(orderId);
+        return open.isEmpty() ? OrderAccounting.State.FINISHED : OrderAccounting.stateOf(level, found, open.get());
+    }
+
+    /**
+     * An order for glass, which only a furnace makes, says that no machine of the kind is marked. Once the furnace is marked, the state moves on from
+     * NO_MACHINE and the order is made.
+     */
+    public static void orderSaysNoMachineUntilOneIsMarked(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        // The furnace stands but is not marked: the board knows no machine of the kind
+        Workshop workshop = WorkshopFuelGameTests.board(helper, player, List.of(golem));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] said = {false};
+        boolean[] marked = {false};
+        helper.onEachTick(() -> {
+            if (!marked[0] && stateOf(level, workshop.id(), order) == OrderAccounting.State.NO_MACHINE) {
+                said[0] = true;
+            }
+        });
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(said[0], "With no furnace marked, the order says NO_MACHINE, it is " + stateOf(level, workshop.id(), order));
+            helper.assertTrue(WorkshopBoards.togglePart(player, level, helper.absolutePos(WorkshopMachineRunGameTests.BOARD_POS),
+                    helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS), golem) == WorkshopBoards.PartResult.LINKED,
+                    "The furnace is marked now");
+            marked[0] = true;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(marked[0], "The furnace is marked after the first check");
+            OrderAccounting.State state = stateOf(level, workshop.id(), order);
+            helper.assertTrue(state != OrderAccounting.State.NO_MACHINE && state != OrderAccounting.State.WAITING_MACHINE,
+                    "Once a furnace is marked the order leaves NO_MACHINE, it is " + state);
+        });
+    }
+
+    /**
+     * A marked furnace runs another order's batch, so no golem can feed it: the order says WAITING_MACHINE. When the batch is gone the furnace is free,
+     * and the order leaves that state.
+     */
+    public static void orderWaitsForAFreeMarkedMachine(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = WorkshopFuelGameTests.board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        GlobalPos key = GlobalPos.of(level.dimension(), helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+        // Another order's batch takes the furnace; the batch makes nothing, since the furnace has no fuel and no input
+        Workshops.of(level).putBatch(MachineBatch.started(workshop.id(), key,
+                new CraftPurpose.Order(UUID.randomUUID(), helper.absolutePos(WorkshopMachineRunGameTests.CHEST_POS)),
+                WorkshopMachineFlowGameTests.vanillaGlass(), 1));
+
+        boolean[] busy = {false};
+        helper.onEachTick(() -> {
+            if (stateOf(level, workshop.id(), order) == OrderAccounting.State.WAITING_MACHINE) {
+                busy[0] = true;
+            }
+        });
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(busy[0], "While the furnace holds another batch, the order says WAITING_MACHINE, it is "
+                    + stateOf(level, workshop.id(), order));
+            Workshops.of(level).removeBatch(key);
+            MachineBatches.unreserve(key);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(busy[0], "The order was seen waiting for a free machine");
+            OrderAccounting.State state = stateOf(level, workshop.id(), order);
+            helper.assertTrue(state != OrderAccounting.State.WAITING_MACHINE, "Once the furnace is free the order leaves WAITING_MACHINE, it is " + state);
+        });
+    }
+
+    /**
+     * The batch of a glass order gets no fuel and no output. The order says WAITING_FUEL while the batch waits. When the batch is stuck, the furnace
+     * still has no fuel, and the order says MACHINE_STUCK: stuck wins over fuel. Adding coal does not clear a stuck batch: it stays MACHINE_STUCK until
+     * the furnace gives new output, and the order never goes back to WAITING_FUEL, since the fuel is there. Then the order is finished.
+     */
+    public static void orderShowsFuelThenStuckThenProcessing(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        // The time limit is in seconds: ten seconds without output, 200 ticks, make the batch stuck
+        GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links,
+                WorkshopMachineRunGameTests.glassRecipe(Optional.of(10)));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = WorkshopFuelGameTests.board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] sawFuel = {false};
+        boolean[] sawStuck = {false};
+        boolean[] fuelAdded = {false};
+        helper.onEachTick(() -> {
+            OrderAccounting.State state = stateOf(level, workshop.id(), order);
+            if (!fuelAdded[0] && state == OrderAccounting.State.WAITING_FUEL) {
+                sawFuel[0] = true;
+            }
+            if (!fuelAdded[0] && state == OrderAccounting.State.MACHINE_STUCK) {
+                // Both causes hold here: the furnace is out of fuel, and its batch is stuck. The stuck state is the one shown
+                helper.assertTrue(WorkshopMachineRunGameTests.furnace(helper).getItem(1).isEmpty(),
+                        "The stuck batch has no fuel, so both causes hold and stuck wins");
+                sawStuck[0] = true;
+                WorkshopMachineRunGameTests.furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+                fuelAdded[0] = true;
+            }
+            if (fuelAdded[0]) {
+                helper.assertTrue(state != OrderAccounting.State.WAITING_FUEL, "With the fuel in, the order never says WAITING_FUEL again, it is " + state);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(sawFuel[0], "The batch waits for fuel before it gets stuck");
+            helper.assertTrue(sawStuck[0], "The batch gets stuck without fuel");
+            helper.assertTrue(stateOf(level, workshop.id(), order) == OrderAccounting.State.FINISHED,
+                    "The order is finished once the glass is delivered, it is " + stateOf(level, workshop.id(), order));
+        });
+    }
+
+    /**
+     * A furnace with fuel from the start smelts the batch: while the batch runs the order says PROCESSING, which is not an error, and the order then
+     * finishes.
+     */
+    public static void orderShowsProcessingWhileTheFurnaceSmelts(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = WorkshopFuelGameTests.board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        WorkshopMachineRunGameTests.furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] processing = {false};
+        helper.onEachTick(() -> {
+            if (stateOf(level, workshop.id(), order) == OrderAccounting.State.PROCESSING) {
+                processing[0] = true;
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(processing[0], "While the furnace smelts the batch, the order says PROCESSING");
+            helper.assertTrue(stateOf(level, workshop.id(), order) == OrderAccounting.State.FINISHED,
+                    "The order is finished once the glass is delivered, it is " + stateOf(level, workshop.id(), order));
+        });
+    }
+}

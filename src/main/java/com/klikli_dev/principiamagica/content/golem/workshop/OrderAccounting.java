@@ -10,12 +10,16 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,7 +69,17 @@ public final class OrderAccounting {
         /** The golems lack ingredients for the next crafts: the missing items and amounts are listed with the state. */
         WAITING_INGREDIENTS,
         /** Waiting for a golem to start a run for it. */
-        QUEUED
+        QUEUED,
+        /** The order can only be made in a machine, and no machine of the kind is marked in the workshop. Ordering is allowed; the order waits for one. */
+        NO_MACHINE,
+        /** The order can only be made in a machine, and a machine of the kind is marked, but none is free now: each is busy, reserved or full. */
+        WAITING_MACHINE,
+        /** A machine batch of the order runs, and its machine has fuel. Not an error. */
+        PROCESSING,
+        /** A machine batch of the order is stuck: no new output within its time limit while its machine is loaded. */
+        MACHINE_STUCK,
+        /** A machine batch of the order waits for fuel: its machine is not lit and holds no fuel. */
+        WAITING_FUEL
     }
 
     private OrderAccounting() {
@@ -179,7 +193,10 @@ public final class OrderAccounting {
 
         if (claimed(level, workshop, order.id()) > 0) {
             // Claimed results wait on a full delivery place: the order says so, not that a run is in progress
-            return deliveryFull(lookups, craftingGolems(level, workshop), workshop, order) ? State.NO_ROOM : State.IN_PROGRESS;
+            if (deliveryFull(lookups, craftingGolems(level, workshop), workshop, order)) {
+                return State.NO_ROOM;
+            }
+            return machineState(level, workshop, order.id()).orElse(State.IN_PROGRESS);
         }
 
         List<GolemEntity> golems = craftingGolems(level, workshop);
@@ -211,7 +228,89 @@ public final class OrderAccounting {
         if (!missing(lookups, workshop, order).isEmpty()) {
             return State.WAITING_INGREDIENTS;
         }
+
+        Optional<State> machine = machineWait(lookups, golems, workshop, order);
+        if (machine.isPresent()) {
+            return machine.get();
+        }
         return State.QUEUED;
+    }
+
+    /**
+     * The state of the machine batches of the order that still owe results. The precedence is: a stuck batch first, then a batch that waits for fuel,
+     * then a batch that runs. A batch that runs is not an error, so PROCESSING is shown as it is.
+     *
+     * @return the state, or empty if no batch of the order owes results
+     */
+    private static Optional<State> machineState(ServerLevel level, Workshop workshop, UUID order) {
+        List<MachineBatch> owing = MachineBatches.batchesForOrder(level, workshop.id(), order).stream().filter(batch -> batch.claim() > 0).toList();
+        if (owing.isEmpty()) {
+            return Optional.empty();
+        }
+
+        if (owing.stream().anyMatch(batch -> batch.state() == MachineBatch.State.STUCK)) {
+            return Optional.of(State.MACHINE_STUCK);
+        }
+
+        if (owing.stream().anyMatch(batch -> waitsForFuel(level, batch))) {
+            return Optional.of(State.WAITING_FUEL);
+        }
+        return Optional.of(State.PROCESSING);
+    }
+
+    /**
+     * @return true if the batch's machine is loaded, is not lit, and its fuel slot is empty: the machine has nothing to burn. An unloaded machine is not
+     * judged, and neither is a batch of another dimension.
+     */
+    public static boolean waitsForFuel(ServerLevel level, MachineBatch batch) {
+        if (!batch.machine().dimension().equals(level.dimension())) {
+            return false;
+        }
+
+        BlockPos pos = batch.machine().pos();
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+
+        BlockState block = level.getBlockState(pos);
+        boolean lit = block.hasProperty(BlockStateProperties.LIT) && block.getValue(BlockStateProperties.LIT);
+        return !lit && level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace && furnace.getItem(1).isEmpty();
+    }
+
+    /**
+     * An order that only a machine makes waits for one: NO_MACHINE if no machine of the kind is marked, WAITING_MACHINE if one is marked but none is free
+     * now. Empty if a golem's tablet makes the order, or a free machine can start it.
+     */
+    private static Optional<State> machineWait(WorkshopLookups lookups, List<GolemEntity> golems, Workshop workshop, Order order) {
+        ServerLevel level = lookups.level();
+        List<MachineRecipe> makers = new ArrayList<>();
+        for (GolemEntity golem : golems) {
+            for (WorkshopRecipes.Source source : lookups.sourcesOf(golem)) {
+                if (!ItemStack.isSameItemSameComponents(source.recipe().result(), order.result())) {
+                    continue;
+                }
+
+                if (!(source.recipe() instanceof MachineRecipe machine)) {
+                    return Optional.empty();
+                }
+                makers.add(machine);
+            }
+        }
+
+        if (makers.isEmpty()) {
+            return Optional.empty();
+        }
+
+        for (GolemEntity golem : golems) {
+            for (MachineRecipe maker : makers) {
+                if (MachineBatches.freeMachine(level, workshop, maker, golem.getUUID()).isPresent()) {
+                    return Optional.empty();
+                }
+            }
+        }
+
+        boolean marked = makers.stream().anyMatch(maker -> MachineBatches.markedFor(level, workshop, maker).isPresent());
+        return Optional.of(marked ? State.WAITING_MACHINE : State.NO_MACHINE);
     }
 
     /**

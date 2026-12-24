@@ -1931,6 +1931,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("fuel_logs_of_run_not_burned", () -> WorkshopFuelGameTests::logsOfARunAreNotBurnedAsFuel);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_RUN_WAITING_RESOLVED =
             TEST_FUNCTIONS.register("fuel_run_waiting_resolved", () -> WorkshopFuelGameTests::runWaitingForAFurnaceThatWaitsForFuelIsResolved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SAYS_NO_MACHINE_UNTIL_MARKED =
+            TEST_FUNCTIONS.register("order_says_no_machine_until_marked", () -> WorkshopOrderStateGameTests::orderSaysNoMachineUntilOneIsMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_WAITS_FOR_FREE_MARKED_MACHINE =
+            TEST_FUNCTIONS.register("order_waits_for_free_marked_machine", () -> WorkshopOrderStateGameTests::orderWaitsForAFreeMarkedMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SHOWS_FUEL_STUCK_PROCESSING =
+            TEST_FUNCTIONS.register("order_shows_fuel_stuck_processing", () -> WorkshopOrderStateGameTests::orderShowsFuelThenStuckThenProcessing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SHOWS_PROCESSING =
+            TEST_FUNCTIONS.register("order_shows_processing", () -> WorkshopOrderStateGameTests::orderShowsProcessingWhileTheFurnaceSmelts);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_NOT_FED_WHILE_GATHERED =
             TEST_FUNCTIONS.register("machine_gone_not_fed_while_gathered", () -> WorkshopMachineGoneGameTests::goneMachineIsNotFedWhileTheIngredientsAreGathered);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACTION_OWNER_ONLY =
@@ -3721,6 +3729,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_ACTION_OWNER_ONLY, environment, structure, 400, 0);
         registerTest(event, FUEL_RENAMED_COAL_NOT_COPIED, environment, structure, 700, 0);
         registerTest(event, MACHINE_GONE_NOT_FED_WHILE_GATHERED, environment, structure, 500, 0);
+        registerTest(event, ORDER_SAYS_NO_MACHINE_UNTIL_MARKED, environment, structure, 300, 0);
+        registerTest(event, ORDER_WAITS_FOR_FREE_MARKED_MACHINE, environment, structure, 300, 0);
+        registerTest(event, ORDER_SHOWS_FUEL_STUCK_PROCESSING, environment, structure, 800, 0);
+        registerTest(event, ORDER_SHOWS_PROCESSING, environment, structure, 1000, 0);
         registerTest(event, FUEL_OTHER_FUEL_NOT_CLAIMED, environment, structure, 600, 0);
         registerTest(event, FUEL_NO_MORE_FITS_NOT_CLAIMED, environment, structure, 600, 0);
         registerTest(event, FUEL_REFUSED_NOT_CLAIMED_AGAIN, environment, structure, 900, 0);

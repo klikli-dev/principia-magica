@@ -99,6 +99,40 @@ public final class MachineBatches {
     }
 
     /**
+     * @return the standing batches of the workshop that were made for the order, see {@link #standing}
+     */
+    public static List<MachineBatch> batchesForOrder(ServerLevel level, UUID workshop, UUID order) {
+        List<MachineBatch> found = new ArrayList<>();
+        for (MachineBatch batch : Workshops.of(level).batchesOf(workshop)) {
+            if (batch.purpose() instanceof CraftPurpose.Order owned && owned.order().equals(order) && standing(level, Workshops.of(level), batch)) {
+                found.add(batch);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * @return the position of the marked machine of the recipe's kind that the workshop may feed, if one is marked: its block is the machine's, the tied
+     * one if the recipe names one, and it stands or is not loaded now. Empty if none is marked.
+     */
+    public static Optional<BlockPos> markedFor(ServerLevel level, Workshop workshop, MachineRecipe recipe) {
+        for (WorkshopPart part : workshop.parts()) {
+            if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || !part.machine().get().block().equals(recipe.block())) {
+                continue;
+            }
+
+            if (recipe.tied().isPresent() && !recipe.tied().get().equals(part.pos())) {
+                continue;
+            }
+
+            if (!level.isLoaded(part.pos()) || blockStands(level, part.pos(), part.machine().get())) {
+                return Optional.of(part.pos().immutable());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
      * @return how many of the kind the batches of the workshop still owe to the container's stock target: the claims of the batches made for the
      * container, of the kind
      */
