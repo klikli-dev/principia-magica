@@ -1851,6 +1851,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_collect_waits", () -> WorkshopMachineRunGameTests::collectWaitsUntilTheBatchOwesAreThere);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CLEAR_BY_PLAYER =
             TEST_FUNCTIONS.register("machine_clear_by_player", () -> WorkshopMachineRunGameTests::clearIsAPlayersActionWithReach);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_BLOCKED_GIVES_UP =
+            TEST_FUNCTIONS.register("machine_blocked_gives_up", () -> WorkshopMachineRunGameTests::blockedMachineEndsTheRunAfterTenSeconds);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
@@ -3597,6 +3599,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_FREE_SKIPS_BLOCKED, environment, structure, 40, 0);
         registerTest(event, MACHINE_COLLECT_WAITS, environment, structure, 300, 0);
         registerTest(event, MACHINE_CLEAR_BY_PLAYER, environment, structure, 40, 0);
+        registerTest(event, MACHINE_BLOCKED_GIVES_UP, environment, structure, 600, 0);
     }
 
     /**

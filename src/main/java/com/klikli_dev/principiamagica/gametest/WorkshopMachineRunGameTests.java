@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
-import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
@@ -332,6 +332,39 @@ public class WorkshopMachineRunGameTests {
                 "A by-product stays in the machine, it holds " + furnace(helper).getItem(2));
         helper.assertTrue(Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), machine)).isEmpty(), "The cleared batch is gone");
         helper.succeed();
+    }
+
+    /**
+     * A golem gathers the sand of its craft, and then the furnace takes no sand: a foreign dirt blocks its input. After about 10 seconds without a free
+     * machine the golem ends its run, and the sand goes back to storage, so the golem can do other work.
+     */
+    public static void blockedMachineEndsTheRunAfterTenSeconds(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()));
+        long[] blockedAt = {-1L};
+
+        helper.onEachTick(() -> {
+            if (blockedAt[0] < 0 && golem.getCraftRun() != null && golem.getCraftRun().stage() == CraftStage.CRAFT) {
+                furnace(helper).setItem(0, new ItemStack(Items.DIRT, 1));
+                blockedAt[0] = level.getGameTime();
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(blockedAt[0] >= 0, "The golem should gather its sand first");
+            helper.assertTrue(level.getGameTime() - blockedAt[0] >= MachineBatches.NO_MACHINE_TICKS, "The golem waits about ten seconds before it gives up");
+            helper.assertTrue(golem.getCraftRun() == null, "After about ten seconds without a machine the run ends, it is " + golem.getCraftRun());
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.SAND) == 2, "The sand goes back to storage, the chest holds "
+                    + CraftingGameTests.countIn(helper, CHEST_POS, Items.SAND));
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch is started");
+        });
     }
 
     /**

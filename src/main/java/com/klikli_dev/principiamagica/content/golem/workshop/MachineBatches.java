@@ -177,11 +177,18 @@ public final class MachineBatches {
     }
 
     /**
-     * Releases every reservation of the golem: when its run ends, or it is removed.
+     * Releases every reservation of the golem, and its wait: when its run ends, or it is removed.
      */
     public static void release(UUID golem) {
-        RESERVED.values().removeIf(golem::equals);
+        releaseReservations(golem);
         WAITING_SINCE.remove(golem);
+    }
+
+    /**
+     * Releases the reservations of the golem only, and keeps its wait: a golem that collects holds no machine for a feed, and its wait for one goes on.
+     */
+    public static void releaseReservations(UUID golem) {
+        RESERVED.values().removeIf(golem::equals);
     }
 
     /**

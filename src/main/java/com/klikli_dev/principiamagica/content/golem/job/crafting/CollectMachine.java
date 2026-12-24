@@ -65,7 +65,7 @@ public class CollectMachine extends MoveToAndInteract {
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
         if (golem.getCraftRun() != null) {
-            MachineBatches.release(golem.getUUID());
+            MachineBatches.releaseReservations(golem.getUUID());
             return Optional.empty();
         }
 
@@ -135,7 +135,7 @@ public class CollectMachine extends MoveToAndInteract {
         Optional<ItemStack> result = batch.map(found -> found.recipe().result());
         int owed = batch.map(MachineBatch::claim).orElse(0);
         MachineBatches.Emptied emptied = MachineBatches.empty(level, pos, machine.get(), result, owed, golem.getPouch());
-        MachineBatches.release(golem.getUUID());
+        MachineBatches.releaseReservations(golem.getUUID());
 
         if (batch.isPresent()) {
             MachineBatch left = batch.get().withCollected(emptied.results(), batch.get().loadedTicks());
