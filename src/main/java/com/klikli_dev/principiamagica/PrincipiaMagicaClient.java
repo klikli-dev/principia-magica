@@ -38,6 +38,7 @@ import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceOverlayRenderer;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.client.OrderBoardScreen;
+import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopHighlights;
 import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
 import com.klikli_dev.principiamagica.content.item.client.SandalsArmor;
@@ -146,6 +147,7 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(ScarabInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onClientTick);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(WorkshopHighlights::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(TooltipHandler::onItemTooltip);
     }
 

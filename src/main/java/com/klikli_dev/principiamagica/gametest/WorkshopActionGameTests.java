@@ -228,6 +228,22 @@ public class WorkshopActionGameTests {
     }
 
     /**
+     * A stranger standing at the board may not change a standing amount: only the workshop's owner may, and the seal keeps its amount.
+     */
+    public static void standingAmountRefusedForStranger(GameTestHelper helper) {
+        Setup setup = setup(helper, CraftingGameTests.stock(new Item[]{Items.TORCH}, 64));
+        StandingOrders.Standing seen = StandingOrders.list(setup.level(), setup.workshop()).get(0);
+        ServerPlayer stranger = MockPlayers.spawn(helper);
+        standNear(helper, stranger);
+
+        helper.assertTrue(WorkshopBoardActions.apply(stranger, setup.board(),
+                        WorkshopAction.standingAmount(seen.seal(), seen.index(), seen.kind(), 64, 16)) == WorkshopBoardActions.Outcome.NOT_OWNER,
+                "A stranger may not change a standing amount");
+        helper.assertTrue(StandingOrders.list(setup.level(), setup.workshop()).get(0).amount() == 64, "The refused edit keeps the amount");
+        helper.succeed();
+    }
+
+    /**
      * An amount of zero on a standing order removes the target: it is no longer a standing order of the workshop.
      */
     public static void standingZeroRemovesTheTarget(GameTestHelper helper) {

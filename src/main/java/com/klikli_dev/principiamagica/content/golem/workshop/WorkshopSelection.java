@@ -12,9 +12,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,13 +28,21 @@ import java.util.UUID;
  * The workshop a stylus has selected on a board. A stylus click on a board with no golem selected selects the board's workshop, and a second click
  * clears it. The selection is kept on the stylus, so it survives a save.
  * <p>
- * The parts of the selected workshop glow, and the line of light runs to the board. The server sends the board and the parts only to players who hold
- * a stylus with that workshop selected: {@link #holders} lists them. A change to the workshop, its parts or its board is sent to them at once, and a
- * workshop that is gone clears the selection of its holders.
+ * The parts of the selected workshop glow, and the line of light runs to the board. The client shows the glow only while a stylus with the selection
+ * is in a hand, and only in the board's dimension. The server keeps, per player, the workshop it last told the client about ({@link #SHOWN}), and
+ * {@link #onPlayerTick} sends a new highlight or a clear only when the hands' selection changed: a stylus that comes into a hand later, or a switch
+ * between two styluses, is shown at once, and nothing is sent on the ticks in between. {@link #sync} sends a change of a workshop to everyone it is
+ * shown to, in any dimension.
  */
 public final class WorkshopSelection {
 
     private static final MessageWorkshopHighlights CLEAR = new MessageWorkshopHighlights(Optional.empty(), List.of());
+
+    /**
+     * The workshop each player's client was last told about, by player id. A player is absent while the client shows no selection. Only touched on
+     * the server thread.
+     */
+    private static final Map<UUID, UUID> SHOWN = new HashMap<>();
 
     private WorkshopSelection() {
     }
@@ -48,31 +62,81 @@ public final class WorkshopSelection {
         UUID id = workshop.get().id();
         if (id.equals(stylus.get(DataComponentRegistry.STYLUS_WORKSHOP.get()))) {
             stylus.remove(DataComponentRegistry.STYLUS_WORKSHOP.get());
+            SHOWN.remove(player.getUUID());
             Networking.sendTo(player, CLEAR);
             return Optional.empty();
         }
 
         stylus.set(DataComponentRegistry.STYLUS_WORKSHOP.get(), id);
+        SHOWN.put(player.getUUID(), id);
         Networking.sendTo(player, highlight(workshop.get()));
         return Optional.of(id);
     }
 
     /**
-     * Sends the workshop's board and parts to its holders, or clears the selection of the holders if the workshop is gone. Call it after every change
-     * to the workshop's board or parts.
+     * Called every server tick for each player. Sends the player the selection of the stylus in a hand if it changed since the last send, see
+     * {@link #refresh}.
      */
-    public static void sync(ServerLevel level, UUID workshop) {
-        Optional<Workshop> found = Workshops.of(level).get(workshop);
-        for (ServerPlayer holder : holders(level, workshop)) {
-            Networking.sendTo(holder, found.map(WorkshopSelection::highlight).orElse(CLEAR));
+    public static void onPlayerTick(ServerPlayer player) {
+        if (player.level() instanceof ServerLevel level) {
+            refresh(level, player).ifPresent(message -> Networking.sendTo(player, message));
         }
     }
 
     /**
-     * @return the players of the level who hold a stylus with the workshop selected
+     * Forgets what the player's client was told. Called when the player logs out, so the next login is told afresh.
      */
-    public static List<ServerPlayer> holders(ServerLevel level, UUID workshop) {
-        return level.players().stream().filter(player -> holds(player, workshop)).toList();
+    public static void forget(UUID player) {
+        SHOWN.remove(player);
+    }
+
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        forget(event.getEntity().getUUID());
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) {
+        SHOWN.clear();
+    }
+
+    /**
+     * Compares the selection of the stylus in the player's hands with the one the client was last told about.
+     *
+     * @return the message to send now, empty if the client already has the right selection
+     */
+    public static Optional<MessageWorkshopHighlights> refresh(ServerLevel level, ServerPlayer player) {
+        UUID held = heldWorkshop(player).orElse(null);
+        UUID shown = SHOWN.get(player.getUUID());
+        if (Objects.equals(held, shown)) {
+            return Optional.empty();
+        }
+
+        if (held == null) {
+            SHOWN.remove(player.getUUID());
+            return Optional.of(CLEAR);
+        }
+
+        SHOWN.put(player.getUUID(), held);
+        return Optional.of(current(level, held));
+    }
+
+    /**
+     * Sends the workshop's board and parts to everyone it is shown to, on any level of the server, or the clear if the workshop is gone. Call it
+     * after every change to the workshop's board or parts, and when it is removed.
+     */
+    public static void sync(ServerLevel level, UUID workshop) {
+        MessageWorkshopHighlights message = current(level, workshop);
+        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            if (workshop.equals(SHOWN.get(player.getUUID()))) {
+                Networking.sendTo(player, message);
+            }
+        }
+    }
+
+    /**
+     * @return the message that shows the workshop as it is now: its board and parts, or the clear if the workshop is gone
+     */
+    public static MessageWorkshopHighlights current(ServerLevel level, UUID workshop) {
+        return Workshops.of(level).get(workshop).map(WorkshopSelection::highlight).orElse(CLEAR);
     }
 
     /**
@@ -80,12 +144,28 @@ public final class WorkshopSelection {
      * not count: the client shows the parts only for a stylus held in a hand (WorkplaceTargeting.heldStylus).
      */
     public static boolean holds(ServerPlayer player, UUID workshop) {
-        for (ItemStack stack : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
-            if (stack.getItem() instanceof StylusItem && workshop.equals(stack.get(DataComponentRegistry.STYLUS_WORKSHOP.get()))) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (player.getItemInHand(hand).getItem() instanceof StylusItem && workshop.equals(player.getItemInHand(hand).get(DataComponentRegistry.STYLUS_WORKSHOP.get()))) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * @return the workshop selected by the stylus in the main hand, or else in the off hand
+     */
+    public static Optional<UUID> heldWorkshop(ServerPlayer player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() instanceof StylusItem) {
+                Optional<UUID> workshop = Optional.ofNullable(stack.get(DataComponentRegistry.STYLUS_WORKSHOP.get()));
+                if (workshop.isPresent()) {
+                    return workshop;
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /**
@@ -107,7 +187,7 @@ public final class WorkshopSelection {
      * @return the message that shows the workshop's board and parts
      */
     public static MessageWorkshopHighlights highlight(Workshop workshop) {
-        Optional<BlockPos> board = workshop.board().map(GlobalPos::pos);
+        Optional<GlobalPos> board = workshop.board();
         List<BlockPos> parts = workshop.parts().stream().map(WorkshopPart::pos).toList();
         return new MessageWorkshopHighlights(board, parts);
     }

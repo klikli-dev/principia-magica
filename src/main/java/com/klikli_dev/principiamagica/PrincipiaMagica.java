@@ -33,6 +33,7 @@ import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
@@ -128,6 +129,8 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(OrderBoardMenu::onServerTick);
         NeoForge.EVENT_BUS.addListener(CraftableCounts::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CraftableCounts::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(WorkshopSelection::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(WorkshopSelection::onServerStopped);
         NeoForge.EVENT_BUS.addListener(RunChooser::onServerStopped);
         NeoForge.EVENT_BUS.addListener(SandalsItem::onItemAttributeModifier);
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
@@ -163,6 +166,7 @@ public class PrincipiaMagica {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             StylusItem.onPlayerTick(serverPlayer);
+            WorkshopSelection.onPlayerTick(serverPlayer);
             KohlPerks.onPlayerTick(serverPlayer);
         }
     }

@@ -19,6 +19,9 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -35,6 +38,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -103,6 +107,20 @@ public final class StylusHud {
     }
 
     /**
+     * @return the hint row of a board or a part, with the key the click's hint names
+     */
+    private static InfoRow workshopHint(StylusClick.TargetHint hint) {
+        String key = switch (hint) {
+            case SELECT_GOLEM -> "hud.principiamagica.stylus.hint.select_golem";
+            case SELECT_WORKSHOP -> "hud.principiamagica.stylus.hint.select_workshop";
+            case CLEAR_WORKSHOP -> "hud.principiamagica.stylus.hint.clear_workshop";
+            case CONNECT_BOARD -> "hud.principiamagica.stylus.hint.connect_board";
+            case TOGGLE_PART -> "hud.principiamagica.stylus.hint.toggle_part";
+        };
+        return neutral(Component.translatable(key, KeyCombo.RIGHT_CLICK.component()));
+    }
+
+    /**
      * Context hints for the crosshair target while the stylus has a golem selected. They describe what the click does, in the order the
      * click resolves: the pending corner, a locked corner, a container, a corner, then the targeted zone box.
      */
@@ -110,6 +128,19 @@ public final class StylusHud {
         List<InfoRow> hints = new ArrayList<>();
         UUID selected = stylus.get(DataComponentRegistry.STYLUS_SELECTION.get());
         GolemEntity golem = WorkplaceTargeting.findGolem(level, selected);
+
+        // A board or a part is a workshop click, resolved before any corner or container, see StylusWorkshopInteraction
+        if (minecraft.hitResult instanceof BlockHitResult aimed) {
+            BlockState state = level.getBlockState(aimed.getBlockPos());
+            if (state.getBlock() instanceof OrderBoardBlock) {
+                Optional<UUID> workshop = level.getBlockEntity(aimed.getBlockPos()) instanceof OrderBoardBlockEntity board ? board.workshop() : Optional.empty();
+                boolean selectedHere = workshop.isPresent() && workshop.equals(Optional.ofNullable(stylus.get(DataComponentRegistry.STYLUS_WORKSHOP.get())));
+                return List.of(workshopHint(StylusClick.boardHint(golem != null, workshop.isPresent(), selectedHere)));
+            }
+            if (WorkshopParts.isPart(state)) {
+                return List.of(workshopHint(StylusClick.partHint(golem != null)));
+            }
+        }
 
         PendingGlyph pending = WorkplaceTargeting.pendingGlyph(stylus, level);
         if (pending != null) {

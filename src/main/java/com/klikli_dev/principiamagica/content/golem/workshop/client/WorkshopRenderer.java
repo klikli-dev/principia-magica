@@ -45,7 +45,7 @@ public class WorkshopRenderer {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         LocalPlayer player = minecraft.player;
-        Optional<BlockPos> board = WorkshopHighlights.board();
+        Optional<BlockPos> board = level == null ? Optional.empty() : WorkshopHighlights.board(level.dimension());
         if (level == null || player == null || board.isEmpty() || !holdsSelectedStylus(player)) {
             return;
         }
@@ -55,7 +55,7 @@ public class WorkshopRenderer {
         double time = level.getGameTime() + partialTick;
         MultiBufferSource.BufferSource buffers = this.buffers();
         WorkplaceGeometry geometry = new WorkplaceGeometry(buffers, event.getPoseStack().last(), camera);
-        render(geometry, board.get(), WorkshopHighlights.parts(), camera, time);
+        render(geometry, board.get(), WorkshopHighlights.parts(level.dimension()), camera, time);
         buffers.endBatch();
     }
 

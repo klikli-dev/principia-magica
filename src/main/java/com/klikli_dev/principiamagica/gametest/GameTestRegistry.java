@@ -1697,6 +1697,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_HIGHLIGHT_CONTENTS =
             TEST_FUNCTIONS.register("selection_highlight_contents", () -> WorkshopSelectionGameTests::highlightCarriesBoardAndParts);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_SHOWN_WHEN_STYLUS_COMES_INTO_HAND =
+            TEST_FUNCTIONS.register("selection_shown_when_stylus_comes_into_hand", () -> WorkshopSelectionGameTests::selectionShownWhenStylusComesIntoHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_FOLLOWS_THE_STYLUS_IN_HAND =
+            TEST_FUNCTIONS.register("selection_follows_the_stylus_in_hand", () -> WorkshopSelectionGameTests::selectionFollowsTheStylusInHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_SENT_AGAIN_AFTER_RELOG =
+            TEST_FUNCTIONS.register("selection_sent_again_after_relog", () -> WorkshopSelectionGameTests::selectionIsSentAgainAfterRelog);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_CLEARS_WHEN_WORKSHOP_IS_GONE =
+            TEST_FUNCTIONS.register("selection_clears_when_workshop_is_gone", () -> WorkshopSelectionGameTests::selectionClearsWhenWorkshopIsGone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_HIGHLIGHT_ONLY_IN_BOARD_DIMENSION =
+            TEST_FUNCTIONS.register("selection_highlight_only_in_board_dimension", () -> WorkshopSelectionGameTests::highlightShowsOnlyInTheBoardsDimension);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_HINTS_MATCH_CLICK =
+            TEST_FUNCTIONS.register("selection_board_hints_match_click", () -> WorkshopSelectionGameTests::boardHintsMatchTheClick);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS =
             TEST_FUNCTIONS.register("workshop_link_board_connects_and_disconnects", () -> WorkshopLinkGameTests::boardConnectsAndDisconnectsAGolem);
 
@@ -1753,6 +1771,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_ZERO_REMOVES_TARGET =
             TEST_FUNCTIONS.register("action_standing_zero_removes_target", () -> WorkshopActionGameTests::standingZeroRemovesTheTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_REFUSED_FOR_STRANGER =
+            TEST_FUNCTIONS.register("action_standing_refused_for_stranger", () -> WorkshopActionGameTests::standingAmountRefusedForStranger);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_TYPED_AMOUNT_CLAMPED =
             TEST_FUNCTIONS.register("board_typed_amount_clamped", () -> BoardAmountRulesGameTests::typedAmountIsClampedAndEmptyIsNoAmount);
@@ -3227,6 +3248,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_LINK_STYLUS_CLICKS, environment, structure, 40, 0);
         registerTest(event, ACTION_COMPONENTS_DECIDE_THE_ITEM, environment, structure, 40, 0);
         registerTest(event, ACTION_STANDING_ZERO_REMOVES_TARGET, environment, structure, 40, 0);
+        registerTest(event, ACTION_STANDING_REFUSED_FOR_STRANGER, environment, structure, 40, 0);
         registerTest(event, BOARD_TYPED_AMOUNT_CLAMPED, environment, structure, 40, 0);
         registerTest(event, BOARD_CLIENT_SERVER_MAXIMUMS, environment, structure, 40, 0);
         registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);
@@ -3519,6 +3541,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, SELECTION_HIGHLIGHT_CONTENTS, environment, structure, 40, 0);
+        registerTest(event, SELECTION_SHOWN_WHEN_STYLUS_COMES_INTO_HAND, environment, structure, 40, 0);
+        registerTest(event, SELECTION_FOLLOWS_THE_STYLUS_IN_HAND, environment, structure, 40, 0);
+        registerTest(event, SELECTION_SENT_AGAIN_AFTER_RELOG, environment, structure, 40, 0);
+        registerTest(event, SELECTION_CLEARS_WHEN_WORKSHOP_IS_GONE, environment, structure, 40, 0);
+        registerTest(event, SELECTION_HIGHLIGHT_ONLY_IN_BOARD_DIMENSION, environment, structure, 40, 0);
+        registerTest(event, SELECTION_BOARD_HINTS_MATCH_CLICK, environment, structure, 40, 0);
         registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS, environment, structure, 2400, 0);
         registerTest(event, CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS, environment, structure, 1200, 0);
         registerTest(event, CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE, environment, structure, 2400, 0);
