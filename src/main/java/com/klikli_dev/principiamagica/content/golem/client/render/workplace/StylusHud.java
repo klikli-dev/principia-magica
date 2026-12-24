@@ -138,7 +138,7 @@ public final class StylusHud {
                 boolean selectedHere = workshop.isPresent() && workshop.equals(Optional.ofNullable(stylus.get(DataComponentRegistry.STYLUS_WORKSHOP.get())));
                 return List.of(workshopHint(StylusClick.boardHint(golem != null, workshop.isPresent(), selectedHere)));
             }
-            if (WorkshopParts.isPart(state)) {
+            if (WorkshopParts.isLinkableType(state)) {
                 return List.of(workshopHint(StylusClick.partHint(golem != null, stylus.has(DataComponentRegistry.STYLUS_WORKSHOP.get()))));
             }
         }

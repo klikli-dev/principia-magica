@@ -13,14 +13,20 @@ import net.minecraft.util.StringRepresentable;
 import java.util.Locale;
 
 /**
- * The kinds of blocks a workshop can link. Each kind is one block type; a part of a kind does what the kind is for, and is never a container of
- * the golems' storage. Adding a kind means adding a constant here and its block; nothing else in the workshop code names the blocks.
+ * The kinds of parts a workshop can link. A part is linked by its position, so its kind belongs to the linked position and not to the block class:
+ * the same block is an ordinary container when it is not linked, and a part of its kind when it is. A part of a kind does what the kind is for, and
+ * is never a container of the golems' storage. The ordinals are saved and synced: append only.
  */
 public enum PartKind implements StringRepresentable {
     /**
      * A tablet shelf: nine Recipe Tablets whose recipes the workshop's golems may craft.
      */
-    SHELF;
+    SHELF,
+    /**
+     * A machine: a block that takes items in and gives items out, for the crafts of a machine tablet, see {@link Machine}. Any block of the
+     * machine tag that exposes an item capability can be marked, see {@link WorkshopParts#canMark}.
+     */
+    MACHINE;
 
     public static final Codec<PartKind> CODEC = StringRepresentable.fromEnum(PartKind::values);
 

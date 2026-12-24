@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -13,6 +14,8 @@ import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStora
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -74,7 +77,9 @@ public final class WorkshopBoards {
         /** The clicked block is not a kind of workshop part. */
         NOT_A_PART,
         /** The workshop links its maximum number of parts already. */
-        FULL
+        FULL,
+        /** The machine is linked to another workshop of this dimension. A machine has one workshop; unlink it there first. */
+        LINKED_ELSEWHERE
     }
 
     private WorkshopBoards() {
@@ -302,7 +307,8 @@ public final class WorkshopBoards {
             return unlink(level, workshop, part);
         }
 
-        if (!level.hasChunkAt(part) || WorkshopParts.kindOf(level.getBlockState(part)).isEmpty()) {
+        Optional<PartKind> kind = WorkshopParts.kindOf(level, part);
+        if (kind.isEmpty()) {
             return PartResult.NOT_A_PART;
         }
 
@@ -310,11 +316,73 @@ public final class WorkshopBoards {
             return PartResult.FULL;
         }
 
-        PartKind kind = WorkshopParts.kindOf(level.getBlockState(part)).orElseThrow();
+        if (kind.get() == PartKind.MACHINE && linkedToAnotherWorkshop(level, workshop, part)) {
+            return PartResult.LINKED_ELSEWHERE;
+        }
+
         List<WorkshopPart> parts = new ArrayList<>(workshop.parts());
-        parts.add(new WorkshopPart(part.immutable(), kind));
+        if (kind.get() == PartKind.MACHINE) {
+            // A marked machine is never a container: its container link, if the golems had one, goes
+            removeContainerLink(level, workshop, selected, part);
+            parts.add(new WorkshopPart(part.immutable(), PartKind.MACHINE, Optional.of(newMachine(level, workshop, part))));
+        } else {
+            parts.add(new WorkshopPart(part.immutable(), kind.get()));
+        }
         Workshops.of(level).put(workshop.withParts(parts));
         return PartResult.LINKED;
+    }
+
+    /**
+     * @return whether another workshop of the level links a part at the position, so a machine would have two workshops
+     */
+    private static boolean linkedToAnotherWorkshop(ServerLevel level, Workshop workshop, BlockPos part) {
+        return Workshops.of(level).all().stream()
+                .filter(other -> !other.id().equals(workshop.id()))
+                .anyMatch(other -> other.partAt(part).isPresent() && other.board().isPresent()
+                        && other.board().get().dimension().equals(level.dimension()));
+    }
+
+    /**
+     * The machine a position is linked as: the block's kind with the sides and the fuel target of the last machine of its kind in the workshop, so a
+     * new machine of a kind takes the setup the player gave the last one. Without such a machine the block's vanilla layout, see {@link Machine#of}.
+     */
+    private static Machine newMachine(ServerLevel level, Workshop workshop, BlockPos part) {
+        Identifier kind = BuiltInRegistries.BLOCK.getKey(level.getBlockState(part).getBlock());
+        Optional<Machine> last = workshop.parts().stream()
+                .filter(linked -> linked.kind() == PartKind.MACHINE)
+                .map(linked -> linked.machine().orElse(null))
+                .filter(machine -> machine != null && machine.block().equals(kind))
+                .reduce((first, second) -> second);
+        return last.map(machine -> new Machine(kind, machine.sides(), machine.fuel())).orElseGet(() -> Machine.of(kind));
+    }
+
+    /**
+     * Whether the golem's container links, or the storage's links when the board is selected, hold a link at the position. Used so the stylus can
+     * say that marking the machine replaced a container link.
+     */
+    public static boolean hasContainerLink(ServerLevel level, Workshop workshop, @Nullable GolemEntity golem, BlockPos part) {
+        if (golem != null && golem.getWorkplace(level).map(workplace -> workplace.links().stream().anyMatch(link -> link.pos().equals(part))).orElse(false)) {
+            return true;
+        }
+
+        return liveStorage(level, workshop)
+                .flatMap(storage -> SharedStorages.of(level).links(storage))
+                .map(links -> links.stream().anyMatch(link -> link.pos().equals(part)))
+                .orElse(false);
+    }
+
+    /**
+     * Removes the container link at the position from the golem's workplace, or from the workshop's storage when the board is selected. Nothing
+     * changes if there is no such link.
+     */
+    private static void removeContainerLink(ServerLevel level, Workshop workshop, @Nullable GolemEntity golem, BlockPos part) {
+        if (golem != null) {
+            golem.updateWorkplace(current -> current.withLinks(current.links().stream().filter(link -> !link.pos().equals(part)).toList()));
+            return;
+        }
+
+        liveStorage(level, workshop).ifPresent(storage -> SharedStorages.of(level).links(storage).ifPresent(links ->
+                SharedStorages.of(level).setLinks(storage, links.stream().filter(link -> !link.pos().equals(part)).toList())));
     }
 
     private static PartResult unlink(ServerLevel level, Workshop workshop, BlockPos part) {
@@ -333,7 +401,9 @@ public final class WorkshopBoards {
     }
 
     /**
-     * @return whether the block at the position counts as a part for the stylus: a linked position or a workshop part block
+     * @return whether the block at the position counts as a part for the stylus: a linked position, or a block of a linkable type such as a tablet
+     * shelf or an allowed machine. An unlinked machine block is only a candidate; whether it is a part depends on the golem's workshop, see
+     * {@link com.klikli_dev.principiamagica.content.golem.item.StylusWorkshopInteraction}.
      */
     public static boolean isPartPosition(ServerLevel level, BlockPos pos) {
         if (!level.hasChunkAt(pos)) {
@@ -341,6 +411,6 @@ public final class WorkshopBoards {
         }
 
         BlockState state = level.getBlockState(pos);
-        return WorkshopParts.isPart(state);
+        return WorkshopParts.isLinkableType(state) || ContainerAccess.isWorkshopPart(level, pos);
     }
 }

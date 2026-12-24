@@ -1193,6 +1193,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.not_in_workshop", "Not part of a workshop");
         this.add("message.principiamagica.workshop.other_dimension", "The board is in another dimension");
         this.add("message.principiamagica.workshop.part_linked", "Part linked to the workshop");
+        this.add("message.principiamagica.workshop.part_linked_replaced_link", "Machine linked to the workshop, its container link is removed");
+        this.add("message.principiamagica.workshop.part_linked_elsewhere", "That machine is linked to another workshop");
         this.add("message.principiamagica.workshop.part_unlinked", "Part unlinked from the workshop");
         this.add("message.principiamagica.workshop.out_of_range", "Too far from the board, the range is %d blocks");
         this.add("message.principiamagica.workshop.not_a_part", "That block is not a workshop part");

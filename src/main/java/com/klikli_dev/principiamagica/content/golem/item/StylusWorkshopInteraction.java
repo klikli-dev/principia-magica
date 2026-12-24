@@ -13,6 +13,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
@@ -33,6 +35,9 @@ import java.util.UUID;
  * A stylus click on an order board or a workshop part. A board connects the selected golem's group to the board's workshop, or disconnects it again.
  * A part is linked to or unlinked from a workshop: the workshop of the selected golem, or the workshop the stylus has selected when no golem is selected.
  * Both ways share one rule, see {@link #togglePart}. Every outcome says what happened, with its own sound, so the player is never left guessing.
+ * <p>
+ * A machine block is a part only where its workshop may take it: a linked machine always is; an unlinked one is a part for a golem of a workshop with
+ * a board, and otherwise an ordinary block for the stylus, a container like any other.
  */
 final class StylusWorkshopInteraction {
 
@@ -50,7 +55,8 @@ final class StylusWorkshopInteraction {
             return true;
         }
 
-        if (WorkshopParts.isPart(state)) {
+        boolean machineOfWorkshop = WorkshopParts.isMachineType(state) && WorkshopBoards.boardWorkshopOf(level, golem).isPresent();
+        if (state.getBlock() instanceof TabletShelfBlock || ContainerAccess.isWorkshopPart(level, pos) || machineOfWorkshop) {
             togglePart(level, player, golem, pos);
             StylusItem.syncWorkplace(player, golem);
             return true;
@@ -61,15 +67,29 @@ final class StylusWorkshopInteraction {
 
     /**
      * A part clicked with no golem selected. The part links to or unlinks from the workshop the stylus has selected. With no workshop selected, an
-     * unlinked part is not part of a workshop, and a linked part is in one, so nothing is wrong with it.
+     * unlinked part is not part of a workshop, and a linked part is in one, so nothing is wrong with it. An unlinked machine block with no workshop
+     * selected is no part at all: the click is not handled here.
+     *
+     * @return whether the click was a part click, and so was handled here
      */
-    static void partWithoutGolem(ServerLevel level, ServerPlayer player, ItemStack stylus, BlockPos part) {
+    static boolean partWithoutGolem(ServerLevel level, ServerPlayer player, ItemStack stylus, BlockPos part) {
+        BlockState state = level.getBlockState(part);
+        boolean linked = Workshops.of(level).isLinkedPart(level.dimension(), part);
+        boolean shelf = state.getBlock() instanceof TabletShelfBlock;
+        if (!linked && !shelf && !WorkshopParts.isMachineType(state)) {
+            return false;
+        }
+
         Optional<UUID> selected = Optional.ofNullable(stylus.get(DataComponentRegistry.STYLUS_WORKSHOP.get()));
         if (selected.isEmpty()) {
-            if (Workshops.of(level).all().stream().noneMatch(workshop -> workshop.partAt(part).isPresent())) {
+            if (!linked && !shelf) {
+                return false;
+            }
+
+            if (!linked) {
                 fail(level, part, player, "message.principiamagica.workshop.not_in_workshop");
             }
-            return;
+            return true;
         }
 
         Optional<Workshop> workshop = Workshops.of(level).get(selected.get());
@@ -77,10 +97,11 @@ final class StylusWorkshopInteraction {
             // The selected workshop is gone: the stylus forgets it, so the next click is not taken by it
             stylus.remove(DataComponentRegistry.STYLUS_WORKSHOP.get());
             fail(level, part, player, "message.principiamagica.stylus.workshop_gone");
-            return;
+            return true;
         }
 
         togglePart(level, player, null, workshop.get(), part);
+        return true;
     }
 
     private static void connect(ServerLevel level, ServerPlayer player, GolemEntity golem, BlockPos board) {
@@ -128,16 +149,25 @@ final class StylusWorkshopInteraction {
             return;
         }
 
+        // A machine that was a container of the golems' storage loses that link when it is marked, and the player is told so
+        boolean replacesLink = workshop.partAt(part).isEmpty() && WorkshopBoards.hasContainerLink(level, workshop, golem, part);
         PartResult result = WorkshopBoards.togglePart(player, level, board.pos(), part, golem);
         WorkshopSelection.sync(level, workshop.id());
         switch (result) {
-            case LINKED -> feedback(level, part, player, SoundRegistry.STYLUS_LINK_SUPPLY.get(), "message.principiamagica.workshop.part_linked");
+            case LINKED -> {
+                if (replacesLink) {
+                    feedback(level, part, player, SoundRegistry.STYLUS_LINK_SUPPLY.get(), "message.principiamagica.workshop.part_linked_replaced_link");
+                } else {
+                    feedback(level, part, player, SoundRegistry.STYLUS_LINK_SUPPLY.get(), "message.principiamagica.workshop.part_linked");
+                }
+            }
             case UNLINKED -> feedback(level, part, player, SoundRegistry.STYLUS_UNLINK.get(), "message.principiamagica.workshop.part_unlinked");
             case NOT_IN_WORKSHOP -> fail(level, part, player, "message.principiamagica.workshop.not_in_workshop");
             case NOT_OWNER -> fail(level, part, player, "message.principiamagica.workshop.not_owner");
             case OTHER_DIMENSION -> fail(level, part, player, "message.principiamagica.workshop.other_dimension");
             case OUT_OF_RANGE -> fail(level, part, player, "message.principiamagica.workshop.out_of_range", WorkshopParts.range());
             case NOT_A_PART -> fail(level, part, player, "message.principiamagica.workshop.not_a_part");
+            case LINKED_ELSEWHERE -> fail(level, part, player, "message.principiamagica.workshop.part_linked_elsewhere");
             case FULL -> fail(level, part, player, "message.principiamagica.workshop.full", Workshop.MAX_PARTS);
         }
     }

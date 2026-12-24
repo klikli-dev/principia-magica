@@ -1614,6 +1614,8 @@
   "message.principiamagica.workshop.other_dimension": "The board is in another dimension",
   "message.principiamagica.workshop.out_of_range": "Too far from the board, the range is %d blocks",
   "message.principiamagica.workshop.part_linked": "Part linked to the workshop",
+  "message.principiamagica.workshop.part_linked_elsewhere": "That machine is linked to another workshop",
+  "message.principiamagica.workshop.part_linked_replaced_link": "Machine linked to the workshop, its container link is removed",
   "message.principiamagica.workshop.part_unlinked": "Part unlinked from the workshop",
   "message.principiamagica.workshop.two_boards": "Two workshops with boards cannot be merged",
   "message.principiamagica.workshop.unloaded_group": "Some golems of that group are not loaded, load them first",

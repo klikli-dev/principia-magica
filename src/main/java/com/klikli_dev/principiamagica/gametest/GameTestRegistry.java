@@ -1730,6 +1730,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_PARTS_RANGE_AND_DIMENSION =
             TEST_FUNCTIONS.register("workshop_link_parts_range_and_dimension", () -> WorkshopLinkGameTests::partsLinkWithinRangeAndDimension);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_MARKS_FURNACE_REFUSES_CHEST =
+            TEST_FUNCTIONS.register("workshop_machine_marks_furnace_refuses_chest", () -> WorkshopMachineGameTests::furnaceMarksAsMachineAndChestIsRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_NO_STORAGE_CONTAINER =
+            TEST_FUNCTIONS.register("workshop_machine_no_storage_container", () -> WorkshopMachineGameTests::markedMachineIsNoStorageContainer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_UNMARKED_FURNACE_ORDINARY =
+            TEST_FUNCTIONS.register("workshop_machine_unmarked_furnace_ordinary", () -> WorkshopMachineGameTests::unmarkedFurnaceStaysAnOrdinaryContainer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_MARKING_REMOVES_CONTAINER_LINK =
+            TEST_FUNCTIONS.register("workshop_machine_marking_removes_container_link", () -> WorkshopMachineGameTests::markingRemovesTheContainerLink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_PART_OLD_LOADS_AS_SHELF =
+            TEST_FUNCTIONS.register("workshop_part_old_loads_as_shelf", () -> WorkshopMachineGameTests::oldWorkshopPartLoadsAsShelf);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_ONLY_OWNER_CONNECTS =
             TEST_FUNCTIONS.register("workshop_link_only_owner_connects", () -> WorkshopLinkGameTests::onlyTheOwnerConnectsAndLinks);
 
@@ -3397,6 +3408,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_LINK_TWO_BOARDS_NEVER_MERGE, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_GROUP_WITHOUT_BOARD_JOINS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_PARTS_RANGE_AND_DIMENSION, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_MARKS_FURNACE_REFUSES_CHEST, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_NO_STORAGE_CONTAINER, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_UNMARKED_FURNACE_ORDINARY, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_MARKING_REMOVES_CONTAINER_LINK, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_PART_OLD_LOADS_AS_SHELF, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_ONLY_OWNER_CONNECTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_OTHER_DIMENSION_LINKS_REFUSED, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_SHELF_IS_NEVER_A_CONTAINER, environment, structure, 40, 0);

@@ -123,8 +123,7 @@ public class StylusItem extends Item {
             return InteractionResult.SUCCESS;
         }
         // A workshop part with no golem selected acts for the workshop the stylus has selected, see StylusWorkshopInteraction
-        if (!golemSelected && WorkshopParts.isPart(serverLevel.getBlockState(clicked))) {
-            StylusWorkshopInteraction.partWithoutGolem(serverLevel, player, stack, clicked);
+        if (!golemSelected && StylusWorkshopInteraction.partWithoutGolem(serverLevel, player, stack, clicked)) {
             return InteractionResult.SUCCESS;
         }
 
@@ -281,7 +280,7 @@ public class StylusItem extends Item {
         boolean boardWithWorkshop = event.getLevel().getBlockEntity(event.getPos()) instanceof OrderBoardBlockEntity board
                 && board.workshop().isPresent();
         // A part is a stylus click whatever is selected: a tablet shelf neither takes a tablet nor opens for it
-        boolean part = WorkshopParts.isPart(event.getLevel().getBlockState(event.getPos()));
+        boolean part = WorkshopParts.isLinkableType(event.getLevel().getBlockState(event.getPos()));
         if (golemSelected || boardWithWorkshop || part) {
             event.setUseBlock(TriState.FALSE);
         }

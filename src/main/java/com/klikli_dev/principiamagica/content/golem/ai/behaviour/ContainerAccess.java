@@ -8,7 +8,8 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
-import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,11 +46,15 @@ public final class ContainerAccess {
     }
 
     /**
-     * @return whether the loaded block at pos is a workshop part, such as a tablet shelf. A part has an item capability for pipes, but it is never a
-     * container of the golems' storage, see {@link WorkshopParts#isPart}. Never loads a chunk.
+     * @return whether the position is a workshop part: linked to a workshop of the level, as a machine or a shelf, or a tablet shelf block. A part
+     * has an item capability for pipes, but it is never a container of the golems' storage, see {@link WorkshopParts}. The linked check is a set
+     * lookup and never loads a chunk; an unlinked block that is no shelf is an ordinary container.
      */
     public static boolean isWorkshopPart(Level level, BlockPos pos) {
-        return level.hasChunkAt(pos) && WorkshopParts.isPart(level.getBlockState(pos));
+        if (level instanceof ServerLevel server && Workshops.of(server).isLinkedPart(server.dimension(), pos)) {
+            return true;
+        }
+        return level.hasChunkAt(pos) && level.getBlockState(pos).getBlock() instanceof TabletShelfBlock;
     }
 
     /**
