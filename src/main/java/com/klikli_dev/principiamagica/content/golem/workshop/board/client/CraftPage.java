@@ -52,17 +52,21 @@ final class CraftPage extends BoardPage {
         this.refresh();
     }
 
+    /**
+     * The search field is kept across rebuilds, so the text, the cursor and the focus stay while the snapshot changes.
+     */
     private void buildSearch() {
         OrderBoardLayout.Box box = OrderBoardLayout.SEARCH;
-        EditBox search = this.add(new EditBox(Minecraft.getInstance().font, this.x(box.x()), this.y(box.y()), box.width(), box.height(),
-                Component.translatable("gui.principiamagica.workshop.board.craft.search")));
+        this.add(this.screen.keep("craft.search", this.x(box.x()), this.y(box.y()), box.width(), box.height(), () -> this.searchField(box)));
+    }
+
+    private EditBox searchField(OrderBoardLayout.Box box) {
+        EditBox search = new EditBox(Minecraft.getInstance().font, this.x(box.x()), this.y(box.y()), box.width(), box.height(),
+                Component.translatable("gui.principiamagica.workshop.board.craft.search"));
         search.setValue(this.screen.ui().search);
         search.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.search.tooltip")));
-        search.setResponder(text -> {
-            this.screen.ui().search = text;
-            this.screen.ui().craftScroll = 0;
-            this.refresh();
-        });
+        search.setResponder(text -> this.screen.search(text));
+        return search;
     }
 
     /**
@@ -104,10 +108,8 @@ final class CraftPage extends BoardPage {
         }
 
         int amount = this.screen.ui().amount;
-        AmountField field = this.add(new AmountField(this.x(panel.x()), this.y(panel.y() + 40), 40, OrderBoardLayout.BUTTON_HEIGHT,
-                OrderBoardUi.MAX_AMOUNT, amount, Component.translatable("gui.principiamagica.workshop.board.craft.amount"),
-                value -> this.screen.ui().amount = Math.max(1, value)));
-        field.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.amount.tooltip")));
+        this.add(this.screen.keep("craft.amount", this.x(panel.x()), this.y(panel.y() + 40), 40, OrderBoardLayout.BUTTON_HEIGHT,
+                () -> this.amountField(amount)));
 
         this.button(new OrderBoardLayout.Box(panel.x() + 44, panel.y() + 40, panel.width() - 44, OrderBoardLayout.BUTTON_HEIGHT),
                 Component.translatable("gui.principiamagica.workshop.board.craft.order"),
@@ -166,10 +168,21 @@ final class CraftPage extends BoardPage {
         }
     }
 
+    /**
+     * The amount field of the order panel. It is kept across rebuilds; a typed amount is set when the field is left or Enter is pressed.
+     */
+    private AmountField amountField(int amount) {
+        AmountField field = new AmountField(this.x(OrderBoardLayout.ORDER_PANEL.x()), this.y(OrderBoardLayout.ORDER_PANEL.y() + 40), 40,
+                OrderBoardLayout.BUTTON_HEIGHT, OrderBoardUi.MAX_AMOUNT, amount, Component.translatable("gui.principiamagica.workshop.board.craft.amount"),
+                value -> this.screen.ui().amount = Math.max(1, value));
+        field.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.amount.tooltip")));
+        return field;
+    }
+
     private void pick(ItemStack stack) {
         this.screen.ui().selected = stack.getItem();
         this.screen.ui().amount = Math.max(1, this.screen.ui().amount);
-        this.screen.rebuild();
+        this.screen.requestRebuild();
     }
 
     private void scroll(int rows) {

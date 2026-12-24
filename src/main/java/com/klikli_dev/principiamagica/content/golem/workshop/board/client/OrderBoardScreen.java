@@ -18,8 +18,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoard
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopAction;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -30,14 +30,23 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * The order board's screen: a tab rail, and one panel with the tab's page. The pages show the snapshot the server last sent, see
  * {@link ClientOrderBoard}; every change is sent to the server as a {@link WorkshopAction}, which the server validates and answers with a new
- * snapshot. The screen is rebuilt when the snapshot changes, and its state, the {@link OrderBoardUi}, survives the rebuild.
+ * snapshot.
+ * <p>
+ * A new snapshot rebuilds the pages on the next client tick, and the screen keeps its state across the rebuild: the tab, the search, the selection,
+ * the scrolls, and the input fields. An input field is kept as the same widget while it stays in its place (see {@link #keep}), so its text, cursor
+ * and focus survive; the focus is restored after the rebuild, because a rebuild clears it.
  * <p>
  * The screen closes when the menu is no longer valid: the board is gone, or the player walks out of reach.
  */
@@ -49,6 +58,19 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     private final OrderBoardUi ui = new OrderBoardUi();
     private final List<BoardPage> pages = new ArrayList<>();
     private @Nullable TabHost tabs;
+    /**
+     * The craft page of the last build, which the search and the scroll of the grid refresh in place.
+     */
+    private @Nullable CraftPage craft;
+    /**
+     * The input widgets kept across rebuilds, by their key, see {@link #keep}.
+     */
+    private final Map<String, AbstractWidget> kept = new HashMap<>();
+    /**
+     * The keys the current build shows; the kept widgets with other keys are dropped at the end of the build.
+     */
+    private final Set<String> shown = new HashSet<>();
+    private boolean rebuildPending;
     /**
      * The server's reason for the last refused action, shown until the next action is sent.
      */
@@ -63,6 +85,8 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
         super.init();
         this.pages.clear();
         this.tabs = null;
+        this.craft = null;
+        this.shown.clear();
 
         ContentRect panel = new ContentRect(this.leftPos + OrderBoardLayout.PANEL_X, this.topPos + OrderBoardLayout.PANEL_Y,
                 OrderBoardLayout.PANEL_WIDTH, OrderBoardLayout.PANEL_HEIGHT);
@@ -76,11 +100,14 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
             Component none = Component.translatable("gui.principiamagica.workshop.board.none");
             this.addGuiWidget(new LabelWidget(content.x(), content.y(), content.width(), OrderBoardLayout.TEXT_HEIGHT * 2, () -> none)
                     .withStyle(style));
+            this.dropUnshown();
             return;
         }
 
         WorkshopSnapshot board = snapshot.get();
-        this.pages.add(new CraftPage(this, content, style, board));
+        CraftPage craftPage = new CraftPage(this, content, style, board);
+        this.craft = craftPage;
+        this.pages.add(craftPage);
         this.pages.add(new OrdersPage(this, content, style, board));
         this.pages.add(new StandingPage(this, content, style, board));
         this.pages.add(new SettingsPage(this, content, style, board));
@@ -88,6 +115,7 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
 
         this.tabs = new TabHost(this, panel, tabs, this::selectTab, style);
         this.tabs.select(this.ui.tab);
+        this.dropUnshown();
 
         if (this.refusal != null) {
             Component reason = this.refusal;
@@ -97,13 +125,46 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     }
 
     /**
+     * Returns the input widget kept under the key if it is still at the place, otherwise a new one from the supplier, which is kept under the key.
+     * A kept widget that moved is replaced; the one it replaces is dropped. The page adds the widget it gets.
+     *
+     * @param key    the widget's key, unique on the screen
+     * @param x      the absolute left edge
+     * @param y      the absolute top edge
+     * @param width  the width
+     * @param height the height
+     * @param create makes the widget when there is none at the place
+     * @param <T>    the widget's type
+     * @return the kept widget, or the new one
+     */
+    @SuppressWarnings("unchecked")
+    <T extends AbstractWidget> T keep(String key, int x, int y, int width, int height, Supplier<T> create) {
+        this.shown.add(key);
+        AbstractWidget existing = this.kept.get(key);
+        if (existing != null && existing.getX() == x && existing.getY() == y && existing.getWidth() == width && existing.getHeight() == height) {
+            return (T) existing;
+        }
+
+        T created = create.get();
+        this.kept.put(key, created);
+        return created;
+    }
+
+    /**
+     * Drops the kept widgets that this build did not show, so a field of a row that is gone does not stay around.
+     */
+    private void dropUnshown() {
+        this.kept.keySet().retainAll(this.shown);
+    }
+
+    /**
      * Shows the server's reason for refusing the last action. The reason stays until the next action is sent.
      *
      * @param outcome why the server refused the action
      */
     public void refused(WorkshopBoardActions.Outcome outcome) {
         this.refusal = Component.translatable("gui.principiamagica.workshop.board.refused." + outcome.name().toLowerCase(Locale.ROOT));
-        this.rebuild();
+        this.requestRebuild();
     }
 
     /**
@@ -114,28 +175,45 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
         super.containerTick();
         if (this.minecraft != null && this.minecraft.player != null && !this.menu.stillValid(this.minecraft.player)) {
             this.onClose();
+            return;
+        }
+
+        if (this.rebuildPending) {
+            this.rebuildPending = false;
+            this.rebuild();
         }
     }
 
     /**
-     * Rebuilds the pages for the snapshot the server has just sent. The state survives: the tab, the search, the selection and the scrolls.
+     * A new snapshot is shown on the next client tick, so the rebuild never runs inside an input event.
      */
     public void snapshotChanged() {
-        this.rebuild();
+        this.requestRebuild();
     }
 
     /**
      * The server answered a preview request: the panel shows the answer, if it is for the request the screen shows.
      */
     public void previewChanged() {
-        this.rebuild();
+        this.requestRebuild();
     }
 
     /**
-     * Rebuilds the widgets of the screen, keeping its state.
+     * Asks for a rebuild on the next client tick.
+     */
+    void requestRebuild() {
+        this.rebuildPending = true;
+    }
+
+    /**
+     * Rebuilds the widgets of the screen, keeping its state. The focus is kept: a rebuild clears it, so the focused widget gets it back.
      */
     void rebuild() {
+        AbstractWidget focused = this.getFocused() instanceof AbstractWidget widget ? widget : null;
         this.rebuildWidgets();
+        if (focused != null && this.kept.containsValue(focused)) {
+            this.setInitialFocus(focused);
+        }
     }
 
     /**
@@ -143,6 +221,26 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
      */
     OrderBoardUi ui() {
         return this.ui;
+    }
+
+    /**
+     * Refreshes the craft grid in place, for the search and the scroll: the grid's cells keep their widgets.
+     */
+    void refreshCraft() {
+        if (this.craft != null) {
+            this.craft.refresh();
+        }
+    }
+
+    /**
+     * The search text changed: the grid shows the matches from its first row.
+     *
+     * @param text the search text
+     */
+    void search(String text) {
+        this.ui.search = text;
+        this.ui.craftScroll = 0;
+        this.refreshCraft();
     }
 
     /**
