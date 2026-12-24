@@ -1841,6 +1841,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_time_limit_not_multiplied", () -> WorkshopMachineFeedGameTests::timeLimitIsNotMultipliedByTheCrafts);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_VANILLA_TIME_LIMIT =
             TEST_FUNCTIONS.register("machine_vanilla_time_limit", () -> WorkshopMachineFeedGameTests::vanillaCookingSetsTheTimeLimit);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_IS_PROGRESS =
+            TEST_FUNCTIONS.register("machine_collect_is_progress", () -> WorkshopMachineFeedGameTests::collectingMoreThanSeenIsProgress);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
@@ -3582,6 +3584,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_FEED_TRIES_SIDES, environment, structure, 40, 0);
         registerTest(event, MACHINE_TIME_LIMIT_NOT_MULTIPLIED, environment, structure, 40, 0);
         registerTest(event, MACHINE_VANILLA_TIME_LIMIT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_COLLECT_IS_PROGRESS, environment, structure, 40, 0);
     }
 
     /**

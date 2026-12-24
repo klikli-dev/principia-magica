@@ -90,7 +90,7 @@ public class WorkshopBatchGameTests {
         helper.assertTrue(overfull.crafts() == MachineBatch.MAX_CRAFTS, "Crafts over the most are clamped where the batch is made");
         helper.assertTrue(overfull.collected() == MachineBatch.MAX_COLLECTED, "Collected over the most is clamped where the batch is made");
         helper.assertTrue(overfull.progressAt() == 5L, "Progress is kept within the loaded ticks");
-        data.putBatch(overfull.withCollected(0));
+        data.putBatch(overfull.withCollected(0, overfull.loadedTicks()));
         helper.assertTrue(Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).result().isPresent(), "A clamped batch still saves");
         helper.succeed();
     }

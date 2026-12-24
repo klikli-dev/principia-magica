@@ -163,14 +163,20 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
     }
 
     /**
-     * Collecting is not progress: the results leave the machine, so the output the batch has seen goes down by the same, and the progress and the
-     * state stay as they were. A stuck batch stays stuck until new output comes.
+     * Collecting is progress only if it takes more than the batch saw: then the machine made results since the last look, so the batch makes
+     * progress now and runs again, even if it was stuck. Collecting what it saw is not progress: the output the batch has seen goes down by the
+     * same, and the progress and the state stay as they were. A stuck batch stays stuck until new output comes.
      *
-     * @return the batch with the results collected: {@code moved} more of them
+     * @param moved     how many results were taken out of the machine
+     * @param loadedNow the loaded ticks of the batch now
+     * @return the batch with the results collected
      */
-    public MachineBatch withCollected(int moved) {
+    public MachineBatch withCollected(int moved, long loadedNow) {
+        boolean newOutput = moved > this.seen;
+        long progress = newOutput ? loadedNow : this.progressAt;
+        State newState = newOutput ? State.RUNNING : this.state;
         return new MachineBatch(this.workshop, this.machine, this.purpose, this.recipe, this.crafts, this.collected + moved, this.loadedTicks,
-                this.progressAt, this.state, Math.max(0, this.seen - moved));
+                progress, newState, Math.max(0, this.seen - moved));
     }
 
     /**

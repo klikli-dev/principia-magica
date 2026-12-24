@@ -115,7 +115,7 @@ public class CollectMachine extends MoveToAndInteract {
         }
 
         // The claim changes hands in this step: the batch owes less, and the golem's delivery of the results holds the rest
-        MachineBatch left = batch.get().withCollected(moved);
+        MachineBatch left = batch.get().withCollected(moved, batch.get().loadedTicks());
         if (left.claim() > 0) {
             Workshops.of(level).putBatch(left);
         } else {

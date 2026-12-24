@@ -82,6 +82,28 @@ public class WorkshopMachineFeedGameTests {
     }
 
     /**
+     * Collecting more than the batch saw is new output: the machine made results since the last look, so the batch makes progress and is running
+     * again. Collecting what it saw is not progress, and a stuck batch stays stuck.
+     */
+    public static void collectingMoreThanSeenIsProgress(GameTestHelper helper) {
+        MachineRecipe smelt = sandToGlass(List.of(new MachineRecipe.Input(new ItemStack(Items.SAND), 2)), Optional.empty());
+        GlobalPos machine = GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(FURNACE_POS));
+        CraftPurpose purpose = new CraftPurpose.Stock(BlockPos.ZERO);
+
+        MachineBatch unseen = MachineBatch.started(UUID.randomUUID(), machine, purpose, smelt, 1, 0).polled(1300, 0);
+        helper.assertTrue(unseen.state() == MachineBatch.State.STUCK, "The batch is stuck, it is " + unseen);
+        MachineBatch moreThanSeen = unseen.withCollected(5, 1300);
+        helper.assertTrue(moreThanSeen.state() == MachineBatch.State.RUNNING && moreThanSeen.progressAt() == 1300,
+                "Five collected past one seen is new output: running, with progress now, it is " + moreThanSeen);
+
+        MachineBatch seen = MachineBatch.started(UUID.randomUUID(), machine, purpose, smelt, 1, 3).polled(1300, 3);
+        helper.assertTrue(seen.state() == MachineBatch.State.STUCK, "The batch is stuck, it is " + seen);
+        MachineBatch sameAsSeen = seen.withCollected(3, 1300);
+        helper.assertTrue(sameAsSeen.state() == MachineBatch.State.STUCK, "Collecting what it saw is not progress, it is " + sameAsSeen);
+        helper.succeed();
+    }
+
+    /**
      * A furnace's sand-to-glass recipe names no time limit: the batch takes the vanilla cooking time times three, at least 30 seconds, which is 30 for
      * the 200 ticks of the vanilla glass.
      */
