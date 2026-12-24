@@ -12,6 +12,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSync;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import io.netty.buffer.Unpooled;
@@ -25,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -107,7 +110,7 @@ public class WorkshopMenuGameTests {
         Setup setup = setup(helper);
         WorkshopOrders.place(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
 
-        WorkshopSnapshot snapshot = WorkshopSnapshot.build(setup.level(), saved(setup));
+        WorkshopSnapshot snapshot = BoardSnapshots.rebuild(setup.level(), saved(setup)).snapshot();
         helper.assertTrue(snapshot.active().size() == 1, "The open order is listed, there are " + snapshot.active().size());
         helper.assertTrue(snapshot.active().size() <= WorkshopSnapshot.MAX_ACTIVE, "The open orders are bounded");
         helper.assertTrue(snapshot.finished().size() <= WorkshopSnapshot.MAX_FINISHED, "The finished orders are bounded");
@@ -115,15 +118,36 @@ public class WorkshopMenuGameTests {
         helper.assertTrue(snapshot.standing().size() <= WorkshopSnapshot.MAX_STANDING, "The standing orders are bounded");
         helper.assertTrue(snapshot.info().linked().size() <= WorkshopSnapshot.MAX_LINKED, "The linked containers are bounded");
 
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), setup.level().registryAccess());
-        WorkshopSnapshot.STREAM_CODEC.encode(buf, snapshot);
+        byte[] encoded = BoardSnapshots.encode(setup.level(), snapshot);
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(encoded), setup.level().registryAccess());
         WorkshopSnapshot decoded = WorkshopSnapshot.STREAM_CODEC.decode(buf);
-        helper.assertTrue(decoded.settings().equals(snapshot.settings()), "The settings survive the network");
-        helper.assertTrue(decoded.info().equals(snapshot.info()), "The info survives the network");
         helper.assertTrue(sameRows(decoded.active(), snapshot.active()), "The open orders survive the network");
         helper.assertTrue(sameRows(decoded.finished(), snapshot.finished()), "The finished orders survive the network");
-        helper.assertTrue(decoded.unreachable() == snapshot.unreachable(), "The unreachable count survives the network");
-        helper.assertTrue(decoded.standing().equals(snapshot.standing()), "The standing orders survive the network");
+        helper.assertTrue(Arrays.equals(encoded, BoardSnapshots.encode(setup.level(), decoded)),
+                "The decoded snapshot encodes to the same bytes, so the viewers see no change");
+        helper.succeed();
+    }
+
+    /**
+     * An unchanged workshop gives the same snapshot bytes on every build, so a viewer is sent it once: the second build is not sent again, and a
+     * change in the workshop is sent. Two viewers of the same workshop get the same shared build.
+     */
+    public static void unchangedBoardIsSentOnce(GameTestHelper helper) {
+        Setup setup = setup(helper);
+        WorkshopOrders.place(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+
+        BoardSnapshots.Built first = BoardSnapshots.rebuild(setup.level(), saved(setup));
+        BoardSnapshots.Built second = BoardSnapshots.rebuild(setup.level(), saved(setup));
+        helper.assertTrue(Arrays.equals(first.encoded(), second.encoded()), "Two builds of an unchanged workshop are equal");
+
+        BoardSync sync = new BoardSync();
+        helper.assertTrue(sync.update(first.encoded(), true), "The first build is sent");
+        helper.assertTrue(!sync.update(second.encoded(), true), "The equal build is not sent again");
+        helper.assertTrue(sync.update(second.encoded(), false), "A change of the owner flag is sent");
+
+        WorkshopOrders.place(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 2, Optional.empty(), Optional.empty());
+        BoardSnapshots.Built changed = BoardSnapshots.rebuild(setup.level(), saved(setup));
+        helper.assertTrue(sync.update(changed.encoded(), false), "A changed workshop is sent");
         helper.succeed();
     }
 

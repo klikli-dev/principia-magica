@@ -1497,6 +1497,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ORDER_DELIVERED_NEVER_EXCEEDS_AMOUNT =
             TEST_FUNCTIONS.register("workshop_order_delivered_never_exceeds_amount", () -> WorkshopGameTests::orderDeliveredNeverExceedsAmount);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_FAVOURITES_KEEP_COMPONENTS =
+            TEST_FUNCTIONS.register("workshop_favourites_keep_components", () -> WorkshopGameTests::favouritesKeepComponents);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_FAVOURITES_PIN_AND_UNPIN =
             TEST_FUNCTIONS.register("workshop_favourites_pin_and_unpin", () -> WorkshopGameTests::favouritesPinAndUnpin);
 
@@ -1646,6 +1648,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_SNAPSHOT =
             TEST_FUNCTIONS.register("menu_snapshot_bounded_round_trip", () -> WorkshopMenuGameTests::snapshotIsBoundedAndSurvivesTheNetwork);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_UNCHANGED_SENT_ONCE =
+            TEST_FUNCTIONS.register("menu_unchanged_board_sent_once", () -> WorkshopMenuGameTests::unchangedBoardIsSentOnce);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_CONTENT =
             TEST_FUNCTIONS.register("board_layout_content", () -> WorkshopBoardLayoutGameTests::pageBoxesLieInsideTheContent);
@@ -3161,6 +3166,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_ORDER_LIST_KEEPS_PRIORITY, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_ORDER_DELIVERED_NEVER_EXCEEDS_AMOUNT, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_FAVOURITES_PIN_AND_UNPIN, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_FAVOURITES_KEEP_COMPONENTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_TWO_BOARDS_NEVER_MERGE, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_GROUP_WITHOUT_BOARD_JOINS, environment, structure, 40, 0);
@@ -3444,6 +3450,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MENU_VIEWER, environment, structure, 60, 0);
         registerTest(event, MENU_REACH, environment, structure, 60, 0);
         registerTest(event, MENU_SNAPSHOT, environment, structure, 60, 0);
+        registerTest(event, MENU_UNCHANGED_SENT_ONCE, environment, structure, 60, 0);
         registerTest(event, BOARD_LAYOUT_CONTENT, environment, structure, 20, 0);
         registerTest(event, BOARD_LAYOUT_OVERLAP, environment, structure, 20, 0);
         registerTest(event, BOARD_LAYOUT_CELLS, environment, structure, 20, 0);

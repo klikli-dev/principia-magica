@@ -40,7 +40,7 @@ final class SettingsPage extends BoardPage {
     private void delivery() {
         List<Optional<BlockPos>> choices = new ArrayList<>();
         choices.add(Optional.empty());
-        this.snapshot.info().linked().forEach(pos -> choices.add(Optional.of(pos)));
+        this.snapshot.info().linked().forEach(link -> choices.add(Optional.of(link.pos())));
 
         Optional<BlockPos> current = this.snapshot.settings().delivery();
         int index = Math.max(0, choices.indexOf(current));

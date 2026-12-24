@@ -9,8 +9,11 @@ import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStora
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The containers a workshop's orders may deliver to: the links of its shared storage, which the golems of the workshop share. The links are saved
@@ -23,16 +26,26 @@ public final class WorkshopDelivery {
     }
 
     /**
+     * @return the links of the workshop's storage, one per position, in link order, with their roles. Empty if the workshop has no live storage.
+     */
+    public static List<ContainerLink> links(ServerLevel level, Workshop workshop) {
+        List<ContainerLink> links = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        for (ContainerLink link : WorkshopBoards.liveStorage(level, workshop)
+                .flatMap(storage -> SharedStorages.of(level).links(storage))
+                .orElse(List.of())) {
+            if (seen.add(link.pos())) {
+                links.add(link);
+            }
+        }
+        return List.copyOf(links);
+    }
+
+    /**
      * @return the linked container positions of the workshop's storage, in link order. Empty if the workshop has no live storage.
      */
     public static List<BlockPos> targets(ServerLevel level, Workshop workshop) {
-        return WorkshopBoards.liveStorage(level, workshop)
-                .flatMap(storage -> SharedStorages.of(level).links(storage))
-                .orElse(List.of())
-                .stream()
-                .map(ContainerLink::pos)
-                .distinct()
-                .toList();
+        return links(level, workshop).stream().map(ContainerLink::pos).toList();
     }
 
     /**

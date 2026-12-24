@@ -19,21 +19,25 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /**
- * The order board's snapshot, sent by the server to a player with the board open. Empty if the board has no workshop any more. The client keeps
- * the last one, see {@link ClientOrderBoard}.
+ * The order board's snapshot, sent by the server to a player with the board open. Empty if the board has no workshop any more. The owner flag
+ * says whether the player owns the workshop, which decides what the screen lets the player change. The client keeps the last one, see
+ * {@link ClientOrderBoard}.
  *
  * @param snapshot the workshop as it is now, or empty
+ * @param owner    whether the player owns the workshop
  */
-public record MessageWorkshopSnapshot(Optional<WorkshopSnapshot> snapshot) implements Message {
+public record MessageWorkshopSnapshot(Optional<WorkshopSnapshot> snapshot, boolean owner) implements Message {
 
     public static final Type<MessageWorkshopSnapshot> TYPE = new Type<>(PrincipiaMagica.loc("workshop_snapshot"));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, MessageWorkshopSnapshot> STREAM_CODEC =
-            ByteBufCodecs.optional(WorkshopSnapshot.STREAM_CODEC).map(MessageWorkshopSnapshot::new, MessageWorkshopSnapshot::snapshot);
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessageWorkshopSnapshot> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.optional(WorkshopSnapshot.STREAM_CODEC), MessageWorkshopSnapshot::snapshot,
+            ByteBufCodecs.BOOL, MessageWorkshopSnapshot::owner,
+            MessageWorkshopSnapshot::new);
 
     @Override
     public void onClientReceived(Minecraft minecraft, Player player) {
-        ClientOrderBoard.receive(this.snapshot);
+        ClientOrderBoard.receive(this.snapshot, this.owner);
     }
 
     @Override

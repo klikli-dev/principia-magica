@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.network.Networking;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopOutcome;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopSnapshot;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,8 +34,10 @@ import java.util.UUID;
  * The menu of an order board: the screen is open while the player stands near the board. It has no item slots. The menu owns the reach of the
  * board: it is valid while the board is there and the player is within reach, and ends when either goes.
  * <p>
- * While the menu is open, the workshop is counted for it (see {@link CraftableCounts}), and the server sends the player a {@link WorkshopSnapshot}
- * when it changes: at most every {@link #SNAPSHOT_INTERVAL} ticks, and only if it differs from the one sent last.
+ * While the menu is open, the workshop the board is connected to is counted for it (see {@link CraftableCounts}). The menu re-checks the board's
+ * workshop on every push, so a workshop connected, removed or replaced while the board is open is followed. The server sends the player the
+ * snapshot every {@link #SNAPSHOT_INTERVAL} ticks, and at once on the next tick after an action, and only when it differs from the one sent last,
+ * see {@link BoardSync}. The snapshot itself is shared by the viewers, see {@link BoardSnapshots}.
  */
 public class OrderBoardMenu extends AbstractContainerMenu {
 
@@ -48,10 +52,13 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      */
     private @Nullable UUID viewed;
     /**
-     * The last snapshot sent to the player, server side. Empty means the board had no workshop then.
+     * What this player was last sent, server side.
      */
-    private boolean sentOnce;
-    private Optional<WorkshopSnapshot> sent = Optional.empty();
+    private final BoardSync sync = new BoardSync();
+    /**
+     * Set by an action: the snapshot is sent on the next server tick, not during the packet that made the change.
+     */
+    private boolean dirty;
 
     public OrderBoardMenu(int containerId, BlockPos board) {
         super(MenuRegistry.ORDER_BOARD.get(), containerId);
@@ -66,12 +73,12 @@ public class OrderBoardMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Opens the order board's menu for the player, and starts counting its workshop for the player.
+     * Opens the order board's menu for the player, and sends the player the board as it is.
      */
     public static void open(ServerPlayer player, BlockPos board) {
         player.openMenu(new Provider(board), buf -> buf.writeBlockPos(board));
         if (player.containerMenu instanceof OrderBoardMenu menu) {
-            menu.startViewing(player);
+            menu.sync(player, true);
         }
     }
 
@@ -95,22 +102,6 @@ public class OrderBoardMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Server side: counts the board's workshop for the player, and sends the first snapshot.
-     */
-    private void startViewing(ServerPlayer player) {
-        if (!(player.level() instanceof ServerLevel level)) {
-            return;
-        }
-
-        Optional<Workshop> workshop = WorkshopBoards.at(level, this.board);
-        workshop.ifPresent(found -> {
-            this.viewed = found.id();
-            CraftableCounts.open(found.id(), player.getUUID());
-        });
-        this.pushIfChanged(player);
-    }
-
-    /**
      * The menu is valid while the board is there and the player stands within reach of it.
      */
     @Override
@@ -121,71 +112,96 @@ public class OrderBoardMenu extends AbstractContainerMenu {
 
     /**
      * Ends the count of the workshop for the player, whichever way the menu ends: closed, replaced, the player logging out or the server stopping.
+     * When no board of the workshop is open any more, its kept snapshot and order states are dropped too.
      */
     @Override
     public void removed(Player player) {
         super.removed(player);
         if (this.viewed != null && player instanceof ServerPlayer serverPlayer) {
             CraftableCounts.close(this.viewed, serverPlayer.getUUID());
+            if (!CraftableCounts.isOpen(this.viewed)) {
+                BoardSnapshots.forget(this.viewed);
+            }
         }
         this.viewed = null;
     }
 
     /**
-     * Applies an action from the screen, then sends the player the board as it is now. The action is validated by {@link WorkshopBoardActions}.
+     * Applies an action from the screen. The action is validated by {@link WorkshopBoardActions}. A changed workshop is sent to the player on the
+     * next tick, and a refusal is sent to the player at once, so the screen can say why.
      */
     public void apply(ServerPlayer player, WorkshopAction action) {
         if (!this.stillValid(player)) {
             return;
         }
 
-        WorkshopBoardActions.apply(player, this.board, action);
-        this.pushIfChanged(player, true);
+        WorkshopBoardActions.Outcome outcome = WorkshopBoardActions.apply(player, this.board, action);
+        if (player.level() instanceof ServerLevel level) {
+            WorkshopBoards.at(level, this.board).ifPresent(workshop -> BoardSnapshots.invalidate(workshop.id()));
+        }
+        this.dirty = true;
+        if (outcome != WorkshopBoardActions.Outcome.DONE && outcome != WorkshopBoardActions.Outcome.NONE) {
+            Networking.sendTo(player, new MessageWorkshopOutcome(outcome));
+        }
     }
 
     /**
-     * Server tick: every {@link #SNAPSHOT_INTERVAL} ticks, each player with a board menu open gets its snapshot if it changed.
+     * Server tick: every player with a board menu open gets the board if it changed, every {@link #SNAPSHOT_INTERVAL} ticks, and on the next tick
+     * after an action.
      */
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        if (server.getTickCount() % SNAPSHOT_INTERVAL != 0) {
-            return;
-        }
-
+        boolean periodic = server.getTickCount() % SNAPSHOT_INTERVAL == 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.containerMenu instanceof OrderBoardMenu menu) {
-                menu.pushIfChanged(player);
+            if (player.containerMenu instanceof OrderBoardMenu menu && (menu.dirty || periodic)) {
+                menu.sync(player, false);
             }
         }
     }
 
-    private void pushIfChanged(ServerPlayer player) {
-        this.pushIfChanged(player, false);
-    }
-
     /**
-     * Sends the board's snapshot to the player if it differs from the one sent last, or always if forced.
+     * Re-checks the board's workshop, moves the count to it if it changed, and sends the player the snapshot if it differs from the one sent last,
+     * or always if forced.
      */
-    private void pushIfChanged(ServerPlayer player, boolean force) {
-        Optional<WorkshopSnapshot> now = this.snapshot(player);
-        if (!force && this.sentOnce && now.equals(this.sent)) {
+    private void sync(ServerPlayer player, boolean forced) {
+        this.dirty = false;
+        if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
 
-        this.sentOnce = true;
-        this.sent = now;
-        Networking.sendTo(player, new MessageWorkshopSnapshot(now));
+        Optional<Workshop> found = WorkshopBoards.at(level, this.board);
+        this.follow(player, found.map(Workshop::id).orElse(null));
+
+        Optional<WorkshopSnapshot> snapshot = Optional.empty();
+        boolean owner = false;
+        byte[] encoded = new byte[0];
+        if (found.isPresent()) {
+            BoardSnapshots.Built built = BoardSnapshots.current(level, found.get());
+            snapshot = Optional.of(built.snapshot());
+            encoded = built.encoded();
+            owner = WorkshopBoardActions.isOwner(player, found.get());
+        }
+
+        if (this.sync.update(encoded, owner) || forced) {
+            Networking.sendTo(player, new MessageWorkshopSnapshot(snapshot, owner));
+        }
     }
 
     /**
-     * @return the snapshot of the board's workshop, or empty if the board has none or it is not loaded
+     * Counts the workshop for the player, and stops counting the one the menu counted before, if it is another.
      */
-    private Optional<WorkshopSnapshot> snapshot(ServerPlayer player) {
-        if (!(player.level() instanceof ServerLevel level)) {
-            return Optional.empty();
+    private void follow(ServerPlayer player, @Nullable UUID workshop) {
+        if (Objects.equals(this.viewed, workshop)) {
+            return;
         }
 
-        return WorkshopBoards.at(level, this.board).map(workshop -> WorkshopSnapshot.build(level, workshop));
+        if (this.viewed != null) {
+            CraftableCounts.close(this.viewed, player.getUUID());
+        }
+        this.viewed = workshop;
+        if (workshop != null) {
+            CraftableCounts.open(workshop, player.getUUID());
+        }
     }
 
     /**

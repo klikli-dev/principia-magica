@@ -39,7 +39,8 @@ public class WorkshopGameTests {
         Order torches = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 64, 16, Optional.of(new BlockPos(4, 5, 6)),
                 Optional.of(UUID.randomUUID()), 77L);
         Order sticks = new Order(UUID.randomUUID(), new ItemStack(Items.STICK), 8, 0, Optional.empty(), Optional.empty(), 99L);
-        WorkshopSettings settings = new WorkshopSettings(Optional.of(new BlockPos(7, 8, 9)), false, List.of(Items.TORCH, Items.STICK));
+        WorkshopSettings settings = new WorkshopSettings(Optional.of(new BlockPos(7, 8, 9)), false,
+                List.of(new ItemStack(Items.TORCH), new ItemStack(Items.STICK)));
         return new Workshop(id, Optional.of(board), Optional.of(UUID.randomUUID()),
                 List.of(new WorkshopPart(new BlockPos(10, 2, 10), PartKind.SHELF)),
                 List.of(torches, sticks), List.of(), settings, Optional.of(UUID.randomUUID()));
@@ -66,7 +67,8 @@ public class WorkshopGameTests {
         Workshop loaded = decoded.get(id).orElseThrow(() -> new IllegalStateException("The workshop should be saved"));
         helper.assertTrue(loaded.equals(original), "A saved workshop should load equal to what was saved: " + loaded + " vs " + original);
         helper.assertTrue(loaded.orders().get(0).delivered() == 16, "The delivered count of the first order should survive, is " + loaded.orders().get(0).delivered());
-        helper.assertTrue(loaded.settings().favourites().equals(List.of(Items.TORCH, Items.STICK)), "The favourites should keep their order");
+        helper.assertTrue(sameStacks(loaded.settings().favourites(), List.of(new ItemStack(Items.TORCH), new ItemStack(Items.STICK))),
+                "The favourites should keep their order and their components");
         helper.succeed();
     }
 
@@ -177,15 +179,46 @@ public class WorkshopGameTests {
      * The workshop settings: a favourite is pinned once, unpinning removes it, and the list is capped.
      */
     public static void favouritesPinAndUnpin(GameTestHelper helper) {
-        WorkshopSettings settings = WorkshopSettings.DEFAULT.withFavourite(Items.TORCH, true).withFavourite(Items.TORCH, true);
-        helper.assertTrue(settings.favourites().equals(List.of(Items.TORCH)), "A favourite is pinned once");
-        helper.assertTrue(settings.withFavourite(Items.TORCH, false).favourites().isEmpty(), "Unpinning removes it");
+        WorkshopSettings settings = WorkshopSettings.DEFAULT.withFavourite(new ItemStack(Items.TORCH), true)
+                .withFavourite(new ItemStack(Items.TORCH), true);
+        helper.assertTrue(sameStacks(settings.favourites(), List.of(new ItemStack(Items.TORCH))), "A favourite is pinned once");
+        helper.assertTrue(settings.withFavourite(new ItemStack(Items.TORCH), false).favourites().isEmpty(), "Unpinning removes it");
         WorkshopSettings full = WorkshopSettings.DEFAULT;
         for (int index = 0; index < WorkshopSettings.MAX_FAVOURITES + 5; index++) {
-            full = full.withFavourite(index == 0 ? Items.TORCH : Items.STICK, true);
+            full = full.withFavourite(new ItemStack(index == 0 ? Items.TORCH : Items.STICK), true);
         }
         helper.assertTrue(full.favourites().size() <= WorkshopSettings.MAX_FAVOURITES, "The favourites are capped");
         helper.succeed();
+    }
+
+    /**
+     * Two results of one item with different components are two favourites, not one: the list is kept by item and components.
+     */
+    public static void favouritesKeepComponents(GameTestHelper helper) {
+        ItemStack plain = new ItemStack(Items.POTION);
+        ItemStack named = new ItemStack(Items.POTION);
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Healing"));
+        WorkshopSettings settings = WorkshopSettings.DEFAULT.withFavourite(plain, true).withFavourite(named, true);
+        helper.assertTrue(settings.favourites().size() == 2, "Two potions with different components are two favourites, there are " + settings.favourites().size());
+        helper.assertTrue(settings.isFavourite(named) && settings.isFavourite(plain), "Both potions are favourites");
+        helper.assertTrue(settings.withFavourite(named, false).favourites().size() == 1 && settings.withFavourite(named, false).isFavourite(plain),
+                "Unpinning one potion keeps the other");
+        helper.succeed();
+    }
+
+    /**
+     * Whether two lists of stacks hold the same items with the same components and counts, in the same order.
+     */
+    static boolean sameStacks(List<ItemStack> a, List<ItemStack> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            if (!ItemStack.isSameItemSameComponents(a.get(i), b.get(i)) || a.get(i).getCount() != b.get(i).getCount()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static Order order(Item item, int amount) {

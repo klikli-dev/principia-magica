@@ -49,6 +49,8 @@ public final class WorkshopBoardActions {
         NOT_OWNER,
         /** The order, or the standing order, is not there any more. Nothing changed. */
         NOT_FOUND,
+        /** The player may not interact with the seal of the standing order, as for a click on it. Nothing changed. */
+        NOT_ALLOWED,
         /** The action's values are not valid, for example an item that is no craftable of the workshop. Nothing changed. */
         REFUSED,
         /** No tablet of the workshop makes the item. Nothing changed. */
@@ -106,7 +108,7 @@ public final class WorkshopBoardActions {
             case SET_FAVOURITE -> favourite(level, workshop, action);
             case SET_DELIVERY -> delivery(player, level, workshop, action);
             case SET_ORDERS_FIRST -> ordersFirst(player, level, workshop, action);
-            case SET_STANDING_AMOUNT -> standing(level, workshop, action);
+            case SET_STANDING_AMOUNT -> standing(player, level, workshop, action);
         };
     }
 
@@ -157,7 +159,7 @@ public final class WorkshopBoardActions {
             return Outcome.REFUSED;
         }
 
-        Workshops.of(level).update(workshop.id(), current -> current.withSettings(current.settings().withFavourite(action.item().getItem(), action.flag())));
+        Workshops.of(level).update(workshop.id(), current -> current.withSettings(current.settings().withFavourite(action.item(), action.flag())));
         return Outcome.DONE;
     }
 
@@ -183,9 +185,21 @@ public final class WorkshopBoardActions {
         return Outcome.DONE;
     }
 
-    private static Outcome standing(ServerLevel level, Workshop workshop, WorkshopAction action) {
+    /**
+     * Changes a standing order on its seal. Only the owner may, as the seal's settings are the owner's, and the player must be allowed to interact
+     * with the seal, as for a click on it.
+     */
+    private static Outcome standing(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (!isOwner(player, workshop)) {
+            return Outcome.NOT_OWNER;
+        }
+
         if (action.pos().isEmpty() || action.item().isEmpty()) {
             return Outcome.REFUSED;
+        }
+
+        if (!level.mayInteract(player, action.pos().get())) {
+            return Outcome.NOT_ALLOWED;
         }
 
         return switch (StandingOrders.setAmount(level, workshop, action.pos().get(), action.index(), action.item(), action.expected(), action.amount())) {

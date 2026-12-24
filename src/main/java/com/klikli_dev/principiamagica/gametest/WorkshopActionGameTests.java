@@ -150,7 +150,7 @@ public class WorkshopActionGameTests {
 
         helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(), WorkshopAction.favourite(new ItemStack(Items.TORCH), true))
                 == WorkshopBoardActions.Outcome.DONE, "A torch is craftable, so it can be a favourite");
-        helper.assertTrue(saved(setup).settings().favourites().contains(Items.TORCH), "The favourite is saved");
+        helper.assertTrue(saved(setup).settings().favourites().stream().anyMatch(stack -> stack.is(Items.TORCH)), "The favourite is saved");
         helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(), WorkshopAction.favourite(new ItemStack(Items.CAKE), true))
                 == WorkshopBoardActions.Outcome.REFUSED, "A cake is not made here, so it cannot be a favourite");
         helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(), WorkshopAction.favourite(new ItemStack(Items.TORCH), false))
@@ -159,7 +159,7 @@ public class WorkshopActionGameTests {
 
         WorkshopSettings settings = WorkshopSettings.DEFAULT;
         for (Item item : BuiltInRegistries.ITEM.stream().limit(WorkshopSettings.MAX_FAVOURITES + 10L).toList()) {
-            settings = settings.withFavourite(item, true);
+            settings = settings.withFavourite(new ItemStack(item), true);
         }
         helper.assertTrue(settings.favourites().size() == WorkshopSettings.MAX_FAVOURITES,
                 "The favourites keep their bound, they hold " + settings.favourites().size());

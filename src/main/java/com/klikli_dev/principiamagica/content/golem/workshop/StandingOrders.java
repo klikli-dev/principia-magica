@@ -63,26 +63,47 @@ public final class StandingOrders {
      */
     public static List<Standing> list(ServerLevel level, Workshop workshop) {
         List<Standing> standing = new ArrayList<>();
-        for (var golem : OrderAccounting.loadedGolems(level, workshop)) {
-            Optional<Workplace> place = golem.getWorkplace(level);
-            if (place.isEmpty()) {
-                continue;
-            }
-
-            for (StorageItems.StorageContainer container : StorageItems.containers(level, place.get(), StorageRank.SORTED)) {
-                for (StorageItems.FilteringSeal seal : StorageItems.filteringSeals(level, container.key())) {
-                    List<ItemStack> slots = SealConfig.itemSlots(seal.config().items());
-                    for (int index = 0; index < slots.size(); index++) {
-                        int amount = seal.config().stockAt(index);
-                        if (!slots.get(index).isEmpty() && amount > 0) {
-                            standing.add(new Standing(container.key(), seal.pos(), index, slots.get(index).copyWithCount(1), amount));
-                        }
+        for (StorageItems.StorageContainer container : sortedContainers(level, workshop)) {
+            for (StorageItems.FilteringSeal seal : StorageItems.filteringSeals(level, container.key())) {
+                List<ItemStack> slots = SealConfig.itemSlots(seal.config().items());
+                for (int index = 0; index < slots.size(); index++) {
+                    int amount = seal.config().stockAt(index);
+                    if (!slots.get(index).isEmpty() && amount > 0) {
+                        standing.add(new Standing(container.key(), seal.pos(), index, slots.get(index).copyWithCount(1), amount));
                     }
                 }
             }
-            break;
         }
         return List.copyOf(standing);
+    }
+
+    /**
+     * @return the loaded sorted containers of the workshop, read from the links of its first loaded golem with a workplace, as the crafting planner
+     * reads them. Empty if no loaded golem has a workplace.
+     */
+    public static List<StorageItems.StorageContainer> sortedContainers(ServerLevel level, Workshop workshop) {
+        for (var golem : OrderAccounting.loadedGolems(level, workshop)) {
+            Optional<Workplace> place = golem.getWorkplace(level);
+            if (place.isPresent()) {
+                return StorageItems.containers(level, place.get(), StorageRank.SORTED);
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * How many of the item a sorted container holds, counted as the crafting planner counts stock: the items of the kind in the container's handler,
+     * see {@link CraftPlanning#countKind}.
+     *
+     * @return the count, or -1 if the container is not one of the given containers, so it is not loaded
+     */
+    public static int stockIn(List<StorageItems.StorageContainer> containers, BlockPos container, ItemStack kind) {
+        for (StorageItems.StorageContainer found : containers) {
+            if (found.key().equals(container)) {
+                return CraftPlanning.countKind(found.handler(), kind.copyWithCount(1));
+            }
+        }
+        return -1;
     }
 
     /**

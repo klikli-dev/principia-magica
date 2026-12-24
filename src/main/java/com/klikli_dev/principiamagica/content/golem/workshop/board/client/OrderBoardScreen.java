@@ -14,6 +14,7 @@ import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoardActions;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopAction;
@@ -27,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -44,6 +46,10 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     private final OrderBoardUi ui = new OrderBoardUi();
     private final List<BoardPage> pages = new ArrayList<>();
     private @Nullable TabHost tabs;
+    /**
+     * The server's reason for the last refused action, shown until the next action is sent.
+     */
+    private @Nullable Component refusal;
 
     public OrderBoardScreen(OrderBoardMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, WIDTH, HEIGHT);
@@ -79,6 +85,22 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
 
         this.tabs = new TabHost(this, panel, tabs, this::selectTab, style);
         this.tabs.select(this.ui.tab);
+
+        if (this.refusal != null) {
+            Component reason = this.refusal;
+            this.addGuiWidget(new LabelWidget(content.x(), content.y() + content.height() - OrderBoardLayout.TEXT_HEIGHT, content.width(),
+                    OrderBoardLayout.TEXT_HEIGHT, () -> reason).withStyle(style));
+        }
+    }
+
+    /**
+     * Shows the server's reason for refusing the last action. The reason stays until the next action is sent.
+     *
+     * @param outcome why the server refused the action
+     */
+    public void refused(WorkshopBoardActions.Outcome outcome) {
+        this.refusal = Component.translatable("gui.principiamagica.workshop.board.refused." + outcome.name().toLowerCase(Locale.ROOT));
+        this.rebuild();
     }
 
     /**
@@ -117,6 +139,7 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
      * Sends an action to the server, which validates it and answers with the board as it is now.
      */
     void send(WorkshopAction action) {
+        this.refusal = null;
         Networking.sendToServer(new MessageWorkshopAction(action));
     }
 
