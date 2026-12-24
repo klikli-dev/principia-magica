@@ -55,7 +55,7 @@ public final class OrderBoardLayout {
     /**
      * The panel's inner margin, and the content area inside it.
      */
-    public static final int PAD = 12;
+    public static final int PAD = 10;
     public static final Box CONTENT = new Box(PAD, PAD, PANEL_WIDTH - 2 * PAD, PANEL_HEIGHT - 2 * PAD);
 
     /**
@@ -94,12 +94,13 @@ public final class OrderBoardLayout {
     /**
      * The order panel beside the grid: the item's name, the amount, the stock, and the order button.
      */
-    public static final Box ORDER_PANEL = new Box(GRID_BAR.right() + 6, GRID.y(), CONTENT.width() - GRID_BAR.right() - 6, GRID.height());
+    public static final Box ORDER_PANEL = new Box(GRID_BAR.right() + 2, GRID.y(), CONTENT.width() - GRID_BAR.right() - 2, GRID.height());
 
     /**
      * The rows of the lists: the orders and the standing orders, from the top of the content area, with a scroll bar at their right.
      */
-    public static final int LIST_ROWS = CONTENT.height() / ROW_HEIGHT;
+    // the rows fill the content down to the status line, with a gap of two pixels above it
+    public static final int LIST_ROWS = (CONTENT.height() - TEXT_HEIGHT - 2) / ROW_HEIGHT;
     public static final Box LIST = new Box(0, 0, CONTENT.width() - SCROLL_WIDTH - SCROLL_GAP, LIST_ROWS * ROW_HEIGHT);
     /**
      * The list with its scroll bar: the box the wheel scrolls the list in, and the bar is drawn at its right edge.
