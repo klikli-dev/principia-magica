@@ -1879,6 +1879,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_flow_save_mid_batch", () -> WorkshopMachineFlowGameTests::savedAndLoadedMidBatchKeepsBatchAndGolem);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_FULL_CHEST =
             TEST_FUNCTIONS.register("machine_flow_full_chest", () -> WorkshopMachineFlowGameTests::fullOutputChestKeepsGlassThenTakesItWhenRoomAppears);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_DRYING_SLAB =
+            TEST_FUNCTIONS.register("machine_flow_drying_slab", () -> WorkshopMachineFlowGameTests::dryingSlabWithLightFromOrderToDelivery);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
@@ -3639,6 +3641,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_FLOW_PICKUP_MID_BATCH, environment, structure, 1500, 0);
         registerTest(event, MACHINE_FLOW_SAVE_MID_BATCH, environment, structure, 1500, 0);
         registerTest(event, MACHINE_FLOW_FULL_CHEST, environment, structure, 900, 0);
+        registerTest(event, MACHINE_FLOW_DRYING_SLAB, environment, structure, 1500, 0);
     }
 
     /**

@@ -13,11 +13,14 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -62,6 +65,7 @@ public class WorkshopMachineFlowGameTests {
     private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
     private static final BlockPos OTHER_GOLEM_POS = new BlockPos(1, 2, 0);
     private static final BlockPos PLACE_POS = new BlockPos(2, 1, 2);
+    private static final BlockPos SLAB_POS = new BlockPos(8, 2, 0);
     private static final Identifier FURNACE = Identifier.fromNamespaceAndPath("minecraft", "furnace");
 
     /**
@@ -121,12 +125,72 @@ public class WorkshopMachineFlowGameTests {
             }
         }
 
+        if (level.getBlockEntity(helper.absolutePos(SLAB_POS)) instanceof DryingSlabBlockEntity slab) {
+            for (ItemStack stack : List.of(slab.getInput(), slab.getOutput())) {
+                if (stack.is(item)) {
+                    total += stack.getCount();
+                }
+            }
+        }
+
         for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, area)) {
             if (entity.getItem().is(item)) {
                 total += entity.getItem().getCount();
             }
         }
         return total;
+    }
+
+    /**
+     * A Drying Slab marked as a machine, lit by a glowstone above it as the slab needs. A stock target of paper is fed one sugar cane, the slab dries
+     * it into two paper, and the golem collects and delivers them. Two paper stand for one cane at every tick, in the chest, the golem, and the slab.
+     */
+    public static void dryingSlabWithLightFromOrderToDelivery(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.PAPER}, 2),
+                new ItemStack(Items.SUGAR_CANE, 1));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, tablet(helper, dryingPaper()));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, WorkshopMachineRunGameTests.BOARD_POS);
+        BlockPos board = helper.absolutePos(WorkshopMachineRunGameTests.BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(player, level, board, golem) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The golem connects to the board");
+        LibationGameTests.dryingSlabPlaced(helper, SLAB_POS);
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, helper.absolutePos(SLAB_POS), golem) == WorkshopBoards.PartResult.LINKED,
+                "The drying slab is marked as a machine of the workshop");
+        Workshop workshop = WorkshopBoards.at(level, board).orElseThrow();
+        GlobalPos machine = GlobalPos.of(level.dimension(), helper.absolutePos(SLAB_POS));
+        Workshops.of(level).removeBatch(machine);
+        MachineBatches.unreserve(machine);
+
+        // The slab dries only in the light of the glowstone above it, see LibationGameTests#dryingSlabPlaced: until the light reaches it, the
+        // input waits, and the batch does not run. The checks hold from the start, and the test ends once the paper is delivered.
+        helper.onEachTick(() -> assertCaneAndPaper(helper, workshop.id(), player));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.PAPER) == 2,
+                    "Two paper are delivered to the chest, it holds " + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS,
+                            Items.PAPER));
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch should be left");
+        });
+    }
+
+    /**
+     * The machine recipe of the slab: one sugar cane makes two paper, the drying slab's result for the cane.
+     */
+    private static MachineRecipe dryingPaper() {
+        return new MachineRecipe(PrincipiaMagica.loc("drying_slab"), List.of(new MachineRecipe.Input(new ItemStack(Items.SUGAR_CANE), 1)),
+                new ItemStack(Items.PAPER, 2), Optional.empty(), Optional.empty());
+    }
+
+    private static void assertCaneAndPaper(GameTestHelper helper, UUID workshop, ServerPlayer player) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(OrderAccounting.balanced(level, Workshops.of(level).get(workshop).orElseThrow()), "The accounting balances at every tick");
+        int cane = countItem(helper, player, Items.SUGAR_CANE);
+        int paper = countItem(helper, player, Items.PAPER);
+        helper.assertTrue(2 * cane + paper == 2, "Two paper stand for one cane: " + cane + " cane and " + paper + " paper");
     }
 
     private static AABB area(GameTestHelper helper) {
