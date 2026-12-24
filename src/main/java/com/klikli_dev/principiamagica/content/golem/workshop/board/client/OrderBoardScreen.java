@@ -125,6 +125,13 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     }
 
     /**
+     * The server answered a preview request: the panel shows the answer, if it is for the request the screen shows.
+     */
+    public void previewChanged() {
+        this.rebuild();
+    }
+
+    /**
      * Rebuilds the widgets of the screen, keeping its state.
      */
     void rebuild() {

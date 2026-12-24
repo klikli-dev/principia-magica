@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopOutcome;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopPreview;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopSnapshot;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
 import net.minecraft.core.BlockPos;
@@ -59,6 +60,10 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      * Set by an action: the snapshot is sent on the next server tick, not during the packet that made the change.
      */
     private boolean dirty;
+    /**
+     * The player's preview asks of this menu, see {@link PreviewLimiter}.
+     */
+    private final PreviewLimiter previews = new PreviewLimiter();
 
     public OrderBoardMenu(int containerId, BlockPos board) {
         super(MenuRegistry.ORDER_BOARD.get(), containerId);
@@ -143,6 +148,15 @@ public class OrderBoardMenu extends AbstractContainerMenu {
         if (outcome != WorkshopBoardActions.Outcome.DONE && outcome != WorkshopBoardActions.Outcome.NONE) {
             Networking.sendTo(player, new MessageWorkshopOutcome(outcome));
         }
+    }
+
+    /**
+     * Answers the player's preview request for the item and amount, see {@link WorkshopPreviews}. The answer goes to the player only, and repeats the
+     * item and the amount, so the screen can drop it if it asked for something else since.
+     */
+    public void requestPreview(ServerPlayer player, ItemStack item, int amount) {
+        WorkshopPreview answer = WorkshopPreviews.answer(player, this.board, item, amount, this.previews, player.level().getGameTime());
+        Networking.sendTo(player, new MessageWorkshopPreview(item.copyWithCount(1), amount, answer));
     }
 
     /**

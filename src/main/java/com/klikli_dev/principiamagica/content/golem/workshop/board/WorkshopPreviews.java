@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.workshop.board;
+
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The server's answer to the order board's preview request. The checks run in this order, and a refused check answers at once without computing
+ * anything: the player must be in reach of the board, the item must be a stack, and the amount must be from one to the order's maximum. Only then is
+ * the request counted against the player's {@link PreviewLimiter}; the board's workshop, its recipe and its crafting golem are checked last.
+ */
+public final class WorkshopPreviews {
+
+    private WorkshopPreviews() {
+    }
+
+    /**
+     * @param player  the player who asks
+     * @param board   the board the player uses
+     * @param item    the item of the order
+     * @param amount  the amount asked for
+     * @param limiter the player's limiter, which counts the asks
+     * @param now     the game time
+     * @return the answer
+     */
+    public static WorkshopPreview answer(ServerPlayer player, BlockPos board, ItemStack item, int amount, PreviewLimiter limiter, long now) {
+        if (!WorkshopBoardActions.inReach(player, board)) {
+            return WorkshopPreview.none(WorkshopPreview.Status.NO_BOARD);
+        }
+
+        if (item.isEmpty() || amount < 1 || amount > Order.MAX_AMOUNT) {
+            return WorkshopPreview.none(WorkshopPreview.Status.REFUSED);
+        }
+
+        if (!limiter.allow(now)) {
+            return WorkshopPreview.none(WorkshopPreview.Status.LIMITED);
+        }
+
+        ServerLevel level = (ServerLevel) player.level();
+        Optional<Workshop> found = WorkshopBoards.at(level, board);
+        if (found.isEmpty()) {
+            return WorkshopPreview.none(WorkshopPreview.Status.NO_WORKSHOP);
+        }
+
+        Workshop workshop = found.get();
+        if (OrderAccounting.craftingGolems(level, workshop).isEmpty()) {
+            return WorkshopPreview.none(WorkshopPreview.Status.NO_CRAFTER);
+        }
+
+        Optional<WorkshopOrders.Preview> preview = WorkshopOrders.preview(level, workshop, item, amount);
+        if (preview.isEmpty()) {
+            return WorkshopPreview.none(WorkshopPreview.Status.NO_RECIPE);
+        }
+
+        WorkshopOrders.Preview made = preview.get();
+        return new WorkshopPreview(WorkshopPreview.Status.READY, made.amount(), made.crafts(), made.perCraft(), rows(made.ingredients()));
+    }
+
+    /**
+     * @return the ingredients as rows of the answer, at most {@link WorkshopPreview#MAX_INGREDIENTS}
+     */
+    private static List<WorkshopPreview.Row> rows(List<CraftPlanning.Ingredient> ingredients) {
+        return ingredients.stream().limit(WorkshopPreview.MAX_INGREDIENTS)
+                .map(ingredient -> new WorkshopPreview.Row(ingredient.example().copyWithCount(1), ingredient.needed(), ingredient.available()))
+                .toList();
+    }
+}

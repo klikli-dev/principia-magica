@@ -1736,6 +1736,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT =
+            TEST_FUNCTIONS.register("preview_validates_reach_item_and_amount", () -> WorkshopPreviewGameTests::previewValidatesReachItemAndAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_ANSWER_REPEATS_THE_REQUEST =
+            TEST_FUNCTIONS.register("preview_answer_repeats_the_request", () -> WorkshopPreviewGameTests::previewAnswerRepeatsTheRequest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_IS_RATE_LIMITED =
+            TEST_FUNCTIONS.register("preview_is_rate_limited", () -> WorkshopPreviewGameTests::previewIsRateLimited);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_WITHOUT_CRAFTING_GOLEM_SAYS_SO =
+            TEST_FUNCTIONS.register("preview_without_crafting_golem_says_so", () -> WorkshopPreviewGameTests::previewWithoutCraftingGolemSaysSo);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_LISTS_MISSING_INGREDIENTS =
+            TEST_FUNCTIONS.register("preview_lists_missing_ingredients", () -> WorkshopPreviewGameTests::previewListsMissingIngredients);
+
     // --- Test environments ---
 
     public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDNIGHT_ENVIRONMENT =
@@ -3183,6 +3198,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_LINK_ALL_GONE_THEN_NEW_CONNECTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_SAVE_KEEPS_LINKS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_STYLUS_CLICKS, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_ANSWER_REPEATS_THE_REQUEST, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_IS_RATE_LIMITED, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_WITHOUT_CRAFTING_GOLEM_SAYS_SO, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_LISTS_MISSING_INGREDIENTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_RECIPE_OWN_THEN_SHELF, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_RECIPE_WITHOUT_TABLET_CRAFTS_FROM_SHELF, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_RECIPE_NO_TABLET_IS_NO_RECIPE, environment, structure, 40, 0);

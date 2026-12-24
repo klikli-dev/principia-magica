@@ -22,6 +22,8 @@ import com.klikli_dev.principiamagica.network.messages.MessageSightPreview;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopAction;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopHighlights;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopOutcome;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopPreview;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopPreviewRequest;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopSnapshot;
 import com.klikli_dev.principiamagica.network.messages.MessageSightPreviewRequest;
 import com.klikli_dev.principiamagica.network.messages.MessageSightRead;
@@ -49,6 +51,7 @@ public class Networking {
         registrar.playToClient(MessageWorkshopHighlights.TYPE, MessageWorkshopHighlights.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageWorkshopSnapshot.TYPE, MessageWorkshopSnapshot.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageWorkshopOutcome.TYPE, MessageWorkshopOutcome.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageWorkshopPreview.TYPE, MessageWorkshopPreview.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageScribesDeskAction.TYPE, MessageScribesDeskAction.STREAM_CODEC, MessageHandler::handle);
 
         //to server
@@ -68,6 +71,7 @@ public class Networking {
         registrar.playToServer(MessageTabletAction.TYPE, MessageTabletAction.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSealConfig.TYPE, MessageSealConfig.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageWorkshopAction.TYPE, MessageWorkshopAction.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageWorkshopPreviewRequest.TYPE, MessageWorkshopPreviewRequest.STREAM_CODEC, MessageHandler::handle);
     }
 
     public static <T extends Message> void sendTo(ServerPlayer player, T message) {
