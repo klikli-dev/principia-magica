@@ -86,7 +86,7 @@ public class WorkshopGameTests {
     }
 
     /**
-     * A save with more parts than a workshop links does not load: the bound guards the decoded state.
+     * A workshop with more parts than it links is dropped alone when the save loads: the bound guards the decoded state, and the other workshops still load.
      */
     public static void partsAreBoundedOnDecode(GameTestHelper helper) {
         UUID id = UUID.randomUUID();
@@ -100,8 +100,8 @@ public class WorkshopGameTests {
             parts.add(parts.get(0).copy());
         }
 
-        helper.assertTrue(Workshops.CODEC.parse(NbtOps.INSTANCE, saved).isError(),
-                "A save with " + (Workshop.MAX_PARTS + 1) + " parts should not load");
+        Workshops back = Workshops.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        helper.assertTrue(back.get(id).isEmpty(), "A workshop with " + (Workshop.MAX_PARTS + 1) + " parts is dropped");
         helper.succeed();
     }
 

@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.LenientLists;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
@@ -59,43 +60,13 @@ public class Workshops extends SavedData {
      * The batches of a save, each read on its own: a batch that does not load, such as one of an item of a mod that was removed, or one whose recipe
      * no longer checks, is dropped with a log line, and the other batches and the workshops still load.
      */
-    private static final Codec<List<MachineBatch>> BATCH_LIST = Codec.of(
-            new Encoder<>() {
-                @Override
-                public <T> DataResult<T> encode(List<MachineBatch> batches, DynamicOps<T> ops, T prefix) {
-                    return MachineBatch.CODEC.listOf().encode(batches, ops, prefix);
-                }
-            },
-            new Decoder<>() {
-                @Override
-                public <T> DataResult<Pair<List<MachineBatch>, T>> decode(DynamicOps<T> ops, T input) {
-                    Optional<Consumer<Consumer<T>>> elements = ops.getList(input).result();
-                    if (elements.isEmpty()) {
-                        return DataResult.error(() -> "Machine batches are not a list");
-                    }
+    private static final Codec<List<MachineBatch>> BATCH_LIST = LenientLists.of(MachineBatch.CODEC, "machine batch", batch -> MachineRecipes.problem(batch.recipe())
+            .map(problem -> "its recipe is not valid (" + problem + ")"));
 
-                    List<MachineBatch> batches = new ArrayList<>();
-                    elements.get().accept(element -> {
-                        DataResult<MachineBatch> parsed = MachineBatch.CODEC.parse(ops, element);
-                        if (parsed.error().isPresent()) {
-                            LOGGER.warn("Dropped a machine batch that does not load: {}", parsed.error().get().message());
-                            return;
-                        }
-
-                        parsed.result().ifPresent(loaded -> {
-                            Optional<MachineRecipes.Problem> problem = MachineRecipes.problem(loaded.recipe());
-                            if (problem.isPresent()) {
-                                LOGGER.warn("Dropped the machine batch at {}: its recipe is not valid ({})", loaded.machine(), problem.get());
-                            } else {
-                                batches.add(loaded);
-                            }
-                        });
-                    });
-                    return DataResult.success(Pair.of(batches, input));
-                }
-            });
-
-    private static final Codec<List<Workshop>> WORKSHOP_LIST = Workshop.CODEC.listOf()
+    /**
+     * The workshops of a save, each read on its own: a workshop that cannot be read is dropped alone, see {@link LenientLists}.
+     */
+    private static final Codec<List<Workshop>> WORKSHOP_LIST = LenientLists.of(Workshop.CODEC, "workshop")
             .validate(list -> list.size() > MAX_WORKSHOPS ? DataResult.error(() -> "Too many workshops") : DataResult.success(list));
 
     /**

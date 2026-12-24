@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.LenientLists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -36,7 +37,7 @@ public record WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst,
     public static final Codec<WorkshopSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.optionalFieldOf("delivery").forGetter(WorkshopSettings::delivery),
             Codec.BOOL.optionalFieldOf("orders_first", true).forGetter(WorkshopSettings::ordersFirst),
-            ItemStack.CODEC.listOf()
+            LenientLists.of(ItemStack.CODEC, "favourite")
                     .validate(items -> items.size() > MAX_FAVOURITES
                             ? DataResult.error(() -> "Too many favourites")
                             : DataResult.success(items))

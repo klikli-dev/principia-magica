@@ -1768,6 +1768,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("mark_trough_allowed", () -> WorkshopMarkingGameTests::imbuingTroughIsAnAllowedMachine);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_ALLOWED_GOLEM_BOARD =
             TEST_FUNCTIONS.register("mark_allowed_golem_board", () -> WorkshopMarkingGameTests::allowedMachineIsMarkedWithGolemOrBoard);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOAD_WORKSHOPS_LENIENT =
+            TEST_FUNCTIONS.register("load_workshops_lenient", () -> WorkshopLoadingGameTests::workshopsDropOnlyTheUnreadableEntries);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOAD_STORAGES_LENIENT =
+            TEST_FUNCTIONS.register("load_storages_lenient", () -> WorkshopLoadingGameTests::sharedStoragesDropOnlyTheUnreadableEntries);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_TICKS_QUIET =
             TEST_FUNCTIONS.register("batch_ticks_quiet", () -> WorkshopBatchGameTests::ticksDoNotNotifyAndPartIndexStaysPut);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_UNREADABLE_DROPPED =
@@ -3465,6 +3469,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MARK_DENIED_NEVER, environment, structure, 40, 0);
         registerTest(event, MARK_TROUGH_ALLOWED, environment, structure, 40, 0);
         registerTest(event, MARK_ALLOWED_GOLEM_BOARD, environment, structure, 40, 0);
+        registerTest(event, LOAD_WORKSHOPS_LENIENT, environment, structure, 40, 0);
+        registerTest(event, LOAD_STORAGES_LENIENT, environment, structure, 40, 0);
         registerTest(event, BATCH_TICKS_QUIET, environment, structure, 40, 0);
         registerTest(event, BATCH_UNREADABLE_DROPPED, environment, structure, 40, 0);
         registerTest(event, BATCH_SAVES_WITH_WORKSHOP, environment, structure, 40, 0);

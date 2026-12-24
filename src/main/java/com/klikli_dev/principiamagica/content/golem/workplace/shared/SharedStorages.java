@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workplace.shared;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.LenientLists;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.mojang.serialization.Codec;
@@ -40,7 +41,7 @@ public class SharedStorages extends SavedData {
     /**
      * The saved form of all storages. Entries saved before members and dimensions existed load with no members in the overworld.
      */
-    public static final Codec<SharedStorages> CODEC = Entry.CODEC.listOf().xmap(SharedStorages::fromEntries, SharedStorages::toEntries);
+    public static final Codec<SharedStorages> CODEC = LenientLists.of(Entry.CODEC, "shared storage").xmap(SharedStorages::fromEntries, SharedStorages::toEntries);
 
     public static final SavedDataType<SharedStorages> TYPE = new SavedDataType<>(
             PrincipiaMagica.loc("shared_storages"),
@@ -281,10 +282,10 @@ public class SharedStorages extends SavedData {
     private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension, List<ClaimEntry> claims) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Entry::id),
-                ContainerLink.CODEC.listOf().fieldOf("links").forGetter(Entry::links),
+                LenientLists.of(ContainerLink.CODEC, "container link").fieldOf("links").forGetter(Entry::links),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Entry::members),
                 Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(Entry::dimension),
-                ClaimEntry.CODEC.listOf().optionalFieldOf("claims", List.of()).forGetter(Entry::claims)
+                LenientLists.of(ClaimEntry.CODEC, "claim").optionalFieldOf("claims", List.of()).forGetter(Entry::claims)
         ).apply(instance, Entry::new));
     }
 }

@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.LenientLists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -55,13 +56,13 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
             UUIDUtil.CODEC.fieldOf("id").forGetter(Workshop::id),
             GlobalPos.CODEC.optionalFieldOf("board").forGetter(Workshop::board),
             UUIDUtil.CODEC.optionalFieldOf("storage").forGetter(Workshop::storage),
-            WorkshopPart.CODEC.listOf()
+            LenientLists.of(WorkshopPart.CODEC, "workshop part")
                     .validate(parts -> parts.size() > MAX_PARTS ? DataResult.error(() -> "Too many parts") : DataResult.success(parts))
                     .optionalFieldOf("parts", List.of()).forGetter(Workshop::parts),
-            Order.CODEC.listOf()
+            LenientLists.of(Order.CODEC, "order")
                     .validate(orders -> orders.size() > MAX_ORDERS ? DataResult.error(() -> "Too many orders") : DataResult.success(orders))
                     .optionalFieldOf("orders", List.of()).forGetter(Workshop::orders),
-            Order.CODEC.listOf()
+            LenientLists.of(Order.CODEC, "finished order")
                     .validate(orders -> orders.size() > FINISHED_KEPT ? DataResult.error(() -> "Too many finished orders") : DataResult.success(orders))
                     .optionalFieldOf("finished", List.of()).forGetter(Workshop::finished),
             WorkshopSettings.CODEC.optionalFieldOf("settings", WorkshopSettings.DEFAULT).forGetter(Workshop::settings),
