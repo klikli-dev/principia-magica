@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemMode;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
@@ -333,6 +334,8 @@ public class WorkshopChooseGameTests {
         }
         WorkshopOrders.place(connected.level(), connected.workshop(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
 
+        // The test makes the choices itself: the golem's own brain must not start a run, which would claim the torch order's free amount
+        connected.golem().setMode(GolemMode.STAY);
         AtomicBoolean chosen = new AtomicBoolean();
         for (int tick = 1; tick <= 40; tick++) {
             int at = tick;
