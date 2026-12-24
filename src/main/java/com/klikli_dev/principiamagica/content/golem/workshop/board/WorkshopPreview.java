@@ -54,12 +54,14 @@ public record WorkshopPreview(Status status, int amount, int crafts, int perCraf
      * @param stack     the item, a stack of one
      * @param needed    how many the crafts need
      * @param available how many the workshop may take for them now
+     * @param kept      how many the containers hold of the item that their stock targets keep back from the crafts
      */
-    public record Row(ItemStack stack, int needed, int available) {
+    public record Row(ItemStack stack, int needed, int available, int kept) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Row> STREAM_CODEC = StreamCodec.composite(
                 ItemStack.OPTIONAL_STREAM_CODEC, Row::stack,
                 ByteBufCodecs.VAR_INT, Row::needed,
                 ByteBufCodecs.VAR_INT, Row::available,
+                ByteBufCodecs.VAR_INT, Row::kept,
                 Row::new);
 
         /**

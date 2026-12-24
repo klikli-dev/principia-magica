@@ -58,6 +58,11 @@ final class IngredientCell extends AbstractWidget {
                 ? Component.translatable("gui.principiamagica.workshop.board.preview.ingredient.missing", name, this.available, this.needed,
                 row.missing())
                 : Component.translatable("gui.principiamagica.workshop.board.preview.ingredient", name, this.available, this.needed);
+        // a player who sees the item in storage and a missing count is told why it is not taken
+        if (row.kept() > 0) {
+            tooltip = tooltip.copy().append(Component.literal("\n")).append(
+                    Component.translatable("gui.principiamagica.workshop.board.preview.kept", row.kept()));
+        }
         this.setTooltip(Tooltip.create(tooltip));
     }
 

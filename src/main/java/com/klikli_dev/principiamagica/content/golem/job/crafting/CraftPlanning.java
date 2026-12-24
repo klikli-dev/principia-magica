@@ -745,6 +745,20 @@ public final class CraftPlanning {
      * @return one stack per kind in the container with the amount that may leave it, see {@link #takeable}
      */
     public static List<ItemStack> surplus(Level level, StorageContainer container) {
+        List<ItemStack> surplus = new ArrayList<>();
+        for (ItemStack kind : kindsOf(container)) {
+            int amount = Math.max(0, kind.getCount() - targetOf(level, container, kind));
+            if (amount > 0) {
+                surplus.add(kind.copyWithCount(amount));
+            }
+        }
+        return surplus;
+    }
+
+    /**
+     * @return one stack per kind the container holds, with the amount it holds of the kind
+     */
+    private static List<ItemStack> kindsOf(StorageContainer container) {
         List<ItemStack> kinds = new ArrayList<>();
         ResourceHandler<ItemResource> handler = container.handler();
         for (int slot = 0; slot < handler.size(); slot++) {
@@ -753,15 +767,22 @@ public final class CraftPlanning {
                 CraftPlanner.addTo(kinds, resource.toStack(), handler.getAmountAsInt(slot));
             }
         }
+        return kinds;
+    }
 
-        List<ItemStack> surplus = new ArrayList<>();
-        for (ItemStack kind : kinds) {
-            int amount = Math.max(0, kind.getCount() - targetOf(level, container, kind));
-            if (amount > 0) {
-                surplus.add(kind.copyWithCount(amount));
+    /**
+     * @return how many items the linked containers hold that match the predicate and that their stock targets keep back from the crafts
+     */
+    static int keptOf(ServerLevel level, Workplace workplace, Predicate<ItemStack> wanted) {
+        int kept = 0;
+        for (StorageContainer container : linked(level, workplace)) {
+            for (ItemStack kind : kindsOf(container)) {
+                if (wanted.test(kind)) {
+                    kept += Math.min(kind.getCount(), targetOf(level, container, kind));
+                }
             }
         }
-        return surplus;
+        return kept;
     }
 
     /**
@@ -782,9 +803,10 @@ public final class CraftPlanning {
 
     /**
      * One ingredient of a recipe for some crafts: an example item of the cell (for tags, one of the tag's items), how many the crafts need, and how
-     * many the golem may take for them: its pouch and the surplus of the containers, see {@link #poolOf}.
+     * many the golem may take for them: its pouch and the surplus of the containers, see {@link #poolOf}. The kept amount is what the containers
+     * hold of it and their stock targets keep back, so a player can tell why an item in storage is not taken.
      */
-    public record Ingredient(ItemStack example, int needed, int available) {
+    public record Ingredient(ItemStack example, int needed, int available, int kept) {
         /**
          * @return how many are still missing for the crafts, never negative
          */
@@ -820,7 +842,7 @@ public final class CraftPlanning {
                         taken += take;
                     }
                 }
-                ingredients.add(new Ingredient(exampleOf(tablet, cell), crafts, taken));
+                ingredients.add(new Ingredient(exampleOf(tablet, cell), crafts, taken, keptOf(level, workplace, wanted.get())));
             }
             return List.copyOf(ingredients);
         }).orElse(List.of());

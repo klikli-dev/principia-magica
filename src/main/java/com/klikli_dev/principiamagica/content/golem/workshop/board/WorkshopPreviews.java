@@ -75,7 +75,8 @@ public final class WorkshopPreviews {
      */
     private static List<WorkshopPreview.Row> rows(List<CraftPlanning.Ingredient> ingredients) {
         return ingredients.stream().limit(WorkshopPreview.MAX_INGREDIENTS)
-                .map(ingredient -> new WorkshopPreview.Row(ingredient.example().copyWithCount(1), ingredient.needed(), ingredient.available()))
+                .map(ingredient -> new WorkshopPreview.Row(ingredient.example().copyWithCount(1), ingredient.needed(), ingredient.available(),
+                        ingredient.kept()))
                 .toList();
     }
 }
