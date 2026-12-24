@@ -174,6 +174,39 @@ public class WorkshopOrderStateGameTests {
     }
 
     /**
+     * The preview of a glass order names the machine it needs, a furnace, and whether one is marked. Before the furnace is marked the preview says it is
+     * not, and once it is marked the preview says it is. The order itself is not refused in either case.
+     */
+    public static void previewNamesTheMachineAndWhetherItIsMarked(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = WorkshopFuelGameTests.board(helper, player, List.of(golem));
+
+        helper.runAfterDelay(2, () -> {
+            WorkshopOrders.Preview before = WorkshopOrders.preview(level, Workshops.of(level).get(workshop.id()).orElseThrow(),
+                    new ItemStack(Items.GLASS), 1).orElseThrow();
+            helper.assertTrue(before.machine().is(Items.FURNACE), "The preview names the furnace the glass needs, it names " + before.machine());
+            helper.assertTrue(!before.marked(), "No furnace is marked yet, the preview says so");
+            helper.assertTrue(WorkshopBoards.togglePart(player, level, helper.absolutePos(WorkshopMachineRunGameTests.BOARD_POS),
+                    helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS), golem) == WorkshopBoards.PartResult.LINKED,
+                    "The furnace is marked");
+        });
+        helper.runAfterDelay(4, () -> {
+            WorkshopOrders.Preview after = WorkshopOrders.preview(level, Workshops.of(level).get(workshop.id()).orElseThrow(),
+                    new ItemStack(Items.GLASS), 1).orElseThrow();
+            helper.assertTrue(after.marked(), "Once the furnace is marked the preview says it is");
+            helper.assertTrue(after.machine().is(Items.FURNACE), "The machine stays the furnace, it is " + after.machine());
+            helper.succeed();
+        });
+    }
+
+    /**
      * A furnace with fuel from the start smelts the batch: while the batch runs the order says PROCESSING, which is not an error, and the order then
      * finishes.
      */

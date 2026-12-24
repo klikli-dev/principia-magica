@@ -6,9 +6,11 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
@@ -129,8 +131,10 @@ public final class WorkshopOrders {
      * @param perCraft how many results one craft makes
      * @param ingredients what the crafts need, from the same planner as the runs: needed, available and missing per ingredient, respecting the
      *                    surplus the containers keep. Empty if no crafting golem makes the item.
+     * @param machine     the block item of the machine the item needs, when only a machine makes it; empty if a tablet makes it, or nothing does
+     * @param marked      whether a machine of that kind is marked in the workshop
      */
-    public record Preview(int amount, int crafts, int perCraft, List<CraftPlanning.Ingredient> ingredients) {
+    public record Preview(int amount, int crafts, int perCraft, List<CraftPlanning.Ingredient> ingredients, ItemStack machine, boolean marked) {
     }
 
     /**
@@ -151,7 +155,11 @@ public final class WorkshopOrders {
 
         int amount = amountFor(requested, perCraft.getAsInt());
         int crafts = amount / perCraft.getAsInt();
-        return Optional.of(new Preview(amount, crafts, perCraft.getAsInt(), ingredients(lookups, workshop, result, crafts)));
+        List<MachineRecipe> makers = OrderAccounting.machinesMaking(lookups, OrderAccounting.craftingGolems(lookups.level(), workshop), result);
+        ItemStack machine = makers.isEmpty() ? ItemStack.EMPTY
+                : new ItemStack(BuiltInRegistries.BLOCK.getValue(makers.get(0).block()).asItem());
+        boolean marked = makers.stream().anyMatch(maker -> MachineBatches.markedFor(lookups.level(), workshop, maker).isPresent());
+        return Optional.of(new Preview(amount, crafts, perCraft.getAsInt(), ingredients(lookups, workshop, result, crafts), machine, marked));
     }
 
     /**

@@ -68,7 +68,8 @@ public final class WorkshopPreviews {
         }
 
         WorkshopOrders.Preview made = preview.get();
-        return new WorkshopPreview(WorkshopPreview.Status.READY, made.amount(), made.crafts(), made.perCraft(), rows(made.ingredients()));
+        return new WorkshopPreview(WorkshopPreview.Status.READY, made.amount(), made.crafts(), made.perCraft(), rows(made.ingredients()),
+                made.machine(), made.marked());
     }
 
     /**

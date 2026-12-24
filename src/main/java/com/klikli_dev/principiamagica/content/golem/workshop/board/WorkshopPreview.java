@@ -20,8 +20,10 @@ import java.util.List;
  * @param crafts      how many crafts make the amount
  * @param perCraft    how many items one craft makes
  * @param ingredients the ingredients of the crafts, at most {@link #MAX_INGREDIENTS}
+ * @param machine     the block item of the machine the item needs, when only a machine makes it; empty otherwise
+ * @param marked      whether a machine of that kind is marked in the workshop
  */
-public record WorkshopPreview(Status status, int amount, int crafts, int perCraft, List<Row> ingredients) {
+public record WorkshopPreview(Status status, int amount, int crafts, int perCraft, List<Row> ingredients, ItemStack machine, boolean marked) {
 
     /**
      * The most ingredients one answer carries. The screen scrolls through them.
@@ -78,12 +80,14 @@ public record WorkshopPreview(Status status, int amount, int crafts, int perCraf
             ByteBufCodecs.VAR_INT, WorkshopPreview::crafts,
             ByteBufCodecs.VAR_INT, WorkshopPreview::perCraft,
             Row.STREAM_CODEC.apply(ByteBufCodecs.list()), WorkshopPreview::ingredients,
+            ItemStack.OPTIONAL_STREAM_CODEC, WorkshopPreview::machine,
+            ByteBufCodecs.BOOL, WorkshopPreview::marked,
             WorkshopPreview::new);
 
     /**
-     * @return an answer with no amount and no ingredients, for the statuses that compute nothing
+     * @return an answer with no amount, no ingredients and no machine, for the statuses that compute nothing
      */
     public static WorkshopPreview none(Status status) {
-        return new WorkshopPreview(status, 0, 0, 0, List.of());
+        return new WorkshopPreview(status, 0, 0, 0, List.of(), ItemStack.EMPTY, false);
     }
 }

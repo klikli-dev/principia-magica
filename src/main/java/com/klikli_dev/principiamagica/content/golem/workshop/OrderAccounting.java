@@ -283,20 +283,7 @@ public final class OrderAccounting {
      */
     private static Optional<State> machineWait(WorkshopLookups lookups, List<GolemEntity> golems, Workshop workshop, Order order) {
         ServerLevel level = lookups.level();
-        List<MachineRecipe> makers = new ArrayList<>();
-        for (GolemEntity golem : golems) {
-            for (WorkshopRecipes.Source source : lookups.sourcesOf(golem)) {
-                if (!ItemStack.isSameItemSameComponents(source.recipe().result(), order.result())) {
-                    continue;
-                }
-
-                if (!(source.recipe() instanceof MachineRecipe machine)) {
-                    return Optional.empty();
-                }
-                makers.add(machine);
-            }
-        }
-
+        List<MachineRecipe> makers = machinesMaking(lookups, golems, order.result());
         if (makers.isEmpty()) {
             return Optional.empty();
         }
@@ -311,6 +298,27 @@ public final class OrderAccounting {
 
         boolean marked = makers.stream().anyMatch(maker -> MachineBatches.markedFor(level, workshop, maker).isPresent());
         return Optional.of(marked ? State.WAITING_MACHINE : State.NO_MACHINE);
+    }
+
+    /**
+     * @return the machine recipes that make the item, from the golems' sources, if the item is made only in machines. Empty if a tablet of a golem
+     * makes it, or no source does.
+     */
+    public static List<MachineRecipe> machinesMaking(WorkshopLookups lookups, List<GolemEntity> golems, ItemStack result) {
+        List<MachineRecipe> makers = new ArrayList<>();
+        for (GolemEntity golem : golems) {
+            for (WorkshopRecipes.Source source : lookups.sourcesOf(golem)) {
+                if (!ItemStack.isSameItemSameComponents(source.recipe().result(), result)) {
+                    continue;
+                }
+
+                if (!(source.recipe() instanceof MachineRecipe machine)) {
+                    return List.of();
+                }
+                makers.add(machine);
+            }
+        }
+        return makers;
     }
 
     /**
