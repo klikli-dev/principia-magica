@@ -97,6 +97,18 @@ public final class RunChooser {
      * The game time before which an idle golem does not scan again.
      */
     private static final Map<UUID, Long> NEXT_SCAN = new HashMap<>();
+    /**
+     * How many times the idle golems have been woken, see {@link #wakeAll}. A golem compares it with the number it last saw, so a wake also ends a
+     * gather cooldown that an earlier idle pass set on the golem's brain.
+     */
+    private static long wakeEpoch;
+
+    /**
+     * @return how many times the idle golems have been woken, see {@link #wakeAll}
+     */
+    public static long wakeEpoch() {
+        return wakeEpoch;
+    }
 
     /**
      * The answer of the idle golem's last scan, given again while it waits.
@@ -262,6 +274,7 @@ public final class RunChooser {
      * The workshop's scan cap, {@link #MAX_SCANS_PER_TICK}, spreads the golems that look at once over the ticks.
      */
     public static void wakeAll() {
+        wakeEpoch++;
         NEXT_SCAN.clear();
         IDLE.clear();
         EXAMINED.clear();
