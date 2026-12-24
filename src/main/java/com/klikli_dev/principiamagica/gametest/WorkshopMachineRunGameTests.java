@@ -435,6 +435,217 @@ public class WorkshopMachineRunGameTests {
     }
 
     /**
+     * The accounting and the items at this tick, over every furnace given and every golem given, and the chest: the sand never grows, the glass never
+     * grows past the order's amount. A dead golem's pouch is not counted, its items are dropped into the world, so only the upper bounds hold.
+     */
+    private static void assertConservedAcross(GameTestHelper helper, UUID workshop, int sandAtStart, int glassAtMost, List<GolemEntity> golems,
+                                              BlockPos... furnaces) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(OrderAccounting.balanced(level, Workshops.of(level).get(workshop).orElseThrow()), "The accounting balances at every tick");
+        int sand = CraftingGameTests.countIn(helper, CHEST_POS, Items.SAND);
+        int glass = CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS);
+        for (GolemEntity golem : golems) {
+            if (golem.isAlive()) {
+                sand += CraftingGameTests.countPouch(golem, Items.SAND);
+                glass += CraftingGameTests.countPouch(golem, Items.GLASS);
+            }
+        }
+        for (BlockPos furnace : furnaces) {
+            AbstractFurnaceBlockEntity machine = (AbstractFurnaceBlockEntity) level.getBlockEntity(helper.absolutePos(furnace));
+            sand += machine.getItem(0).getCount();
+            glass += machine.getItem(2).getCount();
+        }
+        int sandNow = sand;
+        int glassNow = glass;
+        helper.assertTrue(sandNow <= sandAtStart, "No sand appears out of nothing, the workshop holds " + sandNow + " of " + sandAtStart);
+        helper.assertTrue(glassNow <= glassAtMost, "No more glass than the orders ask for, there are " + glassNow + " of " + glassAtMost);
+    }
+
+    /**
+     * A second furnace, marked as a machine of the workshop, with coal in its fuel slot.
+     */
+    private static void addSecondFurnace(GameTestHelper helper, ServerPlayer player, GolemEntity golem) {
+        WorkshopMachineGameTests.placeFurnace(helper, SECOND_FURNACE_POS);
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, helper.absolutePos(BOARD_POS), helper.absolutePos(SECOND_FURNACE_POS), golem)
+                == WorkshopBoards.PartResult.LINKED, "The second furnace is marked as a machine of the workshop");
+        ((AbstractFurnaceBlockEntity) level.getBlockEntity(helper.absolutePos(SECOND_FURNACE_POS))).setItem(1, new ItemStack(Items.COAL, 8));
+    }
+
+    /**
+     * One golem, two furnaces, one tablet: two orders of two glass each. The golem feeds the second furnace while the first still runs, so both
+     * batches run at the same time at least once. The orders are finished, and nothing is lost or made at any tick.
+     */
+    public static void oneGolemTwoFurnacesRunBothAtOnce(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 4));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        addSecondFurnace(helper, player, golem);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID first = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+        UUID second = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] bothRan = {false};
+        helper.onEachTick(() -> {
+            assertConservedAcross(helper, workshop.id(), 4, 4, List.of(golem), FURNACE_POS, SECOND_FURNACE_POS);
+            if (Workshops.of(level).batchesOf(workshop.id()).size() == 2) {
+                bothRan[0] = true;
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(bothRan[0], "Both batches should run at the same time at least once");
+            helper.assertTrue(orderOf(level, workshop.id(), first).finished() && orderOf(level, workshop.id(), second).finished(),
+                    "Both orders should be finished");
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 4, "Four glass are delivered, the chest holds "
+                    + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch should be left");
+        });
+    }
+
+    /**
+     * Two golems on one furnace, and one order of two glass: the golems share the work, the order is finished, and nothing is lost or made at any tick.
+     */
+    public static void twoGolemsShareOneFurnace(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        GolemEntity other = CraftingGameTests.craftingGolem(helper, new BlockPos(1, 2, 0), links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem, other);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        helper.assertTrue(WorkshopBoards.connect(player, level, helper.absolutePos(BOARD_POS), other) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The second golem connects to the board");
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        helper.onEachTick(() -> assertConservedAcross(helper, workshop.id(), 2, 2, List.of(golem, other), FURNACE_POS));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(orderOf(level, workshop.id(), order).finished(), "The order should be finished, it is " + orderOf(level, workshop.id(), order));
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 2, "Two glass are delivered, the chest holds "
+                    + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch should be left");
+        });
+    }
+
+    /**
+     * A golem that dies after it has fed the furnace takes its batch with it: another golem of the workshop collects the glass and delivers it. The
+     * order is finished, and nothing is lost or made at any tick.
+     */
+    public static void anotherGolemCollectsAfterOneDies(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        GolemEntity other = CraftingGameTests.craftingGolem(helper, new BlockPos(1, 2, 0), links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem, other);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        helper.assertTrue(WorkshopBoards.connect(player, level, helper.absolutePos(BOARD_POS), other) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The second golem connects to the board");
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] killed = {false};
+        helper.onEachTick(() -> {
+            if (!killed[0] && !Workshops.of(level).batchesOf(workshop.id()).isEmpty() && golem.isAlive()) {
+                killed[0] = true;
+                golem.kill(level);
+            }
+            assertConservedAcross(helper, workshop.id(), 2, 2, List.of(golem, other), FURNACE_POS);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(killed[0], "The first golem should feed the furnace and die");
+            helper.assertTrue(orderOf(level, workshop.id(), order).finished(), "The order should be finished, it is " + orderOf(level, workshop.id(), order));
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 2, "Two glass are delivered, the chest holds "
+                    + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch should be left");
+        });
+    }
+
+    /**
+     * No fuel: the batch gets no output within its time limit and is stuck. Once the fuel is added the furnace makes the glass, the batch recovers, and
+     * the order is finished. Nothing is lost or made at any tick.
+     */
+    public static void stuckForFuelRecoversWhenFuelIsAdded(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        // The time limit is in seconds: ten seconds without output, 200 ticks, make the batch stuck
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, glassTablet(helper, Optional.of(10)));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+        GlobalPos key = GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS));
+
+        boolean[] stuck = {false};
+        helper.onEachTick(() -> {
+            if (!stuck[0] && Workshops.of(level).batchAt(key).map(MachineBatch::state).orElse(null) == MachineBatch.State.STUCK) {
+                stuck[0] = true;
+                furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+            }
+            assertConservedAcross(helper, workshop.id(), 2, 1, List.of(golem), FURNACE_POS);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(stuck[0], "The batch should be stuck without fuel, it is " + Workshops.of(level).batchAt(key) + "; " + stateOf(helper, golem));
+            helper.assertTrue(orderOf(level, workshop.id(), order).finished(), "The order should be finished after the recovery, it is "
+                    + orderOf(level, workshop.id(), order) + "; " + stateOf(helper, golem));
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 1, "One glass is delivered, the chest holds "
+                    + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
+        });
+    }
+
+    /**
+     * The order is cancelled while its batch runs: the batch's glass is not lost. It goes to storage as leftovers, the batch and the golem's run end, and
+     * the chest holds both glass at the end.
+     */
+    public static void orderCancelledWhileTheBatchRuns(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+        GlobalPos key = GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS));
+
+        boolean[] cancelled = {false};
+        helper.onEachTick(() -> {
+            if (!cancelled[0] && Workshops.of(level).batchAt(key).isPresent()) {
+                cancelled[0] = true;
+                WorkshopOrders.cancel(level, workshop.id(), order);
+            }
+            assertConservedAcross(helper, workshop.id(), 2, 2, List.of(golem), FURNACE_POS);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(cancelled[0], "The batch should run before the cancel");
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "The batch ends with its order");
+            helper.assertTrue(golem.getCraftRun() == null, "The golem's run ends, it is " + golem.getCraftRun());
+            helper.assertTrue(furnace(helper).getItem(2).isEmpty(), "The furnace's output is emptied, it holds " + furnace(helper).getItem(2));
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 2, "The glass the batch made goes to storage, the chest holds "
+                    + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
+        });
+    }
+
+    /**
      * A batch saves its seen output and its state, and reads them back as they were: a batch that is stuck stays stuck after a load, and the output it
      * saw is kept.
      */
