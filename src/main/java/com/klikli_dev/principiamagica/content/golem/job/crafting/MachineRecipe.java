@@ -5,7 +5,6 @@
 package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -23,13 +22,16 @@ import java.util.Optional;
  * machine and comes back for the output, so the machine does the work while the golem is elsewhere, see {@link WorkshopRecipe}.
  * <p>
  * The machine is named by its block: any marked machine of that block in the workshop is used, unless the tablet is tied to one position. Outputs
- * are matched by item and components, as the results of a crafting recipe are. Validity is checked by {@link MachineRecipes#problem}, which needs the
- * block tag; the codec checks the shape only.
+ * are matched by item and components, as the results of a crafting recipe are.
+ * <p>
+ * Limits: the constructor clamps what it can make safe to save (counts and the output's count), so every recipe made in code encodes. Values that
+ * come from the network or from a save are kept as they are, and {@link MachineRecipes#problem} refuses them when they are used, so a bad value never
+ * fails a save.
  *
  * @param block     the id of the machine's block, such as {@code minecraft:furnace}
  * @param inputs    what one craft puts in: one to {@link #MAX_INPUTS} entries, each with its count
  * @param output    what one craft gives out, a stack of at least one
- * @param timeLimit the seconds the machine may go without new output before the batch is stuck, or empty for the default, see the batches
+ * @param timeLimit the seconds the machine may go without new output before the batch is stuck, or empty for the default
  * @param tied      the position of the one machine the tablet uses, or empty for any machine of the block
  */
 public record MachineRecipe(Identifier block, List<Input> inputs, ItemStack output, Optional<Integer> timeLimit, Optional<BlockPos> tied)
@@ -41,9 +43,14 @@ public record MachineRecipe(Identifier block, List<Input> inputs, ItemStack outp
     public static final int MAX_INPUTS = 9;
 
     /**
-     * The most a single input stack counts per craft. One stack of the input's item, so the bound is the largest stack.
+     * The most a single input counts per craft: the largest stack.
      */
     public static final int MAX_INPUT_COUNT = 64;
+
+    /**
+     * The most a single output stack counts: the largest stack a save holds.
+     */
+    public static final int MAX_OUTPUT_COUNT = 99;
 
     /**
      * The longest time limit a recipe holds, in seconds.
@@ -59,13 +66,12 @@ public record MachineRecipe(Identifier block, List<Input> inputs, ItemStack outp
     public record Input(ItemStack item, int count) {
 
         public static final Codec<Input> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ItemStack.CODEC.validate(stack -> stack.isEmpty() ? DataResult.error(() -> "An input needs an item") : DataResult.success(stack))
-                        .fieldOf("item").forGetter(Input::item),
+                ItemStack.OPTIONAL_CODEC.fieldOf("item").forGetter(Input::item),
                 Codec.intRange(1, MAX_INPUT_COUNT).fieldOf("count").forGetter(Input::count)
         ).apply(instance, Input::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Input> STREAM_CODEC = StreamCodec.composite(
-                ItemStack.STREAM_CODEC, Input::item,
+                ItemStack.OPTIONAL_STREAM_CODEC, Input::item,
                 ByteBufCodecs.VAR_INT, Input::count,
                 Input::new
         );
@@ -91,21 +97,16 @@ public record MachineRecipe(Identifier block, List<Input> inputs, ItemStack outp
 
     public static final Codec<MachineRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf("block").forGetter(MachineRecipe::block),
-            Input.CODEC.listOf()
-                    .validate(list -> list.isEmpty() || list.size() > MAX_INPUTS
-                            ? DataResult.error(() -> "A machine recipe holds one to " + MAX_INPUTS + " inputs")
-                            : DataResult.success(list))
-                    .fieldOf("inputs").forGetter(MachineRecipe::inputs),
-            ItemStack.CODEC.validate(stack -> stack.isEmpty() ? DataResult.error(() -> "A machine recipe needs an output") : DataResult.success(stack))
-                    .fieldOf("output").forGetter(MachineRecipe::output),
-            Codec.intRange(1, MAX_TIME_LIMIT).optionalFieldOf("time_limit").forGetter(MachineRecipe::timeLimit),
+            Input.CODEC.listOf().fieldOf("inputs").forGetter(MachineRecipe::inputs),
+            ItemStack.OPTIONAL_CODEC.fieldOf("output").forGetter(MachineRecipe::output),
+            Codec.INT.optionalFieldOf("time_limit").forGetter(MachineRecipe::timeLimit),
             BlockPos.CODEC.optionalFieldOf("tied").forGetter(MachineRecipe::tied)
     ).apply(instance, MachineRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, MachineRecipe> STREAM_CODEC = StreamCodec.composite(
             Identifier.STREAM_CODEC, MachineRecipe::block,
-            Input.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INPUTS)), MachineRecipe::inputs,
-            ItemStack.STREAM_CODEC, MachineRecipe::output,
+            Input.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INPUTS * 8)), MachineRecipe::inputs,
+            ItemStack.OPTIONAL_STREAM_CODEC, MachineRecipe::output,
             ByteBufCodecs.optional(ByteBufCodecs.VAR_INT), MachineRecipe::timeLimit,
             ByteBufCodecs.optional(BlockPos.STREAM_CODEC), MachineRecipe::tied,
             MachineRecipe::new
@@ -113,7 +114,7 @@ public record MachineRecipe(Identifier block, List<Input> inputs, ItemStack outp
 
     public MachineRecipe {
         inputs = List.copyOf(inputs == null ? List.of() : inputs);
-        output = output == null || output.isEmpty() ? ItemStack.EMPTY : output.copy();
+        output = output == null || output.isEmpty() ? ItemStack.EMPTY : output.copyWithCount(Math.min(MAX_OUTPUT_COUNT, output.getCount()));
         timeLimit = timeLimit == null ? Optional.empty() : timeLimit;
         tied = tied == null ? Optional.empty() : tied.map(BlockPos::immutable);
     }

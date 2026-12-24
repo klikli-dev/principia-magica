@@ -11,9 +11,12 @@ import net.minecraft.world.level.block.Block;
 import java.util.Optional;
 
 /**
- * Checks a machine recipe against the rules a golem relies on: its block is a machine block (see {@link WorkshopParts#isMachineType}), it has one to
- * {@link MachineRecipe#MAX_INPUTS} inputs, and it has an output. A recipe that fails a check is never written on a tablet, and a tablet whose block is
- * no longer a machine makes nothing.
+ * Checks a machine recipe against the rules a golem relies on: its block exists and is not denied (see {@link WorkshopParts#isDenied}), it has one to
+ * {@link MachineRecipe#MAX_INPUTS} inputs, each an item with a count in range, it has an output, and its time limit is in range if it has one.
+ * <p>
+ * The block check cannot see whether a block exposes an item capability: that needs a level, see {@link WorkshopParts#canMark}. So a block that is
+ * neither allowed nor denied passes here, and is marked only where the workshop can see the capability. A recipe that fails a check is never written
+ * on a tablet, and a recipe that fails when it is used makes nothing.
  */
 public final class MachineRecipes {
 
@@ -23,14 +26,18 @@ public final class MachineRecipes {
     public enum Problem {
         /** The block id names no block of the game. */
         UNKNOWN_BLOCK,
-        /** The block is not a machine block: it is not allowed by the machine tag, or is denied. */
-        NOT_A_MACHINE,
+        /** The block is denied as a machine: a chest, a hopper, or a block that moves items on its own. */
+        DENIED_BLOCK,
         /** The recipe has no input. */
         NO_INPUTS,
         /** The recipe has more inputs than a machine takes. */
         TOO_MANY_INPUTS,
+        /** An input has no item, or a count out of range. */
+        BAD_INPUT,
         /** The recipe has no output. */
-        NO_OUTPUT
+        NO_OUTPUT,
+        /** The time limit is out of range. */
+        TIME_LIMIT_OUT_OF_RANGE
     }
 
     private MachineRecipes() {
@@ -45,8 +52,8 @@ public final class MachineRecipes {
         }
 
         Block block = BuiltInRegistries.BLOCK.getValue(recipe.block());
-        if (!WorkshopParts.isMachineType(block.defaultBlockState())) {
-            return Optional.of(Problem.NOT_A_MACHINE);
+        if (WorkshopParts.isDenied(block.defaultBlockState())) {
+            return Optional.of(Problem.DENIED_BLOCK);
         }
 
         if (recipe.inputs().isEmpty()) {
@@ -57,8 +64,18 @@ public final class MachineRecipes {
             return Optional.of(Problem.TOO_MANY_INPUTS);
         }
 
-        if (recipe.output().isEmpty()) {
+        for (MachineRecipe.Input input : recipe.inputs()) {
+            if (input.item().isEmpty() || input.count() < 1 || input.count() > MachineRecipe.MAX_INPUT_COUNT) {
+                return Optional.of(Problem.BAD_INPUT);
+            }
+        }
+
+        if (recipe.output().isEmpty() || recipe.output().getCount() > MachineRecipe.MAX_OUTPUT_COUNT) {
             return Optional.of(Problem.NO_OUTPUT);
+        }
+
+        if (recipe.timeLimit().isPresent() && (recipe.timeLimit().get() < 1 || recipe.timeLimit().get() > MachineRecipe.MAX_TIME_LIMIT)) {
+            return Optional.of(Problem.TIME_LIMIT_OUT_OF_RANGE);
         }
 
         return Optional.empty();

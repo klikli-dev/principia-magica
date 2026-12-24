@@ -1750,6 +1750,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_tablet_carries_form", () -> MachineRecipeGameTests::tabletCarriesTheMachineForm);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_SHELF_HOLDS_TABLET =
             TEST_FUNCTIONS.register("machine_shelf_holds_tablet", () -> MachineRecipeGameTests::shelfHoldsMachineTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_EXTREMES =
+            TEST_FUNCTIONS.register("machine_recipe_extremes", () -> MachineRecipeGameTests::extremesEncodeAndLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_NETWORK_VALUES =
+            TEST_FUNCTIONS.register("machine_recipe_network_values", () -> MachineRecipeGameTests::networkValuesAreRefusedWhenUsed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_EXTREMES =
+            TEST_FUNCTIONS.register("batch_extremes", () -> WorkshopBatchGameTests::batchExtremesSaveAndClamp);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_SAVES_WITH_WORKSHOP =
             TEST_FUNCTIONS.register("batch_saves_with_workshop", () -> WorkshopBatchGameTests::batchSavesWithItsWorkshop);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_WORKSHOP_LIST_LOADS =
@@ -3434,6 +3440,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_RECIPE_ONLY_MACHINE_BLOCKS, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_CARRIES_FORM, environment, structure, 40, 0);
         registerTest(event, MACHINE_SHELF_HOLDS_TABLET, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_EXTREMES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_NETWORK_VALUES, environment, structure, 40, 0);
+        registerTest(event, BATCH_EXTREMES, environment, structure, 40, 0);
         registerTest(event, BATCH_SAVES_WITH_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, BATCH_WORKSHOP_LIST_LOADS, environment, structure, 40, 0);
         registerTest(event, BATCH_CLAIM_COUNTED_ONCE, environment, structure, 200, 0);

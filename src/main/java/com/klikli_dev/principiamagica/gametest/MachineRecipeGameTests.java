@@ -71,26 +71,77 @@ public class MachineRecipeGameTests {
         MachineRecipe noOutput = new MachineRecipe(FURNACE, smelting(FURNACE, 1).inputs(), ItemStack.EMPTY, Optional.empty(), Optional.empty());
         helper.assertTrue(MachineRecipes.problem(noOutput).isPresent(), "A recipe with no output is refused");
 
+        // Ten inputs encode and load (no clamping of the codec), and the check refuses them when they are used
         List<MachineRecipe.Input> tooMany = new ArrayList<>();
         for (int index = 0; index < 10; index++) {
             tooMany.add(new MachineRecipe.Input(new ItemStack(Items.SAND), 1));
         }
-        Tag encoded = MachineRecipe.CODEC.encodeStart(NbtOps.INSTANCE, new MachineRecipe(FURNACE, tooMany, new ItemStack(Items.GLASS), Optional.empty(),
-                Optional.empty())).result().orElse(null);
-        helper.assertTrue(encoded == null || MachineRecipe.CODEC.parse(NbtOps.INSTANCE, encoded).result().isEmpty(),
-                "A saved recipe with ten inputs does not load");
+        MachineRecipe tenInputs = new MachineRecipe(FURNACE, tooMany, new ItemStack(Items.GLASS), Optional.empty(), Optional.empty());
+        MachineRecipe loaded = roundTrip(MachineRecipe.CODEC, tenInputs);
+        helper.assertTrue(MachineRecipes.problem(loaded).equals(Optional.of(MachineRecipes.Problem.TOO_MANY_INPUTS)),
+                "A saved recipe with ten inputs loads and is refused");
         helper.succeed();
     }
 
     /**
-     * Only a block the machine tag allows is a machine: a furnace is, a stone block is not, and a chest is refused even though it holds items.
+     * Only a block that exists and is not denied passes the block check: a furnace does, stone passes too (the check cannot see its capability), and
+     * a chest is denied. An unknown block is refused.
      */
     public static void onlyAMachineBlockIsAMachine(GameTestHelper helper) {
         helper.assertTrue(MachineRecipes.problem(smelting(FURNACE, 1)).isEmpty(), "A furnace is a machine");
-        helper.assertTrue(MachineRecipes.problem(smelting(STONE, 1)).isPresent(), "Stone is not a machine");
-        helper.assertTrue(MachineRecipes.problem(smelting(CHEST, 1)).isPresent(), "A chest is refused as a machine");
-        helper.assertTrue(MachineRecipes.problem(smelting(Identifier.fromNamespaceAndPath("minecraft", "no_such_block"), 1)).isPresent(),
-                "An unknown block is refused");
+        helper.assertTrue(MachineRecipes.problem(smelting(STONE, 1)).isEmpty(), "Stone passes the block check, the capability is checked where it is marked");
+        helper.assertTrue(MachineRecipes.problem(smelting(CHEST, 1)).equals(Optional.of(MachineRecipes.Problem.DENIED_BLOCK)),
+                "A chest is denied as a machine");
+        helper.assertTrue(MachineRecipes.problem(smelting(Identifier.fromNamespaceAndPath("minecraft", "no_such_block"), 1))
+                .equals(Optional.of(MachineRecipes.Problem.UNKNOWN_BLOCK)), "An unknown block is refused");
+        helper.succeed();
+    }
+
+    /**
+     * The limits hold at their extremes with a real encode: nine inputs of 64, an output of 99, a time limit of 3600 and a tied position all save and
+     * load as they were. A value the constructors clamp is clamped, so nothing that the game made fails to save.
+     */
+    public static void extremesEncodeAndLoad(GameTestHelper helper) {
+        List<MachineRecipe.Input> nine = new ArrayList<>();
+        for (int index = 0; index < MachineRecipe.MAX_INPUTS; index++) {
+            nine.add(new MachineRecipe.Input(new ItemStack(Items.SAND), MachineRecipe.MAX_INPUT_COUNT));
+        }
+        MachineRecipe largest = new MachineRecipe(FURNACE, nine, new ItemStack(Items.GLASS, MachineRecipe.MAX_OUTPUT_COUNT), Optional.of(MachineRecipe.MAX_TIME_LIMIT),
+                Optional.of(new BlockPos(30000000, -64, -30000000)));
+        helper.assertTrue(roundTrip(MachineRecipe.CODEC, largest).equals(largest), "The largest recipe saves and loads as it was");
+        helper.assertTrue(MachineRecipes.problem(largest).isEmpty(), "The largest recipe is valid");
+
+        MachineRecipe clamped = new MachineRecipe(FURNACE, nine, new ItemStack(Items.GLASS, 500), Optional.empty(), Optional.empty());
+        helper.assertTrue(clamped.output().getCount() == MachineRecipe.MAX_OUTPUT_COUNT, "An output over the largest stack is clamped where it is made");
+        helper.assertTrue(roundTrip(MachineRecipe.CODEC, clamped).equals(clamped), "The clamped recipe saves and loads");
+
+        MachineRecipe blankOutput = new MachineRecipe(FURNACE, nine, ItemStack.EMPTY, Optional.empty(), Optional.empty());
+        helper.assertTrue(roundTrip(MachineRecipe.CODEC, blankOutput).output().isEmpty(), "A recipe with no output still saves, and is refused when used");
+        helper.assertTrue(MachineRecipes.problem(blankOutput).equals(Optional.of(MachineRecipes.Problem.NO_OUTPUT)), "A recipe with no output is refused");
+        helper.succeed();
+    }
+
+    /**
+     * A value that comes from the network is validated when it is used: a time limit of zero, or above the longest, is refused, and so is a recipe
+     * with no input item. Decoded with the stream codec, as a client would send it.
+     */
+    public static void networkValuesAreRefusedWhenUsed(GameTestHelper helper) {
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        MachineRecipe zeroTime = new MachineRecipe(FURNACE, smelting(FURNACE, 1).inputs(), new ItemStack(Items.GLASS), Optional.of(0), Optional.empty());
+        MachineRecipe.STREAM_CODEC.encode(buf, zeroTime);
+        MachineRecipe decoded = MachineRecipe.STREAM_CODEC.decode(buf);
+        helper.assertTrue(MachineRecipes.problem(decoded).equals(Optional.of(MachineRecipes.Problem.TIME_LIMIT_OUT_OF_RANGE)),
+                "A time limit of zero from the network is refused");
+
+        RegistryFriendlyByteBuf longBuf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        MachineRecipe longTime = new MachineRecipe(FURNACE, smelting(FURNACE, 1).inputs(), new ItemStack(Items.GLASS), Optional.of(3601), Optional.empty());
+        MachineRecipe.STREAM_CODEC.encode(longBuf, longTime);
+        helper.assertTrue(MachineRecipes.problem(MachineRecipe.STREAM_CODEC.decode(longBuf))
+                .equals(Optional.of(MachineRecipes.Problem.TIME_LIMIT_OUT_OF_RANGE)), "A time limit above the longest is refused");
+
+        MachineRecipe noItem = new MachineRecipe(FURNACE, List.of(new MachineRecipe.Input(ItemStack.EMPTY, 1)), new ItemStack(Items.GLASS), Optional.empty(),
+                Optional.empty());
+        helper.assertTrue(MachineRecipes.problem(noItem).equals(Optional.of(MachineRecipes.Problem.BAD_INPUT)), "An input with no item is refused");
         helper.succeed();
     }
 

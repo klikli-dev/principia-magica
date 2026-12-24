@@ -43,9 +43,9 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
     public static final int MAX_CRAFTS = 64;
 
     /**
-     * The most results a batch collects, which is {@link #MAX_CRAFTS} crafts of the largest output stack.
+     * The most results a batch collects: {@link #MAX_CRAFTS} crafts of the largest output stack a recipe holds.
      */
-    public static final int MAX_COLLECTED = 4096;
+    public static final int MAX_COLLECTED = MAX_CRAFTS * MachineRecipe.MAX_OUTPUT_COUNT;
 
     /**
      * The state of a batch. The ordinals are saved: append only.
@@ -84,6 +84,9 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
     ).apply(instance, MachineBatch::new));
 
     public MachineBatch {
+        // Clamped where the batch is made, so every batch encodes; a bad value from a save is dropped when it loads, see Workshops
+        crafts = Math.max(1, Math.min(MAX_CRAFTS, crafts));
+        collected = Math.max(0, Math.min(MAX_COLLECTED, collected));
         loadedTicks = Math.max(0L, loadedTicks);
         progressAt = Math.max(0L, Math.min(progressAt, loadedTicks));
         state = state == null ? State.RUNNING : state;

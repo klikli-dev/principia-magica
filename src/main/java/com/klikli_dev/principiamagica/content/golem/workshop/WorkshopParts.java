@@ -50,6 +50,13 @@ public final class WorkshopParts {
     }
 
     /**
+     * @return whether the block is denied as a machine: a container of the storage kind, or a block that moves items on its own
+     */
+    public static boolean isDenied(BlockState state) {
+        return state.is(MACHINE_DENIED);
+    }
+
+    /**
      * @return whether the block is of a type the machine tags allow, and not deny
      */
     public static boolean isMachineType(BlockState state) {

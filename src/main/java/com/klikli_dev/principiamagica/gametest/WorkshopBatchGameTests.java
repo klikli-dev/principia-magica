@@ -62,6 +62,35 @@ public class WorkshopBatchGameTests {
     }
 
     /**
+     * The largest batch saves with a real encode: 64 crafts of an output of 99 collect 6336, the most, and a time limit of 3600 is kept. Values the
+     * batch is made with beyond those limits are clamped where the batch is made, so they still save.
+     */
+    public static void batchExtremesSaveAndClamp(GameTestHelper helper) {
+        UUID id = UUID.randomUUID();
+        GlobalPos machine = GlobalPos.of(Level.OVERWORLD, new BlockPos(1, 2, 3));
+        MachineRecipe largest = new MachineRecipe(Identifier.fromNamespaceAndPath("minecraft", "furnace"),
+                List.of(new MachineRecipe.Input(new ItemStack(Items.SAND), MachineRecipe.MAX_INPUT_COUNT)),
+                new ItemStack(Items.GLASS, MachineRecipe.MAX_OUTPUT_COUNT), Optional.of(MachineRecipe.MAX_TIME_LIMIT), Optional.empty());
+        MachineBatch full = new MachineBatch(id, machine, new CraftPurpose.Stock(new BlockPos(4, 5, 6)), largest, MachineBatch.MAX_CRAFTS,
+                MachineBatch.MAX_COLLECTED, Long.MAX_VALUE / 2, 0L, MachineBatch.State.STUCK);
+
+        Workshops data = new Workshops();
+        data.put(Workshop.empty(id));
+        data.putBatch(full);
+        Workshops back = Workshops.CODEC.parse(NbtOps.INSTANCE, Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow()).getOrThrow();
+        helper.assertTrue(back.batchAt(machine).equals(Optional.of(full)), "The largest batch saves and loads as it was");
+
+        MachineBatch overfull = new MachineBatch(id, machine, new CraftPurpose.Stock(new BlockPos(4, 5, 6)), largest, 1000, 999_999, 5L, 9L,
+                MachineBatch.State.RUNNING);
+        helper.assertTrue(overfull.crafts() == MachineBatch.MAX_CRAFTS, "Crafts over the most are clamped where the batch is made");
+        helper.assertTrue(overfull.collected() == MachineBatch.MAX_COLLECTED, "Collected over the most is clamped where the batch is made");
+        helper.assertTrue(overfull.progressAt() == 5L, "Progress is kept within the loaded ticks");
+        data.putBatch(overfull.withCollected(0));
+        helper.assertTrue(Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).result().isPresent(), "A clamped batch still saves");
+        helper.succeed();
+    }
+
+    /**
      * A workshop save in the form from before batches existed, a plain list of workshops, still loads, with no batches.
      */
     public static void workshopListFromBeforeBatchesLoads(GameTestHelper helper) {
