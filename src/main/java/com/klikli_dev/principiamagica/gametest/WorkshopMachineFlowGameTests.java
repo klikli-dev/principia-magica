@@ -200,8 +200,9 @@ public class WorkshopMachineFlowGameTests {
     }
 
     static AABB area(GameTestHelper helper) {
+        // Wider than the floor of the test: the items a broken furnace scatters roll past its edge, see WorkshopMachineGoneGameTests#wideFloor
         return new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(-1, 0, -1))),
-                Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(9, 6, 9))));
+                Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(12, 6, 12))));
     }
 
     /**

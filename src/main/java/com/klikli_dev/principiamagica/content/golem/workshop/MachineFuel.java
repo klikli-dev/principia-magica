@@ -1,0 +1,207 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.workshop;
+
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * The fuel of the machines: the fuel a machine keeps, the sides that take it, and the golem that brings it. A machine keeps its fuel target, see
+ * {@link Machine#fuel()}; the golems fill it from the storage's surplus, and only while no other golem brings fuel to it, so a machine is never
+ * overfilled.
+ * <p>
+ * Fuel goes in through the {@link MachineSide#FUEL} sides. A machine with no fuel side takes it through its {@link MachineSide#ANY} sides, but only if
+ * no input side takes the fuel: the input slot never gets the fuel.
+ */
+public final class MachineFuel {
+
+    /**
+     * The machine each golem brings fuel to right now. One golem brings fuel to a machine at a time.
+     */
+    private static final Map<UUID, GlobalPos> CARRIED = new HashMap<>();
+
+    private MachineFuel() {
+    }
+
+    /**
+     * @return the machine the golem brings fuel to, if it has a claim
+     */
+    public static Optional<GlobalPos> claimOf(UUID golem) {
+        return Optional.ofNullable(CARRIED.get(golem));
+    }
+
+    /**
+     * @return true if the golem brings fuel to a machine: it holds the claim, and must not start a run, see {@link #claimOf}
+     */
+    public static boolean carries(UUID golem) {
+        return CARRIED.containsKey(golem);
+    }
+
+    /**
+     * The golem claims the machine: until it releases the claim, no other golem brings fuel to the machine.
+     */
+    public static void claim(ServerLevel level, BlockPos machine, UUID golem) {
+        CARRIED.put(golem, GlobalPos.of(level.dimension(), machine));
+    }
+
+    /**
+     * Drops the claim of the golem, whatever the machine. The fuel it still holds is a leftover then, see {@link #claimOf}.
+     */
+    public static void release(UUID golem) {
+        CARRIED.remove(golem);
+    }
+
+    /**
+     * @return true if another golem that is still in the level claims the machine. A claim of a golem that is gone is dropped here.
+     */
+    public static boolean claimedByOther(ServerLevel level, GlobalPos machine, UUID golem) {
+        for (Map.Entry<UUID, GlobalPos> entry : List.copyOf(CARRIED.entrySet())) {
+            if (!entry.getValue().equals(machine) || entry.getKey().equals(golem)) {
+                continue;
+            }
+
+            Entity holder = level.getEntity(entry.getKey());
+            if (holder != null && holder.isAlive()) {
+                return true;
+            }
+            CARRIED.remove(entry.getKey());
+        }
+        return false;
+    }
+
+    /**
+     * Forgets all claims, when the server stops.
+     */
+    public static void forgetAll() {
+        CARRIED.clear();
+    }
+
+    /**
+     * @return the item of the fuel, one of it
+     */
+    public static Optional<ItemStack> stackOf(Machine.Fuel fuel) {
+        return BuiltInRegistries.ITEM.getOptional(fuel.item()).map(ItemStack::new);
+    }
+
+    /**
+     * The handlers the fuel goes into: the handlers of the fuel sides. Without fuel sides, the handlers of the any sides, but only if no input side takes
+     * the fuel. Empty if the machine takes no fuel.
+     */
+    public static List<ResourceHandler<ItemResource>> fuelHandlers(ServerLevel level, BlockPos machine, Machine data, ItemStack fuel) {
+        List<ResourceHandler<ItemResource>> fuelSides = handlersOn(level, machine, sidesWith(data, MachineSide.FUEL));
+        if (!fuelSides.isEmpty()) {
+            return fuelSides;
+        }
+
+        List<Direction> inputs = sidesWith(data, MachineSide.INPUT);
+        List<ResourceHandler<ItemResource>> inputHandlers = inputs.isEmpty()
+                ? handlersOn(level, machine, sidesWith(data, MachineSide.ANY))
+                : handlersOn(level, machine, inputs);
+        for (ResourceHandler<ItemResource> input : inputHandlers) {
+            if (acceptsOne(input, fuel)) {
+                // The input takes the fuel: the fuel goes nowhere else but the fuel sides
+                return List.of();
+            }
+        }
+        return handlersOn(level, machine, sidesWith(data, MachineSide.ANY));
+    }
+
+    /**
+     * @return how many of the fuel the machine holds, in the handlers the fuel goes into
+     */
+    public static int fuelIn(ServerLevel level, BlockPos machine, Machine data, Machine.Fuel fuel) {
+        Optional<ItemStack> kind = stackOf(fuel);
+        if (kind.isEmpty()) {
+            return 0;
+        }
+
+        int count = 0;
+        for (ResourceHandler<ItemResource> handler : fuelHandlers(level, machine, data, kind.get())) {
+            for (int slot = 0; slot < handler.size(); slot++) {
+                if (fuel.matches(handler.getResource(slot).toStack())) {
+                    count += handler.getAmountAsInt(slot);
+                }
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Puts the fuel from the pouch into the machine, as much as the wanted amount and the pouch allow, into the first fuel handler that takes it. The
+     * pouch gives up exactly what the machine took.
+     *
+     * @return how much fuel went into the machine
+     */
+    public static int insert(ServerLevel level, BlockPos machine, Machine data, Machine.Fuel fuel, int wanted, CraftPouch pouch) {
+        Optional<ItemStack> kind = stackOf(fuel);
+        if (kind.isEmpty() || wanted <= 0) {
+            return 0;
+        }
+
+        int available = Math.min(wanted, pouch.count(stack -> fuel.matches(stack)));
+        if (available <= 0) {
+            return 0;
+        }
+
+        for (ResourceHandler<ItemResource> handler : fuelHandlers(level, machine, data, kind.get())) {
+            try (Transaction transaction = Transaction.openRoot()) {
+                int inserted = handler.insert(ItemResource.of(kind.get()), available, transaction);
+                if (inserted > 0) {
+                    pouch.removeKind(kind.get(), inserted);
+                    transaction.commit();
+                    return inserted;
+                }
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * @return true if the handler takes one of the kind. Nothing is kept: the insert is rolled back.
+     */
+    private static boolean acceptsOne(ResourceHandler<ItemResource> handler, ItemStack kind) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            return handler.insert(ItemResource.of(kind), 1, transaction) > 0;
+        }
+    }
+
+    private static List<ResourceHandler<ItemResource>> handlersOn(ServerLevel level, BlockPos machine, List<Direction> sides) {
+        List<ResourceHandler<ItemResource>> handlers = new ArrayList<>();
+        for (Direction side : sides) {
+            ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, machine, side);
+            if (handler != null && handlers.stream().noneMatch(found -> found == handler)) {
+                handlers.add(handler);
+            }
+        }
+        return handlers;
+    }
+
+    private static List<Direction> sidesWith(Machine data, MachineSide role) {
+        List<Direction> sides = new ArrayList<>();
+        for (Direction direction : Direction.values()) {
+            if (data.sideOf(direction) == role) {
+                sides.add(direction);
+            }
+        }
+        return sides;
+    }
+}

@@ -1905,6 +1905,22 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_gone_board_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BOARD_BREAK, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BOARD_CARRYING =
             TEST_FUNCTIONS.register("machine_gone_board_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BOARD_BREAK, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_KEPT_AT_TARGET_WHILE_IDLE =
+            TEST_FUNCTIONS.register("fuel_kept_at_target_while_idle", () -> WorkshopFuelGameTests::fuelIsKeptAtTheTargetWhileTheMachineIdles);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_COAL_NEVER_INPUT =
+            TEST_FUNCTIONS.register("fuel_coal_never_input", () -> WorkshopFuelGameTests::coalNeverGoesIntoTheInputSlot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_NO_STORAGE_NO_BLOCK =
+            TEST_FUNCTIONS.register("fuel_no_storage_no_block", () -> WorkshopFuelGameTests::noFuelInStorageDoesNotBlockOtherWork);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_BATCH_WAITING_FIRST =
+            TEST_FUNCTIONS.register("fuel_batch_waiting_first", () -> WorkshopFuelGameTests::batchWaitingForFuelIsServedFirst);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_TWO_GOLEMS_NO_OVERFILL =
+            TEST_FUNCTIONS.register("fuel_two_golems_no_overfill", () -> WorkshopFuelGameTests::twoGolemsDoNotOverfillAMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_LOGS_FUEL_AND_INGREDIENT =
+            TEST_FUNCTIONS.register("fuel_logs_fuel_and_ingredient", () -> WorkshopFuelGameTests::logsAreFuelAndIngredientOfTheSameRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_TARGET_REMOVED_MIDWAY =
+            TEST_FUNCTIONS.register("fuel_target_removed_midway", () -> WorkshopFuelGameTests::targetRemovedMidWayStopsTheFuel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACTION_OWNER_ONLY =
+            TEST_FUNCTIONS.register("machine_action_owner_only", () -> WorkshopMachineActionGameTests::machineFuelAndSidesAreTheOwnersAndValidated);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_LIT_KEEPS_BATCH =
             TEST_FUNCTIONS.register("machine_gone_lit_keeps_batch", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.LIT, WorkshopMachineGoneGameTests.Moment.RUNNING));
 
@@ -3681,6 +3697,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_GONE_BOARD_INGREDIENTS, environment, structure, 600, 0);
         registerTest(event, MACHINE_GONE_BOARD_CARRYING, environment, structure, 600, 0);
         registerTest(event, MACHINE_GONE_LIT_KEEPS_BATCH, environment, structure, 600, 0);
+        registerTest(event, FUEL_KEPT_AT_TARGET_WHILE_IDLE, environment, structure, 900, 0);
+        registerTest(event, FUEL_COAL_NEVER_INPUT, environment, structure, 1600, 0);
+        registerTest(event, FUEL_NO_STORAGE_NO_BLOCK, environment, structure, 1600, 0);
+        registerTest(event, FUEL_BATCH_WAITING_FIRST, environment, structure, 1000, 0);
+        registerTest(event, FUEL_TWO_GOLEMS_NO_OVERFILL, environment, structure, 1100, 0);
+        registerTest(event, FUEL_LOGS_FUEL_AND_INGREDIENT, environment, structure, 2000, 0);
+        registerTest(event, FUEL_TARGET_REMOVED_MIDWAY, environment, structure, 1100, 0);
+        registerTest(event, MACHINE_ACTION_OWNER_ONLY, environment, structure, 400, 0);
     }
 
     /**

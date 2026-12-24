@@ -4,8 +4,10 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -52,7 +54,11 @@ public record WorkshopAction(Kind kind, Optional<UUID> order, Optional<BlockPos>
         /** Sets the amount a standing order keeps, see {@link StandingOrders#setAmount}. */
         SET_STANDING_AMOUNT,
         /** Clears the batch of the machine at {@link #pos}: its claim ends, its inputs and owed results go to the player. Appended last, see the codec. */
-        CLEAR_MACHINE
+        CLEAR_MACHINE,
+        /** Sets the fuel target of the machine at {@link #pos}: {@link #item} is the fuel and {@link #amount} its target; zero removes the target. */
+        SET_MACHINE_FUEL,
+        /** Sets the role of one side of the machine at {@link #pos}: {@link #index} is the side's ordinal, {@link #amount} the role's ordinal. */
+        SET_MACHINE_SIDE
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkshopAction> STREAM_CODEC = StreamCodec.composite(
@@ -66,6 +72,21 @@ public record WorkshopAction(Kind kind, Optional<UUID> order, Optional<BlockPos>
             ByteBufCodecs.BOOL, WorkshopAction::flag,
             WorkshopAction::new
     );
+
+    /**
+     * @return the action that sets the fuel target of the machine at the position, or removes it when the amount is zero
+     */
+    public static WorkshopAction machineFuel(BlockPos machine, ItemStack fuel, int amount) {
+        return new WorkshopAction(Kind.SET_MACHINE_FUEL, Optional.empty(), Optional.of(machine), fuel, amount, 0, 0, false);
+    }
+
+    /**
+     * @return the action that sets the role of one side of the machine at the position
+     */
+    public static WorkshopAction machineSide(BlockPos machine, Direction side, MachineSide role) {
+        return new WorkshopAction(Kind.SET_MACHINE_SIDE, Optional.empty(), Optional.of(machine), ItemStack.EMPTY, role.ordinal(), side.ordinal(), 0,
+                false);
+    }
 
     /**
      * @return the action that clears the batch of the machine at the position, see {@code MachineBatches#clear}

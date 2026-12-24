@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -68,10 +69,11 @@ public class ReturnLeftovers extends MoveToAndInteract {
     }
 
     /**
-     * @return true if the golem holds leftovers and no run is open: during a run the pouch is the run's own
+     * @return true if the golem holds leftovers and no run is open: during a run the pouch is the run's own. The fuel a golem brings to a machine
+     * is not a leftover while the claim lasts, see {@link FuelMachine}.
      */
     private boolean hasLeftovers(GolemEntity golem) {
-        return golem.getCraftRun() == null && !golem.getPouch().isEmpty();
+        return golem.getCraftRun() == null && !golem.getPouch().isEmpty() && !MachineFuel.carries(golem.getUUID());
     }
 
     @Override

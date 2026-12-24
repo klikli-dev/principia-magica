@@ -5,23 +5,32 @@
 package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
-import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
-import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * The server side of the order board's actions. Each action is checked here before anything changes: the board must be in reach of the player, the
@@ -112,6 +121,8 @@ public final class WorkshopBoardActions {
             case SET_DELIVERY -> delivery(player, level, workshop, action);
             case SET_ORDERS_FIRST -> ordersFirst(player, level, workshop, action);
             case SET_STANDING_AMOUNT -> standing(player, level, workshop, action);
+            case SET_MACHINE_FUEL -> machineFuel(player, level, workshop, action);
+            case SET_MACHINE_SIDE -> machineSide(player, level, workshop, action);
             case CLEAR_MACHINE -> clearMachine(player, level, workshop, action);
         };
     }
@@ -198,6 +209,89 @@ public final class WorkshopBoardActions {
 
         Workshops.of(level).update(workshop.id(), current -> current.withSettings(current.settings().withDelivery(action.pos())));
         return Outcome.DONE;
+    }
+
+    /**
+     * Sets the fuel target of a marked machine: the item is the fuel, which the level's fuel values must accept, and the amount is its target, one to
+     * {@link Machine.Fuel#MAX_AMOUNT}. Zero removes the target. Only the workshop's owner may.
+     */
+    private static Outcome machineFuel(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (!isOwner(player, workshop)) {
+            return Outcome.NOT_OWNER;
+        }
+
+        Optional<BlockPos> machine = machineOf(workshop, action);
+        if (machine.isEmpty()) {
+            return Outcome.NOT_FOUND;
+        }
+
+        Optional<Machine.Fuel> target;
+        if (action.amount() == 0) {
+            target = Optional.empty();
+        } else {
+            if (action.amount() < 0 || action.amount() > Machine.Fuel.MAX_AMOUNT || action.item().isEmpty()
+                    || !level.fuelValues().isFuel(action.item())) {
+                return Outcome.REFUSED;
+            }
+            target = Optional.of(new Machine.Fuel(BuiltInRegistries.ITEM.getKey(action.item().getItem()), action.amount()));
+        }
+
+        Optional<Machine.Fuel> fuel = target;
+        Workshops.of(level).update(workshop.id(), current -> withMachine(current, machine.get(), found -> found.withFuel(fuel)));
+        return Outcome.DONE;
+    }
+
+    /**
+     * Sets the role of one side of a marked machine. The index is the side's ordinal and the amount the role's ordinal; anything else is refused. Only
+     * the workshop's owner may.
+     */
+    private static Outcome machineSide(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (!isOwner(player, workshop)) {
+            return Outcome.NOT_OWNER;
+        }
+
+        Optional<BlockPos> machine = machineOf(workshop, action);
+        if (machine.isEmpty()) {
+            return Outcome.NOT_FOUND;
+        }
+
+        Direction[] sides = Direction.values();
+        MachineSide[] roles = MachineSide.values();
+        if (action.index() < 0 || action.index() >= sides.length || action.amount() < 0 || action.amount() >= roles.length) {
+            return Outcome.REFUSED;
+        }
+
+        Direction side = sides[action.index()];
+        MachineSide role = roles[action.amount()];
+        Workshops.of(level).update(workshop.id(), current -> withMachine(current, machine.get(), found -> {
+            Map<Direction, MachineSide> sidesOf = new EnumMap<>(Direction.class);
+            sidesOf.putAll(found.sides());
+            sidesOf.put(side, role);
+            return found.withSides(Map.copyOf(sidesOf));
+        }));
+        return Outcome.DONE;
+    }
+
+    /**
+     * @return the position of the marked machine the action names, empty if the action names no machine of the workshop
+     */
+    private static Optional<BlockPos> machineOf(Workshop workshop, WorkshopAction action) {
+        return action.pos().filter(pos -> workshop.partAt(pos).flatMap(WorkshopPart::machine).isPresent());
+    }
+
+    /**
+     * @return the workshop with the machine at the position changed by the function, every other part unchanged
+     */
+    private static Workshop withMachine(Workshop current, BlockPos pos, Function<Machine, Machine> change) {
+        List<WorkshopPart> parts = new ArrayList<>();
+        for (WorkshopPart part : current.parts()) {
+            if (part.pos().equals(pos) && part.machine().isPresent()) {
+                parts.add(new WorkshopPart(part.pos(), part.kind(), Optional.of(change.apply(part.machine().get()))));
+            } else {
+                parts.add(part);
+            }
+        }
+        return current.withParts(parts);
     }
 
     private static Outcome ordersFirst(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {

@@ -16,6 +16,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,6 +67,7 @@ public class WorkshopMachineGoneGameTests {
     static void machineGoes(GameTestHelper helper, Gone gone, Moment moment) {
         WorkshopMachineRunGameTests.clearMachines(helper);
         StorageGameTests.buildFloor(helper);
+        wideFloor(helper);
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 4),
                 new ItemStack(Items.SAND, 4));
@@ -81,17 +83,29 @@ public class WorkshopMachineGoneGameTests {
 
         boolean[] acted = {false};
         String[] before = {""};
+        String[] after = {""};
         int[] testTick = {0};
         boolean[] ended = {false};
+        StringBuilder trail = new StringBuilder();
+        String[] lastNearby = {""};
         helper.onEachTick(() -> {
             testTick[0]++;
             if (ended[0]) {
                 return;
             }
+            if (acted[0]) {
+                String now = nearby(level, furnace);
+                if (!now.equals(lastNearby[0]) && trail.length() < 3000) {
+                    trail.append(" [tick ").append(testTick[0]).append(": ").append(now).append(" golem at ")
+                            .append(golem.blockPosition()).append(" task ").append(golem.getTask().type()).append("]");
+                    lastNearby[0] = now;
+                }
+            }
             helper.assertTrue(countSand(helper, player) + countGlass(helper, player) == 4, "Sand and glass are conserved at every tick, test tick " + testTick[0] + ": " + countSand(helper, player)
                     + " sand and " + countGlass(helper, player) + " glass, of 4; batch " + Workshops.of(level).batchAt(key) + "; ground " + onGround(helper) + "; golem pouch sand " + CraftingGameTests.countPouch(golem, Items.SAND) + " glass "
                     + CraftingGameTests.countPouch(golem, Items.GLASS) + "; hand " + golem.getHandItem() + "; back " + golem.getBackItem()
-                    + "; furnace " + WorkshopMachineRunGameTests.furnaceOrNull(helper) + "; before the change: " + before[0]);
+                    + "; furnace " + WorkshopMachineRunGameTests.furnaceOrNull(helper) + "; before the change: " + before[0] + "; " + after[0]
+                    + "; trail" + trail);
             if (acted[0] || !triggers(level, golem, key, moment)) {
                 return;
             }
@@ -115,6 +129,9 @@ public class WorkshopMachineGoneGameTests {
             }
 
             helper.runAfterDelay(1, () -> {
+                after[0] = "one tick after the change, items within ten blocks of the furnace: " + nearby(level, furnace)
+                        + ", golems: " + level.getEntitiesOfClass(GolemEntity.class, WorkshopMachineFlowGameTests.area(helper)).stream()
+                        .map(found -> "hand " + found.getHandItem() + " pouch " + found.getPouch().stacks()).toList();
                 if (gone == Gone.LIT) {
                     helper.assertTrue(Workshops.of(level).batchAt(key).isPresent(), "A furnace that only lights keeps its batch");
                     return;
@@ -150,6 +167,27 @@ public class WorkshopMachineGoneGameTests {
             case WITH_INGREDIENTS -> !batch && golem.getPouch().count(stack -> stack.is(Items.SAND)) > 0;
             case CARRYING_RESULTS -> batch && golem.getPouch().count(stack -> stack.is(Items.GLASS)) > 0;
         };
+    }
+
+    /**
+     * Stone past the edges of the test's own floor. The furnace is close to the edge, and the items a broken or replaced furnace scatters roll past
+     * it: on air they fall out of the test, and no check counts them any more. The counted area is wider, see {@link WorkshopMachineFlowGameTests#area}.
+     */
+    private static void wideFloor(GameTestHelper helper) {
+        for (int x = -1; x <= 11; x++) {
+            for (int z = -1; z <= 8; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+    }
+
+    /**
+     * @return the item entities within ten blocks of the position, with their positions, for the message of a failed check
+     */
+    private static String nearby(ServerLevel level, BlockPos center) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(10)).stream()
+                .map(entity -> entity.getItem().getCount() + " " + entity.getItem().getItem() + " at " + entity.blockPosition())
+                .toList().toString();
     }
 
     /**

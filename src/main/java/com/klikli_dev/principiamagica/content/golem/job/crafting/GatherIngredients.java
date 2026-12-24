@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning.Shortfall;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -55,7 +56,8 @@ public class GatherIngredients extends MoveToAndInteract {
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
         Optional<Workplace> workplace = golem.getWorkplace(level);
-        if (workplace.isEmpty()) {
+        if (workplace.isEmpty() || MachineFuel.carries(golem.getUUID())) {
+            // A golem that brings fuel to a machine starts no run: the fuel in its pouch is not an ingredient, see FuelMachine
             return Optional.empty();
         }
 

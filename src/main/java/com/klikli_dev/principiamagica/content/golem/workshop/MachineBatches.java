@@ -219,6 +219,7 @@ public final class MachineBatches {
     public static void forgetAll() {
         RESERVED.clear();
         WAITING_SINCE.clear();
+        MachineFuel.forgetAll();
     }
 
     /**
@@ -634,7 +635,7 @@ public final class MachineBatches {
     /**
      * @return true if the block at the position is the block of the machine
      */
-    static boolean blockStands(ServerLevel level, BlockPos pos, Machine machine) {
+    public static boolean blockStands(ServerLevel level, BlockPos pos, Machine machine) {
         return BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).equals(machine.block());
     }
 
