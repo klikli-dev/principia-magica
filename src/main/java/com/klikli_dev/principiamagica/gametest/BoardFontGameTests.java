@@ -1,0 +1,179 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.OrderBoardLayout;
+import com.mojang.logging.LogUtils;
+import net.minecraft.gametest.framework.GameTestHelper;
+import org.slf4j.Logger;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Checks the order board's labels against the boxes they are drawn in, with the default font's real glyph widths, as {@link SealFontGameTests}
+ * does for the seal. A label fits when it is one line in its box, or when it wraps into the lines the box has; each measured label is logged with its
+ * width, so the table can be read from the log.
+ * <p>
+ * The table is written out by hand, one row for each label the board draws, with the box it is drawn in. The English texts are the board's own
+ * copy, except for the order states, which are shared with the other screens: those are checked too, and a state too long for its box is cut with
+ * its full text in the tooltip.
+ */
+public class BoardFontGameTests {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+    /**
+     * A placeholder of a format: %s, or %n$s with the argument's number.
+     */
+    private static final Pattern PLACEHOLDER = Pattern.compile("%(?:(\\d+)\\$)?s");
+
+    /**
+     * The inset of a text button's label and of an edit box's text, as the seal's test measures them.
+     */
+    private static final int BUTTON_INSET = 4;
+    private static final int EDIT_INSET = 8;
+    /**
+     * The width of the icon button, and the gap beside it, which the order rows leave for the label.
+     */
+    private static final int ICON_BUTTON = OrderBoardLayout.SLOT + 4;
+
+    /**
+     * One label to check: its key, the arguments of its format, the width it is drawn in, the number of lines it may take, and where it is drawn.
+     */
+    private record Check(String key, List<String> args, int width, int lines, String where) {
+    }
+
+    /**
+     * Every label of the board fits its box in English: one line in a one-line box, and the lines of a hint in its box's lines.
+     */
+    public static void boardLabelsFitTheirBoxesInEnglish(GameTestHelper helper) {
+        int[] advances = SealFontGameTests.advances(helper);
+        Map<String, String> lang = SealFontGameTests.lang(helper);
+        int craftWidth = OrderBoardLayout.ORDER_PANEL.width();
+        int content = OrderBoardLayout.CONTENT.width();
+        int status = OrderBoardLayout.STATUS.width();
+        int list = OrderBoardLayout.LIST.width();
+        int orderName = OrderBoardLayout.orderName().width();
+        int orderState = OrderBoardLayout.orderState(list).width();
+        int standingStock = OrderBoardLayout.standingStock().width();
+        int settingsRow = OrderBoardLayout.settingsRow(0).width();
+        int half = settingsRow / 2 - 2;
+        int chooseLink = list - OrderBoardLayout.SLOT - 56;
+        int hint = OrderBoardLayout.TEXT_HEIGHT * 2;
+
+        List<Check> checks = List.of(
+                // Craft tab: the search, the grid's hints and notice, and the order panel
+                new Check("gui.principiamagica.workshop.board.craft.search", List.of(), OrderBoardLayout.SEARCH.width() - EDIT_INSET, 1,
+                        "search placeholder"),
+                new Check("gui.principiamagica.workshop.board.craft.cut", List.of("512", "1234"), OrderBoardLayout.NOTE.width(), 1, "cut notice"),
+                new Check("gui.principiamagica.workshop.board.craft.no_recipes", List.of(), content, 2, "no recipes hint"),
+                new Check("gui.principiamagica.workshop.board.craft.no_match", List.of(), content, 1, "no match hint"),
+                new Check("gui.principiamagica.workshop.board.craft.none", List.of(), craftWidth, 1, "panel: nothing selected"),
+                new Check("gui.principiamagica.workshop.board.craft.stock", List.of("4096"), craftWidth, 1, "panel: stock"),
+                new Check("gui.principiamagica.workshop.board.craft.stock.at_least", List.of("4096"), craftWidth, 1, "panel: at least"),
+                new Check("gui.principiamagica.workshop.board.craft.counting", List.of(), craftWidth, 1, "panel: counting"),
+                new Check("gui.principiamagica.workshop.board.craft.unreachable", List.of("12"), craftWidth, 1, "panel: unreachable"),
+                new Check("gui.principiamagica.workshop.board.craft.order", List.of(), craftWidth - 44 - BUTTON_INSET, 1, "order button"),
+                new Check("gui.principiamagica.workshop.board.craft.favourite.label", List.of(), craftWidth - ICON_BUTTON - BUTTON_INSET, 1,
+                        "favourite label"),
+                // The ingredient preview: its line under the grid, and its status line
+                new Check("gui.principiamagica.workshop.board.preview.waiting", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                        "preview: counting"),
+                new Check("gui.principiamagica.workshop.board.preview.crafts", List.of("12", "96"), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                        "preview: crafts"),
+                new Check("gui.principiamagica.workshop.board.preview.no_crafter", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                        "preview: no crafter"),
+                new Check("gui.principiamagica.workshop.board.preview.no_recipe", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                        "preview: no recipe"),
+                new Check("gui.principiamagica.workshop.board.preview.limited", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                        "preview: limited"),
+                new Check("gui.principiamagica.workshop.board.preview.refused", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                        "preview: refused"),
+                new Check("gui.principiamagica.workshop.board.preview.unavailable", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                        "preview: unavailable"),
+                new Check("gui.principiamagica.workshop.board.preview.no_crafter_wait", List.of(), status, 1, "status: no crafter waits"),
+                new Check("gui.principiamagica.workshop.board.preview.missing_wait", List.of(), status, 1, "status: missing waits"),
+                // The refusals, on the status line
+                new Check("gui.principiamagica.workshop.board.refused.not_owner", List.of(), status, 1, "refused: not owner"),
+                new Check("gui.principiamagica.workshop.board.refused.not_allowed", List.of(), status, 1, "refused: not allowed"),
+                new Check("gui.principiamagica.workshop.board.refused.not_found", List.of(), status, 1, "refused: not found"),
+                new Check("gui.principiamagica.workshop.board.refused.changed", List.of(), status, 1, "refused: changed"),
+                new Check("gui.principiamagica.workshop.board.refused.full", List.of(), status, 1, "refused: full"),
+                new Check("gui.principiamagica.workshop.board.refused.no_recipe", List.of(), status, 1, "refused: no recipe"),
+                new Check("gui.principiamagica.workshop.board.refused.unloaded", List.of(), status, 1, "refused: unloaded"),
+                new Check("gui.principiamagica.workshop.board.refused.bad_target", List.of(), status, 1, "refused: bad target"),
+                new Check("gui.principiamagica.workshop.board.refused.no_board", List.of(), status, 1, "refused: no board"),
+                new Check("gui.principiamagica.workshop.board.refused.no_workshop", List.of(), status, 1, "refused: no workshop"),
+                new Check("gui.principiamagica.workshop.board.refused.refused", List.of(), status, 1, "refused: refused"),
+                // Orders: the none hint, and a row's name and state
+                new Check("gui.principiamagica.workshop.board.orders.none", List.of(), list, 2, "orders: none hint"),
+                new Check("gui.principiamagica.workshop.board.orders.row", List.of("Golden Apple", "12", "64"), orderName, 1, "orders: row name"),
+                new Check("message.principiamagica.workshop.order.waiting_ingredients", List.of(), orderState, 1, "orders: waiting state"),
+                new Check("message.principiamagica.workshop.order.finished", List.of(), orderState, 1, "orders: finished state"),
+                // Standing: the none hint, and a row
+                new Check("gui.principiamagica.workshop.board.standing.none", List.of(), list, 2, "standing: none hint"),
+                new Check("gui.principiamagica.workshop.board.standing.stock", List.of("4096", "4096"), standingStock, 1, "standing: stock"),
+                new Check("gui.principiamagica.workshop.board.standing.unreachable", List.of(), standingStock, 1, "standing: not reachable"),
+                // Settings: the delivery button, the priority buttons, the info lines, and the chooser
+                new Check("gui.principiamagica.workshop.board.settings.delivery", List.of("automatic"), settingsRow - BUTTON_INSET, 1,
+                        "delivery button"),
+                new Check("gui.principiamagica.workshop.board.settings.delivery", List.of("-1234, 64, -5678"), settingsRow - BUTTON_INSET, 1,
+                        "delivery button at"),
+                new Check("gui.principiamagica.workshop.board.settings.orders_first", List.of(), half - BUTTON_INSET, 1, "orders first"),
+                new Check("gui.principiamagica.workshop.board.settings.stock_first", List.of(), half - BUTTON_INSET, 1, "stock first"),
+                new Check("gui.principiamagica.workshop.board.settings.golems", List.of("12"), content, 1, "golems line"),
+                new Check("gui.principiamagica.workshop.board.settings.shelves", List.of("12"), content, 1, "shelves line"),
+                new Check("gui.principiamagica.workshop.board.settings.linked", List.of("64"), content, 1, "linked line"),
+                new Check("gui.principiamagica.workshop.board.settings.choose", List.of(), OrderBoardLayout.SLOT * 2 + 4 - BUTTON_INSET, 1,
+                        "choose button"),
+                new Check("gui.principiamagica.workshop.board.settings.back", List.of(), list - BUTTON_INSET, 1, "back button"),
+                new Check("gui.principiamagica.workshop.board.settings.choose.automatic", List.of(), chooseLink, 1, "chooser: automatic"),
+                new Check("gui.principiamagica.workshop.board.settings.choose.link", List.of("Chest", "-1234", "64", "-5678", "Catch-all"),
+                        chooseLink, 1, "chooser: linked"),
+                new Check("gui.principiamagica.workshop.board.settings.choose.link.unloaded",
+                        List.of("Chest", "-1234", "64", "-5678", "Catch-all"), chooseLink, 1, "chooser: linked, not loaded"));
+
+        List<String> failures = new ArrayList<>();
+        for (Check check : checks) {
+            String text = lang.get(check.key());
+            if (text == null) {
+                failures.add(check.key() + " has no English text");
+                continue;
+            }
+
+            String formatted = fill(text, check.args());
+            int width = SealFontGameTests.width(advances, formatted);
+            int lines = SealFontGameTests.lines(advances, formatted, check.width());
+            LOGGER.info("BOARD LABEL {}: '{}' is {} pixels, box {} pixels, lines {} of {} ({})", check.key(), formatted, width, check.width(),
+                    lines, check.lines(), check.where());
+            if (lines > check.lines()) {
+                failures.add(check.where() + " '" + formatted + "' takes " + lines + " lines in " + check.width() + " pixels, it may take "
+                        + check.lines());
+            }
+        }
+
+        helper.assertTrue(failures.isEmpty(), "Board labels that do not fit their boxes in English: " + failures);
+        helper.succeed();
+    }
+
+    /**
+     * Fills the placeholders of the text with the arguments: a plain %s takes the next argument, a numbered %1$s takes the argument of its number.
+     * The seal's helper fills only the plain ones, and the board's texts use the numbered ones too.
+     */
+    private static String fill(String text, List<String> args) {
+        Matcher matcher = PLACEHOLDER.matcher(text);
+        StringBuilder out = new StringBuilder();
+        int next = 0;
+        while (matcher.find()) {
+            int index = matcher.group(1) == null ? next++ : Integer.parseInt(matcher.group(1)) - 1;
+            matcher.appendReplacement(out, Matcher.quoteReplacement(args.get(index)));
+        }
+        matcher.appendTail(out);
+        return out.toString();
+    }
+}

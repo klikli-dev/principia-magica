@@ -188,7 +188,7 @@ public class SealFontGameTests {
     /**
      * The advance of each ASCII character in the default font, as the font's bitmap provider computes it: the ink width of its glyph cell plus one.
      */
-    private static int[] advances(GameTestHelper helper) {
+    static int[] advances(GameTestHelper helper) {
         BufferedImage image = read(helper, ASCII);
         int cellWidth = image.getWidth() / 16;
         int cellHeight = image.getHeight() / 16;
@@ -214,7 +214,7 @@ public class SealFontGameTests {
     /**
      * @return the width of the text in the default font, in pixels
      */
-    private static int width(int[] advances, String text) {
+    static int width(int[] advances, String text) {
         int width = 0;
         for (char c : text.toCharArray()) {
             if (c == ' ') {
@@ -231,7 +231,7 @@ public class SealFontGameTests {
     /**
      * @return the number of lines the text takes when it is wrapped at the spaces into the width, or a huge number when a word is wider than the width
      */
-    private static int lines(int[] advances, String text, int maxWidth) {
+    static int lines(int[] advances, String text, int maxWidth) {
         int lines = 1;
         int current = -1;
         for (String word : text.split(" ")) {
@@ -255,7 +255,7 @@ public class SealFontGameTests {
     /**
      * Fills the %s places of the text with the arguments, in order.
      */
-    private static String format(String text, List<String> args) {
+    static String format(String text, List<String> args) {
         String formatted = text;
         for (String arg : args) {
             formatted = formatted.replaceFirst("%s", Matcher.quoteReplacement(arg));
@@ -263,7 +263,7 @@ public class SealFontGameTests {
         return formatted;
     }
 
-    private static Map<String, String> lang(GameTestHelper helper) {
+    static Map<String, String> lang(GameTestHelper helper) {
         try (InputStream stream = resource(helper, LANG); InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             Map<String, String> lang = new HashMap<>();
@@ -279,7 +279,7 @@ public class SealFontGameTests {
     /**
      * Reads a texture of the game's own assets. The mod's class loader does not see them, so they are read from the jar of the game's font class.
      */
-    private static BufferedImage read(GameTestHelper helper, String path) {
+    static BufferedImage read(GameTestHelper helper, String path) {
         try {
             File jar = new File(Font.class.getProtectionDomain().getCodeSource().getLocation().toURI());
             try (ZipFile zip = new ZipFile(jar)) {
@@ -294,7 +294,7 @@ public class SealFontGameTests {
         }
     }
 
-    private static InputStream resource(GameTestHelper helper, String path) {
+    static InputStream resource(GameTestHelper helper, String path) {
         InputStream stream = SealFontGameTests.class.getClassLoader().getResourceAsStream(path);
         helper.assertTrue(stream != null, "The resource " + path + " should be in the jar");
         return stream;

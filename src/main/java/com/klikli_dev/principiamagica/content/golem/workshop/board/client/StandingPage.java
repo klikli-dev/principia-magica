@@ -36,7 +36,7 @@ final class StandingPage extends BoardPage {
         OrderBoardLayout.Box list = OrderBoardLayout.LIST;
         if (this.rows.isEmpty()) {
             Component none = Component.translatable("gui.principiamagica.workshop.board.standing.none");
-            this.text(new OrderBoardLayout.Box(list.x(), list.y(), list.width(), OrderBoardLayout.TEXT_HEIGHT), none, none);
+            this.hint(new OrderBoardLayout.Box(list.x(), list.y(), list.width(), 2 * OrderBoardLayout.TEXT_HEIGHT), none);
             return;
         }
 

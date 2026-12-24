@@ -1682,6 +1682,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_PREVIEW =
             TEST_FUNCTIONS.register("board_layout_preview", () -> WorkshopBoardLayoutGameTests::previewLiesBetweenGridAndStatus);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_FONT_LABELS =
+            TEST_FUNCTIONS.register("board_font_labels", () -> BoardFontGameTests::boardLabelsFitTheirBoxesInEnglish);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_SHELF_CACHE =
             TEST_FUNCTIONS.register("state_shelf_cache_decision", () -> WorkshopStateGameTests::shelfCacheAnswersOnlyForTheShelvesItWasResolvedWith);
 
@@ -3512,6 +3515,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, BOARD_LAYOUT_SCROLL_BARS, environment, structure, 20, 0);
         registerTest(event, BOARD_LAYOUT_STATUS, environment, structure, 20, 0);
         registerTest(event, BOARD_LAYOUT_PREVIEW, environment, structure, 20, 0);
+        registerTest(event, BOARD_FONT_LABELS, environment, structure, 20, 0);
         registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, SELECTION_HIGHLIGHT_CONTENTS, environment, structure, 40, 0);

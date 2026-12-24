@@ -274,7 +274,7 @@ final class CraftPage extends BoardPage {
         Component hint = this.snapshot.craftables().isEmpty()
                 ? Component.translatable("gui.principiamagica.workshop.board.craft.no_recipes")
                 : Component.translatable("gui.principiamagica.workshop.board.craft.no_match");
-        this.text(new OrderBoardLayout.Box(grid.x(), grid.bottom() + 4, OrderBoardLayout.CONTENT.width(), OrderBoardLayout.TEXT_HEIGHT), hint, hint);
+        this.hint(new OrderBoardLayout.Box(grid.x(), grid.bottom() + 4, OrderBoardLayout.CONTENT.width(), 2 * OrderBoardLayout.TEXT_HEIGHT), hint);
     }
 
     /**

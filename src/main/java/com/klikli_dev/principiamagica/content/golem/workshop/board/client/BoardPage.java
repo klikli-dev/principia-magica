@@ -90,6 +90,17 @@ abstract class BoardPage implements Tab {
     }
 
     /**
+     * A hint of a list or a grid: text that wraps into the lines the box has, two lines for the boxes of {@link OrderBoardLayout#TEXT_HEIGHT} twice.
+     * The tooltip is the full text.
+     */
+    protected void hint(OrderBoardLayout.Box box, Component text) {
+        this.add(new LabelWidget(this.x(box.x()), this.y(box.y()), box.width(), box.height(), () -> text)
+                .withStyle(this.style)
+                .withMaxLines(box.height() / OrderBoardLayout.TEXT_HEIGHT));
+        this.add(new TooltipAreaWidget(this.x(box.x()), this.y(box.y()), box.width(), box.height(), text));
+    }
+
+    /**
      * A panel of the golem's inset sprite, at the box.
      */
     protected void frame(OrderBoardLayout.Box box) {
