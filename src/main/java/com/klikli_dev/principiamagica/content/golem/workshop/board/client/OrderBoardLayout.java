@@ -48,7 +48,7 @@ public final class OrderBoardLayout {
     public static final int PANEL_X = RAIL_WIDTH;
     public static final int PANEL_Y = 0;
     public static final int PANEL_WIDTH = 288;
-    public static final int PANEL_HEIGHT = 144;
+    public static final int PANEL_HEIGHT = 200;
     public static final int WIDTH = PANEL_X + PANEL_WIDTH;
     public static final int HEIGHT = PANEL_HEIGHT;
 
@@ -58,32 +58,54 @@ public final class OrderBoardLayout {
     public static final int PAD = 8;
     public static final Box CONTENT = new Box(PAD, PAD, PANEL_WIDTH - 2 * PAD, PANEL_HEIGHT - 2 * PAD);
 
+    /**
+     * A row of a list holds one icon button of a slot's size, so a row is as tall as a slot and the buttons never overlap the next row.
+     */
     public static final int SLOT = 18;
-    public static final int ROW_HEIGHT = 16;
+    public static final int ROW_HEIGHT = SLOT;
     public static final int BUTTON_HEIGHT = 14;
     public static final int TEXT_HEIGHT = 9;
     /**
-     * The search field, across the top of the content area, which the craft page and the list pages use.
+     * The width of a scroll bar, and the gap beside it.
+     */
+    public static final int SCROLL_WIDTH = 6;
+    public static final int SCROLL_GAP = 2;
+    /**
+     * The search field, across the top of the content area, which the craft page uses.
      */
     public static final Box SEARCH = new Box(0, 0, CONTENT.width(), BUTTON_HEIGHT);
 
     /**
-     * The craft grid: eight columns of slots, the rows scroll.
+     * The craft grid: eight columns of slots, the rows scroll, with a scroll bar beside it.
      */
     public static final int GRID_COLUMNS = 8;
     public static final int GRID_ROWS = 5;
     public static final Box GRID = new Box(0, 20, GRID_COLUMNS * SLOT + 4, GRID_ROWS * SLOT + 4);
+    public static final Box GRID_BAR = new Box(GRID.right() + SCROLL_GAP, GRID.y(), SCROLL_WIDTH, GRID.height());
+    /**
+     * The grid with its scroll bar: the box the wheel scrolls the grid in.
+     */
+    public static final Box GRID_AREA = new Box(GRID.x(), GRID.y(), GRID_BAR.right() - GRID.x(), GRID.height());
 
     /**
      * The order panel beside the grid: the item's name, the amount, the stock, and the order button.
      */
-    public static final Box ORDER_PANEL = new Box(GRID.right() + 6, 20, CONTENT.width() - GRID.right() - 6, GRID.height());
+    public static final Box ORDER_PANEL = new Box(GRID_BAR.right() + 6, 20, CONTENT.width() - GRID_BAR.right() - 6, GRID.height());
 
     /**
-     * The rows of the lists: the orders and the standing orders.
+     * The rows of the lists: the orders and the standing orders, from the top of the content area, with a scroll bar at their right.
      */
-    public static final int LIST_ROWS = 6;
-    public static final Box LIST = new Box(0, 20, CONTENT.width(), LIST_ROWS * ROW_HEIGHT);
+    public static final int LIST_ROWS = 7;
+    public static final Box LIST = new Box(0, 0, CONTENT.width() - SCROLL_WIDTH - SCROLL_GAP, LIST_ROWS * ROW_HEIGHT);
+    /**
+     * The list with its scroll bar: the box the wheel scrolls the list in, and the bar is drawn at its right edge.
+     */
+    public static final Box LIST_AREA = new Box(0, 0, CONTENT.width(), LIST.height());
+
+    /**
+     * The status line at the foot of the content area: the server's reason for a refused action, or the preview's note about a waiting order.
+     */
+    public static final Box STATUS = new Box(0, CONTENT.height() - TEXT_HEIGHT, CONTENT.width(), TEXT_HEIGHT);
 
     /**
      * The settings' rows, each a full-width button or a text line, one under another from the top of the content area.
@@ -95,6 +117,74 @@ public final class OrderBoardLayout {
      */
     public static Box settingsRow(int row) {
         return new Box(0, SETTINGS_ROW + row * (BUTTON_HEIGHT + 4), CONTENT.width(), BUTTON_HEIGHT);
+    }
+
+    /**
+     * The top of a line of text in a row, which centres the line in the row.
+     */
+    public static final int ROW_TEXT_Y = (ROW_HEIGHT - TEXT_HEIGHT) / 2;
+    /**
+     * The top of a field in a row, which centres a field of the button's height in the row.
+     */
+    public static final int ROW_FIELD_Y = (ROW_HEIGHT - BUTTON_HEIGHT) / 2;
+
+    /**
+     * @return the box moved down by the amount, for a box of a row placed in the list
+     */
+    public static Box at(Box box, int dy) {
+        return new Box(box.x(), box.y() + dy, box.width(), box.height());
+    }
+
+    /**
+     * The name of an order in its row: the item, and how much is delivered of how much.
+     */
+    public static Box orderName() {
+        return new Box(2, ROW_TEXT_Y, 100, TEXT_HEIGHT);
+    }
+
+    /**
+     * The state of an order in its row: what it does, or that it is finished. It is cut to the width left by the name and the two buttons.
+     */
+    public static Box orderState(int rowWidth) {
+        int left = orderName().right() + 2;
+        return new Box(left, ROW_TEXT_Y, rowWidth - left - 2 * SLOT - 2, TEXT_HEIGHT);
+    }
+
+    /**
+     * The cancel button of an open order, at the row's right edge.
+     */
+    public static Box orderCancel(int rowWidth) {
+        return new Box(rowWidth - 2 * SLOT, 0, SLOT, SLOT);
+    }
+
+    /**
+     * The move-to-top button of an open order that is not the first, at the row's right edge.
+     */
+    public static Box orderMoveTop(int rowWidth) {
+        return new Box(rowWidth - SLOT, 0, SLOT, SLOT);
+    }
+
+    /**
+     * The name of a standing target: the container's block.
+     */
+    public static Box standingName() {
+        return new Box(2, ROW_TEXT_Y, 116, TEXT_HEIGHT);
+    }
+
+    /**
+     * The stock of a standing target: what its container holds of the target amount.
+     */
+    public static Box standingStock() {
+        Box name = standingName();
+        return new Box(name.right() + 2, ROW_TEXT_Y, 74, TEXT_HEIGHT);
+    }
+
+    /**
+     * The amount field of a standing target, after the stock.
+     */
+    public static Box standingField() {
+        Box stock = standingStock();
+        return new Box(stock.right() + 4, ROW_FIELD_Y, 40, BUTTON_HEIGHT);
     }
 
     /**

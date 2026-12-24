@@ -27,10 +27,6 @@ import java.util.Optional;
  */
 final class StandingPage extends BoardPage {
 
-    private static final int NAME_WIDTH = 116;
-    private static final int STOCK_WIDTH = 74;
-    private static final int FIELD_WIDTH = 40;
-
     private final List<WorkshopSnapshot.StandingRow> rows;
 
     StandingPage(OrderBoardScreen screen, ContentRect bounds, StyleContext style, WorkshopSnapshot snapshot) {
@@ -50,13 +46,18 @@ final class StandingPage extends BoardPage {
         for (int row = 0; row < OrderBoardLayout.LIST_ROWS && first + row < this.rows.size(); row++) {
             this.row(this.rows.get(first + row), list.y() + row * OrderBoardLayout.ROW_HEIGHT);
         }
+        this.scroll(OrderBoardLayout.LIST_AREA, OrderBoardLayout.LIST_ROWS, this.rows.size(), first, step -> {
+            this.screen.ui().standingScroll = OrderBoardLayout.clampScroll(this.screen.ui().standingScroll + step, this.rows.size(),
+                    OrderBoardLayout.LIST_ROWS);
+            this.screen.requestRebuild();
+        });
     }
 
     private void row(WorkshopSnapshot.StandingRow row, int y) {
         Component name = row.kind().getHoverName();
         BlockPos at = row.container();
         Component where = Component.translatable("gui.principiamagica.workshop.board.standing.where", at.getX(), at.getY(), at.getZ());
-        this.text(new OrderBoardLayout.Box(2, y + 3, NAME_WIDTH, OrderBoardLayout.TEXT_HEIGHT), name, where);
+        this.text(OrderBoardLayout.at(OrderBoardLayout.standingName(), y), name, where);
 
         Component stock = row.current() < 0
                 ? Component.translatable("gui.principiamagica.workshop.board.standing.unreachable")
@@ -64,17 +65,16 @@ final class StandingPage extends BoardPage {
         Component stockTooltip = row.current() < 0
                 ? Component.translatable("gui.principiamagica.workshop.board.standing.unreachable.tooltip", where)
                 : Component.translatable("gui.principiamagica.workshop.board.standing.stock.tooltip", row.current(), row.amount(), where);
-        this.text(new OrderBoardLayout.Box(NAME_WIDTH + 4, y + 3, STOCK_WIDTH, OrderBoardLayout.TEXT_HEIGHT), stock, stockTooltip);
+        this.text(OrderBoardLayout.at(OrderBoardLayout.standingStock(), y), stock, stockTooltip);
 
-        int fieldX = NAME_WIDTH + 4 + STOCK_WIDTH + 4;
-        int x = this.x(fieldX);
-        int fieldY = this.y(y + 1);
+        OrderBoardLayout.Box field = OrderBoardLayout.standingField();
+        int x = this.x(field.x());
+        int fieldY = this.y(y + field.y());
         String key = "standing " + row.seal().asLong() + " " + row.index();
-        StandingField field = this.add(this.screen.keep(key, x, fieldY, FIELD_WIDTH, OrderBoardLayout.BUTTON_HEIGHT,
-                () -> this.standingField(x, fieldY, row)));
-        field.show(row.amount());
-        field.active = ClientOrderBoard.owner() && row.current() >= 0;
-        field.setTooltip(Tooltip.create(this.fieldTooltip(row)));
+        StandingField amount = this.add(this.screen.keep(key, x, fieldY, field.width(), field.height(), () -> this.standingField(x, fieldY, row)));
+        amount.show(row.amount());
+        amount.active = ClientOrderBoard.owner() && row.current() >= 0;
+        amount.setTooltip(Tooltip.create(this.fieldTooltip(row)));
     }
 
     /**
@@ -83,7 +83,8 @@ final class StandingPage extends BoardPage {
     private StandingField standingField(int x, int y, WorkshopSnapshot.StandingRow row) {
         BlockPos seal = row.seal();
         int index = row.index();
-        return new StandingField(Minecraft.getInstance().font, x, y, FIELD_WIDTH, OrderBoardLayout.BUTTON_HEIGHT,
+        OrderBoardLayout.Box field = OrderBoardLayout.standingField();
+        return new StandingField(Minecraft.getInstance().font, x, y, field.width(), field.height(),
                 Component.translatable("gui.principiamagica.workshop.board.standing.field"), SealConfig.MAX_STOCK, row.amount(),
                 this.screen::isRebuilding, typed -> this.commit(seal, index, typed));
     }

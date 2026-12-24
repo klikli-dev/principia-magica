@@ -11,6 +11,7 @@ import com.klikli_dev.codedefinedgui.api.screen.page.TabHost;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
+import com.klikli_dev.codedefinedgui.api.widget.TooltipAreaWidget;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
@@ -59,10 +60,6 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     private final List<BoardPage> pages = new ArrayList<>();
     private @Nullable TabHost tabs;
     /**
-     * The craft page of the last build, which the search and the scroll of the grid refresh in place.
-     */
-    private @Nullable CraftPage craft;
-    /**
      * The input widgets kept across rebuilds, by their key, see {@link #keep}.
      */
     private final Map<String, AbstractWidget> kept = new HashMap<>();
@@ -70,6 +67,10 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
      * The keys the current build shows; the kept widgets with other keys are dropped at the end of the build.
      */
     private final Set<String> shown = new HashSet<>();
+    /**
+     * The scroll bars of the current build, which take the mouse wheel over their boxes.
+     */
+    private final List<BoardScroll> scrolls = new ArrayList<>();
     private boolean rebuildPending;
     /**
      * Whether the widgets are being rebuilt now, so a focus change is the rebuild's and not the player's.
@@ -93,8 +94,8 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
         super.init();
         this.pages.clear();
         this.tabs = null;
-        this.craft = null;
         this.shown.clear();
+        this.scrolls.clear();
 
         ContentRect panel = new ContentRect(this.leftPos + OrderBoardLayout.PANEL_X, this.topPos + OrderBoardLayout.PANEL_Y,
                 OrderBoardLayout.PANEL_WIDTH, OrderBoardLayout.PANEL_HEIGHT);
@@ -113,9 +114,7 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
         }
 
         WorkshopSnapshot board = snapshot.get();
-        CraftPage craftPage = new CraftPage(this, content, style, board);
-        this.craft = craftPage;
-        this.pages.add(craftPage);
+        this.pages.add(new CraftPage(this, content, style, board));
         this.pages.add(new OrdersPage(this, content, style, board));
         this.pages.add(new StandingPage(this, content, style, board));
         this.pages.add(new SettingsPage(this, content, style, board));
@@ -127,9 +126,20 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
 
         if (this.refusal != null) {
             Component reason = this.refusal;
-            this.addGuiWidget(new LabelWidget(content.x(), content.y() + content.height() - OrderBoardLayout.TEXT_HEIGHT, content.width(),
-                    OrderBoardLayout.TEXT_HEIGHT, () -> reason).withStyle(style));
+            OrderBoardLayout.Box status = OrderBoardLayout.STATUS;
+            this.addGuiWidget(new LabelWidget(content.x() + status.x(), content.y() + status.y(), status.width(), status.height(), () -> reason)
+                    .withStyle(style).withMaxLines(1));
+            this.addGuiWidget(new TooltipAreaWidget(content.x() + status.x(), content.y() + status.y(), status.width(), status.height(), reason));
         }
+    }
+
+    /**
+     * Adds the scroll bar of a page's view, so that the mouse wheel over it scrolls the view.
+     *
+     * @param scroll the bar, which the page adds as a widget too
+     */
+    void registerScroll(BoardScroll scroll) {
+        this.scrolls.add(scroll);
     }
 
     /**
@@ -271,23 +281,15 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     }
 
     /**
-     * Refreshes the craft grid in place, for the search and the scroll: the grid's cells keep their widgets.
-     */
-    void refreshCraft() {
-        if (this.craft != null) {
-            this.craft.refresh();
-        }
-    }
-
-    /**
-     * The search text changed: the grid shows the matches from its first row.
+     * The search text changed: the grid shows the matches from its first row. The board is rebuilt, which keeps the search field, so its text and
+     * focus stay.
      *
      * @param text the search text
      */
     void search(String text) {
         this.ui.search = text;
         this.ui.craftScroll = 0;
-        this.refreshCraft();
+        this.requestRebuild();
     }
 
     /**
@@ -355,6 +357,23 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     @Override
     public void removeGuiWidget(AbstractWidget widget) {
         this.removeWidget(widget);
+    }
+
+    /**
+     * The wheel goes to the widget under the mouse first, as on every screen; a list or the grid that the mouse is over takes it otherwise.
+     */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+            return true;
+        }
+
+        for (BoardScroll scroll : this.scrolls) {
+            if (scroll.wheel(mouseX, mouseY, scrollY)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

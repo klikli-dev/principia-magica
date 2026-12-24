@@ -45,33 +45,35 @@ final class OrdersPage extends BoardPage {
         for (int row = 0; row < OrderBoardLayout.LIST_ROWS && first + row < this.rows.size(); row++) {
             this.row(first + row, list.y() + row * OrderBoardLayout.ROW_HEIGHT);
         }
+        this.scroll(OrderBoardLayout.LIST_AREA, OrderBoardLayout.LIST_ROWS, this.rows.size(), first, step -> {
+            this.screen.ui().orderScroll = OrderBoardLayout.clampScroll(this.screen.ui().orderScroll + step, this.rows.size(),
+                    OrderBoardLayout.LIST_ROWS);
+            this.screen.requestRebuild();
+        });
     }
 
     private void row(int index, int y) {
         WorkshopSnapshot.OrderRow order = this.rows.get(index);
         boolean open = index < this.openCount;
         int width = OrderBoardLayout.LIST.width();
-        int nameWidth = 104;
-        int buttons = 2 * OrderBoardLayout.SLOT;
-        int stateWidth = width - nameWidth - buttons - 4;
 
         Component name = Component.translatable("gui.principiamagica.workshop.board.orders.row", order.result().getHoverName(), order.delivered(),
                 order.amount());
-        this.text(new OrderBoardLayout.Box(2, y + 3, nameWidth, OrderBoardLayout.TEXT_HEIGHT), name, name);
+        this.text(OrderBoardLayout.at(OrderBoardLayout.orderName(), y), name, name);
 
         Component state = open
                 ? Component.translatable(OrderAccounting.reasonKey(order.state()))
                 : Component.translatable("message.principiamagica.workshop.order.finished");
-        Component tooltip = this.tooltip(order, state);
-        this.text(new OrderBoardLayout.Box(nameWidth, y + 3, stateWidth, OrderBoardLayout.TEXT_HEIGHT), state, tooltip);
+        this.text(OrderBoardLayout.at(OrderBoardLayout.orderState(width), y), state, this.tooltip(order, state));
 
         if (open) {
-            this.iconButton(width - buttons, y, "icon_cancel", Component.translatable("gui.principiamagica.workshop.board.orders.cancel"), true,
-                    () -> this.screen.send(WorkshopAction.cancelOrder(order.id())));
+            OrderBoardLayout.Box cancel = OrderBoardLayout.orderCancel(width);
+            this.iconButton(cancel.x(), y + cancel.y(), "icon_cancel", Component.translatable("gui.principiamagica.workshop.board.orders.cancel"),
+                    true, () -> this.screen.send(WorkshopAction.cancelOrder(order.id())));
             if (index > 0) {
-                this.iconButton(width - OrderBoardLayout.SLOT, y, "icon_move_top",
-                        Component.translatable("gui.principiamagica.workshop.board.orders.move_top"), true,
-                        () -> this.screen.send(WorkshopAction.moveToTop(order.id())));
+                OrderBoardLayout.Box top = OrderBoardLayout.orderMoveTop(width);
+                this.iconButton(top.x(), y + top.y(), "icon_move_top", Component.translatable("gui.principiamagica.workshop.board.orders.move_top"),
+                        true, () -> this.screen.send(WorkshopAction.moveToTop(order.id())));
             }
         }
     }

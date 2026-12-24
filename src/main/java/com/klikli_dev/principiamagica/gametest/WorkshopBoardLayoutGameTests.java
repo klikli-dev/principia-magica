@@ -86,4 +86,57 @@ public class WorkshopBoardLayoutGameTests {
         helper.assertTrue(OrderBoardLayout.gridFirst(-1, 100) == 0, "A negative scroll is zero");
         helper.succeed();
     }
+
+    /**
+     * Every box of an order row and of a standing row lies inside the row, and no two of the boxes of a row overlap: the text is cut to its box,
+     * and the buttons never reach the next row.
+     */
+    public static void rowContentsFitTheirRows(GameTestHelper helper) {
+        OrderBoardLayout.Box row = new OrderBoardLayout.Box(0, 0, OrderBoardLayout.LIST.width(), OrderBoardLayout.ROW_HEIGHT);
+        assertInside(helper, row, "order row", OrderBoardLayout.orderName(), OrderBoardLayout.orderState(row.width()),
+                OrderBoardLayout.orderCancel(row.width()), OrderBoardLayout.orderMoveTop(row.width()));
+        assertInside(helper, row, "standing row", OrderBoardLayout.standingName(), OrderBoardLayout.standingStock(),
+                OrderBoardLayout.standingField());
+        helper.assertTrue(OrderBoardLayout.ROW_HEIGHT >= OrderBoardLayout.SLOT, "A row is at least as tall as an icon button");
+        helper.assertTrue(OrderBoardLayout.LIST.height() == OrderBoardLayout.LIST_ROWS * OrderBoardLayout.ROW_HEIGHT,
+                "The list is as tall as its rows");
+        helper.succeed();
+    }
+
+    /**
+     * The bar of each scroll lies beside its view, not over it, and inside the content area.
+     */
+    public static void scrollBarsLieBesideTheirViews(GameTestHelper helper) {
+        OrderBoardLayout.Box content = new OrderBoardLayout.Box(0, 0, OrderBoardLayout.CONTENT.width(), OrderBoardLayout.CONTENT.height());
+        helper.assertTrue(content.contains(OrderBoardLayout.LIST_AREA), "The list with its bar lies inside the content");
+        helper.assertTrue(content.contains(OrderBoardLayout.GRID_AREA), "The grid with its bar lies inside the content");
+        helper.assertTrue(OrderBoardLayout.LIST_AREA.right() == OrderBoardLayout.CONTENT.width(), "The list's bar sits at the content's right edge");
+        helper.assertTrue(OrderBoardLayout.LIST_AREA.contains(OrderBoardLayout.LIST), "The list lies inside its area");
+        helper.assertTrue(OrderBoardLayout.GRID_AREA.contains(OrderBoardLayout.GRID), "The grid lies inside its area");
+        helper.assertTrue(!OrderBoardLayout.GRID.overlaps(OrderBoardLayout.GRID_BAR), "The grid's bar does not cover the grid");
+        helper.assertTrue(!OrderBoardLayout.GRID_BAR.overlaps(OrderBoardLayout.ORDER_PANEL), "The grid's bar does not cover the order panel");
+        helper.assertTrue(OrderBoardLayout.GRID_BAR.bottom() <= OrderBoardLayout.GRID_AREA.bottom(), "The grid's bar is as tall as the grid");
+        helper.succeed();
+    }
+
+    /**
+     * The status line lies below the lists and the grid, so a refusal never covers a row or a cell.
+     */
+    public static void statusLineLiesBelowTheViews(GameTestHelper helper) {
+        OrderBoardLayout.Box content = new OrderBoardLayout.Box(0, 0, OrderBoardLayout.CONTENT.width(), OrderBoardLayout.CONTENT.height());
+        helper.assertTrue(content.contains(OrderBoardLayout.STATUS), "The status line lies inside the content");
+        helper.assertTrue(!OrderBoardLayout.STATUS.overlaps(OrderBoardLayout.LIST_AREA), "The status line does not cover the list");
+        helper.assertTrue(!OrderBoardLayout.STATUS.overlaps(OrderBoardLayout.GRID_AREA), "The status line does not cover the grid");
+        helper.assertTrue(!OrderBoardLayout.STATUS.overlaps(OrderBoardLayout.ORDER_PANEL), "The status line does not cover the order panel");
+        helper.succeed();
+    }
+
+    private static void assertInside(GameTestHelper helper, OrderBoardLayout.Box row, String name, OrderBoardLayout.Box... boxes) {
+        for (int index = 0; index < boxes.length; index++) {
+            helper.assertTrue(row.contains(boxes[index]), name + " box " + index + " lies inside the row");
+            for (int other = index + 1; other < boxes.length; other++) {
+                helper.assertTrue(!boxes[index].overlaps(boxes[other]), name + " boxes " + index + " and " + other + " do not overlap");
+            }
+        }
+    }
 }

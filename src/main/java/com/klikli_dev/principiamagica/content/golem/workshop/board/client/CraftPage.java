@@ -80,9 +80,19 @@ final class CraftPage extends BoardPage {
             int column = index % OrderBoardLayout.GRID_COLUMNS;
             int row = index / OrderBoardLayout.GRID_COLUMNS;
             OrderBoardCell cell = this.add(new OrderBoardCell(this.x(grid.x() + OrderBoardLayout.gridCellX(column)),
-                    this.y(grid.y() + OrderBoardLayout.gridCellY(row)), OrderBoardLayout.SLOT, this::pick, this::scroll));
+                    this.y(grid.y() + OrderBoardLayout.gridCellY(row)), OrderBoardLayout.SLOT, this::pick, this::scrollBy));
             this.cells.add(cell);
         }
+        int rows = this.rows();
+        int first = OrderBoardLayout.clampScroll(this.screen.ui().craftScroll, rows, OrderBoardLayout.GRID_ROWS);
+        this.scroll(OrderBoardLayout.GRID_AREA, OrderBoardLayout.GRID_ROWS, rows, first, this::scrollBy);
+    }
+
+    /**
+     * @return how many rows of the grid the entries fill, for the scroll
+     */
+    private int rows() {
+        return (this.entries().size() + OrderBoardLayout.GRID_COLUMNS - 1) / OrderBoardLayout.GRID_COLUMNS;
     }
 
     private void buildOrderPanel() {
@@ -185,10 +195,12 @@ final class CraftPage extends BoardPage {
         this.screen.requestRebuild();
     }
 
-    private void scroll(int rows) {
-        int total = (this.entries().size() + OrderBoardLayout.GRID_COLUMNS - 1) / OrderBoardLayout.GRID_COLUMNS;
-        this.screen.ui().craftScroll = OrderBoardLayout.clampScroll(this.screen.ui().craftScroll + rows, total, OrderBoardLayout.GRID_ROWS);
-        this.refresh();
+    /**
+     * A wheel step over the grid scrolls it by rows; the board is rebuilt so the cells and the bar show the new rows.
+     */
+    private void scrollBy(int rows) {
+        this.screen.ui().craftScroll = OrderBoardLayout.clampScroll(this.screen.ui().craftScroll + rows, this.rows(), OrderBoardLayout.GRID_ROWS);
+        this.screen.requestRebuild();
     }
 
     private boolean isFavourite(ItemStack stack) {

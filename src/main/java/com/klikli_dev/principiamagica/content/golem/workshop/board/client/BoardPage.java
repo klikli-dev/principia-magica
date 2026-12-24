@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 /**
  * Base for the pages of the order board: one per tab. A page builds its widgets when the screen is built, and adds them when it is shown. The
@@ -93,6 +94,15 @@ abstract class BoardPage implements Tab {
      */
     protected void frame(OrderBoardLayout.Box box) {
         this.add(new GuiSpriteWidget(this.x(box.x()), this.y(box.y()), box.width(), box.height(), GuiStyles.sprite("inset")));
+    }
+
+    /**
+     * The scroll bar of a view at the box: the bar is drawn at the box's right edge, and the wheel over the box steps the view. The view's first
+     * row is the screen's ui state, so {@code onStep} sets it and asks for a rebuild.
+     */
+    protected void scroll(OrderBoardLayout.Box box, int visible, int total, int first, IntConsumer onStep) {
+        BoardScroll bar = this.add(new BoardScroll(this.x(box.x()), this.y(box.y()), box.width(), box.height(), visible, total, first, onStep));
+        this.screen.registerScroll(bar);
     }
 
     /**
