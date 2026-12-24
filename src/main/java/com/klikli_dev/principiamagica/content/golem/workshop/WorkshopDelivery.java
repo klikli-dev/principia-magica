@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import net.minecraft.core.BlockPos;
@@ -34,7 +35,9 @@ public final class WorkshopDelivery {
         for (ContainerLink link : WorkshopBoards.liveStorage(level, workshop)
                 .flatMap(storage -> SharedStorages.of(level).links(storage))
                 .orElse(List.of())) {
-            if (seen.add(link.pos())) {
+            // a double chest is one container: both halves of a loaded one count once, whichever half was linked
+            BlockPos key = level.isLoaded(link.pos()) ? StorageItems.canonical(level, link.pos()) : link.pos();
+            if (seen.add(key)) {
                 links.add(link);
             }
         }
