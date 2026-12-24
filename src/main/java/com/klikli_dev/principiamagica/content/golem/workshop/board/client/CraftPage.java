@@ -46,6 +46,7 @@ final class CraftPage extends BoardPage {
         this.favourites = List.copyOf(snapshot.settings().favourites());
 
         this.buildSearch();
+        this.cutNotice();
         this.buildGrid();
         this.buildOrderPanel();
         if (this.entries().isEmpty()) {
@@ -110,8 +111,11 @@ final class CraftPage extends BoardPage {
         Component name = row.result().getHoverName();
         this.text(new OrderBoardLayout.Box(panel.x(), panel.y(), panel.width(), OrderBoardLayout.TEXT_HEIGHT), name, name);
 
-        Component stockText = Component.translatable("gui.principiamagica.workshop.board.craft.stock", row.amount());
-        this.text(new OrderBoardLayout.Box(panel.x(), panel.y() + 12, panel.width(), OrderBoardLayout.TEXT_HEIGHT), stockText, stockText);
+        Component stockText = this.stockText(row.amount());
+        Component stockTooltip = this.snapshot.unreachable() > 0
+                ? Component.translatable("gui.principiamagica.workshop.board.craft.stock.partial.tooltip")
+                : stockText;
+        this.text(new OrderBoardLayout.Box(panel.x(), panel.y() + 12, panel.width(), OrderBoardLayout.TEXT_HEIGHT), stockText, stockTooltip);
 
         if (this.snapshot.unreachable() > 0) {
             Component unreachable = Component.translatable("gui.principiamagica.workshop.board.craft.unreachable", this.snapshot.unreachable());
@@ -220,6 +224,34 @@ final class CraftPage extends BoardPage {
     }
 
     /**
+     * The stock line: counting until the workshop's first scan is done, never a zero before it; with containers not loaded, at least the number.
+     *
+     * @param amount the stock the snapshot holds, or -1 while counting
+     */
+    private Component stockText(int amount) {
+        if (amount < 0) {
+            return Component.translatable("gui.principiamagica.workshop.board.craft.counting");
+        }
+        return this.snapshot.unreachable() > 0
+                ? Component.translatable("gui.principiamagica.workshop.board.craft.stock.at_least", amount)
+                : Component.translatable("gui.principiamagica.workshop.board.craft.stock", amount);
+    }
+
+    /**
+     * The notice under the search when the grid lists only part of what the workshop makes; the search finds the rest.
+     */
+    private void cutNotice() {
+        int cut = this.snapshot.craftablesCut();
+        if (cut <= 0) {
+            return;
+        }
+
+        int shown = this.snapshot.craftables().size();
+        Component notice = Component.translatable("gui.principiamagica.workshop.board.craft.cut", shown, shown + cut);
+        this.text(OrderBoardLayout.NOTE, notice, notice);
+    }
+
+    /**
      * The amount field of the order panel. It is kept across rebuilds; a typed amount is set when the field is left or Enter is pressed.
      */
     private AmountField amountField(int amount) {
@@ -263,13 +295,14 @@ final class CraftPage extends BoardPage {
         List<WorkshopSnapshot.CraftRow> entries = this.entries();
         ItemStack selected = this.screen.ui().selected;
         int first = OrderBoardLayout.gridFirst(this.screen.ui().craftScroll, entries.size());
+        boolean partial = this.snapshot.unreachable() > 0;
         for (int index = 0; index < this.cells.size(); index++) {
             int entry = first + index;
             if (entry < entries.size()) {
                 WorkshopSnapshot.CraftRow row = entries.get(entry);
-                this.cells.get(index).show(row.result(), row.amount(), same(row.result(), selected), this.isFavourite(row.result()));
+                this.cells.get(index).show(row.result(), row.amount(), partial, same(row.result(), selected), this.isFavourite(row.result()));
             } else {
-                this.cells.get(index).show(ItemStack.EMPTY, 0, false, false);
+                this.cells.get(index).show(ItemStack.EMPTY, 0, false, false, false);
             }
         }
     }

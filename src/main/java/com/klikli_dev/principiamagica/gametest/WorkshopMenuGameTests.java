@@ -123,6 +123,11 @@ public class WorkshopMenuGameTests {
         helper.assertTrue(snapshot.standing().size() <= WorkshopSnapshot.MAX_STANDING, "The standing orders are bounded");
         helper.assertTrue(snapshot.info().linked().size() <= WorkshopSnapshot.MAX_LINKED, "The linked containers are bounded");
 
+        boolean counted = snapshot.info().counted();
+        helper.assertTrue(counted == CraftableCounts.hasCounts(setup.workshop().id()), "The snapshot says whether the stock is counted yet");
+        helper.assertTrue(snapshot.craftables().stream().allMatch(row -> counted ? row.amount() >= 0 : row.amount() == -1),
+                "Before the first count a craftable shows -1 (counting), never a zero");
+
         byte[] encoded = BoardSnapshots.encode(setup.level(), snapshot);
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(encoded), setup.level().registryAccess());
         WorkshopSnapshot decoded = WorkshopSnapshot.STREAM_CODEC.decode(buf);

@@ -48,7 +48,7 @@ public final class OrderBoardLayout {
     public static final int PANEL_X = RAIL_WIDTH;
     public static final int PANEL_Y = 0;
     public static final int PANEL_WIDTH = 288;
-    public static final int PANEL_HEIGHT = 200;
+    public static final int PANEL_HEIGHT = 208;
     public static final int WIDTH = PANEL_X + PANEL_WIDTH;
     public static final int HEIGHT = PANEL_HEIGHT;
 
@@ -74,13 +74,17 @@ public final class OrderBoardLayout {
      * The search field, across the top of the content area, which the craft page uses.
      */
     public static final Box SEARCH = new Box(0, 0, CONTENT.width(), BUTTON_HEIGHT);
+    /**
+     * The line under the search: the notice that the grid lists only part of what the workshop makes.
+     */
+    public static final Box NOTE = new Box(0, SEARCH.bottom() + 2, CONTENT.width(), TEXT_HEIGHT);
 
     /**
      * The craft grid: eight columns of slots, the rows scroll, with a scroll bar beside it.
      */
     public static final int GRID_COLUMNS = 8;
     public static final int GRID_ROWS = 5;
-    public static final Box GRID = new Box(0, 20, GRID_COLUMNS * SLOT + 4, GRID_ROWS * SLOT + 4);
+    public static final Box GRID = new Box(0, NOTE.bottom() + 3, GRID_COLUMNS * SLOT + 4, GRID_ROWS * SLOT + 4);
     public static final Box GRID_BAR = new Box(GRID.right() + SCROLL_GAP, GRID.y(), SCROLL_WIDTH, GRID.height());
     /**
      * The grid with its scroll bar: the box the wheel scrolls the grid in.
@@ -90,7 +94,7 @@ public final class OrderBoardLayout {
     /**
      * The order panel beside the grid: the item's name, the amount, the stock, and the order button.
      */
-    public static final Box ORDER_PANEL = new Box(GRID_BAR.right() + 6, 20, CONTENT.width() - GRID_BAR.right() - 6, GRID.height());
+    public static final Box ORDER_PANEL = new Box(GRID_BAR.right() + 6, GRID.y(), CONTENT.width() - GRID_BAR.right() - 6, GRID.height());
 
     /**
      * The rows of the lists: the orders and the standing orders, from the top of the content area, with a scroll bar at their right.

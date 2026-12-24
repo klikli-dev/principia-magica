@@ -33,6 +33,7 @@ final class OrderBoardCell extends AbstractWidget {
     private final IntConsumer onWheel;
     private ItemStack stack = ItemStack.EMPTY;
     private int count;
+    private boolean partial;
     private boolean selected;
     private boolean favourite;
 
@@ -43,15 +44,23 @@ final class OrderBoardCell extends AbstractWidget {
     }
 
     /**
-     * Shows the item of the cell, its stock, and its state, and sets the tooltip with the name and the stock.
+     * Shows the item of the cell, its stock, and its state, and sets the tooltip with the name and the stock. A stock of -1 is not counted yet: the
+     * cell shows no number, and never a zero. A partial stock is one some containers the workshop keeps are not loaded for, so it is a lower bound
+     * and the number shows a plus sign.
      */
-    void show(ItemStack shown, int stock, boolean isSelected, boolean isFavourite) {
+    void show(ItemStack shown, int stock, boolean partial, boolean isSelected, boolean isFavourite) {
         this.stack = shown;
         this.count = stock;
+        this.partial = partial;
         this.selected = isSelected;
         this.favourite = isFavourite;
-        this.setTooltip(shown.isEmpty() ? null
-                : Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.cell", shown.getHoverName(), stock)));
+        Component name = shown.getHoverName();
+        Component tooltip = stock < 0
+                ? Component.translatable("gui.principiamagica.workshop.board.craft.cell.counting", name)
+                : partial
+                ? Component.translatable("gui.principiamagica.workshop.board.craft.cell.partial", name, stock)
+                : Component.translatable("gui.principiamagica.workshop.board.craft.cell", name, stock);
+        this.setTooltip(shown.isEmpty() ? null : Tooltip.create(tooltip));
     }
 
     @Override
@@ -63,7 +72,7 @@ final class OrderBoardCell extends AbstractWidget {
         }
 
         if (this.count > 0) {
-            String text = Integer.toString(this.count);
+            String text = compact(this.count) + (this.partial ? "+" : "");
             graphics.text(Minecraft.getInstance().font, text, this.getX() + size - 1 - Minecraft.getInstance().font.width(text),
                     this.getY() + size - 9, COUNT_TEXT, true);
         }
@@ -80,6 +89,16 @@ final class OrderBoardCell extends AbstractWidget {
         if (this.favourite) {
             graphics.fill(this.getX() + 1, this.getY() + 1, this.getX() + 4, this.getY() + 4, SELECTED);
         }
+    }
+
+    /**
+     * The count as the cell shows it: the number, or thousands with a k, so that it fits the slot. The tooltip has the exact count.
+     *
+     * @param count the count, above zero
+     * @return the count's text, at most four characters long
+     */
+    static String compact(int count) {
+        return count < 1000 ? Integer.toString(count) : (count / 1000) + "k";
     }
 
     @Override
