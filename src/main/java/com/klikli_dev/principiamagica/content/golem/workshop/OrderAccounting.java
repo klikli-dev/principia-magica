@@ -53,8 +53,10 @@ public final class OrderAccounting {
         NO_STORAGE,
         /** No loaded golem's tablet, nor a tablet on the workshop's shelves, makes the item. */
         NO_RECIPE,
-        /** The order has no container to deliver to: no linked container takes the item, and no target or delivery is set. */
+        /** The order's target, or the workshop's delivery, names a container that is not linked to the workshop. */
         NO_TARGET,
+        /** Delivery is automatic and no linked container takes the item. */
+        NO_ACCEPTOR,
         /** The order's target, or the workshop's delivery, is linked but its chunk is not loaded, so it cannot be reached now. */
         UNREACHABLE,
         /** The delivery container is there but has no room for the item. */
@@ -176,7 +178,7 @@ public final class OrderAccounting {
         }
 
         if (!hasDelivery(level, golems, workshop, order)) {
-            return State.NO_TARGET;
+            return wanted.isPresent() ? State.NO_TARGET : State.NO_ACCEPTOR;
         }
 
         if (!hasRoom(level, golems, workshop, order)) {

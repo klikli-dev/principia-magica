@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The Orders tab: the open orders in priority order, then the finished ones. Each row says what the order is doing, and what is missing when it
@@ -61,10 +62,12 @@ final class OrdersPage extends BoardPage {
                 order.amount());
         this.text(OrderBoardLayout.at(OrderBoardLayout.orderName(), y), name, name);
 
-        Component state = open
+        // the cell shows a short label that always fits; the full sentence and the missing items are in the tooltip
+        Component full = open
                 ? Component.translatable(OrderAccounting.reasonKey(order.state()))
                 : Component.translatable("message.principiamagica.workshop.order.finished");
-        this.text(OrderBoardLayout.at(OrderBoardLayout.orderState(width), y), state, this.tooltip(order, state));
+        Component label = Component.translatable(open ? shortKey(order.state()) : "gui.principiamagica.workshop.board.orders.short.finished");
+        this.text(OrderBoardLayout.at(OrderBoardLayout.orderState(width), y), label, this.tooltip(order, full));
 
         if (open) {
             OrderBoardLayout.Box cancel = OrderBoardLayout.orderCancel(width);
@@ -76,6 +79,13 @@ final class OrdersPage extends BoardPage {
                         true, () -> this.screen.send(WorkshopAction.moveToTop(order.id())));
             }
         }
+    }
+
+    /**
+     * @return the translation key of the short label of the state, see the lang keys of the orders' short labels
+     */
+    static String shortKey(OrderAccounting.State state) {
+        return "gui.principiamagica.workshop.board.orders.short." + state.name().toLowerCase(Locale.ROOT);
     }
 
     /**
