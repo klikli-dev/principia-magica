@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
@@ -641,6 +642,78 @@ public class WorkshopMachineRunGameTests {
             helper.assertTrue(golem.getCraftRun() == null, "The golem's run ends, it is " + golem.getCraftRun());
             helper.assertTrue(furnace(helper).getItem(2).isEmpty(), "The furnace's output is emptied, it holds " + furnace(helper).getItem(2));
             helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 2, "The glass the batch made goes to storage, the chest holds "
+                    + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
+        });
+    }
+
+    /**
+     * The order is cancelled while the golem gathers its sand: the sand the pouch holds goes back to storage, the run ends, and no batch is started. The
+     * sand is the same at every tick: none is lost or made.
+     */
+    public static void orderCancelledWhileGathering(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] cancelled = {false};
+        helper.onEachTick(() -> {
+            CraftRun run = golem.getCraftRun();
+            if (!cancelled[0] && run != null && run.stage() == CraftStage.GATHER && CraftingGameTests.countPouch(golem, Items.SAND) > 0) {
+                cancelled[0] = true;
+                WorkshopOrders.cancel(level, workshop.id(), order);
+            }
+            assertConservedAcross(helper, workshop.id(), 2, 2, List.of(golem), FURNACE_POS);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(cancelled[0], "The golem should carry sand while it gathers");
+            helper.assertTrue(golem.getCraftRun() == null, "The golem's run ends with the order, it is " + golem.getCraftRun());
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch is started for a cancelled order");
+            helper.assertTrue(CraftingGameTests.countPouch(golem, Items.SAND) == 0, "The pouch gives its sand back");
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.SAND) + furnace(helper).getItem(0).getCount() == 2,
+                    "Both sand are in storage or the furnace, the chest holds " + CraftingGameTests.countIn(helper, CHEST_POS, Items.SAND));
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 0, "No glass is made for a cancelled order");
+        });
+    }
+
+    /**
+     * The order is cancelled while the golem carries the glass of its batch: the glass goes to storage as leftovers, nothing is delivered to the
+     * cancelled order, and the run ends. Nothing is lost or made at any tick.
+     */
+    public static void orderCancelledWhileCarryingResults(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] cancelled = {false};
+        helper.onEachTick(() -> {
+            if (!cancelled[0] && CraftingGameTests.countPouch(golem, Items.GLASS) > 0) {
+                cancelled[0] = true;
+                WorkshopOrders.cancel(level, workshop.id(), order);
+            }
+            assertConservedAcross(helper, workshop.id(), 2, 2, List.of(golem), FURNACE_POS);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(cancelled[0], "The golem should carry glass before the cancel");
+            helper.assertTrue(golem.getCraftRun() == null, "The golem's run ends, it is " + golem.getCraftRun());
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch should be left");
+            helper.assertTrue(CraftingGameTests.countPouch(golem, Items.GLASS) == 0, "The pouch gives its glass back");
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 2, "Both glass the batch made go to storage, the chest holds "
                     + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
         });
     }

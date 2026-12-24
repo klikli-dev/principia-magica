@@ -1863,6 +1863,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_stuck_fuel", () -> WorkshopMachineRunGameTests::stuckForFuelRecoversWhenFuelIsAdded);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CANCEL_RUNS =
             TEST_FUNCTIONS.register("machine_cancel_runs", () -> WorkshopMachineRunGameTests::orderCancelledWhileTheBatchRuns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CANCEL_GATHERING =
+            TEST_FUNCTIONS.register("machine_cancel_gathering", () -> WorkshopMachineRunGameTests::orderCancelledWhileGathering);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CANCEL_CARRYING =
+            TEST_FUNCTIONS.register("machine_cancel_carrying", () -> WorkshopMachineRunGameTests::orderCancelledWhileCarryingResults);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CLEAR_BY_PLAYER =
             TEST_FUNCTIONS.register("machine_clear_by_player", () -> WorkshopMachineRunGameTests::clearIsAPlayersActionWithReach);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_BLOCKED_GIVES_UP =
@@ -3619,6 +3623,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_GOLEM_DIES, environment, structure, 1500, 0);
         registerTest(event, MACHINE_STUCK_FUEL, environment, structure, 1500, 0);
         registerTest(event, MACHINE_CANCEL_RUNS, environment, structure, 1000, 0);
+        registerTest(event, MACHINE_CANCEL_GATHERING, environment, structure, 1000, 0);
+        registerTest(event, MACHINE_CANCEL_CARRYING, environment, structure, 1000, 0);
         registerTest(event, MACHINE_CLEAR_BY_PLAYER, environment, structure, 40, 0);
         registerTest(event, MACHINE_BLOCKED_GIVES_UP, environment, structure, 600, 0);
     }
