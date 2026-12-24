@@ -27,6 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -240,6 +241,47 @@ public class WorkshopActionGameTests {
                         WorkshopAction.standingAmount(seen.seal(), seen.index(), seen.kind(), 64, 16)) == WorkshopBoardActions.Outcome.NOT_OWNER,
                 "A stranger may not change a standing amount");
         helper.assertTrue(StandingOrders.list(setup.level(), setup.workshop()).get(0).amount() == 64, "The refused edit keeps the amount");
+        helper.succeed();
+    }
+
+    /**
+     * The gate of a standing edit: a non-owner is refused first, then a player who may not interact with the seal, and only the owner who may
+     * interact passes.
+     */
+    public static void standingGateRefusesNonOwnerThenUninteractable(GameTestHelper helper) {
+        helper.assertTrue(WorkshopBoardActions.standingGate(true, true).isEmpty(), "The owner who may interact passes the gate");
+        helper.assertTrue(WorkshopBoardActions.standingGate(false, true).orElseThrow() == WorkshopBoardActions.Outcome.NOT_OWNER,
+                "A non-owner is refused, whatever the seal allows");
+        helper.assertTrue(WorkshopBoardActions.standingGate(false, false).orElseThrow() == WorkshopBoardActions.Outcome.NOT_OWNER,
+                "A non-owner who may not interact is refused as a non-owner");
+        helper.assertTrue(WorkshopBoardActions.standingGate(true, false).orElseThrow() == WorkshopBoardActions.Outcome.NOT_ALLOWED,
+                "The owner who may not interact with the seal is refused");
+        helper.succeed();
+    }
+
+    /**
+     * The production edit calls the gate with the seal's interact check: outside the world border the seal may not be interacted with, so the owner's
+     * edit is refused as not allowed and the amount stays. The border is restored after the test.
+     */
+    public static void standingEditRefusedWhereSealMayNotBeInteractedWith(GameTestHelper helper) {
+        Setup setup = setup(helper, CraftingGameTests.stock(new Item[]{Items.TORCH}, 64));
+        StandingOrders.Standing seen = StandingOrders.list(setup.level(), setup.workshop()).get(0);
+        WorldBorder border = setup.level().getWorldBorder();
+        double centerX = border.getCenterX();
+        double centerZ = border.getCenterZ();
+        double size = border.getSize();
+        try {
+            border.setCenter(0, 0);
+            border.setSize(2);
+            helper.assertTrue(!setup.level().mayInteract(setup.owner(), seen.seal()), "The seal lies outside the border, so it may not be interacted with");
+            helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(),
+                            WorkshopAction.standingAmount(seen.seal(), seen.index(), seen.kind(), 64, 16)) == WorkshopBoardActions.Outcome.NOT_ALLOWED,
+                    "An owner who may not interact with the seal is refused");
+        } finally {
+            border.setCenter(centerX, centerZ);
+            border.setSize(size);
+        }
+        helper.assertTrue(StandingOrders.list(setup.level(), setup.workshop()).get(0).amount() == 64, "A refused edit keeps the amount");
         helper.succeed();
     }
 

@@ -190,16 +190,14 @@ public final class WorkshopBoardActions {
      * with the seal, as for a click on it.
      */
     private static Outcome standing(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
-        if (!isOwner(player, workshop)) {
-            return Outcome.NOT_OWNER;
+        boolean mayInteract = action.pos().map(seal -> level.mayInteract(player, seal)).orElse(true);
+        Optional<Outcome> refused = standingGate(isOwner(player, workshop), mayInteract);
+        if (refused.isPresent()) {
+            return refused.get();
         }
 
         if (action.pos().isEmpty() || action.item().isEmpty()) {
             return Outcome.REFUSED;
-        }
-
-        if (!level.mayInteract(player, action.pos().get())) {
-            return Outcome.NOT_ALLOWED;
         }
 
         return switch (StandingOrders.setAmount(level, workshop, action.pos().get(), action.index(), action.item(), action.expected(), action.amount())) {
@@ -208,6 +206,26 @@ public final class WorkshopBoardActions {
             case CHANGED_MEANWHILE -> Outcome.CHANGED;
             case REFUSED -> Outcome.REFUSED;
         };
+    }
+
+    /**
+     * The checks a standing edit passes before its seal is read: only the workshop's owner may change a standing amount, and the player must be
+     * allowed to interact with the seal, as for a click on it.
+     *
+     * @param owner        whether the player is the workshop's owner
+     * @param mayInteract  whether the player may interact with the seal, see {@link ServerLevel#mayInteract}
+     * @return the outcome that refuses the edit, empty if both checks pass
+     */
+    public static Optional<Outcome> standingGate(boolean owner, boolean mayInteract) {
+        if (!owner) {
+            return Optional.of(Outcome.NOT_OWNER);
+        }
+
+        if (!mayInteract) {
+            return Optional.of(Outcome.NOT_ALLOWED);
+        }
+
+        return Optional.empty();
     }
 
     /**

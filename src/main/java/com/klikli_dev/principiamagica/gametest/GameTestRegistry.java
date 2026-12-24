@@ -1775,6 +1775,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_REFUSED_FOR_STRANGER =
             TEST_FUNCTIONS.register("action_standing_refused_for_stranger", () -> WorkshopActionGameTests::standingAmountRefusedForStranger);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_GATE =
+            TEST_FUNCTIONS.register("action_standing_gate", () -> WorkshopActionGameTests::standingGateRefusesNonOwnerThenUninteractable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_NOT_INTERACTABLE =
+            TEST_FUNCTIONS.register("action_standing_not_interactable", () -> WorkshopActionGameTests::standingEditRefusedWhereSealMayNotBeInteractedWith);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNT_STANDING_STOCK_BOTH_HALVES =
             TEST_FUNCTIONS.register("count_standing_stock_both_halves", () -> WorkshopCountGameTests::standingStockCountsBothHalves);
 
@@ -3264,6 +3270,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ACTION_COMPONENTS_DECIDE_THE_ITEM, environment, structure, 40, 0);
         registerTest(event, ACTION_STANDING_ZERO_REMOVES_TARGET, environment, structure, 40, 0);
         registerTest(event, ACTION_STANDING_REFUSED_FOR_STRANGER, environment, structure, 40, 0);
+        registerTest(event, ACTION_STANDING_GATE, environment, structure, 40, 0);
+        registerTest(event, ACTION_STANDING_NOT_INTERACTABLE, environment, structure, 40, 0);
         registerTest(event, COUNT_STANDING_STOCK_BOTH_HALVES, environment, structure, 40, 0);
         registerTest(event, COUNT_DOUBLE_CHEST_BOTH_LINKED_ONCE, environment, structure, 40, 0);
         registerTest(event, COUNT_DOUBLE_CHEST_TWO_RANKS_ONCE, environment, structure, 40, 0);
