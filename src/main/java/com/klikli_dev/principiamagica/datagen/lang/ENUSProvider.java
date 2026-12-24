@@ -618,6 +618,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
 
         this.add("item.principiamagica.principia", "Principia");
         this.add("item.principiamagica.axiom_tablet", "Axiom Tablet");
+        this.add("item.principiamagica.recipe_tablet", "Recipe Tablet");
         this.add("item.principiamagica.quickened_clay", "Quickened Clay");
         this.add("item.principiamagica.natron", "Natron");
         this.add("item.principiamagica.natron_pellets", "Natron Pellets");
@@ -1009,7 +1010,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.hint.set_role", "%s: set to %s");
         this.add("hud.principiamagica.stylus.hint.link_as", "%s: link as %s");
         this.add("hud.principiamagica.stylus.hint.unlink", "%s: unlink");
-        this.add("hud.principiamagica.stylus.hint.select_golem", "%s a golem: select");
+        this.add("hud.principiamagica.stylus.hint.select_golem", "%s: select a golem");
         this.add("hud.principiamagica.stylus.hint.select", "%s: select");
         this.add("hud.principiamagica.stylus.hint.deselect", "%s: deselect");
         this.add("hud.principiamagica.stylus.hint.select_workshop", "%s: select this board's workshop");
