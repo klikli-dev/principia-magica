@@ -38,6 +38,10 @@ final class OrderBoardUi {
     int craftScroll;
     int orderScroll;
     int standingScroll;
+    /**
+     * The scroll of the ingredient preview, in rows, reset when another craftable is selected.
+     */
+    int previewScroll;
 
     /**
      * Selects the tab, clamped to the tabs there are.

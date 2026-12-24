@@ -19,6 +19,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoard
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopAction;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopPreviewRequest;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -28,6 +29,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -72,6 +74,10 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
      */
     private final List<BoardScroll> scrolls = new ArrayList<>();
     private boolean rebuildPending;
+    /**
+     * When the ingredient preview is asked for, see {@link PreviewRequests}.
+     */
+    private final PreviewRequests previews = new PreviewRequests();
     /**
      * Whether the widgets are being rebuilt now, so a focus change is the rebuild's and not the player's.
      */
@@ -230,10 +236,32 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
             return;
         }
 
+        PreviewRequests.Ask ask = this.previews.due(this.ticks);
+        if (ask != null) {
+            Networking.sendToServer(new MessageWorkshopPreviewRequest(ask.item(), ask.amount()));
+        }
+
         if (this.rebuildPending) {
             this.rebuildPending = false;
             this.rebuild();
         }
+    }
+
+    /**
+     * The order panel asks for the preview of the selected craftable and amount; a change waits a few ticks before it is asked for.
+     *
+     * @param item   the selected craftable, or empty for none
+     * @param amount the amount the order asks for
+     */
+    void wantPreview(ItemStack item, int amount) {
+        this.previews.want(item, amount, this.ticks);
+    }
+
+    /**
+     * @return the server's reason for the last refused action, shown on the status line, or null for none
+     */
+    @Nullable Component refusal() {
+        return this.refusal;
     }
 
     /**

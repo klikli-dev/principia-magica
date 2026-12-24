@@ -108,6 +108,14 @@ public final class OrderBoardLayout {
     public static final Box STATUS = new Box(0, CONTENT.height() - TEXT_HEIGHT, CONTENT.width(), TEXT_HEIGHT);
 
     /**
+     * The ingredient preview under the craft grid: a line of what the crafts make, then the ingredients, two rows of cells that scroll, with the
+     * bar at the grid's bar's place.
+     */
+    public static final int PREVIEW_ROWS = 2;
+    public static final Box PREVIEW_HEAD = new Box(0, GRID.bottom() + 4, CONTENT.width(), TEXT_HEIGHT);
+    public static final Box PREVIEW_AREA = new Box(0, PREVIEW_HEAD.bottom() + 3, GRID_BAR.right(), PREVIEW_ROWS * SLOT + 4);
+
+    /**
      * The settings' rows, each a full-width button or a text line, one under another from the top of the content area.
      */
     public static final int SETTINGS_ROW = 20;

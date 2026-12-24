@@ -131,6 +131,23 @@ public class WorkshopBoardLayoutGameTests {
         helper.succeed();
     }
 
+    /**
+     * The ingredient preview lies between the grid and the status line, inside the content, and its bar lies beside its cells.
+     */
+    public static void previewLiesBetweenGridAndStatus(GameTestHelper helper) {
+        OrderBoardLayout.Box content = new OrderBoardLayout.Box(0, 0, OrderBoardLayout.CONTENT.width(), OrderBoardLayout.CONTENT.height());
+        helper.assertTrue(content.contains(OrderBoardLayout.PREVIEW_HEAD), "The preview's line lies inside the content");
+        helper.assertTrue(content.contains(OrderBoardLayout.PREVIEW_AREA), "The preview's ingredients lie inside the content");
+        helper.assertTrue(OrderBoardLayout.PREVIEW_HEAD.y() >= OrderBoardLayout.GRID.bottom(), "The preview's line lies below the grid");
+        helper.assertTrue(OrderBoardLayout.PREVIEW_AREA.y() >= OrderBoardLayout.PREVIEW_HEAD.bottom(), "The ingredients lie below the preview's line");
+        helper.assertTrue(OrderBoardLayout.PREVIEW_AREA.bottom() <= OrderBoardLayout.STATUS.y(), "The ingredients lie above the status line");
+        helper.assertTrue(!OrderBoardLayout.PREVIEW_AREA.overlaps(OrderBoardLayout.ORDER_PANEL), "The ingredients do not cover the order panel");
+        helper.assertTrue(OrderBoardLayout.PREVIEW_AREA.right() == OrderBoardLayout.GRID_BAR.right(), "The ingredients' bar sits at the grid's bar's edge");
+        helper.assertTrue(OrderBoardLayout.gridCellX(OrderBoardLayout.GRID_COLUMNS - 1) + OrderBoardLayout.SLOT <= OrderBoardLayout.PREVIEW_AREA.width(),
+                "The ingredient cells fit beside the bar");
+        helper.succeed();
+    }
+
     private static void assertInside(GameTestHelper helper, OrderBoardLayout.Box row, String name, OrderBoardLayout.Box... boxes) {
         for (int index = 0; index < boxes.length; index++) {
             helper.assertTrue(row.contains(boxes[index]), name + " box " + index + " lies inside the row");

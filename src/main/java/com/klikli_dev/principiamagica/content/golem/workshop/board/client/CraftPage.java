@@ -9,6 +9,7 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.principiamagica.client.gui.AmountField;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopPreview;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
@@ -99,6 +100,7 @@ final class CraftPage extends BoardPage {
         OrderBoardLayout.Box panel = OrderBoardLayout.ORDER_PANEL;
         ItemStack selected = this.screen.ui().selected;
         WorkshopSnapshot.CraftRow row = selected == null ? null : this.craftRow(selected);
+        this.screen.wantPreview(row == null ? ItemStack.EMPTY : selected, this.screen.ui().amount);
         if (row == null) {
             Component none = Component.translatable("gui.principiamagica.workshop.board.craft.none");
             this.text(new OrderBoardLayout.Box(panel.x(), panel.y(), panel.width(), OrderBoardLayout.TEXT_HEIGHT), none, none);
@@ -135,6 +137,86 @@ final class CraftPage extends BoardPage {
         this.text(new OrderBoardLayout.Box(panel.x(), panel.y() + 62, panel.width() - OrderBoardLayout.SLOT - 4, OrderBoardLayout.TEXT_HEIGHT),
                 Component.translatable("gui.principiamagica.workshop.board.craft.favourite.label"),
                 Component.translatable("gui.principiamagica.workshop.board.craft.favourite.label.tooltip"));
+
+        this.preview(selected, amount);
+    }
+
+    /**
+     * The ingredient preview under the grid: what the selected craftable's crafts make, and the ingredients they need, each with the workshop's
+     * stock. It shows the answer to the request for this item and amount; until that answer comes, the line says the ingredients are counted.
+     */
+    private void preview(ItemStack selected, int amount) {
+        OrderBoardLayout.Box head = OrderBoardLayout.PREVIEW_HEAD;
+        Optional<ClientOrderBoard.Answer> answer = ClientOrderBoard.answer();
+        if (answer.isEmpty() || !same(answer.get().item(), selected) || answer.get().requested() != amount) {
+            Component waiting = Component.translatable("gui.principiamagica.workshop.board.preview.waiting");
+            this.text(head, waiting, waiting);
+            return;
+        }
+
+        WorkshopPreview preview = answer.get().preview();
+        switch (preview.status()) {
+            case READY -> this.ingredients(preview);
+            case NO_CRAFTER -> {
+                Component text = Component.translatable("gui.principiamagica.workshop.board.preview.no_crafter");
+                this.text(head, text, text);
+                this.waits(Component.translatable("gui.principiamagica.workshop.board.preview.no_crafter_wait"));
+            }
+            case NO_RECIPE -> this.hint(head, "gui.principiamagica.workshop.board.preview.no_recipe");
+            case LIMITED -> this.hint(head, "gui.principiamagica.workshop.board.preview.limited");
+            case REFUSED -> this.hint(head, "gui.principiamagica.workshop.board.preview.refused");
+            case NO_BOARD, NO_WORKSHOP -> this.hint(head, "gui.principiamagica.workshop.board.preview.unavailable");
+        }
+    }
+
+    private void hint(OrderBoardLayout.Box head, String key) {
+        Component text = Component.translatable(key);
+        this.text(head, text, text);
+    }
+
+    /**
+     * The crafts and the ingredients of a ready preview: a line of what the crafts make, then a scrolling grid of the ingredients. An ingredient
+     * the workshop lacks is marked in the warning colour, and the status line says the order waits for it, unless a refusal is shown there.
+     */
+    private void ingredients(WorkshopPreview preview) {
+        OrderBoardLayout.Box head = OrderBoardLayout.PREVIEW_HEAD;
+        Component summary = Component.translatable("gui.principiamagica.workshop.board.preview.crafts", preview.crafts(), preview.amount());
+        this.text(head, summary, Component.translatable("gui.principiamagica.workshop.board.preview.tooltip"));
+
+        List<WorkshopPreview.Row> rows = preview.ingredients();
+        int columns = OrderBoardLayout.GRID_COLUMNS;
+        int total = (rows.size() + columns - 1) / columns;
+        int first = OrderBoardLayout.clampScroll(this.screen.ui().previewScroll, total, OrderBoardLayout.PREVIEW_ROWS);
+        this.screen.ui().previewScroll = first;
+
+        OrderBoardLayout.Box area = OrderBoardLayout.PREVIEW_AREA;
+        for (int index = 0; index < OrderBoardLayout.PREVIEW_ROWS * columns; index++) {
+            int column = index % columns;
+            int row = index / columns;
+            int entry = first * columns + index;
+            IngredientCell cell = this.add(new IngredientCell(this.x(area.x() + OrderBoardLayout.gridCellX(column)),
+                    this.y(area.y() + OrderBoardLayout.gridCellY(row)), OrderBoardLayout.SLOT));
+            cell.show(entry < rows.size() ? rows.get(entry) : null);
+        }
+        this.scroll(area, OrderBoardLayout.PREVIEW_ROWS, total, first, step -> {
+            this.screen.ui().previewScroll = OrderBoardLayout.clampScroll(this.screen.ui().previewScroll + step, total,
+                    OrderBoardLayout.PREVIEW_ROWS);
+            this.screen.requestRebuild();
+        });
+
+        boolean missing = rows.stream().anyMatch(row -> row.missing() > 0);
+        if (missing) {
+            this.waits(Component.translatable("gui.principiamagica.workshop.board.preview.missing_wait"));
+        }
+    }
+
+    /**
+     * The line that says the order waits, on the status line; a refusal of the last action keeps the line, so it is not covered.
+     */
+    private void waits(Component text) {
+        if (this.screen.refusal() == null) {
+            this.text(OrderBoardLayout.STATUS, text, text);
+        }
     }
 
     /**
@@ -144,7 +226,10 @@ final class CraftPage extends BoardPage {
         OrderBoardLayout.Box panel = OrderBoardLayout.ORDER_PANEL;
         AmountField field = new AmountField(this.x(panel.x()), this.y(panel.y() + 40), 40, OrderBoardLayout.BUTTON_HEIGHT,
                 OrderBoardUi.MAX_AMOUNT, amount, Component.translatable("gui.principiamagica.workshop.board.craft.amount"),
-                value -> this.screen.ui().amount = Math.max(1, value));
+                value -> {
+                    this.screen.ui().amount = Math.max(1, value);
+                    this.screen.requestRebuild();
+                });
         field.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.amount.tooltip")));
         return field;
     }
@@ -157,7 +242,7 @@ final class CraftPage extends BoardPage {
         Component hint = this.snapshot.craftables().isEmpty()
                 ? Component.translatable("gui.principiamagica.workshop.board.craft.no_recipes")
                 : Component.translatable("gui.principiamagica.workshop.board.craft.no_match");
-        this.text(new OrderBoardLayout.Box(grid.x(), grid.bottom() + 2, OrderBoardLayout.CONTENT.width(), OrderBoardLayout.TEXT_HEIGHT), hint, hint);
+        this.text(new OrderBoardLayout.Box(grid.x(), grid.bottom() + 4, OrderBoardLayout.CONTENT.width(), OrderBoardLayout.TEXT_HEIGHT), hint, hint);
     }
 
     /**
@@ -192,6 +277,7 @@ final class CraftPage extends BoardPage {
     private void pick(ItemStack stack) {
         this.screen.ui().selected = stack.copyWithCount(1);
         this.screen.ui().amount = Math.max(1, this.screen.ui().amount);
+        this.screen.ui().previewScroll = 0;
         this.screen.requestRebuild();
     }
 
