@@ -89,6 +89,21 @@ public final class WorkshopSelection {
     }
 
     /**
+     * The same check as {@link #holds} for any workshop, on the hands' items: a stylus with a workshop selected in the main hand or the off hand. The
+     * client uses it to draw the glow, so the glow stops at once when the stylus leaves the hands, not at the next sync.
+     *
+     * @return true if one of the two hands holds a stylus with a workshop selected
+     */
+    public static boolean holdsSelectedInHands(ItemStack mainHand, ItemStack offHand) {
+        for (ItemStack stack : new ItemStack[]{mainHand, offHand}) {
+            if (stack.getItem() instanceof StylusItem && stack.get(DataComponentRegistry.STYLUS_WORKSHOP.get()) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * @return the message that shows the workshop's board and parts
      */
     public static MessageWorkshopHighlights highlight(Workshop workshop) {

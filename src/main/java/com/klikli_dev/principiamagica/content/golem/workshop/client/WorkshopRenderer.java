@@ -5,14 +5,12 @@
 package com.klikli_dev.principiamagica.content.golem.workshop.client;
 
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceGeometry;
-import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
-import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -86,16 +84,11 @@ public class WorkshopRenderer {
     }
 
     /**
-     * @return true if the player carries a stylus with a workshop selected, in any slot of the inventory
+     * @return true if the player holds a stylus with a workshop selected in a hand. A stylus in the pack does not count: the glow stops as soon as the
+     * stylus leaves the hands, see {@link WorkshopSelection#holdsSelectedInHands}.
      */
     public static boolean holdsSelectedStylus(LocalPlayer player) {
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (stack.getItem() instanceof StylusItem && stack.get(DataComponentRegistry.STYLUS_WORKSHOP.get()) != null) {
-                return true;
-            }
-        }
-        return false;
+        return WorkshopSelection.holdsSelectedInHands(player.getMainHandItem(), player.getOffhandItem());
     }
 
     private MultiBufferSource.BufferSource buffers() {

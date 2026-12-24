@@ -201,6 +201,12 @@ public class WorkshopMenuGameTests {
         setup.owner().setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         setup.owner().setItemInHand(InteractionHand.MAIN_HAND, stylus.copy());
         helper.assertTrue(WorkshopSelection.holds(setup.owner(), id), "A selected stylus in the main hand shows the workshop");
+
+        helper.assertTrue(WorkshopSelection.holdsSelectedInHands(stylus, ItemStack.EMPTY), "The client's glow follows a selected stylus in a hand");
+        helper.assertTrue(WorkshopSelection.holdsSelectedInHands(ItemStack.EMPTY, stylus.copy()), "The client's glow follows the off hand too");
+        helper.assertTrue(!WorkshopSelection.holdsSelectedInHands(ItemStack.EMPTY, ItemStack.EMPTY), "Empty hands show no glow");
+        helper.assertTrue(!WorkshopSelection.holdsSelectedInHands(new ItemStack(ItemRegistry.COPPER_STYLUS.get()), ItemStack.EMPTY),
+                "A stylus with no workshop selected shows no glow");
         helper.succeed();
     }
 
