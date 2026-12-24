@@ -63,6 +63,13 @@ neoForge {
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
+        // Only for agent-driven UI checks, see AGENTS.md. Loads the agentMods from run/agent/mods; the other runs never see them.
+        clientAgent {
+            client()
+            gameDirectory = file('run/agent')
+            programArguments.add "--username=Dev"
+        }
+
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
@@ -79,6 +86,11 @@ neoForge {
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    // Dev-only mods for runClientAgent. Nothing extends this, so they stay out of the jar, the POM and every other classpath.
+    agentMods {
+        canBeConsumed = false
+        canBeResolved = true
+    }
 }
 
 dependencies {
@@ -105,6 +117,9 @@ dependencies {
     implementation ("com.klikli_dev:modonomicon-${minecraft_version}-neoforge:${modonomicon_version}") {transitive=false}
 
     implementation ("com.geckolib:geckolib-neoforge-${minecraft_major_version}:${geckolib_version}") {transitive=false}
+
+    agentMods ("maven.modrinth:jsmacrosce:${jsmacrosce_version}+${minecraft_version}-neoforge") {transitive=false}
+    agentMods ("com.makkch:minecraft-mcp:${minecraft_mcp_version}+${minecraft_major_version}-neoforge") {transitive=false}
 }
 
 repositories {
@@ -147,6 +162,20 @@ repositories {
         url "https://cursemaven.com"
         content {
             includeGroup "curse.maven"
+        }
+    }
+    // The MCP mod is only a GitHub release asset. This ivy pattern serves that one module; verifyMinecraftMcpJar checks its sha256.
+    ivy {
+        name = 'MinecraftMcpReleases'
+        url = 'https://github.com/MakkCH/minecraft_mcp/releases'
+        patternLayout {
+            artifact("download/v${minecraft_mcp_version}/[module]-[revision].[ext]")
+        }
+        metadataSources {
+            artifact()
+        }
+        content {
+            includeModule 'com.makkch', 'minecraft-mcp'
         }
     }
 }
@@ -215,6 +244,86 @@ publishing {
             }
         }
     }
+}
+
+// runClientAgent: its mods and config. Only runClientAgent depends on these tasks.
+def agentRunDir = file('run/agent')
+def agentMcpJars = configurations.agentMods.incoming.files.filter { it.name.startsWith('minecraft-mcp-') }
+def expectedMcpSha256 = minecraft_mcp_sha256
+// Read only when the task runs, never at configuration time, so the token stays out of the configuration cache.
+def minecraftMcpToken = providers.gradleProperty('minecraftMcpToken')
+
+def verifyMinecraftMcpJar = tasks.register('verifyMinecraftMcpJar') {
+    group = 'neoforge'
+    description = 'Fails if the resolved minecraft-mcp jar does not match its pinned sha256.'
+    inputs.files(agentMcpJars).withPropertyName('minecraftMcpJar').withPathSensitivity(PathSensitivity.NAME_ONLY)
+    doLast {
+        def jars = agentMcpJars.files.toList()
+        if (jars.size() != 1) {
+            throw new GradleException("Expected exactly one minecraft-mcp jar, found ${jars.size()}.")
+        }
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(jars[0].bytes)
+        def actual = digest.collect { String.format('%02x', it & 0xff) }.join()
+        if (actual != expectedMcpSha256) {
+            throw new GradleException("minecraft-mcp jar sha256 mismatch for ${jars[0].name}: expected ${expectedMcpSha256}, got ${actual}.")
+        }
+    }
+}
+
+def syncAgentMods = tasks.register('syncAgentMods', Sync) {
+    group = 'neoforge'
+    description = 'Copies the agent-only mods into run/agent/mods.'
+    dependsOn(verifyMinecraftMcpJar)
+    from(configurations.agentMods)
+    into(new File(agentRunDir, 'mods'))
+}
+
+def prepareAgentRun = tasks.register('prepareAgentRun') {
+    group = 'neoforge'
+    description = 'Prepares run/agent: agent mods, minecraft_mcp.json with the minecraftMcpToken Gradle property, and a default options.txt.'
+    dependsOn(syncAgentMods)
+    // The config file carries the token, which is not a tracked input, so this always runs.
+    outputs.upToDateWhen { false }
+    doLast {
+        def token = minecraftMcpToken.getOrNull()
+        if (!token) {
+            throw new GradleException("Gradle property 'minecraftMcpToken' is missing. Add it to your user gradle.properties (GRADLE_USER_HOME), see AGENTS.md.")
+        }
+        if (!(token ==~ /[!-~]{32,256}/)) {
+            throw new GradleException("Gradle property 'minecraftMcpToken' must be 32 to 256 printable characters without spaces.")
+        }
+
+        def config = [
+                port        : 28473,
+                token       : token,
+                autoStart   : true,
+                allowRemote : false,
+                tag         : 'AGENT',
+                tagColor    : 'aqua',
+                name        : '',
+                nameColor   : 'gold',
+                messageColor: 'white',
+        ]
+        def configFile = new File(agentRunDir, 'config/minecraft_mcp.json')
+        configFile.parentFile.mkdirs()
+        configFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(config)), 'UTF-8')
+
+        def optionsFile = new File(agentRunDir, 'options.txt')
+        if (!optionsFile.exists()) {
+            optionsFile.parentFile.mkdirs()
+            optionsFile.setText([
+                    'pauseOnLostFocus:false',
+                    'soundCategory_master:0.0',
+                    'tutorialStep:none',
+                    'onboardAccessibility:false',
+                    'skipMultiplayerWarning:true',
+            ].join('\n') + '\n', 'UTF-8')
+        }
+    }
+}
+
+tasks.named('runClientAgent') {
+    dependsOn(prepareAgentRun)
 }
 
 tasks.withType(JavaCompile).configureEach {
