@@ -154,6 +154,7 @@ public final class CraftingJob implements GolemJob {
     @Override
     public List<BehaviorControl<? super GolemEntity>> createJobBehaviours() {
         // Collecting comes after the gathering: a golem that can start a run starts it, and collects only when it has nothing else to do
-        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new CraftOnce(), new FeedMachine(), new GatherIngredients(), new CollectMachine());
+        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new CollectMachine(false), new CraftOnce(), new FeedMachine(),
+                new GatherIngredients(), new CollectMachine(true));
     }
 }

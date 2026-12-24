@@ -40,8 +40,15 @@ import java.util.Optional;
  */
 public class CollectMachine extends MoveToAndInteract {
 
-    public CollectMachine() {
+    private final boolean partial;
+
+    /**
+     * @param partial true for the late collection, which also takes the output of a batch that owes more than the output holds, for an idle golem;
+     *                false for the collection before a new run, which takes only finished, full or stuck output
+     */
+    public CollectMachine(boolean partial) {
         super(Map.of(), 1.0F);
+        this.partial = partial;
     }
 
     @Override
@@ -77,7 +84,7 @@ public class CollectMachine extends MoveToAndInteract {
         Optional<BlockPos> target = workshop.get().parts().stream()
                 .filter(part -> part.machine().isPresent() && level.isLoaded(part.pos()))
                 .filter(part -> !MachineBatches.reservedByOther(level, GlobalPos.of(level.dimension(), part.pos()), golem.getUUID()))
-                .filter(part -> due(level, workshop.get(), part.pos(), part.machine().get()))
+                .filter(part -> due(level, workshop.get(), part.pos(), part.machine().get(), partial))
                 .map(WorkshopPart::pos)
                 .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
         target.ifPresent(pos -> MachineBatches.reserve(level, pos, golem.getUUID()));
@@ -88,7 +95,7 @@ public class CollectMachine extends MoveToAndInteract {
      * @return true if the machine's output should be emptied now: it holds something and no batch runs there, or its batch of the workshop owes the
      * results in the output, the output is full, or the batch is stuck with output
      */
-    private static boolean due(ServerLevel level, Workshop workshop, BlockPos pos, Machine machine) {
+    private static boolean due(ServerLevel level, Workshop workshop, BlockPos pos, Machine machine, boolean partial) {
         if (MachineBatches.outputCount(level, pos, machine) == 0) {
             return false;
         }
@@ -103,6 +110,9 @@ public class CollectMachine extends MoveToAndInteract {
         }
 
         MachineBatch owed = batch.get();
+        if (partial) {
+            return true;
+        }
         return MachineBatches.outputOf(level, pos, machine, owed.recipe().result()) >= owed.claim()
                 || MachineBatches.outputFull(level, pos, machine)
                 || owed.state() == MachineBatch.State.STUCK;
@@ -113,7 +123,7 @@ public class CollectMachine extends MoveToAndInteract {
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         Optional<Machine> machine = workshop.flatMap(found -> found.partAt(pos)).flatMap(WorkshopPart::machine);
         return golem.getCraftRun() == null && level.isLoaded(pos) && workshop.isPresent() && machine.isPresent()
-                && due(level, workshop.get(), pos, machine.get())
+                && due(level, workshop.get(), pos, machine.get(), partial)
                 && !MachineBatches.reservedByOther(level, GlobalPos.of(level.dimension(), pos), golem.getUUID());
     }
 

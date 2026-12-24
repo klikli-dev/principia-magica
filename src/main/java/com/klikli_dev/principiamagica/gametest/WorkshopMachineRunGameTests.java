@@ -210,7 +210,7 @@ public class WorkshopMachineRunGameTests {
      * A batch that owes two glass and sees one glass in the furnace does not hand it out: the golems wait until the output holds what the batch owes,
      * or it is full, or the batch is stuck with output. Nothing walks to the furnace for one glass.
      */
-    public static void collectWaitsUntilTheBatchOwesAreThere(GameTestHelper helper) {
+    public static void partlyFinishedBatchIsCollectedWhenNothingElseStarts(GameTestHelper helper) {
         clearMachines(helper);
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
@@ -219,16 +219,55 @@ public class WorkshopMachineRunGameTests {
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, glassTablet(helper, Optional.empty()));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = workshopWithFurnace(helper, golem, player);
-        Workshops.of(level).putBatch(MachineBatch.started(workshop.id(), GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS)),
-                new CraftPurpose.Stock(BlockPos.ZERO), glassRecipe(Optional.empty()), 2, 0));
+        GlobalPos machine = GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS));
+        Workshops.of(level).putBatch(MachineBatch.started(workshop.id(), machine, new CraftPurpose.Stock(BlockPos.ZERO), glassRecipe(Optional.empty()), 2, 0));
         furnace(helper).setItem(2, new ItemStack(Items.GLASS, 1));
 
-        helper.runAfterDelay(200, () -> {
-            helper.assertTrue(CraftingGameTests.countPouch(golem, Items.GLASS) == 0, "One glass of two owed is not walked for, the pouch holds "
-                    + CraftingGameTests.countPouch(golem, Items.GLASS));
-            helper.assertTrue(furnace(helper).getItem(2).getCount() == 1, "The glass stays in the furnace, it holds " + furnace(helper).getItem(2));
-            Workshops.of(level).removeBatch(GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS)));
-            helper.succeed();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(furnace(helper).getItem(2).isEmpty(), "With nothing else to start, the idle golem collects the one glass, the furnace holds "
+                    + furnace(helper).getItem(2));
+            helper.assertTrue(Workshops.of(level).batchAt(machine).map(MachineBatch::claim).orElse(-1) == 1,
+                    "The batch owes one glass more after the collect, it is " + Workshops.of(level).batchAt(machine));
+        });
+    }
+
+    /**
+     * A batch whose output holds what it owes is collected before a golem starts another run, even while an order waits for the golem: the first run
+     * of the order starts only after the furnace's output is empty.
+     */
+    public static void finishedBatchIsCollectedBeforeAnotherRunStarts(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        // The second furnace is free, so the order's run can start while the first furnace still holds the finished batch
+        WorkshopMachineGameTests.placeFurnace(helper, SECOND_FURNACE_POS);
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, helper.absolutePos(BOARD_POS), helper.absolutePos(SECOND_FURNACE_POS), golem)
+                == WorkshopBoards.PartResult.LINKED, "The second furnace is marked as a machine of the workshop");
+        ((AbstractFurnaceBlockEntity) level.getBlockEntity(helper.absolutePos(SECOND_FURNACE_POS))).setItem(1, new ItemStack(Items.COAL, 8));
+        GlobalPos machine = GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS));
+        Workshops.of(level).putBatch(MachineBatch.started(workshop.id(), machine, new CraftPurpose.Stock(BlockPos.ZERO), glassRecipe(Optional.empty()), 2, 0));
+        furnace(helper).setItem(2, new ItemStack(Items.GLASS, 2));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] ordered = {false};
+        helper.onEachTick(() -> {
+            boolean orderRun = golem.getCraftRun() != null && golem.getCraftRun().purpose() instanceof CraftPurpose.Order run && run.order().equals(order);
+            if (orderRun && !ordered[0]) {
+                ordered[0] = true;
+                helper.assertTrue(furnace(helper).getItem(2).isEmpty(), "The finished batch is collected before the order's run starts, the furnace holds "
+                        + furnace(helper).getItem(2));
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(ordered[0], "The order's run should start");
+            helper.assertTrue(orderOf(level, workshop.id(), order).finished(), "The order should be finished, it is " + orderOf(level, workshop.id(), order));
         });
     }
 
@@ -332,6 +371,34 @@ public class WorkshopMachineRunGameTests {
                 "A by-product stays in the machine, it holds " + furnace(helper).getItem(2));
         helper.assertTrue(Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), machine)).isEmpty(), "The cleared batch is gone");
         helper.succeed();
+    }
+
+    /**
+     * The tablet names two sand for one glass, but the furnace makes one glass per sand: the furnace makes two more glass than the batch owes. The order
+     * gets exactly the two glass it asked for, the surplus goes to storage, and the order's delivered count never counts the surplus.
+     */
+    public static void orderGetsExactlyItsGlassWhenTheFurnaceMakesMore(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 4));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, glassTablet(helper, Optional.empty()));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        helper.onEachTick(() -> assertConserved(helper, workshop.id(), golem, 4, 4));
+        helper.succeedWhen(() -> {
+            Order done = orderOf(level, workshop.id(), order);
+            helper.assertTrue(done.finished(), "The order should be finished, it is " + done + "; " + stateOf(helper, golem));
+            helper.assertTrue(done.delivered() == 2, "Only the two glass the order owes are recorded as delivered, it is " + done);
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 2,
+                    "The surplus glass goes to storage, the chest holds " + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
+            helper.assertTrue(CraftingGameTests.countPouch(golem, Items.GLASS) == 0, "The pouch keeps no glass");
+        });
     }
 
     /**

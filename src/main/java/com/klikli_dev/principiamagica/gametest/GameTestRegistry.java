@@ -1847,8 +1847,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_old_output_emptied", () -> WorkshopMachineRunGameTests::oldOutputIsEmptiedBeforeAnyBatch);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FREE_SKIPS_BLOCKED =
             TEST_FUNCTIONS.register("machine_free_skips_blocked", () -> WorkshopMachineRunGameTests::freeMachineSkipsAMachineThatTakesNoCraft);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_WAITS =
-            TEST_FUNCTIONS.register("machine_collect_waits", () -> WorkshopMachineRunGameTests::collectWaitsUntilTheBatchOwesAreThere);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_PARTIAL =
+            TEST_FUNCTIONS.register("machine_collect_partial", () -> WorkshopMachineRunGameTests::partlyFinishedBatchIsCollectedWhenNothingElseStarts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_FINISHED_FIRST =
+            TEST_FUNCTIONS.register("machine_collect_finished_first", () -> WorkshopMachineRunGameTests::finishedBatchIsCollectedBeforeAnotherRunStarts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_SURPLUS_TO_STORAGE =
+            TEST_FUNCTIONS.register("machine_surplus_to_storage", () -> WorkshopMachineRunGameTests::orderGetsExactlyItsGlassWhenTheFurnaceMakesMore);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CLEAR_BY_PLAYER =
             TEST_FUNCTIONS.register("machine_clear_by_player", () -> WorkshopMachineRunGameTests::clearIsAPlayersActionWithReach);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_BLOCKED_GIVES_UP =
@@ -3597,7 +3601,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_COLLECT_IS_PROGRESS, environment, structure, 40, 0);
         registerTest(event, MACHINE_OLD_OUTPUT_EMPTIED, environment, structure, 1600, 0);
         registerTest(event, MACHINE_FREE_SKIPS_BLOCKED, environment, structure, 40, 0);
-        registerTest(event, MACHINE_COLLECT_WAITS, environment, structure, 300, 0);
+        registerTest(event, MACHINE_COLLECT_PARTIAL, environment, structure, 300, 0);
+        registerTest(event, MACHINE_COLLECT_FINISHED_FIRST, environment, structure, 600, 0);
+        registerTest(event, MACHINE_SURPLUS_TO_STORAGE, environment, structure, 900, 0);
         registerTest(event, MACHINE_CLEAR_BY_PLAYER, environment, structure, 40, 0);
         registerTest(event, MACHINE_BLOCKED_GIVES_UP, environment, structure, 600, 0);
     }
