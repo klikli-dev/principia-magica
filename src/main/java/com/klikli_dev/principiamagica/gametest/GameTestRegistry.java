@@ -1871,6 +1871,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_clear_by_player", () -> WorkshopMachineRunGameTests::clearIsAPlayersActionWithReach);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_BLOCKED_GIVES_UP =
             TEST_FUNCTIONS.register("machine_blocked_gives_up", () -> WorkshopMachineRunGameTests::blockedMachineEndsTheRunAfterTenSeconds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_STOCK_SURPLUS =
+            TEST_FUNCTIONS.register("machine_flow_stock_surplus", () -> WorkshopMachineFlowGameTests::stockSurplusFromTheFurnaceStartsNoNewRun);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_PICKUP_MID_BATCH =
+            TEST_FUNCTIONS.register("machine_flow_pickup_mid_batch", () -> WorkshopMachineFlowGameTests::pickedUpGolemMidBatchIsPlacedAgain);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_SAVE_MID_BATCH =
+            TEST_FUNCTIONS.register("machine_flow_save_mid_batch", () -> WorkshopMachineFlowGameTests::savedAndLoadedMidBatchKeepsBatchAndGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_FULL_CHEST =
+            TEST_FUNCTIONS.register("machine_flow_full_chest", () -> WorkshopMachineFlowGameTests::fullOutputChestKeepsGlassThenTakesItWhenRoomAppears);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
@@ -3627,6 +3635,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_CANCEL_CARRYING, environment, structure, 1000, 0);
         registerTest(event, MACHINE_CLEAR_BY_PLAYER, environment, structure, 40, 0);
         registerTest(event, MACHINE_BLOCKED_GIVES_UP, environment, structure, 600, 0);
+        registerTest(event, MACHINE_FLOW_STOCK_SURPLUS, environment, structure, 1600, 0);
+        registerTest(event, MACHINE_FLOW_PICKUP_MID_BATCH, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_FLOW_SAVE_MID_BATCH, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_FLOW_FULL_CHEST, environment, structure, 900, 0);
     }
 
     /**

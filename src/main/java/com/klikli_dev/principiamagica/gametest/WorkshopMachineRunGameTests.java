@@ -47,16 +47,16 @@ import java.util.UUID;
  */
 public class WorkshopMachineRunGameTests {
     private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
-    private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
-    private static final BlockPos CHEST_POS = new BlockPos(4, 2, 0);
-    private static final BlockPos FURNACE_POS = new BlockPos(6, 2, 0);
-    private static final BlockPos SECOND_FURNACE_POS = new BlockPos(6, 2, 2);
+    static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
+    static final BlockPos CHEST_POS = new BlockPos(4, 2, 0);
+    static final BlockPos FURNACE_POS = new BlockPos(6, 2, 0);
+    static final BlockPos SECOND_FURNACE_POS = new BlockPos(6, 2, 2);
     private static final Identifier FURNACE = Identifier.fromNamespaceAndPath("minecraft", "furnace");
 
     /**
      * Two sand make one glass in a furnace, and the recipe names the given time limit in seconds, if any.
      */
-    private static MachineRecipe glassRecipe(Optional<Integer> timeLimit) {
+    static MachineRecipe glassRecipe(Optional<Integer> timeLimit) {
         return new MachineRecipe(FURNACE, List.of(new MachineRecipe.Input(new ItemStack(Items.SAND), 2)),
                 new ItemStack(Items.GLASS), timeLimit, Optional.empty());
     }
@@ -71,7 +71,7 @@ public class WorkshopMachineRunGameTests {
      * A tablet of the glass as the vanilla furnace makes it: one sand, one glass. A recipe that names two sand for one glass would make the furnace
      * produce more glass than the batch owes, and that surplus is not counted.
      */
-    private static ItemStack vanillaGlassTablet(GameTestHelper helper) {
+    static ItemStack vanillaGlassTablet(GameTestHelper helper) {
         ItemStack tablet = new ItemStack(ItemRegistry.RECIPE_TABLET.get());
         MachineRecipe vanilla = new MachineRecipe(FURNACE, List.of(new MachineRecipe.Input(new ItemStack(Items.SAND), 1)),
                 new ItemStack(Items.GLASS), Optional.empty(), Optional.empty());
@@ -82,7 +82,7 @@ public class WorkshopMachineRunGameTests {
     /**
      * The golem connected to the board of its owner, the furnace marked as a machine of the workshop, and the furnace fuelled with coal.
      */
-    private static Workshop workshopWithFurnace(GameTestHelper helper, GolemEntity golem, ServerPlayer player) {
+    static Workshop workshopWithFurnace(GameTestHelper helper, GolemEntity golem, ServerPlayer player) {
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
         WorkshopMachineGameTests.placeFurnace(helper, FURNACE_POS);
         ServerLevel level = helper.getLevel();
@@ -97,7 +97,7 @@ public class WorkshopMachineRunGameTests {
      * Clears the batches left at the furnaces by an earlier test: the test areas are reused and the workshops' data is kept, so a batch that a failed
      * test left would sit at the same position.
      */
-    private static void clearMachines(GameTestHelper helper) {
+    static void clearMachines(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (BlockPos pos : List.of(FURNACE_POS, SECOND_FURNACE_POS)) {
             GlobalPos machine = GlobalPos.of(level.dimension(), helper.absolutePos(pos));
@@ -115,7 +115,7 @@ public class WorkshopMachineRunGameTests {
                 + " / " + furnace(helper).getItem(1) + " / " + furnace(helper).getItem(2);
     }
 
-    private static AbstractFurnaceBlockEntity furnace(GameTestHelper helper) {
+    static AbstractFurnaceBlockEntity furnace(GameTestHelper helper) {
         return (AbstractFurnaceBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(FURNACE_POS));
     }
 
@@ -465,7 +465,7 @@ public class WorkshopMachineRunGameTests {
     /**
      * A second furnace, marked as a machine of the workshop, with coal in its fuel slot.
      */
-    private static void addSecondFurnace(GameTestHelper helper, ServerPlayer player, GolemEntity golem) {
+    static void addSecondFurnace(GameTestHelper helper, ServerPlayer player, GolemEntity golem) {
         WorkshopMachineGameTests.placeFurnace(helper, SECOND_FURNACE_POS);
         ServerLevel level = helper.getLevel();
         helper.assertTrue(WorkshopBoards.togglePart(player, level, helper.absolutePos(BOARD_POS), helper.absolutePos(SECOND_FURNACE_POS), golem)
