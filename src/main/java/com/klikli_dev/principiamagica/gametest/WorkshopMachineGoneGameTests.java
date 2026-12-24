@@ -15,6 +15,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.Item;
@@ -167,6 +168,52 @@ public class WorkshopMachineGoneGameTests {
             case WITH_INGREDIENTS -> !batch && golem.getPouch().count(stack -> stack.is(Items.SAND)) > 0;
             case CARRYING_RESULTS -> batch && golem.getPouch().count(stack -> stack.is(Items.GLASS)) > 0;
         };
+    }
+
+    /**
+     * A marked furnace is replaced by a chest, the mark stays, and it happens once the golem holds its glass run: the golem chose the run while the
+     * furnace stood. The golem gathers the sand while the furnace is gone, and the chest takes no feed. The chest has the item handlers a machine has,
+     * but it is not the machine's block, so it is no free machine.
+     */
+    public static void goneMachineIsNotFedWhileTheIngredientsAreGathered(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 4),
+                new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopFuelGameTests.board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        BlockPos machine = helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS);
+        GlobalPos key = GlobalPos.of(level.dimension(), machine);
+
+        boolean[] gathered = {false};
+        boolean[] replaced = {false};
+        helper.onEachTick(() -> {
+            if (!replaced[0] && golem.getCraftRun() != null) {
+                replaced[0] = true;
+                helper.setBlock(WorkshopMachineRunGameTests.FURNACE_POS, Blocks.CHEST);
+            }
+            if (golem.getPouch().count(stack -> stack.is(Items.SAND)) > 0) {
+                gathered[0] = true;
+            }
+            helper.assertTrue(Workshops.of(level).batchAt(key).isEmpty(), "No batch runs at the gone machine");
+            int fed = 0;
+            if (level.getBlockEntity(machine) instanceof Container container) {
+                for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                    if (container.getItem(slot).is(Items.SAND) || container.getItem(slot).is(Items.GLASS)) {
+                        fed += container.getItem(slot).getCount();
+                    }
+                }
+            }
+            helper.assertTrue(fed == 0, "The chest where the machine was takes no feed, it holds " + fed);
+        });
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(replaced[0], "The golem chose its run while the furnace stood, so the furnace is replaced once the run is open");
+            helper.assertTrue(gathered[0], "The golem gathers the sand while the machine is gone");
+            helper.succeed();
+        });
     }
 
     /**
