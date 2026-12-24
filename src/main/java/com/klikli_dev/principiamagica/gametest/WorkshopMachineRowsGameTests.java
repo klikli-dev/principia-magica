@@ -309,19 +309,23 @@ public class WorkshopMachineRowsGameTests {
             helper.assertTrue(row != null && row.batch().isPresent(), "The machine's row shows the batch that runs in it");
         });
         helper.runAfterDelay(2, () -> first[0] = BoardSnapshots.rebuild(level, Workshops.of(level).get(workshop.id()).orElseThrow()));
-        // The window ends before tick 200: in some runs the golem is discarded at that tick, and the workshop loses it, which is a change of its own
-        helper.onEachTick(() -> {
-            if (first[0] != null && helper.getTick() < 150) {
+        // The copy is compared on every tick of the window. The test's own success removes its entities (the framework's cleanup), so the last
+        // comparison runs in the callback of the last tick, before the success.
+        Runnable compare = () -> {
+            if (first[0] != null) {
                 BoardSnapshots.Built now = BoardSnapshots.rebuild(level, Workshops.of(level).get(workshop.id()).orElseThrow());
                 helper.assertTrue(now == first[0], "Nothing changed on the board while the batch only runs, but the copy changed: "
                         + differing(level, first[0].snapshot(), now.snapshot()) + "; golem alive " + golem.isAlive() + ", removed "
-                        + golem.isRemoved() + " by " + golem.getRemovalReason() + ", health " + golem.getHealth() + ", job " + golem.getJob().map(job -> job.getClass().getSimpleName()).orElse("none")
-                        + ", task " + golem.getTask() + ", run " + golem.getCraftRun() + ", in storage "
-                        + com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting.loadedGolems(level,
-                        Workshops.of(level).get(workshop.id()).orElseThrow()).size());
+                        + golem.isRemoved() + " by " + golem.getRemovalReason());
+            }
+        };
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 200) {
+                compare.run();
             }
         });
         helper.runAfterDelay(200, () -> {
+            compare.run();
             MachineBatch batch = Workshops.of(level).batchAt(key).orElseThrow();
             helper.assertTrue(batch.loadedTicks() > 0 && batch.state() == MachineBatch.State.RUNNING,
                     "The batch was polled while it ran, its loaded ticks are " + batch.loadedTicks());
