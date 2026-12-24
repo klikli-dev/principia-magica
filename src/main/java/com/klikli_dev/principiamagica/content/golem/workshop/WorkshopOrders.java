@@ -173,8 +173,8 @@ public final class WorkshopOrders {
             }
 
             for (WorkshopRecipes.Source source : lookups.sourcesOf(golem)) {
-                if (ItemStack.isSameItemSameComponents(source.tablet().result(), wanted)) {
-                    return CraftPlanning.ingredientsOf(storage.get(), golem, source.tablet(), crafts);
+                if (ItemStack.isSameItemSameComponents(source.recipe().result(), wanted)) {
+                    return CraftPlanning.ingredientsOf(storage.get(), golem, source.recipe(), crafts);
                 }
             }
         }
@@ -240,15 +240,15 @@ public final class WorkshopOrders {
     private static OptionalInt perCraftOf(WorkshopLookups lookups, Workshop workshop, ItemStack result) {
         ItemStack wanted = result.copyWithCount(1);
         for (WorkshopRecipes.ShelfTablet shelf : WorkshopRecipes.shelfTablets(lookups.level(), workshop)) {
-            if (ItemStack.isSameItemSameComponents(shelf.tablet().result(), wanted)) {
-                return OptionalInt.of(Math.max(1, shelf.tablet().result().getCount()));
+            if (ItemStack.isSameItemSameComponents(shelf.recipe().result(), wanted)) {
+                return OptionalInt.of(Math.max(1, shelf.recipe().result().getCount()));
             }
         }
 
         for (GolemEntity golem : OrderAccounting.loadedGolems(lookups.level(), workshop)) {
             for (WorkshopRecipes.Source source : lookups.sourcesOf(golem)) {
-                if (ItemStack.isSameItemSameComponents(source.tablet().result(), wanted)) {
-                    return OptionalInt.of(Math.max(1, source.tablet().result().getCount()));
+                if (ItemStack.isSameItemSameComponents(source.recipe().result(), wanted)) {
+                    return OptionalInt.of(Math.max(1, source.recipe().result().getCount()));
                 }
             }
         }

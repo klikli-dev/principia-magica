@@ -137,12 +137,12 @@ public final class RunChooser {
     /**
      * A run the golem can start now.
      *
-     * @param tablet   the tablet to craft from, the recipe the run keeps
+     * @param recipe   the recipe to make, which the run keeps
      * @param purpose  what the results are for
      * @param target   the container the run gathers for and delivers to
      * @param crafts   how many crafts the run makes
      */
-    public record Choice(TabletRecipe tablet, CraftPurpose purpose, StorageContainer target, int crafts) {
+    public record Choice(WorkshopRecipe recipe, CraftPurpose purpose, StorageContainer target, int crafts) {
     }
 
     /**
@@ -351,7 +351,8 @@ public final class RunChooser {
 
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         StorageIndex storage = new StorageIndex(level, workplace);
-        // Several places share a tablet, so each tablet's setup is resolved once for this scan
+        // Several places share a tablet, so each tablet's setup is resolved once for this scan. Only crafting recipes have a setup: the golems
+        // plan their runs from the pouch, see CraftPlanning.
         Map<TabletRecipe, Optional<CraftPlanning.CraftSetup>> setups = new HashMap<>();
         int size = slots.size();
         int start = state.cursor < size ? state.cursor : 0;
@@ -368,8 +369,12 @@ public final class RunChooser {
             }
 
             Candidate candidate = found.get();
-            Optional<CraftPlanning.CraftSetup> setup = setups.computeIfAbsent(candidate.source().tablet(),
-                    tablet -> CraftPlanning.setupFor(level, tablet));
+            // The crafting golems plan crafting recipes only: a recipe in another form is not a run of the pouch
+            if (!(candidate.source().recipe() instanceof TabletRecipe tablet)) {
+                continue;
+            }
+
+            Optional<CraftPlanning.CraftSetup> setup = setups.computeIfAbsent(tablet, resolving -> CraftPlanning.setupFor(level, resolving));
             if (setup.isEmpty()) {
                 continue;
             }
@@ -378,14 +383,14 @@ public final class RunChooser {
             CraftPlanner.Plan plan = CraftPlanning.plan(storage, golem, candidate.goal().container(), setup.get(), candidate.goal().crafts());
             if (plan.crafts() > 0) {
                 endPass(state);
-                return new Scan(new Outcome(Optional.of(new Choice(candidate.source().tablet(), candidate.goal().purpose(),
+                return new Scan(new Outcome(Optional.of(new Choice(tablet, candidate.goal().purpose(),
                         candidate.goal().container(), plan.crafts())), Optional.empty(), true), looked, size);
             }
 
             if (index < bestIndex) {
                 bestIndex = index;
                 best = new Blocked(plan.blocker().orElse(GolemStatus.MISSING_INGREDIENT),
-                        CraftPlanning.exampleOf(candidate.source().tablet(), plan.missingCell()));
+                        CraftPlanning.exampleOf(tablet, plan.missingCell()));
             }
         }
 
@@ -447,7 +452,10 @@ public final class RunChooser {
      * workshop has only its own tablet and the stock goals of its storage. Costs no storage lookup.
      */
     private static List<Slot> slots(ServerLevel level, GolemEntity golem, Workplace workplace) {
-        List<WorkshopRecipes.Source> sources = WorkshopRecipes.sourcesFor(level, golem);
+        // The one place a golem's run is limited to the recipes golems run, see WorkshopRecipe#golemRuns
+        List<WorkshopRecipes.Source> sources = WorkshopRecipes.sourcesFor(level, golem).stream()
+                .filter(source -> source.recipe().golemRuns())
+                .toList();
         if (sources.isEmpty()) {
             return List.of();
         }
@@ -486,7 +494,7 @@ public final class RunChooser {
      */
     private static Optional<Candidate> evaluate(ServerLevel level, GolemEntity golem, Optional<Workshop> workshop, StorageIndex storage, Slot slot) {
         if (slot.order().isEmpty()) {
-            return CraftPlanning.findGoal(storage, golem, slot.source().tablet().result()).map(goal -> new Candidate(goal, slot.source()));
+            return CraftPlanning.findGoal(storage, golem, slot.source().recipe().result()).map(goal -> new Candidate(goal, slot.source()));
         }
 
         Order order = slot.order().get();
@@ -501,7 +509,7 @@ public final class RunChooser {
             return Optional.empty();
         }
 
-        int perCraft = Math.max(1, slot.source().tablet().result().getCount());
+        int perCraft = Math.max(1, slot.source().recipe().result().getCount());
         int crafts = Math.min(CraftPlanning.BATCH_MAX, free / perCraft);
         if (crafts <= 0) {
             return Optional.empty();
@@ -512,6 +520,6 @@ public final class RunChooser {
     }
 
     private static boolean sameItem(WorkshopRecipes.Source source, ItemStack result) {
-        return ItemStack.isSameItemSameComponents(source.tablet().result(), result);
+        return ItemStack.isSameItemSameComponents(source.recipe().result(), result);
     }
 }

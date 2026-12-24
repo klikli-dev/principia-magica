@@ -1062,13 +1062,13 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         CraftRun legacy = CraftRun.CODEC.parse(NbtOps.INSTANCE, CodecGameTests.parseNbt(
                 "{crafts:2,purpose:[I;1,2,3],result:{count:4,id:\"minecraft:torch\"},stage:0}")).getOrThrow();
-        helper.assertTrue(legacy.tablet().isBlankPattern(), "A PRINCIPIA-4 run reads with a blank pattern, it is " + legacy.tablet());
+        helper.assertTrue(legacy.tablet().orElseThrow().isBlankPattern(), "A PRINCIPIA-4 run reads with a blank pattern, it is " + legacy.tablet());
 
         GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         golem.setCraftRun(legacy);
         PrincipiaMagicaRegistries.GOLEM_JOB.get(CraftingJob.KEY).orElseThrow().value().setupProblem(helper.getLevel(), golem);
         CraftRun repaired = golem.getCraftRun();
-        helper.assertTrue(repaired != null && !repaired.tablet().isBlankPattern() && repaired.tablet().recipe().isPresent(),
+        helper.assertTrue(repaired != null && !repaired.tablet().orElseThrow().isBlankPattern() && repaired.tablet().orElseThrow().recipe().isPresent(),
                 "The legacy run should take the golem's pattern, it is " + repaired);
         helper.assertTrue(repaired != null && repaired.result().is(Items.TORCH) && repaired.crafts() == 2,
                 "The legacy run keeps its result and crafts, it is " + repaired);

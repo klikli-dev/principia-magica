@@ -13,13 +13,17 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
- * One run of a crafting golem: a batch of crafts of a tablet's recipe, for a purpose. The stages are gather, craft and deliver, in that order.
+ * One run of a crafting golem: a batch of crafts of a workshop recipe, for a purpose. The stages are gather, craft and deliver, in that order.
  * <p>
- * The run carries its own copy of the tablet it crafts from. The copy is taken when the run starts, from the golem's own tablet or from a shelf of
- * its workshop, so the run does not depend on the tablet staying where it was: a tablet taken off a shelf mid-run does not end it, while the
- * golem's own tablet taken or swapped does, see {@link com.klikli_dev.principiamagica.content.golem.entity.GolemEntity}.
+ * The run carries its own copy of the recipe it makes. The copy is taken when the run starts, from the golem's own tablet or from the workshop's
+ * shelves, so the run does not depend on the tablet staying where it was: a tablet taken off a shelf mid-run does not end it, while the golem's own
+ * tablet taken or swapped does, see {@link com.klikli_dev.principiamagica.content.golem.entity.GolemEntity}.
+ * <p>
+ * The recipe is a {@link TabletRecipe} for a crafting run, which the golem crafts from its pouch, or a {@link MachineRecipe} for a machine run.
+ * A saved crafting run keeps its {@code tablet} key; a machine run is saved under {@code machine}.
  * <p>
  * The run's claim on the stock is the results it still owes: the results of the crafts left plus the results held in the pouch, see
  * {@link #remaining}. Other golems of a shared storage count the claim as stock, so they do not craft the same items again.
@@ -29,25 +33,46 @@ import java.util.Objects;
  *
  * @param stage   the stage the run is in
  * @param purpose what the crafted items are for, see {@link CraftPurpose}
- * @param tablet  the tablet the run crafts from: its pattern, its recipe and the result of one craft
+ * @param recipe  the recipe the run makes: its result, and the tablet or machine form it is made from
  * @param crafts  how many crafts are left in the batch
  */
-public record CraftRun(CraftStage stage, CraftPurpose purpose, TabletRecipe tablet, int crafts) {
+public record CraftRun(CraftStage stage, CraftPurpose purpose, WorkshopRecipe recipe, int crafts) {
 
     /**
      * The most crafts a saved run can have left. A batch is at most {@link CraftPlanning#BATCH_MAX}, the bound only guards decoding.
      */
     public static final int MAX_CRAFTS = 64;
 
-    private static final Codec<CraftRun> CURRENT = RecordCodecBuilder.create(instance -> instance.group(
-            CraftStage.CODEC.fieldOf("stage").forGetter(CraftRun::stage),
-            CraftPurpose.CODEC.fieldOf("purpose").forGetter(CraftRun::purpose),
-            TabletRecipe.CODEC.validate(tablet -> tablet.result().isEmpty()
-                            ? DataResult.error(() -> "A craft run needs a tablet with a result")
-                            : DataResult.success(tablet))
-                    .fieldOf("tablet").forGetter(CraftRun::tablet),
-            Codec.intRange(0, MAX_CRAFTS).fieldOf("crafts").forGetter(CraftRun::crafts)
-    ).apply(instance, CraftRun::new));
+    /**
+     * The saved form: one of the two recipe forms, the other one absent.
+     */
+    private record Stored(CraftStage stage, CraftPurpose purpose, Optional<TabletRecipe> tablet, Optional<MachineRecipe> machine, int crafts) {
+    }
+
+    private static final Codec<Stored> STORED = RecordCodecBuilder.create(instance -> instance.group(
+            CraftStage.CODEC.fieldOf("stage").forGetter(Stored::stage),
+            CraftPurpose.CODEC.fieldOf("purpose").forGetter(Stored::purpose),
+            TabletRecipe.CODEC.optionalFieldOf("tablet").forGetter(Stored::tablet),
+            MachineRecipe.CODEC.optionalFieldOf("machine").forGetter(Stored::machine),
+            Codec.intRange(0, MAX_CRAFTS).fieldOf("crafts").forGetter(Stored::crafts)
+    ).apply(instance, Stored::new));
+
+    private static final Codec<CraftRun> CURRENT = STORED.comapFlatMap(
+            stored -> {
+                if (stored.tablet().isPresent() == stored.machine().isPresent()) {
+                    return DataResult.error(() -> "A craft run holds exactly one recipe, a tablet or a machine");
+                }
+
+                WorkshopRecipe recipe = stored.tablet().isPresent() ? stored.tablet().get() : stored.machine().get();
+                if (recipe.result().isEmpty()) {
+                    return DataResult.error(() -> "A craft run needs a recipe with a result");
+                }
+                return DataResult.success(new CraftRun(stored.stage(), stored.purpose(), recipe, stored.crafts()));
+            },
+            run -> new Stored(run.stage(), run.purpose(),
+                    run.recipe() instanceof TabletRecipe tablet ? Optional.of(tablet) : Optional.empty(),
+                    run.recipe() instanceof MachineRecipe machine ? Optional.of(machine) : Optional.empty(),
+                    run.crafts()));
 
     /**
      * The PRINCIPIA-4 form, read only: the result of one craft, and no tablet.
@@ -66,60 +91,85 @@ public record CraftRun(CraftStage stage, CraftPurpose purpose, TabletRecipe tabl
     }
 
     /**
-     * Writes the tablet form. Reads the tablet form, or the PRINCIPIA-4 form with the result alone.
+     * Writes the saved form. Reads the saved form, or the PRINCIPIA-4 form with the result alone.
      */
     public static final Codec<CraftRun> CODEC = CURRENT.withAlternative(Legacy.CODEC.xmap(
             legacy -> new CraftRun(legacy.stage(), legacy.purpose(), TabletRecipe.withResult(legacy.result()), legacy.crafts()),
             run -> new Legacy(run.stage(), run.purpose(), run.result(), run.crafts())));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, CraftRun> STREAM_CODEC = StreamCodec.composite(
-            CraftStage.STREAM_CODEC, CraftRun::stage,
-            CraftPurpose.STREAM_CODEC, CraftRun::purpose,
-            TabletRecipe.STREAM_CODEC, CraftRun::tablet,
-            ByteBufCodecs.VAR_INT, CraftRun::crafts,
-            CraftRun::new
-    );
+    /**
+     * The network form: a flag says which recipe form follows, then the form itself.
+     */
+    public static final StreamCodec<RegistryFriendlyByteBuf, CraftRun> STREAM_CODEC = StreamCodec.of(
+            (buf, run) -> {
+                CraftStage.STREAM_CODEC.encode(buf, run.stage());
+                CraftPurpose.STREAM_CODEC.encode(buf, run.purpose());
+                boolean machine = run.recipe() instanceof MachineRecipe;
+                ByteBufCodecs.BOOL.encode(buf, machine);
+                if (run.recipe() instanceof MachineRecipe recipe) {
+                    MachineRecipe.STREAM_CODEC.encode(buf, recipe);
+                } else if (run.recipe() instanceof TabletRecipe recipe) {
+                    TabletRecipe.STREAM_CODEC.encode(buf, recipe);
+                }
+                ByteBufCodecs.VAR_INT.encode(buf, run.crafts());
+            },
+            buf -> {
+                CraftStage stage = CraftStage.STREAM_CODEC.decode(buf);
+                CraftPurpose purpose = CraftPurpose.STREAM_CODEC.decode(buf);
+                WorkshopRecipe recipe = ByteBufCodecs.BOOL.decode(buf)
+                        ? MachineRecipe.STREAM_CODEC.decode(buf)
+                        : TabletRecipe.STREAM_CODEC.decode(buf);
+                return new CraftRun(stage, purpose, recipe, ByteBufCodecs.VAR_INT.decode(buf));
+            });
 
     public CraftRun {
         crafts = Math.max(0, Math.min(MAX_CRAFTS, crafts));
     }
 
     /**
-     * @return the result of one craft: the tablet's result, a stack of at least one
+     * @return the result of one craft: the recipe's result, a stack of at least one
      */
     public ItemStack result() {
-        return this.tablet.result().copyWithCount(Math.max(1, this.tablet.result().getCount()));
+        return this.recipe.result().copyWithCount(Math.max(1, this.recipe.result().getCount()));
     }
 
     /**
-     * The tablet compares by its value, see {@link TabletRecipe#equals}: a record of stacks compares by identity otherwise.
+     * @return the tablet the run crafts from, if it is a crafting run. A machine run has no tablet.
+     */
+    public Optional<TabletRecipe> tablet() {
+        return this.recipe instanceof TabletRecipe tablet ? Optional.of(tablet) : Optional.empty();
+    }
+
+    /**
+     * The recipes compare by their values, see {@link TabletRecipe#equals} and {@link MachineRecipe#equals}: a record of stacks compares by identity
+     * otherwise.
      */
     @Override
     public boolean equals(Object other) {
         return other instanceof CraftRun that
                 && this.stage == that.stage
                 && this.purpose.equals(that.purpose)
-                && this.tablet.equals(that.tablet)
+                && this.recipe.equals(that.recipe)
                 && this.crafts == that.crafts;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.stage, this.purpose, this.tablet, this.crafts);
+        return Objects.hash(this.stage, this.purpose, this.recipe, this.crafts);
     }
 
     /**
      * @return the run in another stage
      */
     public CraftRun withStage(CraftStage newStage) {
-        return new CraftRun(newStage, this.purpose, this.tablet, this.crafts);
+        return new CraftRun(newStage, this.purpose, this.recipe, this.crafts);
     }
 
     /**
      * @return the run with another number of crafts left
      */
     public CraftRun withCrafts(int newCrafts) {
-        return new CraftRun(this.stage, this.purpose, this.tablet, newCrafts);
+        return new CraftRun(this.stage, this.purpose, this.recipe, newCrafts);
     }
 
     /**

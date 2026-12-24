@@ -188,7 +188,7 @@ public final class CodecGameTests {
         helper.assertTrue(back.stage() == CraftStage.CRAFT && back.crafts() == 64, "The stage and crafts of a PRINCIPIA-4 run should load, it is " + back);
         helper.assertTrue(back.purpose().container().equals(new BlockPos(7, 8, 9)), "The bare purpose position should load, it is " + back.purpose());
         helper.assertTrue(sameStack(back.result(), new ItemStack(Items.TORCH, 4)), "The result should load, it is " + back.result());
-        helper.assertTrue(back.tablet().isBlankPattern() && back.tablet().recipe().isEmpty(),
+        helper.assertTrue(back.tablet().orElseThrow().isBlankPattern() && back.tablet().orElseThrow().recipe().isEmpty(),
                 "The tablet should load blank until the golem fixes it up, it is " + back.tablet());
 
         Tag written = CraftRun.CODEC.encodeStart(NbtOps.INSTANCE, back).getOrThrow();

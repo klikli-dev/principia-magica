@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.WorkshopRecipe;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -28,6 +29,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.minecraft.world.Container;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,6 +73,23 @@ public class TabletShelfBlockEntity extends BlockEntity implements Container {
      */
     public List<ItemStack> tablets() {
         return this.items.stream().filter(stack -> !stack.isEmpty()).toList();
+    }
+
+    /**
+     * @return the recipes of the shelf's tablets in slot order, in either form, see {@link WorkshopRecipe}. A machine tablet whose recipe is no longer
+     * valid is left out, as it makes nothing. Empty slots are left out.
+     */
+    public List<WorkshopRecipe> written() {
+        List<WorkshopRecipe> written = new ArrayList<>();
+        for (ItemStack stack : this.tablets()) {
+            Optional<MachineRecipe> machine = RecipeTabletItem.machineOf(stack);
+            if (machine.isEmpty()) {
+                written.add(RecipeTabletItem.recipeOf(stack));
+            } else if (MachineRecipes.problem(machine.get()).isEmpty()) {
+                written.add(machine.get());
+            }
+        }
+        return List.copyOf(written);
     }
 
     /**

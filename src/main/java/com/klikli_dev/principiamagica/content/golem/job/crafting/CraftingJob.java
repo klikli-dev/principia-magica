@@ -102,7 +102,7 @@ public final class CraftingJob implements GolemJob {
      */
     private static void repairLegacyRun(ServerLevel level, GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
-        if (run == null || !run.tablet().isBlankPattern()) {
+        if (run == null || run.tablet().map(tablet -> !tablet.isBlankPattern()).orElse(true)) {
             return;
         }
 
@@ -129,12 +129,13 @@ public final class CraftingJob implements GolemJob {
                 return Optional.of(WorkshopRecipes.hasAnyTablet(level, golem) ? GolemStatus.RECIPE_GONE : GolemStatus.NO_RECIPE);
             }
         } else {
-            TabletRecipe tablet = golem.getCraftRun().tablet();
-            if (tablet.isBlankPattern() || tablet.recipe().isEmpty()) {
+            // A run of a machine recipe has no tablet to craft from: it has no crafting recipe to be gone or missing
+            Optional<TabletRecipe> tablet = golem.getCraftRun().tablet();
+            if (tablet.isEmpty() || tablet.get().isBlankPattern() || tablet.get().recipe().isEmpty()) {
                 return Optional.of(GolemStatus.NO_RECIPE);
             }
 
-            if (TabletRecipes.stillResolves(level, tablet).isEmpty()) {
+            if (TabletRecipes.stillResolves(level, tablet.get()).isEmpty()) {
                 return Optional.of(GolemStatus.RECIPE_GONE);
             }
         }

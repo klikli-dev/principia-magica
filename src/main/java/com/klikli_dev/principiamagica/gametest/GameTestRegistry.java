@@ -1821,6 +1821,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_CACHE_FOLLOWS =
             TEST_FUNCTIONS.register("workshop_recipe_cache_follows", () -> WorkshopRecipeGameTests::cacheFollowsShelfAndLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RECIPE_ORDERABLE_AND_PREVIEWED =
+            TEST_FUNCTIONS.register("workshop_machine_recipe_orderable_and_previewed", () -> WorkshopMachineRecipeGameTests::machineOnlyItemIsOrderableAndPreviewed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RECIPE_OWN_TABLET_COUNTS =
+            TEST_FUNCTIONS.register("workshop_machine_recipe_own_tablet_counts", () -> WorkshopMachineRecipeGameTests::machineTabletInTheGolemCountsLikeAShelf);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RECIPE_RUN_ROUND_TRIP =
+            TEST_FUNCTIONS.register("workshop_machine_recipe_run_round_trip", () -> WorkshopMachineRecipeGameTests::craftRunKeepsItsRecipeFormThroughSaveAndNetwork);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
@@ -3552,6 +3558,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_RECIPE_NO_TABLET_IS_NO_RECIPE, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_RECIPE_SHELF_TAKEN_MID_RUN, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_RECIPE_CACHE_FOLLOWS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RECIPE_ORDERABLE_AND_PREVIEWED, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RECIPE_OWN_TABLET_COUNTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RECIPE_RUN_ROUND_TRIP, environment, structure, 40, 0);
     }
 
     /**

@@ -132,11 +132,12 @@ public final class CraftPlanning {
 
     /**
      * @return the tablet the golem crafts from: the tablet of its open run, else the source of a new run, see {@link WorkshopRecipes#sourceFor}.
-     * A run keeps its copy, see {@link CraftRun}. Without a source, the golem's own tablet.
+     * A run keeps its copy, see {@link CraftRun}. Without a source, the golem's own tablet. A machine run has no tablet, so it has no crafting
+     * setup: the empty tablet, which resolves to nothing.
      */
     public static TabletRecipe tabletOf(GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
-        return run != null ? run.tablet() : RecipeTabletItem.recipeOf(golem.getTablet());
+        return run != null ? run.tablet().orElse(TabletRecipe.EMPTY) : RecipeTabletItem.recipeOf(golem.getTablet());
     }
 
     /**
@@ -956,40 +957,37 @@ public final class CraftPlanning {
     }
 
     /**
-     * The ingredients of a tablet for the crafts, from the same pool and cells the planner uses. Each cell takes what it needs from the pool in
-     * cell order, so two cells that fit the same stack share it, as they do when crafting. Empty if the tablet's recipe no longer makes its result.
+     * The ingredients of a recipe for the crafts, from the same pool and cells the planner uses: each cell of the recipe, see
+     * {@link WorkshopRecipe#ingredientCells}, needs its count per craft. Each cell takes what it needs from the pool in cell order, so two cells that
+     * fit the same stack share it, as they do when crafting. Empty if the recipe is not usable now.
      */
-    public static List<Ingredient> ingredientsOf(ServerLevel level, GolemEntity golem, Workplace workplace, TabletRecipe tablet, int crafts) {
-        return ingredientsOf(new StorageIndex(level, workplace), golem, tablet, crafts);
+    public static List<Ingredient> ingredientsOf(ServerLevel level, GolemEntity golem, Workplace workplace, WorkshopRecipe recipe, int crafts) {
+        return ingredientsOf(new StorageIndex(level, workplace), golem, recipe, crafts);
     }
 
     /**
-     * {@link #ingredientsOf(ServerLevel, GolemEntity, Workplace, TabletRecipe, int)} with the containers taken from a shared index.
+     * {@link #ingredientsOf(ServerLevel, GolemEntity, Workplace, WorkshopRecipe, int)} with the containers taken from a shared index.
      */
-    public static List<Ingredient> ingredientsOf(StorageIndex index, GolemEntity golem, TabletRecipe tablet, int crafts) {
-        return setupFor(index.level(), tablet).map(setup -> {
-            List<ItemStack> pool = poolOf(index, golem, setup.resolved().result());
+    public static List<Ingredient> ingredientsOf(StorageIndex index, GolemEntity golem, WorkshopRecipe recipe, int crafts) {
+        return recipe.ingredientCells(index.level()).map(cells -> {
+            List<ItemStack> pool = poolOf(index, golem, recipe.result());
             int[] left = new int[pool.size()];
             for (int i = 0; i < pool.size(); i++) {
                 left[i] = pool.get(i).getCount();
             }
 
             List<Ingredient> ingredients = new ArrayList<>();
-            for (int cell = 0; cell < setup.cells().size(); cell++) {
-                Optional<Predicate<ItemStack>> wanted = setup.cells().get(cell);
-                if (wanted.isEmpty()) {
-                    continue;
-                }
-
+            for (WorkshopRecipe.Cell cell : cells) {
+                int needed = crafts * cell.perCraft();
                 int taken = 0;
-                for (int i = 0; i < pool.size() && taken < crafts; i++) {
-                    if (left[i] > 0 && wanted.get().test(pool.get(i))) {
-                        int take = Math.min(left[i], crafts - taken);
+                for (int i = 0; i < pool.size() && taken < needed; i++) {
+                    if (left[i] > 0 && cell.wanted().test(pool.get(i))) {
+                        int take = Math.min(left[i], needed - taken);
                         left[i] -= take;
                         taken += take;
                     }
                 }
-                ingredients.add(new Ingredient(exampleOf(tablet, cell), crafts, taken, keptOf(index, wanted.get())));
+                ingredients.add(new Ingredient(cell.example(), needed, taken, keptOf(index, cell.wanted())));
             }
             return List.copyOf(ingredients);
         }).orElse(List.of());

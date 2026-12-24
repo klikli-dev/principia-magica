@@ -151,7 +151,7 @@ public class WorkshopOrderGameTests {
         Order order = orderOf(level, workshop.id(), orderId);
 
         golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Order(orderId, helper.absolutePos(SORTED_POS)),
-                WorkshopRecipes.sourceFor(level, golem).orElseThrow().tablet(), 2));
+                WorkshopRecipes.sourceFor(level, golem).orElseThrow().recipe(), 2));
         helper.assertTrue(OrderAccounting.claimed(level, workshop, orderId) == 8, "Two crafts of four claim eight, they claim " + OrderAccounting.claimed(level, workshop, orderId));
         helper.assertTrue(OrderAccounting.free(level, workshop, order) == 0, "Nothing is free while the run claims all of it");
         assertBalanced(helper, workshop.id());
@@ -175,7 +175,7 @@ public class WorkshopOrderGameTests {
         UUID orderId = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.TORCH), 8, Optional.empty(), Optional.empty()).order().orElseThrow().id();
 
         golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Order(orderId, helper.absolutePos(SORTED_POS)),
-                WorkshopRecipes.sourceFor(level, golem).orElseThrow().tablet(), 2));
+                WorkshopRecipes.sourceFor(level, golem).orElseThrow().recipe(), 2));
         assertBalanced(helper, workshop.id());
 
         golem.leaveSharedStorage();
@@ -239,7 +239,7 @@ public class WorkshopOrderGameTests {
         UUID orderId = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.TORCH), 8, Optional.empty(), Optional.empty()).order().orElseThrow().id();
 
         golem.setCraftRun(new CraftRun(CraftStage.DELIVER, new CraftPurpose.Order(orderId, helper.absolutePos(SORTED_POS)),
-                WorkshopRecipes.sourceFor(level, golem).orElseThrow().tablet(), 0));
+                WorkshopRecipes.sourceFor(level, golem).orElseThrow().recipe(), 0));
         CraftingGameTests.fillPouch(golem, Items.TORCH, 4);
         helper.assertTrue(golem.getCraftRun() != null, "The run holds the results in its pouch");
 

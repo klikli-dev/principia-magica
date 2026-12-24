@@ -108,11 +108,11 @@ public final class CraftableCounts {
     public static List<ItemStack> results(ServerLevel level, Workshop workshop) {
         List<ItemStack> results = new ArrayList<>();
         for (WorkshopRecipes.ShelfTablet shelf : WorkshopRecipes.shelfTablets(level, workshop)) {
-            addResult(results, shelf.tablet().result());
+            addResult(results, shelf.recipe().result());
         }
         for (var golem : OrderAccounting.loadedGolems(level, workshop)) {
             for (WorkshopRecipes.Source source : WorkshopRecipes.sourcesFor(level, golem)) {
-                addResult(results, source.tablet().result());
+                addResult(results, source.recipe().result());
             }
         }
         return results;

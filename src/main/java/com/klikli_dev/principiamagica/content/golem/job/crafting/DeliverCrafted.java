@@ -101,7 +101,7 @@ public class DeliverCrafted extends MoveToAndInteract {
                 return Optional.empty();
             }
 
-            golem.setCraftRun(new CraftRun(run.stage(), new CraftPurpose.Order(automatic.get().id(), other.get().key()), run.tablet(), run.crafts()));
+            golem.setCraftRun(new CraftRun(run.stage(), new CraftPurpose.Order(automatic.get().id(), other.get().key()), run.recipe(), run.crafts()));
             golem.syncCraftClaim();
             return Optional.of(other.get().pos());
         }

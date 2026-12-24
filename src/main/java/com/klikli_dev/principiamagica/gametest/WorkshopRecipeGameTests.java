@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.WorkshopRecipe;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards.PartResult;
@@ -78,8 +79,9 @@ public class WorkshopRecipeGameTests {
         WorkshopRecipes.Source fromShelf = WorkshopRecipes.sourceFor(level, golem).orElseThrow();
         helper.assertTrue(fromShelf.shelf().equals(Optional.of(helper.absolutePos(SHELF_POS))),
                 "Without its own tablet the golem takes the shelf's, it came from " + fromShelf.shelf());
-        helper.assertTrue(fromShelf.tablet().result().is(Items.TORCH) && fromShelf.tablet().recipe().isPresent(),
-                "The shelf's tablet is resolved to its recipe, it is " + fromShelf.tablet());
+        TabletRecipe resolvedShelf = (TabletRecipe) fromShelf.recipe();
+        helper.assertTrue(resolvedShelf.result().is(Items.TORCH) && resolvedShelf.recipe().isPresent(),
+                "The shelf's tablet is resolved to its recipe, it is " + resolvedShelf);
         helper.assertTrue(WorkshopRecipes.shelfTablets(level, workshop).size() == 1, "The workshop caches the one resolved shelf tablet");
         helper.succeed();
     }
@@ -125,7 +127,7 @@ public class WorkshopRecipeGameTests {
         Workshop workshop = workshopWithShelf(helper, golem, player);
         shelf(helper).addTablet(CraftingGameTests.torchTablet(helper));
 
-        TabletRecipe fromShelf = WorkshopRecipes.sourceFor(level, golem).orElseThrow().tablet();
+        WorkshopRecipe fromShelf = WorkshopRecipes.sourceFor(level, golem).orElseThrow().recipe();
         CraftRun run = new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(BOARD_POS)), fromShelf, 2);
         golem.setCraftRun(run);
 

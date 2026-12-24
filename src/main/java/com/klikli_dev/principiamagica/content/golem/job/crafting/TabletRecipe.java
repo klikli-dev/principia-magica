@@ -12,6 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * What a Recipe Tablet holds: the 3x3 pattern of the recipe, the key of the recipe the server resolved from it, and the result of that recipe.
@@ -130,5 +132,32 @@ public record TabletRecipe(List<ItemStack> pattern, Optional<ResourceKey<Recipe<
      */
     public ItemStack cell(int index) {
         return this.pattern.get(index);
+    }
+
+    /**
+     * The filled cells of the pattern, in cell order, with the items each may take from storage, see {@link TabletRecipes#cellPredicates}. Each cell
+     * takes one item per craft. Empty if the recipe the tablet names no longer resolves, see {@link TabletRecipes#stillResolves}.
+     */
+    @Override
+    public Optional<List<Cell>> ingredientCells(ServerLevel level) {
+        return TabletRecipes.stillResolves(level, this).map(resolved -> {
+            List<Cell> cells = new ArrayList<>();
+            List<Optional<Predicate<ItemStack>>> predicates = TabletRecipes.cellPredicates(resolved.recipe(), this.pattern);
+            for (int index = 0; index < predicates.size(); index++) {
+                Optional<Predicate<ItemStack>> wanted = predicates.get(index);
+                if (wanted.isPresent()) {
+                    cells.add(new Cell(wanted.get(), CraftPlanning.exampleOf(this, index), 1));
+                }
+            }
+            return List.copyOf(cells);
+        });
+    }
+
+    /**
+     * A crafting recipe is run by the crafting golems from their pouch, see {@link CraftPlanning}.
+     */
+    @Override
+    public boolean golemRuns() {
+        return true;
     }
 }

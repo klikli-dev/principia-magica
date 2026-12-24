@@ -98,7 +98,7 @@ public class GatherIngredients extends MoveToAndInteract {
         }
 
         RunChooser.Choice choice = outcome.choice().get();
-        CraftRun run = new CraftRun(CraftStage.GATHER, choice.purpose(), choice.tablet(), choice.crafts());
+        CraftRun run = new CraftRun(CraftStage.GATHER, choice.purpose(), choice.recipe(), choice.crafts());
         golem.setCraftRun(run);
         return run;
     }

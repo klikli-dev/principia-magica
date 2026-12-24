@@ -11,6 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -151,5 +152,29 @@ public record MachineRecipe(Identifier block, List<Input> inputs, ItemStack outp
     @Override
     public boolean isBlank() {
         return this.inputs.isEmpty() && this.output.isEmpty();
+    }
+
+    /**
+     * Each input is one cell that takes its item, with its components, and as many items per craft as its count. Empty if the recipe is not valid,
+     * see {@link MachineRecipes#problem}.
+     */
+    @Override
+    public Optional<List<Cell>> ingredientCells(ServerLevel level) {
+        if (MachineRecipes.problem(this).isPresent()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(this.inputs.stream()
+                .map(input -> new Cell(stack -> ItemStack.isSameItemSameComponents(stack, input.item()), input.item(), input.count()))
+                .toList());
+    }
+
+    /**
+     * Machine runs are not started by the golems yet: the orders, the previews and the craftables count the recipe, and the choice of runs skips it.
+     * The golems start machine runs when the machine batches are run, see PRINCIPIA-74 part 2.
+     */
+    @Override
+    public boolean golemRuns() {
+        return false;
     }
 }

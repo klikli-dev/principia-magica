@@ -275,7 +275,7 @@ public final class OrderAccounting {
 
     private static boolean makes(List<WorkshopRecipes.Source> sources, Order order) {
         return sources.stream()
-                .anyMatch(source -> ItemStack.isSameItemSameComponents(source.tablet().result(), order.result()));
+                .anyMatch(source -> ItemStack.isSameItemSameComponents(source.recipe().result(), order.result()));
     }
 
     private static boolean hasDelivery(WorkshopLookups lookups, List<GolemEntity> golems, Workshop workshop, Order order) {

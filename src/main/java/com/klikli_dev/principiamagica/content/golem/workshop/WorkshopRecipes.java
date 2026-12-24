@@ -7,8 +7,11 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipes;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.WorkshopRecipe;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -16,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.jspecify.annotations.Nullable;
@@ -51,21 +55,22 @@ public final class WorkshopRecipes {
     }
 
     /**
-     * A written tablet on a loaded shelf of a workshop, resolved to its recipe.
+     * A written tablet on a loaded shelf of a workshop, resolved to its recipe. A crafting recipe is resolved to its key and its result; a machine
+     * recipe is as it is written.
      *
      * @param shelf  the position of the shelf
-     * @param tablet the tablet's recipe, with its key and its result
+     * @param recipe the tablet's recipe
      */
-    public record ShelfTablet(BlockPos shelf, TabletRecipe tablet) {
+    public record ShelfTablet(BlockPos shelf, WorkshopRecipe recipe) {
     }
 
     /**
-     * What a golem with no open run crafts from.
+     * What a golem with no open run crafts from, or what an order is planned from: a recipe in either form.
      *
-     * @param tablet the recipe, with its key and its result
+     * @param recipe the recipe; a crafting recipe with its key and its result
      * @param shelf  the shelf the recipe is on, or empty if it is the golem's own tablet
      */
-    public record Source(TabletRecipe tablet, Optional<BlockPos> shelf) {
+    public record Source(WorkshopRecipe recipe, Optional<BlockPos> shelf) {
     }
 
     /**
@@ -117,12 +122,23 @@ public final class WorkshopRecipes {
                 continue;
             }
 
-            for (TabletRecipe recipe : shelf.recipes()) {
-                TabletRecipes.stillResolves(level, recipe).ifPresent(resolved -> found.add(new ShelfTablet(part.pos().immutable(),
-                        new TabletRecipe(recipe.pattern(), Optional.of(resolved.key()), resolved.result()))));
+            for (WorkshopRecipe recipe : shelf.written()) {
+                resolvedOf(level, recipe).ifPresent(resolved -> found.add(new ShelfTablet(part.pos().immutable(), resolved)));
             }
         }
         return List.copyOf(found);
+    }
+
+    /**
+     * @return the recipe as it is usable now: a crafting recipe with its key and its result, empty if its pattern does not resolve any more. A machine
+     * recipe is usable as it is written, see {@link MachineRecipes#problem}.
+     */
+    private static Optional<WorkshopRecipe> resolvedOf(ServerLevel level, WorkshopRecipe recipe) {
+        if (recipe instanceof TabletRecipe tablet) {
+            return TabletRecipes.stillResolves(level, tablet)
+                    .map(resolved -> new TabletRecipe(tablet.pattern(), Optional.of(resolved.key()), resolved.result()));
+        }
+        return Optional.of(recipe);
     }
 
     /**
@@ -135,30 +151,39 @@ public final class WorkshopRecipes {
 
     /**
      * Every recipe a golem can craft from: its own tablet first if that still makes a result, then every resolved tablet of the loaded shelves of its
-     * workshop, in part and slot order. A run picks among them, see {@link com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser}.
+     * workshop, in part and slot order, in either form. A run picks among the ones a golem runs, see
+     * {@link com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser}; the orders, previews and craftables count them all.
      */
     public static List<Source> sourcesFor(ServerLevel level, GolemEntity golem) {
         List<Source> sources = new ArrayList<>();
-        TabletRecipe own = RecipeTabletItem.recipeOf(golem.getTablet());
-        if (!own.isBlankPattern()) {
-            TabletRecipes.stillResolves(level, own).ifPresent(resolved -> sources.add(new Source(
-                    new TabletRecipe(own.pattern(), Optional.of(resolved.key()), resolved.result()), Optional.empty())));
+        ItemStack tablet = golem.getTablet();
+        Optional<MachineRecipe> machine = RecipeTabletItem.machineOf(tablet);
+        if (machine.isPresent()) {
+            if (MachineRecipes.problem(machine.get()).isEmpty()) {
+                sources.add(new Source(machine.get(), Optional.empty()));
+            }
+        } else {
+            TabletRecipe own = RecipeTabletItem.recipeOf(tablet);
+            if (!own.isBlankPattern()) {
+                resolvedOf(level, own).ifPresent(resolved -> sources.add(new Source(resolved, Optional.empty())));
+            }
         }
 
         WorkshopBoards.boardWorkshopOf(level, golem).ifPresent(workshop -> {
             for (ShelfTablet shelf : shelfTablets(level, workshop)) {
-                sources.add(new Source(shelf.tablet(), Optional.of(shelf.shelf())));
+                sources.add(new Source(shelf.recipe(), Optional.of(shelf.shelf())));
             }
         });
         return List.copyOf(sources);
     }
 
     /**
-     * @return whether the golem's tablet holds a pattern, or its workshop's shelves hold a written tablet. A blank tablet does not count: it tells
-     * "no recipe" from "recipe gone" for the status.
+     * @return whether the golem's tablet holds a pattern or a machine recipe, or its workshop's shelves hold a written tablet. A blank tablet does not
+     * count: it tells "no recipe" from "recipe gone" for the status.
      */
     public static boolean hasAnyTablet(ServerLevel level, GolemEntity golem) {
-        if (!RecipeTabletItem.recipeOf(golem.getTablet()).isBlankPattern()) {
+        ItemStack tablet = golem.getTablet();
+        if (RecipeTabletItem.machineOf(tablet).isPresent() || !RecipeTabletItem.recipeOf(tablet).isBlankPattern()) {
             return true;
         }
 

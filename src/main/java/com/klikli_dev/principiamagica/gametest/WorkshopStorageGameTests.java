@@ -79,7 +79,7 @@ public class WorkshopStorageGameTests {
         UUID orderId = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty())
                 .order().orElseThrow().id();
         first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Order(orderId, helper.absolutePos(SORTED_POS)),
-                WorkshopRecipes.sourceFor(level, first).orElseThrow().tablet(), 1));
+                WorkshopRecipes.sourceFor(level, first).orElseThrow().recipe(), 1));
 
         helper.assertTrue(WorkshopBoards.connect(player, level, board, first) == WorkshopBoards.ConnectResult.DISCONNECTED, "The same click disconnects");
         helper.assertTrue(SharedStorages.of(level).contains(storage), "Disconnecting must not dissolve the golems' storage");
@@ -113,7 +113,7 @@ public class WorkshopStorageGameTests {
         UUID workshop = WorkshopBoards.at(level, board).orElseThrow().id();
         UUID orderId = WorkshopOrders.place(level, workshop, new ItemStack(Items.TORCH), 8, Optional.empty(), Optional.empty()).order().orElseThrow().id();
         first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Order(orderId, helper.absolutePos(SORTED_POS)),
-                WorkshopRecipes.sourceFor(level, first).orElseThrow().tablet(), 2));
+                WorkshopRecipes.sourceFor(level, first).orElseThrow().recipe(), 2));
 
         first.leaveSharedStorage();
         OrderAccounting.recordDelivery(level, workshop, orderId, 4);
@@ -146,7 +146,7 @@ public class WorkshopStorageGameTests {
         WorkshopLinkGameTests.owner(helper, first, second);
         UUID storage = sharedPair(helper, first, second, links);
         first.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)),
-                WorkshopRecipes.sourceFor(helper.getLevel(), first).orElseThrow().tablet(), 2));
+                WorkshopRecipes.sourceFor(helper.getLevel(), first).orElseThrow().recipe(), 2));
 
         first.leaveSharedStorage();
         first.attachSharedStorage(storage, links);
