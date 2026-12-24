@@ -14,7 +14,11 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
+import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -79,7 +83,20 @@ public final class OrderAccounting {
         /** A machine batch of the order is stuck: no new output within its time limit while its machine is loaded. */
         MACHINE_STUCK,
         /** A machine batch of the order waits for fuel: its machine is not lit and holds no fuel. */
-        WAITING_FUEL
+        WAITING_FUEL;
+
+        /**
+         * The state on the wire, by its ordinal. An ordinal that is no state is rejected with a {@link DecoderException}, so a bad packet fails to decode
+         * instead of showing another state.
+         */
+        public static final StreamCodec<ByteBuf, State> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(ordinal -> ofOrdinal(ordinal, values()), State::ordinal);
+
+        private static State ofOrdinal(int ordinal, State[] states) {
+            if (ordinal < 0 || ordinal >= states.length) {
+                throw new DecoderException("No order state " + ordinal);
+            }
+            return states[ordinal];
+        }
     }
 
     private OrderAccounting() {

@@ -119,8 +119,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
                 ByteBufCodecs.VAR_INT, OrderRow::amount,
                 ByteBufCodecs.VAR_INT, OrderRow::delivered,
                 ByteBufCodecs.optional(BlockPos.STREAM_CODEC), OrderRow::target,
-                ByteBufCodecs.idMapper(i -> OrderAccounting.State.values()[Math.floorMod(i, OrderAccounting.State.values().length)],
-                        OrderAccounting.State::ordinal), OrderRow::state,
+                OrderAccounting.State.STREAM_CODEC, OrderRow::state,
                 ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()), OrderRow::missing,
                 OrderRow::new);
     }

@@ -16,9 +16,14 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopPreview;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -204,6 +209,45 @@ public class WorkshopOrderStateGameTests {
             helper.assertTrue(after.machine().is(Items.FURNACE), "The machine stays the furnace, it is " + after.machine());
             helper.succeed();
         });
+    }
+
+    /**
+     * The order states and the preview statuses come off the wire by their ordinal. Each one round trips, and an unknown ordinal is rejected: it is not
+     * shown as another state, nor wrapped around to one.
+     */
+    public static void unknownStatesAreRejectedOnTheWire(GameTestHelper helper) {
+        for (OrderAccounting.State state : OrderAccounting.State.values()) {
+            ByteBuf buf = Unpooled.buffer();
+            OrderAccounting.State.STREAM_CODEC.encode(buf, state);
+            helper.assertTrue(OrderAccounting.State.STREAM_CODEC.decode(buf) == state, "The state round trips: " + state);
+            buf.release();
+        }
+        for (WorkshopPreview.Status status : WorkshopPreview.Status.values()) {
+            ByteBuf buf = Unpooled.buffer();
+            WorkshopPreview.Status.STREAM_CODEC.encode(buf, status);
+            helper.assertTrue(WorkshopPreview.Status.STREAM_CODEC.decode(buf) == status, "The status round trips: " + status);
+            buf.release();
+        }
+
+        ByteBuf unknownState = Unpooled.buffer();
+        ByteBufCodecs.VAR_INT.encode(unknownState, OrderAccounting.State.values().length + 3);
+        helper.assertTrue(rejects(() -> OrderAccounting.State.STREAM_CODEC.decode(unknownState)), "An order state beyond the last one is rejected");
+        unknownState.release();
+
+        ByteBuf unknownStatus = Unpooled.buffer();
+        ByteBufCodecs.VAR_INT.encode(unknownStatus, -1);
+        helper.assertTrue(rejects(() -> WorkshopPreview.Status.STREAM_CODEC.decode(unknownStatus)), "A negative preview status is rejected");
+        unknownStatus.release();
+        helper.succeed();
+    }
+
+    private static boolean rejects(Runnable decode) {
+        try {
+            decode.run();
+            return false;
+        } catch (DecoderException expected) {
+            return true;
+        }
     }
 
     /**

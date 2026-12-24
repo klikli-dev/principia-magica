@@ -4,6 +4,8 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
+import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -47,7 +49,20 @@ public record WorkshopPreview(Status status, int amount, int crafts, int perCraf
         /** The player is not at the board, or the board is gone. */
         NO_BOARD,
         /** The board has no workshop. */
-        NO_WORKSHOP
+        NO_WORKSHOP;
+
+        /**
+         * The status on the wire, by its ordinal. An ordinal that is no status is rejected with a {@link DecoderException}, so a bad packet fails to
+         * decode instead of showing another status.
+         */
+        public static final StreamCodec<ByteBuf, Status> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(ordinal -> ofOrdinal(ordinal, values()), Status::ordinal);
+
+        private static Status ofOrdinal(int ordinal, Status[] statuses) {
+            if (ordinal < 0 || ordinal >= statuses.length) {
+                throw new DecoderException("No preview status " + ordinal);
+            }
+            return statuses[ordinal];
+        }
     }
 
     /**
@@ -75,7 +90,7 @@ public record WorkshopPreview(Status status, int amount, int crafts, int perCraf
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkshopPreview> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.idMapper(i -> Status.values()[Math.floorMod(i, Status.values().length)], Status::ordinal), WorkshopPreview::status,
+            Status.STREAM_CODEC, WorkshopPreview::status,
             ByteBufCodecs.VAR_INT, WorkshopPreview::amount,
             ByteBufCodecs.VAR_INT, WorkshopPreview::crafts,
             ByteBufCodecs.VAR_INT, WorkshopPreview::perCraft,
