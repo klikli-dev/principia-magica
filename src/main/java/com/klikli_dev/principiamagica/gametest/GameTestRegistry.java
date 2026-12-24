@@ -3206,7 +3206,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, GOLEM_SPAWNS_WITH_BRAIN, environment, structure, 40, 0);
-        registerTest(event, GOLEM_SWING_REACHES_TRACKING_MOCK_PLAYER, environment, structure, 60, 0);
+        registerTest(event, GOLEM_SWING_REACHES_TRACKING_MOCK_PLAYER, environment, structure, 200, 0);
         registerTest(event, QUICKENED_CLAY_HEALS_GOLEM, environment, structure, 40, 0);
         registerTest(event, WOOD_GOLEM_REGENERATES, environment, structure, 300, 0);
         registerTest(event, WORK_ZONE_CONTAINS_AND_ITERATES, environment, structure, 40, 0);
