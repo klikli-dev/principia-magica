@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -165,9 +166,26 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      */
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        boolean periodic = server.getTickCount() % SNAPSHOT_INTERVAL == 0;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.containerMenu instanceof OrderBoardMenu menu && (menu.dirty || periodic)) {
+        tickMenus(server.getPlayerList().getPlayers(), server.getTickCount() % SNAPSHOT_INTERVAL == 0);
+    }
+
+    /**
+     * The body of {@link #onServerTick}: every given player's board menu is synced if it is dirty or if the period is due. Public so the gametests
+     * run the production tick on demand, for the players they choose.
+     *
+     * @param players  the players to tick
+     * @param periodic whether the period is due
+     */
+    public static void tickMenus(Collection<ServerPlayer> players, boolean periodic) {
+        for (ServerPlayer player : players) {
+            if (!(player.containerMenu instanceof OrderBoardMenu menu)) {
+                continue;
+            }
+
+            // A dead player, or one whose board is not there any more (another dimension, a removed board), ends the menu, and the count with it
+            if (player.isDeadOrDying() || !menu.stillValid(player)) {
+                player.closeContainer();
+            } else if (menu.dirty || periodic) {
                 menu.sync(player, false);
             }
         }

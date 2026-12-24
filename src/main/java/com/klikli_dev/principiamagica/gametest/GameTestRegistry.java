@@ -1796,6 +1796,30 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_NO_TARGET =
             TEST_FUNCTIONS.register("order_no_target", () -> WorkshopCountGameTests::orderWithUnusableChosenPlaceIsNoTarget);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_FOLLOWS_CONNECT =
+            TEST_FUNCTIONS.register("menu_follows_connect_while_open", () -> WorkshopMenuFollowGameTests::menuFollowsConnectWhileOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_STOPS_COUNTING_REMOVED =
+            TEST_FUNCTIONS.register("menu_stops_counting_removed", () -> WorkshopMenuFollowGameTests::menuStopsCountingRemovedWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_MOVES_COUNT_TO_REPLACED =
+            TEST_FUNCTIONS.register("menu_moves_count_to_replaced", () -> WorkshopMenuFollowGameTests::menuMovesCountToReplacedWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_CLOSE =
+            TEST_FUNCTIONS.register("viewers_end_on_close", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnClose);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_REPLACE =
+            TEST_FUNCTIONS.register("viewers_end_on_replace", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnReplaceByAnotherMenu);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_LOGOUT =
+            TEST_FUNCTIONS.register("viewers_end_on_logout", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnLogout);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_DEATH =
+            TEST_FUNCTIONS.register("viewers_end_on_death", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnDeath);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_DIMENSION =
+            TEST_FUNCTIONS.register("viewers_end_on_dimension", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnDimensionChange);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_TYPED_AMOUNT_CLAMPED =
             TEST_FUNCTIONS.register("board_typed_amount_clamped", () -> BoardAmountRulesGameTests::typedAmountIsClampedAndEmptyIsNoAmount);
 
@@ -3277,6 +3301,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COUNT_DOUBLE_CHEST_TWO_RANKS_ONCE, environment, structure, 40, 0);
         registerTest(event, ORDER_NO_ACCEPTOR, environment, structure, 40, 0);
         registerTest(event, ORDER_NO_TARGET, environment, structure, 40, 0);
+        registerTest(event, MENU_FOLLOWS_CONNECT, environment, structure, 100, 0);
+        registerTest(event, MENU_STOPS_COUNTING_REMOVED, environment, structure, 100, 0);
+        registerTest(event, MENU_MOVES_COUNT_TO_REPLACED, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_CLOSE, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_REPLACE, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_LOGOUT, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_DEATH, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_DIMENSION, environment, structure, 100, 0);
         registerTest(event, BOARD_TYPED_AMOUNT_CLAMPED, environment, structure, 40, 0);
         registerTest(event, BOARD_CLIENT_SERVER_MAXIMUMS, environment, structure, 40, 0);
         registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);
@@ -4151,4 +4183,3 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(), testData));
     }
 }
-
