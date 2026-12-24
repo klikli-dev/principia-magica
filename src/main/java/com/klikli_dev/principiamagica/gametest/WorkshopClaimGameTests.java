@@ -5,7 +5,6 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
-import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
@@ -14,22 +13,29 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
-import com.mojang.serialization.DataResult;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 
 /**
  * Gametests of the claims of an order while its delivery place is full: the claims of the golems stay reserved, the accounting balances on every
@@ -114,16 +120,7 @@ public class WorkshopClaimGameTests {
                         return;
                     }
                     pickedUp.set(true);
-                    GolemEntity old = second[0];
-                    DataResult<Tag> encoded = GolemStorage.CODEC.encodeStart(NbtOps.INSTANCE, GolemStorage.capture(old));
-                    GolemStorage decoded = GolemStorage.CODEC.parse(NbtOps.INSTANCE, encoded.getOrThrow()).getOrThrow();
-                    old.discard();
-                    GolemEntity back = CraftingGameTests.craftingGolem(helper, SECOND_POS, List.of(catchAll, target), ItemStack.EMPTY);
-                    decoded.restoreTo(back);
-                    back.setOwnerUUID(owner.getUUID());
-                    helper.assertTrue(WorkshopBoards.connect(owner, level, board, back) == WorkshopBoards.ConnectResult.CONNECTED,
-                            "The placed golem connects again");
-                    second[0] = back;
+                    second[0] = pickUpAndPlace(helper, owner, second[0]);
                 });
             }
         }
@@ -160,14 +157,48 @@ public class WorkshopClaimGameTests {
         });
     }
 
+    /**
+     * Picks the golem up with the copper stylus, as a player does, and places its golem item again where the golem stood. The golem keeps its
+     * membership, and the run it carries goes with the item.
+     *
+     * @return the placed golem
+     */
+    private static GolemEntity pickUpAndPlace(GameTestHelper helper, ServerPlayer owner, GolemEntity golem) {
+        ServerLevel level = helper.getLevel();
+        owner.setShiftKeyDown(true);
+        boolean picked = ItemRegistry.COPPER_STYLUS.get().onLeftClickEntity(new ItemStack(ItemRegistry.COPPER_STYLUS.get()), owner, golem);
+        owner.setShiftKeyDown(false);
+        helper.assertTrue(picked, "The stylus picks the golem up");
+
+        ItemStack item = ItemStack.EMPTY;
+        for (int slot = 0; slot < owner.getInventory().getContainerSize(); slot++) {
+            if (owner.getInventory().getItem(slot).is(ItemRegistry.GOLEM.get())) {
+                item = owner.getInventory().getItem(slot);
+                break;
+            }
+        }
+        helper.assertTrue(!item.isEmpty(), "The pickup gives the owner a golem item");
+
+        owner.setItemInHand(InteractionHand.MAIN_HAND, item);
+        BlockPos clicked = helper.absolutePos(SECOND_POS.below());
+        InteractionResult result = item.useOn(new UseOnContext(owner, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false)));
+        helper.assertTrue(result.consumesAction(), "The golem item is placed again, the result is " + result);
+
+        List<GolemEntity> placed = level.getEntitiesOfClass(GolemEntity.class, new AABB(clicked.above()).inflate(1));
+        helper.assertTrue(placed.size() == 1, "Placing the item spawns one golem, found " + placed.size());
+        helper.assertTrue(placed.getFirst().sharedStorage().isPresent(), "The placed golem is still a member of the shared storage");
+        return placed.getFirst();
+    }
+
     private static Optional<Order> findOrder(ServerLevel level, UUID workshopId, UUID order) {
         Workshop workshop = Workshops.of(level).get(workshopId).orElseThrow();
-        return java.util.stream.Stream.concat(workshop.orders().stream(), workshop.finished().stream())
+        return Stream.concat(workshop.orders().stream(), workshop.finished().stream())
                 .filter(candidate -> candidate.id().equals(order))
                 .findFirst();
     }
 
-    private static int countKind(Container container, net.minecraft.world.item.Item kind) {
+    private static int countKind(Container container, Item kind) {
         int total = 0;
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             ItemStack stack = container.getItem(slot);
@@ -178,7 +209,7 @@ public class WorkshopClaimGameTests {
         return total;
     }
 
-    private static int pouchCount(GolemEntity golem, net.minecraft.world.item.Item kind) {
+    private static int pouchCount(GolemEntity golem, Item kind) {
         int total = 0;
         for (ItemStack stack : golem.getPouch().stacks()) {
             if (stack.is(kind)) {
