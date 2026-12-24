@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
+import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.HashMap;
@@ -23,6 +24,8 @@ public final class WorkshopLookups {
     private final ServerLevel level;
     private final Map<UUID, List<WorkshopRecipes.Source>> sources = new HashMap<>();
     private final Map<UUID, Optional<StorageIndex>> storage = new HashMap<>();
+    /** The indexes by workplace: an index is a function of the level and the workplace, so golems with equal workplaces share one. */
+    private final Map<Workplace, StorageIndex> indexes = new HashMap<>();
 
     public WorkshopLookups(ServerLevel level) {
         this.level = level;
@@ -44,6 +47,6 @@ public final class WorkshopLookups {
      */
     public Optional<StorageIndex> storageOf(GolemEntity golem) {
         return this.storage.computeIfAbsent(golem.getUUID(),
-                id -> golem.getWorkplace(this.level).map(place -> new StorageIndex(this.level, place)));
+                id -> golem.getWorkplace(this.level).map(place -> this.indexes.computeIfAbsent(place, p -> new StorageIndex(this.level, p))));
     }
 }
