@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -369,7 +370,17 @@ public final class RunChooser {
             }
 
             Candidate candidate = found.get();
-            // The crafting golems plan crafting recipes only: a recipe in another form is not a run of the pouch
+            if (candidate.source().recipe() instanceof MachineRecipe machine) {
+                tried++;
+                Optional<Choice> choice = machineChoice(level, golem, workshop, storage, machine, candidate);
+                if (choice.isPresent()) {
+                    endPass(state);
+                    return new Scan(new Outcome(choice, Optional.empty(), true), looked, size);
+                }
+                continue;
+            }
+
+            // The crafting golems plan crafting recipes from the pouch: see CraftPlanning
             if (!(candidate.source().recipe() instanceof TabletRecipe tablet)) {
                 continue;
             }
@@ -517,6 +528,24 @@ public final class RunChooser {
 
         return Optional.of(new Candidate(new CraftPlanning.Goal(target.get(), crafts,
                 new CraftPurpose.Order(order.id(), target.get().key())), slot.source()));
+    }
+
+    /**
+     * The run of a machine recipe, if the golem can start one now: a free machine of the recipe's block in the workshop, and whole crafts of the
+     * recipe the containers and the pouch supply. The golem gathers the ingredients, and feeds them to the machine, see {@link FeedMachine}.
+     */
+    private static Optional<Choice> machineChoice(ServerLevel level, GolemEntity golem, Optional<Workshop> workshop, StorageIndex storage,
+                                                  MachineRecipe machine, Candidate candidate) {
+        if (workshop.isEmpty() || MachineBatches.freeMachine(level, workshop.get(), machine).isEmpty()) {
+            return Optional.empty();
+        }
+
+        CraftPlanning.CellPlan plan = CraftPlanning.planMachine(storage, golem, machine, candidate.goal().crafts());
+        if (plan.crafts() <= 0) {
+            return Optional.empty();
+        }
+
+        return Optional.of(new Choice(machine, candidate.goal().purpose(), candidate.goal().container(), plan.crafts()));
     }
 
     private static boolean sameItem(WorkshopRecipes.Source source, ItemStack result) {

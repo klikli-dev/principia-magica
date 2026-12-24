@@ -208,6 +208,14 @@ public class Workshops extends SavedData {
     }
 
     /**
+     * Wakes the golems of the workshop without a change of its data: a machine of the workshop gave out new results, so a golem may collect them, see
+     * {@link MachineBatches}.
+     */
+    public void wake(UUID workshop) {
+        this.notifyWorkshop(workshop);
+    }
+
+    /**
      * @return how many times the workshops were woken or their boards refreshed, for the tests: a tick of a batch must not count
      */
     public int notifications() {

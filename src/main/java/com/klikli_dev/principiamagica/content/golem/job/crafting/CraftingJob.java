@@ -128,14 +128,14 @@ public final class CraftingJob implements GolemJob {
             if (WorkshopRecipes.sourcesFor(level, golem).isEmpty()) {
                 return Optional.of(WorkshopRecipes.hasAnyTablet(level, golem) ? GolemStatus.RECIPE_GONE : GolemStatus.NO_RECIPE);
             }
-        } else {
-            // A run of a machine recipe has no tablet to craft from: it has no crafting recipe to be gone or missing
-            Optional<TabletRecipe> tablet = golem.getCraftRun().tablet();
-            if (tablet.isEmpty() || tablet.get().isBlankPattern() || tablet.get().recipe().isEmpty()) {
+        } else if (golem.getCraftRun().tablet().isPresent()) {
+            // A run of a machine recipe has no tablet: its recipe is checked where the run is chosen and fed, see FeedMachine
+            TabletRecipe tablet = golem.getCraftRun().tablet().get();
+            if (tablet.isBlankPattern() || tablet.recipe().isEmpty()) {
                 return Optional.of(GolemStatus.NO_RECIPE);
             }
 
-            if (TabletRecipes.stillResolves(level, tablet.get()).isEmpty()) {
+            if (TabletRecipes.stillResolves(level, tablet).isEmpty()) {
                 return Optional.of(GolemStatus.RECIPE_GONE);
             }
         }
@@ -153,6 +153,6 @@ public final class CraftingJob implements GolemJob {
      */
     @Override
     public List<BehaviorControl<? super GolemEntity>> createJobBehaviours() {
-        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new CraftOnce(), new GatherIngredients());
+        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new CollectMachine(), new CraftOnce(), new FeedMachine(), new GatherIngredients());
     }
 }

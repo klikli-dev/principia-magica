@@ -33,9 +33,11 @@ import java.util.UUID;
  * @param loadedTicks the ticks the machine was loaded while the batch ran
  * @param progressAt the loaded ticks at the last new output, or at the start
  * @param state      whether the machine is making progress, see {@link State}
+ * @param seen       the results the machine's output held when the batch last looked, see {@link #polled}: the output that was there before the batch
+ *                   started is counted here at the start, so it is not progress
  */
 public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpose, MachineRecipe recipe, int crafts, int collected,
-                           long loadedTicks, long progressAt, State state) {
+                           long loadedTicks, long progressAt, State state, int seen) {
 
     /**
      * The most crafts one batch holds. A batch is at most this many whole crafts, the bound also guards decoding.
@@ -80,8 +82,14 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
             Codec.intRange(0, MAX_COLLECTED).fieldOf("collected").forGetter(MachineBatch::collected),
             Codec.LONG.fieldOf("loaded_ticks").forGetter(MachineBatch::loadedTicks),
             Codec.LONG.fieldOf("progress_at").forGetter(MachineBatch::progressAt),
-            State.CODEC.fieldOf("state").forGetter(MachineBatch::state)
+            State.CODEC.fieldOf("state").forGetter(MachineBatch::state),
+            Codec.intRange(0, MAX_COLLECTED).optionalFieldOf("seen", 0).forGetter(MachineBatch::seen)
     ).apply(instance, MachineBatch::new));
+
+    /**
+     * The time a machine may go without new output for each craft of the batch, when the recipe names no time limit: 60 seconds.
+     */
+    public static final long DEFAULT_TICKS_PER_CRAFT = 60L * 20L;
 
     public MachineBatch {
         // Clamped where the batch is made, so every batch encodes; a bad value from a save is dropped when it loads, see Workshops
@@ -90,15 +98,52 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
         loadedTicks = Math.max(0L, loadedTicks);
         progressAt = Math.max(0L, Math.min(progressAt, loadedTicks));
         state = state == null ? State.RUNNING : state;
+        seen = Math.max(0, Math.min(MAX_COLLECTED, seen));
     }
 
     /**
-     * A batch that has just started: nothing collected, running, with its progress at the start.
+     * A batch that has just started: nothing collected, running, with its progress at the start. The output the machine held before the batch
+     * started is not progress: it is the batch's {@code seen} at the start.
      *
+     * @param outputBefore the results the machine's output held when the batch started
      * @return the batch of the crafts put into the machine now
      */
+    public static MachineBatch started(UUID workshop, GlobalPos machine, CraftPurpose purpose, MachineRecipe recipe, int crafts, int outputBefore) {
+        return new MachineBatch(workshop, machine, purpose, recipe, crafts, 0, 0L, 0L, State.RUNNING, outputBefore);
+    }
+
+    /**
+     * @return the batch that starts with nothing in the machine's output, see {@link #started(UUID, GlobalPos, CraftPurpose, MachineRecipe, int, int)}
+     */
     public static MachineBatch started(UUID workshop, GlobalPos machine, CraftPurpose purpose, MachineRecipe recipe, int crafts) {
-        return new MachineBatch(workshop, machine, purpose, recipe, crafts, 0, 0L, 0L, State.RUNNING);
+        return started(workshop, machine, purpose, recipe, crafts, 0);
+    }
+
+    /**
+     * @return the ticks the machine may go without new output: the recipe's time limit in seconds, else {@link #DEFAULT_TICKS_PER_CRAFT} per craft
+     */
+    public long limitTicks() {
+        return this.recipe.timeLimit().map(seconds -> seconds * 20L).orElse(DEFAULT_TICKS_PER_CRAFT * this.crafts);
+    }
+
+    /**
+     * The batch as the machine's output looked when a golem or the poll looked at it. New output is a sign of progress: it moves the progress to now
+     * and ends a stuck batch. Output that went away (taken by a player or a golem) is not progress and does not count as new later. Without new
+     * output for longer than {@link #limitTicks} of loaded time, the batch is stuck.
+     *
+     * @param loadedNow the loaded ticks of the batch now
+     * @param output    the results of the batch's kind the machine's output holds now
+     * @return the batch with the loaded ticks, the seen output and the state
+     */
+    public MachineBatch polled(long loadedNow, int output) {
+        boolean newOutput = output > this.seen;
+        long progress = newOutput ? loadedNow : this.progressAt;
+        State newState = newOutput ? State.RUNNING : this.state;
+        if (newState == State.RUNNING && loadedNow - progress > this.limitTicks()) {
+            newState = State.STUCK;
+        }
+        return new MachineBatch(this.workshop, this.machine, this.purpose, this.recipe, this.crafts, this.collected, loadedNow, progress,
+                newState, Math.max(0, Math.min(MAX_COLLECTED, output)));
     }
 
     /**
@@ -117,11 +162,14 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
     }
 
     /**
-     * @return the batch with the results collected, one more of them, and the progress moved to now: a new output is a sign of progress
+     * Collecting is not progress: the results leave the machine, so the output the batch has seen goes down by the same, and the progress and the
+     * state stay as they were. A stuck batch stays stuck until new output comes.
+     *
+     * @return the batch with the results collected: {@code moved} more of them
      */
     public MachineBatch withCollected(int moved) {
         return new MachineBatch(this.workshop, this.machine, this.purpose, this.recipe, this.crafts, this.collected + moved, this.loadedTicks,
-                this.loadedTicks, State.RUNNING);
+                this.progressAt, this.state, Math.max(0, this.seen - moved));
     }
 
     /**
@@ -129,6 +177,6 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
      */
     public MachineBatch withLoadedTicks(long newLoadedTicks, State newState) {
         return new MachineBatch(this.workshop, this.machine, this.purpose, this.recipe, this.crafts, this.collected, newLoadedTicks, this.progressAt,
-                newState);
+                newState, this.seen);
     }
 }

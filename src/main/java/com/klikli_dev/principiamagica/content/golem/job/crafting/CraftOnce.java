@@ -65,7 +65,7 @@ public class CraftOnce extends MoveToAndInteract {
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
-        if (run == null || run.stage() != CraftStage.CRAFT || run.crafts() <= 0 || !this.canCraftOnce(level, golem, run)) {
+        if (run == null || run.tablet().isEmpty() || run.stage() != CraftStage.CRAFT || run.crafts() <= 0 || !this.canCraftOnce(level, golem, run)) {
             return Optional.empty();
         }
 
@@ -119,7 +119,8 @@ public class CraftOnce extends MoveToAndInteract {
     @Override
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
-        if (run == null || run.stage() != CraftStage.CRAFT) {
+        // A machine run is fed by FeedMachine, not crafted from the pouch
+        if (run == null || run.tablet().isEmpty() || run.stage() != CraftStage.CRAFT) {
             return;
         }
 

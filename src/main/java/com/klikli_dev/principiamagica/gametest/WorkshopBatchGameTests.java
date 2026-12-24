@@ -77,7 +77,7 @@ public class WorkshopBatchGameTests {
                 List.of(new MachineRecipe.Input(new ItemStack(Items.SAND), MachineRecipe.MAX_INPUT_COUNT)),
                 new ItemStack(Items.GLASS, MachineRecipe.MAX_OUTPUT_COUNT), Optional.of(MachineRecipe.MAX_TIME_LIMIT), Optional.empty());
         MachineBatch full = new MachineBatch(id, machine, new CraftPurpose.Stock(new BlockPos(4, 5, 6)), largest, MachineBatch.MAX_CRAFTS,
-                MachineBatch.MAX_COLLECTED, Long.MAX_VALUE / 2, 0L, MachineBatch.State.STUCK);
+                MachineBatch.MAX_COLLECTED, Long.MAX_VALUE / 2, 0L, MachineBatch.State.STUCK, 0);
 
         Workshops data = new Workshops();
         data.put(Workshop.empty(id));
@@ -86,7 +86,7 @@ public class WorkshopBatchGameTests {
         helper.assertTrue(back.batchAt(machine).equals(Optional.of(full)), "The largest batch saves and loads as it was");
 
         MachineBatch overfull = new MachineBatch(id, machine, new CraftPurpose.Stock(new BlockPos(4, 5, 6)), largest, 1000, 999_999, 5L, 9L,
-                MachineBatch.State.RUNNING);
+                MachineBatch.State.RUNNING, 0);
         helper.assertTrue(overfull.crafts() == MachineBatch.MAX_CRAFTS, "Crafts over the most are clamped where the batch is made");
         helper.assertTrue(overfull.collected() == MachineBatch.MAX_COLLECTED, "Collected over the most is clamped where the batch is made");
         helper.assertTrue(overfull.progressAt() == 5L, "Progress is kept within the loaded ticks");

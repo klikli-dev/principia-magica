@@ -482,9 +482,28 @@ public final class CraftPlanning {
      * @return how many items moved
      */
     public static int gather(ServerLevel level, GolemEntity golem, CraftRun run, StorageContainer container, Predicate<ItemStack> missing) {
-        List<Optional<Predicate<ItemStack>>> cells = setupOf(level, golem).map(CraftSetup::cells).orElse(List.of());
         CraftPouch pouch = golem.getPouch();
+        if (run.tablet().isEmpty()) {
+            // A machine run needs its recipe's cells, each with its count per craft
+            List<WorkshopRecipe.Cell> cells = run.recipe().ingredientCells(level).orElse(List.of());
+            return gatherFrom(level, container, missing, kind -> neededOf(cells, run.crafts(), pouch, kind), pouch);
+        }
+
+        List<Optional<Predicate<ItemStack>>> cells = setupOf(level, golem).map(CraftSetup::cells).orElse(List.of());
         return gatherFrom(level, container, missing, kind -> stillNeeded(cells, run.crafts(), pouch, kind), pouch);
+    }
+
+    /**
+     * @return how many of the kind the crafts still need beyond the pouch: the count per craft of every cell the kind fits, times the crafts
+     */
+    public static int neededOf(List<WorkshopRecipe.Cell> cells, int crafts, CraftPouch pouch, ItemStack kind) {
+        int perCraft = 0;
+        for (WorkshopRecipe.Cell wanted : cells) {
+            if (wanted.wanted().test(kind)) {
+                perCraft += wanted.perCraft();
+            }
+        }
+        return Math.max(0, perCraft * crafts - pouch.count(stack -> ItemStack.isSameItemSameComponents(stack, kind)));
     }
 
     /**
@@ -998,6 +1017,10 @@ public final class CraftPlanning {
      * results are not counted as ingredients.
      */
     public static Shortfall shortfall(ServerLevel level, GolemEntity golem, CraftRun run) {
+        if (run.tablet().isEmpty()) {
+            return machineShortfall(level, golem, run);
+        }
+
         return setupOf(level, golem).map(setup -> {
             List<ItemStack> pool = CraftPlanner.pool(golem.getPouch().stacks(), run.result());
             CraftPlanner.Progress progress = CraftPlanner.progress(pool, setup.cells(), setup.crafting(), run.crafts());
@@ -1005,5 +1028,83 @@ public final class CraftPlanning {
             Optional<Predicate<ItemStack>> missing = cell < 0 ? Optional.empty() : setup.cells().get(cell);
             return new Shortfall(progress.achievable(), missing, exampleOf(golem, cell));
         }).orElse(new Shortfall(0, Optional.empty(), ItemStack.EMPTY));
+    }
+
+    /**
+     * The result of planning the cells of a machine recipe over a pool: how many whole crafts fit, and the first cell that stops the next craft.
+     *
+     * @param crafts      how many whole crafts the pool holds, at most the planned maximum
+     * @param missingCell the index of the cell that stops the next craft, or -1 if the crafts are not stopped by a cell
+     */
+    public record CellPlan(int crafts, int missingCell) {
+    }
+
+    /**
+     * Plans whole crafts of the cells over the pool. Each craft takes its count from every cell in cell order, and a craft that cannot be completed
+     * takes nothing: the crafts are whole, and the first cell short for the next craft is named. Two cells that fit the same stack share it.
+     *
+     * @return the crafts the pool holds, at most {@code maxCrafts}, and the cell that stops the next one
+     */
+    public static CellPlan planCells(List<ItemStack> pool, List<WorkshopRecipe.Cell> cells, int maxCrafts) {
+        int[] left = new int[pool.size()];
+        for (int i = 0; i < pool.size(); i++) {
+            left[i] = pool.get(i).getCount();
+        }
+
+        int crafts = 0;
+        while (crafts < maxCrafts) {
+            int[] trial = left.clone();
+            int missing = -1;
+            for (int cell = 0; cell < cells.size() && missing < 0; cell++) {
+                WorkshopRecipe.Cell wanted = cells.get(cell);
+                int needed = wanted.perCraft();
+                for (int i = 0; i < pool.size() && needed > 0; i++) {
+                    if (trial[i] > 0 && wanted.wanted().test(pool.get(i))) {
+                        int take = Math.min(trial[i], needed);
+                        trial[i] -= take;
+                        needed -= take;
+                    }
+                }
+                if (needed > 0) {
+                    missing = cell;
+                }
+            }
+
+            if (missing >= 0) {
+                return new CellPlan(crafts, missing);
+            }
+            left = trial;
+            crafts++;
+        }
+        return new CellPlan(crafts, -1);
+    }
+
+    /**
+     * The shortfall of a machine run: the pouch's items planned over the cells of the recipe, for the crafts the run has left. Only the pouch counts,
+     * as for the crafting runs: the gathering fetches what is missing.
+     */
+    private static Shortfall machineShortfall(ServerLevel level, GolemEntity golem, CraftRun run) {
+        List<WorkshopRecipe.Cell> cells = run.recipe().ingredientCells(level).orElse(List.of());
+        if (cells.isEmpty()) {
+            return new Shortfall(0, Optional.empty(), ItemStack.EMPTY);
+        }
+
+        CellPlan plan = planCells(CraftPlanner.pool(golem.getPouch().stacks(), run.result()), cells, run.crafts());
+        if (plan.missingCell() < 0) {
+            return new Shortfall(plan.crafts(), Optional.empty(), ItemStack.EMPTY);
+        }
+
+        WorkshopRecipe.Cell cell = cells.get(plan.missingCell());
+        return new Shortfall(plan.crafts(), Optional.of(cell.wanted()), cell.example());
+    }
+
+    /**
+     * How many whole crafts of a machine recipe the containers of the workshop and the pouch can supply, for the golem's run of them, see
+     * {@link #planCells}. The pool is the one a run gathers from, see {@link #poolOf}.
+     */
+    public static CellPlan planMachine(StorageIndex index, GolemEntity golem, WorkshopRecipe recipe, int maxCrafts) {
+        return recipe.ingredientCells(index.level())
+                .map(cells -> planCells(poolOf(index, golem, recipe.result()), cells, maxCrafts))
+                .orElse(new CellPlan(0, -1));
     }
 }

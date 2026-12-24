@@ -170,11 +170,11 @@ public record MachineRecipe(Identifier block, List<Input> inputs, ItemStack outp
     }
 
     /**
-     * Machine runs are not started by the golems yet: the orders, the previews and the craftables count the recipe, and the choice of runs skips it.
-     * The golems start machine runs when the machine batches are run, see PRINCIPIA-74 part 2.
+     * A golem gathers the inputs of whole crafts, feeds a free machine of the block, and collects the output, see {@link FeedMachine} and
+     * {@link CollectMachine}.
      */
     @Override
     public boolean golemRuns() {
-        return false;
+        return true;
     }
 }
