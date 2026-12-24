@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import net.minecraft.core.GlobalPos;
@@ -87,6 +88,8 @@ public class Workshops extends SavedData {
         Workshop previous = this.workshops.put(workshop.id(), workshop);
         if (!workshop.equals(previous)) {
             this.setDirty();
+            // Any change of the workshop (orders, settings, links, deliveries) can make a place possible: the golems look again
+            RunChooser.wakeAll();
         }
     }
 

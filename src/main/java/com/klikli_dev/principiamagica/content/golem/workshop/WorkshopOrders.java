@@ -6,7 +6,6 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
-import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.core.BlockPos;
@@ -86,7 +85,6 @@ public final class WorkshopOrders {
 
         Order order = new Order(UUID.randomUUID(), result, amountFor(requested, perCraft.getAsInt()), 0, target, placedBy, level.getGameTime());
         Workshops.of(level).update(workshop, current -> current.withOrders(append(current.orders(), order)));
-        RunChooser.wakeAll(level);
         return new Placement(PlaceResult.PLACED, Optional.of(order));
     }
 
@@ -108,7 +106,6 @@ public final class WorkshopOrders {
      */
     public static void cancel(ServerLevel level, UUID workshop, UUID order) {
         Workshops.of(level).update(workshop, current -> current.removeOrder(order));
-        RunChooser.wakeAll(level);
         Workshops.of(level).get(workshop).ifPresent(current -> endRunsOf(level, current));
     }
 
@@ -117,7 +114,6 @@ public final class WorkshopOrders {
      */
     public static void moveToTop(ServerLevel level, UUID workshop, UUID order) {
         Workshops.of(level).update(workshop, current -> current.moveOrderToTop(order));
-        RunChooser.wakeAll(level);
     }
 
     /**

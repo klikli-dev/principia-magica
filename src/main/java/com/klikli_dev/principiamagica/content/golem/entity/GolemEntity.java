@@ -564,8 +564,13 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      * Sets the crafting run, or ends it with null. The golem's claim in its shared storage follows the run, see {@link #syncCraftClaim}.
      */
     public void setCraftRun(@Nullable CraftRun run) {
+        boolean ended = this.craftRun != null && run == null;
         this.craftRun = run;
         this.syncCraftClaim();
+        if (ended) {
+            // A run that ends frees its claim and its results: the idle golems of the workshop look again
+            RunChooser.wakeAll();
+        }
     }
 
     /**

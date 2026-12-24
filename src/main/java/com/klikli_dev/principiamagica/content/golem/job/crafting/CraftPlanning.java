@@ -524,6 +524,9 @@ public final class CraftPlanning {
                 }
             }
         }
+        if (moved > 0) {
+            RunChooser.wakeAll();
+        }
         return moved;
     }
 
@@ -605,6 +608,9 @@ public final class CraftPlanning {
                     moved += inserted;
                 }
             }
+        }
+        if (moved > 0) {
+            RunChooser.wakeAll();
         }
         return moved;
     }

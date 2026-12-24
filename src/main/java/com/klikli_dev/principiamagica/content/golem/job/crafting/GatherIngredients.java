@@ -92,10 +92,8 @@ public class GatherIngredients extends MoveToAndInteract {
     private @Nullable CraftRun start(ServerLevel level, GolemEntity golem, Workplace workplace) {
         RunChooser.Outcome outcome = RunChooser.choose(level, golem, workplace);
         if (outcome.choice().isEmpty()) {
-            outcome.blocked().ifPresent(blocked -> {
-                reportBlocked(golem, blocked.status(), blocked.example());
-                golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), rescanTicks(golem));
-            });
+            // The wait after a null start is set by onNoTarget, which knows whether the pass is finished, see RunChooser.awaitingNextTick
+            outcome.blocked().ifPresent(blocked -> reportBlocked(golem, blocked.status(), blocked.example()));
             return null;
         }
 
@@ -147,6 +145,11 @@ public class GatherIngredients extends MoveToAndInteract {
     }
 
     /**
+     * How long a golem waits before it looks again when its pass is not finished: one tick.
+     */
+    private static final int CONTINUE_TICKS = 1;
+
+    /**
      * @return how long a blocked golem waits before it looks again: the blocked rescan, plus the golem's own offset, so golems blocked on the same tick
      * do not call the chooser on the same ticks
      */
@@ -173,7 +176,9 @@ public class GatherIngredients extends MoveToAndInteract {
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
         if (run == null) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), rescanTicks(golem));
+            // An unfinished pass or a held-back scan looks again on the next tick; a finished pass waits, staggered per golem
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(),
+                    RunChooser.awaitingNextTick(golem.getUUID()) ? CONTINUE_TICKS : rescanTicks(golem));
             // Nothing to do is only a stuck reason when no sorted container keeps the tablet's result in stock at all. A container that is full
             // is not reported here: the craft stage reports what it runs into.
             Optional<ItemStack> result = CraftPlanning.setupOf(level, golem).map(setup -> setup.resolved().result());

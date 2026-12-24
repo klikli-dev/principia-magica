@@ -1835,6 +1835,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SCANS_BOUNDED =
             TEST_FUNCTIONS.register("choose_scans_bounded", () -> WorkshopChooseGameTests::choiceScansDoNotGrowWithOrders);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_INCOMPLETE_PASS =
+            TEST_FUNCTIONS.register("choose_incomplete_pass", () -> WorkshopChooseGameTests::incompletePassLooksAgainNextTick);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_TYPED_AMOUNT_CLAMPED =
             TEST_FUNCTIONS.register("board_typed_amount_clamped", () -> BoardAmountRulesGameTests::typedAmountIsClampedAndEmptyIsNoAmount);
 
@@ -2416,6 +2419,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORMULA_OSTRACON_FILLS_A_FITTING_GAP =
             TEST_FUNCTIONS.register("formula_ostracon_fills_a_fitting_gap", () -> RelicGameTests::formulaOstraconFillsAFittingGap);
+
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORMULA_OSTRACON_THAT_DOES_NOT_FIT_PROBES =
             TEST_FUNCTIONS.register("formula_ostracon_that_does_not_fit_probes", () -> RelicGameTests::formulaOstraconThatDoesNotFitProbes);
@@ -3329,6 +3333,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHOOSE_WAKES_ON_ORDER, environment, structure, 200, 0);
         registerTest(event, CHOOSE_64TH_REACHED, environment, structure, 600, 0);
         registerTest(event, CHOOSE_SCANS_BOUNDED, environment, structure, 200, 0);
+        registerTest(event, CHOOSE_INCOMPLETE_PASS, environment, structure, 200, 0);
         registerTest(event, BOARD_TYPED_AMOUNT_CLAMPED, environment, structure, 40, 0);
         registerTest(event, BOARD_CLIENT_SERVER_MAXIMUMS, environment, structure, 40, 0);
         registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);

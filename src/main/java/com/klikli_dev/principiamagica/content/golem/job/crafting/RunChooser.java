@@ -19,9 +19,11 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -65,15 +67,31 @@ public final class RunChooser {
      */
     public static final int IDLE_STAGGER_TICKS = 20;
 
+
     /**
-     * After a wake, each golem looks again within this many ticks, by golem, see {@link #wakeAll}.
+     * The most scans one workshop runs in one game tick. Further golems of the workshop look on the next tick.
      */
-    public static final int WAKE_STAGGER_TICKS = 5;
+    public static final int MAX_SCANS_PER_TICK = 2;
 
     /**
      * The position of the next scan of each golem, in the priority list. Lost on restart, which only restarts the scan at the first place.
      */
     private static final Map<UUID, Integer> CURSOR = new HashMap<>();
+
+    /**
+     * The places each golem has looked at since its last run or wake, counted across scans. A full pass is this reaching the list's size.
+     */
+    private static final Map<UUID, Integer> EXAMINED = new HashMap<>();
+
+    /**
+     * The golems whose last answer was an unfinished pass or a held-back scan: they look again on the next tick.
+     */
+    private static final Set<UUID> PENDING = new HashSet<>();
+
+    /**
+     * The game tick of each workshop's current scan count, and the count: at most {@link #MAX_SCANS_PER_TICK} scans per workshop and tick.
+     */
+    private static final Map<UUID, long[]> SCAN_SLOTS = new HashMap<>();
 
     /**
      * The game time before which an idle golem does not scan again.
@@ -111,11 +129,26 @@ public final class RunChooser {
     }
 
     /**
-     * @param choice  the run to start, empty if none can proceed now
-     * @param blocked the reason of the highest-priority blocked candidate, empty if none was tried
+     * @param choice   the run to start, empty if none can proceed now
+     * @param blocked  the reason of the highest-priority blocked candidate, empty if none was tried
+     * @param complete true if the golem has looked at every place through a full pass without a run, so it may wait before it looks again; false if
+     *                 the pass is not finished yet and the golem looks again next tick
      */
-    public record Outcome(Optional<Choice> choice, Optional<Blocked> blocked) {
-        public static final Outcome NONE = new Outcome(Optional.empty(), Optional.empty());
+    public record Outcome(Optional<Choice> choice, Optional<Blocked> blocked, boolean complete) {
+        /**
+         * Nothing to look at: the golem may wait.
+         */
+        public static final Outcome NONE = new Outcome(Optional.empty(), Optional.empty(), true);
+        /**
+         * The scan was held back this tick, see {@link #MAX_SCANS_PER_TICK}: the golem looks again next tick.
+         */
+        public static final Outcome DEFERRED = new Outcome(Optional.empty(), Optional.empty(), false);
+    }
+
+    /**
+     * The scan of one call: its outcome, the places looked at, and the places in the list.
+     */
+    private record Scan(Outcome outcome, int looked, int size) {
     }
 
     /**
@@ -161,15 +194,59 @@ public final class RunChooser {
             return idle;
         }
 
-        Outcome outcome = scan(level, golem, workplace);
+        Optional<UUID> workshop = WorkshopBoards.boardWorkshopOf(level, golem).map(Workshop::id);
+        if (workshop.isPresent() && !takeScanSlot(workshop.get(), now)) {
+            PENDING.add(id);
+            return Outcome.DEFERRED;
+        }
+
+        Scan scan = scan(level, golem, workplace);
+        int examined = EXAMINED.merge(id, scan.looked(), Integer::sum);
+        Outcome outcome = scan.outcome();
         if (outcome.choice().isPresent()) {
+            EXAMINED.remove(id);
             NEXT_SCAN.remove(id);
             IDLE.remove(id);
-        } else {
-            NEXT_SCAN.put(id, now + IDLE_WAIT_TICKS + staggerOf(id));
-            IDLE.put(id, outcome);
+            PENDING.remove(id);
+            return outcome;
         }
-        return outcome;
+
+        // A pass is complete when every place has been looked at since the last run or wake, without a run: only then the golem waits
+        boolean complete = examined >= scan.size();
+        if (complete) {
+            EXAMINED.remove(id);
+            NEXT_SCAN.put(id, now + IDLE_WAIT_TICKS + staggerOf(id));
+            IDLE.put(id, new Outcome(outcome.choice(), outcome.blocked(), true));
+            PENDING.remove(id);
+        } else {
+            NEXT_SCAN.remove(id);
+            IDLE.remove(id);
+            PENDING.add(id);
+        }
+        return new Outcome(outcome.choice(), outcome.blocked(), complete);
+    }
+
+    /**
+     * @return true if the golem's last answer was an unfinished pass or a held-back scan: the golem should look again on the next tick, not wait
+     */
+    public static boolean awaitingNextTick(UUID golem) {
+        return PENDING.contains(golem);
+    }
+
+    /**
+     * @return true if the workshop may run one more scan on the tick, and counts it; false once it has run {@link #MAX_SCANS_PER_TICK} on the tick
+     */
+    private static boolean takeScanSlot(UUID workshop, long now) {
+        long[] slot = SCAN_SLOTS.computeIfAbsent(workshop, found -> new long[]{-1, 0});
+        if (slot[0] != now) {
+            slot[0] = now;
+            slot[1] = 0;
+        }
+        if (slot[1] >= MAX_SCANS_PER_TICK) {
+            return false;
+        }
+        slot[1]++;
+        return true;
     }
 
     /**
@@ -180,24 +257,25 @@ public final class RunChooser {
     }
 
     /**
-     * Wakes the idle golems after a placed, cancelled or moved order: each looks again within {@link #WAKE_STAGGER_TICKS} ticks, by golem, so the
-     * golems do not all scan on the same tick. A golem that has not scanned yet looks at once.
+     * Wakes every golem after a change that can make a place possible: an order placed, cancelled or moved, a workshop setting, link or delivery
+     * changed, a run ended, or items delivered into storage. Every idle golem's wait ends and its pass starts again, so it looks at the next call.
+     * The workshop's scan cap, {@link #MAX_SCANS_PER_TICK}, spreads the golems that look at once over the ticks.
      */
-    public static void wakeAll(ServerLevel level) {
-        long now = level.getGameTime();
-        for (UUID id : NEXT_SCAN.keySet()) {
-            NEXT_SCAN.put(id, now + Math.floorMod(id.hashCode(), WAKE_STAGGER_TICKS));
-        }
+    public static void wakeAll() {
+        NEXT_SCAN.clear();
+        IDLE.clear();
+        EXAMINED.clear();
+        PENDING.clear();
     }
 
     /**
      * The scan itself: walks the priority list from the cursor, see the class doc.
      */
-    public static Outcome scan(ServerLevel level, GolemEntity golem, Workplace workplace) {
+    private static Scan scan(ServerLevel level, GolemEntity golem, Workplace workplace) {
         SCANS.merge(golem.getUUID(), 1L, Long::sum);
         List<Slot> slots = slots(level, golem, workplace);
         if (slots.isEmpty()) {
-            return Outcome.NONE;
+            return new Scan(Outcome.NONE, 0, 0);
         }
 
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
@@ -231,8 +309,8 @@ public final class RunChooser {
             CraftPlanner.Plan plan = CraftPlanning.plan(storage, golem, candidate.goal().container(), setup.get(), candidate.goal().crafts());
             if (plan.crafts() > 0) {
                 CURSOR.put(golem.getUUID(), next);
-                return new Outcome(Optional.of(new Choice(candidate.source().tablet(), candidate.goal().purpose(), candidate.goal().container(),
-                        plan.crafts())), Optional.empty());
+                return new Scan(new Outcome(Optional.of(new Choice(candidate.source().tablet(), candidate.goal().purpose(),
+                        candidate.goal().container(), plan.crafts())), Optional.empty(), true), looked, size);
             }
 
             if (index < bestIndex) {
@@ -243,7 +321,7 @@ public final class RunChooser {
         }
 
         CURSOR.put(golem.getUUID(), next);
-        return new Outcome(Optional.empty(), Optional.ofNullable(best));
+        return new Scan(new Outcome(Optional.empty(), Optional.ofNullable(best), true), looked, size);
     }
 
     /**

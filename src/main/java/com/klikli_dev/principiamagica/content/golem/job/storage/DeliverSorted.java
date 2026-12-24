@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -198,6 +199,8 @@ public class DeliverSorted extends MoveToAndInteract {
         }
 
         if (moved > 0) {
+            // Items that reached storage can be a place's ingredients or stock now: the golems of the workshop look again
+            RunChooser.wakeAll();
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_PAUSE.value(), PAUSE_TICKS);
         } else {
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value(), IDLE_COOLDOWN_TICKS);

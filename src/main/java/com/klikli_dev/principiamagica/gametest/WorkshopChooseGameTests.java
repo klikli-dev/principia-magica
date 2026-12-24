@@ -72,20 +72,40 @@ public class WorkshopChooseGameTests {
     }
 
     /**
-     * An idle golem with nothing to do scans for a run only now and then, not on every tick: over 40 ticks of calls it scans at most three times.
+     * An idle golem with nothing to do scans in bursts: one burst is one pass over its places, one scan per tick while the pass is unfinished. A
+     * finished pass waits at least {@link RunChooser#IDLE_WAIT_TICKS} before the next burst, so over 40 ticks there are at most two bursts, and the
+     * second one starts only after that wait.
      */
     public static void idleGolemWaitsBeforeNextScan(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(), CraftingGameTests.torchTablet(helper));
         ServerLevel level = helper.getLevel();
         Workplace place = golem.getWorkplace(level).orElseThrow();
+        long[] counts = new long[41];
+        long base = RunChooser.scanCount(golem.getUUID());
         for (int tick = 1; tick <= 40; tick++) {
-            helper.runAfterDelay(tick, () -> RunChooser.choose(level, golem, place));
+            int at = tick;
+            helper.runAfterDelay(tick, () -> {
+                RunChooser.choose(level, golem, place);
+                counts[at] = RunChooser.scanCount(golem.getUUID());
+            });
         }
-        long before = RunChooser.scanCount(golem.getUUID());
         helper.runAfterDelay(42, () -> {
-            long scans = RunChooser.scanCount(golem.getUUID()) - before;
-            helper.assertTrue(scans <= 3, "An idle golem scans at most three times in 40 ticks, it scanned " + scans);
+            List<Integer> bursts = new ArrayList<>();
+            boolean inBurst = false;
+            for (int tick = 1; tick <= 40; tick++) {
+                long previous = tick == 1 ? base : counts[tick - 1];
+                boolean scanned = counts[tick] != previous;
+                if (scanned && !inBurst) {
+                    bursts.add(tick);
+                }
+                inBurst = scanned;
+            }
+            helper.assertTrue(bursts.size() <= 2, "An idle golem scans in at most two bursts in 40 ticks, its bursts start at " + bursts);
+            if (bursts.size() == 2) {
+                helper.assertTrue(bursts.get(1) - bursts.get(0) >= RunChooser.IDLE_WAIT_TICKS,
+                        "The second burst comes after the idle wait, its bursts start at " + bursts);
+            }
             helper.succeed();
         });
     }
@@ -103,15 +123,15 @@ public class WorkshopChooseGameTests {
 
         WorkshopOrders.place(connected.level(), connected.workshop(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
         AtomicBoolean chosen = new AtomicBoolean();
-        for (int tick = 1; tick <= RunChooser.WAKE_STAGGER_TICKS + 1; tick++) {
+        for (int tick = 1; tick <= 2; tick++) {
             helper.runAfterDelay(tick, () -> {
                 if (choose(connected).choice().isPresent()) {
                     chosen.set(true);
                 }
             });
         }
-        helper.runAfterDelay(RunChooser.WAKE_STAGGER_TICKS + 2, () -> {
-            helper.assertTrue(chosen.get(), "The order placed while the golem idles is chosen within " + RunChooser.WAKE_STAGGER_TICKS + " ticks");
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(chosen.get(), "The order placed while the golem idles is chosen within 2 ticks");
             helper.succeed();
         });
     }
@@ -159,6 +179,38 @@ public class WorkshopChooseGameTests {
 
         helper.assertTrue(scans64 == scans16, "A choice scans the containers as often with 64 orders as with 16: " + scans64 + " against " + scans16);
         helper.succeed();
+    }
+
+    /**
+     * A pass that stops at the place limit is not a finished pass, so the golem does not wait: with 40 blocked stick orders before a torch order, the
+     * torch order is chosen within a few ticks, not after the idle wait that a finished pass would bring.
+     */
+    public static void incompletePassLooksAgainNextTick(GameTestHelper helper) {
+        Connected connected = connect(helper);
+        WorkshopLinkGameTests.placeShelf(helper, SHELF_POS);
+        helper.assertTrue(WorkshopBoards.togglePart(connected.owner(), connected.level(), connected.board(), helper.absolutePos(SHELF_POS),
+                connected.golem()) == WorkshopBoards.PartResult.LINKED, "The shelf links");
+        TabletShelfBlockEntity shelf = (TabletShelfBlockEntity) connected.level().getBlockEntity(helper.absolutePos(SHELF_POS));
+        shelf.addTablet(CraftingGameTests.tablet(helper, Items.OAK_PLANKS, null, null, Items.OAK_PLANKS, null, null, null, null, null));
+
+        // No planks in storage: the sticks are blocked, and there are more of them than one scan looks at
+        for (int i = 0; i < 40; i++) {
+            WorkshopOrders.place(connected.level(), connected.workshop(), new ItemStack(Items.STICK), 4, Optional.empty(), Optional.empty());
+        }
+        WorkshopOrders.place(connected.level(), connected.workshop(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+
+        AtomicBoolean chosen = new AtomicBoolean();
+        for (int tick = 1; tick <= 8; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                if (choose(connected).choice().isPresent()) {
+                    chosen.set(true);
+                }
+            });
+        }
+        helper.runAfterDelay(9, () -> {
+            helper.assertTrue(chosen.get(), "The torch order past the first 40 blocked sticks is chosen within 8 ticks, not after an idle wait");
+            helper.succeed();
+        });
     }
 
     private static long scansOfOneChoice(Connected connected) {
