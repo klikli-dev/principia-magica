@@ -122,9 +122,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     private @Nullable UUID listedMember;
     /**
-     * The wake epoch of the last tick, see {@link RunChooser#wakeEpoch()}.
+     * The wake scope of the last tick, with its number, see {@link RunChooser#scope}.
      */
-    private long seenWakeEpoch;
+    private RunChooser.Scope seenWakeScope;
     /**
      * The Recipe Tablet in the golem's tablet slot, a stack of one, or empty. Server state, saved with the golem, not synced. It is not carried
      * in the hand, the back or the extra stacks, so it never competes with the storage job.
@@ -212,9 +212,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             // A change of a workshop wakes the idle golems. A gather cooldown that an earlier idle pass set would otherwise hold this golem back
             // for up to 40 ticks, so the wake ends it too.
             if (this.level() instanceof ServerLevel serverLevel) {
-                long epoch = RunChooser.scopeEpoch(serverLevel, this);
-                if (this.seenWakeEpoch != epoch) {
-                    this.seenWakeEpoch = epoch;
+                RunChooser.Scope scope = RunChooser.scope(serverLevel, this);
+                if (!scope.equals(this.seenWakeScope)) {
+                    this.seenWakeScope = scope;
                     this.getBrain().eraseMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value());
                 }
             }

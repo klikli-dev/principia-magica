@@ -1925,6 +1925,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_FULL_NO_ROOM =
             TEST_FUNCTIONS.register("delivery_full_container_no_room", () -> CraftDeliveryGameTests::deliveryIntoFullContainerIsNoRoom);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SCOPE_CHANGE_WAKES =
+            TEST_FUNCTIONS.register("choose_scope_change_wakes", () -> WorkshopChooseGameTests::scopeChangeCountsAsAWake);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANCEL_RETURNS_EVERYTHING =
             TEST_FUNCTIONS.register("cancel_returns_everything", () -> WorkshopChooseGameTests::cancelReturnsEverythingExactly);
 
@@ -3435,6 +3438,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DELIVERY_SETTLING, environment, structure, 40, 0);
         registerTest(event, DELIVERY_WITH_ROOM, environment, structure, 40, 0);
         registerTest(event, DELIVERY_FULL_NO_ROOM, environment, structure, 40, 0);
+        registerTest(event, CHOOSE_SCOPE_CHANGE_WAKES, environment, structure, 200, 0);
         registerTest(event, AUTO_SEAL_MOVES_DELIVERY, environment, structure, 900, 0);
         registerTest(event, AUTO_SEAL_RETURNS_TO_STORAGE, environment, structure, 900, 0);
         registerTest(event, STYLUS_PART_LINKS, environment, structure, 120, 0);

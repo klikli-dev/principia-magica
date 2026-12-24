@@ -121,7 +121,7 @@ public class WorkshopChooseGameTests {
 
     /**
      * An order placed while the golem idles is chosen within a few ticks: the placement wakes the idle golem, which looks again within the wake
-     * stagger, see {@link RunChooser#wakeAll}.
+     * stagger, see {@link RunChooser#wakeWorkshop}.
      */
     public static void placedOrderWakesIdleGolem(GameTestHelper helper) {
         Connected connected = connect(helper);
@@ -435,6 +435,33 @@ public class WorkshopChooseGameTests {
         RunChooser.wakeScope(level, alone);
         RunChooser.choose(level, alone, place);
         helper.assertTrue(RunChooser.scanCount(alone.getUUID()) == aloneIdle + 1, "A golem without a workshop is woken by its own wake");
+        helper.succeed();
+    }
+
+    /**
+     * A golem that changes its scope is woken, even when its own number and the workshop's number are equal: the scope and the number are compared
+     * together. The golem idles alone, its own number is raised to the workshop's, then it joins the workshop and must scan at once.
+     */
+    public static void scopeChangeCountsAsAWake(GameTestHelper helper) {
+        Connected connected = connect(helper);
+        ServerLevel level = connected.level();
+        GolemEntity alone = CraftingGameTests.craftingGolem(helper, ALONE_GOLEM_POS, List.of(), CraftingGameTests.torchTablet(helper));
+        alone.setOwnerUUID(connected.owner().getUUID());
+        RunChooser.choose(level, alone, alone.getWorkplace(level).orElseThrow());
+        long workshopNumber = RunChooser.scope(level, connected.golem()).number();
+        while (RunChooser.scope(level, alone).number() < workshopNumber) {
+            RunChooser.wakeScope(level, alone);
+        }
+        helper.assertTrue(RunChooser.scope(level, alone).number() == workshopNumber,
+                "The golem's own number is raised to the workshop's: both are " + workshopNumber);
+        RunChooser.choose(level, alone, alone.getWorkplace(level).orElseThrow());
+        long idle = RunChooser.scanCount(alone.getUUID());
+
+        helper.assertTrue(WorkshopBoards.connect(connected.owner(), level, connected.board(), alone) == WorkshopBoards.ConnectResult.CONNECTED,
+                "The golem joins the workshop");
+        RunChooser.choose(level, alone, alone.getWorkplace(level).orElseThrow());
+        helper.assertTrue(RunChooser.scanCount(alone.getUUID()) == idle + 1,
+                "A change of scope counts as a wake: the golem scans at once, its scans are " + RunChooser.scanCount(alone.getUUID()) + " against " + idle);
         helper.succeed();
     }
 

@@ -103,11 +103,11 @@ public final class RunChooser {
          */
         private Outcome idle;
         /**
-         * The wake epoch of the golem's scope the golem last saw.
+         * The scope the golem last saw, with its wake number: a change of the scope, or of its number, is a wake.
          */
-        private long seenEpoch;
+        private Scope seenScope;
         /**
-         * The wake epoch of the golem alone, used when it has no workshop.
+         * The wake number of the golem alone, used when it has no workshop.
          */
         private long ownEpoch;
         /**
@@ -143,6 +143,16 @@ public final class RunChooser {
      * @param crafts   how many crafts the run makes
      */
     public record Choice(TabletRecipe tablet, CraftPurpose purpose, StorageContainer target, int crafts) {
+    }
+
+    /**
+     * A scope of wakes, with the wake number it is at. A golem keeps the scope and the number together, so a golem that changes its scope is woken
+     * even when the two scopes' numbers are equal.
+     *
+     * @param owner  the workshop's id, or the golem's own id if it has no workshop
+     * @param number the scope's wake number, which grows with every wake of the scope
+     */
+    public record Scope(UUID owner, long number) {
     }
 
     /**
@@ -224,9 +234,9 @@ public final class RunChooser {
         GolemState state = GOLEMS.computeIfAbsent(id, found -> new GolemState());
 
         // A wake of the golem's scope ends its wait. During a pass that is not finished, the pass goes on and remembers the wake.
-        long epoch = scopeEpoch(level, golem);
-        if (state.seenEpoch != epoch) {
-            state.seenEpoch = epoch;
+        Scope scope = scope(level, golem);
+        if (!scope.equals(state.seenScope)) {
+            state.seenScope = scope;
             state.nextScan = -1;
             state.idle = null;
             if (state.examined > 0) {
@@ -295,14 +305,15 @@ public final class RunChooser {
     }
 
     /**
-     * @return the wake epoch the golem's scope is at: its workshop's if it has one, else its own. A golem compares it with the one it last saw.
+     * @return the golem's scope with the wake number it is at: its workshop's if it has one, else its own. A golem compares it with the one it last
+     * saw, as a whole, so a change of scope is a wake whatever the numbers are.
      */
-    public static long scopeEpoch(ServerLevel level, GolemEntity golem) {
+    public static Scope scope(ServerLevel level, GolemEntity golem) {
         Optional<UUID> workshop = WorkshopBoards.boardWorkshopOf(level, golem).map(Workshop::id);
         if (workshop.isPresent()) {
-            return WORKSHOPS.computeIfAbsent(workshop.get(), found -> new WorkshopState()).epoch;
+            return new Scope(workshop.get(), WORKSHOPS.computeIfAbsent(workshop.get(), found -> new WorkshopState()).epoch);
         }
-        return GOLEMS.computeIfAbsent(golem.getUUID(), found -> new GolemState()).ownEpoch;
+        return new Scope(golem.getUUID(), GOLEMS.computeIfAbsent(golem.getUUID(), found -> new GolemState()).ownEpoch);
     }
 
     /**
