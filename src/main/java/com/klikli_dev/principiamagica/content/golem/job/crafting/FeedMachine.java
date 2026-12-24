@@ -28,8 +28,9 @@ import java.util.Optional;
  * The crafts become a batch of the machine at once, in the same step that gives them up from the run: the claim goes from the golem to the batch,
  * see {@link MachineBatch}. A run with crafts left goes back to gathering for them, and a run that is fed in full ends, so the golem is free.
  * <p>
- * A machine with a batch already runs no second one, and a machine whose input does not take a craft is not fed: the golem waits, the run keeps its
- * pouch. The golem never puts fuel into a machine, see {@link MachineBatches#feed}.
+ * A machine is free for the golem only if it has no batch, its output is empty, it takes one craft now, and no other golem reserved it, see
+ * {@link MachineBatches#freeMachine}. The golem reserves the machine it walks to. A golem that finds no free machine for about 10 seconds ends its run,
+ * and its pouch goes back to storage, so it can do other work. The golem never puts fuel into a machine, see {@link MachineBatches#feed}.
  */
 public class FeedMachine extends MoveToAndInteract {
 
@@ -53,17 +54,23 @@ public class FeedMachine extends MoveToAndInteract {
     }
 
     /**
-     * The machine of a run that is ready to feed: a machine run in the craft stage with whole crafts left and their ingredients in the pouch, and a
-     * free machine of its block in the golem's workshop.
+     * The machine of a run that is ready to feed: a free machine of its block in the golem's workshop, reserved for the golem now.
      */
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
         Optional<MachineRecipe> machine = feedable(level, golem);
         if (machine.isEmpty()) {
+            MachineBatches.release(golem.getUUID());
             return Optional.empty();
         }
 
-        return WorkshopBoards.boardWorkshopOf(level, golem).flatMap(workshop -> MachineBatches.freeMachine(level, workshop, machine.get()));
+        Optional<BlockPos> free = WorkshopBoards.boardWorkshopOf(level, golem)
+                .flatMap(workshop -> MachineBatches.freeMachine(level, workshop, machine.get(), golem.getUUID()));
+        if (free.isPresent()) {
+            MachineBatches.clearWait(golem.getUUID());
+            MachineBatches.reserve(level, free.get(), golem.getUUID());
+        }
+        return free;
     }
 
     /**
@@ -79,14 +86,25 @@ public class FeedMachine extends MoveToAndInteract {
         return CraftPlanning.shortfall(level, golem, run.withCrafts(1)).achievable() > 0 ? Optional.of(machine) : Optional.empty();
     }
 
+    /**
+     * @return the marked machine of the golem's workshop at the position, if it is one
+     */
+    private static Optional<Machine> machineAt(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        return WorkshopBoards.boardWorkshopOf(level, golem).flatMap(workshop -> workshop.partAt(pos)).flatMap(WorkshopPart::machine);
+    }
+
     @Override
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        return feedable(level, golem).isPresent() && level.isLoaded(pos) && Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos)).isEmpty();
+        Optional<Machine> machine = machineAt(level, golem, pos);
+        return feedable(level, golem).isPresent() && level.isLoaded(pos) && machine.isPresent()
+                && Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos)).isEmpty()
+                && !MachineBatches.reservedByOther(level, GlobalPos.of(level.dimension(), pos), golem.getUUID())
+                && MachineBatches.outputCount(level, pos, machine.get()) == 0;
     }
 
     /**
      * Feeds the machine: the whole crafts the pouch and the machine take go in, in one step, with the batch that owes them. The run keeps the crafts
-     * that did not go in, and goes back to gathering for them.
+     * that did not go in, and goes back to gathering for them. The reservation ends with the feed.
      */
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
@@ -96,22 +114,22 @@ public class FeedMachine extends MoveToAndInteract {
         }
 
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-        Optional<WorkshopPart> part = workshop.flatMap(found -> found.partAt(pos)).filter(found -> found.machine().isPresent());
-        if (workshop.isEmpty() || part.isEmpty()) {
+        Optional<Machine> machine = machineAt(level, golem, pos);
+        if (workshop.isEmpty() || machine.isEmpty() || Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos)).isPresent()
+                || MachineBatches.outputCount(level, pos, machine.get()) > 0) {
             return;
         }
 
-        Machine machine = part.get().machine().get();
-        int before = MachineBatches.outputOf(level, pos, machine, recipe.result());
-        int fed = MachineBatches.feed(level, pos, machine, recipe, golem.getPouch(), run.crafts());
+        int fed = MachineBatches.feed(level, pos, machine.get(), recipe, golem.getPouch(), run.crafts());
         if (fed == 0) {
-            // The input takes no craft now: the run keeps its pouch and tries again on the next scan of this behaviour
+            // The input takes no craft now: the run keeps its pouch and waits for a machine, see onNoTarget
             return;
         }
 
         // The claim changes hands in this step: the run gives up the fed crafts, and the batch takes them
         Workshops.of(level).putBatch(MachineBatch.started(workshop.get().id(), GlobalPos.of(level.dimension(), pos), run.purpose(),
-                MachineBatches.batchRecipe(level, recipe), fed, before));
+                MachineBatches.batchRecipe(level, recipe), fed));
+        MachineBatches.release(golem.getUUID());
         int left = run.crafts() - fed;
         if (left <= 0) {
             golem.endCraftRun();
@@ -122,10 +140,19 @@ public class FeedMachine extends MoveToAndInteract {
     }
 
     /**
-     * Nothing to feed now: the run waits with its pouch. This behaviour has no cooldown of its own: the gathering of the same run and the other
-     * behaviours must not be held back by it, so it is only asked again on the next scan.
+     * No free machine now: the run waits with its pouch. A golem that has waited {@link MachineBatches#NO_MACHINE_TICKS} ends its run, so it can do other
+     * work; the pouch goes back to storage with the leftovers.
      */
     @Override
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
+        if (feedable(level, golem).isEmpty()) {
+            return;
+        }
+
+        if (MachineBatches.waitedTooLong(level, golem.getUUID())) {
+            MachineBatches.release(golem.getUUID());
+            golem.endCraftRun();
+            golem.syncCraftClaim();
+        }
     }
 }

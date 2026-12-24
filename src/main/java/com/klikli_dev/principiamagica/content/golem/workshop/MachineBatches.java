@@ -15,6 +15,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -27,7 +29,9 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,8 +45,9 @@ import java.util.UUID;
  * Every side of the role is tried, and a handler that two sides share is used once. The machine's item capability is read per side, so a machine is
  * never a storage container, see {@link ContainerAccess}.
  * <p>
- * The poll runs once per server tick, and looks at a machine once every {@link #POLL_TICKS} ticks, staggered per machine, while its chunk is loaded.
- * It never loads a chunk.
+ * A golem that works on a machine reserves it, see {@link #reserve}: one golem at a time walks to a machine, and a machine is only chosen if it
+ * takes a craft now, see {@link #freeMachine}. The poll runs once per server tick, and looks at a machine once every {@link #POLL_TICKS} ticks,
+ * staggered per machine, while its chunk is loaded. It never loads a chunk.
  */
 public final class MachineBatches {
 
@@ -50,6 +55,11 @@ public final class MachineBatches {
      * The ticks between two looks at a machine while its batch runs: about once a second.
      */
     public static final int POLL_TICKS = 20;
+
+    /**
+     * The ticks a golem may wait for a free machine with its ingredients in the pouch, about 10 seconds, before it ends its run.
+     */
+    public static final long NO_MACHINE_TICKS = 200L;
 
     /**
      * The vanilla cooking time is multiplied by this to give a batch its time limit without new output.
@@ -60,6 +70,16 @@ public final class MachineBatches {
      * The least time limit, in seconds, a vanilla cooking recipe gives a batch.
      */
     public static final int VANILLA_MIN_SECONDS = 30;
+
+    /**
+     * The machine each golem reserved. A reservation ends when the golem releases it, or when the golem is gone; see {@link #reservedByOther}.
+     */
+    private static final Map<GlobalPos, UUID> RESERVED = new HashMap<>();
+
+    /**
+     * The tick each golem started waiting for a free machine, see {@link #waitedTooLong}.
+     */
+    private static final Map<UUID, Long> WAITING_SINCE = new HashMap<>();
 
     private MachineBatches() {
     }
@@ -93,10 +113,13 @@ public final class MachineBatches {
     }
 
     /**
-     * @return the machine of the workshop that a golem may feed a batch of the recipe into now: a marked machine of the recipe's block, the tied one
-     * if the recipe names one, that is loaded and runs no batch. Empty if there is none.
+     * The machine of the workshop that the golem may feed a batch of the recipe into now: a marked machine of the recipe's block, the tied one if the
+     * recipe names one, that is loaded, runs no batch, has an empty output, is not reserved by another golem, and takes one craft of the recipe now.
+     * Empty if there is none.
+     *
+     * @param golem the golem that asks; its own reservation does not count against a machine
      */
-    public static Optional<BlockPos> freeMachine(ServerLevel level, Workshop workshop, MachineRecipe recipe) {
+    public static Optional<BlockPos> freeMachine(ServerLevel level, Workshop workshop, MachineRecipe recipe, UUID golem) {
         for (WorkshopPart part : workshop.parts()) {
             if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || !part.machine().get().block().equals(recipe.block())) {
                 continue;
@@ -106,11 +129,84 @@ public final class MachineBatches {
                 continue;
             }
 
-            if (level.isLoaded(part.pos()) && Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), part.pos())).isEmpty()) {
-                return Optional.of(part.pos().immutable());
+            BlockPos pos = part.pos();
+            GlobalPos key = GlobalPos.of(level.dimension(), pos);
+            if (!level.isLoaded(pos) || Workshops.of(level).batchAt(key).isPresent() || reservedByOther(level, key, golem)) {
+                continue;
+            }
+
+            Machine machine = part.machine().get();
+            if (outputCount(level, pos, machine) == 0 && acceptsOneCraft(level, pos, machine, recipe)) {
+                return Optional.of(pos.immutable());
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Reserves the machine for the golem: until the golem releases it, no other golem walks to it.
+     */
+    public static void reserve(ServerLevel level, BlockPos machine, UUID golem) {
+        RESERVED.put(GlobalPos.of(level.dimension(), machine), golem);
+    }
+
+    /**
+     * Drops the reservation of the machine, whoever holds it. Used when a machine is gone, see the tests that reuse their areas.
+     */
+    public static void unreserve(GlobalPos machine) {
+        RESERVED.remove(machine);
+    }
+
+    /**
+     * @return true if another golem holds a reservation on the machine, and that golem is still in the level. A reservation of a golem that is gone is
+     * dropped here.
+     */
+    public static boolean reservedByOther(ServerLevel level, GlobalPos machine, UUID golem) {
+        UUID holder = RESERVED.get(machine);
+        if (holder == null || holder.equals(golem)) {
+            return false;
+        }
+
+        Entity entity = level.getEntity(holder);
+        if (entity != null && entity.isAlive()) {
+            return true;
+        }
+
+        RESERVED.remove(machine);
+        return false;
+    }
+
+    /**
+     * Releases every reservation of the golem: when its run ends, or it is removed.
+     */
+    public static void release(UUID golem) {
+        RESERVED.values().removeIf(golem::equals);
+        WAITING_SINCE.remove(golem);
+    }
+
+    /**
+     * Records that the golem waits for a free machine now, and tells whether it has waited the {@link #NO_MACHINE_TICKS} or more. A golem that waited
+     * too long ends its run, see {@link #clearWait}.
+     */
+    public static boolean waitedTooLong(ServerLevel level, UUID golem) {
+        long now = level.getGameTime();
+        long since = WAITING_SINCE.computeIfAbsent(golem, found -> now);
+        return now - since >= NO_MACHINE_TICKS;
+    }
+
+    /**
+     * Ends the golem's wait: it found a machine, or it has no run to wait with.
+     */
+    public static void clearWait(UUID golem) {
+        WAITING_SINCE.remove(golem);
+    }
+
+    /**
+     * Forgets all reservations and waits, when the server stops.
+     */
+    public static void forgetAll() {
+        RESERVED.clear();
+        WAITING_SINCE.clear();
     }
 
     /**
@@ -144,18 +240,83 @@ public final class MachineBatches {
     }
 
     /**
-     * @return how many results of the kind the machine's output holds, over the output handlers, see {@link #handlersOf}
+     * @return how many items the output side lets out of the slot right now: a furnace's bottom side shows its fuel slot, but lets no coal out of it,
+     * so the fuel is not the machine's output. Nothing is taken: the extract is simulated and rolled back.
+     */
+    private static int extractable(ResourceHandler<ItemResource> output, int slot) {
+        ItemResource resource = output.getResource(slot);
+        if (resource.isEmpty()) {
+            return 0;
+        }
+
+        try (Transaction transaction = Transaction.openRoot()) {
+            return output.extract(slot, resource, output.getAmountAsInt(slot), transaction);
+        }
+    }
+
+    /**
+     * @return how many items the machine's output lets out, of any kind
+     */
+    public static int outputCount(ServerLevel level, BlockPos machine, Machine data) {
+        int count = 0;
+        for (ResourceHandler<ItemResource> output : handlersOf(level, machine, data, MachineSide.OUTPUT)) {
+            for (int slot = 0; slot < output.size(); slot++) {
+                count += extractable(output, slot);
+            }
+        }
+        return count;
+    }
+
+    /**
+     * @return true if one of the machine's output slots holds as many items as the item's stack can: the output has no room for another item of it
+     */
+    public static boolean outputFull(ServerLevel level, BlockPos machine, Machine data) {
+        for (ResourceHandler<ItemResource> output : handlersOf(level, machine, data, MachineSide.OUTPUT)) {
+            for (int slot = 0; slot < output.size(); slot++) {
+                ItemResource resource = output.getResource(slot);
+                if (!resource.isEmpty() && extractable(output, slot) >= resource.toStack().getMaxStackSize()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return how many results of the kind the machine's output lets out, over the output handlers, see {@link #handlersOf}
      */
     public static int outputOf(ServerLevel level, BlockPos machine, Machine data, ItemStack result) {
         int count = 0;
         for (ResourceHandler<ItemResource> output : handlersOf(level, machine, data, MachineSide.OUTPUT)) {
             for (int slot = 0; slot < output.size(); slot++) {
                 if (ItemStack.isSameItemSameComponents(output.getResource(slot).toStack(), result)) {
-                    count += output.getAmountAsInt(slot);
+                    count += extractable(output, slot);
                 }
             }
         }
         return count;
+    }
+
+    /**
+     * @return true if one craft of the recipe goes into one of the machine's input sides now. Nothing is kept: the insert is rolled back.
+     */
+    static boolean acceptsOneCraft(ServerLevel level, BlockPos machine, Machine data, MachineRecipe recipe) {
+        List<Need> needs = needsOf(recipe, 1);
+        for (ResourceHandler<ItemResource> input : handlersOf(level, machine, data, MachineSide.INPUT)) {
+            try (Transaction transaction = Transaction.openRoot()) {
+                boolean all = true;
+                for (Need need : needs) {
+                    if (input.insert(ItemResource.of(need.kind()), need.amount(), transaction) < need.amount()) {
+                        all = false;
+                        break;
+                    }
+                }
+                if (all) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -254,53 +415,83 @@ public final class MachineBatches {
     }
 
     /**
-     * Takes the results of the batch out of the machine's output into the pouch: as many as the batch still owes, as the pouch has room for. Other
-     * items stay where they are.
+     * What emptying a machine's output moved: the results of the batch, which count against its claim, and the other items, which go to storage and
+     * never count.
      *
-     * @param limit how many results the batch still owes
-     * @return how many results went into the pouch
+     * @param results how many results of the batch went into the pouch
+     * @param others  how many other items went into the pouch
      */
-    public static int collect(ServerLevel level, BlockPos machine, Machine data, ItemStack result, int limit, CraftPouch pouch) {
-        int want = Math.min(limit, pouch.room(result));
-        int moved = 0;
-        for (ResourceHandler<ItemResource> output : handlersOf(level, machine, data, MachineSide.OUTPUT)) {
-            try (Transaction transaction = Transaction.openRoot()) {
-                int here = 0;
-                for (int slot = 0; slot < output.size() && moved + here < want; slot++) {
-                    ItemResource resource = output.getResource(slot);
-                    if (!ItemStack.isSameItemSameComponents(resource.toStack(), result)) {
-                        continue;
-                    }
+    public record Emptied(int results, int others) {
+    }
 
-                    int take = Math.min(output.getAmountAsInt(slot), want - moved - here);
-                    here += output.extract(slot, resource, take, transaction);
+    /**
+     * Takes the output of the machine into the pouch, as far as the pouch has room: the results of the batch up to {@code resultLimit}, which is what
+     * the batch still owes, and every other item, by-products and any results beyond the limit. An item the pouch has no room for stays in the machine,
+     * and the machine is not free until it is gone.
+     *
+     * @param result      the batch's result, or empty for an idle machine, whose output is emptied with no results counted
+     * @param resultLimit how many results of the batch may be taken and counted
+     */
+    public static Emptied empty(ServerLevel level, BlockPos machine, Machine data, Optional<ItemStack> result, int resultLimit, CraftPouch pouch) {
+        int resultsLeft = Math.max(0, resultLimit);
+        int results = 0;
+        int others = 0;
+        for (ResourceHandler<ItemResource> output : handlersOf(level, machine, data, MachineSide.OUTPUT)) {
+            for (int slot = 0; slot < output.size(); slot++) {
+                ItemResource resource = output.getResource(slot);
+                if (resource.isEmpty()) {
+                    continue;
                 }
-                transaction.commit();
-                moved += here;
+
+                ItemStack stack = resource.toStack();
+                boolean counted = result.isPresent() && resultsLeft > 0 && ItemStack.isSameItemSameComponents(stack, result.get());
+                int take = Math.min(output.getAmountAsInt(slot), pouch.room(stack));
+                if (counted) {
+                    take = Math.min(take, resultsLeft);
+                }
+                if (take <= 0) {
+                    continue;
+                }
+
+                try (Transaction transaction = Transaction.openRoot()) {
+                    int extracted = output.extract(slot, resource, take, transaction);
+                    int inserted = extracted > 0 ? pouch.insert(stack.copyWithCount(extracted)) : 0;
+                    if (inserted == extracted && extracted > 0) {
+                        transaction.commit();
+                        if (counted) {
+                            results += extracted;
+                            resultsLeft -= extracted;
+                        } else {
+                            others += extracted;
+                        }
+                    } else if (inserted > 0) {
+                        pouch.removeKind(stack, inserted);
+                    }
+                }
             }
         }
-
-        if (moved > 0) {
-            pouch.insert(result.copyWithCount(moved));
-        }
-        return moved;
+        return new Emptied(results, others);
     }
 
     /**
-     * The result of clearing a batch: how many of the batch's inputs the machine gave back, which were dropped at the machine, and how many results of
-     * the batch stay in the machine's output.
+     * The result of clearing a batch: how many of the batch's inputs were taken out and given to the player, how many results of the batch were taken
+     * out, and how many items stay in the machine's output.
      *
      * @param inputsTaken   the inputs taken out of the machine
-     * @param resultsInside the results of the batch that stay in the machine
+     * @param resultsTaken  the results of the batch taken out, up to what it owed
+     * @param staysInside   the items the machine's output still holds
      */
-    public record Cleared(int inputsTaken, int resultsInside) {
+    public record Cleared(int inputsTaken, int resultsTaken, int staysInside) {
     }
 
     /**
-     * Clears the batch of the machine: it ends, its claim is freed at once, and the inputs the machine gives back are taken out and dropped at the
-     * machine. The results that stay inside are reported, not taken. Does nothing if no batch runs there.
+     * Clears the batch of the machine: it ends, its claim is freed at once. The inputs it put in, up to what the crafts need, and the results it still
+     * owes are taken out and given to the player, the rest of the inventory's overflow is dropped at the player. By-products stay in the machine and are
+     * reported. The caller checks the player's rights, see {@code WorkshopBoardActions}.
+     *
+     * @return the outcome, or empty if no batch runs there
      */
-    public static Optional<Cleared> clear(ServerLevel level, BlockPos machine) {
+    public static Optional<Cleared> clear(ServerLevel level, BlockPos machine, Player player) {
         Workshops data = Workshops.of(level);
         GlobalPos key = GlobalPos.of(level.dimension(), machine);
         Optional<MachineBatch> batch = data.batchAt(key);
@@ -311,32 +502,52 @@ public final class MachineBatches {
         data.removeBatch(key);
         Optional<Machine> marked = data.get(batch.get().workshop()).flatMap(workshop -> workshop.partAt(machine)).flatMap(WorkshopPart::machine);
         if (marked.isEmpty()) {
-            return Optional.of(new Cleared(0, 0));
+            return Optional.of(new Cleared(0, 0, 0));
         }
 
-        int taken = 0;
-        for (ResourceHandler<ItemResource> input : handlersOf(level, machine, marked.get(), MachineSide.INPUT)) {
-            for (int slot = 0; slot < input.size(); slot++) {
-                ItemResource resource = input.getResource(slot);
-                if (resource.toStack().isEmpty()) {
+        int inputs = 0;
+        for (Need need : needsOf(batch.get().recipe(), batch.get().crafts())) {
+            inputs += takeFrom(level, machine, marked.get(), MachineSide.INPUT, need.kind(), need.amount(), player);
+        }
+        int results = takeFrom(level, machine, marked.get(), MachineSide.OUTPUT, batch.get().recipe().result(), batch.get().claim(), player);
+        return Optional.of(new Cleared(inputs, results, outputCount(level, machine, marked.get())));
+    }
+
+    /**
+     * Takes up to the amount of the kind out of the machine's sides with the role, and gives it to the player.
+     *
+     * @return how many were taken
+     */
+    private static int takeFrom(ServerLevel level, BlockPos machine, Machine data, MachineSide role, ItemStack kind, int amount, Player player) {
+        int left = amount;
+        for (ResourceHandler<ItemResource> handler : handlersOf(level, machine, data, role)) {
+            for (int slot = 0; slot < handler.size() && left > 0; slot++) {
+                ItemResource resource = handler.getResource(slot);
+                if (resource.isEmpty() || !ItemStack.isSameItemSameComponents(resource.toStack(), kind)) {
                     continue;
                 }
 
-                int amount = input.getAmountAsInt(slot);
+                int take = Math.min(handler.getAmountAsInt(slot), left);
                 try (Transaction transaction = Transaction.openRoot()) {
-                    int extracted = input.extract(slot, resource, amount, transaction);
+                    int extracted = handler.extract(slot, resource, take, transaction);
                     transaction.commit();
-                    if (extracted > 0) {
-                        Containers.dropItemStack(level, machine.getX() + 0.5, machine.getY() + 1.0, machine.getZ() + 0.5,
-                                resource.toStack().copyWithCount(extracted));
-                        taken += extracted;
-                    }
+                    left -= extracted;
+                    giveTo(player, resource.toStack().copyWithCount(extracted));
                 }
             }
         }
+        return amount - left;
+    }
 
-        int inside = outputOf(level, machine, marked.get(), batch.get().recipe().result());
-        return Optional.of(new Cleared(taken, inside));
+    /**
+     * Gives the stack to the player's inventory, and drops what does not fit at the player.
+     */
+    private static void giveTo(Player player, ItemStack stack) {
+        ItemStack rest = stack.copy();
+        player.getInventory().add(rest);
+        if (!rest.isEmpty()) {
+            player.drop(rest, false);
+        }
     }
 
     /**

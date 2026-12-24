@@ -448,6 +448,7 @@ public final class RunChooser {
     public static void forgetAll() {
         GOLEMS.clear();
         WORKSHOPS.clear();
+        MachineBatches.forgetAll();
     }
 
     /**
@@ -536,7 +537,7 @@ public final class RunChooser {
      */
     private static Optional<Choice> machineChoice(ServerLevel level, GolemEntity golem, Optional<Workshop> workshop, StorageIndex storage,
                                                   MachineRecipe machine, Candidate candidate) {
-        if (workshop.isEmpty() || MachineBatches.freeMachine(level, workshop.get(), machine).isEmpty()) {
+        if (workshop.isEmpty() || MachineBatches.freeMachine(level, workshop.get(), machine, golem.getUUID()).isEmpty()) {
             return Optional.empty();
         }
 

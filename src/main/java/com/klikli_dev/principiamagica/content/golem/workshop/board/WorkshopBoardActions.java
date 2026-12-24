@@ -7,12 +7,15 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -109,7 +112,28 @@ public final class WorkshopBoardActions {
             case SET_DELIVERY -> delivery(player, level, workshop, action);
             case SET_ORDERS_FIRST -> ordersFirst(player, level, workshop, action);
             case SET_STANDING_AMOUNT -> standing(player, level, workshop, action);
+            case CLEAR_MACHINE -> clearMachine(player, level, workshop, action);
         };
+    }
+
+    /**
+     * Clears the batch of a machine of the workshop, for the player who may cancel an order at the board (the same reach, and no owner): the batch
+     * ends, its inputs and owed results go to the player. Nothing changes if no batch of this workshop runs at the machine.
+     */
+    private static Outcome clearMachine(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (action.pos().isEmpty()) {
+            return Outcome.NOT_FOUND;
+        }
+
+        BlockPos machine = action.pos().get();
+        boolean ours = Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), machine))
+                .filter(batch -> batch.workshop().equals(workshop.id())).isPresent();
+        if (!ours) {
+            return Outcome.NOT_FOUND;
+        }
+
+        MachineBatches.clear(level, machine, player);
+        return Outcome.DONE;
     }
 
     private static Outcome place(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {

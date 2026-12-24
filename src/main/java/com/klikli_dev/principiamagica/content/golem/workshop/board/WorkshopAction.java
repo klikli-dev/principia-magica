@@ -50,7 +50,9 @@ public record WorkshopAction(Kind kind, Optional<UUID> order, Optional<BlockPos>
         /** Sets whether golems take orders before the stock targets, see {@link #flag}. */
         SET_ORDERS_FIRST,
         /** Sets the amount a standing order keeps, see {@link StandingOrders#setAmount}. */
-        SET_STANDING_AMOUNT
+        SET_STANDING_AMOUNT,
+        /** Clears the batch of the machine at {@link #pos}: its claim ends, its inputs and owed results go to the player. Appended last, see the codec. */
+        CLEAR_MACHINE
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkshopAction> STREAM_CODEC = StreamCodec.composite(
@@ -64,6 +66,13 @@ public record WorkshopAction(Kind kind, Optional<UUID> order, Optional<BlockPos>
             ByteBufCodecs.BOOL, WorkshopAction::flag,
             WorkshopAction::new
     );
+
+    /**
+     * @return the action that clears the batch of the machine at the position, see {@code MachineBatches#clear}
+     */
+    public static WorkshopAction clearMachine(BlockPos machine) {
+        return new WorkshopAction(Kind.CLEAR_MACHINE, Optional.empty(), Optional.of(machine), ItemStack.EMPTY, 0, 0, 0, false);
+    }
 
     private static Kind kindOf(int id) {
         return id >= 0 && id < Kind.values().length ? Kind.values()[id] : Kind.NONE;

@@ -16,7 +16,6 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
-import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -27,12 +26,17 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Collects the finished results of a machine batch: a golem with no run walks to a machine of its workshop whose output holds results of a batch, and
- * takes them into its pouch. The claim goes from the batch to the golem in the same step: the batch owes less, and the golem's run for the results
- * is a delivery with no crafts left, so the results go to their purpose by the normal delivery rules, see {@link DeliverCrafted}.
- * <p>
- * Collecting has priority over starting a new run: the behaviour is listed before the ones that start or craft, and only a golem with no run
- * collects. Results that do not fit the pouch stay in the machine, and the golem reports no room.
+ * Empties the output of a machine of the golem's workshop into the golem's pouch, for storage. Two kinds of output are emptied:
+ * <ul>
+ *     <li>the output of a batch: the results, once the batch owes no more than the output holds, or the output slot is full, or the batch is stuck
+ *     with output. The results the batch owes count against its claim, and the golem runs a delivery of them; by-products and results beyond the
+ *     claim go to storage and never count.</li>
+ *     <li>the output of a machine with no batch: any item, emptied so the machine can take a craft. The golem's pouch goes back to storage with its
+ *     leftovers, see {@link ReturnLeftovers}.</li>
+ * </ul>
+ * Only a golem with no run walks here, and only after gathering found nothing to start, see {@link CraftingJob}. One golem walks to a machine at a
+ * time, see {@link MachineBatches#reserve}. A machine whose output the pouch has no room for stays as it is: the machine is not free until it is
+ * empty, and the golem does not wait for it.
  */
 public class CollectMachine extends MoveToAndInteract {
 
@@ -56,77 +60,105 @@ public class CollectMachine extends MoveToAndInteract {
     }
 
     /**
-     * The nearest machine of the golem's workshop whose batch owes results and whose output holds some of them. Only a golem with no run looks.
+     * The nearest machine of the golem's workshop that is due for emptying and is not reserved by another golem. The golem reserves it.
      */
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
         if (golem.getCraftRun() != null) {
+            MachineBatches.release(golem.getUUID());
             return Optional.empty();
         }
 
-        return WorkshopBoards.boardWorkshopOf(level, golem).flatMap(workshop -> Workshops.of(level).batchesOf(workshop.id()).stream()
-                .filter(batch -> batch.claim() > 0 && batch.machine().dimension().equals(level.dimension()))
-                .map(batch -> batch.machine().pos())
-                .filter(pos -> level.isLoaded(pos) && hasOutput(level, golem, pos))
-                .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition()))));
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        if (workshop.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Optional<BlockPos> target = workshop.get().parts().stream()
+                .filter(part -> part.machine().isPresent() && level.isLoaded(part.pos()))
+                .filter(part -> !MachineBatches.reservedByOther(level, GlobalPos.of(level.dimension(), part.pos()), golem.getUUID()))
+                .filter(part -> due(level, workshop.get(), part.pos(), part.machine().get()))
+                .map(WorkshopPart::pos)
+                .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
+        target.ifPresent(pos -> MachineBatches.reserve(level, pos, golem.getUUID()));
+        return target;
     }
 
     /**
-     * @return true if the machine at the position is marked in the golem's workshop and its output holds results of the batch running there
+     * @return true if the machine's output should be emptied now: it holds something and no batch runs there, or its batch of the workshop owes the
+     * results in the output, the output is full, or the batch is stuck with output
      */
-    private static boolean hasOutput(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-        Optional<MachineBatch> batch = Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos));
-        if (workshop.isEmpty() || batch.isEmpty() || !batch.get().workshop().equals(workshop.get().id())) {
+    private static boolean due(ServerLevel level, Workshop workshop, BlockPos pos, Machine machine) {
+        if (MachineBatches.outputCount(level, pos, machine) == 0) {
             return false;
         }
 
-        Optional<Machine> machine = workshop.get().partAt(pos).flatMap(WorkshopPart::machine);
-        return machine.isPresent() && MachineBatches.outputOf(level, pos, machine.get(), batch.get().recipe().result()) > 0;
+        Optional<MachineBatch> batch = Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos));
+        if (batch.isEmpty()) {
+            return true;
+        }
+
+        if (!batch.get().workshop().equals(workshop.id())) {
+            return false;
+        }
+
+        MachineBatch owed = batch.get();
+        return MachineBatches.outputOf(level, pos, machine, owed.recipe().result()) >= owed.claim()
+                || MachineBatches.outputFull(level, pos, machine)
+                || owed.state() == MachineBatch.State.STUCK;
     }
 
     @Override
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        return golem.getCraftRun() == null && level.isLoaded(pos) && hasOutput(level, golem, pos);
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        Optional<Machine> machine = workshop.flatMap(found -> found.partAt(pos)).flatMap(WorkshopPart::machine);
+        return golem.getCraftRun() == null && level.isLoaded(pos) && workshop.isPresent() && machine.isPresent()
+                && due(level, workshop.get(), pos, machine.get())
+                && !MachineBatches.reservedByOther(level, GlobalPos.of(level.dimension(), pos), golem.getUUID());
     }
 
     /**
-     * Takes the results of the batch out of the machine into the pouch, as many as the batch owes and the pouch has room for. The batch's claim goes
-     * down by what was taken, and the golem runs a delivery of it.
+     * Empties the output: the results of the batch up to what it owes go into the pouch and count against its claim, the rest of the output goes into
+     * the pouch too, and does not count. A batch the results of which are all taken ends, and frees its claim. A results delivery is started only if
+     * results were taken.
      */
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-        GlobalPos key = GlobalPos.of(level.dimension(), pos);
-        Optional<MachineBatch> batch = Workshops.of(level).batchAt(key);
         Optional<Machine> machine = workshop.flatMap(found -> found.partAt(pos)).flatMap(WorkshopPart::machine);
-        if (golem.getCraftRun() != null || workshop.isEmpty() || batch.isEmpty() || machine.isEmpty()
-                || !batch.get().workshop().equals(workshop.get().id())) {
+        if (golem.getCraftRun() != null || workshop.isEmpty() || machine.isEmpty()) {
             return;
         }
 
-        int moved = MachineBatches.collect(level, pos, machine.get(), batch.get().recipe().result(), batch.get().claim(), golem.getPouch());
-        if (moved == 0) {
-            if (golem.getPouch().isFull()) {
-                golem.reportBlocker(GolemStatus.NO_ROOM);
+        GlobalPos key = GlobalPos.of(level.dimension(), pos);
+        Optional<MachineBatch> batch = Workshops.of(level).batchAt(key).filter(found -> found.workshop().equals(workshop.get().id()));
+        Optional<ItemStack> result = batch.map(found -> found.recipe().result());
+        int owed = batch.map(MachineBatch::claim).orElse(0);
+        MachineBatches.Emptied emptied = MachineBatches.empty(level, pos, machine.get(), result, owed, golem.getPouch());
+        MachineBatches.release(golem.getUUID());
+
+        if (batch.isPresent()) {
+            MachineBatch left = batch.get().withCollected(emptied.results(), batch.get().loadedTicks());
+            if (left.claim() > 0) {
+                Workshops.of(level).putBatch(left);
+            } else {
+                Workshops.of(level).removeBatch(key);
             }
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
-            return;
+
+            if (emptied.results() > 0) {
+                // The results the batch owed are the golem's now: a delivery of them, by the normal delivery rules
+                golem.setCraftRun(new CraftRun(CraftStage.DELIVER, batch.get().purpose(), batch.get().recipe(), 0));
+                golem.syncCraftClaim();
+            }
         }
 
-        // The claim changes hands in this step: the batch owes less, and the golem's delivery of the results holds the rest
-        MachineBatch left = batch.get().withCollected(moved, batch.get().loadedTicks());
-        if (left.claim() > 0) {
-            Workshops.of(level).putBatch(left);
-        } else {
-            Workshops.of(level).removeBatch(key);
+        if (emptied.results() + emptied.others() == 0 && golem.getPouch().isFull()) {
+            golem.reportBlocker(GolemStatus.NO_ROOM);
         }
-        golem.setCraftRun(new CraftRun(CraftStage.DELIVER, batch.get().purpose(), batch.get().recipe(), 0));
-        golem.syncCraftClaim();
     }
 
     /**
-     * Nothing to collect now: the golem waits, as the other behaviours do.
+     * Nothing to empty now: the golem waits, as the other behaviours do.
      */
     @Override
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {

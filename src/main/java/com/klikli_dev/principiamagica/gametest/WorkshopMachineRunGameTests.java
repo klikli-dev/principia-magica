@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
@@ -18,6 +19,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoardActions;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -30,9 +33,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -44,6 +49,7 @@ public class WorkshopMachineRunGameTests {
     private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
     private static final BlockPos CHEST_POS = new BlockPos(4, 2, 0);
     private static final BlockPos FURNACE_POS = new BlockPos(6, 2, 0);
+    private static final BlockPos SECOND_FURNACE_POS = new BlockPos(6, 2, 2);
     private static final Identifier FURNACE = Identifier.fromNamespaceAndPath("minecraft", "furnace");
 
     /**
@@ -61,6 +67,18 @@ public class WorkshopMachineRunGameTests {
     }
 
     /**
+     * A tablet of the glass as the vanilla furnace makes it: one sand, one glass. A recipe that names two sand for one glass would make the furnace
+     * produce more glass than the batch owes, and that surplus is not counted.
+     */
+    private static ItemStack vanillaGlassTablet(GameTestHelper helper) {
+        ItemStack tablet = new ItemStack(ItemRegistry.RECIPE_TABLET.get());
+        MachineRecipe vanilla = new MachineRecipe(FURNACE, List.of(new MachineRecipe.Input(new ItemStack(Items.SAND), 1)),
+                new ItemStack(Items.GLASS), Optional.empty(), Optional.empty());
+        helper.assertTrue(RecipeTabletItem.writeMachine(tablet, vanilla), "The vanilla glass recipe is valid and written");
+        return tablet;
+    }
+
+    /**
      * The golem connected to the board of its owner, the furnace marked as a machine of the workshop, and the furnace fuelled with coal.
      */
     private static Workshop workshopWithFurnace(GameTestHelper helper, GolemEntity golem, ServerPlayer player) {
@@ -72,6 +90,19 @@ public class WorkshopMachineRunGameTests {
         helper.assertTrue(WorkshopBoards.togglePart(player, level, board, helper.absolutePos(FURNACE_POS), golem) == WorkshopBoards.PartResult.LINKED,
                 "The furnace is marked as a machine of the workshop");
         return WorkshopBoards.at(level, board).orElseThrow();
+    }
+
+    /**
+     * Clears the batches left at the furnaces by an earlier test: the test areas are reused and the workshops' data is kept, so a batch that a failed
+     * test left would sit at the same position.
+     */
+    private static void clearMachines(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (BlockPos pos : List.of(FURNACE_POS, SECOND_FURNACE_POS)) {
+            GlobalPos machine = GlobalPos.of(level.dimension(), helper.absolutePos(pos));
+            Workshops.of(level).removeBatch(machine);
+            MachineBatches.unreserve(machine);
+        }
     }
 
     /**
@@ -107,7 +138,11 @@ public class WorkshopMachineRunGameTests {
         helper.assertTrue(sand <= sandAtStart, "No sand appears out of nothing, the workshop holds " + sand + " of " + sandAtStart);
         int glass = CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) + CraftingGameTests.countPouch(golem, Items.GLASS)
                 + furnace(helper).getItem(2).getCount();
-        helper.assertTrue(glass <= glassAtMost, "No more glass than the order asks for, there are " + glass);
+        helper.assertTrue(glass <= glassAtMost, "No more glass than the order asks for, there are " + glass + " (chest "
+                + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) + ", pouch " + CraftingGameTests.countPouch(golem, Items.GLASS)
+                + ", furnace " + furnace(helper).getItem(2).getCount() + ", sand chest " + CraftingGameTests.countIn(helper, CHEST_POS, Items.SAND)
+                + ", sand pouch " + CraftingGameTests.countPouch(golem, Items.SAND) + ", sand furnace " + furnace(helper).getItem(0).getCount()
+                + ", machine here " + Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS))) + ")");
     }
 
     /**
@@ -115,24 +150,25 @@ public class WorkshopMachineRunGameTests {
      * collects and delivers to the chest. The order is finished, and the accounting and the items hold at every tick.
      */
     public static void machineRunDeliversAnOrderEndToEnd(GameTestHelper helper) {
+        clearMachines(helper);
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 4));
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
         List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
-        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, glassTablet(helper, Optional.empty()));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = workshopWithFurnace(helper, golem, player);
         furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
         UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
                 .order().orElseThrow().id();
 
-        helper.onEachTick(() -> assertConserved(helper, workshop.id(), golem, 4, 2));
+        helper.onEachTick(() -> assertConserved(helper, workshop.id(), golem, 2, 2));
         helper.succeedWhen(() -> {
             helper.assertTrue(orderOf(level, workshop.id(), order).finished(), "The order should be finished, it is " + orderOf(level, workshop.id(), order)
                     + "; " + stateOf(helper, golem) + "; batches " + Workshops.of(level).allBatches());
             helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 2, "Two glass should be delivered to the chest, it has "
                     + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
-            helper.assertTrue(Workshops.of(level).allBatches().isEmpty(), "No batch should be left once the glass is collected");
+            helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch of the workshop should be left once the glass is collected");
         });
     }
 
@@ -141,6 +177,7 @@ public class WorkshopMachineRunGameTests {
      * its claim at once, takes the inputs the machine gives back out, and reports what stays inside.
      */
     public static void stuckBatchIsClearedAndFreesItsClaim(GameTestHelper helper) {
+        clearMachines(helper);
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
@@ -160,12 +197,141 @@ public class WorkshopMachineRunGameTests {
             helper.assertTrue(MachineBatches.claimedForOrder(level, workshop.id(), order) == 1, "The stuck batch still claims its glass");
             helper.assertTrue(furnace(helper).getItem(0).getCount() == 2, "The two sand should be in the furnace, it has " + furnace(helper).getItem(0));
 
-            MachineBatches.Cleared cleared = MachineBatches.clear(level, furnace).orElseThrow();
-            helper.assertTrue(cleared.inputsTaken() == 2 && cleared.resultsInside() == 0, "Clearing takes the two sand out, it reports " + cleared);
+            MachineBatches.Cleared cleared = MachineBatches.clear(level, furnace, player).orElseThrow();
+            helper.assertTrue(cleared.inputsTaken() == 2 && cleared.resultsTaken() == 0 && cleared.staysInside() == 0,
+                    "Clearing takes the two sand out, it reports " + cleared);
             helper.assertTrue(Workshops.of(level).batchAt(key).isEmpty(), "A cleared batch is gone");
             helper.assertTrue(MachineBatches.claimedForOrder(level, workshop.id(), order) == 0, "A cleared batch frees its claim");
             helper.assertTrue(OrderAccounting.balanced(level, Workshops.of(level).get(workshop.id()).orElseThrow()), "The accounting balances after the clear");
         });
+    }
+
+    /**
+     * A batch that owes two glass and sees one glass in the furnace does not hand it out: the golems wait until the output holds what the batch owes,
+     * or it is full, or the batch is stuck with output. Nothing walks to the furnace for one glass.
+     */
+    public static void collectWaitsUntilTheBatchOwesAreThere(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 4));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, glassTablet(helper, Optional.empty()));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        Workshops.of(level).putBatch(MachineBatch.started(workshop.id(), GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS)),
+                new CraftPurpose.Stock(BlockPos.ZERO), glassRecipe(Optional.empty()), 2, 0));
+        furnace(helper).setItem(2, new ItemStack(Items.GLASS, 1));
+
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(CraftingGameTests.countPouch(golem, Items.GLASS) == 0, "One glass of two owed is not walked for, the pouch holds "
+                    + CraftingGameTests.countPouch(golem, Items.GLASS));
+            helper.assertTrue(furnace(helper).getItem(2).getCount() == 1, "The glass stays in the furnace, it holds " + furnace(helper).getItem(2));
+            Workshops.of(level).removeBatch(GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS)));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The glass a furnace holds before any order is an old output: a golem empties it into storage before it feeds the furnace, and the order gets
+     * only the glass the batch makes. The storage ends with the three old glass and the two new ones, the furnace's output is empty.
+     */
+    public static void oldOutputIsEmptiedBeforeAnyBatch(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        furnace(helper).setItem(2, new ItemStack(Items.GLASS, 3));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        helper.onEachTick(() -> assertConserved(helper, workshop.id(), golem, 2, 5));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(orderOf(level, workshop.id(), order).finished(), "The order should be finished, it is " + orderOf(level, workshop.id(), order)
+                    + "; " + stateOf(helper, golem));
+            helper.assertTrue(furnace(helper).getItem(2).isEmpty(), "The old glass leaves the furnace before it is fed, it holds "
+                    + furnace(helper).getItem(2));
+            helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 5, "Three old and two new glass are in storage, it has "
+                    + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
+        });
+    }
+
+    /**
+     * Two furnaces are marked, the first with a foreign cobblestone in its input, so it takes no sand. The free machine is the second one: a machine
+     * that takes no craft now is not chosen, whatever its place in the workshop.
+     */
+    public static void freeMachineSkipsAMachineThatTakesNoCraft(GameTestHelper helper) {
+        clearMachines(helper);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        WorkshopMachineGameTests.placeFurnace(helper, FURNACE_POS);
+        WorkshopMachineGameTests.placeFurnace(helper, SECOND_FURNACE_POS);
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(), glassTablet(helper, Optional.empty()));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        helper.assertTrue(WorkshopBoards.connect(player, level, board, golem) == WorkshopBoards.ConnectResult.CONNECTED, "The golem connects to the board");
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, helper.absolutePos(FURNACE_POS), golem) == WorkshopBoards.PartResult.LINKED,
+                "The first furnace is marked");
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, helper.absolutePos(SECOND_FURNACE_POS), golem) == WorkshopBoards.PartResult.LINKED,
+                "The second furnace is marked");
+        furnace(helper).setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+        Workshop workshop = WorkshopBoards.at(level, board).orElseThrow();
+
+        Optional<BlockPos> free = MachineBatches.freeMachine(level, workshop, glassRecipe(Optional.empty()), golem.getUUID());
+        helper.assertTrue(free.equals(Optional.of(helper.absolutePos(SECOND_FURNACE_POS))),
+                "Only the second furnace takes sand now, the free machine is " + free);
+
+        // The second furnace is reserved by another golem: the first golem finds no free machine now
+        GolemEntity other = CraftingGameTests.craftingGolem(helper, new BlockPos(1, 2, 0), List.of(), glassTablet(helper, Optional.empty()));
+        MachineBatches.reserve(level, helper.absolutePos(SECOND_FURNACE_POS), other.getUUID());
+        helper.assertTrue(MachineBatches.freeMachine(level, workshop, glassRecipe(Optional.empty()), golem.getUUID()).isEmpty(),
+                "A machine another golem reserved is not free for this golem");
+        helper.succeed();
+    }
+
+    /**
+     * A player with reach of the board clears the batch of a machine: the inputs the batch put in go to the player, the batch ends and frees its
+     * claim, and a by-product in the output stays where it is. A player out of reach changes nothing.
+     */
+    public static void clearIsAPlayersActionWithReach(GameTestHelper helper) {
+        clearMachines(helper);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        WorkshopMachineGameTests.placeFurnace(helper, FURNACE_POS);
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        BlockPos machine = helper.absolutePos(FURNACE_POS);
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(), glassTablet(helper, Optional.empty()));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        helper.assertTrue(WorkshopBoards.connect(player, level, board, golem) == WorkshopBoards.ConnectResult.CONNECTED, "The golem connects to the board");
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, machine, golem) == WorkshopBoards.PartResult.LINKED, "The furnace is marked");
+        Workshop workshop = WorkshopBoards.at(level, board).orElseThrow();
+        Workshops.of(level).putBatch(MachineBatch.started(workshop.id(), GlobalPos.of(level.dimension(), machine),
+                new CraftPurpose.Stock(BlockPos.ZERO), glassRecipe(Optional.empty()), 1, 0));
+        furnace(helper).setItem(0, new ItemStack(Items.SAND, 2));
+        furnace(helper).setItem(2, new ItemStack(Items.COBBLESTONE, 1));
+
+        Vec3 far = helper.absoluteVec(new Vec3(40.5, 2, 40.5));
+        player.teleportTo(level, far.x, far.y, far.z, Set.of(), 0F, 0F, false);
+        helper.assertTrue(WorkshopBoardActions.apply(player, board, WorkshopAction.clearMachine(machine)) == WorkshopBoardActions.Outcome.NO_BOARD,
+                "A player out of reach of the board clears nothing");
+        helper.assertTrue(Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), machine)).isPresent(), "The batch is still there");
+
+        Vec3 near = helper.absoluteVec(new Vec3(BOARD_POS.getX() + 0.5, 2, BOARD_POS.getZ() + 1.5));
+        player.teleportTo(level, near.x, near.y, near.z, Set.of(), 0F, 0F, false);
+        helper.assertTrue(WorkshopBoardActions.apply(player, board, WorkshopAction.clearMachine(machine)) == WorkshopBoardActions.Outcome.DONE,
+                "A player in reach clears the batch");
+        helper.assertTrue(player.getInventory().countItem(Items.SAND) == 2, "The two sand the batch put in go to the player, the player has "
+                + player.getInventory().countItem(Items.SAND));
+        helper.assertTrue(furnace(helper).getItem(0).isEmpty(), "The furnace's input is empty after the clear");
+        helper.assertTrue(player.getInventory().countItem(Items.COBBLESTONE) == 0 && furnace(helper).getItem(2).getCount() == 1,
+                "A by-product stays in the machine, it holds " + furnace(helper).getItem(2));
+        helper.assertTrue(Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), machine)).isEmpty(), "The cleared batch is gone");
+        helper.succeed();
     }
 
     /**

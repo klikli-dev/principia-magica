@@ -22,6 +22,7 @@ import com.klikli_dev.principiamagica.content.golem.job.SupplyWantCache;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
@@ -517,6 +518,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         boolean permanent = reason == Entity.RemovalReason.KILLED || (reason == Entity.RemovalReason.DISCARDED && !this.pickedUp);
         // The golem's place in the order rotation goes with it: a golem that comes back starts from the first candidate
         RunChooser.forget(this.getUUID());
+        MachineBatches.release(this.getUUID());
         if (permanent) {
             this.leaveSharedStorage();
         } else if (this.pickedUp && this.level() instanceof ServerLevel level) {

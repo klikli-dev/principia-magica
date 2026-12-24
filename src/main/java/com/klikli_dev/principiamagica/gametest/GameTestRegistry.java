@@ -1843,6 +1843,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_vanilla_time_limit", () -> WorkshopMachineFeedGameTests::vanillaCookingSetsTheTimeLimit);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_IS_PROGRESS =
             TEST_FUNCTIONS.register("machine_collect_is_progress", () -> WorkshopMachineFeedGameTests::collectingMoreThanSeenIsProgress);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_OLD_OUTPUT_EMPTIED =
+            TEST_FUNCTIONS.register("machine_old_output_emptied", () -> WorkshopMachineRunGameTests::oldOutputIsEmptiedBeforeAnyBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FREE_SKIPS_BLOCKED =
+            TEST_FUNCTIONS.register("machine_free_skips_blocked", () -> WorkshopMachineRunGameTests::freeMachineSkipsAMachineThatTakesNoCraft);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_WAITS =
+            TEST_FUNCTIONS.register("machine_collect_waits", () -> WorkshopMachineRunGameTests::collectWaitsUntilTheBatchOwesAreThere);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CLEAR_BY_PLAYER =
+            TEST_FUNCTIONS.register("machine_clear_by_player", () -> WorkshopMachineRunGameTests::clearIsAPlayersActionWithReach);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
@@ -3585,6 +3593,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_TIME_LIMIT_NOT_MULTIPLIED, environment, structure, 40, 0);
         registerTest(event, MACHINE_VANILLA_TIME_LIMIT, environment, structure, 40, 0);
         registerTest(event, MACHINE_COLLECT_IS_PROGRESS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_OLD_OUTPUT_EMPTIED, environment, structure, 1600, 0);
+        registerTest(event, MACHINE_FREE_SKIPS_BLOCKED, environment, structure, 40, 0);
+        registerTest(event, MACHINE_COLLECT_WAITS, environment, structure, 300, 0);
+        registerTest(event, MACHINE_CLEAR_BY_PLAYER, environment, structure, 40, 0);
     }
 
     /**
