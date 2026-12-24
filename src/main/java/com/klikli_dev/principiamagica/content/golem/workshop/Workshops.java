@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.LenientLists;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
-import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -204,7 +203,6 @@ public class Workshops extends SavedData {
     private void notifyWorkshop(UUID workshop) {
         this.notifications++;
         RunChooser.wakeWorkshop(workshop);
-        BoardSnapshots.markChanged(workshop);
     }
 
     /**

@@ -229,6 +229,17 @@ public class WorkshopOrderStateGameTests {
             buf.release();
         }
 
+        for (MachineBatch.State state : MachineBatch.State.values()) {
+            ByteBuf buf = Unpooled.buffer();
+            MachineBatch.State.STREAM_CODEC.encode(buf, state);
+            helper.assertTrue(MachineBatch.State.STREAM_CODEC.decode(buf) == state, "The batch state round trips: " + state);
+            buf.release();
+        }
+        ByteBuf unknownBatch = Unpooled.buffer();
+        ByteBufCodecs.VAR_INT.encode(unknownBatch, MachineBatch.State.values().length);
+        helper.assertTrue(rejects(() -> MachineBatch.State.STREAM_CODEC.decode(unknownBatch)), "A batch state beyond the last one is rejected");
+        unknownBatch.release();
+
         ByteBuf unknownState = Unpooled.buffer();
         ByteBufCodecs.VAR_INT.encode(unknownState, OrderAccounting.State.values().length + 3);
         helper.assertTrue(rejects(() -> OrderAccounting.State.STREAM_CODEC.decode(unknownState)), "An order state beyond the last one is rejected");

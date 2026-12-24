@@ -27,9 +27,10 @@ import java.util.stream.Collectors;
  * The server's shared copies of the order boards' snapshots. Every viewer of a workshop gets the same copy.
  * <p>
  * Evaluating an order scans the workshop's storage, so the order states are kept between builds. While a board of the workshop is open, one order
- * is re-checked per game tick, in turn, see {@link #recheckOne}. A new order is evaluated at once, when the snapshot is built. A build only
- * assembles the snapshot from the kept states, and it is encoded only if something changed since the last build; otherwise the last copy is
- * returned. Nothing runs for a workshop while no board of it is open, see {@link #forget}.
+ * is re-checked per game tick, in turn, see {@link #recheckOne}. A new order is evaluated at once, when the snapshot is built. A copy is built at
+ * most once per {@link OrderBoardMenu#SNAPSHOT_INTERVAL} ticks, and at least once in each such interval: a machine's fuel changes without any event of
+ * the workshop, so the copy is taken again on its own. A build that encodes the same bytes as the last one keeps the last copy, so nothing is sent
+ * again. Nothing runs for a workshop while no board of it is open, see {@link #forget}.
  */
 public final class BoardSnapshots {
 
@@ -57,10 +58,6 @@ public final class BoardSnapshots {
          */
         private long checkedTick = -1;
         /**
-         * Whether the kept state or the workshop changed since the last build.
-         */
-        private boolean dirty = true;
-        /**
          * Set by an action on a board: the next build is not held back by the interval, so the change shows at once.
          */
         private boolean forced = true;
@@ -81,21 +78,17 @@ public final class BoardSnapshots {
         Memory memory = MEMORY.computeIfAbsent(workshop.id(), id -> new Memory());
         long now = level.getGameTime();
         boolean held = !memory.forced && now >= memory.builtTick && now - memory.builtTick < OrderBoardMenu.SNAPSHOT_INTERVAL;
-        if (memory.built != null && (!memory.dirty || held)) {
+        if (memory.built != null && held) {
             return memory.built;
         }
         return rebuild(level, workshop);
     }
 
     /**
-     * Builds the workshop's snapshot from the kept states, unless nothing changed since the last build: then the last copy is returned.
+     * Builds the workshop's snapshot from the kept states. The copy the viewers have is kept if the new build encodes to the same bytes.
      */
     public static Built rebuild(ServerLevel level, Workshop workshop) {
         Memory memory = MEMORY.computeIfAbsent(workshop.id(), id -> new Memory());
-        if (memory.built != null && !memory.dirty) {
-            return memory.built;
-        }
-
         WorkshopSnapshot snapshot = WorkshopSnapshot.build(level, workshop, activeRows(level, workshop, memory), memory.standing);
         memory.standing = snapshot.standing();
         byte[] encoded = encode(level, snapshot);
@@ -103,20 +96,9 @@ public final class BoardSnapshots {
         if (memory.built == null || !Arrays.equals(encoded, memory.built.encoded())) {
             memory.built = new Built(snapshot, encoded);
         }
-        memory.dirty = false;
         memory.forced = false;
         memory.builtTick = level.getGameTime();
         return memory.built;
-    }
-
-    /**
-     * Marks the workshop changed, so the next build is fresh. Called when the workshop itself changed: orders, settings, links or deliveries.
-     */
-    public static void markChanged(UUID workshop) {
-        Memory memory = MEMORY.get(workshop);
-        if (memory != null) {
-            memory.dirty = true;
-        }
     }
 
     /**
@@ -125,7 +107,6 @@ public final class BoardSnapshots {
     public static void invalidate(UUID workshop) {
         Memory memory = MEMORY.get(workshop);
         if (memory != null) {
-            memory.dirty = true;
             memory.forced = true;
         }
     }
@@ -151,12 +132,9 @@ public final class BoardSnapshots {
         Order order = open.get(memory.cursor);
         memory.cursor = (memory.cursor + 1) % open.size();
 
-        Known before = memory.known.get(order.id());
         Known after = evaluate(workshop, order, new WorkshopLookups(level));
         memory.known.put(order.id(), after);
-        if (before == null || !sameKnown(before, after)) {
-            memory.dirty = true;
-        }
+        memory.known.put(order.id(), after);
     }
 
     /**
@@ -177,9 +155,7 @@ public final class BoardSnapshots {
     private static List<OrderRow> activeRows(ServerLevel level, Workshop workshop, Memory memory) {
         List<Order> open = openOrders(workshop);
         Set<UUID> present = open.stream().map(Order::id).collect(Collectors.toUnmodifiableSet());
-        if (memory.known.keySet().retainAll(present)) {
-            memory.dirty = true;
-        }
+        memory.known.keySet().retainAll(present);
         memory.cursor = open.isEmpty() ? 0 : memory.cursor % open.size();
 
         WorkshopLookups lookups = null;
@@ -190,7 +166,6 @@ public final class BoardSnapshots {
                     lookups = new WorkshopLookups(level);
                 }
                 memory.known.put(order.id(), evaluate(workshop, order, lookups));
-                memory.dirty = true;
             }
         }
 
@@ -212,23 +187,6 @@ public final class BoardSnapshots {
                     .toList();
         }
         return new Known(state, missing);
-    }
-
-    /**
-     * Item stacks have no equality the snapshot could use, so two states are the same if their items, components and counts are.
-     */
-    private static boolean sameKnown(Known a, Known b) {
-        if (a.state() != b.state() || a.missing().size() != b.missing().size()) {
-            return false;
-        }
-        for (int i = 0; i < a.missing().size(); i++) {
-            ItemStack x = a.missing().get(i);
-            ItemStack y = b.missing().get(i);
-            if (!ItemStack.isSameItemSameComponents(x, y) || x.getCount() != y.getCount()) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /**

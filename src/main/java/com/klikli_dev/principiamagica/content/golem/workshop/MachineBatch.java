@@ -8,8 +8,12 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -64,6 +68,18 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
         STUCK;
 
         public static final Codec<State> CODEC = Codec.intRange(0, values().length - 1).xmap(index -> values()[index], State::ordinal);
+
+        /**
+         * The state on the wire, by its ordinal. An ordinal that is no state is rejected with a {@link DecoderException}.
+         */
+        public static final StreamCodec<ByteBuf, State> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(ordinal -> ofOrdinal(ordinal, values()), State::ordinal);
+
+        private static State ofOrdinal(int ordinal, State[] states) {
+            if (ordinal < 0 || ordinal >= states.length) {
+                throw new DecoderException("No batch state " + ordinal);
+            }
+            return states[ordinal];
+        }
 
         /**
          * @return the translation key's name part, lower case

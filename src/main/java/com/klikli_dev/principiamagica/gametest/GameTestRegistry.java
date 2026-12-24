@@ -1939,6 +1939,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("order_shows_fuel_stuck_processing", () -> WorkshopOrderStateGameTests::orderShowsFuelThenStuckThenProcessing);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_NAMES_MACHINE_AND_MARKED =
             TEST_FUNCTIONS.register("preview_names_machine_and_marked", () -> WorkshopOrderStateGameTests::previewNamesTheMachineAndWhetherItIsMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ROW_SHOWS_FUEL_AND_BATCH =
+            TEST_FUNCTIONS.register("machine_row_shows_fuel_and_batch", () -> WorkshopMachineRowsGameTests::machineRowShowsItsFuelAndItsBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_LIST_BOUNDED_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("machine_list_bounded_round_trips", () -> WorkshopMachineRowsGameTests::machineListIsBoundedAndTheSnapshotRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_NOT_RESENT_WHILE_BATCH_RUNS =
+            TEST_FUNCTIONS.register("machine_not_resent_while_batch_runs", () -> WorkshopMachineRowsGameTests::machineIsNotResentWhileItsBatchOnlyRuns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ROW_FOLLOWS_FUEL =
+            TEST_FUNCTIONS.register("machine_row_follows_fuel", () -> WorkshopMachineRowsGameTests::machineRowFollowsItsFuelWithoutAnEvent);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> UNKNOWN_STATES_REJECTED =
             TEST_FUNCTIONS.register("unknown_states_rejected", () -> WorkshopOrderStateGameTests::unknownStatesAreRejectedOnTheWire);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SHOWS_PROCESSING =
@@ -3739,6 +3747,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ORDER_SHOWS_PROCESSING, environment, structure, 1000, 0);
         registerTest(event, PREVIEW_NAMES_MACHINE_AND_MARKED, environment, structure, 100, 0);
         registerTest(event, UNKNOWN_STATES_REJECTED, environment, structure, 20, 0);
+        registerTest(event, MACHINE_ROW_SHOWS_FUEL_AND_BATCH, environment, structure, 600, 0);
+        registerTest(event, MACHINE_LIST_BOUNDED_ROUND_TRIPS, environment, structure, 100, 0);
+        registerTest(event, MACHINE_NOT_RESENT_WHILE_BATCH_RUNS, environment, structure, 300, 0);
+        registerTest(event, MACHINE_ROW_FOLLOWS_FUEL, environment, structure, 100, 0);
         registerTest(event, FUEL_OTHER_FUEL_NOT_CLAIMED, environment, structure, 600, 0);
         registerTest(event, FUEL_NO_MORE_FITS_NOT_CLAIMED, environment, structure, 600, 0);
         registerTest(event, FUEL_REFUSED_NOT_CLAIMED_AGAIN, environment, structure, 900, 0);

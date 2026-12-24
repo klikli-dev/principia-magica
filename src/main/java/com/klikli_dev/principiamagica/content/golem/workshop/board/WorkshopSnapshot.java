@@ -7,24 +7,35 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSettings;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -54,6 +65,11 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
     public static final int MAX_STANDING = 64;
     public static final int MAX_LINKED = 64;
     public static final int MAX_MISSING = 9;
+    public static final int MAX_MACHINES = 64;
+    /**
+     * A machine has at most one side per direction.
+     */
+    public static final int MAX_SIDES = 6;
 
     /**
      * @param delivery    the workshop's delivery place, or empty for the automatic one
@@ -86,17 +102,78 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
     }
 
     /**
-     * @param linked    the linked containers the golems can deliver to, with their roles, capped at {@link #MAX_LINKED}
-     * @param shelves   the workshop's tablet shelves
-     * @param golems    the loaded golems of the workshop
-     * @param counted   whether the first scan of the workshop's storage has finished; until then the counts are unknown
+     * One side of a machine: the side and what the machine does with it.
+     *
+     * @param side the side of the machine
+     * @param mode the side's setting
      */
-    public record Info(List<LinkRow> linked, int shelves, int golems, boolean counted) {
+    public record SideRow(Direction side, MachineSide mode) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, SideRow> STREAM_CODEC = StreamCodec.composite(
+                Direction.STREAM_CODEC, SideRow::side,
+                MachineSide.STREAM_CODEC, SideRow::mode,
+                SideRow::new);
+    }
+
+    /**
+     * The batch running in a machine, as the board shows it. The loaded ticks and the progress are not in it: they move every look, and sending them
+     * would send a changed snapshot every look.
+     *
+     * @param result    the item the batch makes, a stack of one
+     * @param crafts    how many crafts the golems put into the machine
+     * @param collected how many results the golems have taken out so far
+     * @param state     whether the machine makes progress, or is stuck
+     */
+    public record BatchRow(ItemStack result, int crafts, int collected, MachineBatch.State state) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, BatchRow> STREAM_CODEC = StreamCodec.composite(
+                ItemStack.OPTIONAL_STREAM_CODEC, BatchRow::result,
+                ByteBufCodecs.VAR_INT, BatchRow::crafts,
+                ByteBufCodecs.VAR_INT, BatchRow::collected,
+                MachineBatch.State.STREAM_CODEC, BatchRow::state,
+                BatchRow::new);
+    }
+
+    /**
+     * One machine of the workshop: where it is, what block it is, its sides, its fuel target and the fuel it holds, and the batch in it.
+     *
+     * @param pos       the machine's position
+     * @param block     the machine's block, as an item
+     * @param loaded    whether the machine's chunk is loaded; the fuel and the batch are read only when it is, and the held fuel is -1 when it is not
+     * @param sides     the sides of the machine, in the order of the directions
+     * @param fuel      the fuel of the machine's target, a stack of one, or empty if it has no fuel target
+     * @param fuelTarget the target amount, 0 if there is none
+     * @param fuelHeld  the fuel the machine holds, or -1 if it is not loaded
+     * @param batch     the batch running in the machine, if one runs
+     */
+    public record MachineRow(BlockPos pos, ItemStack block, boolean loaded, List<SideRow> sides, ItemStack fuel, int fuelTarget, int fuelHeld,
+                             Optional<BatchRow> batch) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, MachineRow> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, MachineRow::pos,
+                ItemStack.OPTIONAL_STREAM_CODEC, MachineRow::block,
+                ByteBufCodecs.BOOL, MachineRow::loaded,
+                SideRow.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_SIDES)), MachineRow::sides,
+                ItemStack.OPTIONAL_STREAM_CODEC, MachineRow::fuel,
+                ByteBufCodecs.VAR_INT, MachineRow::fuelTarget,
+                ByteBufCodecs.VAR_INT, MachineRow::fuelHeld,
+                ByteBufCodecs.optional(BatchRow.STREAM_CODEC), MachineRow::batch,
+                MachineRow::new);
+    }
+
+    /**
+     * @param linked       the linked containers the golems can deliver to, with their roles, capped at {@link #MAX_LINKED}
+     * @param shelves      the workshop's tablet shelves
+     * @param golems       the loaded golems of the workshop
+     * @param counted      whether the first scan of the workshop's storage has finished; until then the counts are unknown
+     * @param machines     the workshop's machines, in the order of the parts, capped at {@link #MAX_MACHINES}
+     * @param machinesCut  how many machines are not in the list, because of the cap
+     */
+    public record Info(List<LinkRow> linked, int shelves, int golems, boolean counted, List<MachineRow> machines, int machinesCut) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Info> STREAM_CODEC = StreamCodec.composite(
                 LinkRow.STREAM_CODEC.apply(ByteBufCodecs.list()), Info::linked,
                 ByteBufCodecs.VAR_INT, Info::shelves,
                 ByteBufCodecs.VAR_INT, Info::golems,
                 ByteBufCodecs.BOOL, Info::counted,
+                MachineRow.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_MACHINES)), Info::machines,
+                ByteBufCodecs.VAR_INT, Info::machinesCut,
                 Info::new);
     }
 
@@ -187,7 +264,9 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
                 .map(link -> new LinkRow(link.pos(), link.role(), level.isLoaded(link.pos()), iconOf(level, link.pos()))).toList();
         int shelves = (int) workshop.parts().stream().filter(part -> part.kind() == PartKind.SHELF).count();
         boolean counted = CraftableCounts.hasCounts(workshop.id());
-        Info info = new Info(linked, shelves, OrderAccounting.loadedGolems(level, workshop).size(), counted);
+        List<MachineRow> machines = machineRows(level, workshop);
+        int machineCount = (int) workshop.parts().stream().filter(part -> part.kind() == PartKind.MACHINE && part.machine().isPresent()).count();
+        Info info = new Info(linked, shelves, OrderAccounting.loadedGolems(level, workshop).size(), counted, machines, machineCount - machines.size());
 
         List<OrderRow> finished = workshop.finished().stream().limit(MAX_FINISHED)
                 .map(order -> new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(),
@@ -215,6 +294,50 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
 
         return new WorkshopSnapshot(settingsRow, info, List.copyOf(active.stream().limit(MAX_ACTIVE).toList()), finished, craftables, craftablesCut,
                 CraftableCounts.unreachable(workshop.id()), standing);
+    }
+
+    /**
+     * @return the rows of the workshop's marked machines, in the order of the parts, at most {@link #MAX_MACHINES}
+     */
+    private static List<MachineRow> machineRows(ServerLevel level, Workshop workshop) {
+        List<MachineRow> rows = new ArrayList<>();
+        for (WorkshopPart part : workshop.parts()) {
+            if (rows.size() == MAX_MACHINES) {
+                break;
+            }
+            if (part.kind() == PartKind.MACHINE && part.machine().isPresent()) {
+                rows.add(machineRow(level, workshop, part.pos(), part.machine().get()));
+            }
+        }
+        return List.copyOf(rows);
+    }
+
+    /**
+     * The row of one machine. The fuel it holds is read only where the machine is loaded, and the batch is the one of this workshop at the machine's
+     * position. The sides are in the order of their directions, so two copies of the same machine encode the same.
+     */
+    private static MachineRow machineRow(ServerLevel level, Workshop workshop, BlockPos pos, Machine machine) {
+        boolean loaded = level.isLoaded(pos);
+        ItemStack block = new ItemStack(BuiltInRegistries.BLOCK.getValue(machine.block()).asItem());
+        List<SideRow> sides = machine.sides().entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .map(entry -> new SideRow(entry.getKey(), entry.getValue())).toList();
+        Optional<Machine.Fuel> target = machine.fuel();
+        int fuelTarget = target.map(Machine.Fuel::amount).orElse(0);
+        ItemStack fuel;
+        int fuelHeld;
+        if (target.isPresent()) {
+            fuel = MachineFuel.stackOf(target.get()).orElse(ItemStack.EMPTY);
+            fuelHeld = !loaded ? -1 : MachineFuel.fuelIn(level, pos, machine, target.get());
+        } else {
+            // Without a target the board shows what the fuel slot holds, so a fuel put in by hand is shown too
+            ItemStack slot = loaded && level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace ? furnace.getItem(1) : ItemStack.EMPTY;
+            fuel = slot.isEmpty() ? ItemStack.EMPTY : slot.copyWithCount(1);
+            fuelHeld = !loaded ? -1 : slot.getCount();
+        }
+        Optional<BatchRow> batch = Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos))
+                .filter(found -> found.workshop().equals(workshop.id()))
+                .map(found -> new BatchRow(found.recipe().result(), found.crafts(), found.collected(), found.state()));
+        return new MachineRow(pos.immutable(), block, loaded, sides, fuel, fuelTarget, fuelHeld, batch);
     }
 
     /**
