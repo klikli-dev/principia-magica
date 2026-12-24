@@ -28,7 +28,7 @@ import java.util.Optional;
  * @param recipe  the key of the crafting recipe the pattern makes, empty while the tablet is blank or the pattern makes nothing
  * @param result  the item the recipe makes, empty while the tablet is blank
  */
-public record TabletRecipe(List<ItemStack> pattern, Optional<ResourceKey<Recipe<?>>> recipe, ItemStack result) {
+public record TabletRecipe(List<ItemStack> pattern, Optional<ResourceKey<Recipe<?>>> recipe, ItemStack result) implements WorkshopRecipe {
 
     public static final int SIZE = 9;
 
@@ -108,6 +108,14 @@ public record TabletRecipe(List<ItemStack> pattern, Optional<ResourceKey<Recipe<
      */
     public boolean isBlankPattern() {
         return this.pattern.stream().allMatch(ItemStack::isEmpty);
+    }
+
+    /**
+     * @return true if the pattern holds no item, see {@link #isBlankPattern}
+     */
+    @Override
+    public boolean isBlank() {
+        return this.isBlankPattern();
     }
 
     /**

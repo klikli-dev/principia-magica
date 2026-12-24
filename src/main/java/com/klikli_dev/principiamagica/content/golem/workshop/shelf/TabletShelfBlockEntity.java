@@ -5,6 +5,8 @@
 package com.klikli_dev.principiamagica.content.golem.workshop.shelf;
 
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import net.minecraft.core.BlockPos;
@@ -27,6 +29,7 @@ import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.minecraft.world.Container;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The nine slots of a tablet shelf. Each slot holds one written Recipe Tablet; a blank tablet is refused, so the shelf only ever offers recipes.
@@ -52,9 +55,14 @@ public class TabletShelfBlockEntity extends BlockEntity implements Container {
     }
 
     /**
-     * @return true if the stack is a written Recipe Tablet that makes a result, the only kind a shelf holds
+     * @return true if the stack is a written Recipe Tablet that a shelf may hold: a crafting tablet that makes a result, or a machine tablet whose
+     * recipe is valid, see {@link MachineRecipes#problem}. A shelf holds no other kind.
      */
     public static boolean holdsRecipe(ItemStack stack) {
+        Optional<MachineRecipe> machine = RecipeTabletItem.machineOf(stack);
+        if (machine.isPresent()) {
+            return MachineRecipes.problem(machine.get()).isEmpty();
+        }
         return RecipeTabletItem.isWritten(stack) && RecipeTabletItem.statusOf(RecipeTabletItem.recipeOf(stack)) == RecipeTabletItem.Status.MAKES;
     }
 
@@ -66,10 +74,23 @@ public class TabletShelfBlockEntity extends BlockEntity implements Container {
     }
 
     /**
-     * @return the recipes of the shelf's tablets, in slot order, see {@link TabletRecipe}. Empty slots are left out.
+     * @return the crafting recipes of the shelf's tablets, in slot order, see {@link TabletRecipe}. Machine tablets and empty slots are left out.
      */
     public List<TabletRecipe> recipes() {
-        return this.tablets().stream().map(RecipeTabletItem::recipeOf).toList();
+        return this.tablets().stream()
+                .filter(stack -> RecipeTabletItem.machineOf(stack).isEmpty())
+                .map(RecipeTabletItem::recipeOf)
+                .toList();
+    }
+
+    /**
+     * @return the machine recipes of the shelf's tablets, in slot order, see {@link MachineRecipe}. Crafting tablets and empty slots are left out.
+     */
+    public List<MachineRecipe> machineRecipes() {
+        return this.tablets().stream()
+                .map(RecipeTabletItem::machineOf)
+                .flatMap(Optional::stream)
+                .toList();
     }
 
     /**

@@ -4,6 +4,8 @@
 
 package com.klikli_dev.principiamagica.content.golem.item;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
@@ -19,6 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -38,6 +41,29 @@ public class RecipeTabletItem extends Item {
      */
     public static TabletRecipe recipeOf(ItemStack stack) {
         return stack.getOrDefault(DataComponentRegistry.RECIPE_TABLET.get(), TabletRecipe.EMPTY);
+    }
+
+    /**
+     * @return the tablet's machine form, if it holds one. A tablet with the crafting form, or blank, has none.
+     */
+    public static Optional<MachineRecipe> machineOf(ItemStack stack) {
+        return Optional.ofNullable(stack.get(DataComponentRegistry.RECIPE_MACHINE.get()));
+    }
+
+    /**
+     * Writes the machine form on the tablet, replacing its crafting form: a tablet holds one form. A recipe that is not valid, see
+     * {@link MachineRecipes#problem}, is not written and the tablet stays as it was.
+     *
+     * @return true if the recipe was written
+     */
+    public static boolean writeMachine(ItemStack stack, MachineRecipe recipe) {
+        if (MachineRecipes.problem(recipe).isPresent()) {
+            return false;
+        }
+
+        stack.remove(DataComponentRegistry.RECIPE_TABLET.get());
+        stack.set(DataComponentRegistry.RECIPE_MACHINE.get(), recipe);
+        return true;
     }
 
     /**

@@ -1740,6 +1740,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("workshop_machine_marking_removes_container_link", () -> WorkshopMachineGameTests::markingRemovesTheContainerLink);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_PART_OLD_LOADS_AS_SHELF =
             TEST_FUNCTIONS.register("workshop_part_old_loads_as_shelf", () -> WorkshopMachineGameTests::oldWorkshopPartLoadsAsShelf);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("machine_recipe_round_trips", () -> MachineRecipeGameTests::machineRecipeRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_REJECTS_BROKEN_FORMS =
+            TEST_FUNCTIONS.register("machine_recipe_rejects_broken_forms", () -> MachineRecipeGameTests::machineRecipeRejectsBrokenForms);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_ONLY_MACHINE_BLOCKS =
+            TEST_FUNCTIONS.register("machine_recipe_only_machine_blocks", () -> MachineRecipeGameTests::onlyAMachineBlockIsAMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_CARRIES_FORM =
+            TEST_FUNCTIONS.register("machine_tablet_carries_form", () -> MachineRecipeGameTests::tabletCarriesTheMachineForm);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_SHELF_HOLDS_TABLET =
+            TEST_FUNCTIONS.register("machine_shelf_holds_tablet", () -> MachineRecipeGameTests::shelfHoldsMachineTablet);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_ONLY_OWNER_CONNECTS =
             TEST_FUNCTIONS.register("workshop_link_only_owner_connects", () -> WorkshopLinkGameTests::onlyTheOwnerConnectsAndLinks);
@@ -3413,6 +3423,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_MACHINE_UNMARKED_FURNACE_ORDINARY, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_MACHINE_MARKING_REMOVES_CONTAINER_LINK, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_PART_OLD_LOADS_AS_SHELF, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_REJECTS_BROKEN_FORMS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_ONLY_MACHINE_BLOCKS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_CARRIES_FORM, environment, structure, 40, 0);
+        registerTest(event, MACHINE_SHELF_HOLDS_TABLET, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_ONLY_OWNER_CONNECTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_OTHER_DIMENSION_LINKS_REFUSED, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_SHELF_IS_NEVER_A_CONTAINER, environment, structure, 40, 0);

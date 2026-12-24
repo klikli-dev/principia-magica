@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
@@ -260,5 +261,14 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TabletRecipe>> RECIPE_TABLET = DATA_COMPONENTS.registerComponentType("recipe_tablet", builder -> builder
             .persistent(TabletRecipe.CODEC)
             .networkSynchronized(TabletRecipe.STREAM_CODEC)
+    );
+
+    /**
+     * The machine form of a recipe tablet: the machine, its inputs and its output, see {@link MachineRecipe}. A tablet holds one form: the crafting
+     * form, {@link #RECIPE_TABLET}, or this one.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MachineRecipe>> RECIPE_MACHINE = DATA_COMPONENTS.registerComponentType("recipe_machine", builder -> builder
+            .persistent(MachineRecipe.CODEC)
+            .networkSynchronized(MachineRecipe.STREAM_CODEC)
     );
 }
