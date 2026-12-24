@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -77,12 +76,11 @@ public final class WorkshopSelection {
     }
 
     /**
-     * @return true if the player carries a stylus, in any slot of the inventory, with the workshop selected
+     * @return true if the player holds a stylus with the workshop selected in the main hand or the off hand. A stylus elsewhere in the inventory does
+     * not count: the client shows the parts only for a stylus held in a hand (WorkplaceTargeting.heldStylus).
      */
     public static boolean holds(ServerPlayer player, UUID workshop) {
-        Inventory inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
+        for (ItemStack stack : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
             if (stack.getItem() instanceof StylusItem && workshop.equals(stack.get(DataComponentRegistry.STYLUS_WORKSHOP.get()))) {
                 return true;
             }

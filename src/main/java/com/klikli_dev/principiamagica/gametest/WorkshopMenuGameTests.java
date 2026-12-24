@@ -12,7 +12,10 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSync;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
@@ -22,6 +25,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,6 +35,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Gametests of the order board's menu: the workshop is counted only while the menu is open, the menu ends out of reach, and the snapshot the
@@ -175,6 +180,28 @@ public class WorkshopMenuGameTests {
             }
         }
         return true;
+    }
+
+    /**
+     * The parts of a workshop glow only for a player who holds its stylus in a hand. A stylus in the pack does not show them.
+     */
+    public static void selectionShowsOnlyForAStylusInAHand(GameTestHelper helper) {
+        Setup setup = setup(helper);
+        UUID id = setup.workshop().id();
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        stylus.set(DataComponentRegistry.STYLUS_WORKSHOP.get(), id);
+
+        setup.owner().getInventory().setItem(5, stylus.copy());
+        helper.assertTrue(!WorkshopSelection.holds(setup.owner(), id), "A selected stylus in the pack does not show the workshop");
+
+        setup.owner().getInventory().setItem(5, ItemStack.EMPTY);
+        setup.owner().setItemInHand(InteractionHand.OFF_HAND, stylus.copy());
+        helper.assertTrue(WorkshopSelection.holds(setup.owner(), id), "A selected stylus in the off hand shows the workshop");
+
+        setup.owner().setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        setup.owner().setItemInHand(InteractionHand.MAIN_HAND, stylus.copy());
+        helper.assertTrue(WorkshopSelection.holds(setup.owner(), id), "A selected stylus in the main hand shows the workshop");
+        helper.succeed();
     }
 
     private static Workshop saved(Setup setup) {

@@ -1652,6 +1652,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_UNCHANGED_SENT_ONCE =
             TEST_FUNCTIONS.register("menu_unchanged_board_sent_once", () -> WorkshopMenuGameTests::unchangedBoardIsSentOnce);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_NEEDS_A_HAND =
+            TEST_FUNCTIONS.register("selection_shows_only_for_a_stylus_in_a_hand", () -> WorkshopMenuGameTests::selectionShowsOnlyForAStylusInAHand);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_CONTENT =
             TEST_FUNCTIONS.register("board_layout_content", () -> WorkshopBoardLayoutGameTests::pageBoxesLieInsideTheContent);
 
@@ -3451,6 +3454,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MENU_REACH, environment, structure, 60, 0);
         registerTest(event, MENU_SNAPSHOT, environment, structure, 60, 0);
         registerTest(event, MENU_UNCHANGED_SENT_ONCE, environment, structure, 60, 0);
+        registerTest(event, SELECTION_NEEDS_A_HAND, environment, structure, 60, 0);
         registerTest(event, BOARD_LAYOUT_CONTENT, environment, structure, 20, 0);
         registerTest(event, BOARD_LAYOUT_OVERLAP, environment, structure, 20, 0);
         registerTest(event, BOARD_LAYOUT_CELLS, environment, structure, 20, 0);
