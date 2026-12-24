@@ -5,13 +5,18 @@
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import org.slf4j.Logger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
@@ -21,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,6 +34,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 /**
@@ -46,10 +53,47 @@ public class Workshops extends SavedData {
      */
     public static final int MAX_WORKSHOPS = 1024;
 
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     /**
-     * The most machine batches a save may hold: at most one per machine, and a workshop links at most {@link Workshop#MAX_PARTS} parts.
+     * The batches of a save, each read on its own: a batch that does not load, such as one of an item of a mod that was removed, or one whose recipe
+     * no longer checks, is dropped with a log line, and the other batches and the workshops still load.
      */
-    public static final int MAX_BATCHES = MAX_WORKSHOPS * Workshop.MAX_PARTS;
+    private static final Codec<List<MachineBatch>> BATCH_LIST = Codec.of(
+            new Encoder<>() {
+                @Override
+                public <T> DataResult<T> encode(List<MachineBatch> batches, DynamicOps<T> ops, T prefix) {
+                    return MachineBatch.CODEC.listOf().encode(batches, ops, prefix);
+                }
+            },
+            new Decoder<>() {
+                @Override
+                public <T> DataResult<Pair<List<MachineBatch>, T>> decode(DynamicOps<T> ops, T input) {
+                    Optional<Consumer<Consumer<T>>> elements = ops.getList(input).result();
+                    if (elements.isEmpty()) {
+                        return DataResult.error(() -> "Machine batches are not a list");
+                    }
+
+                    List<MachineBatch> batches = new ArrayList<>();
+                    elements.get().accept(element -> {
+                        DataResult<MachineBatch> parsed = MachineBatch.CODEC.parse(ops, element);
+                        if (parsed.error().isPresent()) {
+                            LOGGER.warn("Dropped a machine batch that does not load: {}", parsed.error().get().message());
+                            return;
+                        }
+
+                        parsed.result().ifPresent(loaded -> {
+                            Optional<MachineRecipes.Problem> problem = MachineRecipes.problem(loaded.recipe());
+                            if (problem.isPresent()) {
+                                LOGGER.warn("Dropped the machine batch at {}: its recipe is not valid ({})", loaded.machine(), problem.get());
+                            } else {
+                                batches.add(loaded);
+                            }
+                        });
+                    });
+                    return DataResult.success(Pair.of(batches, input));
+                }
+            });
 
     private static final Codec<List<Workshop>> WORKSHOP_LIST = Workshop.CODEC.listOf()
             .validate(list -> list.size() > MAX_WORKSHOPS ? DataResult.error(() -> "Too many workshops") : DataResult.success(list));
@@ -59,9 +103,7 @@ public class Workshops extends SavedData {
      */
     private static final Codec<Workshops> WITH_BATCHES = RecordCodecBuilder.create(instance -> instance.group(
             WORKSHOP_LIST.fieldOf("workshops").forGetter(Workshops::toList),
-            MachineBatch.CODEC.listOf()
-                    .validate(list -> list.size() > MAX_BATCHES ? DataResult.error(() -> "Too many machine batches") : DataResult.success(list))
-                    .optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList)
+            BATCH_LIST.optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList)
     ).apply(instance, Workshops::fromSaved));
 
     /**

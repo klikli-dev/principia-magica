@@ -14,7 +14,10 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -87,6 +90,32 @@ public class WorkshopBatchGameTests {
         helper.assertTrue(overfull.progressAt() == 5L, "Progress is kept within the loaded ticks");
         data.putBatch(overfull.withCollected(0));
         helper.assertTrue(Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).result().isPresent(), "A clamped batch still saves");
+        helper.succeed();
+    }
+
+    /**
+     * One batch whose item is of a mod that is not loaded drops out of the save, with a log line; the other batch and the workshop still load. The save
+     * is edited to name an item that does not exist, as a removed mod would leave it.
+     */
+    public static void unreadableBatchIsDroppedAloneYetOthersLoad(GameTestHelper helper) {
+        UUID id = UUID.randomUUID();
+        GlobalPos gone = GlobalPos.of(Level.OVERWORLD, new BlockPos(1, 2, 3));
+        GlobalPos kept = GlobalPos.of(Level.OVERWORLD, new BlockPos(7, 2, 3));
+        Workshops data = new Workshops();
+        data.put(Workshop.empty(id));
+        data.putBatch(MachineBatch.started(id, gone, new CraftPurpose.Stock(new BlockPos(4, 5, 6)), glass(1), 2));
+        data.putBatch(MachineBatch.started(id, kept, new CraftPurpose.Stock(new BlockPos(4, 5, 6)), glass(1), 2));
+
+        CompoundTag root = (CompoundTag) Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        ListTag batches = (ListTag) root.get("batches");
+        CompoundTag first = (CompoundTag) batches.get(0);
+        CompoundTag input = (CompoundTag) ((ListTag) ((CompoundTag) first.get("recipe")).get("inputs")).get(0);
+        ((CompoundTag) input.get("item")).put("id", StringTag.valueOf("nosuchmod:gone"));
+
+        Workshops back = Workshops.CODEC.parse(NbtOps.INSTANCE, root).getOrThrow();
+        helper.assertTrue(back.batchAt(gone).isEmpty(), "The batch with the unknown item is dropped");
+        helper.assertTrue(back.batchAt(kept).isPresent(), "The other batch still loads");
+        helper.assertTrue(back.get(id).isPresent(), "The workshop still loads");
         helper.succeed();
     }
 
