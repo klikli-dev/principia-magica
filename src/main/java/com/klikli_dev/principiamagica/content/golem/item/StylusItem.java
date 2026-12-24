@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -261,11 +262,18 @@ public class StylusItem extends Item {
 
     /**
      * Suppresses block interaction (e.g. opening chests) when right-clicking a block with a stylus that has a golem selected,
-     * so container linking works with a plain right-click.
+     * so container linking works with a plain right-click. A board with a workshop is the same: a plain right-click selects its workshop,
+     * and the board's screen only opens with an empty hand (or sneaking).
      */
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (stack.getItem() instanceof StylusItem && stack.has(DataComponentRegistry.STYLUS_SELECTION.get())) {
+        if (!(stack.getItem() instanceof StylusItem)) {
+            return;
+        }
+        boolean golemSelected = stack.has(DataComponentRegistry.STYLUS_SELECTION.get());
+        boolean boardWithWorkshop = event.getLevel().getBlockEntity(event.getPos()) instanceof OrderBoardBlockEntity board
+                && board.workshop().isPresent();
+        if (golemSelected || boardWithWorkshop) {
             event.setUseBlock(TriState.FALSE);
         }
     }
