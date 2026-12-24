@@ -1927,6 +1927,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("fuel_no_more_fits_not_claimed", () -> WorkshopFuelGameTests::fuelThatNoMoreFitsIsNotClaimed);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_REFUSED_NOT_CLAIMED_AGAIN =
             TEST_FUNCTIONS.register("fuel_refused_not_claimed_again", () -> WorkshopFuelGameTests::refusedFuelIsNotClaimedAgainUntilTheMachineChanges);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_LOGS_OF_RUN_NOT_BURNED =
+            TEST_FUNCTIONS.register("fuel_logs_of_run_not_burned", () -> WorkshopFuelGameTests::logsOfARunAreNotBurnedAsFuel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_RUN_WAITING_RESOLVED =
+            TEST_FUNCTIONS.register("fuel_run_waiting_resolved", () -> WorkshopFuelGameTests::runWaitingForAFurnaceThatWaitsForFuelIsResolved);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACTION_OWNER_ONLY =
             TEST_FUNCTIONS.register("machine_action_owner_only", () -> WorkshopMachineActionGameTests::machineFuelAndSidesAreTheOwnersAndValidated);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_LIT_KEEPS_BATCH =
@@ -3717,6 +3721,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, FUEL_OTHER_FUEL_NOT_CLAIMED, environment, structure, 600, 0);
         registerTest(event, FUEL_NO_MORE_FITS_NOT_CLAIMED, environment, structure, 600, 0);
         registerTest(event, FUEL_REFUSED_NOT_CLAIMED_AGAIN, environment, structure, 900, 0);
+        registerTest(event, FUEL_LOGS_OF_RUN_NOT_BURNED, environment, structure, 1500, 0);
+        registerTest(event, FUEL_RUN_WAITING_RESOLVED, environment, structure, 1500, 0);
     }
 
     /**

@@ -6,6 +6,8 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
@@ -328,6 +330,80 @@ public class WorkshopFuelGameTests {
     }
 
     /**
+     * The golem holds a charcoal run in its craft stage with a log in its pouch, and the furnace's batch waits for fuel, the furnace taking logs as its
+     * fuel. A golem that holds a run brings no fuel: the log in its pouch is the run's ingredient, and a claim would burn it. The run ends first, its log
+     * goes back to storage, and the batch's charcoal is delivered once the furnace has its fuel.
+     */
+    public static void logsOfARunAreNotBurnedAsFuel(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        // One log in storage is the surplus the furnace could take as fuel; the log in the pouch is the run's own ingredient
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.CHARCOAL}, 4),
+                new ItemStack(Items.OAK_LOG, 1));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        MachineRecipe charcoal = new MachineRecipe(Identifier.fromNamespaceAndPath("minecraft", "furnace"),
+                List.of(new MachineRecipe.Input(new ItemStack(Items.OAK_LOG), 1)), new ItemStack(Items.CHARCOAL), Optional.empty(), Optional.empty());
+        GolemEntity golem = golemWith(helper, GOLEM_POS, links, charcoal);
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        BlockPos furnace = helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS);
+        setFuel(level, workshop.id(), furnace, Optional.of(fuel(LOG_ID, 2)));
+        CraftPurpose stock = new CraftPurpose.Stock(helper.absolutePos(WorkshopMachineRunGameTests.CHEST_POS));
+        Workshops.of(level).putBatch(MachineBatch.started(workshop.id(), GlobalPos.of(level.dimension(), furnace), stock,
+                MachineBatches.batchRecipe(level, charcoal), 1));
+        // The batch's log is in the input, so the batch smelts once the furnace has its fuel; the run's log is in the pouch, and its one craft waits
+        WorkshopMachineRunGameTests.furnace(helper).setItem(0, new ItemStack(Items.OAK_LOG, 1));
+        golem.getPouch().insert(new ItemStack(Items.OAK_LOG, 1));
+        golem.setCraftRun(new CraftRun(CraftStage.CRAFT, stock, charcoal, 1));
+
+        boolean[] heldRun = {false};
+        boolean[] fuelSeen = {false};
+        helper.onEachTick(() -> {
+            if (golem.getCraftRun() != null) {
+                heldRun[0] = true;
+                helper.assertTrue(MachineFuel.claimOf(golem.getUUID()).isEmpty(), "A golem that holds a run brings no fuel, its logs are the run's");
+            }
+            if (WorkshopMachineRunGameTests.furnace(helper).getItem(1).is(Items.OAK_LOG)) {
+                fuelSeen[0] = true;
+            }
+        });
+        // A run that waits for its furnace ends after its wait; the run gives way at once, so the fuel comes well before that wait is over
+        helper.runAfterDelay(150, () -> helper.assertTrue(fuelSeen[0],
+                "The furnace gets its fuel before the run's wait is over"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(heldRun[0], "The golem held a run with logs, so the scene tests what it says");
+            helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.CHARCOAL) >= 1,
+                    "The waiting batch's charcoal is delivered, the chest holds " + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.CHARCOAL));
+        });
+    }
+
+    /**
+     * The only furnace has a batch that waits for fuel, and no run is open, since the furnace is busy. The golem brings the fuel, and the batch's glass
+     * is delivered.
+     */
+    public static void runWaitingForAFurnaceThatWaitsForFuelIsResolved(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 4),
+                new ItemStack(Items.SAND, 2), new ItemStack(Items.COAL, 10));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = golemWith(helper, GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        BlockPos furnace = helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS);
+        setFuel(level, workshop.id(), furnace, Optional.of(fuel(COAL_ID, 4)));
+        WorkshopMachineRunGameTests.furnace(helper).setItem(0, new ItemStack(Items.SAND, 1));
+        CraftPurpose stock = new CraftPurpose.Stock(helper.absolutePos(WorkshopMachineRunGameTests.CHEST_POS));
+        Workshops.of(level).putBatch(MachineBatch.started(workshop.id(), GlobalPos.of(level.dimension(), furnace), stock,
+                MachineBatches.batchRecipe(level, WorkshopMachineFlowGameTests.vanillaGlass()), 1));
+
+        helper.succeedWhen(() -> helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.GLASS) >= 1,
+                "The glass of the waiting batch is delivered, the chest holds " + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.GLASS)));
+    }
+
+    /**
      * A batch waits for fuel in one furnace, while the other furnace has finished glass for the golem to collect. The fuel reaches the waiting
      * furnace before the golem collects the glass.
      */
@@ -431,21 +507,28 @@ public class WorkshopFuelGameTests {
         Workshop workshop = board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
         setFuel(level, workshop.id(), helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS), Optional.of(fuel(LOG_ID, 2)));
 
-        int[] burned = {0};
-        int[] previous = {0};
+        // The logs that went into the fuel slot, counted where they leave the pouch: a log that went into the fuel and burned in the same tick never
+        // shows in the fuel slot, so the burned logs are the logs that went in, less the ones still in the slot
+        int[] fuelIn = {0};
+        int[] pouchBefore = {0};
+        int[] inputBefore = {0};
         helper.onEachTick(() -> {
             AbstractFurnaceBlockEntity furnace = WorkshopMachineRunGameTests.furnace(helper);
-            int logsAsFuel = furnace.getItem(1).is(Items.OAK_LOG) ? furnace.getItem(1).getCount() : 0;
-            // The golem only ever puts logs into the fuel slot, so a drop of the count is a log the furnace burned
-            if (logsAsFuel < previous[0]) {
-                burned[0] += previous[0] - logsAsFuel;
+            int fuelNow = furnace.getItem(1).is(Items.OAK_LOG) ? furnace.getItem(1).getCount() : 0;
+            int inputNow = furnace.getItem(0).is(Items.OAK_LOG) ? furnace.getItem(0).getCount() : 0;
+            int pouchNow = golem.getPouch().count(stack -> stack.is(Items.OAK_LOG));
+            if (pouchNow < pouchBefore[0]) {
+                // What left the pouch and did not arrive in the input went into the fuel
+                fuelIn[0] += Math.max(0, pouchBefore[0] - pouchNow - Math.max(0, inputNow - inputBefore[0]));
             }
-            previous[0] = logsAsFuel;
-            helper.assertTrue(logsAsFuel <= 2, "The fuel holds at most its target of two logs: " + logsAsFuel);
+            pouchBefore[0] = pouchNow;
+            inputBefore[0] = inputNow;
+            helper.assertTrue(fuelNow <= 2, "The fuel holds at most its target of two logs: " + fuelNow);
             int logs = WorkshopMachineFlowGameTests.countItem(helper, player, Items.OAK_LOG);
             int charcoalCount = WorkshopMachineFlowGameTests.countItem(helper, player, Items.CHARCOAL);
-            helper.assertTrue(logs + charcoalCount + burned[0] == 8, "Logs and charcoal add up to eight with the burned logs: " + logs + " logs, "
-                    + charcoalCount + " charcoal, " + burned[0] + " burned");
+            int burned = fuelIn[0] - fuelNow;
+            helper.assertTrue(logs + charcoalCount + burned == 8, "Logs and charcoal add up to eight with the burned logs: " + logs + " logs, "
+                    + charcoalCount + " charcoal, " + burned + " burned");
         });
         helper.succeedWhen(() -> helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.CHARCOAL) == 4,
                 "Four charcoal are delivered, the chest holds " + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.CHARCOAL)));

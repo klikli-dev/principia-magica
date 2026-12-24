@@ -88,7 +88,8 @@ public class FuelMachine extends MoveToAndInteract {
      * @return the storage container the fuel comes from, after the claim of the first machine that needs fuel and that the storage can supply
      */
     private Optional<BlockPos> claim(ServerLevel level, GolemEntity golem, Workshop workshop) {
-
+        // A golem with a run or with leftovers brings no fuel: the items in its pouch are the run's ingredients, and the leftovers go back first
+        boolean free = golem.getCraftRun() == null && golem.getPouch().isEmpty();
         for (WorkshopPart part : workshop.parts()) {
             if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || part.machine().get().fuel().isEmpty()) {
                 continue;
@@ -108,6 +109,18 @@ public class FuelMachine extends MoveToAndInteract {
                 continue;
             }
 
+            if (!free) {
+                // The run that waits for this very machine, whose batch waits for fuel, gives way: it ends, its pouch goes back to storage, and the
+                // claim comes once the golem is free. Otherwise the golem keeps its run and brings no fuel.
+                if (this.waitingOnly && waiting && waitsFor(golem.getCraftRun(), machine, pos)) {
+                    golem.endCraftRun();
+                    MachineBatches.release(golem.getUUID());
+                    golem.syncCraftClaim();
+                    return Optional.empty();
+                }
+                continue;
+            }
+
             Optional<StorageContainer> source = nearestWithFuel(level, golem, fuel);
             if (source.isPresent()) {
                 MachineFuel.claim(level, pos, golem.getUUID());
@@ -115,6 +128,14 @@ public class FuelMachine extends MoveToAndInteract {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * @return true if the run is at its feed stage for a machine of the machine's block, at the machine's position if the recipe is tied to one
+     */
+    private static boolean waitsFor(CraftRun run, Machine machine, BlockPos pos) {
+        return run != null && run.stage() == CraftStage.CRAFT && run.crafts() > 0 && run.recipe() instanceof MachineRecipe recipe
+                && recipe.block().equals(machine.block()) && recipe.tied().map(pos::equals).orElse(true);
     }
 
     /**
