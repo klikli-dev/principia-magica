@@ -30,9 +30,11 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -160,8 +162,14 @@ public final class CraftPlanning {
      */
     public static List<StorageContainer> linked(ServerLevel level, Workplace workplace) {
         List<StorageContainer> containers = new ArrayList<>();
+        Set<BlockPos> keys = new HashSet<>();
         for (StorageRank rank : List.of(StorageRank.INTAKE, StorageRank.SORTED, StorageRank.CATCH_ALL)) {
-            containers.addAll(StorageItems.containers(level, workplace, rank));
+            for (StorageContainer container : StorageItems.containers(level, workplace, rank)) {
+                // A double chest with its halves linked to two ranks is still one container: the first rank it is found in keeps it
+                if (keys.add(container.key())) {
+                    containers.add(container);
+                }
+            }
         }
         return containers;
     }

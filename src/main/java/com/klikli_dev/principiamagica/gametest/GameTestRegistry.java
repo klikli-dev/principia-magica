@@ -1775,6 +1775,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_REFUSED_FOR_STRANGER =
             TEST_FUNCTIONS.register("action_standing_refused_for_stranger", () -> WorkshopActionGameTests::standingAmountRefusedForStranger);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNT_STANDING_STOCK_BOTH_HALVES =
+            TEST_FUNCTIONS.register("count_standing_stock_both_halves", () -> WorkshopCountGameTests::standingStockCountsBothHalves);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNT_DOUBLE_CHEST_BOTH_LINKED_ONCE =
+            TEST_FUNCTIONS.register("count_double_chest_both_linked_once", () -> WorkshopCountGameTests::doubleChestBothHalvesLinkedCountOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNT_DOUBLE_CHEST_TWO_RANKS_ONCE =
+            TEST_FUNCTIONS.register("count_double_chest_two_ranks_once", () -> WorkshopCountGameTests::doubleChestHalvesInTwoRanksCountOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_NO_ACCEPTOR =
+            TEST_FUNCTIONS.register("order_no_acceptor", () -> WorkshopCountGameTests::orderWithNoAcceptorIsNoAcceptor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_NO_TARGET =
+            TEST_FUNCTIONS.register("order_no_target", () -> WorkshopCountGameTests::orderWithUnusableChosenPlaceIsNoTarget);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_TYPED_AMOUNT_CLAMPED =
             TEST_FUNCTIONS.register("board_typed_amount_clamped", () -> BoardAmountRulesGameTests::typedAmountIsClampedAndEmptyIsNoAmount);
 
@@ -3249,6 +3264,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ACTION_COMPONENTS_DECIDE_THE_ITEM, environment, structure, 40, 0);
         registerTest(event, ACTION_STANDING_ZERO_REMOVES_TARGET, environment, structure, 40, 0);
         registerTest(event, ACTION_STANDING_REFUSED_FOR_STRANGER, environment, structure, 40, 0);
+        registerTest(event, COUNT_STANDING_STOCK_BOTH_HALVES, environment, structure, 40, 0);
+        registerTest(event, COUNT_DOUBLE_CHEST_BOTH_LINKED_ONCE, environment, structure, 40, 0);
+        registerTest(event, COUNT_DOUBLE_CHEST_TWO_RANKS_ONCE, environment, structure, 40, 0);
+        registerTest(event, ORDER_NO_ACCEPTOR, environment, structure, 40, 0);
+        registerTest(event, ORDER_NO_TARGET, environment, structure, 40, 0);
         registerTest(event, BOARD_TYPED_AMOUNT_CLAMPED, environment, structure, 40, 0);
         registerTest(event, BOARD_CLIENT_SERVER_MAXIMUMS, environment, structure, 40, 0);
         registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);
@@ -4123,3 +4143,4 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(), testData));
     }
 }
+
