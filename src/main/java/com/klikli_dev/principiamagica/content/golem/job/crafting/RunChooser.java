@@ -169,6 +169,13 @@ public final class RunChooser {
                     continue;
                 }
 
+                // Only the sources that make the order's item can make a candidate, so the claims and the delivery are looked up only for an order
+                // that has one
+                List<WorkshopRecipes.Source> matching = sources.stream().filter(source -> sameItem(source, order.result())).toList();
+                if (matching.isEmpty()) {
+                    continue;
+                }
+
                 int free = OrderAccounting.free(level, workshop.get(), order);
                 if (free <= 0) {
                     continue;
@@ -180,11 +187,7 @@ public final class RunChooser {
                     continue;
                 }
 
-                for (WorkshopRecipes.Source source : sources) {
-                    if (!sameItem(source, order.result())) {
-                        continue;
-                    }
-
+                for (WorkshopRecipes.Source source : matching) {
                     int perCraft = Math.max(1, source.tablet().result().getCount());
                     int crafts = Math.min(CraftPlanning.BATCH_MAX, free / perCraft);
                     if (crafts > 0) {
