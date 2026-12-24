@@ -200,7 +200,7 @@ public class DeliverSorted extends MoveToAndInteract {
 
         if (moved > 0) {
             // Items that reached storage can be a place's ingredients or stock now: the golems of the workshop look again
-            RunChooser.wakeAll();
+            RunChooser.wakeScope(level, golem);
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_PAUSE.value(), PAUSE_TICKS);
         } else {
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value(), IDLE_COOLDOWN_TICKS);

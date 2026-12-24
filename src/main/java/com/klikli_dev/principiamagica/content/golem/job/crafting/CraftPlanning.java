@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -368,7 +369,8 @@ public final class CraftPlanning {
         ServerLevel level = index.level();
         Optional<BlockPos> wanted = order.target().or(() -> delivery);
         if (wanted.isPresent()) {
-            return index.linked().stream().filter(container -> container.key().equals(wanted.get())).findFirst();
+            BlockPos key = WorkshopDelivery.keyOf(level, wanted.get());
+            return index.linked().stream().filter(container -> container.key().equals(key)).findFirst();
         }
 
         Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
@@ -507,10 +509,18 @@ public final class CraftPlanning {
      * @return how many results went into the container
      */
     public static int deliverInto(ServerLevel level, StorageContainer container, CraftPouch pouch, ItemStack result, int limit) {
+        return deliverInto(level, container, pouch, result, limit, true);
+    }
+
+    /**
+     * Like {@link #deliverInto(ServerLevel, StorageContainer, CraftPouch, ItemStack, int)}. With {@code sealed} false the container's seal does not
+     * decide: an order's explicit target takes its results whatever its mode or seal, because the order chose it. Room still limits the delivery.
+     */
+    public static int deliverInto(ServerLevel level, StorageContainer container, CraftPouch pouch, ItemStack result, int limit, boolean sealed) {
         int moved = 0;
         for (int slot = 0; slot < CraftPouch.SIZE && moved < limit; slot++) {
             ItemStack stack = pouch.get(slot);
-            if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, result) || !StorageItems.accepts(level, container, stack)) {
+            if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, result) || (sealed && !StorageItems.accepts(level, container, stack))) {
                 continue;
             }
 
@@ -523,9 +533,6 @@ public final class CraftPlanning {
                     moved += inserted;
                 }
             }
-        }
-        if (moved > 0) {
-            RunChooser.wakeAll();
         }
         return moved;
     }
@@ -608,9 +615,6 @@ public final class CraftPlanning {
                     moved += inserted;
                 }
             }
-        }
-        if (moved > 0) {
-            RunChooser.wakeAll();
         }
         return moved;
     }

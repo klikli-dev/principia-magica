@@ -95,8 +95,12 @@ public class DeliverCrafted extends MoveToAndInteract {
             return;
         }
 
-        int moved = CraftPlanning.deliverInto(level, stock.get(), golem.getPouch(), run.result(), CraftPlanning.deliveryLimit(level, golem, run.purpose()));
+        // An order's target was chosen by the order, so its seal does not refuse the results; a stock run keeps the seal rule
+        boolean sealed = !(run.purpose() instanceof CraftPurpose.Order);
+        int moved = CraftPlanning.deliverInto(level, stock.get(), golem.getPouch(), run.result(), CraftPlanning.deliveryLimit(level, golem, run.purpose()),
+                sealed);
         if (moved > 0) {
+            RunChooser.wakeScope(level, golem);
             CraftPlanning.recordDelivered(level, golem, run.purpose(), moved);
             if (golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result())) == 0) {
                 golem.endCraftRun();

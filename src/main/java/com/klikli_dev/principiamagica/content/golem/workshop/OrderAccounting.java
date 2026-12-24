@@ -8,6 +8,8 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
@@ -107,11 +109,48 @@ public final class OrderAccounting {
 
         int total = 0;
         for (Map.Entry<UUID, CraftClaim> entry : SharedStorages.of(level).claims(storage.get()).entrySet()) {
-            if (!entry.getKey().equals(golem) && entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)) {
+            if (!entry.getKey().equals(golem) && entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)
+                    && !deliveryBlocked(level, entry.getKey(), order)) {
                 total += entry.getValue().remaining();
             }
         }
         return total;
+    }
+
+    /**
+     * @return how many of the order's results the golems claim while their delivery for it has no room: such a claim waits for room, and does not
+     * hold back the other golems' share of the order
+     */
+    private static int blockedClaims(ServerLevel level, Workshop workshop, UUID order) {
+        Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
+        if (storage.isEmpty()) {
+            return 0;
+        }
+
+        int total = 0;
+        for (Map.Entry<UUID, CraftClaim> entry : SharedStorages.of(level).claims(storage.get()).entrySet()) {
+            if (entry.getValue().purpose() instanceof CraftPurpose.Order claimed && claimed.order().equals(order)
+                    && deliveryBlocked(level, entry.getKey(), order)) {
+                total += entry.getValue().remaining();
+            }
+        }
+        return total;
+    }
+
+    /**
+     * @return true if the golem is delivering the order's results into a container that has no room for them
+     */
+    private static boolean deliveryBlocked(ServerLevel level, UUID golemId, UUID order) {
+        if (!(level.getEntity(golemId) instanceof GolemEntity golem)) {
+            return false;
+        }
+
+        CraftRun run = golem.getCraftRun();
+        if (run == null || run.stage() != CraftStage.DELIVER || !(run.purpose() instanceof CraftPurpose.Order owned) || !owned.order().equals(order)) {
+            return false;
+        }
+
+        return CraftPlanning.stockOf(level, golem, run.purpose()).map(target -> !CraftPlanning.hasRoom(target, run.result())).orElse(false);
     }
 
     /**
@@ -166,8 +205,10 @@ public final class OrderAccounting {
             return State.FINISHED;
         }
 
-        if (claimed(level, workshop, order.id()) > 0) {
-            return State.IN_PROGRESS;
+        int claimedNow = claimed(level, workshop, order.id());
+        if (claimedNow > 0) {
+            // A run whose every claim waits on a full delivery shows that, not a run in progress
+            return claimedNow == blockedClaims(level, workshop, order.id()) ? State.NO_ROOM : State.IN_PROGRESS;
         }
 
         List<GolemEntity> golems = craftingGolems(level, workshop);

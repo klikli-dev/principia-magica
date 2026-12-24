@@ -74,8 +74,8 @@ public class StorageGameTests {
     private static final BlockPos INTAKE_POS = new BlockPos(2, 2, 2);
     private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
     private static final BlockPos FAR_SORTED_POS = new BlockPos(6, 2, 0);
-    private static final BlockPos DOUBLE_LEFT = new BlockPos(2, 2, 4);
-    private static final BlockPos DOUBLE_RIGHT = new BlockPos(3, 2, 4);
+    static final BlockPos DOUBLE_LEFT = new BlockPos(2, 2, 4);
+    static final BlockPos DOUBLE_RIGHT = new BlockPos(3, 2, 4);
 
     /**
      * Stone under the whole area, so the golems walk on it.

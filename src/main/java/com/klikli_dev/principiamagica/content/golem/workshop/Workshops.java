@@ -90,7 +90,7 @@ public class Workshops extends SavedData {
         if (!workshop.equals(previous)) {
             this.setDirty();
             // Any change of the workshop (orders, settings, links, deliveries) can make a place possible: the golems look again
-            RunChooser.wakeAll();
+            RunChooser.wakeWorkshop(workshop.id());
             // ... and the open boards show it on their next build
             BoardSnapshots.markChanged(workshop.id());
         }
@@ -111,6 +111,7 @@ public class Workshops extends SavedData {
      */
     public void remove(UUID id) {
         if (this.workshops.remove(id) != null) {
+            RunChooser.forgetWorkshop(id);
             this.setDirty();
         }
     }

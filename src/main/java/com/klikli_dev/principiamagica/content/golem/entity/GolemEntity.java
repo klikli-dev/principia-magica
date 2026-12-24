@@ -211,9 +211,12 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             this.regenerate();
             // A change of a workshop wakes the idle golems. A gather cooldown that an earlier idle pass set would otherwise hold this golem back
             // for up to 40 ticks, so the wake ends it too.
-            if (this.seenWakeEpoch != RunChooser.wakeEpoch()) {
-                this.seenWakeEpoch = RunChooser.wakeEpoch();
-                this.getBrain().eraseMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value());
+            if (this.level() instanceof ServerLevel serverLevel) {
+                long epoch = RunChooser.scopeEpoch(serverLevel, this);
+                if (this.seenWakeEpoch != epoch) {
+                    this.seenWakeEpoch = epoch;
+                    this.getBrain().eraseMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value());
+                }
             }
             this.reconcileSharedMember();
             // A run restored from a save or a pickup gets its claim back here: the claim is keyed by the golem's id.
@@ -577,9 +580,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         boolean ended = this.craftRun != null && run == null;
         this.craftRun = run;
         this.syncCraftClaim();
-        if (ended) {
+        if (ended && this.level() instanceof ServerLevel level) {
             // A run that ends frees its claim and its results: the idle golems of the workshop look again
-            RunChooser.wakeAll();
+            RunChooser.wakeScope(level, this);
         }
     }
 

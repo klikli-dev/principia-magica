@@ -1838,6 +1838,48 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SCANS_BOUNDED =
             TEST_FUNCTIONS.register("choose_scans_bounded", () -> WorkshopChooseGameTests::choiceScansDoNotGrowWithOrders);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_FIRST_ORDER_FIRST =
+            TEST_FUNCTIONS.register("choose_first_order_first", () -> WorkshopChooseGameTests::firstOrderIsServedBeforeSecond);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_MOVED_NEXT =
+            TEST_FUNCTIONS.register("choose_moved_order_next", () -> WorkshopChooseGameTests::movedOrderIsChosenNext);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_ORDER_SETTING =
+            TEST_FUNCTIONS.register("choose_order_setting_decides", () -> WorkshopChooseGameTests::orderSettingDecidesTheFirstGroup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_WAKES_NO_STARVE =
+            TEST_FUNCTIONS.register("choose_wakes_do_not_starve", () -> WorkshopChooseGameTests::wakesDoNotStarveLaterPlaces);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SECOND_HELPS =
+            TEST_FUNCTIONS.register("choose_second_golem_helps", () -> WorkshopChooseGameTests::secondGolemHelpsWithFirstOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SECOND_TAKES =
+            TEST_FUNCTIONS.register("choose_second_golem_takes_second", () -> WorkshopChooseGameTests::secondGolemTakesSecondOrderWhenFirstIsClaimed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_WAKE_SCOPE =
+            TEST_FUNCTIONS.register("choose_wake_reaches_only_its_scope", () -> WorkshopChooseGameTests::wakeReachesOnlyItsScope);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_STATE_REMOVED =
+            TEST_FUNCTIONS.register("choose_state_removed", () -> WorkshopChooseGameTests::stateIsRemovedWithItsGolemAndWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_SORTED_WITHOUT_ITEM =
+            TEST_FUNCTIONS.register("stall_sorted_chest_without_item", () -> WorkshopChooseGameTests::stallSortedChestWithoutItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_SORTED_REFUSING_SEAL =
+            TEST_FUNCTIONS.register("stall_sorted_chest_refusing_seal", () -> WorkshopChooseGameTests::stallSortedChestRefusingSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_SORTED_HOLDING_ITEM =
+            TEST_FUNCTIONS.register("stall_sorted_chest_holding_item", () -> WorkshopChooseGameTests::stallSortedChestHoldingItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_FULL_CHEST =
+            TEST_FUNCTIONS.register("stall_full_chest_says_no_room", () -> WorkshopChooseGameTests::stallFullChestSaysNoRoomThenDelivers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_DOUBLE_CHEST =
+            TEST_FUNCTIONS.register("stall_double_chest_other_half", () -> WorkshopChooseGameTests::stallDoubleChestOtherHalf);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANCEL_RETURNS_EVERYTHING =
+            TEST_FUNCTIONS.register("cancel_returns_everything", () -> WorkshopChooseGameTests::cancelReturnsEverythingExactly);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_INCOMPLETE_PASS =
             TEST_FUNCTIONS.register("choose_incomplete_pass", () -> WorkshopChooseGameTests::incompletePassLooksAgainNextTick);
 
@@ -3337,6 +3379,20 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CHOOSE_64TH_REACHED, environment, structure, 600, 0);
         registerTest(event, CHOOSE_SCANS_BOUNDED, environment, structure, 200, 0);
         registerTest(event, CHOOSE_INCOMPLETE_PASS, environment, structure, 200, 0);
+        registerTest(event, CANCEL_RETURNS_EVERYTHING, environment, structure, 500, 0);
+        registerTest(event, STALL_SORTED_WITHOUT_ITEM, environment, structure, 600, 0);
+        registerTest(event, STALL_SORTED_REFUSING_SEAL, environment, structure, 600, 0);
+        registerTest(event, STALL_SORTED_HOLDING_ITEM, environment, structure, 600, 0);
+        registerTest(event, STALL_FULL_CHEST, environment, structure, 900, 0);
+        registerTest(event, STALL_DOUBLE_CHEST, environment, structure, 600, 0);
+        registerTest(event, CHOOSE_WAKE_SCOPE, environment, structure, 60, 0);
+        registerTest(event, CHOOSE_STATE_REMOVED, environment, structure, 60, 0);
+        registerTest(event, CHOOSE_FIRST_ORDER_FIRST, environment, structure, 700, 0);
+        registerTest(event, CHOOSE_MOVED_NEXT, environment, structure, 40, 0);
+        registerTest(event, CHOOSE_ORDER_SETTING, environment, structure, 40, 0);
+        registerTest(event, CHOOSE_WAKES_NO_STARVE, environment, structure, 60, 0);
+        registerTest(event, CHOOSE_SECOND_HELPS, environment, structure, 700, 0);
+        registerTest(event, CHOOSE_SECOND_TAKES, environment, structure, 700, 0);
         registerTest(event, BOARD_TYPED_AMOUNT_CLAMPED, environment, structure, 40, 0);
         registerTest(event, BOARD_CLIENT_SERVER_MAXIMUMS, environment, structure, 40, 0);
         registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);

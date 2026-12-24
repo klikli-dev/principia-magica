@@ -101,6 +101,9 @@ public class ReturnLeftovers extends MoveToAndInteract {
         });
         if (moved == 0) {
             this.cooldown(golem);
+        } else {
+            // Items that reached storage can be a place's ingredients or stock now: the golems of the workshop look again
+            RunChooser.wakeScope(level, golem);
         }
     }
 

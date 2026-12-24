@@ -55,7 +55,15 @@ public final class WorkshopDelivery {
      * @return whether the position is a delivery place of the workshop: one of its linked containers
      */
     public static boolean linked(ServerLevel level, Workshop workshop, BlockPos pos) {
-        return targets(level, workshop).contains(pos);
+        BlockPos key = keyOf(level, pos);
+        return links(level, workshop).stream().anyMatch(link -> keyOf(level, link.pos()).equals(key));
+    }
+
+    /**
+     * @return the position that names a container for the delivery: a double chest has one, whichever half is meant
+     */
+    public static BlockPos keyOf(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) ? StorageItems.canonical(level, pos) : pos;
     }
 
     /**
