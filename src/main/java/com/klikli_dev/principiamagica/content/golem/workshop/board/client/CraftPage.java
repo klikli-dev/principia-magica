@@ -66,6 +66,7 @@ final class CraftPage extends BoardPage {
     private EditBox searchField(OrderBoardLayout.Box box) {
         EditBox search = new EditBox(Minecraft.getInstance().font, this.x(box.x()), this.y(box.y()), box.width(), box.height(),
                 Component.translatable("gui.principiamagica.workshop.board.craft.search"));
+        search.setHint(Component.translatable("gui.principiamagica.workshop.board.craft.search.hint"));
         search.setValue(this.screen.ui().search);
         search.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.search.tooltip")));
         search.setResponder(text -> this.screen.search(text));
