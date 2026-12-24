@@ -395,7 +395,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.preview.unavailable", "The preview is not available here.");
         this.add("gui.principiamagica.workshop.board.preview.missing_wait", "Missing items: the order waits for them.");
         this.add("gui.principiamagica.workshop.board.preview.ingredient", "%1$s: %2$s in stock, %3$s needed");
-        this.add("gui.principiamagica.workshop.board.preview.ingredient.missing", "%1$s: %2$s in stock, %3$s needed, %4$s missing");
+        this.add("gui.principiamagica.workshop.board.preview.ingredient.missing", "%1$s: %2$s free, %3$s needed, %4$s missing");
         this.add("gui.principiamagica.workshop.board.orders.missing", "Missing: %1$s x%2$s");
         this.add("gui.principiamagica.workshop.board.orders.cancel", "Cancel the order");
         this.add("gui.principiamagica.workshop.board.orders.move_top", "Move to the top: the golems take it first");
