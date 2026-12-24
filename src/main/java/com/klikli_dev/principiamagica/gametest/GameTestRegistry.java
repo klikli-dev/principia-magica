@@ -1820,6 +1820,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_DIMENSION =
             TEST_FUNCTIONS.register("viewers_end_on_dimension", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnDimensionChange);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_BUILD_SCANS_BOUNDED =
+            TEST_FUNCTIONS.register("board_build_scans_bounded", () -> WorkshopBoundedWorkGameTests::buildScansDoNotGrowWithOrders);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_TYPED_AMOUNT_CLAMPED =
             TEST_FUNCTIONS.register("board_typed_amount_clamped", () -> BoardAmountRulesGameTests::typedAmountIsClampedAndEmptyIsNoAmount);
 
@@ -3309,6 +3312,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, VIEWERS_END_ON_LOGOUT, environment, structure, 100, 0);
         registerTest(event, VIEWERS_END_ON_DEATH, environment, structure, 100, 0);
         registerTest(event, VIEWERS_END_ON_DIMENSION, environment, structure, 100, 0);
+        registerTest(event, BOARD_BUILD_SCANS_BOUNDED, environment, structure, 40, 0);
         registerTest(event, BOARD_TYPED_AMOUNT_CLAMPED, environment, structure, 40, 0);
         registerTest(event, BOARD_CLIENT_SERVER_MAXIMUMS, environment, structure, 40, 0);
         registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);

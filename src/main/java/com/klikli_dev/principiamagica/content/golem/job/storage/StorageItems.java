@@ -159,10 +159,24 @@ public final class StorageItems {
     }
 
     /**
+     * How many times {@link #containers} has scanned a workplace's links. Only the server thread scans, so a plain counter is enough; the gametests
+     * read it to bound the work of a snapshot build.
+     */
+    private static long containerScans;
+
+    /**
+     * @return how many times {@link #containers} has scanned a workplace's links so far
+     */
+    public static long containerScans() {
+        return containerScans;
+    }
+
+    /**
      * The usable containers of the given rank in the workplace, one per canonical position, in link order. Links in unloaded chunks
      * and links without an item handler are skipped.
      */
     public static List<StorageContainer> containers(ServerLevel level, Workplace workplace, StorageRank rank) {
+        containerScans++;
         List<StorageContainer> containers = new ArrayList<>();
         Set<BlockPos> keys = new HashSet<>();
         for (ContainerLink link : workplace.links()) {
