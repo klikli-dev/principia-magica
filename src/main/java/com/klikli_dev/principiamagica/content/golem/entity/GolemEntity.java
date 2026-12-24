@@ -482,6 +482,14 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
+     * @return true while the golem is loaded under an id that its shared storage still lists under another one: the storage is updated on the next
+     * tick, and until then the golem's membership is not settled
+     */
+    public boolean membershipSettling() {
+        return this.listedMember != null;
+    }
+
+    /**
      * @return the revision of this golem's shared storage, which changes on every edit of its links or members. 0 if it is not a member.
      */
     public long sharedRevision(ServerLevel level) {

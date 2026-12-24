@@ -25,7 +25,9 @@ import java.util.Optional;
  * Puts the results of a finished batch into the container the run is for. The run ends when the pouch holds no more results of it. A full
  * container keeps the results in the pouch, with the status "no room", until it has room.
  * <p>
- * If the container is gone, the run ends at once: its results stay in the pouch and go back to the storage with the other leftovers.
+ * If the container is gone, the run ends at once: its results stay in the pouch and go back to the storage with the other leftovers. The same holds for
+ * an order that is finished or gone, and for a golem outside its workshop; such a golem never reports no room for them. Only a golem whose membership
+ * is still settling waits a moment, see {@link CraftPlanning.Delivery#SETTLING}.
  */
 public class DeliverCrafted extends MoveToAndInteract {
 
@@ -57,6 +59,11 @@ public class DeliverCrafted extends MoveToAndInteract {
 
         if (golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result())) == 0) {
             golem.endCraftRun();
+            return Optional.empty();
+        }
+
+        // While the membership settles, the golem's workshop is not known yet: it waits, see onNoTarget, and neither ends the run nor reports a place
+        if (golem.membershipSettling()) {
             return Optional.empty();
         }
 
@@ -117,37 +124,25 @@ public class DeliverCrafted extends MoveToAndInteract {
             return;
         }
 
-        // Only a place the player chose ignores its seal: an order's target or the workshop's delivery place. A stock run, and an automatic order,
-        // keep the seal rule at the moment of delivery
-        boolean sealed = CraftPlanning.automaticOrder(level, golem, run.purpose()).isPresent() || !(run.purpose() instanceof CraftPurpose.Order);
-        int moved = CraftPlanning.deliverInto(level, stock.get(), golem.getPouch(), run.result(), CraftPlanning.deliveryLimit(level, golem, run.purpose()),
-                sealed);
-        if (moved > 0) {
-            RunChooser.wakeScope(level, golem);
-            CraftPlanning.recordDelivered(level, golem, run.purpose(), moved);
-            if (golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result())) == 0) {
-                golem.endCraftRun();
-            } else if (CraftPlanning.endIfOrderGone(level, golem)) {
-                // The order is finished: the rest of the results are surplus, and go back to storage
-                return;
-            } else {
-                golem.syncCraftClaim();
-            }
-            return;
+        CraftPlanning.Delivery delivery = CraftPlanning.deliverRun(level, golem, run, stock.get());
+        if (delivery == CraftPlanning.Delivery.NO_ROOM) {
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+            golem.reportBlocker(GolemStatus.NO_ROOM);
+        } else if (delivery == CraftPlanning.Delivery.SETTLING) {
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), CraftPlanning.SETTLE_TICKS);
         }
-
-        golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
-        golem.reportBlocker(GolemStatus.NO_ROOM);
     }
 
     /**
-     * The stock container has no room for the results right now, so the golem waits and rescans later.
+     * The stock container has no room for the results right now, so the golem waits and rescans later. A golem whose membership is still settling
+     * rescans after a moment only.
      */
     @Override
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
         CraftRun run = golem.getCraftRun();
         if (run != null && run.stage() == CraftStage.DELIVER) {
-            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+            int ticks = golem.membershipSettling() ? CraftPlanning.SETTLE_TICKS : CraftPlanning.COOLDOWN_TICKS;
+            golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), ticks);
         }
     }
 }

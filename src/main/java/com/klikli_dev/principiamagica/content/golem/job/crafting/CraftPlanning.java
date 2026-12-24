@@ -74,6 +74,11 @@ public final class CraftPlanning {
     public static final int BLOCKED_RESCAN_TICKS = 20;
 
     /**
+     * Ticks a delivery waits while its golem's membership is still settling: one tick settles it, so the golem decides again after two.
+     */
+    public static final int SETTLE_TICKS = 2;
+
+    /**
      * The return tier of a container that has no room for a leftover, see {@link #returnTier}.
      */
     public static final int NO_TIER = Integer.MAX_VALUE;
@@ -337,6 +342,63 @@ public final class CraftPlanning {
                 .flatMap(workshop -> workshop.order(order.order()))
                 .map(Order::remaining)
                 .orElse(0);
+    }
+
+    /**
+     * What a delivery of a run did, see {@link #deliverRun}.
+     */
+    public enum Delivery {
+        /**
+         * Results moved into the container.
+         */
+        MOVED,
+        /**
+         * The run ended: its order is finished or gone, and its results stay in the pouch, to go back to storage with the leftovers.
+         */
+        ENDED,
+        /**
+         * Nothing is decided yet, the golem's membership is still being settled: the golem waits a moment and asks again.
+         */
+        SETTLING,
+        /**
+         * The container has no room for the results.
+         */
+        NO_ROOM
+    }
+
+    /**
+     * Delivers the results of a run into its stock container: the place the golem stands at for the delivery.
+     *
+     * @return what the delivery did
+     */
+    public static Delivery deliverRun(ServerLevel level, GolemEntity golem, CraftRun run, StorageContainer stock) {
+        int limit = deliveryLimit(level, golem, run.purpose());
+        if (limit == 0) {
+            // Nothing may be delivered: the order is finished or gone, or the golem is not in its workshop. While the golem's membership is still
+            // settling the answer is not known yet, so the golem waits; otherwise the run ends, and its results stay in the pouch as leftovers.
+            if (golem.membershipSettling()) {
+                return Delivery.SETTLING;
+            }
+            golem.endCraftRun();
+            return Delivery.ENDED;
+        }
+
+        // Only a place the player chose ignores its seal: an order's target or the workshop's delivery place. A stock run, and an automatic order,
+        // keep the seal rule at the moment of delivery
+        boolean sealed = automaticOrder(level, golem, run.purpose()).isPresent() || !(run.purpose() instanceof CraftPurpose.Order);
+        int moved = deliverInto(level, stock, golem.getPouch(), run.result(), limit, sealed);
+        if (moved == 0) {
+            return Delivery.NO_ROOM;
+        }
+
+        RunChooser.wakeScope(level, golem);
+        recordDelivered(level, golem, run.purpose(), moved);
+        if (golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result())) == 0) {
+            golem.endCraftRun();
+        } else if (!endIfOrderGone(level, golem)) {
+            golem.syncCraftClaim();
+        }
+        return Delivery.MOVED;
     }
 
     /**
