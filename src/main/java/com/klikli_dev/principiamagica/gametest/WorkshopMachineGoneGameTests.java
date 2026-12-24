@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import java.util.List;
+
+/**
+ * Gametests of a machine that goes away in the middle of a workshop's work: it is unmarked, broken, replaced by another block, or the workshop ends
+ * because its board is broken. Each happens while the machine's batch runs, while a golem walks to the machine with its ingredients, and while a golem
+ * carries the batch's collected results. The claim is freed at once, nothing is lost or duplicated at any tick, and a machine that only changes its
+ * block state is not replaced.
+ */
+public class WorkshopMachineGoneGameTests {
+    private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
+
+    /**
+     * How the machine goes away.
+     */
+    public enum Gone {
+        /** The player unmarks the machine: its contents stay in it, and it is an ordinary block again. */
+        UNMARK,
+        /** The machine is broken, its contents drop. */
+        BREAK,
+        /** Another block takes the machine's place. */
+        REPLACE,
+        /** The board is broken, so the workshop ends. */
+        BOARD_BREAK,
+        /** The machine changes only its block state (lit): it is not replaced. */
+        LIT
+    }
+
+    /**
+     * When the machine goes away: a batch runs, a golem has ingredients for the machine and no batch yet, or a golem carries collected results.
+     */
+    public enum Moment {
+        RUNNING,
+        WITH_INGREDIENTS,
+        CARRYING_RESULTS
+    }
+
+    /**
+     * One furnace with a stock target of glass fed with four sand, the machine going away in the given way and at the given moment. The checks run on
+     * every tick: sand plus glass equals the four sand, and once the machine is gone its batch is gone at the next tick, and the workshop waits no longer
+     * for its claim.
+     */
+    static void machineGoes(GameTestHelper helper, Gone gone, Moment moment) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 4),
+                new ItemStack(Items.SAND, 4));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links,
+                WorkshopMachineFlowGameTests.tablet(helper, WorkshopMachineFlowGameTests.vanillaGlass()));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = WorkshopMachineRunGameTests.workshopWithFurnace(helper, golem, player);
+        WorkshopMachineRunGameTests.furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        BlockPos board = helper.absolutePos(WorkshopMachineRunGameTests.BOARD_POS);
+        BlockPos furnace = helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS);
+        GlobalPos key = GlobalPos.of(level.dimension(), furnace);
+
+        boolean[] acted = {false};
+        String[] before = {""};
+        int[] testTick = {0};
+        boolean[] ended = {false};
+        helper.onEachTick(() -> {
+            testTick[0]++;
+            if (ended[0]) {
+                return;
+            }
+            helper.assertTrue(countSand(helper, player) + countGlass(helper, player) == 4, "Sand and glass are conserved at every tick, test tick " + testTick[0] + ": " + countSand(helper, player)
+                    + " sand and " + countGlass(helper, player) + " glass, of 4; batch " + Workshops.of(level).batchAt(key) + "; ground " + onGround(helper) + "; golem pouch sand " + CraftingGameTests.countPouch(golem, Items.SAND) + " glass "
+                    + CraftingGameTests.countPouch(golem, Items.GLASS) + "; hand " + golem.getHandItem() + "; back " + golem.getBackItem()
+                    + "; furnace " + WorkshopMachineRunGameTests.furnaceOrNull(helper) + "; before the change: " + before[0]);
+            if (acted[0] || !triggers(level, golem, key, moment)) {
+                return;
+            }
+
+            acted[0] = true;
+            before[0] = "test tick " + testTick[0] + " furnace " + WorkshopMachineRunGameTests.furnaceOrNull(helper) + ", chest sand "
+                    + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.SAND) + " glass "
+                    + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.GLASS) + ", golem task " + golem.getTask() + ", run " + golem.getCraftRun()
+                    + ", hand " + golem.getHandItem() + ", ground " + onGround(helper);
+            switch (gone) {
+                case UNMARK -> WorkshopBoards.togglePart(player, level, board, furnace, golem);
+                case BREAK -> helper.destroyBlock(WorkshopMachineRunGameTests.FURNACE_POS);
+                // A player cannot place stone over a furnace: the furnace breaks first, and its contents drop, then the stone is placed.
+                // A bare setBlock removes the furnace with its contents and no drop, in vanilla too, see the report.
+                case REPLACE -> {
+                    helper.destroyBlock(WorkshopMachineRunGameTests.FURNACE_POS);
+                    helper.setBlock(WorkshopMachineRunGameTests.FURNACE_POS, Blocks.STONE);
+                }
+                case BOARD_BREAK -> WorkshopBoards.dissolve(level, workshop.id());
+                case LIT -> level.setBlock(furnace, level.getBlockState(furnace).setValue(BlockStateProperties.LIT, true), 3);
+            }
+
+            helper.runAfterDelay(1, () -> {
+                if (gone == Gone.LIT) {
+                    helper.assertTrue(Workshops.of(level).batchAt(key).isPresent(), "A furnace that only lights keeps its batch");
+                    return;
+                }
+                helper.assertTrue(Workshops.of(level).batchAt(key).isEmpty(), "The claim of a machine that went away is freed at once, batch "
+                        + Workshops.of(level).batchAt(key));
+                if (gone == Gone.UNMARK) {
+                    helper.assertTrue(Workshops.of(level).get(workshop.id()).flatMap(found -> found.partAt(furnace)).flatMap(part -> part.machine()).isEmpty(),
+                            "An unmarked machine is no machine of the workshop");
+                    helper.assertTrue(level.getBlockState(furnace).is(Blocks.FURNACE), "An unmarked machine stays a furnace");
+                }
+            });
+        });
+
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(acted[0], "The machine should go away: the moment " + moment + " should come");
+            if (gone != Gone.LIT) {
+                helper.assertTrue(Workshops.of(level).batchAt(key).isEmpty(), "No batch is left at the machine that went away");
+            }
+            // Once the scene succeeds, the framework clears its area, so the per-tick checks stop with the scene
+            ended[0] = true;
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The moment the machine goes away in: a batch runs, the golem holds sand and no batch exists yet, or the golem holds glass while a batch runs.
+     */
+    private static boolean triggers(ServerLevel level, GolemEntity golem, GlobalPos key, Moment moment) {
+        boolean batch = Workshops.of(level).batchAt(key).isPresent();
+        return switch (moment) {
+            case RUNNING -> batch;
+            case WITH_INGREDIENTS -> !batch && golem.getPouch().count(stack -> stack.is(Items.SAND)) > 0;
+            case CARRYING_RESULTS -> batch && golem.getPouch().count(stack -> stack.is(Items.GLASS)) > 0;
+        };
+    }
+
+    /**
+     * @return the item entities on the ground in the test area, for the message of a failed check
+     */
+    private static String onGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        return level.getEntitiesOfClass(ItemEntity.class, WorkshopMachineFlowGameTests.area(helper)).stream()
+                .map(entity -> entity.getItem().getCount() + " " + entity.getItem().getItem() + " at " + entity.blockPosition())
+                .toList().toString();
+    }
+
+    private static int countSand(GameTestHelper helper, ServerPlayer player) {
+        return WorkshopMachineFlowGameTests.countItem(helper, player, Items.SAND);
+    }
+
+    private static int countGlass(GameTestHelper helper, ServerPlayer player) {
+        return WorkshopMachineFlowGameTests.countItem(helper, player, Items.GLASS);
+    }
+}

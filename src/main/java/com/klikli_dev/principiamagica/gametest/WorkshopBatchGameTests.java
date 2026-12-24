@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
+import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
@@ -15,6 +16,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -26,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 import java.util.Optional;
@@ -184,9 +187,16 @@ public class WorkshopBatchGameTests {
         ServerLevel level = helper.getLevel();
         UUID orderId = UUID.randomUUID();
         BlockPos board = helper.absolutePos(BOARD_POS);
+        // A batch claims only at a machine the workshop marks and that still stands, see MachineBatches#standing: both furnaces are real and marked
+        helper.setBlock(FURNACE_POS, Blocks.FURNACE);
+        helper.setBlock(OTHER_FURNACE_POS, Blocks.FURNACE);
+        Identifier furnaceBlock = BuiltInRegistries.BLOCK.getKey(Blocks.FURNACE);
+        List<WorkshopPart> parts = List.of(
+                new WorkshopPart(helper.absolutePos(FURNACE_POS), PartKind.MACHINE, Optional.of(Machine.of(furnaceBlock))),
+                new WorkshopPart(helper.absolutePos(OTHER_FURNACE_POS), PartKind.MACHINE, Optional.of(Machine.of(furnaceBlock))));
         Workshop workshop = Workshop.empty(UUID.randomUUID()).withBoard(Optional.of(GlobalPos.of(level.dimension(), board)));
         Order order = new Order(orderId, new ItemStack(Items.GLASS), 4, 0, Optional.empty(), Optional.empty(), 0L);
-        Workshops.of(level).put(workshop.withOrders(List.of(order)));
+        Workshops.of(level).put(workshop.withOrders(List.of(order)).withParts(parts));
         Workshop placed = Workshops.of(level).get(workshop.id()).orElseThrow();
         CraftPurpose purpose = new CraftPurpose.Order(orderId, helper.absolutePos(CONTAINER_POS));
 

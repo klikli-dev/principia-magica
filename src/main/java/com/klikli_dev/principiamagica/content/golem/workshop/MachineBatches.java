@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -90,7 +91,7 @@ public final class MachineBatches {
     public static int claimedForOrder(ServerLevel level, UUID workshop, UUID order) {
         int total = 0;
         for (MachineBatch batch : Workshops.of(level).batchesOf(workshop)) {
-            if (batch.purpose() instanceof CraftPurpose.Order owned && owned.order().equals(order)) {
+            if (batch.purpose() instanceof CraftPurpose.Order owned && owned.order().equals(order) && standing(level, Workshops.of(level), batch)) {
                 total += batch.claim();
             }
         }
@@ -105,7 +106,7 @@ public final class MachineBatches {
         int total = 0;
         for (MachineBatch batch : Workshops.of(level).batchesOf(workshop)) {
             if (batch.purpose() instanceof CraftPurpose.Stock stock && stock.container().equals(container)
-                    && StorageItems.sameKind(batch.recipe().result(), kind)) {
+                    && StorageItems.sameKind(batch.recipe().result(), kind) && standing(level, Workshops.of(level), batch)) {
                 total += batch.claim();
             }
         }
@@ -136,6 +137,10 @@ public final class MachineBatches {
             }
 
             Machine machine = part.machine().get();
+            if (!blockStands(level, pos, machine)) {
+                continue;
+            }
+
             if (outputCount(level, pos, machine) == 0 && acceptsOneCraft(level, pos, machine, recipe)) {
                 return Optional.of(pos.immutable());
             }
@@ -608,6 +613,32 @@ public final class MachineBatches {
     }
 
     /**
+     * @return true if the batch's machine still stands where the workshop marks it: its position is in a loaded chunk, and the block there is the
+     * machine's block. An unloaded position never counts as broken, and a block that changes only its state (lit) is still the same block. A batch of
+     * another dimension than the level's is taken as standing.
+     */
+    public static boolean standing(ServerLevel level, Workshops data, MachineBatch batch) {
+        if (!batch.machine().dimension().equals(level.dimension())) {
+            return true;
+        }
+
+        BlockPos pos = batch.machine().pos();
+        if (!level.isLoaded(pos)) {
+            return true;
+        }
+
+        Optional<Machine> marked = data.get(batch.workshop()).flatMap(workshop -> workshop.partAt(pos)).flatMap(WorkshopPart::machine);
+        return marked.isPresent() && blockStands(level, pos, marked.get());
+    }
+
+    /**
+     * @return true if the block at the position is the block of the machine
+     */
+    static boolean blockStands(ServerLevel level, BlockPos pos, Machine machine) {
+        return BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).equals(machine.block());
+    }
+
+    /**
      * The server tick: every batch whose machine is due for a look is polled. A machine's look is due once every {@link #POLL_TICKS} ticks, at a
      * phase of its own, so the machines of the workshops do not all look on the same tick.
      */
@@ -615,6 +646,15 @@ public final class MachineBatches {
         MinecraftServer server = event.getServer();
         long now = server.getTickCount();
         Workshops data = Workshops.of(server.overworld());
+        // A machine that went away frees its claim in the tick it went: its batch ends and its reservation is released, see standing
+        for (MachineBatch batch : List.copyOf(data.allBatches())) {
+            ServerLevel gone = server.getLevel(batch.machine().dimension());
+            if (gone != null && !standing(gone, data, batch)) {
+                data.removeBatch(batch.machine());
+                unreserve(batch.machine());
+            }
+        }
+
         for (MachineBatch batch : data.allBatches()) {
             if (Math.floorMod(now + Math.floorMod(batch.machine().pos().hashCode(), POLL_TICKS), POLL_TICKS) != 0) {
                 continue;

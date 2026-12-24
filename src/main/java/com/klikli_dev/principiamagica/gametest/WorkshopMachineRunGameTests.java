@@ -115,6 +115,16 @@ public class WorkshopMachineRunGameTests {
                 + " / " + furnace(helper).getItem(1) + " / " + furnace(helper).getItem(2);
     }
 
+    /**
+     * @return the furnace's contents for a message, or "none" if no furnace block entity is there
+     */
+    static String furnaceOrNull(GameTestHelper helper) {
+        if (helper.getLevel().getBlockEntity(helper.absolutePos(FURNACE_POS)) instanceof AbstractFurnaceBlockEntity found) {
+            return found.getItem(0) + " / " + found.getItem(1) + " / " + found.getItem(2);
+        }
+        return "none";
+    }
+
     static AbstractFurnaceBlockEntity furnace(GameTestHelper helper) {
         return (AbstractFurnaceBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(FURNACE_POS));
     }

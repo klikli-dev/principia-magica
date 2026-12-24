@@ -1881,6 +1881,32 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_flow_full_chest", () -> WorkshopMachineFlowGameTests::fullOutputChestKeepsGlassThenTakesItWhenRoomAppears);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_DRYING_SLAB =
             TEST_FUNCTIONS.register("machine_flow_drying_slab", () -> WorkshopMachineFlowGameTests::dryingSlabWithLightFromOrderToDelivery);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_UNMARK_RUNNING =
+            TEST_FUNCTIONS.register("machine_gone_unmark_running", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.UNMARK, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_UNMARK_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_gone_unmark_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.UNMARK, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_UNMARK_CARRYING =
+            TEST_FUNCTIONS.register("machine_gone_unmark_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.UNMARK, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BREAK_RUNNING =
+            TEST_FUNCTIONS.register("machine_gone_break_running", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BREAK, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BREAK_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_gone_break_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BREAK, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BREAK_CARRYING =
+            TEST_FUNCTIONS.register("machine_gone_break_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BREAK, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_REPLACE_RUNNING =
+            TEST_FUNCTIONS.register("machine_gone_replace_running", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.REPLACE, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_REPLACE_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_gone_replace_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.REPLACE, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_REPLACE_CARRYING =
+            TEST_FUNCTIONS.register("machine_gone_replace_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.REPLACE, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BOARD_RUNNING =
+            TEST_FUNCTIONS.register("machine_gone_board_running", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BOARD_BREAK, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BOARD_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_gone_board_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BOARD_BREAK, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BOARD_CARRYING =
+            TEST_FUNCTIONS.register("machine_gone_board_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BOARD_BREAK, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_LIT_KEEPS_BATCH =
+            TEST_FUNCTIONS.register("machine_gone_lit_keeps_batch", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.LIT, WorkshopMachineGoneGameTests.Moment.RUNNING));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
@@ -3642,6 +3668,19 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_FLOW_SAVE_MID_BATCH, environment, structure, 1500, 0);
         registerTest(event, MACHINE_FLOW_FULL_CHEST, environment, structure, 900, 0);
         registerTest(event, MACHINE_FLOW_DRYING_SLAB, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_GONE_UNMARK_RUNNING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_UNMARK_INGREDIENTS, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_UNMARK_CARRYING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BREAK_RUNNING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BREAK_INGREDIENTS, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BREAK_CARRYING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_REPLACE_RUNNING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_REPLACE_INGREDIENTS, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_REPLACE_CARRYING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BOARD_RUNNING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BOARD_INGREDIENTS, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BOARD_CARRYING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_LIT_KEEPS_BATCH, environment, structure, 600, 0);
     }
 
     /**

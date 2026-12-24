@@ -71,7 +71,7 @@ public class WorkshopMachineFlowGameTests {
     /**
      * One sand makes one glass, as the vanilla furnace makes it.
      */
-    private static MachineRecipe vanillaGlass() {
+    static MachineRecipe vanillaGlass() {
         return new MachineRecipe(FURNACE, List.of(new MachineRecipe.Input(new ItemStack(Items.SAND), 1)),
                 new ItemStack(Items.GLASS), Optional.empty(), Optional.empty());
     }
@@ -84,7 +84,7 @@ public class WorkshopMachineFlowGameTests {
                 new ItemStack(Items.GLASS), Optional.empty(), Optional.empty());
     }
 
-    private static ItemStack tablet(GameTestHelper helper, MachineRecipe recipe) {
+    static ItemStack tablet(GameTestHelper helper, MachineRecipe recipe) {
         ItemStack tablet = new ItemStack(ItemRegistry.RECIPE_TABLET.get());
         helper.assertTrue(RecipeTabletItem.writeMachine(tablet, recipe),
                 "The machine recipe is valid and written");
@@ -95,7 +95,7 @@ public class WorkshopMachineFlowGameTests {
      * The items of the item kind in the world: the chest, the furnace, the golems' pouches in the area, the golem items in the owner's inventory with
      * their pouches, the owner's inventory and the items on the ground in the area.
      */
-    private static int countItem(GameTestHelper helper, ServerPlayer player, Item item) {
+    static int countItem(GameTestHelper helper, ServerPlayer player, Item item) {
         ServerLevel level = helper.getLevel();
         int total = CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, item);
         for (BlockPos pos : List.of(WorkshopMachineRunGameTests.FURNACE_POS, WorkshopMachineRunGameTests.SECOND_FURNACE_POS)) {
@@ -112,6 +112,12 @@ public class WorkshopMachineFlowGameTests {
         AABB area = area(helper);
         for (GolemEntity golem : level.getEntitiesOfClass(GolemEntity.class, area)) {
             total += golem.getPouch().count(stack -> stack.is(item));
+            // What a golem holds in its hand or on its back is its storage too
+            for (ItemStack held : List.of(golem.getHandItem(), golem.getBackItem())) {
+                if (held.is(item)) {
+                    total += held.getCount();
+                }
+            }
         }
 
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
@@ -193,7 +199,7 @@ public class WorkshopMachineFlowGameTests {
         helper.assertTrue(2 * cane + paper == 2, "Two paper stand for one cane: " + cane + " cane and " + paper + " paper");
     }
 
-    private static AABB area(GameTestHelper helper) {
+    static AABB area(GameTestHelper helper) {
         return new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(-1, 0, -1))),
                 Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(9, 6, 9))));
     }
