@@ -9,7 +9,9 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -77,6 +79,26 @@ public class DeliverCrafted extends MoveToAndInteract {
             return Optional.empty();
         }
 
+        // An automatic order's place was chosen when the run started, and its seal may have changed since: the results go to a place that takes
+        // them now, or back to storage with the other leftovers
+        Optional<Order> automatic = CraftPlanning.automaticOrder(level, golem, run.purpose());
+        if (automatic.isPresent()) {
+            Optional<StorageContainer> current = CraftPlanning.stockOf(level, golem, run.purpose());
+            if (current.isPresent() && StorageItems.accepts(level, current.get(), run.result())) {
+                return current.map(StorageContainer::pos);
+            }
+
+            Optional<StorageContainer> other = CraftPlanning.automaticPlace(level, golem, automatic.get(), run.result());
+            if (other.isEmpty()) {
+                golem.endCraftRun();
+                return Optional.empty();
+            }
+
+            golem.setCraftRun(new CraftRun(run.stage(), new CraftPurpose.Order(automatic.get().id(), other.get().key()), run.tablet(), run.crafts()));
+            golem.syncCraftClaim();
+            return Optional.of(other.get().pos());
+        }
+
         return CraftPlanning.stockOf(level, golem, run.purpose()).map(StorageContainer::pos);
     }
 
@@ -95,8 +117,9 @@ public class DeliverCrafted extends MoveToAndInteract {
             return;
         }
 
-        // An order's target was chosen by the order, so its seal does not refuse the results; a stock run keeps the seal rule
-        boolean sealed = !(run.purpose() instanceof CraftPurpose.Order);
+        // Only a place the player chose ignores its seal: an order's target or the workshop's delivery place. A stock run, and an automatic order,
+        // keep the seal rule at the moment of delivery
+        boolean sealed = CraftPlanning.automaticOrder(level, golem, run.purpose()).isPresent() || !(run.purpose() instanceof CraftPurpose.Order);
         int moved = CraftPlanning.deliverInto(level, stock.get(), golem.getPouch(), run.result(), CraftPlanning.deliveryLimit(level, golem, run.purpose()),
                 sealed);
         if (moved > 0) {

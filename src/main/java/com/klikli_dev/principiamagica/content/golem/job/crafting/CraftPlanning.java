@@ -710,6 +710,28 @@ public final class CraftPlanning {
     }
 
     /**
+     * @return the order of an automatic run: an order run whose place no one chose, neither the order's target nor the workshop's delivery place.
+     * Empty for a stock run, for a run whose place was chosen, or if its workshop or order is gone.
+     */
+    public static Optional<Order> automaticOrder(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
+        if (!(purpose instanceof CraftPurpose.Order owned)) {
+            return Optional.empty();
+        }
+
+        return WorkshopBoards.boardWorkshopOf(level, golem)
+                .flatMap(workshop -> workshop.order(owned.order())
+                        .filter(order -> order.target().isEmpty() && workshop.settings().delivery().isEmpty()));
+    }
+
+    /**
+     * @return the place an automatic order delivers to, chosen now: the nearest sorted place that takes the result, else the nearest catch-all that
+     * takes it. Empty if no linked place takes it.
+     */
+    public static Optional<StorageContainer> automaticPlace(ServerLevel level, GolemEntity golem, Order order, ItemStack result) {
+        return golem.getWorkplace(level).flatMap(workplace -> deliveryFor(level, golem, workplace, order, Optional.empty(), result));
+    }
+
+    /**
      * @return what the golem's tablet makes, if its recipe still exists and still makes the pattern's result: the cells and the craft check
      */
     public static Optional<CraftSetup> setupOf(ServerLevel level, GolemEntity golem) {
