@@ -16,6 +16,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -186,11 +187,17 @@ public final class CraftableCounts {
      * Advances the scan of every open workshop by up to {@code budget} slots. Workshops that are not open, and workshops that are gone, are skipped.
      * A workshop whose scan has just finished waits {@link #RESCAN_PAUSE_TICKS} ticks before the next scan starts.
      */
-    public static void advance(ServerLevel level, int budget) {
+    public static void advance(MinecraftServer server, int budget) {
         for (UUID workshop : List.copyOf(VIEWERS.keySet())) {
-            Optional<Workshop> found = Workshops.of(level).get(workshop);
+            Optional<Workshop> found = Workshops.of(server.overworld()).get(workshop);
             if (found.isEmpty()) {
                 drop(workshop);
+                continue;
+            }
+
+            // The golems, links and chunks of a workshop are those of its board's dimension, so the scan runs in that level
+            ServerLevel level = levelOf(server, found.get());
+            if (level == null) {
                 continue;
             }
 
@@ -215,11 +222,21 @@ public final class CraftableCounts {
     }
 
     /**
-     * The server tick hook: advances the scans of the open workshops, which live in the overworld's data, by the default budget.
+     * The level a workshop is counted in: the dimension of its board. The workshops are saved in the overworld's data, but the golems, the links and
+     * the chunks they read are those of the board's level.
+     *
+     * @return the board's level, or null if the workshop has no board or its dimension is not loaded
+     */
+    @Nullable
+    public static ServerLevel levelOf(MinecraftServer server, Workshop workshop) {
+        return workshop.board().map(board -> server.getLevel(board.dimension())).orElse(null);
+    }
+
+    /**
+     * The server tick hook: advances the scans of the open workshops by the default budget, each in its own level.
      */
     public static void onServerTick(ServerTickEvent.Post event) {
-        MinecraftServer server = event.getServer();
-        advance(server.overworld(), DEFAULT_BUDGET);
+        advance(event.getServer(), DEFAULT_BUDGET);
     }
 
     /**
@@ -261,6 +278,13 @@ public final class CraftableCounts {
                 .mapToInt(Count::amount)
                 .findFirst()
                 .orElse(0);
+    }
+
+    /**
+     * @return true if a scan of the workshop has finished, so its counts are known; false while the first scan is still running
+     */
+    public static boolean hasCounts(UUID workshop) {
+        return FINISHED.containsKey(workshop);
     }
 
     /**

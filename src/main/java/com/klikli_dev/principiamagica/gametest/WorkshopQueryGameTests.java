@@ -63,12 +63,12 @@ public class WorkshopQueryGameTests {
         Workshop workshop = connected(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
 
         CraftableCounts.open(workshop.id(), VIEWER);
-        CraftableCounts.advance(level, 1);
+        CraftableCounts.advance(level.getServer(), 1);
         helper.assertTrue(!CraftableCounts.finished(workshop.id()), "One slot of budget does not finish a chest of 27 slots");
         helper.assertTrue(CraftableCounts.counts(workshop.id()).isEmpty(), "Nothing is published before the scan finishes");
 
         for (int step = 0; step < 200 && !CraftableCounts.finished(workshop.id()); step++) {
-            CraftableCounts.advance(level, 4);
+            CraftableCounts.advance(level.getServer(), 4);
         }
         helper.assertTrue(CraftableCounts.finished(workshop.id()), "The scan should finish in steps");
         helper.assertTrue(CraftableCounts.countOf(workshop.id(), new ItemStack(Items.TORCH)) == 10,
@@ -77,7 +77,7 @@ public class WorkshopQueryGameTests {
         CraftableCounts.close(workshop.id(), VIEWER);
         helper.assertTrue(!CraftableCounts.isOpen(workshop.id()) && CraftableCounts.counts(workshop.id()).isEmpty(),
                 "Closing the board drops the counts");
-        CraftableCounts.advance(level, 1000);
+        CraftableCounts.advance(level.getServer(), 1000);
         helper.assertTrue(CraftableCounts.counts(workshop.id()).isEmpty(), "A closed board is not counted");
         helper.succeed();
     }
@@ -97,9 +97,9 @@ public class WorkshopQueryGameTests {
         CraftableCounts.open(workshop.id(), second);
         CraftableCounts.open(workshop.id(), second);
         // The scan starts with the first advance: before it, nothing is scanning, so finished() already holds
-        CraftableCounts.advance(level, CraftableCounts.DEFAULT_BUDGET);
+        CraftableCounts.advance(level.getServer(), CraftableCounts.DEFAULT_BUDGET);
         for (int step = 0; step < 200 && !CraftableCounts.finished(workshop.id()); step++) {
-            CraftableCounts.advance(level, CraftableCounts.DEFAULT_BUDGET);
+            CraftableCounts.advance(level.getServer(), CraftableCounts.DEFAULT_BUDGET);
         }
         helper.assertTrue(CraftableCounts.countOf(workshop.id(), new ItemStack(Items.TORCH)) == 3, "The scan counts the three torches");
 

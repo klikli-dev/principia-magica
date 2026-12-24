@@ -45,6 +45,10 @@ public class GameTestRegistry {
 
     // --- Golem ---
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNTS_FOLLOW_THE_BOARDS_DIMENSION =
+            TEST_FUNCTIONS.register("counts_follow_the_boards_dimension", () -> WorkshopCountsGameTests::countsFollowTheBoardsDimension);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OPEN_NETHER_BOARD_IS_COUNTED =
+            TEST_FUNCTIONS.register("open_nether_board_is_counted", () -> WorkshopCountsGameTests::openNetherBoardIsCounted);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SWING_REACHES_TRACKING_MOCK_PLAYER =
             TEST_FUNCTIONS.register("golem_swing_reaches_tracking_mock_player", () -> GolemAnimationGameTests::swingReachesTrackingMockPlayer);
 
@@ -3207,6 +3211,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, GOLEM_SPAWNS_WITH_BRAIN, environment, structure, 40, 0);
         registerTest(event, GOLEM_SWING_REACHES_TRACKING_MOCK_PLAYER, environment, structure, 200, 0);
+        registerTest(event, COUNTS_FOLLOW_THE_BOARDS_DIMENSION, environment, structure, 40, 0);
+        registerTest(event, OPEN_NETHER_BOARD_IS_COUNTED, environment, structure, 40, 0);
         registerTest(event, QUICKENED_CLAY_HEALS_GOLEM, environment, structure, 40, 0);
         registerTest(event, WOOD_GOLEM_REGENERATES, environment, structure, 300, 0);
         registerTest(event, WORK_ZONE_CONTAINS_AND_ITERATES, environment, structure, 40, 0);
