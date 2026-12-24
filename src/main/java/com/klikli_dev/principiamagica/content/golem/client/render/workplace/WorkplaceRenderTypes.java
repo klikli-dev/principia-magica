@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import org.jspecify.annotations.Nullable;
 
 public final class WorkplaceRenderTypes {
 
@@ -42,6 +43,13 @@ public final class WorkplaceRenderTypes {
     public static final RenderPipeline BEAM_PIPELINE = pipeline("beam", RIBBON_FRAGMENT_SHADER, BlendFunction.ADDITIVE, true);
 
     /**
+     * The workshop's glow, see {@link #WORKSHOP_GLOW}: the ribbon shader keeps the hue of the colour and blends translucently. Additive light on a
+     * bright daylight sky clips to white, so a gold drawn additively reads as white by day.
+     */
+    public static final RenderPipeline WORKSHOP_GLOW_PIPELINE = pipeline("workshop_glow", RIBBON_FRAGMENT_SHADER, BlendFunction.TRANSLUCENT, false,
+            "WORKSHOP_GLOW");
+
+    /**
      * Very faint, static translucent zone faces.
      */
     public static final RenderPipeline FILL_PIPELINE = pipeline("fill", FILL_FRAGMENT_SHADER, BlendFunction.TRANSLUCENT, false);
@@ -58,6 +66,7 @@ public final class WorkplaceRenderTypes {
 
     public static final RenderType RIBBON = create("principiamagica_workplace_ribbon", RIBBON_PIPELINE);
     public static final RenderType BEAM = create("principiamagica_workplace_beam", BEAM_PIPELINE);
+    public static final RenderType WORKSHOP_GLOW = create("principiamagica_workplace_workshop_glow", WORKSHOP_GLOW_PIPELINE);
     public static final RenderType FILL = create("principiamagica_workplace_fill", FILL_PIPELINE);
     public static final RenderType GLYPH = createTextured("principiamagica_workplace_glyph", GLYPH_PIPELINE, GLYPH_TEXTURE);
     public static final RenderType GLYPH_XRAY = createTextured("principiamagica_workplace_glyph_xray", GLYPH_XRAY_PIPELINE, GLYPH_TEXTURE);
@@ -79,6 +88,7 @@ public final class WorkplaceRenderTypes {
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(RIBBON_PIPELINE);
         event.registerPipeline(BEAM_PIPELINE);
+        event.registerPipeline(WORKSHOP_GLOW_PIPELINE);
         event.registerPipeline(FILL_PIPELINE);
         event.registerPipeline(GLYPH_PIPELINE);
         event.registerPipeline(GLYPH_XRAY_PIPELINE);
@@ -102,6 +112,10 @@ public final class WorkplaceRenderTypes {
     }
 
     private static RenderPipeline pipeline(String name, Identifier fragmentShader, BlendFunction blend, boolean dashed) {
+        return pipeline(name, fragmentShader, blend, dashed, null);
+    }
+
+    private static RenderPipeline pipeline(String name, Identifier fragmentShader, BlendFunction blend, boolean dashed, @Nullable String define) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
                 .withLocation(PrincipiaMagica.loc("pipeline/workplace_" + name))
                 .withVertexShader(RIBBON_VERTEX_SHADER)
@@ -117,6 +131,10 @@ public final class WorkplaceRenderTypes {
 
         if (dashed) {
             builder.withShaderDefine("DASHED");
+        }
+
+        if (define != null) {
+            builder.withShaderDefine(define);
         }
 
         return builder.build();

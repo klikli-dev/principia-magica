@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop.client;
 
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceGeometry;
+import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -27,9 +28,10 @@ import java.util.Optional;
 public class WorkshopRenderer {
 
     /**
-     * The colour of the glow and of the line: a warm gold.
+     * The colour of the glow and of the line: a warm gold. Drawn translucently, see {@link WorkplaceRenderTypes#WORKSHOP_GLOW_PIPELINE}, so it stays
+     * gold on a bright sky; the deeper tone keeps it from reading as white.
      */
-    public static final int GLOW_COLOR = 0xFFD76A;
+    public static final int GLOW_COLOR = 0xE8A922;
     /**
      * The alpha of the line of light, which is thin and so less bright than the glow.
      */
@@ -71,15 +73,15 @@ public class WorkshopRenderer {
     public static void render(WorkplaceGeometry geometry, BlockPos board, List<BlockPos> parts, Vec3 camera, double time) {
         Vec3 boardCentre = Vec3.atCenterOf(board);
         int glow = WorkplaceGeometry.argb(GLOW_COLOR, WorkplaceGeometry.pulse(time, 0.2, 0.5F));
-        geometry.boxEdges(new AABB(board).inflate(0.02), glow);
+        geometry.glowBoxEdges(new AABB(board).inflate(0.02), glow);
         for (BlockPos part : parts) {
             Vec3 centre = Vec3.atCenterOf(part);
             if (!WorkplaceGeometry.isWithin(centre, camera, RANGE_SQR)) {
                 continue;
             }
 
-            geometry.boxEdges(new AABB(part).inflate(0.02), glow);
-            geometry.ribbon(centre, boardCentre, WorkplaceGeometry.argb(GLOW_COLOR, LINE_ALPHA));
+            geometry.glowBoxEdges(new AABB(part).inflate(0.02), glow);
+            geometry.glowRibbon(centre, boardCentre, WorkplaceGeometry.argb(GLOW_COLOR, LINE_ALPHA));
         }
     }
 

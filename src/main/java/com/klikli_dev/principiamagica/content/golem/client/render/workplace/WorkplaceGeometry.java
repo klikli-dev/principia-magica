@@ -39,6 +39,7 @@ public final class WorkplaceGeometry {
     private final PoseStack.Pose pose;
     private final Vec3 camera;
     private final VertexConsumer ribbons;
+    private final VertexConsumer glows;
     private final VertexConsumer beams;
     private final VertexConsumer fills;
     private final VertexConsumer decals;
@@ -57,6 +58,7 @@ public final class WorkplaceGeometry {
         fixed.put(WorkplaceRenderTypes.FILL, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.BEAM, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.RIBBON, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.WORKSHOP_GLOW, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.GLYPH, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.GLYPH_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.INTAKE_ICON, new ByteBufferBuilder(BUFFER_SIZE));
@@ -69,6 +71,7 @@ public final class WorkplaceGeometry {
         this.pose = pose;
         this.camera = camera;
         this.ribbons = buffers.getBuffer(WorkplaceRenderTypes.RIBBON);
+        this.glows = buffers.getBuffer(WorkplaceRenderTypes.WORKSHOP_GLOW);
         this.beams = buffers.getBuffer(WorkplaceRenderTypes.BEAM);
         this.fills = buffers.getBuffer(WorkplaceRenderTypes.FILL);
         this.decals = buffers.getBuffer(WorkplaceRenderTypes.GLYPH);
@@ -116,10 +119,30 @@ public final class WorkplaceGeometry {
      * Wireframe of a box made of camera-facing ribbons.
      */
     public void boxEdges(AABB box, int argb) {
+        this.boxEdges(this.ribbons, box, argb);
+    }
+
+    /**
+     * Glowing camera-facing ribbon drawn with the translucent workshop glow pipeline, see {@link WorkplaceRenderTypes#WORKSHOP_GLOW_PIPELINE}.
+     */
+    public void glowRibbon(Vec3 from, Vec3 to, int argb) {
+        this.segment(this.glows, from, to, this.width(from.add(to).scale(0.5)), argb);
+    }
+
+    /**
+     * Wireframe of a box made of the workshop glow ribbons, see {@link #glowRibbon}.
+     */
+    public void glowBoxEdges(AABB box, int argb) {
+        this.boxEdges(this.glows, box, argb);
+    }
+
+    private void boxEdges(VertexConsumer target, AABB box, int argb) {
         for (int i = 0; i < 8; i++) {
             for (int bit : new int[]{1, 2, 4}) {
                 if ((i & bit) == 0) {
-                    this.ribbon(boxCorner(box, i), boxCorner(box, i | bit), argb);
+                    Vec3 from = boxCorner(box, i);
+                    Vec3 to = boxCorner(box, i | bit);
+                    this.segment(target, from, to, this.width(from.add(to).scale(0.5)), argb);
                 }
             }
         }
