@@ -1736,6 +1736,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
             TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_COMPONENTS_DECIDE_THE_ITEM =
+            TEST_FUNCTIONS.register("action_components_decide_the_item", () -> WorkshopActionGameTests::componentsDecideTheItem);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT =
             TEST_FUNCTIONS.register("preview_validates_reach_item_and_amount", () -> WorkshopPreviewGameTests::previewValidatesReachItemAndAmount);
 
@@ -3198,6 +3201,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_LINK_ALL_GONE_THEN_NEW_CONNECTS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_SAVE_KEEPS_LINKS, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_LINK_STYLUS_CLICKS, environment, structure, 40, 0);
+        registerTest(event, ACTION_COMPONENTS_DECIDE_THE_ITEM, environment, structure, 40, 0);
         registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);
         registerTest(event, PREVIEW_ANSWER_REPEATS_THE_REQUEST, environment, structure, 40, 0);
         registerTest(event, PREVIEW_IS_RATE_LIMITED, environment, structure, 40, 0);

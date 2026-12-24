@@ -17,7 +17,9 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopActio
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoardActions;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -238,6 +240,28 @@ public class WorkshopActionGameTests {
         helper.assertTrue(StandingOrders.setAmount(setup.level(), setup.workshop(), seen.seal(), seen.index(), seen.kind(), seen.amount(), 8)
                 == StandingOrders.EditResult.NOT_FOUND, "A standing order with no loaded golem cannot be edited");
         helper.assertTrue(CraftingGameTests.countIn(helper, SORTED_POS, Items.TORCH) == 0, "The refused edit puts no torch in the chest");
+        helper.succeed();
+    }
+
+    /**
+     * An item is its components too: a torch with a custom name is not a torch the workshop makes, so it can be neither ordered nor pinned, while the
+     * plain torch can be both.
+     */
+    public static void componentsDecideTheItem(GameTestHelper helper) {
+        Setup setup = setup(helper, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0));
+        ItemStack named = new ItemStack(Items.TORCH);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("Named"));
+
+        helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(), WorkshopAction.placeOrder(named, 4, Optional.empty()))
+                == WorkshopBoardActions.Outcome.NO_RECIPE, "A named torch is not a torch the workshop makes, so it is not ordered");
+        helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(), WorkshopAction.favourite(named, true))
+                == WorkshopBoardActions.Outcome.REFUSED, "A named torch cannot be pinned");
+        helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(), WorkshopAction.placeOrder(new ItemStack(Items.TORCH), 4, Optional.empty()))
+                == WorkshopBoardActions.Outcome.DONE, "The plain torch is ordered");
+        helper.assertTrue(WorkshopBoardActions.apply(setup.owner(), setup.board(), WorkshopAction.favourite(new ItemStack(Items.TORCH), true))
+                == WorkshopBoardActions.Outcome.DONE, "The plain torch is pinned");
+        helper.assertTrue(saved(setup).orders().stream().noneMatch(order -> order.result().has(DataComponents.CUSTOM_NAME)),
+                "No order is for the named torch");
         helper.succeed();
     }
 }

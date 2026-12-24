@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,9 +30,9 @@ final class OrderBoardUi {
     int tab = CRAFT;
     String search = "";
     /**
-     * The craftable the order panel shows, or null for none.
+     * The craftable the order panel shows, one stack of the item with its components, or null for none.
      */
-    @Nullable Item selected;
+    @Nullable ItemStack selected;
     int amount = 1;
     int craftScroll;
     int orderScroll;

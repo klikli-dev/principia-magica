@@ -14,34 +14,35 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * The Craft tab: a searchable, scrolling grid of what the workshop makes, favourites first, each with the stock the workshop counts for it. The
  * order panel beside it shows the selected item: its stock, the amount to order, the order button, and the favourite toggle. Missing
  * ingredients do not block an order: the order waits for them, and the Orders tab says what is missing.
  * <p>
- * The grid's cells are kept while the search changes, so the search field keeps its focus; a click on a cell rebuilds the page for the panel.
+ * An item is one stack with its components: a potion or an enchanted item is a different craftable from the plain item, so the selection, the
+ * favourites, the stock and the order all compare the item and its components, see {@link ItemStack#isSameItemSameComponents}.
+ * <p>
+ * The grid's cells are kept while the search changes, so the search field keeps its focus; a click on a cell requests a rebuild for the panel.
  */
 final class CraftPage extends BoardPage {
 
     private final WorkshopSnapshot snapshot;
     private final List<OrderBoardCell> cells = new ArrayList<>();
-    private final Set<Item> favourites;
+    private final List<ItemStack> favourites;
 
     CraftPage(OrderBoardScreen screen, ContentRect bounds, StyleContext style, WorkshopSnapshot snapshot) {
         super(screen, bounds, style, Component.translatable("gui.principiamagica.workshop.board.tab.craft"), GuiStyles.sprite("icon_craft"));
         this.snapshot = snapshot;
-        this.favourites = snapshot.settings().favourites().stream().map(ItemStack::getItem).collect(Collectors.toUnmodifiableSet());
+        this.favourites = List.copyOf(snapshot.settings().favourites());
 
         this.buildSearch();
         this.buildGrid();
@@ -86,19 +87,18 @@ final class CraftPage extends BoardPage {
 
     private void buildOrderPanel() {
         OrderBoardLayout.Box panel = OrderBoardLayout.ORDER_PANEL;
-        Item selected = this.screen.ui().selected;
-        ItemStack row = selected == null ? null : this.stockRow(selected);
+        ItemStack selected = this.screen.ui().selected;
+        WorkshopSnapshot.CraftRow row = selected == null ? null : this.craftRow(selected);
         if (row == null) {
             Component none = Component.translatable("gui.principiamagica.workshop.board.craft.none");
             this.text(new OrderBoardLayout.Box(panel.x(), panel.y(), panel.width(), OrderBoardLayout.TEXT_HEIGHT), none, none);
             return;
         }
 
-        Component name = row.getHoverName();
+        Component name = row.result().getHoverName();
         this.text(new OrderBoardLayout.Box(panel.x(), panel.y(), panel.width(), OrderBoardLayout.TEXT_HEIGHT), name, name);
 
-        int stock = this.stockOf(selected);
-        Component stockText = Component.translatable("gui.principiamagica.workshop.board.craft.stock", stock);
+        Component stockText = Component.translatable("gui.principiamagica.workshop.board.craft.stock", row.amount());
         this.text(new OrderBoardLayout.Box(panel.x(), panel.y() + 12, panel.width(), OrderBoardLayout.TEXT_HEIGHT), stockText, stockText);
 
         if (this.snapshot.unreachable() > 0) {
@@ -114,17 +114,29 @@ final class CraftPage extends BoardPage {
         this.button(new OrderBoardLayout.Box(panel.x() + 44, panel.y() + 40, panel.width() - 44, OrderBoardLayout.BUTTON_HEIGHT),
                 Component.translatable("gui.principiamagica.workshop.board.craft.order"),
                 Component.translatable("gui.principiamagica.workshop.board.craft.order.tooltip"), amount >= 1,
-                () -> this.screen.send(WorkshopAction.placeOrder(new ItemStack(selected), this.screen.ui().amount, Optional.empty())));
+                () -> this.screen.send(WorkshopAction.placeOrder(selected.copyWithCount(1), this.screen.ui().amount, Optional.empty())));
 
-        boolean favourite = this.favourites.contains(selected);
+        boolean favourite = this.isFavourite(selected);
         this.iconButton(panel.x() + panel.width() - OrderBoardLayout.SLOT, panel.y() + 62,
                 favourite ? "icon_favourite" : "icon_favourite_off",
                 Component.translatable(favourite ? "gui.principiamagica.workshop.board.craft.unfavourite" : "gui.principiamagica.workshop.board.craft.favourite"),
-                true, () -> this.screen.send(WorkshopAction.favourite(new ItemStack(selected), !favourite)));
+                true, () -> this.screen.send(WorkshopAction.favourite(selected.copyWithCount(1), !favourite)));
 
         this.text(new OrderBoardLayout.Box(panel.x(), panel.y() + 62, panel.width() - OrderBoardLayout.SLOT - 4, OrderBoardLayout.TEXT_HEIGHT),
                 Component.translatable("gui.principiamagica.workshop.board.craft.favourite.label"),
                 Component.translatable("gui.principiamagica.workshop.board.craft.favourite.label.tooltip"));
+    }
+
+    /**
+     * The amount field of the order panel. It is kept across rebuilds; a typed amount is set when the field is left or Enter is pressed.
+     */
+    private AmountField amountField(int amount) {
+        OrderBoardLayout.Box panel = OrderBoardLayout.ORDER_PANEL;
+        AmountField field = new AmountField(this.x(panel.x()), this.y(panel.y() + 40), 40, OrderBoardLayout.BUTTON_HEIGHT,
+                OrderBoardUi.MAX_AMOUNT, amount, Component.translatable("gui.principiamagica.workshop.board.craft.amount"),
+                value -> this.screen.ui().amount = Math.max(1, value));
+        field.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.amount.tooltip")));
+        return field;
     }
 
     /**
@@ -145,7 +157,7 @@ final class CraftPage extends BoardPage {
         String query = this.screen.ui().search.trim().toLowerCase(Locale.ROOT);
         return this.snapshot.craftables().stream()
                 .filter(row -> query.isEmpty() || row.result().getHoverName().getString().toLowerCase(Locale.ROOT).contains(query))
-                .sorted(Comparator.comparingInt(row -> this.favourites.contains(row.result().getItem()) ? 0 : 1))
+                .sorted(Comparator.comparingInt(row -> this.isFavourite(row.result()) ? 0 : 1))
                 .toList();
     }
 
@@ -154,33 +166,21 @@ final class CraftPage extends BoardPage {
      */
     void refresh() {
         List<WorkshopSnapshot.CraftRow> entries = this.entries();
-        Item selected = this.screen.ui().selected;
+        ItemStack selected = this.screen.ui().selected;
         int first = OrderBoardLayout.gridFirst(this.screen.ui().craftScroll, entries.size());
         for (int index = 0; index < this.cells.size(); index++) {
             int entry = first + index;
             if (entry < entries.size()) {
                 WorkshopSnapshot.CraftRow row = entries.get(entry);
-                Item item = row.result().getItem();
-                this.cells.get(index).show(row.result(), row.amount(), item == selected, this.favourites.contains(item));
+                this.cells.get(index).show(row.result(), row.amount(), same(row.result(), selected), this.isFavourite(row.result()));
             } else {
                 this.cells.get(index).show(ItemStack.EMPTY, 0, false, false);
             }
         }
     }
 
-    /**
-     * The amount field of the order panel. It is kept across rebuilds; a typed amount is set when the field is left or Enter is pressed.
-     */
-    private AmountField amountField(int amount) {
-        AmountField field = new AmountField(this.x(OrderBoardLayout.ORDER_PANEL.x()), this.y(OrderBoardLayout.ORDER_PANEL.y() + 40), 40,
-                OrderBoardLayout.BUTTON_HEIGHT, OrderBoardUi.MAX_AMOUNT, amount, Component.translatable("gui.principiamagica.workshop.board.craft.amount"),
-                value -> this.screen.ui().amount = Math.max(1, value));
-        field.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.amount.tooltip")));
-        return field;
-    }
-
     private void pick(ItemStack stack) {
-        this.screen.ui().selected = stack.getItem();
+        this.screen.ui().selected = stack.copyWithCount(1);
         this.screen.ui().amount = Math.max(1, this.screen.ui().amount);
         this.screen.requestRebuild();
     }
@@ -191,13 +191,18 @@ final class CraftPage extends BoardPage {
         this.refresh();
     }
 
-    private ItemStack stockRow(Item item) {
-        return this.snapshot.craftables().stream().map(WorkshopSnapshot.CraftRow::result).filter(stack -> stack.getItem() == item)
-                .findFirst().orElse(null);
+    private boolean isFavourite(ItemStack stack) {
+        return this.favourites.stream().anyMatch(favourite -> same(stack, favourite));
     }
 
-    private int stockOf(Item item) {
-        return this.snapshot.craftables().stream().filter(row -> row.result().getItem() == item).mapToInt(WorkshopSnapshot.CraftRow::amount)
-                .findFirst().orElse(0);
+    /**
+     * @return whether the two stacks are the same item with the same components; a null stack is never the same
+     */
+    static boolean same(ItemStack stack, @Nullable ItemStack other) {
+        return other != null && ItemStack.isSameItemSameComponents(stack, other);
+    }
+
+    private WorkshopSnapshot.CraftRow craftRow(ItemStack item) {
+        return this.snapshot.craftables().stream().filter(row -> same(row.result(), item)).findFirst().orElse(null);
     }
 }
