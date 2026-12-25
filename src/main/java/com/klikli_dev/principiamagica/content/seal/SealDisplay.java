@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.seal;
 
+import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -25,17 +26,19 @@ import java.util.Optional;
  * clients for drawing.
  *
  * @param icons the icons to draw, at most {@link #MAX_ICONS}
- * @param more  true if there are more icons than the ones shown
+ * @param more     true if there are more icons than the ones shown
+ * @param inverted true if the seal filters out the items it lists: an Items seal with entries in deny mode. The badge marks it.
  */
-public record SealDisplay(List<ItemStack> icons, boolean more) {
+public record SealDisplay(List<ItemStack> icons, boolean more, boolean inverted) {
 
     public static final int MAX_ICONS = 2;
 
-    public static final SealDisplay EMPTY = new SealDisplay(List.of(), false);
+    public static final SealDisplay EMPTY = new SealDisplay(List.of(), false, false);
 
     public static final Codec<SealDisplay> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ItemStack.CODEC.listOf().optionalFieldOf("icons", List.of()).forGetter(SealDisplay::icons),
-            Codec.BOOL.optionalFieldOf("more", false).forGetter(SealDisplay::more)
+            Codec.BOOL.optionalFieldOf("more", false).forGetter(SealDisplay::more),
+            Codec.BOOL.optionalFieldOf("inverted", false).forGetter(SealDisplay::inverted)
     ).apply(instance, SealDisplay::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SealDisplay> STREAM_CODEC = StreamCodec.composite(
@@ -43,16 +46,19 @@ public record SealDisplay(List<ItemStack> icons, boolean more) {
             SealDisplay::icons,
             ByteBufCodecs.BOOL,
             SealDisplay::more,
+            ByteBufCodecs.BOOL,
+            SealDisplay::inverted,
             SealDisplay::new
     );
 
     /**
-     * Two displays are equal when their icons are the same kinds in the same order and their more marks agree. ItemStack does not override
-     * equals, and a count is not shown on the seal, so the icons are compared by item and components only. Equal displays send nothing.
+     * Two displays are equal when their icons are the same kinds in the same order and their more marks and badges agree. ItemStack does not
+     * override equals, and a count is not shown on the seal, so the icons are compared by item and components only. Equal displays send nothing.
      */
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof SealDisplay that) || this.more != that.more || this.icons.size() != that.icons.size()) {
+        if (!(other instanceof SealDisplay that) || this.more != that.more || this.inverted != that.inverted
+                || this.icons.size() != that.icons.size()) {
             return false;
         }
 
@@ -70,7 +76,7 @@ public record SealDisplay(List<ItemStack> icons, boolean more) {
      */
     @Override
     public int hashCode() {
-        return Boolean.hashCode(this.more) * 31 + this.icons.size();
+        return (Boolean.hashCode(this.more) * 31 + Boolean.hashCode(this.inverted)) * 31 + this.icons.size();
     }
 
     /**
@@ -83,16 +89,17 @@ public record SealDisplay(List<ItemStack> icons, boolean more) {
     public static SealDisplay of(SealConfig config, @Nullable Level level, @Nullable ResourceHandler<ItemResource> support) {
         if (config.mode() == SealMode.ITEMS && config.filters()) {
             List<ItemStack> icons = SealConfig.itemSlots(config.items()).stream().filter(stack -> !stack.isEmpty()).toList();
-            return new SealDisplay(first(icons), icons.size() > MAX_ICONS);
+            boolean inverted = config.items().mode() == ListFilterMode.DENY;
+            return new SealDisplay(first(icons), icons.size() > MAX_ICONS, inverted);
         }
 
         Optional<ItemStack> picked = level == null ? Optional.empty() : config.pickedDisplay(level);
         if (picked.isPresent()) {
-            return new SealDisplay(List.of(picked.get().copyWithCount(1)), false);
+            return new SealDisplay(List.of(picked.get().copyWithCount(1)), false, false);
         }
 
         List<ItemStack> kinds = contentKinds(support);
-        return new SealDisplay(first(kinds), kinds.size() > MAX_ICONS);
+        return new SealDisplay(first(kinds), kinds.size() > MAX_ICONS, false);
     }
 
     /**

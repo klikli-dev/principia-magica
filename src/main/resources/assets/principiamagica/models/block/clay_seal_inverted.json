@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/clay_seal",
+    "inverted": "principiamagica:block/clay_seal_inverted"
+  },
+  "elements": [
+    {
+      "name": "inverted",
+      "from": [
+        3.25,
+        3.25,
+        14.95
+      ],
+      "to": [
+        5.75,
+        5.75,
+        14.95
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#inverted"
+        }
+      }
+    }
+  ]
+}

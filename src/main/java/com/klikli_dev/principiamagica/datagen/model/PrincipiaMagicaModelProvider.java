@@ -268,6 +268,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             generator.with(facingCondition(facing), plainVariant("clay_seal").with(yRotation(facing)));
             generator.with(facingCondition(facing).term(SealBlock.MORE, true), plainVariant("clay_seal_more").with(yRotation(facing)));
+            generator.with(facingCondition(facing).term(SealBlock.INVERTED, true), plainVariant("clay_seal_inverted").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

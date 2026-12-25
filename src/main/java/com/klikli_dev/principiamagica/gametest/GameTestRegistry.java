@@ -425,6 +425,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS =
             TEST_FUNCTIONS.register("seal_display_shows_first_kinds_of_contents", () -> SealBlockGameTests::sealDisplayShowsFirstKindsOfContents);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_INVERTED_BADGE_FOLLOWS_DENY_MODE =
+            TEST_FUNCTIONS.register("seal_inverted_badge_follows_deny_mode", () -> SealBlockGameTests::sealInvertedBadgeFollowsDenyMode);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_INVERTED_BADGE_NOT_FOR_EMPTY_OR_ATTRIBUTES =
+            TEST_FUNCTIONS.register("seal_inverted_badge_not_for_empty_or_attributes", () -> SealBlockGameTests::sealInvertedBadgeNotForEmptyOrAttributes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MORE_AND_BADGE_CHANGE_IN_ONE_UPDATE =
+            TEST_FUNCTIONS.register("seal_more_and_badge_change_in_one_update", () -> SealBlockGameTests::sealMoreAndBadgeChangeInOneUpdate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BADGE_IS_SET_ON_UNCHANGED_DISPLAY =
+            TEST_FUNCTIONS.register("seal_badge_is_set_on_unchanged_display", () -> SealBlockGameTests::sealBadgeIsSetOnUnchangedDisplay);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_FOLLOWS_ENTRIES =
             TEST_FUNCTIONS.register("seal_display_follows_entries", () -> SealBlockGameTests::sealDisplayFollowsEntries);
 
@@ -2958,6 +2970,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_KEY_ROUTING_KEEPS_TYPING_IN_THE_SEARCH, environment, structure, 100, 0);
         registerTest(event, SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS, environment, structure, 200, 0);
+        registerTest(event, SEAL_INVERTED_BADGE_FOLLOWS_DENY_MODE, environment, structure, 200, 0);
+        registerTest(event, SEAL_INVERTED_BADGE_NOT_FOR_EMPTY_OR_ATTRIBUTES, environment, structure, 200, 0);
+        registerTest(event, SEAL_MORE_AND_BADGE_CHANGE_IN_ONE_UPDATE, environment, structure, 200, 0);
+        registerTest(event, SEAL_BADGE_IS_SET_ON_UNCHANGED_DISPLAY, environment, structure, 200, 0);
         registerTest(event, SEAL_DISPLAY_FOLLOWS_ENTRIES, environment, structure, 200, 0);
         registerTest(event, SEAL_DISPLAY_FOLLOWS_CONTAINER_CHANGES, environment, structure, 300, 0);
         registerTest(event, SEAL_UPDATE_TAG_CARRIES_ONLY_DISPLAY, environment, structure, 100, 0);

@@ -109,21 +109,28 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
 
         BlockState state = this.getBlockState();
         SealDisplay next = SealDisplay.of(this.config, this.level, supportHandler(this.level, this.worldPosition, state));
-        if (next.equals(this.display)) {
+        // The more mark and the inverted badge are part of the model, so they are block states. Both are set in one update, and a seal whose
+        // display did not change still gets them, so seals placed before a block state existed pick it up at the next refresh.
+        BlockState updated = state.setValue(SealBlock.MORE, next.more()).setValue(SealBlock.INVERTED, next.inverted());
+        boolean changed = !next.equals(this.display);
+        if (!changed && updated == state) {
             return false;
         }
 
-        this.display = next;
-        this.setChanged();
-        // The more mark is part of the model, so it is a block state. Updating only the clients does not notify neighbours.
-        BlockState updated = state.setValue(SealBlock.MORE, next.more());
+        if (changed) {
+            this.display = next;
+            this.setChanged();
+        }
+        // Updating only the clients does not notify neighbours, so the block state is set with the block update.
         if (updated != state) {
             this.level.setBlock(this.worldPosition, updated, Block.UPDATE_CLIENTS);
         }
-        // Both calls mark the same position, and the chunk collects positions in a set: one change sends one block entity packet per tick,
-        // built from the display at that time.
-        this.level.sendBlockUpdated(this.worldPosition, updated, updated, Block.UPDATE_CLIENTS);
-        return true;
+        if (changed) {
+            // Both calls mark the same position, and the chunk collects positions in a set: one change sends one block entity packet per tick,
+            // built from the display at that time.
+            this.level.sendBlockUpdated(this.worldPosition, updated, updated, Block.UPDATE_CLIENTS);
+        }
+        return changed;
     }
 
     /**

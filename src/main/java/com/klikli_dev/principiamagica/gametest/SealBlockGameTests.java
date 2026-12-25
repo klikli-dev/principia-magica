@@ -273,6 +273,100 @@ public class SealBlockGameTests {
     }
 
     /**
+     * An Items configuration in deny mode with one entry per stack: the seal filters out the listed items.
+     */
+    private static SealConfig deniedItemsOf(ItemStack... stacks) {
+        return SealConfig.DEFAULT.withMode(SealMode.ITEMS)
+                .withItems(new ListFilterState(ItemContainerContents.fromItems(List.of(stacks)), ListFilterMode.DENY, false));
+    }
+
+    /**
+     * An Attributes configuration in deny mode with a rule for planks.
+     */
+    private static SealConfig deniedPlanks() {
+        CompoundTag payload = new CompoundTag();
+        payload.putString("id", "minecraft:planks");
+        AttributeRule planks = new AttributeRule(Identifier.fromNamespaceAndPath(CodeDefinedGui.MODID, "in_tag"), CustomData.of(payload), false);
+        return SealConfig.DEFAULT.withMode(SealMode.ATTRIBUTES)
+                .withAttributes(new AttributeFilterState(ItemStack.EMPTY, AttributeFilterMode.DENY, List.of(planks)));
+    }
+
+    /**
+     * The inverted badge shows while the items filter denies its entries, and goes when the filter is switched to allow.
+     */
+    public static void sealInvertedBadgeFollowsDenyMode(GameTestHelper helper) {
+        sealOnChest(helper, deniedItemsOf(new ItemStack(Items.STONE)));
+
+        helper.runAfterDelay(2, () -> {
+            SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
+            helper.assertTrue(seal.display().inverted(), "A deny with entries should be inverted, got " + seal.display());
+            helper.assertTrue(helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED), "The badge should be part of the block state");
+
+            seal.setConfig(items(Items.STONE));
+            helper.assertTrue(!seal.display().inverted(), "An allow should not be inverted, got " + seal.display());
+            helper.assertTrue(!helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED), "The badge should go when the filter allows");
+
+            seal.setConfig(deniedItemsOf(new ItemStack(Items.STONE)));
+            helper.assertTrue(helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED), "The badge should come back with the deny");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * No badge for a deny without entries, which filters nothing, nor for the attribute filter, even in deny mode.
+     */
+    public static void sealInvertedBadgeNotForEmptyOrAttributes(GameTestHelper helper) {
+        sealOnChest(helper, deniedItemsOf());
+
+        helper.runAfterDelay(2, () -> {
+            SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
+            helper.assertTrue(!seal.display().inverted() && !helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED),
+                    "An empty deny should not show the badge, got " + seal.display());
+
+            seal.setConfig(deniedPlanks());
+            helper.assertTrue(!seal.display().inverted() && !helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED),
+                    "The attribute filter should not show the badge, got " + seal.display());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The more mark and the badge change in one update. After a change that leaves the state as it should be, a refresh has nothing to update.
+     */
+    public static void sealMoreAndBadgeChangeInOneUpdate(GameTestHelper helper) {
+        sealOnChest(helper, deniedItemsOf(new ItemStack(Items.STONE), new ItemStack(Items.DIRT), new ItemStack(Items.SAND)));
+
+        helper.runAfterDelay(2, () -> {
+            SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
+            BlockState before = helper.getBlockState(SEAL_POS);
+            helper.assertTrue(before.getValue(SealBlock.MORE) && before.getValue(SealBlock.INVERTED), "Three denied entries should show both marks");
+
+            seal.setConfig(deniedItemsOf(new ItemStack(Items.STONE)));
+            helper.assertTrue(helper.getBlockState(SEAL_POS).equals(before.setValue(SealBlock.MORE, false)),
+                    "One denied entry should clear the more mark and keep the badge, got " + helper.getBlockState(SEAL_POS));
+            helper.assertTrue(!seal.refreshDisplay(), "A refresh after the change should have nothing to update");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A seal placed before the badge existed has a display that does not change, but no badge. The next refresh sets it.
+     */
+    public static void sealBadgeIsSetOnUnchangedDisplay(GameTestHelper helper) {
+        sealOnChest(helper, deniedItemsOf(new ItemStack(Items.STONE)));
+
+        helper.runAfterDelay(2, () -> {
+            helper.setBlock(SEAL_POS, helper.getBlockState(SEAL_POS).setValue(SealBlock.INVERTED, false));
+            helper.assertTrue(!helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED), "The setup should clear the badge");
+
+            SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
+            helper.assertTrue(!seal.refreshDisplay(), "The display did not change, so the refresh should report no change");
+            helper.assertTrue(helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED), "The refresh should set the badge on an unchanged display");
+            helper.succeed();
+        });
+    }
+
+    /**
      * The display follows the container within one refresh interval, without any notification from the container.
      */
     public static void sealDisplayFollowsContainerChanges(GameTestHelper helper) {

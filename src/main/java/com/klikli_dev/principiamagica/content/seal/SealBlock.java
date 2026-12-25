@@ -50,6 +50,12 @@ public class SealBlock extends BaseEntityBlock {
      */
     public static final BooleanProperty MORE = BooleanProperty.create("more");
 
+    /**
+     * Whether the seal shows the inverted badge: its items filter is a deny filter with entries, so it filters out what it lists. Set by the block
+     * entity with its display, in the same update as {@link #MORE}.
+     */
+    public static final BooleanProperty INVERTED = BooleanProperty.create("inverted");
+
     private static final VoxelShape NORTH = Block.box(3, 3, 15, 13, 13, 16);
     private static final VoxelShape SOUTH = Block.box(3, 3, 0, 13, 13, 1);
     private static final VoxelShape EAST = Block.box(0, 3, 3, 1, 13, 13);
@@ -57,7 +63,7 @@ public class SealBlock extends BaseEntityBlock {
 
     public SealBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(MORE, false));
+        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(MORE, false).setValue(INVERTED, false));
     }
 
     @Override
@@ -77,7 +83,7 @@ public class SealBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BlockStateProperties.HORIZONTAL_FACING, MORE);
+        builder.add(BlockStateProperties.HORIZONTAL_FACING, MORE, INVERTED);
     }
 
     /**
