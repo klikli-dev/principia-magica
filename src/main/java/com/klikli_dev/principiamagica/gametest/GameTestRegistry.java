@@ -1676,6 +1676,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_SAVED =
             TEST_FUNCTIONS.register("message_digest_saved", () -> WorkshopMessageGameTests::digestIsSaved);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_BROKEN_CLOSES =
+            TEST_FUNCTIONS.register("board_broken_closes_screen", () -> WorkshopAsleepGameTests::brokenBoardClosesOpenScreen);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CARRIED_OUT =
             TEST_FUNCTIONS.register("asleep_order_carried_out", () -> WorkshopAsleepGameTests::asleepOrderIsCarriedOutOnLoad);
 
@@ -3837,6 +3840,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ASLEEP_MENU_OPEN, environment, structure, 100, 0);
         registerTest(event, ASLEEP_CARRIED_OUT, environment, structure, 800, 0);
         registerTest(event, JEI_DROP_SELECTS, environment, structure, 100, 0);
+        registerTest(event, BOARD_BROKEN_CLOSES, environment, structure, 100, 0);
         registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
         registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
         registerTest(event, MSG_DONE_ONCE, environment, structure, 100, 0);

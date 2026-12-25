@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnaps
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -200,6 +201,27 @@ public class WorkshopAsleepGameTests {
         scene.owner().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         OrderBoardMenu.tickMenus(List.of(scene.owner()), false);
         helper.assertTrue(!(scene.owner().containerMenu instanceof OrderBoardMenu), "The screen closes when the item leaves");
+        helper.succeed();
+    }
+
+    /**
+     * A board broken while its screen is open refuses the carried item at once, and the screen closes at the next tick.
+     */
+    public static void brokenBoardClosesOpenScreen(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        BlockPos board = scene.board();
+        GlobalPos globalBoard = GlobalPos.of(level.dimension(), board);
+        WorkshopPortableGameTests.holdBound(scene, board, globalBoard);
+        BoardBinding binding = new BoardBinding(id, globalBoard);
+        OrderBoardMenu.openCarried(scene.owner(), binding);
+        helper.assertTrue(scene.owner().containerMenu instanceof OrderBoardMenu, "The screen is open before the board breaks");
+
+        level.setBlock(board, Blocks.AIR.defaultBlockState(), 3);
+        helper.assertTrue(BoardAccess.carried(binding).refusal(scene.owner()).isPresent(), "A broken board refuses the carried item");
+        OrderBoardMenu.tickMenus(List.of(scene.owner()), false);
+        helper.assertTrue(!(scene.owner().containerMenu instanceof OrderBoardMenu), "The screen closes when its board is broken");
         helper.succeed();
     }
 
