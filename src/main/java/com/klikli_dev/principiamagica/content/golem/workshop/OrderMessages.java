@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.Config;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -71,7 +73,9 @@ public final class OrderMessages {
      */
     public enum Kind {
         DONE,
-        STUCK
+        STUCK,
+        /** The items of a complete delivery record wait for the player: they are not in the pickup chest, see {@link DeliveryRecords}. */
+        PICKUP
     }
 
     /**
@@ -79,15 +83,17 @@ public final class OrderMessages {
      *
      * @param kind   what happened
      * @param placer the player who placed the order, who alone gets the message
-     * @param order  the order's id
+     * @param order  the order's id, or the record's id for a pickup
      * @param result the item, a stack of one
-     * @param amount how many the order asks for
+     * @param amount how many the order asks for, or how many items wait in the record for a pickup
      * @param state  the state it is stuck in, or {@link OrderAccounting.State#FINISHED} for a done order
      * @param missing for a wait for ingredients, the first ingredient the workshop lacks, a stack of one; empty otherwise
      * @param missingAmount how many of {@code missing} are lacking
+     * @param toPlayer whether the order is one to the player, whose items are in a delivery record
+     * @param pickup   for an order to the player that is done, the pickup chest its items go to; empty if they wait at the order boards
      */
     public record Event(Kind kind, UUID placer, UUID order, ItemStack result, int amount, OrderAccounting.State state, ItemStack missing,
-                        int missingAmount) {
+                        int missingAmount, boolean toPlayer, Optional<BlockPos> pickup) {
     }
 
     /**
@@ -167,7 +173,7 @@ public final class OrderMessages {
                 }
                 if (stuck(track.state()) && now - track.since() >= HOLD_TICKS && track.reported().add(track.state())) {
                     events.add(new Event(Kind.STUCK, track.placer(), order.id(), track.result(), track.amount(), track.state(), seen.missing(),
-                            seen.missingAmount()));
+                            seen.missingAmount(), false, Optional.empty()));
                 }
                 known.put(order.id(), track);
             }
@@ -205,8 +211,11 @@ public final class OrderMessages {
         for (Workshops.Finished finished : Workshops.of(server.overworld()).drainFinished()) {
             if (enabled) {
                 Order order = finished.order();
+                Optional<BlockPos> pickup = order.toPlayer()
+                        ? Workshops.of(server.overworld()).get(finished.workshop()).map(DeliveryRecords::pickupOf).orElse(Optional.empty())
+                        : Optional.empty();
                 deliver(server, new Event(Kind.DONE, order.placedBy().orElseThrow(), order.id(), order.result(), order.amount(),
-                        OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0));
+                        OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0, order.toPlayer(), pickup));
             }
         }
 
@@ -252,6 +261,44 @@ public final class OrderMessages {
     }
 
     /**
+     * The most records whose pickup notices are counted. Bounds the memory; the oldest is dropped first.
+     */
+    public static final int MAX_PICKUP_NOTICES = 256;
+
+    /** How many pickup notices each record was sent, for the tests: a notice is sent once per record, and never when the chest took everything. */
+    private static final Map<UUID, Integer> PICKUP_NOTICES = new LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, Integer> eldest) {
+            return this.size() > MAX_PICKUP_NOTICES;
+        }
+    };
+
+    /**
+     * @return how many pickup notices were sent for the record, for the tests
+     */
+    public static int pickupNoticesOf(UUID record) {
+        return PICKUP_NOTICES.getOrDefault(record, 0);
+    }
+
+    /**
+     * Tells the player of a complete delivery record that its items wait for them, see {@link DeliveryRecords}. The caller sends it once per record,
+     * and only when the pickup chest did not take everything.
+     *
+     * @param server the server
+     * @param record the record, with the items that still wait in it
+     */
+    public static void pickupWaiting(MinecraftServer server, DeliveryRecord record) {
+        if (!Config.ORDER_MESSAGES.get() || record.stacks().isEmpty()) {
+            return;
+        }
+
+        PICKUP_NOTICES.merge(record.id(), 1, Integer::sum);
+        ItemStack first = record.stacks().get(0).copyWithCount(1);
+        deliver(server, new Event(Kind.PICKUP, record.player(), record.id(), first, record.count(), OrderAccounting.State.WAITING_PICKUP,
+                ItemStack.EMPTY, 0, true, Optional.empty()));
+    }
+
+    /**
      * Sends a message to the player who placed the order: in chat when they are online, and into their digest when they are not.
      */
     private static void deliver(MinecraftServer server, Event message) {
@@ -270,6 +317,18 @@ public final class OrderMessages {
      */
     private static Component text(Event message) {
         Component item = message.result().getHoverName();
+        if (message.kind() == Kind.PICKUP) {
+            return Component.translatable("message.principiamagica.workshop.notice.pickup", item, message.amount());
+        }
+        if (message.kind() == Kind.DONE && message.toPlayer()) {
+            // The items of an order to the player wait in its record: say where they go, or that the player takes them at a board
+            if (message.pickup().isPresent()) {
+                BlockPos chest = message.pickup().get();
+                return Component.translatable("message.principiamagica.workshop.notice.done_chest", item, message.amount(), chest.getX(), chest.getY(),
+                        chest.getZ());
+            }
+            return Component.translatable("message.principiamagica.workshop.notice.done_board", item, message.amount());
+        }
         if (message.kind() == Kind.DONE) {
             return Component.translatable("message.principiamagica.workshop.notice.done", item, message.amount());
         }

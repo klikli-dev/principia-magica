@@ -34,7 +34,8 @@ public final class WorkshopSleep {
      * it is the golem whose tablet has no recipe.
      */
     private static final Set<OrderAccounting.State> GOLEM_STATES = EnumSet.of(OrderAccounting.State.NO_GOLEM, OrderAccounting.State.NO_STORAGE,
-            OrderAccounting.State.NO_RECIPE, OrderAccounting.State.WAITING_INGREDIENTS, OrderAccounting.State.QUEUED);
+            OrderAccounting.State.NO_RECIPE, OrderAccounting.State.WAITING_INGREDIENTS, OrderAccounting.State.QUEUED, OrderAccounting.State.COLLECTING,
+            OrderAccounting.State.ON_THE_WAY);
 
     private WorkshopSleep() {
     }

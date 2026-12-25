@@ -1763,6 +1763,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_BOARD_BROKEN =
             TEST_FUNCTIONS.register("pickup_board_broken_keeps", () -> WorkshopPickupGameTests::boardBrokenKeepsRecord);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_COLLECTING =
+            TEST_FUNCTIONS.register("state_to_player_collecting", () -> WorkshopPickupNoticeGameTests::orderToPlayerIsCollecting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_WAITING_PICKUP =
+            TEST_FUNCTIONS.register("state_waiting_for_pickup", () -> WorkshopPickupNoticeGameTests::waitingForPickupIsItsOwnState);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTICE_ONCE =
+            TEST_FUNCTIONS.register("pickup_notice_once", () -> WorkshopPickupNoticeGameTests::pickupNoticeIsSentOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTICE_NONE =
+            TEST_FUNCTIONS.register("pickup_notice_none_when_taken", () -> WorkshopPickupNoticeGameTests::pickupNoticeNotSentWhenChestTakesAll);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
             TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerOrder);
 
@@ -3978,6 +3990,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PICKUP_CANCEL_STORAGE, environment, structure, 200, 0);
         registerTest(event, PICKUP_CANCEL_NO_ROOM, environment, structure, 200, 0);
         registerTest(event, PICKUP_BOARD_BROKEN, environment, structure, 200, 0);
+        registerTest(event, STATE_COLLECTING, environment, structure, 100, 0);
+        registerTest(event, STATE_WAITING_PICKUP, environment, structure, 100, 0);
+        registerTest(event, NOTICE_ONCE, environment, structure, 200, 0);
+        registerTest(event, NOTICE_NONE, environment, structure, 200, 0);
         registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);

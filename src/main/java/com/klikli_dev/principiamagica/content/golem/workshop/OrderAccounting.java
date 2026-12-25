@@ -86,9 +86,15 @@ public final class OrderAccounting {
         WAITING_FUEL,
         /**
          * The workshop is asleep: part of it is not loaded, so the order cannot be checked now, and it goes on when the parts load. Shown instead of
-         * any alarm, see {@link #stateOf}. Appended last, so the ordinals of the states above are unchanged.
+         * any alarm, see {@link #stateOf}. Appended, so the ordinals of the states above are unchanged.
          */
-        ASLEEP;
+        ASLEEP,
+        /** An order to the player: its items are being made or fetched, and they collect in its delivery record. Not an error. */
+        COLLECTING,
+        /** A delivery record is carried to the player by a courier. Appended with the record stages, see {@link DeliveryRecord.Stage#ON_THE_WAY}. */
+        ON_THE_WAY,
+        /** A delivery record is complete and waits for the player to take it, at an order board or in the pickup chest. Not an error. */
+        WAITING_PICKUP;
 
         /**
          * The state on the wire, by its ordinal. An ordinal that is no state is rejected with a {@link DecoderException}, so a bad packet fails to decode
@@ -217,15 +223,31 @@ public final class OrderAccounting {
         // A part that is not loaded may be the whole reason for an order to wait or to look stuck, so the order is asleep then. Only the states that
         // say something is happening now are kept: a golem or a machine that is working on it is loaded and truthful. An unloaded golem explains only
         // the states a golem causes, see WorkshopSleep.Sleep#explains.
-        return waitsWhenAsleep(state) && lookups.sleepOf(workshop).explains(state) ? State.ASLEEP : state;
+        if (waitsWhenAsleep(state) && lookups.sleepOf(workshop).explains(state)) {
+            return State.ASLEEP;
+        }
+        // An order to the player is collecting while golems work on it, or are queued to: its items go into its record, see DeliveryRecords
+        return order.toPlayer() && (state == State.QUEUED || state == State.IN_PROGRESS) ? State.COLLECTING : state;
+    }
+
+    /**
+     * @return the state a delivery record's stage shows as, on the board and in the messages
+     */
+    public static State stateOf(DeliveryRecord.Stage stage) {
+        return switch (stage) {
+            case COLLECTING -> State.COLLECTING;
+            case ON_THE_WAY -> State.ON_THE_WAY;
+            case WAITING_PICKUP -> State.WAITING_PICKUP;
+        };
     }
 
     /**
      * @return whether an order in this state, in an asleep workshop, is shown as asleep: every state but the ones that say the order is moving now
      */
-    private static boolean waitsWhenAsleep(State state) {
+    public static boolean waitsWhenAsleep(State state) {
         return switch (state) {
-            case FINISHED, IN_PROGRESS, PROCESSING, ASLEEP -> false;
+            // A record that waits for pickup needs no golem: the player takes it at a board, or the pickup chest takes it when it is loaded
+            case FINISHED, IN_PROGRESS, PROCESSING, ASLEEP, WAITING_PICKUP -> false;
             default -> true;
         };
     }

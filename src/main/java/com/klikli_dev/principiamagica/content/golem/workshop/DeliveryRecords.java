@@ -22,8 +22,10 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -130,6 +132,7 @@ public final class DeliveryRecords {
         Optional<DeliveryRecord> waiting = data.waitingOf(record.workshop(), record.player());
         if (waiting.isEmpty()) {
             keepOrRemove(data, record.complete(next));
+            noticeIfKept(data, record.id());
             return;
         }
 
@@ -145,6 +148,7 @@ public final class DeliveryRecords {
 
         data.putRecord(waiting.get().withStacks(joined));
         keepOrRemove(data, record.withStacks(rest).complete(next));
+        noticeIfKept(data, record.id());
     }
 
     private static void keepOrRemove(Workshops data, DeliveryRecord record) {
@@ -154,6 +158,22 @@ public final class DeliveryRecords {
             data.putRecord(record);
         }
     }
+
+    /**
+     * Records the id of a record that became a waiting record with items, so the player is told once, see {@link #onServerTick}. A record that was
+     * removed is not told.
+     */
+    private static void noticeIfKept(Workshops data, UUID record) {
+        if (data.record(record).isPresent()) {
+            PENDING_NOTICE.add(record);
+        }
+    }
+
+    /**
+     * The waiting records whose player is not yet told that their items wait for them. Transient: a load does not tell again. A record is told once,
+     * and only if its pickup chest did not take everything in the first pass.
+     */
+    private static final Set<UUID> PENDING_NOTICE = new HashSet<>();
 
     /**
      * Cancels the collecting record of an order: the items it holds go back to the workshop's storage, as far as the containers have room. What has
@@ -277,14 +297,23 @@ public final class DeliveryRecords {
      */
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        for (Workshop workshop : Workshops.of(server.overworld()).all()) {
+        Workshops data = Workshops.of(server.overworld());
+        PENDING_NOTICE.removeIf(record -> data.record(record).isEmpty());
+        for (Workshop workshop : data.all()) {
             if (!dueAt(server.getTickCount(), workshop.id())) {
                 continue;
             }
 
             ServerLevel level = CraftableCounts.levelOf(server, workshop);
-            if (level != null) {
-                emptyIntoPickup(level, workshop);
+            if (level == null) {
+                continue;
+            }
+
+            // A record that still holds items after the chest's pass waits for its player: told once, see PENDING_NOTICE
+            for (DeliveryRecord record : emptyIntoPickup(level, workshop)) {
+                if (PENDING_NOTICE.remove(record.id())) {
+                    OrderMessages.pickupWaiting(server, record);
+                }
             }
         }
     }
