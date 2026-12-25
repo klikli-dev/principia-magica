@@ -1784,6 +1784,33 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PLACE_TO_PLAYER =
             TEST_FUNCTIONS.register("board_place_to_player_flag", () -> WorkshopRecordsOnBoardGameTests::placeToPlayerFlagMakesAnOrderToThePlayer);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_STOCK_ONLY =
+            TEST_FUNCTIONS.register("ledger_stock_only", () -> WorkshopLedgerGameTests::stockOnlyDeliversWithoutCrafting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_MIXED =
+            TEST_FUNCTIONS.register("ledger_mixed_stock_then_craft", () -> WorkshopLedgerGameTests::mixedUsesStockThenCraftsOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_TWO_PLAYERS =
+            TEST_FUNCTIONS.register("ledger_two_players", () -> WorkshopLedgerGameTests::twoPlayersGetTheirOwnRecords);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_TWO_ORDERS =
+            TEST_FUNCTIONS.register("ledger_two_orders_one_record", () -> WorkshopLedgerGameTests::twoOrdersOfOnePlayerShareOneRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_CANCEL_CRAFTING =
+            TEST_FUNCTIONS.register("ledger_cancel_crafting", () -> WorkshopLedgerGameTests::cancelWhileCraftingReturnsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_CANCEL_WAITING =
+            TEST_FUNCTIONS.register("ledger_cancel_waiting", () -> WorkshopLedgerGameTests::cancelWhileWaitingForIngredients);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_SAVE_LOAD =
+            TEST_FUNCTIONS.register("ledger_save_load_record", () -> WorkshopLedgerGameTests::saveAndLoadWhileRecordWaits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_BOARD_BREAK =
+            TEST_FUNCTIONS.register("ledger_board_break_record", () -> WorkshopLedgerGameTests::boardBreakKeepsWaitingRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_TWO_GOLEMS =
+            TEST_FUNCTIONS.register("ledger_two_golems", () -> WorkshopLedgerGameTests::twoGolemsOneOrderConserve);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
             TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerOrder);
 
@@ -4006,6 +4033,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, BOARD_SNAPSHOT_PICKUP_RECORDS, environment, structure, 100, 0);
         registerTest(event, BOARD_RECORDS_OWNER_AND_PLAYER, environment, structure, 200, 0);
         registerTest(event, BOARD_PLACE_TO_PLAYER, environment, structure, 100, 0);
+        registerTest(event, LEDGER_STOCK_ONLY, environment, structure, 800, 0);
+        registerTest(event, LEDGER_MIXED, environment, structure, 800, 0);
+        registerTest(event, LEDGER_TWO_PLAYERS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_TWO_ORDERS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_CANCEL_CRAFTING, environment, structure, 800, 0);
+        registerTest(event, LEDGER_CANCEL_WAITING, environment, structure, 800, 0);
+        registerTest(event, LEDGER_SAVE_LOAD, environment, structure, 800, 0);
+        registerTest(event, LEDGER_BOARD_BREAK, environment, structure, 800, 0);
+        registerTest(event, LEDGER_TWO_GOLEMS, environment, structure, 800, 0);
         registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);
