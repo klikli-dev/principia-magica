@@ -30,7 +30,11 @@ import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -56,9 +60,12 @@ import java.util.UUID;
 public class WorkshopMachineRowsGameTests {
 
     /**
-     * The vanilla packet limit for a custom payload, which a workshop snapshot must stay under.
+     * The payload size below which NeoForge sends a message unsplit on an uncompressed connection: its splitter's packet limit, 2 MiB = 2097152 bytes
+     * (GenericPacketSplitter, SizeLimits(2097152)). With compression on, the limit before a split is 8 MiB, and a client reassembles up to
+     * splitPacketMaxSizeLimitMb, 128 MB by default. A frame on the wire is at most 2097151 bytes (Varint21FrameDecoder, 3-byte varint). The vanilla
+     * 1 MiB cap of the custom payloads applies only to unregistered payloads, not to the mod's.
      */
-    private static final int PACKET_LIMIT = 1024 * 1024;
+    private static final int SPLIT_THRESHOLD = 2_097_152;
 
     private static final Identifier FURNACE_ID = Identifier.fromNamespaceAndPath("minecraft", "furnace");
     private static final Identifier COAL_ID = BuiltInRegistries.ITEM.getKey(Items.COAL);
@@ -156,9 +163,13 @@ public class WorkshopMachineRowsGameTests {
         }
         assertRoundTrips(helper, level, snapshot, "The workshop's snapshot");
 
-        WorkshopSnapshot largest = largest(level, workshop.id());
-        byte[] bytes = BoardSnapshots.encode(level, largest);
-        helper.assertTrue(bytes.length < PACKET_LIMIT, "The largest snapshot fits the packet limit, it is " + bytes.length + " bytes");
+        WorkshopSnapshot plain = largest(level, workshop.id(), false);
+        WorkshopSnapshot largest = largest(level, workshop.id(), true);
+        int plainBytes = BoardSnapshots.encode(level, plain).length;
+        int bytes = BoardSnapshots.encode(level, largest).length;
+        LogUtils.getLogger().info("SNAPSHOT SIZE largest with item components {} bytes, with plain items {} bytes, split threshold {} bytes",
+                bytes, plainBytes, SPLIT_THRESHOLD);
+        helper.assertTrue(bytes < SPLIT_THRESHOLD, "The largest snapshot is below the split threshold, it is " + bytes + " bytes");
         assertRoundTrips(helper, level, largest, "The largest snapshot");
         helper.succeed();
     }
@@ -171,6 +182,21 @@ public class WorkshopMachineRowsGameTests {
         WorkshopSnapshot decoded = decode(level, bytes(level, WorkshopSnapshot.STREAM_CODEC, snapshot));
         helper.assertTrue(java.util.Arrays.equals(bytes(level, WorkshopSnapshot.STREAM_CODEC, decoded), bytes(level, WorkshopSnapshot.STREAM_CODEC, snapshot)),
                 what + " decodes to what it encoded, the parts that differ: " + differing(level, snapshot, decoded));
+    }
+
+    /**
+     * A stack of the item. When realistic, it carries the components a named, described item of a workshop carries: a custom name, three lines of lore
+     * and some damage.
+     */
+    private static ItemStack stack(Item item, int count, boolean realistic) {
+        ItemStack stack = new ItemStack(item, count);
+        if (realistic) {
+            stack.set(DataComponents.CUSTOM_NAME, Component.literal("Reinforced Workshop Stone of the Keeper"));
+            stack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Kept in the workshop for the golems to craft with"),
+                    Component.literal("Stamped by the second hand of the keeper"), Component.literal("Do not sell this stack to the traders"))));
+            stack.set(DataComponents.DAMAGE, 12);
+        }
+        return stack;
     }
 
     private static WorkshopSnapshot decode(ServerLevel level, byte[] encoded) {
@@ -231,7 +257,7 @@ public class WorkshopMachineRowsGameTests {
      * A snapshot with every list at its cap: the rows of the open and finished orders, the craftables, the standing targets, the linked containers and the
      * machines, with the sides and the batches full. The largest that the board sends.
      */
-    private static WorkshopSnapshot largest(ServerLevel level, UUID workshop) {
+    private static WorkshopSnapshot largest(ServerLevel level, UUID workshop, boolean realistic) {
         BlockPos pos = new BlockPos(0, 2, 0);
         List<ItemStack> favourites = new ArrayList<>();
         List<OrderRow> active = new ArrayList<>();
@@ -246,30 +272,32 @@ public class WorkshopMachineRowsGameTests {
         }
         List<ItemStack> missing = new ArrayList<>();
         for (int i = 0; i < WorkshopSnapshot.MAX_MISSING; i++) {
-            missing.add(new ItemStack(Items.SAND, 64));
+            missing.add(stack(Items.SAND, 64, realistic));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_ACTIVE; i++) {
-            active.add(new OrderRow(UUID.randomUUID(), new ItemStack(Items.GLASS), 64, 0, Optional.of(pos),
+            active.add(new OrderRow(UUID.randomUUID(), stack(Items.GLASS, 1, realistic), 64, 0, Optional.of(pos),
                     OrderAccounting.State.WAITING_INGREDIENTS, missing));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_FINISHED; i++) {
-            finished.add(new OrderRow(UUID.randomUUID(), new ItemStack(Items.GLASS), 64, 64, Optional.empty(), OrderAccounting.State.FINISHED, List.of()));
+            finished.add(new OrderRow(UUID.randomUUID(), stack(Items.GLASS, 1, realistic), 64, 64, Optional.empty(), OrderAccounting.State.FINISHED,
+                    List.of()));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_CRAFTABLES; i++) {
-            craftables.add(new CraftRow(new ItemStack(Items.GLASS), 4096));
+            craftables.add(new CraftRow(stack(Items.GLASS, 1, realistic), 4096));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_STANDING; i++) {
-            standing.add(new StandingRow(pos, pos, i, new ItemStack(Items.COAL), 64, 64));
+            standing.add(new StandingRow(pos, pos, i, stack(Items.COAL, 1, realistic), 64, 64));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_LINKED; i++) {
-            linked.add(new LinkRow(pos, ContainerRole.SORTED, true, new ItemStack(Items.CHEST)));
+            linked.add(new LinkRow(pos, ContainerRole.SORTED, true, stack(Items.CHEST, 1, realistic)));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_MACHINES; i++) {
-            machines.add(new MachineRow(pos, new ItemStack(Items.FURNACE), true, sides, new ItemStack(Items.COAL), 64, 64,
-                    Optional.of(new BatchRow(new ItemStack(Items.GLASS), MachineBatch.MAX_CRAFTS, MachineBatch.MAX_CRAFTS, MachineBatch.State.STUCK))));
+            machines.add(new MachineRow(pos, stack(Items.FURNACE, 1, realistic), true, sides, stack(Items.COAL, 1, realistic), 64, 64,
+                    Optional.of(new BatchRow(stack(Items.GLASS, 1, realistic), MachineBatch.MAX_CRAFTS, MachineBatch.MAX_CRAFTS,
+                            MachineBatch.State.STUCK))));
         }
         for (int i = 0; i < 16; i++) {
-            favourites.add(new ItemStack(Items.GLASS));
+            favourites.add(stack(Items.GLASS, 1, realistic));
         }
         return new WorkshopSnapshot(new Settings(Optional.of(pos), true, favourites),
                 new Info(linked, WorkshopSnapshot.MAX_LINKED, WorkshopSnapshot.MAX_CRAFTABLES, true, machines, 0),
