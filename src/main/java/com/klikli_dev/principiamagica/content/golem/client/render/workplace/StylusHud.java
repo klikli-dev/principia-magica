@@ -153,13 +153,13 @@ public final class StylusHud {
         // A board or a part is a workshop click, resolved before any corner or container, see StylusWorkshopInteraction
         if (minecraft.hitResult instanceof BlockHitResult aimed) {
             BlockState state = level.getBlockState(aimed.getBlockPos());
-            // A face of a machine marked in the selected workshop: the sneak-click cycles its role, see StylusWorkshopInteraction
-            if (selected == null) {
-                Optional<MachineSide> role = WorkshopHighlights.role(level.dimension(), aimed.getBlockPos(), aimed.getDirection());
-                if (role.isPresent()) {
-                    return List.of(neutral(Component.translatable("hud.principiamagica.machine_side.hint", MachineSide.faceName(aimed.getDirection()),
-                            role.get().displayName(), KeyCombo.CROUCH_RIGHT_CLICK.component(), role.get().next().displayName())));
-                }
+            // A face of a machine marked in the selected workshop, with a golem or a workshop selected: the sneak-click cycles its role, and a plain
+            // click unlinks it, see StylusWorkshopInteraction
+            Optional<MachineSide> role = WorkshopHighlights.role(level.dimension(), aimed.getBlockPos(), aimed.getDirection());
+            if (role.isPresent()) {
+                return List.of(neutral(Component.translatable("hud.principiamagica.machine_side.hint", MachineSide.faceName(aimed.getDirection()),
+                                role.get().displayName(), KeyCombo.CROUCH_RIGHT_CLICK.component(), role.get().next().displayName())),
+                        neutral(Component.translatable("hud.principiamagica.stylus.hint.unlink", KeyCombo.RIGHT_CLICK.component())));
             }
             if (state.getBlock() instanceof OrderBoardBlock) {
                 Optional<UUID> workshop = level.getBlockEntity(aimed.getBlockPos()) instanceof OrderBoardBlockEntity board ? board.workshop() : Optional.empty();
