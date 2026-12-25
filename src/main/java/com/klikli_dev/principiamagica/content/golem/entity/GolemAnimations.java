@@ -86,14 +86,21 @@ public final class GolemAnimations {
             return test.setAndContinue(CRAFT_SIT_ANIM);
         }
 
-        boolean carrying = test.animatable().isCarrying();
-        RawAnimation animation;
+        return test.setAndContinue(bodyAnimation(test.isMoving(), test.animatable().isCarrying()));
+    }
+
+    /**
+     * The idle or walk of the body, with the carrying variants while an item is held between the hands: the arm is raised, and the carried item
+     * sits where the hands meet. The golem and its courier's double both play it, so the double holds an item as the golem does.
+     *
+     * @param moving   whether the body moves
+     * @param carrying whether an item is held between the hands
+     */
+    public static RawAnimation bodyAnimation(boolean moving, boolean carrying) {
         if (carrying) {
-            animation = test.isMoving() ? CARRY_WALK_ANIM : CARRY_IDLE_ANIM;
-        } else {
-            animation = test.isMoving() ? WALK_ANIM : IDLE_ANIM;
+            return moving ? CARRY_WALK_ANIM : CARRY_IDLE_ANIM;
         }
 
-        return test.setAndContinue(animation);
+        return moving ? WALK_ANIM : IDLE_ANIM;
     }
 }

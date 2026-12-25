@@ -184,13 +184,14 @@ public class CourierDouble extends Mob implements GeoEntity {
     }
 
     /**
-     * The double plays the golem's idle and walk, and the golem's right arm swing when it reaches out to hand the items over.
+     * The double plays the golem's body animations, the carrying ones while it holds an item between its hands, and the golem's right arm swing when it
+     * reaches out to hand the items over.
      */
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(
                 new AnimationController<CourierDouble>("base", 5,
-                        test -> test.setAndContinue(test.isMoving() ? GolemAnimations.WALK_ANIM : GolemAnimations.IDLE_ANIM)),
+                        test -> test.setAndContinue(GolemAnimations.bodyAnimation(test.isMoving(), !test.animatable().getCarried().isEmpty()))),
                 new AnimationController<CourierDouble>(GolemAnimations.WORK_CONTROLLER, 0, test -> PlayState.STOP)
                         .triggerableAnim(GolemAnimations.REACH, GolemAnimations.ARM_SWING_RIGHT_ANIM)
         );
