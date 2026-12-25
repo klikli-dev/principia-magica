@@ -112,28 +112,42 @@ public class Workshops extends SavedData {
     private static final Codec<List<SavedDigest>> DIGEST_LIST = LenientLists.of(SavedDigest.CODEC, "digest");
 
     /**
-     * The form with batches, craftables and digests: the workshops, their batches, their last known craftables and what the players missed, in one compound.
+     * The most delivery records a save may hold, for the whole server. A record is dropped only when it is empty, so a server at the limit gives no new
+     * record until a player takes items; the items of the new order stay where they are.
+     */
+    public static final int MAX_RECORDS = 256;
+
+    /**
+     * The delivery records of a save, each read on its own: a record that does not load is dropped with a log line, see {@link LenientLists}.
+     */
+    private static final Codec<List<DeliveryRecord>> RECORD_LIST = LenientLists.of(DeliveryRecord.CODEC, "delivery record")
+            .validate(list -> list.size() > MAX_RECORDS ? DataResult.error(() -> "Too many delivery records") : DataResult.success(list));
+
+    /**
+     * The form with batches, craftables, digests and delivery records: the workshops, their batches, their last known craftables, what the players missed
+     * and what the players are to receive, in one compound.
      */
     private static final Codec<Workshops> WITH_BATCHES = RecordCodecBuilder.create(instance -> instance.group(
             WORKSHOP_LIST.fieldOf("workshops").forGetter(Workshops::toList),
             BATCH_LIST.optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList),
             CACHE_LIST.optionalFieldOf("craftables", List.of()).forGetter(Workshops::cacheList),
-            DIGEST_LIST.optionalFieldOf("digests", List.of()).forGetter(Workshops::digestList)
+            DIGEST_LIST.optionalFieldOf("digests", List.of()).forGetter(Workshops::digestList),
+            RECORD_LIST.optionalFieldOf("records", List.of()).forGetter(Workshops::recordList)
     ).apply(instance, Workshops::fromSaved));
 
     /**
-     * The form without batches or craftables: the plain list of workshops, as it was saved before they existed. Written whenever neither runs or
-     * is known, so a save like that is the same as before.
+     * The form without batches, craftables, digests or records: the plain list of workshops, as it was saved before they existed. Written whenever none
+     * of them runs or is known, so a save like that is the same as before.
      */
     private static final Codec<Workshops> WITHOUT_BATCHES = WORKSHOP_LIST.xmap(Workshops::fromList, Workshops::toList);
 
     /**
-     * Writes the plain list when no batch runs and no craftables are kept, and the compound otherwise. Reads either form.
+     * Writes the plain list when no batch runs, no craftables are kept, and no record is open, and the compound otherwise. Reads either form.
      */
     private static final Encoder<Workshops> ENCODER = new Encoder<>() {
         @Override
         public <T> DataResult<T> encode(Workshops data, DynamicOps<T> ops, T prefix) {
-            return data.batches.isEmpty() && data.craftables.isEmpty() && data.digests.isEmpty()
+            return data.batches.isEmpty() && data.craftables.isEmpty() && data.digests.isEmpty() && data.records.isEmpty()
                     ? WITHOUT_BATCHES.encode(data, ops, prefix)
                     : WITH_BATCHES.encode(data, ops, prefix);
         }
@@ -164,6 +178,11 @@ public class Workshops extends SavedData {
      * What each player missed while logged out, see {@link Digest}. Bounded: at most {@link #MAX_DIGEST_PLAYERS} players are kept.
      */
     private final Map<UUID, Digest> digests = new LinkedHashMap<>();
+
+    /**
+     * The delivery records, by id: the items of orders to players, see {@link DeliveryRecord}. Bounded by {@link #MAX_RECORDS}.
+     */
+    private final Map<UUID, DeliveryRecord> records = new LinkedHashMap<>();
 
     /**
      * The linked parts of all workshops, by the dimension of their board and their position. Rebuilt on every change of a workshop, so
@@ -474,13 +493,18 @@ public class Workshops extends SavedData {
     }
 
     private static Workshops fromList(List<Workshop> list) {
-        return fromSaved(list, List.of(), List.of(), List.of());
+        return fromSaved(list, List.of(), List.of(), List.of(), List.of());
     }
 
     private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches, List<SavedCache> savedCaches,
-                                       List<SavedDigest> savedDigests) {
+                                       List<SavedDigest> savedDigests, List<DeliveryRecord> savedRecords) {
 
         Workshops data = new Workshops();
+        for (DeliveryRecord record : savedRecords) {
+            if (data.records.size() < MAX_RECORDS) {
+                data.records.putIfAbsent(record.id(), record);
+            }
+        }
         for (Workshop workshop : list) {
             data.workshops.putIfAbsent(workshop.id(), workshop);
         }
@@ -508,6 +532,57 @@ public class Workshops extends SavedData {
 
     private List<SavedDigest> digestList() {
         return this.digests.entrySet().stream().map(entry -> new SavedDigest(entry.getKey(), entry.getValue())).toList();
+    }
+
+    private List<DeliveryRecord> recordList() {
+        return List.copyOf(this.records.values());
+    }
+
+    /**
+     * @return a copy of the delivery records of the server, in the order they were started
+     */
+    public List<DeliveryRecord> records() {
+        return List.copyOf(this.records.values());
+    }
+
+    /**
+     * @return the delivery record with the id, if it is still kept
+     */
+    public Optional<DeliveryRecord> record(UUID id) {
+        return Optional.ofNullable(this.records.get(id));
+    }
+
+    /**
+     * @return the delivery record of the player in the workshop, if one is kept: the items of all the player's finished orders of the workshop go into it
+     */
+    public Optional<DeliveryRecord> recordOf(UUID workshop, UUID player) {
+        return this.records.values().stream().filter(record -> record.workshop().equals(workshop) && record.player().equals(player)).findFirst();
+    }
+
+    /**
+     * @return whether one more delivery record fits in the save, see {@link #MAX_RECORDS}
+     */
+    public boolean hasRoomForRecord() {
+        return this.records.size() < MAX_RECORDS;
+    }
+
+    /**
+     * Stores the delivery record under its id, replacing the one it had, and saves it.
+     */
+    public void putRecord(DeliveryRecord record) {
+        if (!record.equals(this.records.get(record.id()))) {
+            this.records.put(record.id(), record);
+            this.setDirty();
+        }
+    }
+
+    /**
+     * Removes the delivery record. Does nothing if none has the id. A record leaves only when it is empty, see {@link DeliveryRecords}.
+     */
+    public void removeRecord(UUID id) {
+        if (this.records.remove(id) != null) {
+            this.setDirty();
+        }
     }
 
     private static List<Workshop> toList(Workshops data) {

@@ -1724,6 +1724,36 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_NOT_CRAFTED =
             TEST_FUNCTIONS.register("to_player_not_crafted_into_container", () -> WorkshopToPlayerGameTests::toPlayerOrderIsNotCraftedIntoAContainer);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
+            TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerPlayerAndWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_HAND_OVER_PART =
+            TEST_FUNCTIONS.register("record_hand_over_part", () -> WorkshopRecordGameTests::handOverGivesWhatFitsAndKeepsTheRest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_HAND_OVER_ALL =
+            TEST_FUNCTIONS.register("record_hand_over_all", () -> WorkshopRecordGameTests::handOverGivesAllAndRemovesTheRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_STRANGER =
+            TEST_FUNCTIONS.register("record_stranger_refused", () -> WorkshopRecordGameTests::strangerCannotTakeTheRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_OWNER_TAKES =
+            TEST_FUNCTIONS.register("record_owner_takes", () -> WorkshopRecordGameTests::workshopOwnerMayTakeAnothersRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_CREATIVE =
+            TEST_FUNCTIONS.register("record_creative_never_loses", () -> WorkshopRecordGameTests::creativeHandOverNeverLoses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_SPECTATOR =
+            TEST_FUNCTIONS.register("record_spectator_unavailable", () -> WorkshopRecordGameTests::spectatorIsUnavailable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_STACKS_BOUNDED =
+            TEST_FUNCTIONS.register("record_stacks_bounded", () -> WorkshopRecordGameTests::recordStacksAreBounded);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_SERVER_BOUNDED =
+            TEST_FUNCTIONS.register("record_server_bounded", () -> WorkshopRecordGameTests::recordsAreBoundedPerServer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_SAVES =
+            TEST_FUNCTIONS.register("record_saves_and_loads", () -> WorkshopRecordGameTests::recordSavesAndLoads);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CARRIED_OUT =
             TEST_FUNCTIONS.register("asleep_order_carried_out", () -> WorkshopAsleepGameTests::asleepOrderIsCarriedOutOnLoad);
 
@@ -3896,6 +3926,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TO_PLAYER_FLAG_NEEDS_PLAYER, environment, structure, 100, 0);
         registerTest(event, TO_PLAYER_SAVES, environment, structure, 100, 0);
         registerTest(event, TO_PLAYER_NOT_CRAFTED, environment, structure, 400, 0);
+        registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
+        registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
+        registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);
+        registerTest(event, RECORD_STRANGER, environment, structure, 100, 0);
+        registerTest(event, RECORD_OWNER_TAKES, environment, structure, 100, 0);
+        registerTest(event, RECORD_CREATIVE, environment, structure, 100, 0);
+        registerTest(event, RECORD_SPECTATOR, environment, structure, 100, 0);
+        registerTest(event, RECORD_STACKS_BOUNDED, environment, structure, 100, 0);
+        registerTest(event, RECORD_SERVER_BOUNDED, environment, structure, 100, 0);
+        registerTest(event, RECORD_SAVES, environment, structure, 100, 0);
         registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
         registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
         registerTest(event, BUTTON_GATE, environment, structure, 100, 0);
