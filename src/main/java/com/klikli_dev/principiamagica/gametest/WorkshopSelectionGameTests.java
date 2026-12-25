@@ -115,10 +115,12 @@ public class WorkshopSelectionGameTests {
      */
     public static void golemSelectionShowsItsWorkshop(GameTestHelper helper) {
         ServerLevel level = setUpBoard(helper);
-        ServerPlayer player = MockPlayers.spawn(helper);
         GolemEntity golem = level.getEntitiesOfClass(GolemEntity.class,
                 new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(-2, 0, -2))),
                         Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(14, 14, 14))))).get(0);
+        // Only the golem's owner sees the golem as selected, so the owner holds the stylus, within reach of the golem
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        player.setPos(golem.getX() + 1.0, golem.getY(), golem.getZ());
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
         stylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), golem.getUUID());
         player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
