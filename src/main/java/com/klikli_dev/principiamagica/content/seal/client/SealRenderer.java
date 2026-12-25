@@ -71,7 +71,7 @@ public class SealRenderer implements BlockEntityRenderer<SealBlockEntity, SealRe
             float depth = natural * flatten;
             float x = SealIcons.iconX(items.size(), index);
             poseStack.pushPose();
-            SealIcons.place(poseStack, state.facing, x, SealIcons.ICON_Y, SealIcons.centreZ(depth), scale, flatten);
+            SealIcons.place(poseStack, state.facing, x, SealIcons.ICON_Y, SealIcons.CENTRE_Z, scale, flatten);
             // The phial's layers are flattened with the picture, so their steps are scaled to keep their gaps in the world.
             float layerScale = ClayPhialRenderer.layerScaleFor(scale * flatten);
             ClayPhialRenderer.withLayerScale(layerScale, () -> item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0));

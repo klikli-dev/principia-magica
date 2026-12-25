@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.seal.client;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.core.Direction;
 
 /**
@@ -48,10 +49,11 @@ public final class SealIcons {
     public static final float RIM_Z = 15.0F;
     public static final float FLOOR_Z = 15.5F;
     /**
-     * The back of the icons' pictures: the side towards the floor. It sits in front of the floor with room for the phial's layers, see
-     * {@link ClayPhialRenderer#MIN_LAYER_GAP}.
+     * The depth of the icons' centres. A picture is at most {@link #MAX_DEPTH} deep, so it spans 15.205 to 15.455 at most: the front is outside
+     * the floor and behind the rim, and the back is in front of the floor. The phial's layers stack outwards from the body's front, see
+     * {@link ClayPhialRenderer#MIN_LAYER_GAP}, and stay between the rim and the floor too.
      */
-    public static final float BACK_Z = 15.3F;
+    public static final float CENTRE_Z = 15.33F;
     /**
      * The deepest a picture may be, in model pixels. Items thinner than this keep their own depth.
      */
@@ -113,16 +115,13 @@ public final class SealIcons {
     }
 
     /**
-     * @return the z of the picture's centre, in model pixels, so that its back sits at {@link #BACK_Z}.
-     */
-    public static float centreZ(float depthPixels) {
-        return BACK_Z - depthPixels / 2.0F;
-    }
-
-    /**
-     * Places an icon's picture in the seal's recess. The picture is centred on the given point, in model pixels. The facing turns it into the
-     * place of the block. Its xy scale and its depth are applied to the position only, so the normals keep the rotation of the facing and the
-     * faces are lit by the direction they face.
+     * Places an icon's picture in the seal's recess. The picture is centred on the given point, in model pixels, and the facing turns it into the
+     * place of the block.
+     * <p>
+     * The item is drawn in its GUI display, which views it from its +Z side with +X to the right and +Y up. A seal's outside is the facing's
+     * direction, so the item is turned a half turn about Y before it is placed: its +Z side then faces out, and the picture reads as in the
+     * inventory when seen from outside. Its xy scale and its depth are applied to the position only, so the normals keep the rotation of the
+     * turns and the faces are lit by the direction they face.
      *
      * @param scale   the xy scale of the item, see {@link #scale(float, float)}
      * @param flatten the depth factor, see {@link #flatten(float)}
@@ -130,6 +129,7 @@ public final class SealIcons {
     public static void place(PoseStack poseStack, Direction facing, float xPixels, float yPixels, float zPixels, float scale, float flatten) {
         LibationGeometry.applyFacing(poseStack, facing);
         poseStack.translate(xPixels / 16.0F, yPixels / 16.0F, zPixels / 16.0F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.last().pose().scale(scale, scale, scale * flatten);
     }
 

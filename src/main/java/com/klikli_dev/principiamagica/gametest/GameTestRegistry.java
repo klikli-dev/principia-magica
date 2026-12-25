@@ -391,6 +391,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICONS_FIT_THE_RECESS_WITH_AND_WITHOUT_MORE =
             TEST_FUNCTIONS.register("seal_icons_fit_the_recess_with_and_without_more", () -> SealIconGameTests::sealIconsFitTheRecessWithAndWithoutMore);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BLOCK_PICTURE_IS_THE_INVENTORY_PICTURE =
+            TEST_FUNCTIONS.register("seal_block_picture_is_the_inventory_picture", () -> SealIconGameTests::sealBlockPictureIsTheInventoryPictureSeenFromOutside);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FLAT_ITEM_TEXTURE_TOP_LEFT_IS_TOP_LEFT =
+            TEST_FUNCTIONS.register("seal_flat_item_texture_top_left_is_top_left", () -> SealIconGameTests::sealFlatItemTextureTopLeftIsTopLeft);
+
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICON_DEPTH_STAYS_IN_THE_RECESS =
             TEST_FUNCTIONS.register("seal_icon_depth_stays_in_the_recess", () -> SealIconGameTests::sealIconDepthStaysInTheRecess);
 
@@ -2943,6 +2950,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE, environment, structure, 100, 0);
         registerTest(event, SEAL_ICONS_ARE_FLAT_AND_FACE_OUT_ON_EVERY_FACING, environment, structure, 100, 0);
         registerTest(event, SEAL_ICONS_FIT_THE_RECESS_WITH_AND_WITHOUT_MORE, environment, structure, 100, 0);
+        registerTest(event, SEAL_BLOCK_PICTURE_IS_THE_INVENTORY_PICTURE, environment, structure, 100, 0);
+        registerTest(event, SEAL_FLAT_ITEM_TEXTURE_TOP_LEFT_IS_TOP_LEFT, environment, structure, 100, 0);
         registerTest(event, SEAL_ICON_DEPTH_STAYS_IN_THE_RECESS, environment, structure, 100, 0);
         registerTest(event, SEAL_PHIAL_LAYERS_KEEP_THEIR_GAP_IN_THE_WORLD, environment, structure, 100, 0);
         registerTest(event, SEAL_SHIFT_VIEW_IS_OFF_ONLY_INSIDE_ITS_SCOPE, environment, structure, 100, 0);
