@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBut
 import com.klikli_dev.principiamagica.content.golem.workshop.board.PortableOrderBoardItem;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.client.ClientOrderBoard;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.OrderBoardScreen;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import mezz.jei.api.gui.buttons.IButtonState;
 import mezz.jei.api.gui.buttons.IIconButtonController;
@@ -73,6 +74,11 @@ public final class OrderBoardRecipeButton implements IIconButtonController {
      * What the button shows now: whether a bound board is held, and whether the held board's own snapshot refuses the result.
      */
     private OrderBoardButtonGate.Shown shown() {
+        // The board's own screen is open: the button shows for the board it shows, as for a held board
+        if (Minecraft.getInstance().screen instanceof OrderBoardScreen screen) {
+            return this.shownFor(screen.board());
+        }
+
         LocalPlayer player = Minecraft.getInstance().player;
         Optional<InteractionHand> hand = player == null ? Optional.empty() : heldBoardHand(player);
         if (hand.isEmpty()) {
@@ -80,7 +86,13 @@ public final class OrderBoardRecipeButton implements IIconButtonController {
         }
 
         BoardBinding binding = player.getItemInHand(hand.get()).get(DataComponentRegistry.ORDER_BOARD_BINDING.get());
-        GlobalPos board = binding.board();
+        return this.shownFor(binding.board());
+    }
+
+    /**
+     * @return what the button shows for the board: the board's last snapshot decides whether the workshop can make the result
+     */
+    private OrderBoardButtonGate.Shown shownFor(GlobalPos board) {
         boolean snapshotForBoard = ClientOrderBoard.snapshotBoard().filter(board::equals).isPresent();
         boolean craftable = snapshotForBoard
                 && ClientOrderBoard.snapshot().flatMap(snapshot -> WorkshopSnapshot.craftable(snapshot, this.result)).isPresent();
@@ -108,6 +120,12 @@ public final class OrderBoardRecipeButton implements IIconButtonController {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof OrderBoardScreen) {
+            // The board's screen is open: the pick goes to its page, and nothing is used, so nothing is ordered
+            ClientOrderBoard.request(this.result);
+            return true;
+        }
+
         LocalPlayer player = minecraft.player;
         Optional<InteractionHand> hand = player == null ? Optional.empty() : heldBoardHand(player);
         if (hand.isEmpty() || minecraft.gameMode == null) {
