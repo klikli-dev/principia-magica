@@ -559,12 +559,20 @@ public class CourierGameTests {
         WorkshopLedgerGameTests.checkEveryTick(helper, scene);
 
         CourierDouble[] courier = {null};
+        boolean[] hiddenSeen = {false};
+        boolean[] visibleWhileHidden = {false};
         WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
             if (courier[0] == null && golem.isCourierHidden()) {
                 courier[0] = doubleBeside(level, owner).orElse(null);
             }
+            if (golem.isCourierHidden()) {
+                hiddenSeen[0] = true;
+                // Jade and other tooltips target an entity that is invisible to them, not one that is merely not pickable
+                visibleWhileHidden[0] |= !golem.isInvisible();
+            }
         });
         helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(hiddenSeen[0] && !visibleWhileHidden[0], "A hidden golem is invisible, so no tooltip finds it");
             helper.assertTrue(courier[0] != null, "While the golem is hidden, its double stands within six blocks of the player");
             if (courier[0] != null) {
                 helper.assertTrue(courier[0].getName().equals(golemName), "The double is called like the golem: " + golemName.getString());

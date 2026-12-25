@@ -200,6 +200,14 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
+     * A hidden golem is invisible: tooltips such as Jade's skip an invisible entity, and they do not skip one that is only not pickable.
+     */
+    @Override
+    public boolean isInvisible() {
+        return this.isCourierHidden() || super.isInvisible();
+    }
+
+    /**
      * A hidden golem is invulnerable: no mob sees it as an enemy, and no attack lands on it.
      */
     @Override
