@@ -22,27 +22,33 @@ import net.minecraft.core.Direction;
 public final class SealIcons {
 
     /**
-     * The edge of the picture of a single icon: it fills the recess, with a quarter pixel to spare on the top and right and three quarters at the
-     * bottom.
+     * The edge of the picture of a single icon: it fills the usable area of the seal's face, with a pixel of its own to spare on each side.
      */
-    public static final float SINGLE_SIZE = 7.0F;
+    public static final float SINGLE_SIZE = 6.0F;
     /**
-     * The edge of each picture of two icons. Two of them and their gap fill the recess with a quarter pixel on each side.
+     * The edge of each picture of two icons. Two of them and their gap fill the usable area with a quarter pixel to spare on each side.
      */
     public static final float PAIR_SIZE = 3.5F;
     /**
-     * The height of the icons' centres. It keeps the pictures clear of the "more" mark at the bottom of the recess.
+     * The height of the icons' centres. A single icon and a pair without the more mark are centred on the usable area's height.
      */
-    public static final float ICON_Y = 8.25F;
+    public static final float ICON_Y = 7.5F;
+    /**
+     * The height of a pair's centres with the more mark: the middle between the mark's top and the usable area's bottom at y 11.
+     */
+    public static final float ICON_Y_WITH_MORE = 8.5F;
     public static final float LEFT_X = 10.0F;
     public static final float RIGHT_X = 6.0F;
     public static final float SINGLE_X = 8.0F;
 
     /**
-     * The recess, in model pixels along x and y.
+     * The usable area of the seal's face, in model pixels along x and y. The texture has a high-contrast row at the top of the recess, and a border
+     * of one pixel at the sides and bottom, so the icons stay within x 4 to 12 and y 4 to 11.
      */
-    public static final float RECESS_MIN = 4.0F;
-    public static final float RECESS_MAX = 12.0F;
+    public static final float USABLE_MIN_X = 4.0F;
+    public static final float USABLE_MAX_X = 12.0F;
+    public static final float USABLE_MIN_Y = 4.0F;
+    public static final float USABLE_MAX_Y = 11.0F;
     /**
      * The plate's rim, which is the outside of the seal, and the recess floor, in model pixels along z.
      */
@@ -75,6 +81,13 @@ public final class SealIcons {
      */
     public static float size(int count) {
         return count == 1 ? SINGLE_SIZE : PAIR_SIZE;
+    }
+
+    /**
+     * @return the y of the icons' centres, in model pixels: the more mark moves a pair of icons down, below the mark.
+     */
+    public static float iconY(int count, boolean more) {
+        return count == 2 && more ? ICON_Y_WITH_MORE : ICON_Y;
     }
 
     /**

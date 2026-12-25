@@ -16,4 +16,8 @@ import java.util.List;
 public class SealRenderState extends BlockEntityRenderState {
     public List<ItemStackRenderState> items = List.of();
     public Direction facing = Direction.NORTH;
+    /**
+     * Whether the seal shows its more mark, which moves the icons of two down.
+     */
+    public boolean more;
 }

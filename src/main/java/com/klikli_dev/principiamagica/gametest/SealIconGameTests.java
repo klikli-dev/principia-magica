@@ -220,15 +220,16 @@ public class SealIconGameTests {
     private static void checkLayout(GameTestHelper helper, int count, boolean more) {
         String name = count + " icon(s)" + (more ? " with the more mark" : "");
         float size = SealIcons.size(count);
+        float y = SealIcons.iconY(count, more);
         float[][] boxes = new float[count][];
         for (int index = 0; index < count; index++) {
             float x = SealIcons.iconX(count, index);
-            boxes[index] = new float[]{x - size / 2, x + size / 2, SealIcons.ICON_Y - size / 2, SealIcons.ICON_Y + size / 2};
+            boxes[index] = new float[]{x - size / 2, x + size / 2, y - size / 2, y + size / 2};
             float[] box = boxes[index];
-            helper.assertTrue(box[0] >= SealIcons.RECESS_MIN + MARGIN - EPSILON && box[1] <= SealIcons.RECESS_MAX - MARGIN + EPSILON
-                            && box[2] >= SealIcons.RECESS_MIN + MARGIN - EPSILON && box[3] <= SealIcons.RECESS_MAX - MARGIN + EPSILON,
-                    name + ": icon " + index + " should sit a quarter pixel inside the recess, it spans x " + box[0] + " to " + box[1] + " and y "
-                            + box[2] + " to " + box[3]);
+            helper.assertTrue(box[0] >= SealIcons.USABLE_MIN_X + MARGIN - EPSILON && box[1] <= SealIcons.USABLE_MAX_X - MARGIN + EPSILON
+                            && box[2] >= SealIcons.USABLE_MIN_Y + MARGIN - EPSILON && box[3] <= SealIcons.USABLE_MAX_Y - MARGIN + EPSILON,
+                    name + ": icon " + index + " should sit a quarter pixel inside the usable area x 4 to 12, y 4 to 11, it spans x " + box[0] + " to "
+                            + box[1] + " and y " + box[2] + " to " + box[3]);
         }
         if (count == 2) {
             // The boxes' left edges are 4 apart, and each box is size wide: the gap is what is left between them.
@@ -242,7 +243,6 @@ public class SealIconGameTests {
             }
         }
     }
-
     private static void checkDepth(GameTestHelper helper, String name, float depthBlocks, float footprint, float size, boolean expectUnflattened) {
         float natural = SealIcons.naturalDepth(depthBlocks, footprint, size);
         float flatten = SealIcons.flatten(natural);

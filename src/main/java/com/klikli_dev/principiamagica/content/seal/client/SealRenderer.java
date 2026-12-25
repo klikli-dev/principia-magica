@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.FlatItems;
+import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -47,6 +48,7 @@ public class SealRenderer implements BlockEntityRenderer<SealBlockEntity, SealRe
     public void extractRenderState(SealBlockEntity blockEntity, SealRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facing = blockEntity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        state.more = blockEntity.getBlockState().getValue(SealBlock.MORE);
         // The icons are drawn as in the inventory, so they use the GUI display. The phial's shift grid is off for them: it is for the GUI only.
         BlockPos pos = blockEntity.getBlockPos();
         List<ItemStack> icons = blockEntity.display().icons();
@@ -71,7 +73,7 @@ public class SealRenderer implements BlockEntityRenderer<SealBlockEntity, SealRe
             float depth = natural * flatten;
             float x = SealIcons.iconX(items.size(), index);
             poseStack.pushPose();
-            SealIcons.place(poseStack, state.facing, x, SealIcons.ICON_Y, SealIcons.CENTRE_Z, scale, flatten);
+            SealIcons.place(poseStack, state.facing, x, SealIcons.iconY(items.size(), state.more), SealIcons.CENTRE_Z, scale, flatten);
             // The phial's layers are flattened with the picture, so their steps are scaled to keep their gaps in the world.
             float layerScale = ClayPhialRenderer.layerScaleFor(scale * flatten);
             ClayPhialRenderer.withLayerScale(layerScale, () -> item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0));
