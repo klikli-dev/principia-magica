@@ -80,7 +80,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
                 TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/axiom_unfired"))), itemModels.modelOutput);
         itemModels.itemModelOutput.accept(ItemRegistry.AXIOM_TABLET.get(), ItemModelUtils.plainModel(axiomTabletModel));
 
-        // A blank tablet has no recipe component, see RecipeTabletItem: the written look is kept while the component is there.
+        // A blank tablet has neither recipe component, see RecipeTabletItem: the written look is kept while either the crafting form or the machine form
+        // is there, so a machine tablet looks written too.
         Identifier blankTablet = ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(ItemRegistry.RECIPE_TABLET.get()),
                 TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/recipe_tablet"))), itemModels.modelOutput);
         Identifier writtenTablet = ModelTemplates.FLAT_ITEM.create(PrincipiaMagica.loc("item/recipe_tablet_written"),
@@ -88,7 +89,10 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.RECIPE_TABLET.get(), ItemModelUtils.conditional(
                 ItemModelUtils.hasComponent(DataComponentRegistry.RECIPE_TABLET.get()),
                 ItemModelUtils.plainModel(writtenTablet),
-                ItemModelUtils.plainModel(blankTablet)));
+                ItemModelUtils.conditional(
+                        ItemModelUtils.hasComponent(DataComponentRegistry.RECIPE_MACHINE.get()),
+                        ItemModelUtils.plainModel(writtenTablet),
+                        ItemModelUtils.plainModel(blankTablet))));
         itemModels.generateFlatItem(ItemRegistry.QUICKENED_CLAY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON_PELLETS.get(), ModelTemplates.FLAT_ITEM);
