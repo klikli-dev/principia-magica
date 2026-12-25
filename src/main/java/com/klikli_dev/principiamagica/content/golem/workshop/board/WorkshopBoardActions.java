@@ -195,7 +195,10 @@ public final class WorkshopBoardActions {
             return Outcome.REFUSED;
         }
 
-        return switch (WorkshopOrders.place(level, workshop.id(), action.item(), action.amount(), action.pos(), Optional.of(player.getUUID())).result()) {
+        WorkshopOrders.PlaceResult result = action.flag()
+                ? WorkshopOrders.placeToPlayer(level, workshop.id(), action.item(), action.amount(), player.getUUID()).result()
+                : WorkshopOrders.place(level, workshop.id(), action.item(), action.amount(), action.pos(), Optional.of(player.getUUID())).result();
+        return switch (result) {
             case PLACED -> Outcome.DONE;
             case NO_WORKSHOP -> Outcome.NO_WORKSHOP;
             case FULL -> Outcome.FULL;

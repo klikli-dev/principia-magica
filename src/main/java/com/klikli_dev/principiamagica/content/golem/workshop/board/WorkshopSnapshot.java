@@ -8,6 +8,8 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCache;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
@@ -79,14 +81,41 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param delivery    the workshop's delivery place, or empty for the automatic one
      * @param ordersFirst whether orders come before the keep-in-stock targets
      * @param favourites  the pinned items, one-item stacks with their components
+     * @param pickup      the pickup chest the waiting items are emptied into, or empty for the delivery place
      */
-    public record Settings(Optional<BlockPos> delivery, boolean ordersFirst, List<ItemStack> favourites) {
+    public record Settings(Optional<BlockPos> delivery, boolean ordersFirst, List<ItemStack> favourites, Optional<BlockPos> pickup) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settings> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.optional(BlockPos.STREAM_CODEC), Settings::delivery,
                 ByteBufCodecs.BOOL, Settings::ordersFirst,
                 ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()), Settings::favourites,
+                ByteBufCodecs.optional(BlockPos.STREAM_CODEC), Settings::pickup,
                 Settings::new);
+
+        /**
+         * @return the settings without a pickup chest
+         */
+        public Settings(Optional<BlockPos> delivery, boolean ordersFirst, List<ItemStack> favourites) {
+            this(delivery, ordersFirst, favourites, Optional.empty());
+        }
     }
+
+    /**
+     * A waiting delivery record as the player it is for, or the workshop's owner, sees it on the orders list: what it holds, to take.
+     *
+     * @param id     the record, which the take action names
+     * @param stacks the items it holds, at most {@link DeliveryRecord#MAX_STACKS}
+     */
+    public record RecordRow(UUID id, List<ItemStack> stacks) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, RecordRow> STREAM_CODEC = StreamCodec.composite(
+                UUIDUtil.STREAM_CODEC, RecordRow::id,
+                ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(DeliveryRecord.MAX_STACKS)), RecordRow::stacks,
+                RecordRow::new);
+    }
+
+    /**
+     * The most waiting records one viewer is sent, see {@link RecordRow}.
+     */
+    public static final int MAX_RECORDS = 16;
 
     /**
      * One linked container of the workshop: its position, its role, whether its chunk is loaded, and its block as an icon if it is loaded.
@@ -269,7 +298,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      */
     public static WorkshopSnapshot build(ServerLevel level, Workshop workshop, List<OrderRow> active, List<StandingRow> remembered) {
         WorkshopSettings settings = workshop.settings();
-        Settings settingsRow = new Settings(settings.delivery(), settings.ordersFirst(), settings.favourites());
+        Settings settingsRow = new Settings(settings.delivery(), settings.ordersFirst(), settings.favourites(), settings.pickup());
 
         List<ContainerLink> links = WorkshopDelivery.links(level, workshop);
         List<LinkRow> linked = links.stream().limit(MAX_LINKED)
@@ -325,6 +354,27 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
                 : CraftableCounts.unreachable(workshop.id());
         return new WorkshopSnapshot(settingsRow, info, List.copyOf(active.stream().limit(MAX_ACTIVE).toList()), finished, craftables, craftablesCut,
                 unreachable, standing);
+    }
+
+    /**
+     * The waiting records a viewer may take: the records of the workshop that wait for pickup, for the viewer's own player, or all of them when the
+     * viewer owns the workshop. The same rule as {@link DeliveryRecords#handOver}, so a row never offers a take that is refused. Capped at
+     * {@link #MAX_RECORDS}.
+     *
+     * @param level    the level of the board
+     * @param workshop the workshop
+     * @param viewer   the player who has the board open
+     * @return the rows, in the order the records were made
+     */
+    public static List<RecordRow> recordsFor(ServerLevel level, Workshop workshop, UUID viewer) {
+        boolean owner = workshop.owner().filter(viewer::equals).isPresent();
+        return Workshops.of(level).records().stream()
+                .filter(record -> record.workshop().equals(workshop.id()))
+                .filter(record -> record.stage() == DeliveryRecord.Stage.WAITING_PICKUP)
+                .filter(record -> owner || record.player().equals(viewer))
+                .limit(MAX_RECORDS)
+                .map(record -> new RecordRow(record.id(), List.copyOf(record.stacks())))
+                .toList();
     }
 
     /**

@@ -29,6 +29,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -249,15 +250,22 @@ public class OrderBoardMenu extends AbstractContainerMenu {
         Optional<WorkshopSnapshot> snapshot = Optional.empty();
         boolean owner = false;
         byte[] encoded = new byte[0];
+        List<WorkshopSnapshot.RecordRow> records = List.of();
         if (found.isPresent()) {
             BoardSnapshots.Built built = BoardSnapshots.current(level, found.get());
             snapshot = Optional.of(built.snapshot());
             encoded = built.encoded();
             owner = WorkshopBoardActions.isOwner(player, found.get());
+            records = WorkshopSnapshot.recordsFor(level, found.get(), player.getUUID());
         }
 
-        if (this.sync.update(encoded, owner) || forced) {
-            Networking.sendTo(player, new MessageWorkshopSnapshot(snapshot, owner));
+        // the records are part of what the change check compares, so a record that changes is sent too
+        byte[] recordBytes = BoardSnapshots.encodeRecords(level, records);
+        byte[] key = new byte[encoded.length + recordBytes.length];
+        System.arraycopy(encoded, 0, key, 0, encoded.length);
+        System.arraycopy(recordBytes, 0, key, encoded.length, recordBytes.length);
+        if (this.sync.update(key, owner) || forced) {
+            Networking.sendTo(player, new MessageWorkshopSnapshot(snapshot, owner, records));
         }
     }
 

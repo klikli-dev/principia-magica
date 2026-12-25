@@ -39,7 +39,10 @@ public record WorkshopAction(Kind kind, Optional<UUID> order, Optional<BlockPos>
     public enum Kind {
         /** Sent by a client that knows no action of this number. The server ignores it. */
         NONE,
-        /** Places an order for the item, with the amount, and the delivery place in {@link #pos} if there is one. */
+        /**
+         * Places an order for the item, with the amount, and the delivery place in {@link #pos} if there is one. With {@link #flag} set the order goes
+         * to the player who places it, see {@link WorkshopOrders#placeToPlayer}, and {@link #pos} is ignored.
+         */
         PLACE_ORDER,
         /** Cancels the open order. */
         CANCEL_ORDER,
@@ -121,7 +124,14 @@ public record WorkshopAction(Kind kind, Optional<UUID> order, Optional<BlockPos>
      * @return the action that places an order for the item
      */
     public static WorkshopAction placeOrder(ItemStack item, int amount, Optional<BlockPos> delivery) {
-        return new WorkshopAction(Kind.PLACE_ORDER, Optional.empty(), delivery, item, amount, 0, 0, false);
+        return placeOrder(item, amount, delivery, false);
+    }
+
+    /**
+     * @return the action that places an order for the item, to the delivery place, or to the player who places it when {@code toPlayer} is set
+     */
+    public static WorkshopAction placeOrder(ItemStack item, int amount, Optional<BlockPos> delivery, boolean toPlayer) {
+        return new WorkshopAction(Kind.PLACE_ORDER, Optional.empty(), delivery, item, amount, 0, 0, toPlayer);
     }
 
     /**

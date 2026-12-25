@@ -47,7 +47,11 @@ final class OrderBoardUi {
      * Whether the Settings tab shows the delivery chooser instead of its settings, and the chooser's scroll.
      */
     boolean chooser;
+    /** Whether the open chooser picks the pickup chest rather than the delivery place. */
+    boolean chooserPickup;
     int chooserScroll;
+    /** Whether the next order goes to the player who places it, rather than to the delivery place. */
+    boolean toPlayer;
     /**
      * Whether the Settings tab shows the list of the workshop's machines instead of its settings, and the list's scroll.
      */

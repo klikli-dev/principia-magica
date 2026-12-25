@@ -92,9 +92,35 @@ final class SettingsPage extends BoardPage {
         }
 
         this.delivery();
+        this.pickup();
         this.priority();
         this.info();
         this.machinesRow();
+    }
+
+    /**
+     * The pickup chest, which opens the chooser for it: the waiting items are emptied into it. Only the owner may open it, and only while the workshop
+     * has a container to pick. Automatic is the delivery place.
+     */
+    private void pickup() {
+        Optional<BlockPos> current = this.snapshot.settings().pickup();
+        Component place = current.isEmpty()
+                ? Component.translatable("gui.principiamagica.workshop.board.settings.pickup.same")
+                : Component.translatable("gui.principiamagica.workshop.board.settings.delivery.at", current.get().getX(), current.get().getY(),
+                current.get().getZ());
+        boolean linked = !this.snapshot.info().linked().isEmpty();
+        Component tooltip = !ClientOrderBoard.owner()
+                ? Component.translatable("gui.principiamagica.workshop.board.refused.not_owner")
+                : linked
+                ? Component.translatable("gui.principiamagica.workshop.board.settings.pickup.tooltip")
+                : Component.translatable("gui.principiamagica.workshop.board.settings.delivery.none");
+        this.button(OrderBoardLayout.settingsRow(1), Component.translatable("gui.principiamagica.workshop.board.settings.pickup", place), tooltip,
+                ClientOrderBoard.owner() && linked, () -> {
+                    this.screen.ui().chooser = true;
+                    this.screen.ui().chooserPickup = true;
+                    this.screen.ui().chooserScroll = 0;
+                    this.screen.requestRebuild();
+                });
     }
 
     /**
@@ -116,6 +142,7 @@ final class SettingsPage extends BoardPage {
         this.button(OrderBoardLayout.settingsRow(0), Component.translatable("gui.principiamagica.workshop.board.settings.delivery", label), tooltip,
                 ClientOrderBoard.owner() && linked, () -> {
                     this.screen.ui().chooser = true;
+                    this.screen.ui().chooserPickup = false;
                     this.screen.ui().chooserScroll = 0;
                     this.screen.requestRebuild();
                 });
@@ -148,7 +175,9 @@ final class SettingsPage extends BoardPage {
                     : Component.translatable("gui.principiamagica.workshop.board.settings.choose.unloaded");
             boolean active = ClientOrderBoard.owner() && choice.loaded();
             this.button(new OrderBoardLayout.Box(choose.x(), y + choose.y(), choose.width(), choose.height()), label, tooltip, active, () -> {
-                this.screen.send(WorkshopAction.delivery(choice.place()));
+                this.screen.send(this.screen.ui().chooserPickup
+                        ? WorkshopAction.pickupChest(choice.place())
+                        : WorkshopAction.delivery(choice.place()));
                 this.screen.ui().chooser = false;
                 this.screen.requestRebuild();
             });
@@ -193,7 +222,7 @@ final class SettingsPage extends BoardPage {
      * The priority: orders first, or the stock targets first. The chosen one is framed. Only the owner may change it.
      */
     private void priority() {
-        OrderBoardLayout.Box row = OrderBoardLayout.settingsRow(1);
+        OrderBoardLayout.Box row = OrderBoardLayout.settingsRow(2);
         int half = row.width() / 2 - 2;
         OrderBoardLayout.Box left = new OrderBoardLayout.Box(row.x(), row.y(), half, row.height());
         OrderBoardLayout.Box right = new OrderBoardLayout.Box(row.x() + half + 4, row.y(), half, row.height());
@@ -216,11 +245,11 @@ final class SettingsPage extends BoardPage {
      */
     private void info() {
         Component golems = Component.translatable("gui.principiamagica.workshop.board.settings.golems", this.snapshot.info().golems());
-        this.text(OrderBoardLayout.settingsRow(2), golems, golems);
+        this.text(OrderBoardLayout.settingsRow(3), golems, golems);
         Component shelves = Component.translatable("gui.principiamagica.workshop.board.settings.shelves", this.snapshot.info().shelves());
-        this.text(OrderBoardLayout.settingsRow(3), shelves, shelves);
+        this.text(OrderBoardLayout.settingsRow(4), shelves, shelves);
         Component linked = Component.translatable("gui.principiamagica.workshop.board.settings.linked", this.snapshot.info().linked().size());
-        this.text(OrderBoardLayout.settingsRow(4), linked, linked);
+        this.text(OrderBoardLayout.settingsRow(5), linked, linked);
     }
 
     /**
@@ -230,7 +259,7 @@ final class SettingsPage extends BoardPage {
         int count = this.snapshot.info().machines().size();
         Component label = Component.translatable("gui.principiamagica.workshop.board.settings.machines", count);
         Component tooltip = Component.translatable("gui.principiamagica.workshop.board.settings.machines.tooltip");
-        this.button(OrderBoardLayout.settingsRow(5), label, tooltip, true, () -> {
+        this.button(OrderBoardLayout.settingsRow(6), label, tooltip, true, () -> {
             this.screen.ui().machines = true;
             this.screen.ui().machinesScroll = 0;
             this.screen.ui().machine = null;

@@ -12,6 +12,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -27,6 +28,7 @@ public final class ClientOrderBoard {
     /** The board the snapshot is for: the board the open screen showed when the snapshot came. */
     private static Optional<GlobalPos> snapshotBoard = Optional.empty();
     private static boolean owner;
+    private static List<WorkshopSnapshot.RecordRow> records = List.of();
     private static Optional<ItemStack> pick = Optional.empty();
     private static long pickSince;
 
@@ -70,14 +72,23 @@ public final class ClientOrderBoard {
     }
 
     /**
+     * @return the waiting records this player may take, as the server sent them with the last snapshot
+     */
+    public static List<WorkshopSnapshot.RecordRow> records() {
+        return records;
+    }
+
+    /**
      * Takes over the snapshot the server has just sent.
      *
      * @param received the new snapshot, or empty
      * @param isOwner  whether this player owns the workshop
+     * @param waiting  the waiting records the player may take
      */
-    public static void receive(Optional<WorkshopSnapshot> received, boolean isOwner) {
+    public static void receive(Optional<WorkshopSnapshot> received, boolean isOwner, List<WorkshopSnapshot.RecordRow> waiting) {
         snapshot = received;
         owner = isOwner;
+        records = List.copyOf(waiting);
         if (Minecraft.getInstance().screen instanceof OrderBoardScreen screen) {
             snapshotBoard = Optional.of(screen.board());
             screen.snapshotChanged();

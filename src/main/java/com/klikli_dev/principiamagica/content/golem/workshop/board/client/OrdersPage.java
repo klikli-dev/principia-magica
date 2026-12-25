@@ -19,12 +19,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The Orders tab: the open orders in priority order, then the finished ones. Each row says what the order is doing, and what is missing when it
- * waits; the tooltip gives the missing items. An open order can be cancelled, or moved to the top, which the golems take first.
+ * The Orders tab: the open orders in priority order, then the finished ones, then the waiting records the player may take. Each order row says what
+ * the order is doing, and what is missing when it waits; the tooltip has the full sentence. A record row says what waits, with a take button.
  */
 final class OrdersPage extends BoardPage {
 
     private final List<WorkshopSnapshot.OrderRow> rows = new ArrayList<>();
+    private final List<WorkshopSnapshot.RecordRow> records = new ArrayList<>();
     private final int openCount;
 
     OrdersPage(OrderBoardScreen screen, ContentRect bounds, StyleContext style, WorkshopSnapshot snapshot) {
@@ -32,28 +33,40 @@ final class OrdersPage extends BoardPage {
         this.rows.addAll(snapshot.active());
         this.rows.addAll(snapshot.finished());
         this.openCount = snapshot.active().size();
+        this.records.addAll(ClientOrderBoard.records());
 
+        // the orders come first in the list, then the records: a row's index below the orders' count is a record
+        int total = this.total();
         OrderBoardLayout.Box list = OrderBoardLayout.LIST;
-        if (this.rows.isEmpty()) {
+        if (total == 0) {
             Component none = Component.translatable("gui.principiamagica.workshop.board.orders.none");
             this.text(new OrderBoardLayout.Box(list.x(), list.y(), list.width(), OrderBoardLayout.TEXT_HEIGHT), none, none);
             return;
         }
 
-        int first = OrderBoardLayout.clampScroll(this.screen.ui().orderScroll, this.rows.size(), OrderBoardLayout.LIST_ROWS);
+        int first = OrderBoardLayout.clampScroll(this.screen.ui().orderScroll, total, OrderBoardLayout.LIST_ROWS);
         this.screen.ui().orderScroll = first;
         this.frame(list);
-        for (int row = 0; row < OrderBoardLayout.LIST_ROWS && first + row < this.rows.size(); row++) {
+        for (int row = 0; row < OrderBoardLayout.LIST_ROWS && first + row < total; row++) {
             this.row(first + row, list.y() + row * OrderBoardLayout.ROW_HEIGHT);
         }
-        this.scroll(OrderBoardLayout.LIST_AREA, OrderBoardLayout.LIST_ROWS, this.rows.size(), first, step -> {
-            this.screen.ui().orderScroll = OrderBoardLayout.clampScroll(this.screen.ui().orderScroll + step, this.rows.size(),
+        this.scroll(OrderBoardLayout.LIST_AREA, OrderBoardLayout.LIST_ROWS, total, first, step -> {
+            this.screen.ui().orderScroll = OrderBoardLayout.clampScroll(this.screen.ui().orderScroll + step, total,
                     OrderBoardLayout.LIST_ROWS);
             this.screen.requestRebuild();
         });
     }
 
+    private int total() {
+        return this.rows.size() + this.records.size();
+    }
+
     private void row(int index, int y) {
+        if (index >= this.rows.size()) {
+            this.recordRow(this.records.get(index - this.rows.size()), y);
+            return;
+        }
+
         WorkshopSnapshot.OrderRow order = this.rows.get(index);
         boolean open = index < this.openCount;
         int width = OrderBoardLayout.LIST.width();
@@ -79,6 +92,27 @@ final class OrdersPage extends BoardPage {
                         true, () -> this.screen.send(WorkshopAction.moveToTop(order.id())));
             }
         }
+    }
+
+    /**
+     * A waiting record: the first item and how many items wait in all, and a take button at the row's right edge.
+     */
+    private void recordRow(WorkshopSnapshot.RecordRow record, int y) {
+        int width = OrderBoardLayout.LIST.width();
+        ItemStack first = record.stacks().isEmpty() ? ItemStack.EMPTY : record.stacks().get(0);
+        int count = record.stacks().stream().mapToInt(ItemStack::getCount).sum();
+
+        Component name = Component.translatable("gui.principiamagica.workshop.board.orders.record", first.getHoverName(), count);
+        this.text(OrderBoardLayout.at(OrderBoardLayout.orderName(), y), name, name);
+
+        Component label = Component.translatable("gui.principiamagica.workshop.board.orders.short.waiting_pickup");
+        this.text(OrderBoardLayout.at(OrderBoardLayout.orderState(width), y), label, label);
+
+        Component take = Component.translatable("gui.principiamagica.workshop.board.orders.take");
+        this.button(new OrderBoardLayout.Box(width - OrderBoardLayout.TAKE_WIDTH, y + OrderBoardLayout.ROW_FIELD_Y, OrderBoardLayout.TAKE_WIDTH,
+                OrderBoardLayout.BUTTON_HEIGHT), take,
+                Component.translatable("gui.principiamagica.workshop.board.orders.take.tooltip"), true,
+                () -> this.screen.send(WorkshopAction.takeRecord(record.id())));
     }
 
     /**

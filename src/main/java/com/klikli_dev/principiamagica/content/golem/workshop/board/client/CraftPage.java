@@ -132,7 +132,8 @@ final class CraftPage extends BoardPage {
         this.button(new OrderBoardLayout.Box(panel.x() + 44, panel.y() + 40, panel.width() - 44, OrderBoardLayout.BUTTON_HEIGHT),
                 Component.translatable("gui.principiamagica.workshop.board.craft.order"),
                 Component.translatable("gui.principiamagica.workshop.board.craft.order.tooltip"), amount >= 1,
-                () -> this.screen.send(WorkshopAction.placeOrder(selected.copyWithCount(1), this.screen.ui().amount, Optional.empty())));
+                () -> this.screen.send(WorkshopAction.placeOrder(selected.copyWithCount(1), this.screen.ui().amount, Optional.empty(),
+                        this.screen.ui().toPlayer)));
 
         boolean favourite = this.isFavourite(selected);
         this.iconButton(panel.x() + panel.width() - OrderBoardLayout.SLOT, panel.y() + 62,
@@ -143,6 +144,15 @@ final class CraftPage extends BoardPage {
         this.text(new OrderBoardLayout.Box(panel.x(), panel.y() + 62, panel.width() - OrderBoardLayout.SLOT - 4, OrderBoardLayout.TEXT_HEIGHT),
                 Component.translatable("gui.principiamagica.workshop.board.craft.favourite.label"),
                 Component.translatable("gui.principiamagica.workshop.board.craft.favourite.label.tooltip"));
+
+        boolean toPlayer = this.screen.ui().toPlayer;
+        this.button(new OrderBoardLayout.Box(panel.x(), panel.y() + 80, panel.width(), OrderBoardLayout.BUTTON_HEIGHT),
+                Component.translatable(toPlayer ? "gui.principiamagica.workshop.board.craft.to_player.on"
+                        : "gui.principiamagica.workshop.board.craft.to_player.off"),
+                Component.translatable("gui.principiamagica.workshop.board.craft.to_player.tooltip"), true, () -> {
+                    this.screen.ui().toPlayer = !this.screen.ui().toPlayer;
+                    this.screen.requestRebuild();
+                });
 
         this.preview(selected, amount);
     }

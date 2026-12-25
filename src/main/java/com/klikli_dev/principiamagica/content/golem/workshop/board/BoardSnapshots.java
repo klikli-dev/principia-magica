@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopLookups;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot.OrderRow;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
@@ -187,6 +188,21 @@ public final class BoardSnapshots {
                     .toList();
         }
         return new Known(state, missing);
+    }
+
+    /**
+     * @return the records as the network encodes them, so the change check of a menu sees a change in them too
+     */
+    public static byte[] encodeRecords(ServerLevel level, List<WorkshopSnapshot.RecordRow> records) {
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
+        try {
+            WorkshopSnapshot.RecordRow.STREAM_CODEC.apply(ByteBufCodecs.list(WorkshopSnapshot.MAX_RECORDS)).encode(buf, records);
+            byte[] bytes = new byte[buf.readableBytes()];
+            buf.getBytes(buf.readerIndex(), bytes);
+            return bytes;
+        } finally {
+            buf.release();
+        }
     }
 
     /**

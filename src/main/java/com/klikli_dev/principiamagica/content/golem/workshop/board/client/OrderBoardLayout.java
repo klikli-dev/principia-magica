@@ -69,6 +69,10 @@ public final class OrderBoardLayout {
      */
     public static final int LIST_TOP = 2;
     public static final int BUTTON_HEIGHT = 14;
+    /**
+     * The width of the take button of a waiting record in the orders list, at the row's right edge.
+     */
+    public static final int TAKE_WIDTH = 36;
     public static final int TEXT_HEIGHT = 9;
     /**
      * The width of a scroll bar, and the gap beside it.

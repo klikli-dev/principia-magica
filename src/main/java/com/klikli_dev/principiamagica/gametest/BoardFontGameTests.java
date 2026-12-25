@@ -83,6 +83,9 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.craft.order", List.of(), craftWidth - 44 - BUTTON_INSET, 1, "order button"),
                 new Check("gui.principiamagica.workshop.board.craft.favourite.label", List.of(), craftWidth - ICON_BUTTON - BUTTON_INSET, 1,
                         "favourite label"),
+                // The order panel's toggle, which sends the next order to the player: its two states, one line each
+                new Check("gui.principiamagica.workshop.board.craft.to_player.on", List.of(), craftWidth - BUTTON_INSET, 1, "to player: on"),
+                new Check("gui.principiamagica.workshop.board.craft.to_player.off", List.of(), craftWidth - BUTTON_INSET, 1, "to player: off"),
                 // The ingredient preview: its line under the grid, and its status line
                 new Check("gui.principiamagica.workshop.board.preview.waiting", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
                         "preview: counting"),
@@ -114,6 +117,8 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.refused.no_board", List.of(), status, 1, "refused: no board"),
                 new Check("gui.principiamagica.workshop.board.refused.no_workshop", List.of(), status, 1, "refused: no workshop"),
                 new Check("gui.principiamagica.workshop.board.refused.refused", List.of(), status, 1, "refused: refused"),
+                new Check("gui.principiamagica.workshop.board.refused.no_room", List.of(), status, 1, "refused: no room"),
+                new Check("gui.principiamagica.workshop.board.refused.not_yours", List.of(), status, 1, "refused: not yours"),
                 // The asleep banner, on the status line, and the line of a JEI drop the workshop cannot make
                 new Check("gui.principiamagica.workshop.board.asleep", List.of(), status, 1, "status: asleep"),
                 new Check("gui.principiamagica.workshop.board.jei.cannot_make", List.of("Golden Apple"), status, 1, "status: cannot make"),
@@ -132,6 +137,12 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.orders.short.no_room", List.of(), orderState, 1, "orders: no room label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_ingredients", List.of(), orderState, 1, "orders: waiting label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.queued", List.of(), orderState, 1, "orders: queued label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.collecting", List.of(), orderState, 1, "orders: collecting label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.on_the_way", List.of(), orderState, 1, "orders: on the way label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.waiting_pickup", List.of(), orderState, 1, "orders: pickup label"),
+                // A waiting record: its name and count in the name box, and its take button
+                new Check("gui.principiamagica.workshop.board.orders.record", List.of("Golden Apple", "12"), orderName, 1, "orders: record name"),
+                new Check("gui.principiamagica.workshop.board.orders.take", List.of(), OrderBoardLayout.TAKE_WIDTH - BUTTON_INSET, 1, "orders: take button"),
                 // Standing: the none hint, and a row
                 new Check("gui.principiamagica.workshop.board.standing.none", List.of(), list, 2, "standing: none hint"),
                 new Check("gui.principiamagica.workshop.board.standing.stock", List.of("4096", "4096"), standingStock, 1, "standing: stock"),
@@ -141,6 +152,10 @@ public class BoardFontGameTests {
                         "delivery button"),
                 new Check("gui.principiamagica.workshop.board.settings.delivery", List.of("-1234, 64, -5678"), settingsRow - BUTTON_INSET, 1,
                         "delivery button at"),
+                new Check("gui.principiamagica.workshop.board.settings.pickup", List.of("the delivery place"), settingsRow - BUTTON_INSET, 1,
+                        "pickup button"),
+                new Check("gui.principiamagica.workshop.board.settings.pickup", List.of("-1234, 64, -5678"), settingsRow - BUTTON_INSET, 1,
+                        "pickup button at"),
                 new Check("gui.principiamagica.workshop.board.settings.orders_first", List.of(), half - BUTTON_INSET, 1, "orders first"),
                 new Check("gui.principiamagica.workshop.board.settings.stock_first", List.of(), half - BUTTON_INSET, 1, "stock first"),
                 new Check("gui.principiamagica.workshop.board.settings.golems", List.of("12"), content, 1, "golems line"),
