@@ -59,7 +59,23 @@ public enum GolemStatus {
     /**
      * The crafting golem cannot put its results into the container that keeps them in stock: the container is full.
      */
-    NO_ROOM;
+    NO_ROOM,
+    /**
+     * The crafting golem's recipe is made in a machine, and no machine of its kind is marked in the workshop.
+     */
+    NO_MACHINE,
+    /**
+     * The machines of the crafting golem's recipe are marked, but none is free: each runs a batch, or another golem reserved it.
+     */
+    NO_FREE_MACHINE,
+    /**
+     * A batch in a machine of the crafting golem's recipe is stuck: the machine has output that cannot be taken, and waits for it.
+     */
+    MACHINE_STUCK,
+    /**
+     * A batch in a machine of the crafting golem's recipe waits for fuel: the machine has nothing to burn.
+     */
+    WAITING_FUEL;
 
     /**
      * How a status is shown to the player. Both the golem GUI and the icon above the golem in the world derive their icon from this.
@@ -87,7 +103,7 @@ public enum GolemStatus {
      * @return true if the status needs the player's attention. Purposeless is a calm state, not a problem.
      */
     public boolean isProblem() {
-        return this != OK && this != NO_PURPOSE;
+        return this.severity() == Severity.WARNING || this.severity() == Severity.PROBLEM;
     }
 
     /**
@@ -96,10 +112,10 @@ public enum GolemStatus {
     public Severity severity() {
         return switch (this) {
             case OK -> Severity.OK;
-            case NO_PURPOSE -> Severity.IDLE;
-            case MISSING_TOOL, NEEDS_SUPPLIES, NO_RECIPE, NO_TARGET -> Severity.WARNING;
+            case NO_PURPOSE, NO_FREE_MACHINE -> Severity.IDLE;
+            case MISSING_TOOL, NEEDS_SUPPLIES, NO_RECIPE, NO_TARGET, NO_MACHINE, WAITING_FUEL -> Severity.WARNING;
             case NO_ZONE, OTHER_DIMENSION, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL, CONTAINER_UNREACHABLE, INTAKE_STUCK,
-                 RECIPE_GONE, MISSING_INGREDIENT, NO_ROOM -> Severity.PROBLEM;
+                 RECIPE_GONE, MISSING_INGREDIENT, NO_ROOM, MACHINE_STUCK -> Severity.PROBLEM;
         };
     }
 

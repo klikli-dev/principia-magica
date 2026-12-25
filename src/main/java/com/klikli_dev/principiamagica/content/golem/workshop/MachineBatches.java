@@ -116,6 +116,14 @@ public final class MachineBatches {
      * one if the recipe names one, and it stands or is not loaded now. Empty if none is marked.
      */
     public static Optional<BlockPos> markedFor(ServerLevel level, Workshop workshop, MachineRecipe recipe) {
+        return markedAll(level, workshop, recipe).stream().findFirst();
+    }
+
+    /**
+     * @return the positions of all marked machines of the recipe's kind that the workshop may feed, in part order, see {@link #markedFor}
+     */
+    public static List<BlockPos> markedAll(ServerLevel level, Workshop workshop, MachineRecipe recipe) {
+        List<BlockPos> marked = new ArrayList<>();
         for (WorkshopPart part : workshop.parts()) {
             if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || !part.machine().get().block().equals(recipe.block())) {
                 continue;
@@ -126,10 +134,10 @@ public final class MachineBatches {
             }
 
             if (!level.isLoaded(part.pos()) || blockStands(level, part.pos(), part.machine().get())) {
-                return Optional.of(part.pos().immutable());
+                marked.add(part.pos().immutable());
             }
         }
-        return Optional.empty();
+        return marked;
     }
 
     /**

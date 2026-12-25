@@ -10,10 +10,14 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.Sto
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -377,6 +381,12 @@ public final class RunChooser {
                     endPass(state);
                     return new Scan(new Outcome(choice, Optional.empty(), true), looked, size);
                 }
+
+                Optional<GolemStatus> waiting = machineBlocker(level, golem, workshop, machine);
+                if (waiting.isPresent() && index < bestIndex) {
+                    bestIndex = index;
+                    best = new Blocked(waiting.get(), ItemStack.EMPTY);
+                }
                 continue;
             }
 
@@ -529,6 +539,34 @@ public final class RunChooser {
 
         return Optional.of(new Candidate(new CraftPlanning.Goal(target.get(), crafts,
                 new CraftPurpose.Order(order.id(), target.get().key())), slot.source()));
+    }
+
+    /**
+     * The reason a machine recipe waits while no free machine takes it: NO_MACHINE if no machine of the recipe is marked. Otherwise MACHINE_STUCK if a
+     * batch of a marked machine is stuck, WAITING_FUEL if one waits for fuel, and NO_FREE_MACHINE if they are all busy. The precedence is the one of
+     * the order states, see {@link OrderAccounting}. Empty if a free machine takes the recipe, or the workshop is missing.
+     */
+    private static Optional<GolemStatus> machineBlocker(ServerLevel level, GolemEntity golem, Optional<Workshop> workshop, MachineRecipe machine) {
+        if (workshop.isEmpty() || MachineBatches.freeMachine(level, workshop.get(), machine, golem.getUUID()).isPresent()) {
+            return Optional.empty();
+        }
+
+        List<BlockPos> marked = MachineBatches.markedAll(level, workshop.get(), machine);
+        if (marked.isEmpty()) {
+            return Optional.of(GolemStatus.NO_MACHINE);
+        }
+
+        List<MachineBatch> owing = new ArrayList<>();
+        for (BlockPos pos : marked) {
+            Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos)).filter(batch -> batch.claim() > 0).ifPresent(owing::add);
+        }
+        if (owing.stream().anyMatch(batch -> batch.state() == MachineBatch.State.STUCK)) {
+            return Optional.of(GolemStatus.MACHINE_STUCK);
+        }
+        if (owing.stream().anyMatch(batch -> OrderAccounting.waitsForFuel(level, batch))) {
+            return Optional.of(GolemStatus.WAITING_FUEL);
+        }
+        return Optional.of(GolemStatus.NO_FREE_MACHINE);
     }
 
     /**
