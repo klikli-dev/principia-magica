@@ -93,10 +93,16 @@ public final class Couriers {
     public static final int APPEAR_TICKS = 20;
 
     /**
-     * How long a far double stands at all, counted from the start of the run: its appear, the wait for room, and the retry after it, with a margin.
-     * Then the record falls back to pickup.
+     * How long a far double stays after its hand over, with empty hands, before it leaves: two seconds, so the player sees it stand there after the
+     * items are given.
      */
-    public static final int DOUBLE_LIFE_TICKS = APPEAR_TICKS + 2 * ROOM_WAIT_TICKS + 10;
+    public static final int LEAVE_TICKS = 40;
+
+    /**
+     * How long a far double stands at all, counted from the start of the run: its appear, the wait for room, the retry after it, and the stay after the
+     * hand over, with a margin. Then the record falls back to pickup.
+     */
+    public static final int DOUBLE_LIFE_TICKS = APPEAR_TICKS + 2 * ROOM_WAIT_TICKS + LEAVE_TICKS + 10;
 
     /**
      * How far the player may move from their double before the run ends, and the record waits again.
@@ -161,12 +167,13 @@ public final class Couriers {
 
     /**
      * Where a run is. Walking brings the golem to the player; appearing is a far double that is about to give; waiting holds the golem or double at the
-     * player while the inventory has no room.
+     * player while the inventory has no room; leaving is a far double that has given everything and stays {@link #LEAVE_TICKS} with empty hands.
      */
     private enum Phase {
         WALK,
         APPEAR,
-        WAIT_ROOM
+        WAIT_ROOM,
+        LEAVE
     }
 
     /**
@@ -616,6 +623,12 @@ public final class Couriers {
     }
 
     private static void step(MinecraftServer server, Workshops data, Run run, long now) {
+        if (run.phase == Phase.LEAVE) {
+            // The items are given and the record is gone: the double's stay is all that is left of the run
+            stepLeave(run, now);
+            return;
+        }
+
         Optional<DeliveryRecord> found = data.record(run.record);
         if (found.isEmpty() || found.get().stage() != DeliveryRecord.Stage.ON_THE_WAY || !found.get().courier().equals(Optional.of(run.golem))) {
             // The record is gone or no longer on its way: the take at a board ended the run, there is nothing to put back
@@ -717,6 +730,16 @@ public final class Couriers {
     }
 
     /**
+     * The far double after its hand over: it stands {@link #LEAVE_TICKS} with empty hands, then the run ends and the golem shows again. A double that is
+     * gone before then ends the run at once.
+     */
+    private static void stepLeave(Run run, long now) {
+        if (now - run.phaseStart >= LEAVE_TICKS || doubleOf(run.level, run).isEmpty()) {
+            end(run);
+        }
+    }
+
+    /**
      * A walk that is stuck becomes a far run: the golem goes hidden, and its double stands at a safe spot by the player, for the rest of the run. With no
      * safe spot the record waits again.
      */
@@ -758,7 +781,17 @@ public final class Couriers {
         doubleOf(level, run).ifPresent(courier -> courier.triggerAnim(GolemAnimations.WORK_CONTROLLER, GolemAnimations.REACH));
         level.playSound(null, near, SoundRegistry.GOLEM_PICKUP_ITEM.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         switch (DeliveryRecords.handOver(level, player, run.record)) {
-            case GIVEN_ALL, GONE -> end(run);
+            case GIVEN_ALL -> {
+                if (run.far) {
+                    // A far double stays with empty hands for LEAVE_TICKS, so the player sees it after the items are given
+                    doubleOf(level, run).ifPresent(courier -> courier.setCarried(ItemStack.EMPTY));
+                    run.phase = Phase.LEAVE;
+                    run.phaseStart = now;
+                } else {
+                    end(run);
+                }
+            }
+            case GONE -> end(run);
             case GIVEN_PART, NOTHING_FITS -> {
                 if (run.phase == Phase.WAIT_ROOM) {
                     giveUp(data, run);
