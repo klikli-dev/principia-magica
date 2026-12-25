@@ -19,6 +19,18 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.BasePressurePlateBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.EndGatewayBlock;
+import net.minecraft.world.level.block.EndPortalBlock;
+import net.minecraft.world.level.block.MagmaBlock;
+import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.level.block.PowderSnowBlock;
+import net.minecraft.world.level.block.TripWireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -94,6 +106,18 @@ public final class Couriers {
      */
     private static final int SAFE_MIN_BLOCKS = 2;
     private static final int SAFE_MAX_BLOCKS = 4;
+
+    /** The heights searched for ground around the player, nearest first: a stair or a jump is about one block up or down. */
+    private static final int[] HEIGHTS = {0, 1, -1, 2, -2, 3, -3};
+
+    /** A double stands at least this many degrees from the player's view: in the line of the view, the player sees the double hide the thing they look at. */
+    private static final double SIDE_MIN_DEGREES = 30.0;
+
+    /** The side the double prefers: about a right angle to the view, the nearest to it is taken. */
+    private static final double SIDE_DEGREES = 60.0;
+
+    /** How long a complete record is kept for a courier that can not yet come, ten seconds, before it goes to the pickup chest. */
+    public static final int NO_COURIER_TICKS = 200;
 
     /** How often the walk is planned again, in ticks, while the golem is not yet at the player. */
     private static final int REPATH_TICKS = 10;
@@ -175,6 +199,9 @@ public final class Couriers {
     /** The tick a complete record was first seen waiting for a golem. */
     private static final Map<UUID, Long> WAITING_SINCE = new HashMap<>();
 
+    /** The tick a complete record first had no way to its player, see {@link #NO_COURIER_TICKS}. */
+    private static final Map<UUID, Long> NO_COURIER_SINCE = new HashMap<>();
+
     private Couriers() {
     }
 
@@ -221,8 +248,18 @@ public final class Couriers {
         }
 
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(record.player());
-        return player != null && reachable(level, player)
-                && OrderAccounting.craftingGolems(level, workshop).stream().anyMatch(golem -> reachOf(level, golem, player) != Reach.NONE);
+        if (player == null || !reachable(level, player)) {
+            return false;
+        }
+
+        if (OrderAccounting.craftingGolems(level, workshop).stream().anyMatch(golem -> reachOf(level, golem, player) != Reach.NONE)) {
+            NO_COURIER_SINCE.remove(record.id());
+            return true;
+        }
+
+        // No way to the player now: the record is kept for a courier for ten seconds, and then goes to the pickup chest
+        long now = level.getServer().getTickCount();
+        return now - NO_COURIER_SINCE.computeIfAbsent(record.id(), id -> now) < NO_COURIER_TICKS;
     }
 
     /**
@@ -311,6 +348,7 @@ public final class Couriers {
             }
         }
         WAITING_SINCE.keySet().retainAll(present);
+        NO_COURIER_SINCE.keySet().retainAll(present);
         GIVEN_UP.retainAll(present);
     }
 
@@ -334,20 +372,65 @@ public final class Couriers {
         BlockPos centre = player.blockPosition();
         Vec3 eye = player.getEyePosition();
         for (int ring = SAFE_MIN_BLOCKS; ring <= SAFE_MAX_BLOCKS; ring++) {
-            for (int dx = -ring; dx <= ring; dx++) {
-                for (int dz = -ring; dz <= ring; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) {
-                        continue;
-                    }
+            // The heights nearest the player's first, so a stair's lower ground is found, and a jump's is not missed
+            for (int dy : HEIGHTS) {
+                Optional<BlockPos> best = Optional.empty();
+                double bestDeviation = Double.MAX_VALUE;
+                for (int dx = -ring; dx <= ring; dx++) {
+                    for (int dz = -ring; dz <= ring; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) {
+                            continue;
+                        }
 
-                    BlockPos pos = centre.offset(dx, 0, dz);
-                    if (isSafe(level, player, pos, eye)) {
-                        return Optional.of(pos);
+                        BlockPos pos = centre.offset(dx, dy, dz);
+                        double angle = angleFromView(player, pos);
+                        if (angle < SIDE_MIN_DEGREES || !isSafe(level, player, pos, eye)) {
+                            // In the line of the view, or not safe ground: the double stands at the side
+                            continue;
+                        }
+
+                        double deviation = Math.abs(angle - SIDE_DEGREES);
+                        if (deviation < bestDeviation) {
+                            bestDeviation = deviation;
+                            best = Optional.of(pos);
+                        }
                     }
+                }
+
+                if (best.isPresent()) {
+                    return best;
                 }
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * @return the angle in degrees between the player's horizontal view and the direction of the position from the player; 90 when the player looks
+     * straight up or down, so every position is at the side
+     */
+    private static double angleFromView(ServerPlayer player, BlockPos pos) {
+        Vec3 look = player.getLookAngle();
+        double lookLength = Math.hypot(look.x, look.z);
+        double dx = pos.getX() + 0.5 - player.getX();
+        double dz = pos.getZ() + 0.5 - player.getZ();
+        double toLength = Math.hypot(dx, dz);
+        if (lookLength < 1e-6 || toLength < 1e-6) {
+            return 90.0;
+        }
+
+        double cos = (look.x * dx + look.z * dz) / (lookLength * toLength);
+        return Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, cos))));
+    }
+
+    /**
+     * @return whether the block would hurt, or is odd to stand on: magma, a campfire, a cactus, powder snow, fire, a portal, a pressure plate, a tripwire
+     */
+    static boolean harmful(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof MagmaBlock || block instanceof CampfireBlock || block instanceof CactusBlock || block instanceof PowderSnowBlock
+                || block instanceof BaseFireBlock || block instanceof NetherPortalBlock || block instanceof EndPortalBlock
+                || block instanceof EndGatewayBlock || block instanceof BasePressurePlateBlock || block instanceof TripWireBlock;
     }
 
     private static boolean isSafe(ServerLevel level, ServerPlayer player, BlockPos pos, Vec3 eye) {
@@ -356,7 +439,8 @@ public final class Couriers {
         }
 
         BlockPos below = pos.below();
-        if (!level.getBlockState(below).isSolid() || !level.getFluidState(below).isEmpty()) {
+        BlockState ground = level.getBlockState(below);
+        if (!ground.isSolid() || !level.getFluidState(below).isEmpty() || harmful(ground)) {
             return false;
         }
 

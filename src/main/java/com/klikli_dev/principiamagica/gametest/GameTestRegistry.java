@@ -1873,6 +1873,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_STUCK_WALK =
             TEST_FUNCTIONS.register("courier_stuck_walk_switches_to_double", () -> CourierGameTests::courierStuckWalkSwitchesToDouble);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_STEP =
+            TEST_FUNCTIONS.register("courier_far_on_a_step_gets_a_double", () -> CourierGameTests::courierFarOnAStepGetsADouble);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_SAFE_SPOT_HARMFUL =
+            TEST_FUNCTIONS.register("courier_safe_spot_avoids_harmful_ground", () -> CourierGameTests::courierSafeSpotAvoidsHarmfulGround);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_SAFE_SPOT_SIDE =
+            TEST_FUNCTIONS.register("courier_safe_spot_at_the_side_of_view", () -> CourierGameTests::courierSafeSpotIsAtTheSideOfView);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NO_SPOT_GRACE =
+            TEST_FUNCTIONS.register("courier_no_spot_keeps_record_ten_seconds", () -> CourierGameTests::courierNoSpotKeepsRecordTenSeconds);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_NO_SAFE_SPOT =
             TEST_FUNCTIONS.register("courier_far_no_safe_spot", () -> CourierGameTests::courierFarNoSafeSpotHasNoCourier);
 
@@ -4381,6 +4393,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerIsolated(event, COURIER_FAR_RETRY_WITHIN_LIFE, "far_retry_within_life", structure);
         registerIsolated(event, COURIER_NEAR_NO_PATH, "near_no_path", structure);
         registerIsolated(event, COURIER_STUCK_WALK, "stuck_walk", structure);
+        registerIsolated(event, COURIER_FAR_STEP, "far_step", structure);
+        registerIsolated(event, COURIER_SAFE_SPOT_HARMFUL, "safe_spot_harmful", structure);
+        registerIsolated(event, COURIER_SAFE_SPOT_SIDE, "safe_spot_side", structure);
+        registerIsolated(event, COURIER_NO_SPOT_GRACE, "no_spot_grace", structure);
         registerIsolated(event, COURIER_FAR_DEATH, "far_death", structure);
         registerIsolated(event, COURIER_CONFIG_OFF, "config_off", structure);
         registerTest(event, COURIER_ASLEEP, environment, structure, 800, 0);

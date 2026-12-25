@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -45,6 +46,8 @@ public class CourierGameTests {
     /** A stretch of ticks: the walk, the room wait and the retry all fit in it. */
     private static final int ROOM_WAIT = 200;
     private static final BlockPos OWNER_POS = new BlockPos(2, 2, 1);
+    /** The sorted chest of the ledger scene, see WorkshopLedgerGameTests: the pickup chest of the scenes that set one. */
+    private static final BlockPos PICKUP_CHEST = new BlockPos(4, 2, 0);
     /** A board position far away, outside any loaded chunk: a workshop saved there is asleep. */
     private static final BlockPos ASLEEP_POS = new BlockPos(20000, 64, 20000);
     /** The tick the asleep workshop wakes: after it, the golem may carry the record. */
@@ -619,6 +622,118 @@ public class CourierGameTests {
     }
 
     /**
+     * The player stands on one block raised above the ground around them, as on a stair: the ground is one block lower. The double finds that ground.
+     */
+    public static void courierFarOnAStepGetsADouble(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        farFromGolem(owner);
+        BlockPos centre = owner.blockPosition();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                level.setBlock(centre.offset(dx, -1, dz), Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(centre.offset(dx, -2, dz), Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+        level.setBlock(centre.offset(0, -1, 0), Blocks.STONE.defaultBlockState(), 3);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        GolemEntity golem = scene.golems().get(0);
+        CourierDouble[] courier = {null};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (courier[0] == null && golem.isCourierHidden()) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(courier[0] != null, "On a stair, the ground one block lower is a safe spot, and the double stands there");
+            helper.assertTrue(heldTorches(owner) == 4, "The player holds the four torches: " + heldTorches(owner));
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Blocks that hurt, or that are odd to stand on, are never ground for the double: magma, a campfire, a cactus, powder snow, and a pressure plate
+     * each fill the floor around the player, and no safe spot is found.
+     */
+    public static void courierSafeSpotAvoidsHarmfulGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        farFromGolem(owner);
+        helper.assertTrue(Couriers.safeSpot(level, owner).isPresent(), "A stone floor has a safe spot");
+        for (BlockState harmful : List.of(Blocks.MAGMA_BLOCK.defaultBlockState(), Blocks.CAMPFIRE.defaultBlockState(),
+                Blocks.CACTUS.defaultBlockState(), Blocks.POWDER_SNOW.defaultBlockState(), Blocks.STONE_PRESSURE_PLATE.defaultBlockState())) {
+            setFarFloor(level, owner, harmful);
+            helper.assertTrue(Couriers.safeSpot(level, owner).isEmpty(), "No safe spot on " + harmful.getBlock().getName().getString());
+        }
+        clearFarFloor(level, owner);
+        helper.succeed();
+    }
+
+    /**
+     * The double stands at the side of the player's view, not in the line of it: the player looks toward the first ring block the old search tried, and
+     * the spot found is at least thirty degrees from the view.
+     */
+    public static void courierSafeSpotIsAtTheSideOfView(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        farFromGolem(owner);
+        owner.setYRot(135F);
+        owner.setXRot(0F);
+        BlockPos spot = Couriers.safeSpot(level, owner).orElse(null);
+        helper.assertTrue(spot != null, "A safe spot exists on the stone floor");
+        double dx = spot.getX() + 0.5 - owner.getX();
+        double dz = spot.getZ() + 0.5 - owner.getZ();
+        double lookX = owner.getLookAngle().x;
+        double lookZ = owner.getLookAngle().z;
+        double cos = (dx * lookX + dz * lookZ) / (Math.hypot(dx, dz) * Math.hypot(lookX, lookZ));
+        double degrees = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, cos))));
+        helper.assertTrue(degrees >= 30.0, "The spot is at the side of the view, " + degrees + " degrees from it");
+        clearFarFloor(level, owner);
+        helper.succeed();
+    }
+
+    /**
+     * No block is a safe spot, the player is far and has a complete record: the record is kept for a courier for ten seconds, and only then goes to the
+     * pickup chest.
+     */
+    public static void courierNoSpotKeepsRecordTenSeconds(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        farFromGolem(owner);
+        // Pressure plates are no ground for a double, so the far player has no safe spot at all
+        setFarFloor(level, owner, Blocks.STONE_PRESSURE_PLATE.defaultBlockState());
+        // The ledger's sorted chest is the pickup chest here: it holds torches, so the record goes into it once it leaves the record
+        WorkshopPickupGameTests.setPickup(level, scene.workshop(), Optional.of(helper.absolutePos(PICKUP_CHEST)));
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        long[] startedAt = {-1};
+        boolean[] keptAtFive = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            if (startedAt[0] < 0 && record.isPresent() && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP) {
+                startedAt[0] = tick;
+            }
+            if (startedAt[0] >= 0 && !keptAtFive[0] && tick == startedAt[0] + 150) {
+                keptAtFive[0] = true;
+                helper.assertTrue(record.isPresent() && record.get().count() == 4,
+                        "Within ten seconds the record is kept for a courier, not put in the pickup chest");
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(keptAtFive[0], "The record was checked while it waited for a courier");
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "After ten seconds the record goes to the pickup chest");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
      * The floor two to four blocks around the player is gone: no block there is a safe spot for a double, so a far player gets no courier.
      */
     public static void courierFarNoSafeSpotHasNoCourier(GameTestHelper helper) {
@@ -626,14 +741,20 @@ public class CourierGameTests {
         ServerLevel level = helper.getLevel();
         ServerPlayer owner = scene.players().get(0);
         BlockPos centre = owner.blockPosition();
+        // The ground and the blocks around the player are gone, three blocks up and down: the search covers those heights. The scene's own chest
+        // stands in that ring, and is ground too, so it goes as well.
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) >= 2) {
-                    level.setBlock(centre.offset(dx, -1, dz), Blocks.AIR.defaultBlockState(), 3);
+                    for (int dy = -3; dy <= 3; dy++) {
+                        level.setBlock(centre.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 3);
+                    }
                 }
             }
         }
-        helper.assertTrue(Couriers.safeSpot(level, owner).isEmpty(), "No block two to four blocks out is a safe spot");
+        BlockPos found = Couriers.safeSpot(level, owner).orElse(null);
+        helper.assertTrue(found == null, "No block two to four blocks out, within three blocks of the player, is a safe spot: found at offset "
+                + (found == null ? "none" : found.subtract(centre)));
         helper.succeed();
     }
 
