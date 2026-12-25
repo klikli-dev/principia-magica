@@ -127,6 +127,51 @@ public class WorkshopToPlayerGameTests {
     }
 
     /**
+     * An order to the player is collected into its record, and once every item is in, the record is complete: it waits for the player to pick it up,
+     * it is not collecting any more.
+     */
+    public static void collectedRecordWaitsForPickup(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID workshop = scene.workshop().id();
+        Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, scene.owner().getUUID()).order().orElseThrow();
+
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(Workshops.of(level).get(workshop).orElseThrow().finishedOrder(order.id()).isPresent(), "The order to the player finishes");
+            helper.assertTrue(recordedFor(level, workshop) == order.amount(), "The record holds exactly the amount");
+            List<DeliveryRecord> records = WorkshopRecordGameTests.recordsOf(level, workshop);
+            helper.assertTrue(records.stream().allMatch(record -> record.stage() == DeliveryRecord.Stage.WAITING_PICKUP),
+                    "The complete record waits for pickup: " + records.stream().map(record -> record.stage().getSerializedName()).toList());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Two orders of one player that are both collected share one record, which waits for pickup with both orders' items: the record is joined, not
+     * one record per order.
+     */
+    public static void completeOrdersOfOnePlayerJoinOneRecord(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID workshop = scene.workshop().id();
+        UUID player = scene.owner().getUUID();
+        Order first = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, player).order().orElseThrow();
+        Order second = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, player).order().orElseThrow();
+
+        helper.runAfterDelay(1000, () -> {
+            Workshop current = Workshops.of(level).get(workshop).orElseThrow();
+            helper.assertTrue(current.finishedOrder(first.id()).isPresent() && current.finishedOrder(second.id()).isPresent(),
+                    "Both orders to the player finish");
+            List<DeliveryRecord> records = WorkshopRecordGameTests.recordsOf(level, workshop);
+            helper.assertTrue(records.size() == 1, "Complete orders of one player share one record, there are " + records.size());
+            helper.assertTrue(recordedFor(level, workshop) == first.amount() + second.amount(), "The joined record holds both orders' items");
+            helper.assertTrue(records.stream().allMatch(record -> record.stage() == DeliveryRecord.Stage.WAITING_PICKUP),
+                    "The joined record waits for pickup");
+            helper.succeed();
+        });
+    }
+
+    /**
      * A board, a golem that crafts torches, and a sorted chest with the given contents, its torch stock target at {@code target}. The owner stands
      * next to the board.
      */

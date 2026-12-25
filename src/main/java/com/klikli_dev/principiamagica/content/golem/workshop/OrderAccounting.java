@@ -190,9 +190,14 @@ public final class OrderAccounting {
             return;
         }
 
+        Optional<Order> open = Workshops.of(level).get(workshopId).flatMap(workshop -> workshop.order(order));
         Workshops.of(level).update(workshopId, workshop -> workshop.order(order)
                 .map(found -> workshop.updateOrder(found.withDelivered(moved)))
                 .orElse(workshop));
+        // An order to the player that became complete: its record is complete, see DeliveryRecords.collected
+        if (open.isPresent() && open.get().toPlayer() && open.get().withDelivered(moved).finished()) {
+            DeliveryRecords.collected(level, order);
+        }
     }
 
     /**

@@ -103,8 +103,7 @@ public class FetchForOrder extends MoveToAndInteract {
                 }
 
                 int takeable = Math.min(free, CraftPlanning.takeable(level, container, order.result().copyWithCount(1)));
-                if (takeable > 0 && DeliveryRecords.room(level, workshop.get().id(), order.placedBy().get(),
-                        order.result().copyWithCount(takeable)) > 0) {
+                if (takeable > 0 && DeliveryRecords.room(level, order.id(), order.result().copyWithCount(takeable)) > 0) {
                     return Optional.of(new Pick(workshop.get(), order, container, order.result().copyWithCount(1)));
                 }
             }

@@ -553,10 +553,25 @@ public class Workshops extends SavedData {
     }
 
     /**
-     * @return the delivery record of the player in the workshop, if one is kept: the items of all the player's finished orders of the workshop go into it
+     * @return a delivery record of the player in the workshop, if one is kept: a record collects for one order, or waits for pickup
      */
     public Optional<DeliveryRecord> recordOf(UUID workshop, UUID player) {
         return this.records.values().stream().filter(record -> record.workshop().equals(workshop) && record.player().equals(player)).findFirst();
+    }
+
+    /**
+     * @return the delivery record that collects the items of the order, if one is kept
+     */
+    public Optional<DeliveryRecord> collectingOf(UUID order) {
+        return this.records.values().stream().filter(record -> record.order().equals(Optional.of(order))).findFirst();
+    }
+
+    /**
+     * @return the complete record of the player in the workshop that waits for pickup, if one is kept: complete orders of the player join it
+     */
+    public Optional<DeliveryRecord> waitingOf(UUID workshop, UUID player) {
+        return this.records.values().stream().filter(record -> record.workshop().equals(workshop) && record.player().equals(player)
+                && record.stage() == DeliveryRecord.Stage.WAITING_PICKUP).findFirst();
     }
 
     /**

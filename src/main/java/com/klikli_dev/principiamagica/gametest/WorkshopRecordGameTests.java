@@ -56,6 +56,11 @@ public class WorkshopRecordGameTests {
         return Workshops.of(level).record(record).map(DeliveryRecord::count).orElse(0);
     }
 
+    /** A deposit for a new order of the player, see {@link DeliveryRecords#deposit}. */
+    static int deposit(ServerLevel level, UUID workshop, UUID player, ItemStack stack) {
+        return DeliveryRecords.deposit(level, workshop, player, UUID.randomUUID(), stack);
+    }
+
     /** The record of the player in the workshop; the test fails, as a gametest should, if there is none. */
     static UUID recordOf(GameTestHelper helper, ServerLevel level, UUID workshop, UUID player) {
         Optional<DeliveryRecord> found = Workshops.of(level).recordOf(workshop, player);
@@ -64,23 +69,31 @@ public class WorkshopRecordGameTests {
     }
 
     /**
-     * Items of one player and workshop go into one record: a second deposit joins the first, and another player's items get a record of their own.
+     * The items of one order go into one record, which collects for that order: a second deposit of the same order joins the first, while another
+     * order of the same player and another player's items each get a record of their own.
      */
-    public static void depositKeepsOneRecordPerPlayerAndWorkshop(GameTestHelper helper) {
+    public static void depositKeepsOneRecordPerOrder(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
         UUID owner = scene.owner().getUUID();
+        UUID order = UUID.randomUUID();
 
-        helper.assertTrue(DeliveryRecords.deposit(level, workshop, owner, new ItemStack(Items.TORCH, 20)) == 0, "A deposit that fits leaves nothing");
-        helper.assertTrue(DeliveryRecords.deposit(level, workshop, owner, new ItemStack(Items.TORCH, 4)) == 0, "A second deposit leaves nothing");
-        helper.assertTrue(recordsOf(level, workshop).size() == 1, "One record for one player and workshop");
+        helper.assertTrue(DeliveryRecords.deposit(level, workshop, owner, order, new ItemStack(Items.TORCH, 20)) == 0,
+                "A deposit that fits leaves nothing");
+        helper.assertTrue(DeliveryRecords.deposit(level, workshop, owner, order, new ItemStack(Items.TORCH, 4)) == 0,
+                "A second deposit of the order leaves nothing");
+        helper.assertTrue(recordsOf(level, workshop).size() == 1, "One record for one order");
         helper.assertTrue(recordsOf(level, workshop).get(0).count() == 24, "Both deposits are in the one record");
 
+        helper.assertTrue(DeliveryRecords.deposit(level, workshop, owner, UUID.randomUUID(), new ItemStack(Items.TORCH, 3)) == 0,
+                "Another order of the player leaves nothing");
+        helper.assertTrue(recordsOf(level, workshop).size() == 2, "Another order gets a record of its own");
+
         Player stranger = helper.makeMockPlayer(GameType.SURVIVAL);
-        helper.assertTrue(DeliveryRecords.deposit(level, workshop, stranger.getUUID(), new ItemStack(Items.TORCH, 3)) == 0,
+        helper.assertTrue(deposit(level, workshop, stranger.getUUID(), new ItemStack(Items.TORCH, 3)) == 0,
                 "A deposit for another player leaves nothing");
-        helper.assertTrue(recordsOf(level, workshop).size() == 2, "Another player gets a record of their own");
+        helper.assertTrue(recordsOf(level, workshop).size() == 3, "Another player gets a record of their own");
         helper.succeed();
     }
 
@@ -96,7 +109,7 @@ public class WorkshopRecordGameTests {
         // Only the empty main slot 35 is free: one stack of torches fits, the rest does not
         fillWithStone(owner);
         owner.getInventory().setItem(35, ItemStack.EMPTY);
-        helper.assertTrue(DeliveryRecords.deposit(level, workshop, owner.getUUID(), new ItemStack(Items.TORCH, 100)) == 0,
+        helper.assertTrue(deposit(level, workshop, owner.getUUID(), new ItemStack(Items.TORCH, 100)) == 0,
                 "The torches go into the record");
         UUID record = recordOf(helper, level, workshop, owner.getUUID());
 
@@ -117,7 +130,7 @@ public class WorkshopRecordGameTests {
         Player owner = scene.owner();
         UUID workshop = scene.workshop().id();
 
-        DeliveryRecords.deposit(level, workshop, owner.getUUID(), new ItemStack(Items.TORCH, 10));
+        deposit(level, workshop, owner.getUUID(), new ItemStack(Items.TORCH, 10));
         UUID record = recordOf(helper, level, workshop, owner.getUUID());
         helper.assertTrue(DeliveryRecords.handOver(level, owner, record) == DeliveryRecords.Result.GIVEN_ALL,
                 "Everything is handed over");
@@ -135,7 +148,7 @@ public class WorkshopRecordGameTests {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
-        DeliveryRecords.deposit(level, workshop, scene.owner().getUUID(), new ItemStack(Items.TORCH, 5));
+        deposit(level, workshop, scene.owner().getUUID(), new ItemStack(Items.TORCH, 5));
         UUID record = recordOf(helper, level, workshop, scene.owner().getUUID());
 
         Player stranger = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -153,7 +166,7 @@ public class WorkshopRecordGameTests {
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
         Player stranger = helper.makeMockPlayer(GameType.SURVIVAL);
-        DeliveryRecords.deposit(level, workshop, stranger.getUUID(), new ItemStack(Items.TORCH, 3));
+        deposit(level, workshop, stranger.getUUID(), new ItemStack(Items.TORCH, 3));
         UUID record = recordOf(helper, level, workshop, stranger.getUUID());
 
         helper.assertTrue(DeliveryRecords.handOver(level, scene.owner(), record) == DeliveryRecords.Result.GIVEN_ALL,
@@ -171,7 +184,7 @@ public class WorkshopRecordGameTests {
         UUID workshop = scene.workshop().id();
         Player creative = helper.makeMockPlayer(GameType.CREATIVE);
         fillWithStone(creative);
-        DeliveryRecords.deposit(level, workshop, creative.getUUID(), new ItemStack(Items.TORCH, 10));
+        deposit(level, workshop, creative.getUUID(), new ItemStack(Items.TORCH, 10));
         UUID record = recordOf(helper, level, workshop, creative.getUUID());
 
         helper.assertTrue(DeliveryRecords.handOver(level, creative, record) == DeliveryRecords.Result.NOTHING_FITS,
@@ -190,7 +203,7 @@ public class WorkshopRecordGameTests {
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
         Player spectator = helper.makeMockPlayer(GameType.SPECTATOR);
-        DeliveryRecords.deposit(level, workshop, spectator.getUUID(), new ItemStack(Items.TORCH, 5));
+        deposit(level, workshop, spectator.getUUID(), new ItemStack(Items.TORCH, 5));
         UUID record = recordOf(helper, level, workshop, spectator.getUUID());
 
         helper.assertTrue(DeliveryRecords.handOver(level, spectator, record) == DeliveryRecords.Result.UNAVAILABLE,
@@ -207,7 +220,7 @@ public class WorkshopRecordGameTests {
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
         // A sword does not stack, so every item takes a stack of its own
-        int left = DeliveryRecords.deposit(level, workshop, scene.owner().getUUID(), new ItemStack(Items.DIAMOND_SWORD, 100));
+        int left = deposit(level, workshop, scene.owner().getUUID(), new ItemStack(Items.DIAMOND_SWORD, 100));
         helper.assertTrue(left == 100 - DeliveryRecord.MAX_STACKS, "The items beyond the record's stacks are not taken");
         helper.assertTrue(recordCount(level, recordOf(helper, level, workshop, scene.owner().getUUID())) == DeliveryRecord.MAX_STACKS,
                 "The record holds one sword per stack, up to its limit");
@@ -229,11 +242,11 @@ public class WorkshopRecordGameTests {
             for (int i = 0; i < room; i++) {
                 UUID player = UUID.randomUUID();
                 players.add(player);
-                helper.assertTrue(DeliveryRecords.deposit(level, workshop, player, new ItemStack(Items.TORCH, 1)) == 0,
+                helper.assertTrue(deposit(level, workshop, player, new ItemStack(Items.TORCH, 1)) == 0,
                         "A record fits while the save has room");
             }
             helper.assertTrue(Workshops.of(level).records().size() == Workshops.MAX_RECORDS, "The save holds its records");
-            helper.assertTrue(DeliveryRecords.deposit(level, workshop, UUID.randomUUID(), new ItemStack(Items.TORCH, 1)) == 1,
+            helper.assertTrue(deposit(level, workshop, UUID.randomUUID(), new ItemStack(Items.TORCH, 1)) == 1,
                     "A new player gets no record while the save is full");
             helper.assertTrue(Workshops.of(level).records().size() == Workshops.MAX_RECORDS, "The save stays at its limit");
         } finally {
@@ -251,8 +264,9 @@ public class WorkshopRecordGameTests {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
-        DeliveryRecords.deposit(level, workshop, scene.owner().getUUID(), new ItemStack(Items.TORCH, 5));
-        DeliveryRecords.deposit(level, workshop, scene.owner().getUUID(), new ItemStack(Items.DIAMOND_SWORD, 1));
+        UUID order = UUID.randomUUID();
+        DeliveryRecords.deposit(level, workshop, scene.owner().getUUID(), order, new ItemStack(Items.TORCH, 5));
+        DeliveryRecords.deposit(level, workshop, scene.owner().getUUID(), order, new ItemStack(Items.DIAMOND_SWORD, 1));
         Codec<Workshops> codec = Workshops.CODEC;
         Workshops loaded = codec.parse(NbtOps.INSTANCE, codec.encodeStart(NbtOps.INSTANCE, Workshops.of(level)).getOrThrow()).getOrThrow();
 

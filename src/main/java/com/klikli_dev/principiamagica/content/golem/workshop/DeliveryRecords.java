@@ -51,13 +51,13 @@ public final class DeliveryRecords {
      *
      * @return how many items did not fit, and stay with their owner. Zero if all of them went in.
      */
-    public static int deposit(ServerLevel level, UUID workshop, UUID player, ItemStack stack) {
+    public static int deposit(ServerLevel level, UUID workshop, UUID player, UUID order, ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
         }
 
         Workshops data = Workshops.of(level);
-        Optional<DeliveryRecord> existing = data.recordOf(workshop, player);
+        Optional<DeliveryRecord> existing = data.collectingOf(order);
         if (existing.isEmpty() && !data.hasRoomForRecord()) {
             return stack.getCount();
         }
@@ -68,22 +68,77 @@ public final class DeliveryRecords {
         }
 
         DeliveryRecord record = existing.orElseGet(() -> new DeliveryRecord(UUID.randomUUID(), workshop, player, List.of(),
-                DeliveryRecord.Stage.COLLECTING, Optional.empty(), level.getGameTime()));
+                DeliveryRecord.Stage.COLLECTING, Optional.empty(), level.getGameTime(), Optional.of(order)));
         data.putRecord(record.withStacks(filled.stacks()));
         return filled.left();
     }
 
     /**
-     * @return how many of the stack's items the player's record would take now, without changing it: the same count {@link #deposit} returns the
-     * rest of. Zero if the save has no room for the player's first record.
+     * @return how many of the stack's items the order's record would take now, without changing it: the same count {@link #deposit} returns the rest
+     * of. Zero if the save has no room for the order's first record.
      */
-    public static int room(ServerLevel level, UUID workshop, UUID player, ItemStack stack) {
+    public static int room(ServerLevel level, UUID order, ItemStack stack) {
         Workshops data = Workshops.of(level);
-        Optional<DeliveryRecord> existing = data.recordOf(workshop, player);
+        Optional<DeliveryRecord> existing = data.collectingOf(order);
         if (stack.isEmpty() || existing.isEmpty() && !data.hasRoomForRecord()) {
             return 0;
         }
         return stack.getCount() - fill(existing.map(DeliveryRecord::stacks).orElse(List.of()), stack).left();
+    }
+
+    /**
+     * What comes after the items of a record are all collected. For now the items wait in the record for the player to pick them up; a courier
+     * that carries them to the player is the next step, and it changes only this method.
+     *
+     * @return the stage a complete record is in
+     */
+    public static DeliveryRecord.Stage nextStage() {
+        return DeliveryRecord.Stage.WAITING_PICKUP;
+    }
+
+    /**
+     * Called when an order to the player is complete: every item of it is in its record. The record is no longer collecting: it moves on to the
+     * {@link #nextStage()}. If the player already has a complete record in the workshop, the items join it, as far as they fit; the rest, and the
+     * whole record when no complete record exists, stays in the record of the order. A record that is empty is removed.
+     *
+     * @param level the level the workshop is saved in
+     * @param order the order that is complete
+     */
+    public static void collected(ServerLevel level, UUID order) {
+        Workshops data = Workshops.of(level);
+        Optional<DeliveryRecord> found = data.collectingOf(order);
+        if (found.isEmpty()) {
+            return;
+        }
+
+        DeliveryRecord record = found.get();
+        DeliveryRecord.Stage next = nextStage();
+        Optional<DeliveryRecord> waiting = data.waitingOf(record.workshop(), record.player());
+        if (waiting.isEmpty()) {
+            keepOrRemove(data, record.complete(next));
+            return;
+        }
+
+        List<ItemStack> joined = waiting.get().stacks();
+        List<ItemStack> rest = new ArrayList<>();
+        for (ItemStack stack : record.stacks()) {
+            Filled filled = fill(joined, stack);
+            joined = filled.stacks();
+            if (filled.left() > 0) {
+                rest.add(stack.copyWithCount(filled.left()));
+            }
+        }
+
+        data.putRecord(waiting.get().withStacks(joined));
+        keepOrRemove(data, record.withStacks(rest).complete(next));
+    }
+
+    private static void keepOrRemove(Workshops data, DeliveryRecord record) {
+        if (record.stacks().isEmpty()) {
+            data.removeRecord(record.id());
+        } else {
+            data.putRecord(record);
+        }
     }
 
     /**

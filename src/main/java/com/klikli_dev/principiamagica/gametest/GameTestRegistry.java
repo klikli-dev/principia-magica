@@ -1733,8 +1733,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_NOT_CRAFTED =
             TEST_FUNCTIONS.register("to_player_not_crafted_into_container", () -> WorkshopToPlayerGameTests::toPlayerOrderIsCraftedIntoTheRecord);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_WAITS_FOR_PICKUP =
+            TEST_FUNCTIONS.register("to_player_record_waits_for_pickup", () -> WorkshopToPlayerGameTests::collectedRecordWaitsForPickup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_JOIN_ONE_RECORD =
+            TEST_FUNCTIONS.register("to_player_complete_orders_join", () -> WorkshopToPlayerGameTests::completeOrdersOfOnePlayerJoinOneRecord);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
-            TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerPlayerAndWorkshop);
+            TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerOrder);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_HAND_OVER_PART =
             TEST_FUNCTIONS.register("record_hand_over_part", () -> WorkshopRecordGameTests::handOverGivesWhatFitsAndKeepsTheRest);
@@ -3938,6 +3944,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TO_PLAYER_MIXED, environment, structure, 700, 0);
         registerTest(event, TO_PLAYER_SAVES, environment, structure, 100, 0);
         registerTest(event, TO_PLAYER_NOT_CRAFTED, environment, structure, 500, 0);
+        registerTest(event, TO_PLAYER_WAITS_FOR_PICKUP, environment, structure, 500, 0);
+        registerTest(event, TO_PLAYER_JOIN_ONE_RECORD, environment, structure, 1200, 0);
         registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);

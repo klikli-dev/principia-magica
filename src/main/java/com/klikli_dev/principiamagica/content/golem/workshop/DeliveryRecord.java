@@ -23,8 +23,9 @@ import java.util.UUID;
  * only while it is in the middle of a step, and the player holds them only once they are in the player's inventory. So each item is in exactly one
  * place at any time.
  * <p>
- * A record is for one player and one workshop, and several finished orders of the player go into the same record. It leaves when it is empty, not
- * when one of its items is taken.
+ * A record is for one player and one workshop. While an order to the player is being collected, its items sit in a record of their own, named by the
+ * order. When the order is complete, its record is joined into the player's record that waits for pickup, see {@link DeliveryRecords#collected}.
+ * A record leaves when it is empty, not when one of its items is taken.
  *
  * @param id      the id of the record
  * @param workshop the workshop whose golems made the items
@@ -33,8 +34,10 @@ import java.util.UUID;
  * @param stage   where the items are, see {@link Stage}
  * @param courier the golem carrying the items, while they are on the way
  * @param created the game time the record was started
+ * @param order   the order whose items are being collected into the record; empty once the record is complete
  */
-public record DeliveryRecord(UUID id, UUID workshop, UUID player, List<ItemStack> stacks, Stage stage, Optional<UUID> courier, long created) {
+public record DeliveryRecord(UUID id, UUID workshop, UUID player, List<ItemStack> stacks, Stage stage, Optional<UUID> courier, long created,
+                             Optional<UUID> order) {
 
     /**
      * The most stacks one record holds. Bounds the saved form; a record that is full takes no more items until the player takes some.
@@ -69,13 +72,15 @@ public record DeliveryRecord(UUID id, UUID workshop, UUID player, List<ItemStack
                     .optionalFieldOf("stacks", List.of()).forGetter(DeliveryRecord::stacks),
             Stage.CODEC.optionalFieldOf("stage", Stage.COLLECTING).forGetter(DeliveryRecord::stage),
             UUIDUtil.CODEC.optionalFieldOf("courier").forGetter(DeliveryRecord::courier),
-            Codec.LONG.optionalFieldOf("created", 0L).forGetter(DeliveryRecord::created)
+            Codec.LONG.optionalFieldOf("created", 0L).forGetter(DeliveryRecord::created),
+            UUIDUtil.CODEC.optionalFieldOf("order").forGetter(DeliveryRecord::order)
     ).apply(instance, DeliveryRecord::new));
 
     public DeliveryRecord {
         stacks = List.copyOf(stacks == null ? List.of() : stacks.stream().filter(stack -> !stack.isEmpty()).map(ItemStack::copy).toList());
         stage = stage == null ? Stage.COLLECTING : stage;
         courier = courier == null ? Optional.empty() : courier;
+        order = order == null ? Optional.empty() : order;
     }
 
     /**
@@ -91,13 +96,14 @@ public record DeliveryRecord(UUID id, UUID workshop, UUID player, List<ItemStack
                 && sameStacks(this.stacks, that.stacks)
                 && this.stage == that.stage
                 && this.courier.equals(that.courier)
-                && this.created == that.created;
+                && this.created == that.created
+                && this.order.equals(that.order);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(this.id, this.workshop, this.player, this.stacks.stream().map(ItemStack::getItem).toList(), this.stage, this.courier,
-                this.created);
+                this.created, this.order);
     }
 
     private static boolean sameStacks(List<ItemStack> a, List<ItemStack> b) {
@@ -124,6 +130,13 @@ public record DeliveryRecord(UUID id, UUID workshop, UUID player, List<ItemStack
      * @return the record with the stacks replaced, the rest kept
      */
     public DeliveryRecord withStacks(List<ItemStack> newStacks) {
-        return new DeliveryRecord(this.id, this.workshop, this.player, newStacks, this.stage, this.courier, this.created);
+        return new DeliveryRecord(this.id, this.workshop, this.player, newStacks, this.stage, this.courier, this.created, this.order);
+    }
+
+    /**
+     * @return the record once its order is complete: no order is collected into it any more, and it is in the given stage
+     */
+    public DeliveryRecord complete(Stage next) {
+        return new DeliveryRecord(this.id, this.workshop, this.player, this.stacks, next, this.courier, this.created, Optional.empty());
     }
 }

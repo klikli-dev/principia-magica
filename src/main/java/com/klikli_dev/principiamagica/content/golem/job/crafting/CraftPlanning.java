@@ -438,7 +438,8 @@ public final class CraftPlanning {
             return Delivery.NO_ROOM;
         }
 
-        int left = DeliveryRecords.deposit(level, workshop.get().id(), player.get(), run.result().copyWithCount(offer));
+        UUID order = ((CraftPurpose.Order) run.purpose()).order();
+        int left = DeliveryRecords.deposit(level, workshop.get().id(), player.get(), order, run.result().copyWithCount(offer));
         int moved = offer - left;
         if (moved == 0) {
             return Delivery.NO_ROOM;
@@ -537,7 +538,7 @@ public final class CraftPlanning {
 
         ItemStack kind = result.copyWithCount(1);
         int want = Math.min(takeable(level, container, kind), OrderAccounting.free(level, workshop, order));
-        int accept = Math.min(want, DeliveryRecords.room(level, workshop.id(), order.placedBy().get(), kind.copyWithCount(Math.max(0, want))));
+        int accept = Math.min(want, DeliveryRecords.room(level, order.id(), kind.copyWithCount(Math.max(0, want))));
         if (accept <= 0) {
             return 0;
         }
@@ -559,7 +560,7 @@ public final class CraftPlanning {
             }
 
             // The record had room for the accepted count when it was counted above, and nothing changed since: it takes all of it
-            DeliveryRecords.deposit(level, workshop.id(), order.placedBy().get(), kind.copyWithCount(extracted));
+            DeliveryRecords.deposit(level, workshop.id(), order.placedBy().get(), order.id(), kind.copyWithCount(extracted));
             // The order's delivered count rises with the record: the same step, see OrderAccounting.recordDelivery
             OrderAccounting.recordDelivery(level, workshop.id(), order.id(), extracted);
             transaction.commit();
