@@ -14,10 +14,15 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
+import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -37,6 +42,24 @@ import java.util.Optional;
  * the board, after a second click that confirms it.
  */
 final class SettingsPage extends BoardPage {
+
+    /**
+     * The top of the fuel row of a machine: the fuel cell, then the amount buttons and the remove button, centred on it.
+     */
+    private static final int FUEL_ROW_Y = 96;
+
+    /**
+     * The top of the clear row of a machine, under the fuel row.
+     */
+    private static final int CLEAR_ROW_Y = 116;
+
+    /**
+     * The sides of a machine: two columns of rows from this top, each row as tall as its text.
+     */
+    private static final int SIDES_Y = 58;
+    private static final int SIDE_ROW_HEIGHT = 10;
+    private static final int SIDE_SYMBOL = 7;
+    private static final int SIDE_TEXT_X = 10;
 
     /**
      * One row of the delivery chooser: the place it would set, and how the row shows it.
@@ -293,7 +316,7 @@ final class SettingsPage extends BoardPage {
         this.text(new OrderBoardLayout.Box(0, 34, width, OrderBoardLayout.TEXT_HEIGHT), batch, batch);
         Component fuel = fuelLine(machine);
         this.text(new OrderBoardLayout.Box(0, 46, width, OrderBoardLayout.TEXT_HEIGHT), fuel, fuel);
-        this.hint(new OrderBoardLayout.Box(0, 58, width, 2 * OrderBoardLayout.TEXT_HEIGHT), sidesLine(machine));
+        this.sides(machine, width);
         this.fuelButtons(machine);
         this.clearBatch(machine, width);
 
@@ -318,14 +341,21 @@ final class SettingsPage extends BoardPage {
         boolean fuelCarried = !carried.isEmpty() && minecraft.level != null && minecraft.level.fuelValues().isFuel(carried);
         int target = machine.fuelTarget();
         boolean hasFuel = !machine.fuel().isEmpty() && target > 0;
-        int y = 82;
+        int y = FUEL_ROW_Y;
 
-        Component setTooltip = !owner ? notOwner
+        // the fuel cell takes the item on the cursor, or one dragged from JEI, which the screen's ghost handler sends
+        Component cellTooltip = !owner ? notOwner
                 : fuelCarried ? Component.translatable("gui.principiamagica.workshop.board.machine.fuel.set.tooltip")
                 : Component.translatable("gui.principiamagica.workshop.board.machine.fuel.set.needs_fuel");
-        this.button(new OrderBoardLayout.Box(0, y, 84, OrderBoardLayout.BUTTON_HEIGHT),
-                Component.translatable("gui.principiamagica.workshop.board.machine.fuel.set"), setTooltip, owner && fuelCarried,
-                () -> this.screen.send(WorkshopAction.machineFuel(machine.pos(), carried.copyWithCount(1), Math.max(1, target))));
+        ItemStack shown = target > 0 ? machine.fuel() : ItemStack.EMPTY;
+        this.add(new FuelCell(this.x(0), this.y(y - 2), shown, owner && fuelCarried,
+                () -> this.screen.send(WorkshopAction.machineFuel(machine.pos(), carried.copyWithCount(1), Math.max(1, target)))));
+        this.add(new TooltipAreaWidget(this.x(0), this.y(y - 2), OrderBoardLayout.SLOT, OrderBoardLayout.SLOT, cellTooltip));
+        if (owner) {
+            this.screen.setFuelDrop(new Rect2i(this.x(0), this.y(y - 2), OrderBoardLayout.SLOT, OrderBoardLayout.SLOT), machine.pos(), Math.max(1, target));
+        }
+        Component cellLabel = Component.translatable("gui.principiamagica.workshop.board.machine.fuel.cell");
+        this.text(new OrderBoardLayout.Box(OrderBoardLayout.SLOT + 4, y + 2, 60, OrderBoardLayout.TEXT_HEIGHT), cellLabel, cellTooltip);
 
         this.button(new OrderBoardLayout.Box(88, y, 16, OrderBoardLayout.BUTTON_HEIGHT), Component.literal("-"),
                 !owner ? notOwner : Component.translatable("gui.principiamagica.workshop.board.machine.fuel.less.tooltip"),
@@ -355,7 +385,7 @@ final class SettingsPage extends BoardPage {
                 : "gui.principiamagica.workshop.board.machine.clear");
         Component tooltip = Component.translatable(asked ? "gui.principiamagica.workshop.board.machine.clear.confirm.tooltip"
                 : "gui.principiamagica.workshop.board.machine.clear.tooltip");
-        this.button(new OrderBoardLayout.Box(0, 102, 96, OrderBoardLayout.BUTTON_HEIGHT), label, tooltip, true, () -> {
+        this.button(new OrderBoardLayout.Box(0, CLEAR_ROW_Y, 96, OrderBoardLayout.BUTTON_HEIGHT), label, tooltip, true, () -> {
             if (!this.screen.ui().clearAsk) {
                 this.screen.ui().clearAsk = true;
                 this.screen.requestRebuild();
@@ -366,7 +396,7 @@ final class SettingsPage extends BoardPage {
             this.screen.requestRebuild();
         });
         if (asked) {
-            this.button(new OrderBoardLayout.Box(100, 102, 56, OrderBoardLayout.BUTTON_HEIGHT),
+            this.button(new OrderBoardLayout.Box(100, CLEAR_ROW_Y, 56, OrderBoardLayout.BUTTON_HEIGHT),
                     Component.translatable("gui.principiamagica.workshop.board.machine.clear.keep"),
                     Component.translatable("gui.principiamagica.workshop.board.machine.clear.keep.tooltip"), true, () -> {
                         this.screen.ui().clearAsk = false;
@@ -473,23 +503,100 @@ final class SettingsPage extends BoardPage {
     }
 
     /**
-     * @return the sides that have a role, as "Top: Input, Bottom: Output"; or that every side takes any role
+     * The sides of a machine as a compact list: two columns of three rows, each side with the symbol its face wears on the machine, and its role. A
+     * side with no role shows the square, as its face does.
      */
-    static Component sidesLine(WorkshopSnapshot.MachineRow machine) {
-        MutableComponent list = Component.empty();
-        boolean first = true;
-        for (WorkshopSnapshot.SideRow side : machine.sides()) {
-            if (side.mode() == MachineSide.ANY) {
-                continue;
-            }
-            if (!first) {
-                list.append(", ");
-            }
-            list.append(Component.translatable("gui.principiamagica.workshop.board.machine.side", MachineSide.faceName(side.side()), side.mode().displayName()));
-            first = false;
+    private void sides(WorkshopSnapshot.MachineRow machine, int width) {
+        int column = width / 2;
+        List<WorkshopSnapshot.SideRow> sides = machine.sides();
+        for (int index = 0; index < sides.size(); index++) {
+            WorkshopSnapshot.SideRow side = sides.get(index);
+            int x = (index % 2) * column;
+            int y = SIDES_Y + (index / 2) * SIDE_ROW_HEIGHT;
+            this.add(new SideSymbol(this.x(x), this.y(y + 1), side.mode()));
+            Component text = Component.translatable("gui.principiamagica.workshop.board.machine.side", MachineSide.faceName(side.side()),
+                    side.mode().displayName());
+            this.text(new OrderBoardLayout.Box(x + SIDE_TEXT_X, y, column - SIDE_TEXT_X - 4, OrderBoardLayout.TEXT_HEIGHT), text, text);
         }
-        return first
-                ? Component.translatable("gui.principiamagica.workshop.board.machine.sides.any")
-                : Component.translatable("gui.principiamagica.workshop.board.machine.sides", list);
+    }
+
+    /**
+     * A side's symbol, drawn as the machine face draws its role: a square for a side with no role, a V for input, a diamond for fuel, and a caret for
+     * output, in the role's colour, see {@link WorkshopRenderer#roleColour}.
+     */
+    private static final class SideSymbol extends AbstractWidget {
+
+        private final MachineSide mode;
+
+        private SideSymbol(int x, int y, MachineSide mode) {
+            super(x, y, SIDE_SYMBOL, SIDE_SYMBOL, Component.empty());
+            this.mode = mode;
+            this.active = false;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            int colour = 0xFF000000 | WorkshopRenderer.roleColour(this.mode);
+            int x = this.getX();
+            int y = this.getY();
+            switch (this.mode) {
+                case ANY -> graphics.fill(x, y, x + SIDE_SYMBOL, y + SIDE_SYMBOL, colour);
+                case INPUT -> {
+                    for (int row = 0; row < 4; row++) {
+                        graphics.fill(x + row, y + row, x + SIDE_SYMBOL - row, y + row + 1, colour);
+                    }
+                }
+                case FUEL -> {
+                    for (int row = 0; row < SIDE_SYMBOL; row++) {
+                        int half = 3 - Math.abs(row - 3);
+                        graphics.fill(x + 3 - half, y + row, x + 4 + half, y + row + 1, colour);
+                    }
+                }
+                case OUTPUT -> {
+                    for (int row = 0; row < 4; row++) {
+                        graphics.fill(x + 3 - row, y + row, x + 4 + row, y + row + 1, colour);
+                    }
+                }
+            }
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+        }
+    }
+
+    /**
+     * The fuel cell of a machine: a slot that shows the machine's fuel target. It takes the item on the cursor when it is active, and a drag from JEI
+     * is taken by the order board's ghost handler, see {@link OrderBoardScreen#setFuelDrop}.
+     */
+    private static final class FuelCell extends AbstractWidget {
+
+        private final ItemStack shown;
+        private final Runnable onPress;
+
+        private FuelCell(int x, int y, ItemStack shown, boolean active, Runnable onPress) {
+            super(x, y, OrderBoardLayout.SLOT, OrderBoardLayout.SLOT, Component.empty());
+            this.shown = shown;
+            this.onPress = onPress;
+            this.active = active;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            int size = OrderBoardLayout.SLOT;
+            GuiStyles.sprite("slot").extractRenderState(graphics, this.getX(), this.getY(), size, size);
+            if (!this.shown.isEmpty()) {
+                graphics.item(this.shown, this.getX() + 1, this.getY() + 1);
+            }
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            this.onPress.run();
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+        }
     }
 }

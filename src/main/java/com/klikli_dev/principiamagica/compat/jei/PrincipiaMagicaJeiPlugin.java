@@ -210,6 +210,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
             }
         });
         registration.addGlobalGuiHandler(new EyeSlotGuiHandler());
+        registration.addGhostIngredientHandler(OrderBoardScreen.class, new OrderBoardGhostHandler());
         registration.addGhostIngredientHandler(SealScreen.class, new SealGhostHandler());
         registration.addGuiContainerHandler(RecipeTabletScreen.class, new IGuiContainerHandler<RecipeTabletScreen>() {
             @Override

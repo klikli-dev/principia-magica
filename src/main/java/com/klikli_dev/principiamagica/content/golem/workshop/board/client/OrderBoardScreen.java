@@ -27,6 +27,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -61,6 +62,7 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     private final OrderBoardUi ui = new OrderBoardUi();
     private final List<BoardPage> pages = new ArrayList<>();
     private @Nullable TabHost tabs;
+    private @Nullable FuelDrop fuelDrop;
     /**
      * The input widgets kept across rebuilds, by their key, see {@link #keep}.
      */
@@ -100,6 +102,7 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
         super.init();
         this.pages.clear();
         this.tabs = null;
+        this.fuelDrop = null;
         this.shown.clear();
         this.scrolls.clear();
 
@@ -422,6 +425,41 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
      */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    }
+
+    /**
+     * Where a fuel dragged from JEI goes: the fuel cell of the machine on screen, its area, the machine, and the target it keeps.
+     *
+     * @param area    the cell's area on screen
+     * @param machine the machine's position
+     * @param target  the amount the fuel keeps as its target, at least one
+     */
+    public record FuelDrop(Rect2i area, BlockPos machine, int target) {
+    }
+
+    /**
+     * Sets the fuel cell a JEI drag can drop on. The machine view sets it on each build, and the build clears it, so a drop only reaches the machine shown.
+     */
+    public void setFuelDrop(Rect2i area, BlockPos machine, int target) {
+        this.fuelDrop = new FuelDrop(area, machine, target);
+    }
+
+    /**
+     * @return the fuel cell a JEI drag can drop on now, or null when no machine's fuel is shown
+     */
+    public @Nullable FuelDrop fuelDrop() {
+        return this.fuelDrop;
+    }
+
+    /**
+     * Sets the shown machine's fuel to one of the stack's item, as a drop on the fuel cell does. The server checks the item and the owner.
+     */
+    public void dropFuel(ItemStack stack) {
+        FuelDrop drop = this.fuelDrop;
+        if (drop == null || stack.isEmpty()) {
+            return;
+        }
+        this.send(WorkshopAction.machineFuel(drop.machine(), stack.copyWithCount(1), drop.target()));
     }
 
     /**
