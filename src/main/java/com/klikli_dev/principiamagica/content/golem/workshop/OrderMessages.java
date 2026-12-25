@@ -46,6 +46,19 @@ public final class OrderMessages {
     public static final int CHECK_TICKS = 100;
 
     /**
+     * Whether a workshop's orders are checked at the game tick. Each workshop has its own offset within the period, so the checks of the workshops are
+     * spread over the period, and a server with many workshops does not evaluate them all in one tick.
+     *
+     * @param tick     the game tick
+     * @param workshop the workshop
+     * @return whether the workshop is checked at the tick: once in each period of {@link #CHECK_TICKS}
+     */
+    public static boolean dueAt(long tick, UUID workshop) {
+        long offset = Math.floorMod(workshop.hashCode(), CHECK_TICKS);
+        return Math.floorMod(tick + offset, (long) CHECK_TICKS) == 0;
+    }
+
+    /**
      * The largest count a digest keeps for one kind of message. Bounds the saved form.
      */
     public static final int MAX_COUNT = 999;
@@ -197,13 +210,17 @@ public final class OrderMessages {
             }
         }
 
-        if (!enabled || server.getTickCount() % CHECK_TICKS != 0) {
+        if (!enabled) {
             return;
         }
 
         List<Workshop> workshops = Workshops.of(server.overworld()).all();
         TRACKER.retain(workshops.stream().map(Workshop::id).collect(Collectors.toUnmodifiableSet()));
         for (Workshop workshop : workshops) {
+            if (!dueAt(server.getTickCount(), workshop.id())) {
+                continue;
+            }
+
             ServerLevel level = CraftableCounts.levelOf(server, workshop);
             if (level == null || WorkshopSleep.asleep(level, workshop)) {
                 // Not loaded: the states are not known, so nothing is said, and what was tracked is kept

@@ -82,6 +82,28 @@ public class WorkshopMessageGameTests {
     }
 
     /**
+     * Each workshop is checked once in every check period, and the workshops do not all share one tick: their checks are spread over the period.
+     */
+    public static void checksAreSpreadByWorkshop(GameTestHelper helper) {
+        int spread = 0;
+        for (int index = 0; index < 16; index++) {
+            UUID workshop = new UUID(15, index);
+            int due = 0;
+            long firstDue = -1;
+            for (long tick = 1000; tick < 1000 + OrderMessages.CHECK_TICKS; tick++) {
+                if (OrderMessages.dueAt(tick, workshop)) {
+                    due++;
+                    firstDue = firstDue < 0 ? tick : firstDue;
+                }
+            }
+            helper.assertTrue(due == 1, "A workshop is checked once in each check period");
+            spread |= 1 << (int) (firstDue - 1000);
+        }
+        helper.assertTrue(Integer.bitCount(spread) >= 4, "The checks of the workshops are not all on the same ticks");
+        helper.succeed();
+    }
+
+    /**
      * An order waiting for ingredients is reported once its wait held, and the report names the first missing ingredient and how many are missing.
      */
     public static void waitingForIngredientsNamesTheMissing(GameTestHelper helper) {

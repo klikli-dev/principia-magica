@@ -1664,6 +1664,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PASSING_STATE =
             TEST_FUNCTIONS.register("message_passing_state", () -> WorkshopMessageGameTests::passingStateDoesNotReport);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_SPREAD =
+            TEST_FUNCTIONS.register("message_checks_spread", () -> WorkshopMessageGameTests::checksAreSpreadByWorkshop);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_WAITING_NAMES =
             TEST_FUNCTIONS.register("message_waiting_names_missing", () -> WorkshopMessageGameTests::waitingForIngredientsNamesTheMissing);
 
@@ -3868,6 +3871,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PORTABLE_GROUND_PLAIN, environment, structure, 100, 0);
         registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
         registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
+        registerTest(event, MSG_SPREAD, environment, structure, 100, 0);
         registerTest(event, MSG_WAITING_NAMES, environment, structure, 100, 0);
         registerTest(event, MSG_ONCE_PER_ORDER, environment, structure, 100, 0);
         registerTest(event, MSG_CANCEL_SILENT, environment, structure, 100, 0);
