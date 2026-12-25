@@ -205,7 +205,7 @@ public class BoardFontGameTests {
      * Fills the placeholders of the text with the arguments: a plain %s takes the next argument, a numbered %1$s takes the argument of its number.
      * The seal's helper fills only the plain ones, and the board's texts use the numbered ones too.
      */
-    private static String fill(String text, List<String> args) {
+    static String fill(String text, List<String> args) {
         Matcher matcher = PLACEHOLDER.matcher(text);
         StringBuilder out = new StringBuilder();
         int next = 0;

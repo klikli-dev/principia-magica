@@ -1730,6 +1730,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("side_client_looks_up_roles", () -> WorkshopSideGameTests::clientLooksUpFaceRoles);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_MACHINE_ROW =
             TEST_FUNCTIONS.register("board_machine_row_carries_fuel_and_sides", () -> BoardMachinesGameTests::machineRowCarriesFuelAndSides);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_HINT_FONT =
+            TEST_FUNCTIONS.register("side_hint_wraps_in_english", () -> SideHintFontGameTests::machineSideHintWrapsInEnglish);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_CLEAR_WITHOUT_BATCH =
             TEST_FUNCTIONS.register("board_clear_without_batch_changes_nothing", () -> BoardMachinesGameTests::clearWithoutBatchChangesNothing);
 
@@ -4134,6 +4136,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SIDE_CLIENT_LOOKUP, environment, structure, 40, 0);
         registerTest(event, BOARD_MACHINE_ROW, environment, structure, 40, 0);
         registerTest(event, BOARD_CLEAR_WITHOUT_BATCH, environment, structure, 40, 0);
+        registerTest(event, SIDE_HINT_FONT, environment, structure, 40, 0);
         registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS, environment, structure, 2400, 0);
         registerTest(event, CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS, environment, structure, 1200, 0);
         registerTest(event, CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE, environment, structure, 2400, 0);
