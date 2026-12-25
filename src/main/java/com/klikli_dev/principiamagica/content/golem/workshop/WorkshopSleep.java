@@ -83,15 +83,15 @@ public final class WorkshopSleep {
     }
 
     /**
-     * @return whether a part of the workshop is not loaded: its board, a part, or a linked container
+     * @return whether a part of the workshop does not tick now: its board, a part, or a linked container
      */
     private static boolean partsAsleep(ServerLevel level, Workshop workshop) {
-        if (workshop.board().isPresent() && !level.hasChunkAt(workshop.board().get().pos())) {
+        if (workshop.board().isPresent() && !ticking(level, workshop.board().get().pos())) {
             return true;
         }
 
         for (WorkshopPart part : workshop.parts()) {
-            if (!level.hasChunkAt(part.pos())) {
+            if (!ticking(level, part.pos())) {
                 return true;
             }
         }
@@ -102,7 +102,7 @@ public final class WorkshopSleep {
         }
 
         for (ContainerLink link : SharedStorages.of(level).links(storage.get()).orElse(List.of())) {
-            if (!level.hasChunkAt(link.pos())) {
+            if (!ticking(level, link.pos())) {
                 return true;
             }
         }
@@ -110,9 +110,17 @@ public final class WorkshopSleep {
     }
 
     /**
-     * @return whether a golem of the storage may be in a chunk that is not loaded: it is a member of a storage in this level's dimension, it is not in
-     * the level, and its last known spot is in a chunk that is not loaded. A member with no known spot, or one that is gone from a loaded spot, is not
-     * asleep.
+     * @return whether the position is in a chunk that ticks: loaded, and in the entity ticking range of a player. A chunk that is still in memory after
+     * its players went away is loaded but does not tick: its golems and machines do not run, so the workshop is asleep there too. Never loads a chunk.
+     */
+    private static boolean ticking(ServerLevel level, BlockPos pos) {
+        return level.isPositionEntityTicking(pos);
+    }
+
+    /**
+     * @return whether a golem of the storage may be asleep: it is a member of a storage in this level's dimension, and it is either in the level in a
+     * chunk that does not tick, or not in the level with its last known spot in a chunk that does not tick. A member with no known spot, or one that is
+     * gone from a ticking spot, is not asleep.
      */
     public static boolean golemMayBeAsleep(ServerLevel level, UUID storage) {
         SharedStorages shared = SharedStorages.of(level);
@@ -121,12 +129,15 @@ public final class WorkshopSleep {
         }
 
         for (UUID member : shared.members(storage)) {
-            if (level.getEntity(member) instanceof GolemEntity) {
+            if (level.getEntity(member) instanceof GolemEntity golem) {
+                if (!ticking(level, golem.blockPosition())) {
+                    return true;
+                }
                 continue;
             }
 
             Optional<BlockPos> spot = shared.lastSeen(storage, member);
-            if (spot.isPresent() && !level.hasChunkAt(spot.get())) {
+            if (spot.isPresent() && !ticking(level, spot.get())) {
                 return true;
             }
         }

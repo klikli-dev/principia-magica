@@ -143,6 +143,33 @@ public class WorkshopAsleepGameTests {
     }
 
     /**
+     * A chunk that is still in memory but no longer entity-ticking, as one the server has not yet unloaded after the player went away, is asleep: its
+     * golems do not tick, so the board must not show the workshop awake. Both the board's chunk and a golem's last spot are such a chunk.
+     */
+    public static void loadedButNotTickingIsAsleep(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        BlockPos far = far(helper);
+        // Loaded, but no player is near: the chunk is in memory and does not tick
+        level.getChunk(far.getX() >> 4, far.getZ() >> 4);
+        helper.assertTrue(level.hasChunkAt(far) && !level.isPositionEntityTicking(far), "The chunk is loaded but does not tick");
+
+        sleep(level, id, far);
+        helper.assertTrue(WorkshopSleep.asleep(level, Workshops.of(level).get(id).orElseThrow()),
+                "A workshop whose board is in a loaded chunk that does not tick is asleep");
+
+        wake(level, id, scene.board());
+        UUID golem = new UUID(17, 1);
+        SharedStorages shared = SharedStorages.of(level);
+        UUID storage = scene.workshop().storage().orElseThrow();
+        shared.addMember(storage, golem);
+        shared.seen(storage, golem, far);
+        helper.assertTrue(WorkshopSleep.golemMayBeAsleep(level, storage), "A golem last seen in a loaded chunk that does not tick may be asleep");
+        helper.succeed();
+    }
+
+    /**
      * What a sleep can explain: an unloaded part explains any waiting state, a possibly unloaded golem only the states a golem causes, and an awake
      * workshop explains nothing. So a far golem does not turn a full container into a sleep.
      */
