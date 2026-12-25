@@ -141,13 +141,27 @@ public class GolemItemLayer extends BlockAndItemGeoLayer<GolemEntity, Void, Gole
     @Override
     protected void submitItemStackRender(PoseStack poseStack, GeoBone bone, ItemStackRenderState stackState, ItemDisplayContext displayContext, GolemRenderState renderState, SubmitNodeCollector renderTasks, int packedLight) {
         poseStack.pushPose();
-        if (CARRY_BONE.equals(bone.name())) {
+        placeOnBone(poseStack, bone.name(), displayContext);
+        super.submitItemStackRender(poseStack, bone, stackState, displayContext, renderState, renderTasks, packedLight);
+        poseStack.popPose();
+    }
+
+    /**
+     * Turns the pose to where an item on the bone is held or worn: the carried item between the hands, the item on the back, and the hand transform of
+     * a tool. Shared with the courier's double, which has the same bones, see {@link CourierItemLayer}.
+     *
+     * @param poseStack      the pose of the item, changed in place
+     * @param bone           the name of the bone the item is on
+     * @param displayContext how the item is displayed
+     */
+    static void placeOnBone(PoseStack poseStack, String bone, ItemDisplayContext displayContext) {
+        if (CARRY_BONE.equals(bone)) {
             poseStack.mulPose(Axis.XN.rotationDegrees(CARRY_ARM_BASE_ROT_X));
             poseStack.mulPose(Axis.YP.rotationDegrees(CARRY_ARM_BASE_ROT_Y));
             poseStack.translate(CARRY_OFFSET_X, CARRY_OFFSET_Y, CARRY_OFFSET_Z);
         }
 
-        if (BACK_BONE.equals(bone.name())) {
+        if (BACK_BONE.equals(bone)) {
             // The flat item lies in the plane of the back. It is turned about the normal of the back, so it runs up the spine instead of across it.
             poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }
@@ -157,8 +171,5 @@ public class GolemItemLayer extends BlockAndItemGeoLayer<GolemEntity, Void, Gole
             poseStack.mulPose(Axis.XN.rotationDegrees(90.0F));
             poseStack.translate(0.0F, 0.125F, -0.0625F);
         }
-
-        super.submitItemStackRender(poseStack, bone, stackState, displayContext, renderState, renderTasks, packedLight);
-        poseStack.popPose();
     }
 }

@@ -16,6 +16,9 @@ public class CourierDoubleRenderer extends GeoEntityRenderer<CourierDouble, Gole
 
     public CourierDoubleRenderer(EntityRendererProvider.Context context) {
         super(context, new CourierDoubleModel());
+
+        // The back item, the tool in the hand, and the item handed over, as the golem's own; see CourierItemLayer
+        this.withRenderLayer(new CourierItemLayer(context, this));
     }
 
     @Override

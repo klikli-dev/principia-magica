@@ -44,6 +44,8 @@ public class CourierDouble extends Mob implements GeoEntity {
     private static final EntityDataAccessor<GolemSpec> DATA_SPEC = SynchedEntityData.defineId(CourierDouble.class,
             EntityDataSerializerRegistry.GOLEM_SPEC.get());
     private static final EntityDataAccessor<ItemStack> DATA_BACK = SynchedEntityData.defineId(CourierDouble.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<ItemStack> DATA_TOOL = SynchedEntityData.defineId(CourierDouble.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<ItemStack> DATA_CARRIED = SynchedEntityData.defineId(CourierDouble.class, EntityDataSerializers.ITEM_STACK);
 
     private final AnimatableInstanceCache animatableInstanceCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -65,6 +67,8 @@ public class CourierDouble extends Mob implements GeoEntity {
         super.defineSynchedData(entityData);
         entityData.define(DATA_SPEC, DEFAULT_SPEC);
         entityData.define(DATA_BACK, ItemStack.EMPTY);
+        entityData.define(DATA_TOOL, ItemStack.EMPTY);
+        entityData.define(DATA_CARRIED, ItemStack.EMPTY);
     }
 
     /**
@@ -87,6 +91,29 @@ public class CourierDouble extends Mob implements GeoEntity {
 
     public void setBackItem(ItemStack stack) {
         this.entityData.set(DATA_BACK, stack.copy());
+    }
+
+    /**
+     * @return the tool the golem holds in its hand, shown in the double's hand. A display copy: the double holds no items
+     */
+    public ItemStack getTool() {
+        return this.entityData.get(DATA_TOOL);
+    }
+
+    public void setTool(ItemStack stack) {
+        this.entityData.set(DATA_TOOL, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+    }
+
+    /**
+     * @return the item the golem hands over, shown between the double's hands while the run lasts. A display copy of one item: the real stack stays in
+     * the delivery record, and this copy is never dropped, saved or given
+     */
+    public ItemStack getCarried() {
+        return this.entityData.get(DATA_CARRIED);
+    }
+
+    public void setCarried(ItemStack stack) {
+        this.entityData.set(DATA_CARRIED, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
     }
 
     @Override

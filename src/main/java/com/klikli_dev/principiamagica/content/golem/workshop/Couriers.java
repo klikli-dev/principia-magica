@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
@@ -404,7 +405,7 @@ public final class Couriers {
             if (reach == Reach.FAR) {
                 // The double stands first: without one there is no run, and the golem stays in its place
                 Optional<BlockPos> spot = safeSpot(level, player);
-                Optional<CourierDouble> courier = spot.flatMap(pos -> spawnDouble(level, golem, pos));
+                Optional<CourierDouble> courier = spot.flatMap(pos -> spawnDouble(level, golem, pos, handedOf(record)));
                 if (courier.isEmpty()) {
                     continue;
                 }
@@ -574,7 +575,14 @@ public final class Couriers {
         return hit.getType() == HitResult.Type.MISS;
     }
 
-    private static Optional<CourierDouble> spawnDouble(ServerLevel level, GolemEntity golem, BlockPos spot) {
+    /**
+     * @return the first item of the record: the one a double shows between its hands while it hands the record over
+     */
+    private static ItemStack handedOf(DeliveryRecord record) {
+        return record.stacks().isEmpty() ? ItemStack.EMPTY : record.stacks().get(0);
+    }
+
+    private static Optional<CourierDouble> spawnDouble(ServerLevel level, GolemEntity golem, BlockPos spot, ItemStack handed) {
         CourierDouble courier = EntityTypeRegistry.COURIER_DOUBLE.get().create(level, EntitySpawnReason.TRIGGERED);
         if (courier == null) {
             return Optional.empty();
@@ -582,6 +590,8 @@ public final class Couriers {
 
         courier.setSpec(golem.getSpec());
         courier.setBackItem(golem.getBackItem());
+        courier.setTool(golem.isHeldTool(golem.getHandItem()) ? golem.getHandItem() : ItemStack.EMPTY);
+        courier.setCarried(handed);
         if (golem.hasCustomName()) {
             courier.setCustomName(golem.getCustomName());
             courier.setCustomNameVisible(true);
@@ -710,7 +720,8 @@ public final class Couriers {
      * safe spot the record waits again.
      */
     private static void toDouble(Workshops data, Run run, GolemEntity golem, ServerPlayer player, ServerLevel level, long now) {
-        Optional<CourierDouble> courier = safeSpot(level, player).flatMap(pos -> spawnDouble(level, golem, pos));
+        ItemStack handed = data.record(run.record).map(Couriers::handedOf).orElse(ItemStack.EMPTY);
+        Optional<CourierDouble> courier = safeSpot(level, player).flatMap(pos -> spawnDouble(level, golem, pos, handed));
         if (courier.isEmpty()) {
             release(data, run);
             return;
