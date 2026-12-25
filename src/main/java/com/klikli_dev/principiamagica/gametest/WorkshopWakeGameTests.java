@@ -238,6 +238,32 @@ public class WorkshopWakeGameTests {
     }
 
     /**
+     * A complete record of the player is taken from the carried board of an asleep workshop: the torches go to the player and the record is gone. The
+     * carried board needs no reach, so the player's place does not matter; the board at its place says it is out of reach instead, see BoardAccess.
+     */
+    public static void takeWhileAsleepFromCarriedBoard(GameTestHelper helper) {
+        Scene scene = scene(helper, Optional.empty());
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop();
+        DeliveryRecord record = new DeliveryRecord(UUID.randomUUID(), id, scene.owner().getUUID(), List.of(new ItemStack(Items.TORCH, 4)),
+                DeliveryRecord.Stage.WAITING_PICKUP, Optional.empty(), level.getGameTime(), Optional.empty());
+        Workshops.of(level).putRecord(record);
+
+        GlobalPos farBoard = GlobalPos.of(level.dimension(), far(helper));
+        Workshops.of(level).update(id, current -> current.withBoard(Optional.of(farBoard)));
+        ItemStack held = new ItemStack(ItemRegistry.PORTABLE_ORDER_BOARD.get());
+        held.set(DataComponentRegistry.ORDER_BOARD_BINDING.get(), new BoardBinding(id, farBoard));
+        scene.owner().setItemInHand(InteractionHand.MAIN_HAND, held);
+
+        WorkshopBoardActions.Outcome outcome = WorkshopBoardActions.apply(scene.owner(), BoardAccess.carried(new BoardBinding(id, farBoard)),
+                WorkshopAction.takeRecord(record.id()));
+        helper.assertTrue(outcome == WorkshopBoardActions.Outcome.DONE, "Take from the carried board of an asleep workshop is done, it was " + outcome);
+        helper.assertTrue(scene.owner().getInventory().countItem(Items.TORCH) == 4, "The four torches of the record are in the player's inventory");
+        helper.assertTrue(Workshops.of(level).record(record.id()).isEmpty(), "The taken record is gone");
+        helper.succeed();
+    }
+
+    /**
      * The control of the both place: both orders are made and delivered without any sleep, so the delivery place alone decides the outcome.
      */
     public static void awakeBothDeliveryPlace(GameTestHelper helper) {

@@ -2020,6 +2020,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AWAKE_BOTH_DELIVERY =
             TEST_FUNCTIONS.register("awake_both_delivery_place", () -> WorkshopWakeGameTests::awakeBothDeliveryPlace);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAKE_ASLEEP_CARRIED =
+            TEST_FUNCTIONS.register("take_asleep_from_carried_board", () -> WorkshopWakeGameTests::takeWhileAsleepFromCarriedBoard);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_FAR_PLACES =
             TEST_FUNCTIONS.register("remote_far_places_order", () -> WorkshopRemoteGameTests::carriedFarPlacesOrder);
 
@@ -4184,6 +4187,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WAKE_SORTED_DELIVERY, environment, structure, 3400, 0);
         registerTest(event, WAKE_DEPOSIT_DELIVERY, environment, structure, 3400, 0);
         registerTest(event, AWAKE_BOTH_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, TAKE_ASLEEP_CARRIED, environment, structure, 400, 0);
         registerTest(event, JEI_DROP_SELECTS, environment, structure, 100, 0);
         registerTest(event, BOARD_BROKEN_CLOSES, environment, structure, 100, 0);
         registerTest(event, MISSING_MEMBERS_SLEEP, environment, structure, 100, 0);
