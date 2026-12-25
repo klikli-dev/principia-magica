@@ -86,8 +86,10 @@ public class BoardFontGameTests {
                 // The ingredient preview: its line under the grid, and its status line
                 new Check("gui.principiamagica.workshop.board.preview.waiting", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
                         "preview: counting"),
-                new Check("gui.principiamagica.workshop.board.preview.crafts", List.of("12", "96"), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                new Check("gui.principiamagica.workshop.board.preview.crafts.other", List.of("12", "96"), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
                         "preview: crafts"),
+                new Check("gui.principiamagica.workshop.board.preview.crafts.one", List.of("1", "8"), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
+                        "preview: one craft"),
                 new Check("gui.principiamagica.workshop.board.preview.no_crafter", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,
                         "preview: no crafter"),
                 new Check("gui.principiamagica.workshop.board.preview.no_recipe", List.of(), OrderBoardLayout.PREVIEW_HEAD.width(), 1,

@@ -8,6 +8,7 @@ import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.principiamagica.client.gui.AmountField;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
+import com.klikli_dev.principiamagica.content.Plurals;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopPreview;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
@@ -185,7 +186,7 @@ final class CraftPage extends BoardPage {
      */
     private void ingredients(WorkshopPreview preview) {
         OrderBoardLayout.Box head = OrderBoardLayout.PREVIEW_HEAD;
-        Component summary = Component.translatable("gui.principiamagica.workshop.board.preview.crafts", preview.crafts(), preview.amount());
+        Component summary = Plurals.of("gui.principiamagica.workshop.board.preview.crafts", preview.crafts(), preview.amount());
         this.text(head, summary, Component.translatable("gui.principiamagica.workshop.board.preview.tooltip"));
 
         List<WorkshopPreview.Row> rows = preview.ingredients();

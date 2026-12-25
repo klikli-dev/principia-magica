@@ -464,7 +464,9 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.machine.back.tooltip", "Return to the list of machines without a change.");
 
         this.add("gui.principiamagica.workshop.board.preview.waiting", "Counting the ingredients...");
-        this.add("gui.principiamagica.workshop.board.preview.crafts", "%1$s crafts make %2$s");
+        this.add("gui.principiamagica.workshop.board.preview.crafts.zero", "%1$s crafts make %2$s");
+        this.add("gui.principiamagica.workshop.board.preview.crafts.one", "%1$s craft makes %2$s");
+        this.add("gui.principiamagica.workshop.board.preview.crafts.other", "%1$s crafts make %2$s");
         this.add("gui.principiamagica.workshop.board.preview.tooltip", "The ingredients the crafts need, with the workshop's stock. A red number is missing.");
         this.add("gui.principiamagica.workshop.board.preview.no_crafter", "No crafting golem is loaded.");
         this.add("gui.principiamagica.workshop.board.preview.no_crafter_wait", "The order waits until a crafting golem is loaded.");
