@@ -298,54 +298,39 @@ public class CourierGameTests {
         }
 
         List<Long> samples = new ArrayList<>();
-        List<Long> claims = new ArrayList<>();
-        List<Long> keeps = new ArrayList<>();
-        List<Long> paths = new ArrayList<>();
-        List<Long> spots = new ArrayList<>();
+        List<Long> computed = new ArrayList<>();
         // The records of this workshop, as the pickup pass sees them: the save keeps other scenes' records too
         List<DeliveryRecord> ours = Workshops.of(level).records().stream().filter(record -> record.workshop().equals(workshop)).toList();
-        List<ServerPlayer> players = ours.stream().map(record -> level.getServer().getPlayerList().getPlayer(record.player()))
-                .filter(player -> player != null).toList();
         WorkshopLedgerMoreGameTests.eachTick(helper, COST_TICKS, tick -> {
             long start = System.nanoTime();
+            long before = Couriers.reachComputations();
             Workshop board = Workshops.of(level).get(workshop).orElseThrow();
             for (GolemEntity golem : scene.golems()) {
                 Couriers.claim(level, golem, false);
             }
-            long afterClaims = System.nanoTime();
             for (DeliveryRecord record : ours) {
                 Couriers.keepsForCourier(level, board, record);
             }
-            long afterKeeps = System.nanoTime();
-            // For comparison: one path plan and one safe spot search per record, the parts that cost
-            for (ServerPlayer player : players) {
-                scene.golems().get(0).getNavigation().createPath(player, 0);
-            }
-            long afterPaths = System.nanoTime();
-            for (ServerPlayer player : players) {
-                Couriers.safeSpot(level, player);
-            }
-            long afterSpots = System.nanoTime();
-            // The first ticks fill the reach cache: only the steady state after them is measured
+            long searches = Couriers.reachComputations() - before;
+            // The first ticks fill the reach cache: only the steady state after them is counted
             if (tick >= COST_WARM_UP) {
-                claims.add(afterClaims - start);
-                keeps.add(afterKeeps - afterClaims);
-                paths.add(afterPaths - afterKeeps);
-                spots.add(afterSpots - afterPaths);
-                samples.add(afterKeeps - start);
+                computed.add(searches);
+                samples.add(System.nanoTime() - start);
             }
         });
         helper.runAfterDelay(COST_TICKS + 1, () -> {
             List<Long> sorted = samples.stream().sorted().toList();
             double average = samples.stream().mapToLong(Long::longValue).average().orElse(0.0);
             double p99 = sorted.get((int) Math.min(sorted.size() - 1, Math.ceil(sorted.size() * 0.99) - 1)) / 1_000_000.0;
-            String cost = "average " + average / 1_000_000.0 + " ms, p99 " + p99 + " ms over " + samples.size() + " ticks; claims "
-                    + claims.stream().mapToLong(Long::longValue).average().orElse(0.0) / 1_000_000.0 + ", keeps "
-                    + keeps.stream().mapToLong(Long::longValue).average().orElse(0.0) / 1_000_000.0 + ", 20 paths "
-                    + paths.stream().mapToLong(Long::longValue).average().orElse(0.0) / 1_000_000.0 + ", 20 spots "
-                    + spots.stream().mapToLong(Long::longValue).average().orElse(0.0) / 1_000_000.0 + ", players " + players.size();
+            long searches = computed.stream().mapToLong(Long::longValue).sum();
+            double perTick = (double) searches / computed.size();
+            String cost = "reach computations " + searches + " over " + computed.size() + " ticks, " + perTick + " per tick; time average "
+                    + average / 1_000_000.0 + " ms, p99 " + p99 + " ms; records " + ours.size() + ", golems " + scene.golems().size();
             LOGGER.info("COURIER COST {}", cost);
-            helper.assertTrue(average < 300_000.0, "The courier's checks cost below 0.3 ms on average: " + cost);
+            // Counted, not timed: with the cache warm, a steady tick computes almost no reach. Without it, each tick computes one per golem and record.
+            helper.assertTrue(perTick <= 1.0, "The courier's checks compute at most one reach per tick once the cache is warm: " + cost);
+            // Timed only against a very generous limit, so the load of the machine cannot fail the test
+            helper.assertTrue(average < 10_000_000.0, "The courier's checks cost below 10 ms per tick on average: " + cost);
             helper.assertTrue(ours.stream().allMatch(record -> record.stage() == DeliveryRecord.Stage.WAITING_PICKUP),
                     "No record goes on its way: no courier can come");
             level.setChunkForced(room.getX() >> 4, room.getZ() >> 4, false);

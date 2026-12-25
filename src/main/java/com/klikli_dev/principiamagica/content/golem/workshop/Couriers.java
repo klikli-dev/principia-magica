@@ -243,6 +243,9 @@ public final class Couriers {
     private record ReachKey(UUID record, UUID golem) {
     }
 
+    /** How many reaches were computed from scratch: a path search, or a safe spot search, or both. See {@link #reachComputations}. */
+    private static long reachComputations;
+
     /** A reach computed at a tick, with the block places of the golem and the player then. */
     private record CachedReach(long tick, Reach reach, BlockPos golemAt, BlockPos playerAt) {
     }
@@ -328,9 +331,20 @@ public final class Couriers {
             }
         }
 
+        reachComputations++;
         Reach reach = reachOf(level, golem, player);
         REACH.put(key, new CachedReach(now, reach, golemAt, playerAt));
         return reach;
+    }
+
+    /**
+     * The work the reach cache of {@link #reachFor} saves, counted rather than timed: each computed reach is one path search or one safe spot search.
+     * A test compares the count per tick, so it does not depend on how loaded the machine is.
+     *
+     * @return the reaches computed from scratch since the server started
+     */
+    public static long reachComputations() {
+        return reachComputations;
     }
 
     /**
