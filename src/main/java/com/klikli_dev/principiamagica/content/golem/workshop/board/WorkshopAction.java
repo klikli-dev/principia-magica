@@ -58,7 +58,11 @@ public record WorkshopAction(Kind kind, Optional<UUID> order, Optional<BlockPos>
         /** Sets the fuel target of the machine at {@link #pos}: {@link #item} is the fuel and {@link #amount} its target; zero removes the target. */
         SET_MACHINE_FUEL,
         /** Sets the role of one side of the machine at {@link #pos}: {@link #index} is the side's ordinal, {@link #amount} the role's ordinal. */
-        SET_MACHINE_SIDE
+        SET_MACHINE_SIDE,
+        /** Sets the pickup chest to the linked container in {@link #pos}, or to the delivery place when {@link #pos} is empty. Owner only. */
+        SET_PICKUP,
+        /** Takes the waiting delivery record named by {@link #order}, the record's id, into the player's inventory as far as it fits. */
+        TAKE_RECORD
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkshopAction> STREAM_CODEC = StreamCodec.composite(
@@ -93,6 +97,20 @@ public record WorkshopAction(Kind kind, Optional<UUID> order, Optional<BlockPos>
      */
     public static WorkshopAction clearMachine(BlockPos machine) {
         return new WorkshopAction(Kind.CLEAR_MACHINE, Optional.empty(), Optional.of(machine), ItemStack.EMPTY, 0, 0, 0, false);
+    }
+
+    /**
+     * @return the action that sets the pickup chest, or clears it so the delivery place is used
+     */
+    public static WorkshopAction pickupChest(Optional<BlockPos> container) {
+        return new WorkshopAction(Kind.SET_PICKUP, Optional.empty(), container, ItemStack.EMPTY, 0, 0, 0, false);
+    }
+
+    /**
+     * @return the action that takes a waiting delivery record into the player's inventory
+     */
+    public static WorkshopAction takeRecord(UUID record) {
+        return new WorkshopAction(Kind.TAKE_RECORD, Optional.of(record), Optional.empty(), ItemStack.EMPTY, 0, 0, 0, false);
     }
 
     private static Kind kindOf(int id) {

@@ -1739,6 +1739,30 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_JOIN_ONE_RECORD =
             TEST_FUNCTIONS.register("to_player_complete_orders_join", () -> WorkshopToPlayerGameTests::completeOrdersOfOnePlayerJoinOneRecord);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_CHEST_TAKES =
+            TEST_FUNCTIONS.register("pickup_chest_takes_record", () -> WorkshopPickupGameTests::pickupChestTakesWaitingRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_CHEST_FULL =
+            TEST_FUNCTIONS.register("pickup_chest_full_then_room", () -> WorkshopPickupGameTests::pickupChestFullKeepsItemsThenRoom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_NO_CHEST_TAKE =
+            TEST_FUNCTIONS.register("pickup_no_chest_take", () -> WorkshopPickupGameTests::noChestTakeGivesItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_TAKE_FULL =
+            TEST_FUNCTIONS.register("pickup_take_full_inventory", () -> WorkshopPickupGameTests::takeWithFullInventoryKeepsRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_OWNER_LINKED =
+            TEST_FUNCTIONS.register("pickup_setting_owner_linked", () -> WorkshopPickupGameTests::pickupChestIsOwnerOnlyAndLinked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_CANCEL_STORAGE =
+            TEST_FUNCTIONS.register("pickup_cancel_to_storage", () -> WorkshopPickupGameTests::cancelReturnsCollectedToStorage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_CANCEL_NO_ROOM =
+            TEST_FUNCTIONS.register("pickup_cancel_no_room_waits", () -> WorkshopPickupGameTests::cancelKeepsWhatHasNoRoomAsWaiting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_BOARD_BROKEN =
+            TEST_FUNCTIONS.register("pickup_board_broken_keeps", () -> WorkshopPickupGameTests::boardBrokenKeepsRecord);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
             TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerOrder);
 
@@ -3946,6 +3970,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TO_PLAYER_NOT_CRAFTED, environment, structure, 500, 0);
         registerTest(event, TO_PLAYER_WAITS_FOR_PICKUP, environment, structure, 500, 0);
         registerTest(event, TO_PLAYER_JOIN_ONE_RECORD, environment, structure, 1200, 0);
+        registerTest(event, PICKUP_CHEST_TAKES, environment, structure, 300, 0);
+        registerTest(event, PICKUP_CHEST_FULL, environment, structure, 300, 0);
+        registerTest(event, PICKUP_NO_CHEST_TAKE, environment, structure, 200, 0);
+        registerTest(event, PICKUP_TAKE_FULL, environment, structure, 200, 0);
+        registerTest(event, PICKUP_OWNER_LINKED, environment, structure, 200, 0);
+        registerTest(event, PICKUP_CANCEL_STORAGE, environment, structure, 200, 0);
+        registerTest(event, PICKUP_CANCEL_NO_ROOM, environment, structure, 200, 0);
+        registerTest(event, PICKUP_BOARD_BROKEN, environment, structure, 200, 0);
         registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);

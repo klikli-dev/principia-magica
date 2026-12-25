@@ -4,10 +4,22 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -106,12 +118,14 @@ public final class DeliveryRecords {
      */
     public static void collected(ServerLevel level, UUID order) {
         Workshops data = Workshops.of(level);
-        Optional<DeliveryRecord> found = data.collectingOf(order);
-        if (found.isEmpty()) {
-            return;
-        }
+        data.collectingOf(order).ifPresent(record -> complete(data, record));
+    }
 
-        DeliveryRecord record = found.get();
+    /**
+     * Makes the record complete: it joins the player's waiting record of the workshop as far as it fits, and the rest stays in its own record, in
+     * the {@link #nextStage()}. A record that is left empty is removed.
+     */
+    private static void complete(Workshops data, DeliveryRecord record) {
         DeliveryRecord.Stage next = nextStage();
         Optional<DeliveryRecord> waiting = data.waitingOf(record.workshop(), record.player());
         if (waiting.isEmpty()) {
@@ -139,6 +153,153 @@ public final class DeliveryRecords {
         } else {
             data.putRecord(record);
         }
+    }
+
+    /**
+     * Cancels the collecting record of an order: the items it holds go back to the workshop's storage, as far as the containers have room. What has
+     * no room is complete, as if the order had finished: it joins the waiting record or waits in its own, see {@link #collected}.
+     *
+     * @param level    the level the workshop is saved in
+     * @param workshop the workshop of the order
+     * @param order    the order that is cancelled
+     */
+    public static void cancelled(ServerLevel level, Workshop workshop, UUID order) {
+        Workshops data = Workshops.of(level);
+        Optional<DeliveryRecord> found = data.collectingOf(order);
+        if (found.isEmpty()) {
+            return;
+        }
+
+        List<StorageContainer> storage = loadedStorage(level, workshop);
+        List<ItemStack> left = new ArrayList<>();
+        for (ItemStack stack : found.get().stacks()) {
+            int moved = CraftPlanning.returnToStorage(level, storage, stack);
+            if (moved < stack.getCount()) {
+                left.add(stack.copyWithCount(stack.getCount() - moved));
+            }
+        }
+        complete(data, found.get().withStacks(left));
+    }
+
+    /**
+     * @return the loaded containers of the workshop's storage, as seen by the first loaded golem with storage. Empty if none is loaded.
+     */
+    private static List<StorageContainer> loadedStorage(ServerLevel level, Workshop workshop) {
+        WorkshopLookups lookups = new WorkshopLookups(level);
+        for (GolemEntity golem : OrderAccounting.craftingGolems(level, workshop)) {
+            Optional<StorageIndex> storage = lookups.storageOf(golem);
+            if (storage.isPresent()) {
+                return storage.get().linked().stream().filter(container -> level.isLoaded(container.pos())).toList();
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * The pickup chest of the workshop: its setting, or the delivery place when none is set. Empty if neither is set.
+     */
+    public static Optional<BlockPos> pickupOf(Workshop workshop) {
+        return workshop.settings().pickup().or(() -> workshop.settings().delivery());
+    }
+
+    /**
+     * Empties the complete records of the workshop into its pickup chest, as far as the chest has room, in one transaction per stack. A record that is
+     * empty leaves. Nothing moves while the chest's chunk is not loaded, or when the workshop has no pickup chest.
+     *
+     * @return the complete records that still hold items after this pass: the items of these wait in their record
+     */
+    public static List<DeliveryRecord> emptyIntoPickup(ServerLevel level, Workshop workshop) {
+        Workshops data = Workshops.of(level);
+        List<DeliveryRecord> waiting = data.records().stream()
+                .filter(record -> record.workshop().equals(workshop.id()) && record.stage() == DeliveryRecord.Stage.WAITING_PICKUP)
+                .toList();
+        if (waiting.isEmpty()) {
+            return List.of();
+        }
+
+        Optional<ResourceHandler<ItemResource>> chest = pickupHandler(level, workshop);
+        List<DeliveryRecord> left = new ArrayList<>();
+        for (DeliveryRecord record : waiting) {
+            List<ItemStack> stacks = new ArrayList<>();
+            for (ItemStack stack : record.stacks()) {
+                int inserted = chest.map(handler -> insert(handler, stack)).orElse(0);
+                if (stack.getCount() > inserted) {
+                    stacks.add(stack.copyWithCount(stack.getCount() - inserted));
+                }
+            }
+
+            DeliveryRecord kept = record.withStacks(stacks);
+            keepOrRemove(data, kept);
+            if (!stacks.isEmpty()) {
+                left.add(kept);
+            }
+        }
+        return List.copyOf(left);
+    }
+
+    /**
+     * @return the item handler of the pickup chest, if the chest is linked to the workshop and its chunk is loaded
+     */
+    private static Optional<ResourceHandler<ItemResource>> pickupHandler(ServerLevel level, Workshop workshop) {
+        Optional<BlockPos> pickup = pickupOf(workshop);
+        if (pickup.isEmpty()) {
+            return Optional.empty();
+        }
+
+        BlockPos key = WorkshopDelivery.keyOf(level, pickup.get());
+        return WorkshopDelivery.links(level, workshop).stream()
+                .filter(link -> WorkshopDelivery.keyOf(level, link.pos()).equals(key) && level.isLoaded(link.pos()))
+                .findFirst()
+                .flatMap(link -> handlerOf(level, link));
+    }
+
+    private static Optional<ResourceHandler<ItemResource>> handlerOf(ServerLevel level, ContainerLink link) {
+        return Optional.ofNullable(level.getCapability(Capabilities.Item.BLOCK, link.pos(), link.side()));
+    }
+
+    /**
+     * Inserts as much of the stack as the handler takes, in one transaction.
+     *
+     * @return how many items went in
+     */
+    private static int insert(ResourceHandler<ItemResource> handler, ItemStack stack) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            int inserted = handler.insert(ItemResource.of(stack), stack.getCount(), transaction);
+            if (inserted > 0) {
+                transaction.commit();
+            }
+            return inserted;
+        }
+    }
+
+    /**
+     * Ticks of the server: every {@link #PICKUP_TICKS}, each loaded workshop's complete records are emptied into its pickup chest.
+     */
+    public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        for (Workshop workshop : Workshops.of(server.overworld()).all()) {
+            if (!dueAt(server.getTickCount(), workshop.id())) {
+                continue;
+            }
+
+            ServerLevel level = CraftableCounts.levelOf(server, workshop);
+            if (level != null) {
+                emptyIntoPickup(level, workshop);
+            }
+        }
+    }
+
+    /**
+     * How often the complete records are checked, in ticks: every half second, spread over the workshops by their offset.
+     */
+    public static final int PICKUP_TICKS = 10;
+
+    /**
+     * @return whether the workshop's records are checked at the tick: once in each period of {@link #PICKUP_TICKS}, offset by the workshop
+     */
+    static boolean dueAt(long tick, UUID workshop) {
+        long offset = Math.floorMod(workshop.hashCode(), PICKUP_TICKS);
+        return Math.floorMod(tick + offset, (long) PICKUP_TICKS) == 0;
     }
 
     /**

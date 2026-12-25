@@ -8,6 +8,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
@@ -31,6 +33,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 
 /**
@@ -79,7 +82,11 @@ public final class WorkshopBoardActions {
         /** The player carries no portable order board bound to this board. Nothing changed. */
         NOT_CARRIED,
         /** The player is in another dimension than the board the portable board is bound to. Nothing changed. */
-        OTHER_DIMENSION
+        OTHER_DIMENSION,
+        /** The inventory has no room for any item of the record, which stays where it is. Nothing changed. */
+        NO_ROOM,
+        /** The record belongs to another player, and the player is not the workshop's owner. Nothing changed. */
+        NOT_YOURS
     }
 
     private WorkshopBoardActions() {
@@ -148,6 +155,8 @@ public final class WorkshopBoardActions {
             case SET_MACHINE_FUEL -> machineFuel(player, level, workshop, action);
             case SET_MACHINE_SIDE -> machineSide(player, level, workshop, action);
             case CLEAR_MACHINE -> clearMachine(player, level, workshop, action);
+            case SET_PICKUP -> pickup(player, level, workshop, action);
+            case TAKE_RECORD -> takeRecord(player, level, action);
         };
     }
 
@@ -230,6 +239,46 @@ public final class WorkshopBoardActions {
 
         Workshops.of(level).update(workshop.id(), current -> current.withSettings(current.settings().withFavourite(action.item(), action.flag())));
         return Outcome.DONE;
+    }
+
+    /**
+     * Sets the pickup chest: a linked container of the workshop, or the delivery place when the action names none. Only the workshop's owner may.
+     */
+    private static Outcome pickup(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {
+        if (!isOwner(player, workshop)) {
+            return Outcome.NOT_OWNER;
+        }
+
+        if (!WorkshopDelivery.valid(level, workshop, action.pos())) {
+            return Outcome.BAD_TARGET;
+        }
+
+        Workshops.of(level).update(workshop.id(), current -> current.withSettings(current.settings().withPickup(action.pos())));
+        return Outcome.DONE;
+    }
+
+    /**
+     * Takes a waiting record into the player's inventory, as far as it fits. Only a record that waits for pickup can be taken, and only by the
+     * record's player or the owner of its workshop.
+     */
+    private static Outcome takeRecord(ServerPlayer player, ServerLevel level, WorkshopAction action) {
+        if (action.order().isEmpty()) {
+            return Outcome.NOT_FOUND;
+        }
+
+        UUID record = action.order().get();
+        Optional<DeliveryRecord> found = Workshops.of(level).record(record);
+        if (found.isEmpty() || found.get().stage() != DeliveryRecord.Stage.WAITING_PICKUP) {
+            return Outcome.NOT_FOUND;
+        }
+
+        return switch (DeliveryRecords.handOver(level, player, record)) {
+            case GIVEN_ALL, GIVEN_PART -> Outcome.DONE;
+            case NOTHING_FITS -> Outcome.NO_ROOM;
+            case NOT_YOURS -> Outcome.NOT_YOURS;
+            case UNAVAILABLE -> Outcome.NOT_ALLOWED;
+            case GONE -> Outcome.NOT_FOUND;
+        };
     }
 
     private static Outcome delivery(ServerPlayer player, ServerLevel level, Workshop workshop, WorkshopAction action) {

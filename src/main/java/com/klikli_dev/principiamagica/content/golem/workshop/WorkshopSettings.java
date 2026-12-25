@@ -21,15 +21,17 @@ import java.util.Optional;
  * @param delivery      the linked container orders deliver to, see {@link Order#target()}; empty for the place the storage rules choose
  * @param ordersFirst   whether golems take orders before the stock targets of the containers
  * @param favourites    the items the player pinned on the order screen, one-item stacks with their components, in the order they were pinned
+ * @param pickup        the linked container the complete delivery records of the workshop empty into, see {@link DeliveryRecords}; empty for the
+ *                      delivery place, and the records wait for pickup where they are if the workshop has none
  */
-public record WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst, List<ItemStack> favourites) {
+public record WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst, List<ItemStack> favourites, Optional<BlockPos> pickup) {
 
     /**
      * The most favourites a workshop keeps. Bounds the saved form.
      */
     public static final int MAX_FAVOURITES = 64;
 
-    public static final WorkshopSettings DEFAULT = new WorkshopSettings(Optional.empty(), true, List.of());
+    public static final WorkshopSettings DEFAULT = new WorkshopSettings(Optional.empty(), true, List.of(), Optional.empty());
 
     /**
      * A favourite is saved with its components, so two results of one item with different components are two favourites.
@@ -41,12 +43,21 @@ public record WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst,
                     .validate(items -> items.size() > MAX_FAVOURITES
                             ? DataResult.error(() -> "Too many favourites")
                             : DataResult.success(items))
-                    .optionalFieldOf("favourites", List.of()).forGetter(WorkshopSettings::favourites)
+                    .optionalFieldOf("favourites", List.of()).forGetter(WorkshopSettings::favourites),
+            BlockPos.CODEC.optionalFieldOf("pickup").forGetter(WorkshopSettings::pickup)
     ).apply(instance, WorkshopSettings::new));
+
+    /**
+     * The settings before the pickup chest existed: none is set.
+     */
+    public WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst, List<ItemStack> favourites) {
+        this(delivery, ordersFirst, favourites, Optional.empty());
+    }
 
     public WorkshopSettings {
         delivery = delivery == null ? Optional.empty() : delivery;
         favourites = List.copyOf(favourites == null ? List.of() : favourites);
+        pickup = pickup == null ? Optional.empty() : pickup;
     }
 
     /**
@@ -61,7 +72,8 @@ public record WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst,
         if (!(other instanceof WorkshopSettings that)) {
             return false;
         }
-        if (this.ordersFirst != that.ordersFirst || !this.delivery.equals(that.delivery) || this.favourites.size() != that.favourites.size()) {
+        if (this.ordersFirst != that.ordersFirst || !this.delivery.equals(that.delivery) || !this.pickup.equals(that.pickup)
+                || this.favourites.size() != that.favourites.size()) {
             return false;
         }
         for (int i = 0; i < this.favourites.size(); i++) {
@@ -76,21 +88,28 @@ public record WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst,
 
     @Override
     public int hashCode() {
-        return this.delivery.hashCode() * 31 + Boolean.hashCode(this.ordersFirst) * 17 + this.favourites.size();
+        return this.delivery.hashCode() * 31 + Boolean.hashCode(this.ordersFirst) * 17 + this.favourites.size() + this.pickup.hashCode();
     }
 
     /**
      * @return the settings with the delivery container set, or cleared for the storage rules
      */
     public WorkshopSettings withDelivery(Optional<BlockPos> newDelivery) {
-        return new WorkshopSettings(newDelivery, this.ordersFirst, this.favourites);
+        return new WorkshopSettings(newDelivery, this.ordersFirst, this.favourites, this.pickup);
+    }
+
+    /**
+     * @return the settings with the pickup container set, or cleared for the delivery place
+     */
+    public WorkshopSettings withPickup(Optional<BlockPos> newPickup) {
+        return new WorkshopSettings(this.delivery, this.ordersFirst, this.favourites, newPickup);
     }
 
     /**
      * @return the settings with the priority of orders set
      */
     public WorkshopSettings withOrdersFirst(boolean newOrdersFirst) {
-        return new WorkshopSettings(this.delivery, newOrdersFirst, this.favourites);
+        return new WorkshopSettings(this.delivery, newOrdersFirst, this.favourites, this.pickup);
     }
 
     /**
@@ -104,7 +123,7 @@ public record WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst,
         if (favourite && updated.size() < MAX_FAVOURITES) {
             updated.add(kind);
         }
-        return new WorkshopSettings(this.delivery, this.ordersFirst, updated);
+        return new WorkshopSettings(this.delivery, this.ordersFirst, updated, this.pickup);
     }
 
     /**

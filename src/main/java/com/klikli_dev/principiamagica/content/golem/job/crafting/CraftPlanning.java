@@ -842,6 +842,39 @@ public final class CraftPlanning {
     }
 
     /**
+     * Puts a stack back into storage: as far as the containers have room, each part into the best home that takes it, see {@link #returnTier}. Used
+     * for the items of a cancelled order, which go back to storage. Each insert is one transaction, and nothing is added past a container's room.
+     *
+     * @return how many items went into the containers
+     */
+    public static int returnToStorage(ServerLevel level, List<StorageContainer> containers, ItemStack stack) {
+        int moved = 0;
+        ItemStack left = stack.copy();
+        while (!left.isEmpty()) {
+            int tier = bestReturnTier(level, containers, left);
+            if (tier == NO_TIER) {
+                break;
+            }
+
+            ItemStack part = left;
+            StorageContainer home = containers.stream().filter(container -> returnTier(level, container, part) == tier).findFirst().orElseThrow();
+            int inserted;
+            try (Transaction transaction = Transaction.openRoot()) {
+                inserted = home.handler().insert(ItemResource.of(left), left.getCount(), transaction);
+                if (inserted > 0) {
+                    transaction.commit();
+                }
+            }
+            if (inserted <= 0) {
+                break;
+            }
+            moved += inserted;
+            left = left.copyWithCount(left.getCount() - inserted);
+        }
+        return moved;
+    }
+
+    /**
      * Puts the pouch's stacks that the wanted predicate picks into the container, as far as it has room. Nothing else moves.
      *
      * @return how many items went into the container

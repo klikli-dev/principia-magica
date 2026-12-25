@@ -134,6 +134,8 @@ public final class WorkshopOrders {
      * Cancels an order: it leaves the priority list, and the golems working on it end their runs at once. Their results go back to storage.
      */
     public static void cancel(ServerLevel level, UUID workshop, UUID order) {
+        // The items collected for the order go back to storage first, see DeliveryRecords.cancelled
+        Workshops.of(level).get(workshop).ifPresent(current -> DeliveryRecords.cancelled(level, current, order));
         Workshops.of(level).update(workshop, current -> current.removeOrder(order));
         Workshops.of(level).get(workshop).ifPresent(current -> endRunsOf(level, current));
     }
