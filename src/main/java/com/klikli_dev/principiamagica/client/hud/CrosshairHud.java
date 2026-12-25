@@ -29,6 +29,11 @@ public class CrosshairHud {
     private static final int OFFSET_Y = 6;
     private static final int GAP = 3;
 
+    /**
+     * The widest a panel may be, in GUI pixels: a longer hint wraps at this width, so it reads without a wide line at any GUI scale.
+     */
+    private static final int MAX_WIDTH = 200;
+
     public void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(PrincipiaMagica.loc("crosshair_hud"), this::render);
     }
@@ -43,7 +48,7 @@ public class CrosshairHud {
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int anchorX = screenWidth / 2 + OFFSET_X;
         int anchorY = minecraft.getWindow().getGuiScaledHeight() / 2 + OFFSET_Y;
-        int maxWidth = screenWidth - 2 * InfoPanel.EDGE_MARGIN;
+        int maxWidth = Math.min(MAX_WIDTH, screenWidth - 2 * InfoPanel.EDGE_MARGIN);
 
         InfoPanel.Layout block = InfoPanel.layout(font, LibationHud.rows(minecraft, deltaTracker), maxWidth);
         List<InfoPanel.Layout> tools = new ArrayList<>();
