@@ -37,5 +37,10 @@ public class OrderBoardJadeProvider implements IBlockComponentProvider {
 
         tooltip.add(Component.translatable("jade.principiamagica.order_board.open", data.getIntOr(OrderBoardJadeDataProvider.OPEN, 0)));
         tooltip.add(Component.translatable("jade.principiamagica.order_board.golems", data.getIntOr(OrderBoardJadeDataProvider.GOLEMS, 0)));
+        int machines = data.getIntOr(OrderBoardJadeDataProvider.MACHINES, 0);
+        if (machines > 0) {
+            tooltip.add(Component.translatable("jade.principiamagica.order_board.machines", machines,
+                    data.getIntOr(OrderBoardJadeDataProvider.MAKING, 0), data.getIntOr(OrderBoardJadeDataProvider.STUCK, 0)));
+        }
     }
 }

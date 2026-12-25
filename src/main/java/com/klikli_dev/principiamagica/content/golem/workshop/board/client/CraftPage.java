@@ -210,7 +210,9 @@ final class CraftPage extends BoardPage {
         });
 
         boolean missing = rows.stream().anyMatch(row -> row.missing() > 0);
-        if (missing) {
+        if (!preview.machine().isEmpty() && !preview.marked()) {
+            this.waits(Component.translatable("gui.principiamagica.workshop.board.preview.machine_unmarked", preview.machine().getHoverName()));
+        } else if (missing) {
             this.waits(Component.translatable("gui.principiamagica.workshop.board.preview.missing_wait"));
         }
     }
