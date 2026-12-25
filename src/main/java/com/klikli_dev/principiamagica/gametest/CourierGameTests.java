@@ -490,13 +490,48 @@ public class CourierGameTests {
                 helper.assertTrue(courier[0] != null, "The double stood by the player");
                 Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
                 helper.assertTrue(record.isPresent() && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP && record.get().courier().isEmpty(),
-                        "After ten seconds the record waits for pickup with no courier");
+                        "After the double's life the record waits for pickup with no courier");
                 helper.assertTrue(record.isPresent() && record.get().count() == 4, "The record keeps its four torches");
                 helper.assertTrue(!golem.isCourierHidden(), "The golem shows again");
                 helper.assertTrue(courier[0].isRemoved(), "The double is gone");
                 clearFarFloor(level, owner);
                 helper.succeed();
             }
+        });
+    }
+
+    /**
+     * The inventory is full when the double first gives, and gets room between the first hand over and the retry. The double stands until the retry,
+     * which gives the four torches: its life covers the appear, the wait and the retry.
+     */
+    public static void courierFarRetryWithinLifeHandsOver(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        farFromGolem(owner);
+        fillInventory(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        long[] hiddenAt = {-1};
+        boolean[] roomMade = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (hiddenAt[0] < 0 && golem.isCourierHidden()) {
+                hiddenAt[0] = tick;
+            }
+            // The room comes after the first hand over, and before the retry, which is twenty ticks of appear and two hundred of wait after the start
+            if (hiddenAt[0] >= 0 && !roomMade[0] && tick >= hiddenAt[0] + 100) {
+                roomMade[0] = true;
+                owner.getInventory().setItem(0, ItemStack.EMPTY);
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(roomMade[0], "The room came while the double still stood");
+            helper.assertTrue(heldTorches(owner) == 4, "The retry hands over the four torches: " + heldTorches(owner));
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
+            clearFarFloor(level, owner);
+            helper.succeed();
         });
     }
 

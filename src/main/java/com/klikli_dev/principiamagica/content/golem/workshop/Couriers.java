@@ -79,9 +79,10 @@ public final class Couriers {
     public static final int APPEAR_TICKS = 20;
 
     /**
-     * How long a far double stands at all, counted from the start of the run: ten seconds. Then the record falls back to pickup.
+     * How long a far double stands at all, counted from the start of the run: its appear, the wait for room, and the retry after it, with a margin.
+     * Then the record falls back to pickup.
      */
-    public static final int DOUBLE_LIFE_TICKS = 200;
+    public static final int DOUBLE_LIFE_TICKS = APPEAR_TICKS + 2 * ROOM_WAIT_TICKS + 10;
 
     /**
      * How far the player may move from their double before the run ends, and the record waits again.
