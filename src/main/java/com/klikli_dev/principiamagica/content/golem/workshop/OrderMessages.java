@@ -70,25 +70,35 @@ public final class OrderMessages {
      * @param result the item, a stack of one
      * @param amount how many the order asks for
      * @param state  the state it is stuck in, or {@link OrderAccounting.State#FINISHED} for a done order
+     * @param missing for a wait for ingredients, the first ingredient the workshop lacks, a stack of one; empty otherwise
+     * @param missingAmount how many of {@code missing} are lacking
      */
-    public record Event(Kind kind, UUID placer, UUID order, ItemStack result, int amount, OrderAccounting.State state) {
+    public record Event(Kind kind, UUID placer, UUID order, ItemStack result, int amount, OrderAccounting.State state, ItemStack missing,
+                        int missingAmount) {
     }
 
     /**
-     * An open order and its current state, as the check sees it.
+     * An open order and its state now, as the check sees it.
      *
-     * @param order the order
-     * @param state its state now
+     * @param order         the order
+     * @param state         its state now
+     * @param missing       for a wait for ingredients, the first ingredient the workshop lacks, a stack of one; empty otherwise
+     * @param missingAmount how many of {@code missing} are lacking
      */
-    public record Seen(Order order, OrderAccounting.State state) {
+    public record Seen(Order order, OrderAccounting.State state, ItemStack missing, int missingAmount) {
+        public Seen(Order order, OrderAccounting.State state) {
+            this(order, state, ItemStack.EMPTY, 0);
+        }
     }
 
     /**
-     * @return whether a state means the order is stuck: it needs the player, rather than waiting for a golem, an ingredient or a machine
+     * @return whether a state means the order is stuck, and its report is due once the state held: it needs the player, or it waits for an ingredient
+     * the workshop lacks, rather than for a golem, a machine or a free slot that comes by itself
      */
     public static boolean stuck(OrderAccounting.State state) {
         return switch (state) {
-            case NO_GOLEM, NO_STORAGE, NO_RECIPE, NO_TARGET, NO_ACCEPTOR, UNREACHABLE, NO_ROOM, NO_MACHINE, MACHINE_STUCK, WAITING_FUEL -> true;
+            case NO_GOLEM, NO_STORAGE, NO_RECIPE, NO_TARGET, NO_ACCEPTOR, UNREACHABLE, NO_ROOM, NO_MACHINE, MACHINE_STUCK, WAITING_FUEL,
+                 WAITING_INGREDIENTS -> true;
             default -> false;
         };
     }
@@ -143,7 +153,8 @@ public final class OrderMessages {
                     track = new Track(seen.state(), now, track.reported(), track.placer(), track.result(), track.amount());
                 }
                 if (stuck(track.state()) && now - track.since() >= HOLD_TICKS && track.reported().add(track.state())) {
-                    events.add(new Event(Kind.STUCK, track.placer(), order.id(), track.result(), track.amount(), track.state()));
+                    events.add(new Event(Kind.STUCK, track.placer(), order.id(), track.result(), track.amount(), track.state(), seen.missing(),
+                            seen.missingAmount()));
                 }
                 known.put(order.id(), track);
             }
@@ -182,7 +193,7 @@ public final class OrderMessages {
             if (enabled) {
                 Order order = finished.order();
                 deliver(server, new Event(Kind.DONE, order.placedBy().orElseThrow(), order.id(), order.result(), order.amount(),
-                        OrderAccounting.State.FINISHED));
+                        OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0));
             }
         }
 
@@ -200,12 +211,27 @@ public final class OrderMessages {
             }
 
             WorkshopLookups lookups = new WorkshopLookups(level);
-            List<Seen> open = workshop.orders().stream().limit(WorkshopSnapshot.MAX_ACTIVE)
-                    .map(order -> new Seen(order, OrderAccounting.stateOf(lookups, workshop, order))).toList();
+            List<Seen> open = workshop.orders().stream().limit(WorkshopSnapshot.MAX_ACTIVE).map(order -> seen(lookups, workshop, order)).toList();
             for (Event message : TRACKER.observe(level.getGameTime(), workshop.id(), open)) {
                 deliver(server, message);
             }
         }
+    }
+
+    /**
+     * An open order with its state now, and for a wait for ingredients the first ingredient the workshop lacks.
+     */
+    private static Seen seen(WorkshopLookups lookups, Workshop workshop, Order order) {
+        OrderAccounting.State state = OrderAccounting.stateOf(lookups, workshop, order);
+        if (state != OrderAccounting.State.WAITING_INGREDIENTS) {
+            return new Seen(order, state);
+        }
+
+        var missing = OrderAccounting.missing(lookups, workshop, order);
+        if (missing.isEmpty()) {
+            return new Seen(order, state);
+        }
+        return new Seen(order, state, missing.get(0).example().copyWithCount(1), missing.get(0).missing());
     }
 
     /**
@@ -229,6 +255,9 @@ public final class OrderMessages {
         Component item = message.result().getHoverName();
         if (message.kind() == Kind.DONE) {
             return Component.translatable("message.principiamagica.workshop.notice.done", item, message.amount());
+        }
+        if (message.state() == OrderAccounting.State.WAITING_INGREDIENTS && !message.missing().isEmpty()) {
+            return Component.translatable("message.principiamagica.workshop.notice.missing", item, message.missing().getHoverName(), message.missingAmount());
         }
         return Component.translatable("message.principiamagica.workshop.notice.stuck", item, Component.translatable(OrderAccounting.reasonKey(message.state())));
     }

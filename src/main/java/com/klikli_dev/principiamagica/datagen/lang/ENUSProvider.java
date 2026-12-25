@@ -410,6 +410,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.refused.other_dimension", "The board is in another dimension.");
         this.add("message.principiamagica.workshop.notice.done", "Your order of %s (%s) is done.");
         this.add("message.principiamagica.workshop.notice.stuck", "Your order of %s is stuck: %s");
+        this.add("message.principiamagica.workshop.notice.missing", "Your order of %s is waiting for %s: %s more are missing.");
         this.add("message.principiamagica.workshop.notice.away", "While you were away: %s orders finished, %s got stuck.");
         this.add("gui.principiamagica.workshop.board.jei.cannot_make", "The workshop cannot make %s.");
         this.add("gui.principiamagica.workshop.board.asleep", "Asleep: part of it is not loaded.");

@@ -82,6 +82,23 @@ public class WorkshopMessageGameTests {
     }
 
     /**
+     * An order waiting for ingredients is reported once its wait held, and the report names the first missing ingredient and how many are missing.
+     */
+    public static void waitingForIngredientsNamesTheMissing(GameTestHelper helper) {
+        OrderMessages.Tracker tracker = new OrderMessages.Tracker();
+        Order order = order(new UUID(1, 9), Optional.of(PLACER));
+        List<OrderMessages.Seen> waiting = List.of(new OrderMessages.Seen(order, OrderAccounting.State.WAITING_INGREDIENTS,
+                new ItemStack(Items.STICK), 3));
+        tracker.observe(0L, WORKSHOP, waiting);
+        List<OrderMessages.Event> events = tracker.observe(600L, WORKSHOP, waiting);
+        helper.assertTrue(events.size() == 1 && events.get(0).state() == OrderAccounting.State.WAITING_INGREDIENTS,
+                "A wait for ingredients is reported once it held");
+        helper.assertTrue(events.get(0).missing().is(Items.STICK) && events.get(0).missingAmount() == 3,
+                "The report names the first missing ingredient and how many are missing");
+        helper.succeed();
+    }
+
+    /**
      * An order that goes back and forth between two stuck states reports each state once for the order, not once per visit: a state that came back
      * after another one does not report again.
      */
