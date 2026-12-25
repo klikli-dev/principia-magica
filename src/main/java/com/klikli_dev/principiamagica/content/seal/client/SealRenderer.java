@@ -4,11 +4,10 @@
 
 package com.klikli_dev.principiamagica.content.seal.client;
 
+import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.FlatItems;
-import com.klikli_dev.principiamagica.content.libation.client.LibationGeometry;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -17,7 +16,11 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -28,26 +31,6 @@ import java.util.List;
  * in the seal's model, which is authored for north, and the facing turns them with the model.
  */
 public class SealRenderer implements BlockEntityRenderer<SealBlockEntity, SealRenderState> {
-
-    /**
-     * The edge of an icon, in model pixels (sixteen to a block).
-     */
-    private static final float ICON_SIZE = 3.5F;
-    /**
-     * The height of the icons, in model pixels.
-     */
-    private static final float ICON_Y = 8.75F;
-    /**
-     * The depth of the icons: just in front of the recess floor at z 15.5, in model pixels.
-     */
-    private static final float ICON_Z = 15.45F;
-    private static final float LEFT_X = 10.0F;
-    private static final float RIGHT_X = 6.0F;
-    private static final float SINGLE_X = 8.0F;
-    /**
-     * A generated item is drawn at half a block in its fixed display, so the scale is twice the edge in blocks.
-     */
-    private static final float ICON_SCALE = 2.0F * ICON_SIZE / 16.0F;
 
     private final ItemModelResolver itemModelResolver;
 
@@ -64,7 +47,10 @@ public class SealRenderer implements BlockEntityRenderer<SealBlockEntity, SealRe
     public void extractRenderState(SealBlockEntity blockEntity, SealRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facing = blockEntity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        state.items = FlatItems.extract(this.itemModelResolver, blockEntity.getLevel(), blockEntity.display().icons(), blockEntity.getBlockPos());
+        // The icons are drawn as in the inventory, so they use the GUI display. The phial's shift grid is off for them: it is for the GUI only.
+        BlockPos pos = blockEntity.getBlockPos();
+        List<ItemStack> icons = blockEntity.display().icons();
+        state.items = ClayPhialRenderer.withoutShiftView(() -> FlatItems.extract(this.itemModelResolver, blockEntity.getLevel(), icons, pos, ItemDisplayContext.GUI));
     }
 
     @Override
@@ -76,13 +62,11 @@ public class SealRenderer implements BlockEntityRenderer<SealBlockEntity, SealRe
                 continue;
             }
 
-            float x = items.size() == 1 ? SINGLE_X : (index == 0 ? LEFT_X : RIGHT_X);
+            AABB footprint = item.getModelBoundingBox();
+            float scale = SealIcons.scale((float) Math.max(footprint.getXsize(), footprint.getYsize()));
+            float x = SealIcons.iconX(items.size(), index);
             poseStack.pushPose();
-            LibationGeometry.applyFacing(poseStack, state.facing);
-            poseStack.translate(x / 16.0F, ICON_Y / 16.0F, ICON_Z / 16.0F);
-            // A generated item faces +Z, the seal's outside is -Z in the model's frame, so the icon turns to face out.
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-            poseStack.scale(ICON_SCALE, ICON_SCALE, ICON_SCALE);
+            SealIcons.place(poseStack, state.facing, x, SealIcons.ICON_Y, SealIcons.ICON_Z, scale);
             item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
         }

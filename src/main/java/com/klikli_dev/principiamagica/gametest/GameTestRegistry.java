@@ -385,6 +385,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEMS_DENY_ADMITS_ONLY_LISTED =
             TEST_FUNCTIONS.register("seal_items_deny_admits_only_listed", () -> SealBlockGameTests::sealItemsDenyAdmitsOnlyListed);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICONS_ARE_FLAT_AND_FACE_OUT_ON_EVERY_FACING =
+            TEST_FUNCTIONS.register("seal_icons_are_flat_and_face_out_on_every_facing", () -> SealIconGameTests::sealIconsAreFlatAndFaceOutOnEveryFacing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICONS_SIT_IN_THE_RECESS =
+            TEST_FUNCTIONS.register("seal_icons_sit_in_the_recess", () -> SealIconGameTests::sealIconsSitInTheRecess);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE =
             TEST_FUNCTIONS.register("seal_chooser_message_is_drawn_alone", () -> SealDisplayGameTests::sealChooserMessageIsDrawnAlone);
 
@@ -2926,6 +2932,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_CHOOSER_MATCHING_FILLS_AND_ENDS, environment, structure, 100, 0);
         registerTest(event, SEAL_CHOOSER_MESSAGE_FOLLOWS_THE_MATCHES, environment, structure, 100, 0);
         registerTest(event, SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE, environment, structure, 100, 0);
+        registerTest(event, SEAL_ICONS_ARE_FLAT_AND_FACE_OUT_ON_EVERY_FACING, environment, structure, 100, 0);
+        registerTest(event, SEAL_ICONS_SIT_IN_THE_RECESS, environment, structure, 100, 0);
         registerTest(event, SEAL_KEY_ROUTING_KEEPS_TYPING_IN_THE_SEARCH, environment, structure, 100, 0);
         registerTest(event, SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS, environment, structure, 200, 0);

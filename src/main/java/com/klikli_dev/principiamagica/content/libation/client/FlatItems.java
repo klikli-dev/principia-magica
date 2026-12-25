@@ -27,11 +27,18 @@ public final class FlatItems {
     }
 
     public static List<ItemStackRenderState> extract(ItemModelResolver itemModelResolver, Level level, List<ItemStack> stacks, BlockPos pos) {
+        return extract(itemModelResolver, level, stacks, pos, ItemDisplayContext.FIXED);
+    }
+
+    /**
+     * Resolves the stacks in the given display context. The seal draws its icons in the GUI context, the others use the fixed one.
+     */
+    public static List<ItemStackRenderState> extract(ItemModelResolver itemModelResolver, Level level, List<ItemStack> stacks, BlockPos pos, ItemDisplayContext displayContext) {
         int seed = (int) pos.asLong();
         List<ItemStackRenderState> states = new ArrayList<>(stacks.size());
         for (int slot = 0; slot < stacks.size(); slot++) {
             ItemStackRenderState itemState = new ItemStackRenderState();
-            itemModelResolver.updateForTopItem(itemState, stacks.get(slot), ItemDisplayContext.FIXED, level, null, seed + slot);
+            itemModelResolver.updateForTopItem(itemState, stacks.get(slot), displayContext, level, null, seed + slot);
             states.add(itemState);
         }
         return states;

@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Draws a fired clay phial, modelled on the alchemical derivative renderer of Theurgy.
@@ -59,6 +60,25 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     }
 
     private static final float PIXEL = 1f / 16f;
+
+    /**
+     * Whether the shift grid is off on this thread. A seal resolves its icons in the GUI display, which enables the grid, but the grid must not
+     * show on a seal in the world, so the seal resolves them with the grid off. The inventory is not affected.
+     */
+    private static final ThreadLocal<Boolean> SHIFT_VIEW_OFF = ThreadLocal.withInitial(() -> false);
+
+    /**
+     * Runs the action with the shift grid off for every phial extracted on this thread, and restores the previous state afterwards.
+     */
+    public static <T> T withoutShiftView(Supplier<T> action) {
+        boolean previous = SHIFT_VIEW_OFF.get();
+        SHIFT_VIEW_OFF.set(true);
+        try {
+            return action.get();
+        } finally {
+            SHIFT_VIEW_OFF.set(previous);
+        }
+    }
 
     /**
      * The cream label on the belly of the labeled body, in canvas pixels: columns {@link #LABEL_LEFT} to
@@ -337,7 +357,7 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
         if (stack.isEmpty()) return null;
 
         Libation stored = ClayPhialItem.getStored(stack);
-        boolean shiftDown = this.shiftView && Minecraft.getInstance().hasShiftDown();
+        boolean shiftDown = this.shiftView && !SHIFT_VIEW_OFF.get() && Minecraft.getInstance().hasShiftDown();
         List<PrincipleMark> marks = marksOf(stored);
 
         // Only a ticker moves, so only a ticker reads the time. Its position follows the cycle of the animated colour of the chain.
