@@ -431,7 +431,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("message.principiamagica.workshop.notice.away_pickup", "While you were away: %s of your orders wait for you at an order board. Take them there.");
         this.add("gui.principiamagica.workshop.board.jei.cannot_make", "The workshop cannot make %s.");
         this.add("gui.principiamagica.workshop.board.jei.open", "Show %s on the order board");
-        this.add("gui.principiamagica.workshop.board.asleep", "Asleep: part of it is not loaded.");
+        this.add("gui.principiamagica.workshop.board.asleep", "Asleep: go near it to wake it.");
         this.add("gui.principiamagica.workshop.board.refused.no_workshop", "This board has no workshop.");
         this.add("gui.principiamagica.workshop.board.refused.refused", "The server refused that change.");
 
