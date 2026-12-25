@@ -44,6 +44,17 @@ public final class MachineRecipes {
     }
 
     /**
+     * A draft is a machine form that is still being written: its block, counts and time limit are right, but it has no input or no output yet. A
+     * tablet keeps a draft, so the player can finish it, and the screen says what is missing, see {@link #problem}. A draft is never used.
+     *
+     * @return true if the recipe is valid, or only lacks its inputs or its output
+     */
+    public static boolean isDraft(MachineRecipe recipe) {
+        Optional<Problem> problem = problem(recipe);
+        return problem.isEmpty() || problem.get() == Problem.NO_INPUTS || problem.get() == Problem.NO_OUTPUT;
+    }
+
+    /**
      * @return the first problem of the recipe, or empty if it is valid. Looks only at the recipe, never at a level, so it is the same on every server.
      */
     public static Optional<Problem> problem(MachineRecipe recipe) {

@@ -21,8 +21,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -639,18 +641,45 @@ public final class MachineBatches {
     }
 
     /**
+     * The output a vanilla cooker gives for the recipe's first input: the result of smelting in a furnace, blasting in a blast furnace, or smoking in
+     * a smoker. The tablet screen fills the output in from it, and shows a hint if the output differs. Empty for any other block, or if the input has
+     * no such recipe.
+     *
+     * @param level  the level the recipes are read from, a server or a client level
+     * @param recipe the machine form, see {@link MachineRecipe#inputs}
+     * @return a copy of the recipe's result, with its count
+     */
+    public static Optional<ItemStack> vanillaResult(Level level, MachineRecipe recipe) {
+        if (recipe.inputs().isEmpty()) {
+            return Optional.empty();
+        }
+
+        SingleRecipeInput input = new SingleRecipeInput(recipe.inputs().get(0).item().copyWithCount(1));
+        Optional<RecipeHolder<?>> holder = cookingOf(level, recipe.block(), input);
+        if (holder.isEmpty() || !(holder.get().value() instanceof AbstractCookingRecipe cooking)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(cooking.assemble(input).copy());
+    }
+
+    /**
      * @return the vanilla cooking recipe of the block's kind for the input: smelting in a furnace, blasting in a blast furnace, smoking in a smoker.
      * Empty for any other block, or if the input has no such recipe.
      */
-    private static Optional<RecipeHolder<?>> cookingOf(ServerLevel level, Identifier block, SingleRecipeInput input) {
+    private static Optional<RecipeHolder<?>> cookingOf(Level level, Identifier block, SingleRecipeInput input) {
+        if (!(level.recipeAccess() instanceof RecipeManager manager)) {
+            return Optional.empty();
+        }
+
         if (block.equals(Identifier.fromNamespaceAndPath("minecraft", "furnace"))) {
-            return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level).map(holder -> holder);
+            return manager.getRecipeFor(RecipeType.SMELTING, input, level).map(holder -> holder);
         }
         if (block.equals(Identifier.fromNamespaceAndPath("minecraft", "blast_furnace"))) {
-            return level.recipeAccess().getRecipeFor(RecipeType.BLASTING, input, level).map(holder -> holder);
+            return manager.getRecipeFor(RecipeType.BLASTING, input, level).map(holder -> holder);
         }
         if (block.equals(Identifier.fromNamespaceAndPath("minecraft", "smoker"))) {
-            return level.recipeAccess().getRecipeFor(RecipeType.SMOKING, input, level).map(holder -> holder);
+            return manager.getRecipeFor(RecipeType.SMOKING, input, level).map(holder -> holder);
         }
         return Optional.empty();
     }

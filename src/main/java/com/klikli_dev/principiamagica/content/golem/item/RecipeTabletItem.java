@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -51,19 +52,36 @@ public class RecipeTabletItem extends Item {
     }
 
     /**
-     * Writes the machine form on the tablet, replacing its crafting form: a tablet holds one form. A recipe that is not valid, see
-     * {@link MachineRecipes#problem}, is not written and the tablet stays as it was.
+     * Writes the machine form on the tablet, replacing its crafting form: a tablet holds one form. A recipe that is not a draft or valid, see
+     * {@link MachineRecipes#isDraft}, is not written and the tablet stays as it was. A draft is written: it lacks only its inputs or output.
      *
      * @return true if the recipe was written
      */
     public static boolean writeMachine(ItemStack stack, MachineRecipe recipe) {
-        if (MachineRecipes.problem(recipe).isPresent()) {
+        if (!MachineRecipes.isDraft(recipe)) {
             return false;
         }
 
         stack.remove(DataComponentRegistry.RECIPE_TABLET.get());
         stack.set(DataComponentRegistry.RECIPE_MACHINE.get(), recipe);
         return true;
+    }
+
+    /**
+     * What a machine form holds: a form that a golem can use, or a draft that still lacks an input or the output.
+     */
+    public enum MachineStatus {
+        /** The form is complete: it makes its output from its inputs. */
+        MAKES,
+        /** The form is a draft: it lacks its inputs or its output. */
+        INCOMPLETE
+    }
+
+    /**
+     * @return the status of the tablet's machine form, see {@link MachineStatus}. Empty if the tablet holds no machine form.
+     */
+    public static Optional<MachineStatus> machineStatusOf(ItemStack stack) {
+        return machineOf(stack).map(recipe -> MachineRecipes.problem(recipe).isEmpty() ? MachineStatus.MAKES : MachineStatus.INCOMPLETE);
     }
 
     /**
@@ -115,6 +133,13 @@ public class RecipeTabletItem extends Item {
      */
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
+        Optional<MachineRecipe> machine = machineOf(stack);
+        if (machine.isPresent()) {
+            appendMachineHover(machine.get(), adder);
+            adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.hint_write").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+
         TabletRecipe recipe = recipeOf(stack);
         switch (statusOf(recipe)) {
             case BLANK -> adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.blank").withStyle(ChatFormatting.GRAY));
@@ -123,5 +148,20 @@ public class RecipeTabletItem extends Item {
                     recipe.result().getCount()).withStyle(ChatFormatting.GRAY));
         }
         adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.hint_write").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /**
+     * Shows the machine form's machine, and either what it makes or what it still lacks, see {@link MachineTabletHints}.
+     */
+    private static void appendMachineHover(MachineRecipe recipe, Consumer<Component> adder) {
+        Component machine = Component.translatable(BuiltInRegistries.BLOCK.getValue(recipe.block()).getDescriptionId());
+        Optional<MachineRecipes.Problem> problem = MachineRecipes.problem(recipe);
+        if (problem.isEmpty()) {
+            adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.machine.makes", machine, recipe.result().getHoverName(),
+                    recipe.result().getCount()).withStyle(ChatFormatting.GRAY));
+        } else {
+            adder.accept(Component.translatable("tooltip.principiamagica.recipe_tablet.machine.incomplete", machine,
+                    Component.translatable(MachineTabletHints.keyOf(problem.get()))).withStyle(ChatFormatting.GRAY));
+        }
     }
 }
