@@ -122,13 +122,16 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param crafts    how many crafts the golems put into the machine
      * @param collected how many results the golems have taken out so far
      * @param state     whether the machine makes progress, or is stuck
+     * @param waitingFuel whether the machine is empty of fuel and can take it: the batch waits for fuel and is not stuck, see
+     *                    {@link com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting#waitsForFuel}
      */
-    public record BatchRow(ItemStack result, int crafts, int collected, MachineBatch.State state) {
+    public record BatchRow(ItemStack result, int crafts, int collected, MachineBatch.State state, boolean waitingFuel) {
         public static final StreamCodec<RegistryFriendlyByteBuf, BatchRow> STREAM_CODEC = StreamCodec.composite(
                 ItemStack.OPTIONAL_STREAM_CODEC, BatchRow::result,
                 ByteBufCodecs.VAR_INT, BatchRow::crafts,
                 ByteBufCodecs.VAR_INT, BatchRow::collected,
                 MachineBatch.State.STREAM_CODEC, BatchRow::state,
+                ByteBufCodecs.BOOL, BatchRow::waitingFuel,
                 BatchRow::new);
     }
 
@@ -336,7 +339,8 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
         }
         Optional<BatchRow> batch = Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos))
                 .filter(found -> found.workshop().equals(workshop.id()))
-                .map(found -> new BatchRow(found.recipe().result(), found.crafts(), found.collected(), found.state()));
+                .map(found -> new BatchRow(found.recipe().result(), found.crafts(), found.collected(), found.state(),
+                        OrderAccounting.waitsForFuel(level, found)));
         return new MachineRow(pos.immutable(), block, loaded, sides, fuel, fuelTarget, fuelHeld, batch);
     }
 

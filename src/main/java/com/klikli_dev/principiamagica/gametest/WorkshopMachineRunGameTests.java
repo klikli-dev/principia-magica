@@ -14,6 +14,8 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
@@ -24,6 +26,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopActio
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoardActions;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -668,10 +671,11 @@ public class WorkshopMachineRunGameTests {
     }
 
     /**
-     * No fuel: the batch gets no output within its time limit and is stuck. Once the fuel is added the furnace makes the glass, the batch recovers, and
-     * the order is finished. Nothing is lost or made at any tick.
+     * No fuel, in a machine that can take fuel: the batch gets no output within its time limit, so its data says stuck, but it is shown as waiting for
+     * fuel, not stuck, and the order says WAITING_FUEL. Once the fuel is added the furnace makes the glass, the batch recovers, and the order is finished.
+     * Nothing is lost or made at any tick.
      */
-    public static void stuckForFuelRecoversWhenFuelIsAdded(GameTestHelper helper) {
+    public static void waitsForFuelAndRecoversWhenFuelIsAdded(GameTestHelper helper) {
         clearMachines(helper);
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
@@ -685,21 +689,118 @@ public class WorkshopMachineRunGameTests {
                 .order().orElseThrow().id();
         GlobalPos key = GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS));
 
-        boolean[] stuck = {false};
+        boolean[] stalled = {false};
         helper.onEachTick(() -> {
-            if (!stuck[0] && Workshops.of(level).batchAt(key).map(MachineBatch::state).orElse(null) == MachineBatch.State.STUCK) {
-                stuck[0] = true;
+            Optional<MachineBatch> batch = Workshops.of(level).batchAt(key);
+            if (!stalled[0] && batch.map(MachineBatch::state).orElse(null) == MachineBatch.State.STUCK) {
+                stalled[0] = true;
+                // The data says stuck, but the machine is empty and can take fuel: the batch is shown as waiting, the order says WAITING_FUEL
+                helper.assertTrue(OrderAccounting.waitsForFuel(level, batch.get()), "The stalled batch waits for fuel, it is " + batch.get());
+                helper.assertTrue(!OrderAccounting.isStuck(level, batch.get()), "Without fuel the batch is not shown as stuck, it is " + batch.get());
+                OrderAccounting.State shown = OrderAccounting.stateOf(level, Workshops.of(level).get(workshop.id()).orElseThrow(),
+                        orderOf(level, workshop.id(), order));
+                helper.assertTrue(shown == OrderAccounting.State.WAITING_FUEL, "The order waits for fuel, it is " + shown);
                 furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
             }
             assertConservedAcross(helper, workshop.id(), 2, 1, List.of(golem), FURNACE_POS);
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(stuck[0], "The batch should be stuck without fuel, it is " + Workshops.of(level).batchAt(key) + "; " + stateOf(helper, golem));
+            helper.assertTrue(stalled[0], "The batch should stall without fuel, it is " + Workshops.of(level).batchAt(key) + "; " + stateOf(helper, golem));
             helper.assertTrue(orderOf(level, workshop.id(), order).finished(), "The order should be finished after the recovery, it is "
                     + orderOf(level, workshop.id(), order) + "; " + stateOf(helper, golem));
             helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS) == 1, "One glass is delivered, the chest holds "
                     + CraftingGameTests.countIn(helper, CHEST_POS, Items.GLASS));
         });
+    }
+
+    /**
+     * A stuck batch in a machine that holds fuel is stuck for real: the machine has what it needs and gives no output. Only a batch that waits for fuel is
+     * shown as waiting, see {@link OrderAccounting#isStuck}.
+     */
+    public static void stuckWithFuelIsStuck(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Workshop workshop = stuckWorkshop(helper).workshop();
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        MachineBatch stuck = stuckBatch(helper, workshop);
+        helper.assertTrue(OrderAccounting.isStuck(level, stuck), "A stuck batch with fuel is stuck, it is " + stuck);
+        helper.assertTrue(!OrderAccounting.waitsForFuel(level, stuck), "A batch with fuel does not wait for fuel, it is " + stuck);
+        helper.succeed();
+    }
+
+    /**
+     * A stuck batch in a machine that has no fuel target and no fuel side cannot be told apart from a lack of fuel that never comes: it is stuck, not
+     * waiting for fuel. The sides of the furnace are set to ANY, so nothing takes fuel into it.
+     */
+    public static void stuckWithoutFuelSourceIsStuck(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Stuck setup = stuckWorkshop(helper);
+        Workshop workshop = setup.workshop();
+        ServerPlayer player = setup.player();
+        BlockPos furnace = helper.absolutePos(FURNACE_POS);
+        for (Direction side : Direction.values()) {
+            helper.assertTrue(WorkshopBoardActions.setSide(player, level, workshop, furnace, side, MachineSide.ANY) == WorkshopBoardActions.Outcome.DONE,
+                    "The side " + side + " is set to any");
+        }
+        Workshop current = Workshops.of(level).get(workshop.id()).orElseThrow();
+        MachineBatch stuck = stuckBatch(helper, current);
+        helper.assertTrue(OrderAccounting.isStuck(level, stuck), "A stuck batch without a fuel source is stuck, it is " + stuck);
+        helper.assertTrue(!OrderAccounting.waitsForFuel(level, stuck), "A machine without a fuel source does not wait for fuel, it is " + stuck);
+        helper.succeed();
+    }
+
+    /**
+     * The machine counts of the order board's Jade lines put the one marked machine in one group at a time: stuck, then waiting for fuel, then making,
+     * and in none when it has no batch.
+     */
+    public static void machineCountsPutEachMachineInOneGroup(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Workshop workshop = stuckWorkshop(helper).workshop();
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        MachineBatch stuck = stuckBatch(helper, workshop);
+        expectCounts(helper, level, workshop, 1, 0, 0, 1);
+        furnace(helper).setItem(1, ItemStack.EMPTY);
+        expectCounts(helper, level, workshop, 1, 0, 1, 0);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        Workshops.of(level).putBatch(stuck.withLoadedTicks(2, MachineBatch.State.RUNNING));
+        expectCounts(helper, level, workshop, 1, 1, 0, 0);
+        Workshops.of(level).removeBatch(GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS)));
+        expectCounts(helper, level, workshop, 1, 0, 0, 0);
+        helper.succeed();
+    }
+
+    private static void expectCounts(GameTestHelper helper, ServerLevel level, Workshop workshop, int marked, int making, int waiting, int stuck) {
+        MachineCounts counts = MachineCounts.of(level, Workshops.of(level).get(workshop.id()).orElseThrow());
+        helper.assertTrue(counts.equals(new MachineCounts(marked, making, waiting, stuck)),
+                "The counts should be " + marked + " marked, " + making + " making, " + waiting + " waiting, " + stuck + " stuck, they are " + counts);
+    }
+
+    /** The floor, the sorted chest, and a golem with a glass tablet, as the stuck tests need them. */
+    private static GolemEntity golemOf(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        return CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, glassTablet(helper, Optional.of(10)));
+    }
+
+    /** The golem, its owner, and its workshop with the furnace marked in it, see {@link #golemOf}. */
+    private record Stuck(GolemEntity golem, ServerPlayer player, Workshop workshop) {
+    }
+
+    private static Stuck stuckWorkshop(GameTestHelper helper) {
+        GolemEntity golem = golemOf(helper);
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        return new Stuck(golem, player, workshopWithFurnace(helper, golem, player));
+    }
+
+    /** A batch of the furnace, stuck by its data: the time limit has passed without output. */
+    private static MachineBatch stuckBatch(GameTestHelper helper, Workshop workshop) {
+        GlobalPos key = GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(FURNACE_POS));
+        MachineBatch stuck = MachineBatch.started(workshop.id(), key,
+                new CraftPurpose.Order(UUID.randomUUID(), helper.absolutePos(CHEST_POS)), WorkshopMachineFlowGameTests.vanillaGlass(), 1)
+                .withLoadedTicks(1, MachineBatch.State.STUCK);
+        Workshops.of(helper.getLevel()).putBatch(stuck);
+        return stuck;
     }
 
     /**

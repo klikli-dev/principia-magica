@@ -560,7 +560,7 @@ public final class RunChooser {
         for (BlockPos pos : marked) {
             Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), pos)).filter(batch -> batch.claim() > 0).ifPresent(owing::add);
         }
-        if (owing.stream().anyMatch(batch -> batch.state() == MachineBatch.State.STUCK)) {
+        if (owing.stream().anyMatch(batch -> OrderAccounting.isStuck(level, batch))) {
             return Optional.of(GolemStatus.MACHINE_STUCK);
         }
         if (owing.stream().anyMatch(batch -> OrderAccounting.waitsForFuel(level, batch))) {

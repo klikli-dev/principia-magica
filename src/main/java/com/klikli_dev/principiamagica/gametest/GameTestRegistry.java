@@ -1921,7 +1921,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GOLEM_DIES =
             TEST_FUNCTIONS.register("machine_golem_dies", () -> WorkshopMachineRunGameTests::anotherGolemCollectsAfterOneDies);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_STUCK_FUEL =
-            TEST_FUNCTIONS.register("machine_stuck_fuel", () -> WorkshopMachineRunGameTests::stuckForFuelRecoversWhenFuelIsAdded);
+            TEST_FUNCTIONS.register("machine_waits_fuel_recovers", () -> WorkshopMachineRunGameTests::waitsForFuelAndRecoversWhenFuelIsAdded);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_STUCK_WITH_FUEL =
+            TEST_FUNCTIONS.register("machine_stuck_with_fuel_is_stuck", () -> WorkshopMachineRunGameTests::stuckWithFuelIsStuck);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_STUCK_WITHOUT_FUEL_SOURCE =
+            TEST_FUNCTIONS.register("machine_stuck_without_fuel_source_is_stuck", () -> WorkshopMachineRunGameTests::stuckWithoutFuelSourceIsStuck);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COUNTS_ONE_GROUP =
+            TEST_FUNCTIONS.register("machine_counts_one_group_each", () -> WorkshopMachineRunGameTests::machineCountsPutEachMachineInOneGroup);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CANCEL_RUNS =
             TEST_FUNCTIONS.register("machine_cancel_runs", () -> WorkshopMachineRunGameTests::orderCancelledWhileTheBatchRuns);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CANCEL_GATHERING =
@@ -3799,6 +3805,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_TWO_GOLEMS, environment, structure, 1500, 0);
         registerTest(event, MACHINE_GOLEM_DIES, environment, structure, 1500, 0);
         registerTest(event, MACHINE_STUCK_FUEL, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_STUCK_WITH_FUEL, environment, structure, 600, 0);
+        registerTest(event, MACHINE_STUCK_WITHOUT_FUEL_SOURCE, environment, structure, 600, 0);
+        registerTest(event, MACHINE_COUNTS_ONE_GROUP, environment, structure, 600, 0);
         registerTest(event, MACHINE_CANCEL_RUNS, environment, structure, 1000, 0);
         registerTest(event, MACHINE_CANCEL_GATHERING, environment, structure, 1000, 0);
         registerTest(event, MACHINE_CANCEL_CARRYING, environment, structure, 1000, 0);

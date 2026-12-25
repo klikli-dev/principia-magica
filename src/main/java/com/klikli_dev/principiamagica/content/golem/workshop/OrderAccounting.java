@@ -255,7 +255,8 @@ public final class OrderAccounting {
 
     /**
      * The state of the machine batches of the order that still owe results. The precedence is: a stuck batch first, then a batch that waits for fuel,
-     * then a batch that runs. A batch that runs is not an error, so PROCESSING is shown as it is.
+     * then a batch that runs. A batch that runs is not an error, so PROCESSING is shown as it is. A batch that waits for fuel is not stuck, see
+     * {@link #isStuck}.
      *
      * @return the state, or empty if no batch of the order owes results
      */
@@ -265,7 +266,7 @@ public final class OrderAccounting {
             return Optional.empty();
         }
 
-        if (owing.stream().anyMatch(batch -> batch.state() == MachineBatch.State.STUCK)) {
+        if (owing.stream().anyMatch(batch -> isStuck(level, batch))) {
             return Optional.of(State.MACHINE_STUCK);
         }
 
@@ -276,8 +277,8 @@ public final class OrderAccounting {
     }
 
     /**
-     * @return true if the batch's machine is loaded, is not lit, and its fuel slot is empty: the machine has nothing to burn. An unloaded machine is not
-     * judged, and neither is a batch of another dimension.
+     * @return true if the batch's machine is loaded, is not lit, its fuel slot is empty, and it has a way to get fuel, see {@link #hasFuelSource}: the
+     * machine has nothing to burn, and fuel arriving is all it waits for. An unloaded machine is not judged, and neither is a batch of another dimension.
      */
     public static boolean waitsForFuel(ServerLevel level, MachineBatch batch) {
         if (!batch.machine().dimension().equals(level.dimension())) {
@@ -291,7 +292,27 @@ public final class OrderAccounting {
 
         BlockState block = level.getBlockState(pos);
         boolean lit = block.hasProperty(BlockStateProperties.LIT) && block.getValue(BlockStateProperties.LIT);
-        return !lit && level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace && furnace.getItem(1).isEmpty();
+        return !lit && level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace && furnace.getItem(1).isEmpty()
+                && hasFuelSource(level, batch);
+    }
+
+    /**
+     * @return true if the batch's machine has a fuel target, or a side that takes fuel, in its workshop: fuel can reach it. A machine with neither
+     * cannot get fuel, so an empty one is stuck rather than waiting for fuel.
+     */
+    public static boolean hasFuelSource(ServerLevel level, MachineBatch batch) {
+        return Workshops.of(level).get(batch.workshop())
+                .flatMap(workshop -> workshop.partAt(batch.machine().pos()).flatMap(WorkshopPart::machine))
+                .map(machine -> machine.fuel().isPresent() || machine.sides().containsValue(MachineSide.FUEL))
+                .orElse(false);
+    }
+
+    /**
+     * @return true if the batch is stuck: its state says so, and it is not one that waits for fuel. A batch without fuel in a machine that can take
+     * fuel is shown as waiting, and recovers when the fuel arrives.
+     */
+    public static boolean isStuck(ServerLevel level, MachineBatch batch) {
+        return batch.state() == MachineBatch.State.STUCK && !waitsForFuel(level, batch);
     }
 
     /**

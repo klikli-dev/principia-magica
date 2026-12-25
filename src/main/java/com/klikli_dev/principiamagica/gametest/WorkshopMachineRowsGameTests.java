@@ -294,7 +294,7 @@ public class WorkshopMachineRowsGameTests {
         for (int i = 0; i < WorkshopSnapshot.MAX_MACHINES; i++) {
             machines.add(new MachineRow(pos, stack(Items.FURNACE, 1, realistic), true, sides, stack(Items.COAL, 1, realistic), 64, 64,
                     Optional.of(new BatchRow(stack(Items.GLASS, 1, realistic), MachineBatch.MAX_CRAFTS, MachineBatch.MAX_CRAFTS,
-                            MachineBatch.State.STUCK))));
+                            MachineBatch.State.STUCK, false))));
         }
         for (int i = 0; i < 16; i++) {
             favourites.add(stack(Items.GLASS, 1, realistic));

@@ -381,6 +381,9 @@ final class SettingsPage extends BoardPage {
         }
         Optional<WorkshopSnapshot.BatchRow> batch = machine.batch();
         if (batch.isPresent()) {
+            if (batch.get().waitingFuel()) {
+                return Component.translatable("gui.principiamagica.workshop.board.machine.state.waiting_fuel");
+            }
             return Component.translatable(batch.get().state() == MachineBatch.State.STUCK
                     ? "gui.principiamagica.workshop.board.machine.state.stuck"
                     : "gui.principiamagica.workshop.board.machine.state.making");
