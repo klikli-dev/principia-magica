@@ -445,7 +445,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.machines.row.tooltip", "%1$s\n%2$s\n%3$s\n%4$s");
         this.add("gui.principiamagica.workshop.board.machine.fuel.unloaded", "not loaded");
         this.add("gui.principiamagica.workshop.board.machine.fuel.set", "Set fuel");
-        this.add("gui.principiamagica.workshop.board.machine.fuel.set.tooltip", "Makes the fuel on the cursor this machine's fuel. The target keeps its amount, or starts at one.");
+        this.add("gui.principiamagica.workshop.board.machine.fuel.set.tooltip", "Makes the fuel on the cursor into this machine's fuel. The target keeps its amount, or starts at one.");
         this.add("gui.principiamagica.workshop.board.machine.fuel.set.needs_fuel", "Pick up a fuel with the cursor, or drag one here from JEI, to make it this machine's fuel.");
         this.add("gui.principiamagica.workshop.board.machine.fuel.less.tooltip", "One less of the fuel is kept as the target.");
         this.add("gui.principiamagica.workshop.board.machine.fuel.more.tooltip", "One more of the fuel is kept as the target.");

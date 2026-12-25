@@ -30,6 +30,7 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -76,6 +77,8 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
      */
     private final List<BoardScroll> scrolls = new ArrayList<>();
     private boolean rebuildPending;
+    /** Whether a fuel was on the cursor when the page was built, see {@link #carriesFuel()}. */
+    private boolean carriedFuelAtBuild;
     /**
      * When the ingredient preview is asked for, see {@link PreviewRequests}.
      */
@@ -103,6 +106,7 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
         this.pages.clear();
         this.tabs = null;
         this.fuelDrop = null;
+        this.carriedFuelAtBuild = this.carriesFuel();
         this.shown.clear();
         this.scrolls.clear();
 
@@ -244,10 +248,24 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
             Networking.sendToServer(new MessageWorkshopPreviewRequest(ask.item(), ask.amount()));
         }
 
+        // the fuel cells' tooltips and active state depend on the item on the cursor, so picking up or putting down a fuel rebuilds the page
+        if (this.carriedFuelAtBuild != this.carriesFuel()) {
+            this.rebuildPending = true;
+        }
+
         if (this.rebuildPending) {
             this.rebuildPending = false;
             this.rebuild();
         }
+    }
+
+    /**
+     * @return whether the item on the cursor is a fuel
+     */
+    boolean carriesFuel() {
+        Minecraft minecraft = Minecraft.getInstance();
+        ItemStack carried = this.getMenu().getCarried();
+        return !carried.isEmpty() && minecraft.level != null && minecraft.level.fuelValues().isFuel(carried);
     }
 
     /**
