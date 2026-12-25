@@ -21,6 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Optional;
@@ -104,6 +106,31 @@ public class WorkshopSelectionGameTests {
         Workshop bare = Workshop.empty(UUID.randomUUID());
         helper.assertTrue(WorkshopSelection.highlight(bare).board().isEmpty() && WorkshopSelection.highlight(bare).parts().isEmpty(),
                 "A workshop with no board and no parts highlights nothing");
+        helper.succeed();
+    }
+
+    /**
+     * A golem selected on a held stylus shows the workshop of the golem, its board and parts, with no workshop selected on the stylus: the machines'
+     * faces and links are drawn for the golem's selection too. A golem outside any workshop shows nothing, and the next tick sends nothing.
+     */
+    public static void golemSelectionShowsItsWorkshop(GameTestHelper helper) {
+        ServerLevel level = setUpBoard(helper);
+        ServerPlayer player = MockPlayers.spawn(helper);
+        GolemEntity golem = level.getEntitiesOfClass(GolemEntity.class,
+                new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(-2, 0, -2))),
+                        Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(14, 14, 14))))).get(0);
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        stylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), golem.getUUID());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
+
+        MessageWorkshopHighlights shown = WorkshopSelection.refresh(level, player).orElseThrow();
+        helper.assertTrue(boardOf(Optional.of(shown)).equals(Optional.of(helper.absolutePos(BOARD_POS))),
+                "A golem selected in a workshop shows the workshop's board");
+        helper.assertTrue(WorkshopSelection.refresh(level, player).isEmpty(), "The next tick sends nothing for the same golem");
+
+        stylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), UUID.randomUUID());
+        helper.assertTrue(WorkshopSelection.refresh(level, player).orElseThrow().board().isEmpty(),
+                "A golem that is not there shows no workshop, and the glow stops");
         helper.succeed();
     }
 

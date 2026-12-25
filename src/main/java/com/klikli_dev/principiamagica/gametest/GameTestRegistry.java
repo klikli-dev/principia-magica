@@ -1717,6 +1717,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_HINTS_MATCH_CLICK =
             TEST_FUNCTIONS.register("selection_board_hints_match_click", () -> WorkshopSelectionGameTests::boardHintsMatchTheClick);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_GOLEM_SHOWS_WORKSHOP =
+            TEST_FUNCTIONS.register("selection_golem_shows_its_workshop", () -> WorkshopSelectionGameTests::golemSelectionShowsItsWorkshop);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_SNEAK_CYCLES =
             TEST_FUNCTIONS.register("side_sneak_cycles_and_keeps_link", () -> WorkshopSideGameTests::sneakCyclesTheClickedFaceAndKeepsTheLink);

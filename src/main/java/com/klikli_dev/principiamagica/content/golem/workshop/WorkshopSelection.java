@@ -106,7 +106,7 @@ public final class WorkshopSelection {
      * @return the message to send now, empty if the client already has the right selection
      */
     public static Optional<MessageWorkshopHighlights> refresh(ServerLevel level, ServerPlayer player) {
-        UUID held = heldWorkshop(player).orElse(null);
+        UUID held = heldWorkshop(level, player).orElse(null);
         UUID shown = SHOWN.get(player.getUUID());
         if (Objects.equals(held, shown)) {
             return Optional.empty();
@@ -155,12 +155,22 @@ public final class WorkshopSelection {
     }
 
     /**
-     * @return the workshop selected by the stylus in the main hand, or else in the off hand
+     * The workshop the holder's stylus shows: the workshop of the golem selected on the stylus if that golem is in one, since its machines and their
+     * faces are the golem's, else the workshop the stylus has selected. The main hand comes first, then the off hand.
+     *
+     * @return the workshop shown for the holder, empty if the holder holds no stylus with a golem in a workshop or a workshop selected
      */
-    public static Optional<UUID> heldWorkshop(ServerPlayer player) {
+    public static Optional<UUID> heldWorkshop(ServerLevel level, ServerPlayer player) {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
             if (stack.getItem() instanceof StylusItem) {
+                Optional<UUID> golemWorkshop = StylusItem.findSelectedGolem(player, stack)
+                        .flatMap(golem -> WorkshopBoards.boardWorkshopOf(level, golem))
+                        .map(Workshop::id);
+                if (golemWorkshop.isPresent()) {
+                    return golemWorkshop;
+                }
+
                 Optional<UUID> workshop = Optional.ofNullable(stack.get(DataComponentRegistry.STYLUS_WORKSHOP.get()));
                 if (workshop.isPresent()) {
                     return workshop;
@@ -171,14 +181,16 @@ public final class WorkshopSelection {
     }
 
     /**
-     * The same check as {@link #holds} for any workshop, on the hands' items: a stylus with a workshop selected in the main hand or the off hand. The
-     * client uses it to draw the glow, so the glow stops at once when the stylus leaves the hands, not at the next sync.
+     * The same check as {@link #holds} for any workshop, on the hands' items: a stylus with a workshop selected, or with a golem selected (its
+     * workshop is shown then, see {@link #heldWorkshop}), in the main hand or the off hand. The client uses it to draw the glow, so the glow stops at
+     * once when the stylus leaves the hands, not at the next sync.
      *
-     * @return true if one of the two hands holds a stylus with a workshop selected
+     * @return true if one of the two hands holds a stylus with a workshop or a golem selected
      */
     public static boolean holdsSelectedInHands(ItemStack mainHand, ItemStack offHand) {
         for (ItemStack stack : new ItemStack[]{mainHand, offHand}) {
-            if (stack.getItem() instanceof StylusItem && stack.get(DataComponentRegistry.STYLUS_WORKSHOP.get()) != null) {
+            if (stack.getItem() instanceof StylusItem
+                    && (stack.get(DataComponentRegistry.STYLUS_WORKSHOP.get()) != null || stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) != null)) {
                 return true;
             }
         }
