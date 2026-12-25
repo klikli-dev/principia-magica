@@ -751,7 +751,7 @@ public final class MachineBatches {
         }
 
         int output = outputOf(level, batch.machine().pos(), marked.get(), batch.recipe().result());
-        MachineBatch polled = batch.polled(batch.loadedTicks() + POLL_TICKS, output);
+        MachineBatch polled = batch.polled(batch.loadedTicks() + POLL_TICKS, output, OrderAccounting.waitsForFuel(level, batch));
         data.putBatch(polled);
         if (output > batch.seen()) {
             data.wake(batch.workshop());

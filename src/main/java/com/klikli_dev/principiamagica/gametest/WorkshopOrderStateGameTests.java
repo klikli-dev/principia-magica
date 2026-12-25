@@ -30,6 +30,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.List;
 import java.util.Optional;
@@ -132,9 +133,9 @@ public class WorkshopOrderStateGameTests {
     }
 
     /**
-     * The batch of a glass order gets no fuel and no output. Its data goes stuck after the time limit, but the furnace is empty and can take fuel, so the
-     * batch waits for fuel: the order says WAITING_FUEL the whole time, and never MACHINE_STUCK. Adding coal ends the wait while the furnace holds it; once
-     * the coal is burnt with no output, waiting for fuel again is correct. Then the order is finished.
+     * The batch of a glass order gets no fuel and no output. Past the time limit its data stays running: the furnace is empty and can take
+     * fuel, so the batch waits for fuel. The order says WAITING_FUEL, and never MACHINE_STUCK, and the data is never STUCK. Adding coal lights the furnace,
+     * and the order shows processing at once, not stuck from the time before. Then the glass is delivered and the order is finished.
      */
     public static void orderShowsFuelThenStuckThenProcessing(GameTestHelper helper) {
         WorkshopMachineRunGameTests.clearMachines(helper);
@@ -143,45 +144,46 @@ public class WorkshopOrderStateGameTests {
         CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
                 new ItemStack(Items.SAND, 2));
         List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
-        // The time limit is in seconds: ten seconds without output, 200 ticks, make the batch stuck
+        // The time limit is in seconds: fifteen seconds without output, 300 ticks, make the batch stuck. Smelting the glass takes 200 ticks
         GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links,
-                WorkshopMachineRunGameTests.glassRecipe(Optional.of(10)));
+                WorkshopMachineRunGameTests.glassRecipe(Optional.of(15)));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = WorkshopFuelGameTests.board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
         UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()))
                 .order().orElseThrow().id();
 
         boolean[] sawFuel = {false};
-        boolean[] sawStalled = {false};
         boolean[] fuelAdded = {false};
+        boolean[] sawProcessing = {false};
+        int[] waited = {0};
+        // the limit is fifteen seconds, 300 ticks: the batch waits for longer than that before the fuel arrives
+        final int WAIT_TICKS = 360;
         GlobalPos key = GlobalPos.of(level.dimension(), helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS));
         helper.onEachTick(() -> {
             OrderAccounting.State state = stateOf(level, workshop.id(), order);
+            MachineBatch.State data = Workshops.of(level).batchAt(key).map(MachineBatch::state).orElse(null);
+            helper.assertTrue(state != OrderAccounting.State.MACHINE_STUCK, "Without fuel the batch waits, the order is not stuck, it is " + state);
+            helper.assertTrue(data != MachineBatch.State.STUCK, "A batch that waits for fuel is never stuck, its data is " + data);
             if (!fuelAdded[0]) {
-                helper.assertTrue(state != OrderAccounting.State.MACHINE_STUCK, "Without fuel the batch waits, the order is not stuck, it is " + state);
                 if (state == OrderAccounting.State.WAITING_FUEL) {
                     sawFuel[0] = true;
+                    helper.assertTrue(data == MachineBatch.State.RUNNING, "The batch that waits for fuel is running, its data is " + data);
+                    waited[0]++;
                 }
-                if (Workshops.of(level).batchAt(key).map(MachineBatch::state).orElse(null) == MachineBatch.State.STUCK && !sawStalled[0]) {
-                    // The data is stuck after the time limit, and the order still says it waits for fuel
-                    helper.assertTrue(state == OrderAccounting.State.WAITING_FUEL, "The stalled batch waits for fuel, the order says " + state);
-                    helper.assertTrue(WorkshopMachineRunGameTests.furnace(helper).getItem(1).isEmpty(), "The stalled batch has no fuel");
-                    sawStalled[0] = true;
+                // Waiting for longer than the ten-second limit: the batch's time limit does not run out while it waits for fuel
+                if (waited[0] >= WAIT_TICKS) {
                     WorkshopMachineRunGameTests.furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
                     fuelAdded[0] = true;
                 }
-            }
-            if (fuelAdded[0] && !WorkshopMachineRunGameTests.furnace(helper).getItem(1).isEmpty()) {
-                // While the furnace holds fuel, the order does not wait for fuel. Read again: the coal went in after this tick's state was taken.
-                // Once the fuel is burnt, waiting again is correct.
-                OrderAccounting.State now = stateOf(level, workshop.id(), order);
-                helper.assertTrue(now != OrderAccounting.State.WAITING_FUEL,
-                        "With fuel in the furnace the order does not wait for fuel, it is " + now);
+            } else if (!sawProcessing[0] && helper.getBlockState(WorkshopMachineRunGameTests.FURNACE_POS).getValue(BlockStateProperties.LIT)) {
+                // The furnace is lit with the new fuel: the order shows processing at once, not stuck from the time before
+                helper.assertTrue(state == OrderAccounting.State.PROCESSING, "Lit with the fuel that arrived, the order is processing, it is " + state);
+                sawProcessing[0] = true;
             }
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(sawFuel[0], "The batch waits for fuel before it gets stuck");
-            helper.assertTrue(sawStalled[0], "The batch's data gets stuck without fuel, and the order still waits");
+            helper.assertTrue(sawFuel[0], "The batch waits for fuel before the fuel arrives");
+            helper.assertTrue(sawProcessing[0], "The furnace got lit by the fuel that arrived");
             helper.assertTrue(stateOf(level, workshop.id(), order) == OrderAccounting.State.FINISHED,
                     "The order is finished once the glass is delivered, it is " + stateOf(level, workshop.id(), order));
         });

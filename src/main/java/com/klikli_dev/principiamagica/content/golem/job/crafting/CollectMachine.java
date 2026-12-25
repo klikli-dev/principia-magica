@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
@@ -28,7 +29,7 @@ import java.util.Optional;
 /**
  * Empties the output of a machine of the golem's workshop into the golem's pouch, for storage. Two kinds of output are emptied:
  * <ul>
- *     <li>the output of a batch: the results, once the batch owes no more than the output holds, or the output slot is full, or the batch is stuck
+ *     <li>the output of a batch: the results, once the batch owes no more than the output holds, or the output slot is full, or the batch is stuck or waits for fuel
  *     with output. The results the batch owes count against its claim, and the golem runs a delivery of them; by-products and results beyond the
  *     claim go to storage and never count.</li>
  *     <li>the output of a machine with no batch: any item, emptied so the machine can take a craft. The golem's pouch goes back to storage with its
@@ -115,7 +116,8 @@ public class CollectMachine extends MoveToAndInteract {
         }
         return MachineBatches.outputOf(level, pos, machine, owed.recipe().result()) >= owed.claim()
                 || MachineBatches.outputFull(level, pos, machine)
-                || owed.state() == MachineBatch.State.STUCK;
+                || owed.state() == MachineBatch.State.STUCK
+                || OrderAccounting.waitsForFuel(level, owed);
     }
 
     @Override

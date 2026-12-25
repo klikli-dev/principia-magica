@@ -202,9 +202,15 @@ public class WorkshopMachineRunGameTests {
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, glassTablet(helper, Optional.of(1)));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = workshopWithFurnace(helper, golem, player);
+        // No fuel source: the four horizontal sides are outputs, not fuel, and the top stays the input, so the batch without output is stuck and not
+        // waiting for fuel
+        BlockPos furnace = helper.absolutePos(FURNACE_POS);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            helper.assertTrue(WorkshopBoardActions.setSide(player, level, workshop, furnace, side, MachineSide.OUTPUT) == WorkshopBoardActions.Outcome.DONE,
+                    "The side " + side + " is set to output");
+        }
         UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()))
                 .order().orElseThrow().id();
-        BlockPos furnace = helper.absolutePos(FURNACE_POS);
         GlobalPos key = GlobalPos.of(level.dimension(), furnace);
 
         helper.succeedWhen(() -> {
@@ -671,7 +677,7 @@ public class WorkshopMachineRunGameTests {
     }
 
     /**
-     * No fuel, in a machine that can take fuel: the batch gets no output within its time limit, so its data says stuck, but it is shown as waiting for
+     * No fuel, in a machine that can take fuel: the batch gets no output within its time limit, and its data stays running, shown as waiting for
      * fuel, not stuck, and the order says WAITING_FUEL. Once the fuel is added the furnace makes the glass, the batch recovers, and the order is finished.
      * Nothing is lost or made at any tick.
      */
@@ -689,18 +695,27 @@ public class WorkshopMachineRunGameTests {
                 .order().orElseThrow().id();
         GlobalPos key = GlobalPos.of(level.dimension(), helper.absolutePos(FURNACE_POS));
 
+        // Waiting for fuel for longer than the ten-second limit: the batch's data never says stuck, it stays running while it waits
+        final int WAIT_TICKS = 360;
+        int[] waited = {0};
         boolean[] stalled = {false};
         helper.onEachTick(() -> {
             Optional<MachineBatch> batch = Workshops.of(level).batchAt(key);
-            if (!stalled[0] && batch.map(MachineBatch::state).orElse(null) == MachineBatch.State.STUCK) {
-                stalled[0] = true;
-                // The data says stuck, but the machine is empty and can take fuel: the batch is shown as waiting, the order says WAITING_FUEL
-                helper.assertTrue(OrderAccounting.waitsForFuel(level, batch.get()), "The stalled batch waits for fuel, it is " + batch.get());
-                helper.assertTrue(!OrderAccounting.isStuck(level, batch.get()), "Without fuel the batch is not shown as stuck, it is " + batch.get());
+            helper.assertTrue(batch.map(MachineBatch::state).orElse(null) != MachineBatch.State.STUCK, "A batch without fuel is not stuck, it is " + batch);
+            if (!stalled[0] && batch.isPresent() && OrderAccounting.waitsForFuel(level, batch.get())) {
                 OrderAccounting.State shown = OrderAccounting.stateOf(level, Workshops.of(level).get(workshop.id()).orElseThrow(),
                         orderOf(level, workshop.id(), order));
-                helper.assertTrue(shown == OrderAccounting.State.WAITING_FUEL, "The order waits for fuel, it is " + shown);
-                furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+                if (shown == OrderAccounting.State.WAITING_FUEL) {
+                    waited[0]++;
+                }
+                if (waited[0] >= WAIT_TICKS) {
+                    stalled[0] = true;
+                    // The machine is empty and can take fuel: the batch is running and shown as waiting, the order says WAITING_FUEL
+                    helper.assertTrue(batch.get().state() == MachineBatch.State.RUNNING, "The batch that waits for fuel runs, it is " + batch.get());
+                    helper.assertTrue(!OrderAccounting.isStuck(level, batch.get()), "Without fuel the batch is not shown as stuck, it is " + batch.get());
+                    helper.assertTrue(shown == OrderAccounting.State.WAITING_FUEL, "The order waits for fuel, it is " + shown);
+                    furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+                }
             }
             assertConservedAcross(helper, workshop.id(), 2, 1, List.of(golem), FURNACE_POS);
         });

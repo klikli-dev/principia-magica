@@ -125,6 +125,37 @@ public class WorkshopBatchGameTests {
     }
 
     /**
+     * A batch that waits for fuel owes no output for the time it waits: its poll moves the progress to now and keeps it running, so the time limit starts
+     * anew when the fuel arrives. A batch that has fuel and gives no output still becomes stuck after the limit, and the limit runs from its last progress.
+     */
+    public static void pollWhileWaitingForFuelKeepsRunning(GameTestHelper helper) {
+        UUID id = UUID.randomUUID();
+        GlobalPos machine = GlobalPos.of(Level.OVERWORLD, new BlockPos(1, 2, 3));
+        MachineBatch batch = MachineBatch.started(id, machine, new CraftPurpose.Stock(new BlockPos(4, 5, 6)), glass(1), 2);
+        long limit = batch.limitTicks();
+
+        // Long past the limit, still waiting for fuel: running, with the progress at now
+        long waitingAt = limit * 3;
+        MachineBatch waiting = batch.polled(waitingAt, 0, true);
+        helper.assertTrue(waiting.state() == MachineBatch.State.RUNNING && waiting.progressAt() == waitingAt,
+                "A batch that waits for fuel keeps running with its progress at now, it is " + waiting);
+
+        // The same time with fuel and no output: stuck
+        MachineBatch fueled = batch.polled(waitingAt, 0, false);
+        helper.assertTrue(fueled.state() == MachineBatch.State.STUCK, "A batch with fuel and no output gets stuck after the limit, it is " + fueled);
+
+        // The fuel arrives: the limit starts anew, so a short time after it the batch is still running
+        MachineBatch arrived = waiting.polled(waitingAt + 20, 0, false);
+        helper.assertTrue(arrived.state() == MachineBatch.State.RUNNING && arrived.progressAt() == waitingAt,
+                "Short of the limit after the fuel arrives the batch runs, it is " + arrived);
+
+        // Past the limit counted from the last progress, with no output: stuck again
+        MachineBatch overdue = arrived.polled(waitingAt + limit + 1, 0, false);
+        helper.assertTrue(overdue.state() == MachineBatch.State.STUCK, "Past the limit from its last progress the batch is stuck, it is " + overdue);
+        helper.succeed();
+    }
+
+    /**
      * A tick of a batch's progress is saved, but it does not wake the workshop or refresh its boards: only a change of state or claim does. The part
      * index is not rebuilt by an order change either, only by a change of parts or board.
      */

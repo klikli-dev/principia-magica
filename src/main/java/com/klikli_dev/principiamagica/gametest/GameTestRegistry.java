@@ -1837,6 +1837,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("load_storages_lenient", () -> WorkshopLoadingGameTests::sharedStoragesDropOnlyTheUnreadableEntries);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_TICKS_QUIET =
             TEST_FUNCTIONS.register("batch_ticks_quiet", () -> WorkshopBatchGameTests::ticksDoNotNotifyAndPartIndexStaysPut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_WAITING_FUEL_RUNS =
+            TEST_FUNCTIONS.register("batch_waiting_fuel_runs", () -> WorkshopBatchGameTests::pollWhileWaitingForFuelKeepsRunning);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_UNREADABLE_DROPPED =
             TEST_FUNCTIONS.register("batch_unreadable_dropped", () -> WorkshopBatchGameTests::unreadableBatchIsDroppedAloneYetOthersLoad);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_SAVES_WITH_WORKSHOP =
@@ -3711,6 +3713,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LOAD_STORAGES_LENIENT, environment, structure, 40, 0);
         registerTest(event, BATCH_TICKS_QUIET, environment, structure, 40, 0);
         registerTest(event, BATCH_UNREADABLE_DROPPED, environment, structure, 40, 0);
+        registerTest(event, BATCH_WAITING_FUEL_RUNS, environment, structure, 40, 0);
         registerTest(event, BATCH_SAVES_WITH_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, BATCH_WORKSHOP_LIST_LOADS, environment, structure, 40, 0);
         registerTest(event, BATCH_CLAIM_COUNTED_ONCE, environment, structure, 200, 0);

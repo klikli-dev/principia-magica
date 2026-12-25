@@ -153,9 +153,24 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
      * @return the batch with the loaded ticks, the seen output and the state
      */
     public MachineBatch polled(long loadedNow, int output) {
+        return polled(loadedNow, output, false);
+    }
+
+    /**
+     * The batch as {@link #polled(long, int)} looks, with the machine's fuel state. A machine that waits for fuel owes no output for the time it waits:
+     * its progress moves to now and its state is running, so the time limit starts anew when the fuel arrives, and the order shows that the machine
+     * is making results at once. A machine that has fuel and gives no output still becomes stuck after the limit.
+     *
+     * @param loadedNow     the loaded ticks of the batch now
+     * @param output        the results of the batch's kind the machine's output holds now
+     * @param waitsForFuel  whether the machine waits for fuel, see {@link com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting#waitsForFuel}
+     * @return the batch with the loaded ticks, the seen output and the state
+     */
+    public MachineBatch polled(long loadedNow, int output, boolean waitsForFuel) {
         boolean newOutput = output > this.seen;
-        long progress = newOutput ? loadedNow : this.progressAt;
-        State newState = newOutput ? State.RUNNING : this.state;
+        boolean running = newOutput || waitsForFuel;
+        long progress = running ? loadedNow : this.progressAt;
+        State newState = running ? State.RUNNING : this.state;
         if (newState == State.RUNNING && loadedNow - progress > this.limitTicks()) {
             newState = State.STUCK;
         }
