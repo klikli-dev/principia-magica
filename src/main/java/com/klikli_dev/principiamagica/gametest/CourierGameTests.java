@@ -9,10 +9,14 @@ import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.gametest.WorkshopLedgerGameTests.Scene;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -28,6 +32,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import org.slf4j.Logger;
+
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -243,6 +250,99 @@ public class CourierGameTests {
             helper.assertTrue(heldTorches(owner) == 8, "The joined record gets a fresh try: all eight torches reach the player, it holds "
                     + heldTorches(owner));
             helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
+            helper.succeed();
+        });
+    }
+
+    /** The ticks the courier's cost is measured over, see {@link #courierCostStaysSmall}. */
+    private static final int COST_TICKS = 300;
+
+    /** The ticks before the measured ones, in which the reach cache is filled. */
+    private static final int COST_WARM_UP = 40;
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    /**
+     * Ten golems and twenty waiting records, whose players stand in a sealed room with no path and no safe spot: no courier can come, so the records
+     * stay. The courier's checks, every tick, cost an average below 0.3 ms.
+     */
+    public static void courierCostStaysSmall(GameTestHelper helper) {
+        Scene scene = WorkshopLedgerGameTests.build(helper, COAL, 0);
+        ServerLevel level = helper.getLevel();
+        UUID workshop = scene.workshop();
+        for (int i = 0; i < 9; i++) {
+            GolemEntity golem = CraftingGameTests.craftingGolem(helper, new BlockPos(-2, 2, -4 + i), scene.links(), CraftingGameTests.torchTablet(helper));
+            golem.setOwnerUUID(scene.players().get(0).getUUID());
+            helper.assertTrue(WorkshopBoards.connect(scene.players().get(0), level, helper.absolutePos(WorkshopLedgerGameTests.BOARD_POS), golem)
+                    == WorkshopBoards.ConnectResult.CONNECTED, "The golem connects to the board");
+            scene.golems().add(golem);
+        }
+
+        BlockPos room = helper.absolutePos(new BlockPos(20, 2, 0));
+        sealRoom(level, room);
+        floorAround(level, room, Blocks.STONE_PRESSURE_PLATE.defaultBlockState());
+        level.setChunkForced(room.getX() >> 4, room.getZ() >> 4, true);
+        for (int i = 0; i < 20; i++) {
+            ServerPlayer player = MockPlayers.spawn(helper);
+            player.teleportTo(level, room.getX() + 0.5, room.getY(), room.getZ() + 0.5, Set.of(), 0F, 0F, false);
+            UUID order = UUID.randomUUID();
+            helper.assertTrue(DeliveryRecords.deposit(level, workshop, player.getUUID(), order, new ItemStack(Items.TORCH, 4)) == 0,
+                    "The record takes its four torches");
+            DeliveryRecords.collected(level, order);
+        }
+
+        List<Long> samples = new ArrayList<>();
+        List<Long> claims = new ArrayList<>();
+        List<Long> keeps = new ArrayList<>();
+        List<Long> paths = new ArrayList<>();
+        List<Long> spots = new ArrayList<>();
+        // The records of this workshop, as the pickup pass sees them: the save keeps other scenes' records too
+        List<DeliveryRecord> ours = Workshops.of(level).records().stream().filter(record -> record.workshop().equals(workshop)).toList();
+        List<ServerPlayer> players = ours.stream().map(record -> level.getServer().getPlayerList().getPlayer(record.player()))
+                .filter(player -> player != null).toList();
+        WorkshopLedgerMoreGameTests.eachTick(helper, COST_TICKS, tick -> {
+            long start = System.nanoTime();
+            Workshop board = Workshops.of(level).get(workshop).orElseThrow();
+            for (GolemEntity golem : scene.golems()) {
+                Couriers.claim(level, golem, false);
+            }
+            long afterClaims = System.nanoTime();
+            for (DeliveryRecord record : ours) {
+                Couriers.keepsForCourier(level, board, record);
+            }
+            long afterKeeps = System.nanoTime();
+            // For comparison: one path plan and one safe spot search per record, the parts that cost
+            for (ServerPlayer player : players) {
+                scene.golems().get(0).getNavigation().createPath(player, 0);
+            }
+            long afterPaths = System.nanoTime();
+            for (ServerPlayer player : players) {
+                Couriers.safeSpot(level, player);
+            }
+            long afterSpots = System.nanoTime();
+            // The first ticks fill the reach cache: only the steady state after them is measured
+            if (tick >= COST_WARM_UP) {
+                claims.add(afterClaims - start);
+                keeps.add(afterKeeps - afterClaims);
+                paths.add(afterPaths - afterKeeps);
+                spots.add(afterSpots - afterPaths);
+                samples.add(afterKeeps - start);
+            }
+        });
+        helper.runAfterDelay(COST_TICKS + 1, () -> {
+            List<Long> sorted = samples.stream().sorted().toList();
+            double average = samples.stream().mapToLong(Long::longValue).average().orElse(0.0);
+            double p99 = sorted.get((int) Math.min(sorted.size() - 1, Math.ceil(sorted.size() * 0.99) - 1)) / 1_000_000.0;
+            String cost = "average " + average / 1_000_000.0 + " ms, p99 " + p99 + " ms over " + samples.size() + " ticks; claims "
+                    + claims.stream().mapToLong(Long::longValue).average().orElse(0.0) / 1_000_000.0 + ", keeps "
+                    + keeps.stream().mapToLong(Long::longValue).average().orElse(0.0) / 1_000_000.0 + ", 20 paths "
+                    + paths.stream().mapToLong(Long::longValue).average().orElse(0.0) / 1_000_000.0 + ", 20 spots "
+                    + spots.stream().mapToLong(Long::longValue).average().orElse(0.0) / 1_000_000.0 + ", players " + players.size();
+            LOGGER.info("COURIER COST {}", cost);
+            helper.assertTrue(average < 300_000.0, "The courier's checks cost below 0.3 ms on average: " + cost);
+            helper.assertTrue(ours.stream().allMatch(record -> record.stage() == DeliveryRecord.Stage.WAITING_PICKUP),
+                    "No record goes on its way: no courier can come");
+            level.setChunkForced(room.getX() >> 4, room.getZ() >> 4, false);
             helper.succeed();
         });
     }

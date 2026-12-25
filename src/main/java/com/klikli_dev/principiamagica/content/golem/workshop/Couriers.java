@@ -119,6 +119,12 @@ public final class Couriers {
     /** How long a complete record is kept for a courier that can not yet come, ten seconds, before it goes to the pickup chest. */
     public static final int NO_COURIER_TICKS = 200;
 
+    /** The shortest time before a moving golem's or player's reach is computed again, see {@link #reachFor}. */
+    public static final int REACH_TICKS = 20;
+
+    /** The time before a reach of a golem and a player that stood still is computed again, see {@link #reachFor}. */
+    public static final int REACH_STILL_TICKS = 600;
+
     /** How often an idle golem looks for a waiting record, see {@link #idleLook}. */
     public static final int IDLE_LOOK_TICKS = 20;
 
@@ -220,6 +226,17 @@ public final class Couriers {
     /** Where each player last moved from, and the tick they came to stand there, see {@link #stillFor}. */
     private static final Map<UUID, Still> STILL = new HashMap<>();
 
+    /** The reach of a golem to a record's player, see {@link #reachFor}. */
+    private static final Map<ReachKey, CachedReach> REACH = new HashMap<>();
+
+    /** The reach of one golem to the player of one record. */
+    private record ReachKey(UUID record, UUID golem) {
+    }
+
+    /** A reach computed at a tick, with the block places of the golem and the player then. */
+    private record CachedReach(long tick, Reach reach, BlockPos golemAt, BlockPos playerAt) {
+    }
+
     /**
      * A player's place since the tick they came to stand at it.
      */
@@ -283,6 +300,30 @@ public final class Couriers {
     }
 
     /**
+     * The reach of a golem to a record's player, as {@link #reachOf}, but kept per record and golem. A path search is the costly part of a check. A
+     * moving pair is looked at again after {@link #REACH_TICKS}; a pair where neither the golem nor the player moved to another block is looked at
+     * again only after {@link #REACH_STILL_TICKS}, since nothing changes for it meanwhile except blocks placed or broken near it.
+     */
+    static Reach reachFor(ServerLevel level, GolemEntity golem, DeliveryRecord record, ServerPlayer player) {
+        long now = level.getServer().getTickCount();
+        ReachKey key = new ReachKey(record.id(), golem.getUUID());
+        BlockPos golemAt = golem.blockPosition();
+        BlockPos playerAt = player.blockPosition();
+        CachedReach cached = REACH.get(key);
+        if (cached != null) {
+            long age = now - cached.tick();
+            boolean still = cached.golemAt().equals(golemAt) && cached.playerAt().equals(playerAt);
+            if (age < REACH_TICKS || still && age < REACH_STILL_TICKS) {
+                return cached.reach();
+            }
+        }
+
+        Reach reach = reachOf(level, golem, player);
+        REACH.put(key, new CachedReach(now, reach, golemAt, playerAt));
+        return reach;
+    }
+
+    /**
      * Whether a complete record of a workshop is kept for a courier rather than emptied into the pickup chest: a courier may come for it now.
      */
     public static boolean keepsForCourier(ServerLevel level, Workshop workshop, DeliveryRecord record) {
@@ -295,7 +336,7 @@ public final class Couriers {
             return false;
         }
 
-        if (OrderAccounting.craftingGolems(level, workshop).stream().anyMatch(golem -> reachOf(level, golem, player) != Reach.NONE)) {
+        if (OrderAccounting.craftingGolems(level, workshop).stream().anyMatch(golem -> reachFor(level, golem, record, player) != Reach.NONE)) {
             NO_COURIER_SINCE.remove(record.id());
             return true;
         }
@@ -352,7 +393,7 @@ public final class Couriers {
                 continue;
             }
 
-            Reach reach = reachOf(level, golem, player);
+            Reach reach = reachFor(level, golem, record, player);
             if (reach == Reach.NONE || reach == Reach.FAR && !stillFor(player, now)) {
                 // No way now, or a far way while the player moves: the double starts only when the player stands still
                 continue;
@@ -406,6 +447,7 @@ public final class Couriers {
         NO_COURIER_SINCE.keySet().retainAll(present);
         RELEASES.keySet().retainAll(present);
         GIVEN_UP.retainAll(present);
+        REACH.keySet().removeIf(key -> !present.contains(key.record()));
     }
 
     /**
@@ -432,6 +474,7 @@ public final class Couriers {
         NO_COURIER_SINCE.clear();
         RELEASES.clear();
         STILL.clear();
+        REACH.clear();
     }
 
     /**
