@@ -412,6 +412,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.refused.other_dimension", "The board is in another dimension.");
         this.add("message.principiamagica.workshop.notice.done", "Your order of %s (%s) is done.");
         this.add("message.principiamagica.workshop.notice.done_board", "Your order of %s (%s) is done. The items wait for you: take them at an order board.");
+        this.add("message.principiamagica.workshop.notice.done_courier", "Your order of %s (%s) is done. A golem brings it to you.");
         this.add("message.principiamagica.workshop.notice.done_chest", "Your order of %s (%s) is done. The items go to the pickup chest at %s %s %s.");
         this.add("message.principiamagica.workshop.notice.pickup", "%s x%s waits for you: take it at an order board.");
         this.add("message.principiamagica.workshop.notice.stuck", "Your order of %s is stuck: %s");

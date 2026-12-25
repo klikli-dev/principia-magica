@@ -72,7 +72,13 @@ public final class OrderMessages {
      * What a message says: an order is done, or it is stuck in a state.
      */
     public enum Kind {
+        /** The order is done, and its items go to the pickup chest or wait at a board, see {@link Event#pickup}. */
         DONE,
+        /**
+         * An order to the player is done and a golem brings the items: they are promised to a courier, see {@link DeliveryRecords#promiseCourier}. If the
+         * courier does not come, the items wait for the player, and {@link #PICKUP} tells where.
+         */
+        COURIER,
         STUCK,
         /** The items of a complete delivery record wait for the player: they are not in the pickup chest, see {@link DeliveryRecords}. */
         PICKUP
@@ -210,12 +216,7 @@ public final class OrderMessages {
         // A finished order is told at once, every tick, from the queue the workshop filled where it finished
         for (Workshops.Finished finished : Workshops.of(server.overworld()).drainFinished()) {
             if (enabled) {
-                Order order = finished.order();
-                Optional<BlockPos> pickup = order.toPlayer()
-                        ? Workshops.of(server.overworld()).get(finished.workshop()).map(DeliveryRecords::pickupOf).orElse(Optional.empty())
-                        : Optional.empty();
-                deliver(server, new Event(Kind.DONE, order.placedBy().orElseThrow(), order.id(), order.result(), order.amount(),
-                        OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0, order.toPlayer(), pickup));
+                deliver(server, done(server, finished));
             }
         }
 
@@ -281,6 +282,27 @@ public final class OrderMessages {
     }
 
     /**
+     * The message of a finished order: a golem brings it when a courier is promised for the items, else the items go to the pickup chest or wait at a
+     * board, as the workshop says. The promise is made here, once, when the order finishes, see {@link DeliveryRecords#promiseCourier}.
+     */
+    private static Event done(MinecraftServer server, Workshops.Finished finished) {
+        Order order = finished.order();
+        UUID placer = order.placedBy().orElseThrow();
+        Optional<Workshop> workshop = Workshops.of(server.overworld()).get(finished.workshop());
+        if (order.toPlayer() && workshop.isPresent()) {
+            ServerLevel level = CraftableCounts.levelOf(server, workshop.get());
+            if (level != null && DeliveryRecords.promiseCourier(level, workshop.get(), placer)) {
+                return new Event(Kind.COURIER, placer, order.id(), order.result(), order.amount(), OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0,
+                        true, Optional.empty());
+            }
+        }
+
+        Optional<BlockPos> pickup = order.toPlayer() ? workshop.map(DeliveryRecords::pickupOf).orElse(Optional.empty()) : Optional.empty();
+        return new Event(Kind.DONE, placer, order.id(), order.result(), order.amount(), OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0,
+                order.toPlayer(), pickup);
+    }
+
+    /**
      * Tells the player of a complete delivery record that its items wait for them, see {@link DeliveryRecords}. The caller sends it once per record,
      * and only when the pickup chest did not take everything.
      *
@@ -309,8 +331,8 @@ public final class OrderMessages {
         }
 
         Workshops data = Workshops.of(server.overworld());
-        data.addDigest(message.placer(), message.kind() == Kind.DONE ? 1 : 0, message.kind() == Kind.STUCK ? 1 : 0,
-                message.kind() == Kind.PICKUP ? 1 : 0);
+        boolean done = message.kind() == Kind.DONE || message.kind() == Kind.COURIER;
+        data.addDigest(message.placer(), done ? 1 : 0, message.kind() == Kind.STUCK ? 1 : 0, message.kind() == Kind.PICKUP ? 1 : 0);
     }
 
     /**
@@ -320,6 +342,9 @@ public final class OrderMessages {
         Component item = message.result().getHoverName();
         if (message.kind() == Kind.PICKUP) {
             return Component.translatable("message.principiamagica.workshop.notice.pickup", item, message.amount());
+        }
+        if (message.kind() == Kind.COURIER) {
+            return Component.translatable("message.principiamagica.workshop.notice.done_courier", item, message.amount());
         }
         if (message.kind() == Kind.DONE && message.toPlayer()) {
             // The items of an order to the player wait in its record: say where they go, or that the player takes them at a board

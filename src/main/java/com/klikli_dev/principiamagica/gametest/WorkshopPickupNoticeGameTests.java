@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
@@ -73,6 +74,31 @@ public class WorkshopPickupNoticeGameTests {
                 helper.assertTrue(WorkshopToPlayerGameTests.recordedFor(level, workshop) == 4, "The items still wait in the record");
                 helper.succeed();
             });
+        });
+    }
+
+    /**
+     * A record a courier was promised is not emptied into the pickup chest. The player is reachable when the order finishes, so a courier is promised;
+     * then the player goes where no courier can come, the promise breaks, and the record stays in the record. The player is told once where it waits,
+     * and the chest takes nothing of it.
+     */
+    public static void promisedRecordWaitsForThePlayer(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID workshop = scene.workshop().id();
+        BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
+        WorkshopPickupGameTests.setPickup(level, workshop, Optional.of(chest));
+        WorkshopPickupGameTests.waitingRecord(level, workshop, scene.owner().getUUID(), new ItemStack(Items.TORCH, 4));
+        UUID record = WorkshopRecordGameTests.recordsOf(level, workshop).get(0).id();
+        helper.assertTrue(DeliveryRecords.promiseCourier(level, Workshops.of(level).get(workshop).orElseThrow(), scene.owner().getUUID()),
+                "A finished order to a player who may get a courier is promised one");
+        WorkshopToPlayerGameTests.noCourierFor(scene.owner());
+
+        helper.runAfterDelay(260, () -> {
+            helper.assertTrue(WorkshopToPlayerGameTests.recordedFor(level, workshop) == 4, "The promised items stay in the record");
+            helper.assertTrue(WorkshopToPlayerGameTests.torchesIn(level, chest) == 0, "The pickup chest does not take a promised record");
+            helper.assertTrue(OrderMessages.pickupNoticesOf(record) == 1, "The player is told once where the items wait");
+            helper.succeed();
         });
     }
 

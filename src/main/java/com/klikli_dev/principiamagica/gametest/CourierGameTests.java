@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
@@ -953,8 +954,9 @@ public class CourierGameTests {
     }
 
     /**
-     * No block is a safe spot, the player is far and has a complete record: the record is kept for a courier for ten seconds, and only then goes to the
-     * pickup chest.
+     * No block is a safe spot, the player is far and has a complete record: the finished order was promised a courier, so the record is kept for a
+     * courier for ten seconds. When none comes it stays in the record for the player, who is told once where it waits, and the pickup chest does not take
+     * it, see DeliveryRecords#promiseCourier.
      */
     public static void courierNoSpotKeepsRecordTenSeconds(GameTestHelper helper) {
         Scene scene = scene(helper);
@@ -967,6 +969,8 @@ public class CourierGameTests {
         WorkshopPickupGameTests.setPickup(level, scene.workshop(), Optional.of(helper.absolutePos(PICKUP_CHEST)));
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
         WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+        // The pickup chest holds torches of the scene already: the promised record must add none
+        int chestBefore = WorkshopToPlayerGameTests.torchesIn(level, helper.absolutePos(PICKUP_CHEST));
 
         long[] startedAt = {-1};
         boolean[] keptAtFive = {false};
@@ -983,7 +987,11 @@ public class CourierGameTests {
         });
         helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(keptAtFive[0], "The record was checked while it waited for a courier");
-            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "After ten seconds the record goes to the pickup chest");
+            Optional<DeliveryRecord> left = recordOf(level, scene.workshop(), owner.getUUID());
+            helper.assertTrue(left.isPresent() && left.get().count() == 4, "After ten seconds the promised record waits in its record for the player");
+            helper.assertTrue(WorkshopToPlayerGameTests.torchesIn(level, helper.absolutePos(PICKUP_CHEST)) == chestBefore,
+                    "The pickup chest does not take a promised record");
+            helper.assertTrue(OrderMessages.pickupNoticesOf(left.get().id()) == 1, "The player is told once where the record waits");
             clearFarFloor(level, owner);
             helper.succeed();
         });
