@@ -1852,6 +1852,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DOUBLE_SHOWS_GOLEM =
             TEST_FUNCTIONS.register("courier_double_shows_the_golem", () -> CourierGameTests::courierDoubleShowsTheGolem);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_TWO_PLAYERS =
+            TEST_FUNCTIONS.register("courier_two_players_each_get_their_order", () -> CourierGameTests::courierTwoPlayersEachGetTheirOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_TWO_GOLEMS =
+            TEST_FUNCTIONS.register("courier_two_golems_one_run_per_order", () -> CourierGameTests::courierTwoGolemsOneRunPerOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_STYLUS_HIDDEN =
+            TEST_FUNCTIONS.register("courier_stylus_passes_on_hidden_golem", () -> CourierGameTests::courierStylusPassesOnHiddenGolem);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_HANDS_OVER =
             TEST_FUNCTIONS.register("courier_far_hands_over", () -> CourierGameTests::courierFarDoubleHandsOver);
 
@@ -4402,6 +4411,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COURIER_JOB_TAKEN, environment, structure, 800, 0);
         registerIsolated(event, COURIER_FAR_HANDS_OVER, "far_hands_over", structure);
         registerIsolated(event, COURIER_DOUBLE_SHOWS_GOLEM, "double_shows_golem", structure);
+        registerIsolated(event, COURIER_TWO_PLAYERS, "two_players", structure);
+        registerIsolated(event, COURIER_TWO_GOLEMS, "two_golems", structure);
+        registerIsolated(event, COURIER_STYLUS_HIDDEN, "stylus_hidden", structure);
         registerIsolated(event, COURIER_FAR_UNTOUCHABLE, "far_untouchable", structure);
         registerIsolated(event, COURIER_FAR_NEVER_SAVED, "far_never_saved", structure);
         registerIsolated(event, COURIER_FAR_LOGOUT, "far_logout", structure);

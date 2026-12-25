@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.Config;
 import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
@@ -15,7 +16,9 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.gametest.WorkshopLedgerGameTests.Scene;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -68,6 +71,8 @@ public class CourierGameTests {
     private static Scene scene(GameTestHelper helper) {
         Scene scene = WorkshopLedgerGameTests.build(helper, COAL, 0);
         ServerPlayer owner = scene.players().get(0);
+        // The owner's connection takes the mods' payloads, as a double's animation trigger is sent to the players that see it
+        MockPlayers.adopt(helper, owner);
         BlockPos pos = helper.absolutePos(OWNER_POS);
         owner.teleportTo(helper.getLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), 0F, 0F, false);
         return scene;
@@ -554,6 +559,75 @@ public class CourierGameTests {
     }
 
     /**
+     * Two players are beyond the walk at once: each gets the torches of their own order, one courier run after the other.
+     */
+    public static void courierTwoPlayersEachGetTheirOrder(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer first = scene.players().get(0);
+        ServerPlayer second = MockPlayers.spawn(helper);
+        // The ledger counts the coal and torches of the scene's players: the second one is counted too
+        scene.players().add(second);
+        farFromGolem(first);
+        farFromGolem(second);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, first.getUUID());
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, second.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(heldTorches(first) == 4, "The first player holds the four torches of their order: " + heldTorches(first));
+            helper.assertTrue(heldTorches(second) == 4, "The second player holds the four torches of their order: " + heldTorches(second));
+            helper.assertTrue(Workshops.of(level).records().stream().noneMatch(record -> record.workshop().equals(scene.workshop())),
+                    "Both records leave with their items");
+            clearFarFloor(level, first);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Two golems on one workshop and one far order: one courier run takes the order, and the golems never hide for it together.
+     */
+    public static void courierTwoGolemsOneRunPerOrder(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        WorkshopLedgerGameTests.addGolem(helper, scene);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity first = scene.golems().get(0);
+        GolemEntity second = scene.golems().get(1);
+        farFromGolem(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        boolean[] bothHidden = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            bothHidden[0] |= first.isCourierHidden() && second.isCourierHidden();
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(!bothHidden[0], "The two golems never hide together for one order");
+            helper.assertTrue(heldTorches(owner) == 4, "The player holds the four torches: " + heldTorches(owner));
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A golem on a courier run is hidden: the stylus does not reach it, so a click on it selects nothing and passes.
+     */
+    public static void courierStylusPassesOnHiddenGolem(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        golem.setCourierHidden(true);
+
+        InteractionResult result = ((StylusItem) stylus.getItem()).interactLivingEntity(stylus, owner, golem, InteractionHand.MAIN_HAND);
+        helper.assertTrue(result == InteractionResult.PASS, "A hidden golem is passed by the stylus: " + result);
+        helper.assertTrue(stylus.get(DataComponentRegistry.STYLUS_SELECTION.get()) == null, "The stylus selects nothing");
+        golem.setCourierHidden(false);
+        helper.succeed();
+    }
+
+    /**
      * While the golem is hidden it is untouchable: invulnerable, not pickable, no use, and no mob sees it as an enemy.
      */
     public static void courierFarHiddenGolemIsUntouchable(GameTestHelper helper) {
@@ -843,7 +917,7 @@ public class CourierGameTests {
      */
     public static void courierSafeSpotAvoidsHarmfulGround(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer owner = MockPlayers.spawn(helper);
         farFromGolem(owner);
         helper.assertTrue(Couriers.safeSpot(level, owner).isPresent(), "A stone floor has a safe spot");
         for (BlockState harmful : List.of(Blocks.MAGMA_BLOCK.defaultBlockState(), Blocks.CAMPFIRE.defaultBlockState(),
@@ -861,7 +935,7 @@ public class CourierGameTests {
      */
     public static void courierSafeSpotIsAtTheSideOfView(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer owner = MockPlayers.spawn(helper);
         farFromGolem(owner);
         owner.setYRot(135F);
         owner.setXRot(0F);
