@@ -26,6 +26,8 @@ public final class WorkshopLookups {
     private final Map<UUID, Optional<StorageIndex>> storage = new HashMap<>();
     /** The indexes by workplace: an index is a function of the level and the workplace, so golems with equal workplaces share one. */
     private final Map<Workplace, StorageIndex> indexes = new HashMap<>();
+    /** What is asleep in each workshop, asked once per evaluation rather than once per order, see {@link WorkshopSleep}. */
+    private final Map<UUID, WorkshopSleep.Sleep> sleeps = new HashMap<>();
 
     public WorkshopLookups(ServerLevel level) {
         this.level = level;
@@ -33,6 +35,13 @@ public final class WorkshopLookups {
 
     public ServerLevel level() {
         return this.level;
+    }
+
+    /**
+     * @return what is asleep in the workshop, see {@link WorkshopSleep#of}, asked once for this evaluation
+     */
+    public WorkshopSleep.Sleep sleepOf(Workshop workshop) {
+        return this.sleeps.computeIfAbsent(workshop.id(), id -> WorkshopSleep.of(this.level, workshop));
     }
 
     /**

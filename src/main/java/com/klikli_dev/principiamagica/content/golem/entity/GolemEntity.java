@@ -220,6 +220,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
                 }
             }
             this.reconcileSharedMember();
+            // Where the golem is, while it is loaded: a workshop whose golem is not loaded then knows whether the golem is in an unloaded chunk
+            if (this.tickCount % SPOT_SEEN_TICKS == 0 && this.sharedStorage().isPresent() && this.level() instanceof ServerLevel serverLevel) {
+                SharedStorages.of(serverLevel).seen(this.sharedStorage().get(), this.getUUID(), this.blockPosition());
+            }
             // A run restored from a save or a pickup gets its claim back here: the claim is keyed by the golem's id.
             if (this.craftRun != null && this.tickCount % CLAIM_SYNC_TICKS == 0) {
                 this.syncCraftClaim();
@@ -231,6 +235,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      * How often a running golem re-writes its claim, so a claim restored from a save or a pickup is back in its storage.
      */
     private static final int CLAIM_SYNC_TICKS = 20;
+    /** How often a loaded golem records where it is, for its workshop to know whether it may be asleep, see {@link SharedStorages#seen}. */
+    private static final int SPOT_SEEN_TICKS = 20;
 
     /**
      * A golem that was listed as a member under another id, e.g. because it came through a dimension change with a new id, is listed under its

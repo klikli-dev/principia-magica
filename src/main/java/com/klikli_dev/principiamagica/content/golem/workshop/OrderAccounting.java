@@ -210,8 +210,9 @@ public final class OrderAccounting {
     public static State stateOf(WorkshopLookups lookups, Workshop workshop, Order order) {
         State state = evaluate(lookups, workshop, order);
         // A part that is not loaded may be the whole reason for an order to wait or to look stuck, so the order is asleep then. Only the states that
-        // say something is happening now are kept: a golem or a machine that is working on it is loaded and truthful.
-        return waitsWhenAsleep(state) && WorkshopSleep.asleep(lookups.level(), workshop) ? State.ASLEEP : state;
+        // say something is happening now are kept: a golem or a machine that is working on it is loaded and truthful. An unloaded golem explains only
+        // the states a golem causes, see WorkshopSleep.Sleep#explains.
+        return waitsWhenAsleep(state) && lookups.sleepOf(workshop).explains(state) ? State.ASLEEP : state;
     }
 
     /**

@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCache;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
@@ -21,6 +22,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnaps
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
@@ -104,6 +106,54 @@ public class WorkshopAsleepGameTests {
         helper.assertTrue(back.asOf() == 1L, "The cache keeps the time it was counted at");
         helper.assertTrue(back.entries().size() == CraftableCache.MAX_ENTRIES, "The saved cache is bounded too");
         helper.assertTrue(back.entries().get(0).amount() == 0, "The saved counts are kept in order");
+        helper.succeed();
+    }
+
+    /**
+     * A storage member that is not in the level only puts the workshop to sleep when its last known spot is in a chunk that is not loaded. A golem
+     * picked up and gone from a loaded spot, a member with no known spot, and a storage in another dimension do not.
+     */
+    public static void missingMembersSleepOnlyWhenTheyMayBeUnloaded(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID storage = scene.workshop().storage().orElseThrow();
+        SharedStorages shared = SharedStorages.of(level);
+
+        UUID picked = new UUID(16, 1);
+        shared.addMember(storage, picked);
+        shared.seen(storage, picked, helper.absolutePos(new BlockPos(2, 2, 2)));
+        helper.assertTrue(!WorkshopSleep.golemMayBeAsleep(level, storage), "A golem gone from a loaded spot does not put the workshop to sleep");
+
+        UUID unknown = new UUID(16, 2);
+        shared.addMember(storage, unknown);
+        helper.assertTrue(!WorkshopSleep.golemMayBeAsleep(level, storage), "A member with no known spot does not put the workshop to sleep");
+
+        UUID far = new UUID(16, 3);
+        shared.addMember(storage, far);
+        shared.seen(storage, far, far(helper));
+        helper.assertTrue(WorkshopSleep.golemMayBeAsleep(level, storage), "A member last seen in an unloaded chunk may be asleep");
+
+        UUID elsewhere = new UUID(16, 4);
+        UUID otherStorage = new UUID(16, 5);
+        shared.create(otherStorage, Level.NETHER, List.of(), elsewhere);
+        shared.seen(otherStorage, elsewhere, far(helper));
+        helper.assertTrue(!WorkshopSleep.golemMayBeAsleep(level, otherStorage), "A storage in another dimension is not asleep in this one");
+        shared.dissolve(otherStorage);
+        helper.succeed();
+    }
+
+    /**
+     * What a sleep can explain: an unloaded part explains any waiting state, a possibly unloaded golem only the states a golem causes, and an awake
+     * workshop explains nothing. So a far golem does not turn a full container into a sleep.
+     */
+    public static void sleepExplainsOnlyWhatAPartCanCause(GameTestHelper helper) {
+        WorkshopSleep.Sleep golemOnly = new WorkshopSleep.Sleep(false, true);
+        WorkshopSleep.Sleep partOnly = new WorkshopSleep.Sleep(true, false);
+        helper.assertTrue(golemOnly.explains(OrderAccounting.State.NO_GOLEM), "A possibly unloaded golem explains a missing golem");
+        helper.assertTrue(!golemOnly.explains(OrderAccounting.State.NO_ROOM), "A far golem does not explain a container with no room");
+        helper.assertTrue(!golemOnly.explains(OrderAccounting.State.NO_ACCEPTOR), "A far golem does not explain a container that takes no item");
+        helper.assertTrue(partOnly.explains(OrderAccounting.State.NO_ROOM), "An unloaded part explains any waiting state");
+        helper.assertTrue(!new WorkshopSleep.Sleep(false, false).explains(OrderAccounting.State.NO_GOLEM), "An awake workshop explains nothing");
         helper.succeed();
     }
 

@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -114,6 +115,32 @@ public class SharedStorages extends SavedData {
     }
 
     /**
+     * Records where a member golem was last seen loaded, in the storage's dimension. Saved, so a restart still knows where a golem is, and kept to the
+     * chunk: the data is only written when the golem moves to another chunk. Does nothing for a golem that is not a member.
+     *
+     * @param pos the golem's position
+     */
+    public void seen(UUID storage, UUID golem, BlockPos pos) {
+        Storage found = this.storages.get(storage);
+        if (found == null || !found.members.contains(golem)) {
+            return;
+        }
+
+        BlockPos previous = found.spots.put(golem, pos.immutable());
+        if (previous == null || previous.getX() >> 4 != pos.getX() >> 4 || previous.getZ() >> 4 != pos.getZ() >> 4) {
+            this.setDirty();
+        }
+    }
+
+    /**
+     * @return where the member golem was last seen loaded, if it was seen since it became a member
+     */
+    public Optional<BlockPos> lastSeen(UUID storage, UUID golem) {
+        Storage found = this.storages.get(storage);
+        return found == null ? Optional.empty() : Optional.ofNullable(found.spots.get(golem));
+    }
+
+    /**
      * Compares the fields of two claims. Record equality is not enough: an item stack compares by identity.
      */
     private static boolean sameClaim(CraftClaim claim, CraftClaim other) {
@@ -135,7 +162,7 @@ public class SharedStorages extends SavedData {
      * Creates a storage with the given links, dimension and first member. Replaces a storage with the same id.
      */
     public void create(UUID storage, ResourceKey<Level> dimension, List<ContainerLink> links, UUID firstMember) {
-        Storage created = new Storage(List.copyOf(links), new LinkedHashSet<>(Set.of(firstMember)), dimension, 0, new HashMap<>());
+        Storage created = new Storage(List.copyOf(links), new LinkedHashSet<>(Set.of(firstMember)), dimension, 0, new HashMap<>(), new HashMap<>());
         this.storages.put(storage, created);
         this.setDirty();
     }
@@ -175,8 +202,9 @@ public class SharedStorages extends SavedData {
             return false;
         }
 
-        // A golem that leaves releases its claim: its run no longer counts as stock.
+        // A golem that leaves releases its claim: its run no longer counts as stock. Its last seen spot goes with it.
         found.claims.remove(golem);
+        found.spots.remove(golem);
         if (found.members.isEmpty()) {
             this.storages.remove(storage);
             this.setDirty();
@@ -212,6 +240,10 @@ public class SharedStorages extends SavedData {
         if (claim != null) {
             found.claims.put(newMember, claim);
         }
+        BlockPos spot = found.spots.remove(oldMember);
+        if (spot != null) {
+            found.spots.put(newMember, spot);
+        }
         this.changed(found);
     }
 
@@ -230,7 +262,15 @@ public class SharedStorages extends SavedData {
                     claims.put(claim.member(), claim.claim());
                 }
             }
-            data.storages.put(entry.id(), new Storage(List.copyOf(entry.links()), new LinkedHashSet<>(entry.members()), entry.dimension(), 0, claims));
+            // Spots of members that are not listed any more are dropped, as with the claims
+            Map<UUID, BlockPos> spots = new HashMap<>();
+            for (SpotEntry spot : entry.spots()) {
+                if (entry.members().contains(spot.member())) {
+                    spots.put(spot.member(), spot.pos());
+                }
+            }
+            data.storages.put(entry.id(), new Storage(List.copyOf(entry.links()), new LinkedHashSet<>(entry.members()), entry.dimension(), 0, claims,
+                    spots));
         }
         return data;
     }
@@ -238,7 +278,8 @@ public class SharedStorages extends SavedData {
     private static List<Entry> toEntries(SharedStorages data) {
         return data.storages.entrySet().stream()
                 .map(entry -> new Entry(entry.getKey(), entry.getValue().links, List.copyOf(entry.getValue().members), entry.getValue().dimension,
-                        entry.getValue().claims.entrySet().stream().map(claim -> new ClaimEntry(claim.getKey(), claim.getValue())).toList()))
+                        entry.getValue().claims.entrySet().stream().map(claim -> new ClaimEntry(claim.getKey(), claim.getValue())).toList(),
+                        entry.getValue().spots.entrySet().stream().map(spot -> new SpotEntry(spot.getKey(), spot.getValue())).toList()))
                 .toList();
     }
 
@@ -250,14 +291,18 @@ public class SharedStorages extends SavedData {
         private final Set<UUID> members;
         private final ResourceKey<Level> dimension;
         private final Map<UUID, CraftClaim> claims;
+        /** The block each member was last seen loaded at, see {@link SharedStorages#seen}. */
+        private final Map<UUID, BlockPos> spots;
         private long revision;
 
-        private Storage(List<ContainerLink> links, Set<UUID> members, ResourceKey<Level> dimension, long revision, Map<UUID, CraftClaim> claims) {
+        private Storage(List<ContainerLink> links, Set<UUID> members, ResourceKey<Level> dimension, long revision, Map<UUID, CraftClaim> claims,
+                        Map<UUID, BlockPos> spots) {
             this.links = links;
             this.members = members;
             this.dimension = dimension;
             this.revision = revision;
             this.claims = claims;
+            this.spots = spots;
         }
 
         private List<ContainerLink> links() {
@@ -279,13 +324,25 @@ public class SharedStorages extends SavedData {
         ).apply(instance, ClaimEntry::new));
     }
 
-    private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension, List<ClaimEntry> claims) {
+    /**
+     * One member's last seen block in the saved form, see {@link SharedStorages#seen}.
+     */
+    private record SpotEntry(UUID member, BlockPos pos) {
+        static final Codec<SpotEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                UUIDUtil.CODEC.fieldOf("member").forGetter(SpotEntry::member),
+                BlockPos.CODEC.fieldOf("pos").forGetter(SpotEntry::pos)
+        ).apply(instance, SpotEntry::new));
+    }
+
+    private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension, List<ClaimEntry> claims,
+                         List<SpotEntry> spots) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Entry::id),
                 LenientLists.of(ContainerLink.CODEC, "container link").fieldOf("links").forGetter(Entry::links),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Entry::members),
                 Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(Entry::dimension),
-                LenientLists.of(ClaimEntry.CODEC, "claim").optionalFieldOf("claims", List.of()).forGetter(Entry::claims)
+                LenientLists.of(ClaimEntry.CODEC, "claim").optionalFieldOf("claims", List.of()).forGetter(Entry::claims),
+                LenientLists.of(SpotEntry.CODEC, "member spot").optionalFieldOf("spots", List.of()).forGetter(Entry::spots)
         ).apply(instance, Entry::new));
     }
 }
