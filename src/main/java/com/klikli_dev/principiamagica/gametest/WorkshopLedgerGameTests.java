@@ -24,9 +24,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -41,9 +44,9 @@ import java.util.UUID;
  */
 public class WorkshopLedgerGameTests {
 
-    private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
+    static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
     private static final BlockPos GOLEM2_POS = new BlockPos(0, 2, 2);
-    private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
+    static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
     private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
     private static final BlockPos PLAYER2_POS = new BlockPos(1, 2, 6);
     private static final int COAL = 16;
@@ -56,7 +59,7 @@ public class WorkshopLedgerGameTests {
     /**
      * The workshop of a scene: its golems, its links, its owner and any other player, and the counts of the items when it began.
      */
-    private record Scene(List<GolemEntity> golems, List<ContainerLink> links, UUID workshop, List<ServerPlayer> players, int coal, int sticks,
+    record Scene(List<GolemEntity> golems, List<ContainerLink> links, UUID workshop, List<ServerPlayer> players, int coal, int sticks,
                          int torches) {
     }
 
@@ -64,10 +67,22 @@ public class WorkshopLedgerGameTests {
      * A sorted chest with the given coal, sticks, and stock torches, and a golem connected to a board with that chest linked. The counts of the items
      * are taken now, so the invariant starts from what the scene holds.
      */
-    private static Scene build(GameTestHelper helper, int coal, int stockTorches) {
+    static Scene build(GameTestHelper helper, int coal, int stockTorches) {
+        return build(helper, coal, stockTorches, 0);
+    }
+
+    /**
+     * As {@link #build(GameTestHelper, int, int)}, with a keep-in-stock target of torches in the chest: the target is kept, so the stock is not
+     * taken below it.
+     */
+    static Scene build(GameTestHelper helper, int coal, int stockTorches, int target) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
+        // Items dropped by an earlier run in this area would be counted as this scene's, so the area starts without ground items
+        for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, area(helper))) {
+            entity.discard();
+        }
+        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, target),
                 new ItemStack(Items.COAL, coal), new ItemStack(Items.STICK, STICKS), new ItemStack(Items.TORCH, TORCH_SEED + stockTorches));
         List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
@@ -85,7 +100,7 @@ public class WorkshopLedgerGameTests {
     /**
      * A second golem on the same workshop, which works on the same orders.
      */
-    private static void addGolem(GameTestHelper helper, Scene scene) {
+    static void addGolem(GameTestHelper helper, Scene scene) {
         GolemEntity second = CraftingGameTests.craftingGolem(helper, GOLEM2_POS, scene.links(), CraftingGameTests.torchTablet(helper));
         second.setOwnerUUID(scene.players().get(0).getUUID());
         helper.assertTrue(WorkshopBoards.connect(scene.players().get(0), helper.getLevel(), helper.absolutePos(BOARD_POS), second)
@@ -96,7 +111,7 @@ public class WorkshopLedgerGameTests {
     /**
      * Checks the balance of the workshop, if it still exists, and the conservation of coal, sticks and torches, on every tick up to the window.
      */
-    private static void checkEveryTick(GameTestHelper helper, Scene scene) {
+    static void checkEveryTick(GameTestHelper helper, Scene scene) {
         for (int tick = 1; tick <= WINDOW; tick++) {
             helper.runAfterDelay(tick, () -> assertInvariants(helper, scene));
         }
@@ -119,7 +134,7 @@ public class WorkshopLedgerGameTests {
      * The item in the containers and furnaces of the test, the golems' pouches, the players' inventories, the items on the ground near the golems,
      * and the workshop's delivery records.
      */
-    private static int everywhere(GameTestHelper helper, List<GolemEntity> golems, List<ServerPlayer> players, UUID workshop, Item item) {
+    static int everywhere(GameTestHelper helper, List<GolemEntity> golems, List<ServerPlayer> players, UUID workshop, Item item) {
         ServerLevel level = helper.getLevel();
         int total = 0;
         for (int x = -1; x <= 6; x++) {
@@ -131,16 +146,19 @@ public class WorkshopLedgerGameTests {
                 }
             }
         }
+        // The items on the ground of the test area, and near the golems, which may stand outside it. An item is counted once, whichever search found it.
+        Set<ItemEntity> ground = new HashSet<>(level.getEntitiesOfClass(ItemEntity.class, area(helper)));
         for (GolemEntity golem : golems) {
             for (ItemStack stack : golem.getPouch().stacks()) {
                 if (stack.is(item)) {
                     total += stack.getCount();
                 }
             }
-            for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, golem.getBoundingBox().inflate(12, 6, 12))) {
-                if (entity.getItem().is(item)) {
-                    total += entity.getItem().getCount();
-                }
+            ground.addAll(level.getEntitiesOfClass(ItemEntity.class, golem.getBoundingBox().inflate(12, 6, 12)));
+        }
+        for (ItemEntity entity : ground) {
+            if (entity.getItem().is(item)) {
+                total += entity.getItem().getCount();
             }
         }
         for (ServerPlayer player : players) {
@@ -158,6 +176,16 @@ public class WorkshopLedgerGameTests {
         return total;
     }
 
+    /**
+     * @return the test area of the scene, with a margin around its chest and golems, in world coordinates
+     */
+    static AABB area(GameTestHelper helper) {
+        BlockPos low = helper.absolutePos(new BlockPos(-4, -1, -4));
+        BlockPos high = helper.absolutePos(new BlockPos(12, 8, 12));
+        return new AABB(Math.min(low.getX(), high.getX()), Math.min(low.getY(), high.getY()), Math.min(low.getZ(), high.getZ()),
+                Math.max(low.getX(), high.getX()) + 1, Math.max(low.getY(), high.getY()) + 1, Math.max(low.getZ(), high.getZ()) + 1);
+    }
+
     private static int count(Container container, Item item) {
         int total = 0;
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
@@ -172,7 +200,7 @@ public class WorkshopLedgerGameTests {
     /**
      * The records of the workshop that a player holds, waiting for pickup, and how many items they hold in all.
      */
-    private static int waitingFor(ServerLevel level, UUID workshop, UUID player) {
+    static int waitingFor(ServerLevel level, UUID workshop, UUID player) {
         int total = 0;
         for (DeliveryRecord record : Workshops.of(level).records()) {
             if (record.workshop().equals(workshop) && record.player().equals(player) && record.stage() == DeliveryRecord.Stage.WAITING_PICKUP) {
@@ -182,7 +210,7 @@ public class WorkshopLedgerGameTests {
         return total;
     }
 
-    private static int finishedOrders(ServerLevel level, UUID workshop) {
+    static int finishedOrders(ServerLevel level, UUID workshop) {
         return Workshops.of(level).get(workshop).map(found -> found.finished().size()).orElse(-1);
     }
 

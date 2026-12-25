@@ -1811,6 +1811,36 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_TWO_GOLEMS =
             TEST_FUNCTIONS.register("ledger_two_golems", () -> WorkshopLedgerGameTests::twoGolemsOneOrderConserve);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_BREAK_COLLECTING =
+            TEST_FUNCTIONS.register("orphan_break_collecting", () -> WorkshopOrphanGameTests::breakWhileCollectingTakenAtAnotherBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_BREAK_WAITING =
+            TEST_FUNCTIONS.register("orphan_break_waiting", () -> WorkshopOrphanGameTests::breakWhileWaitingTakenAtAnotherBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_DIGEST =
+            TEST_FUNCTIONS.register("orphan_offline_digest", () -> WorkshopOrphanGameTests::offlinePlayerIsToldInDigest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_SPECTATOR =
+            TEST_FUNCTIONS.register("orphan_spectator_take", () -> WorkshopOrphanGameTests::spectatorTakeIsRefusedAsSpectator);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_CREATIVE =
+            TEST_FUNCTIONS.register("ledger_creative_take", () -> WorkshopLedgerMoreGameTests::creativePlayerTakesRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_STOCK_TARGET =
+            TEST_FUNCTIONS.register("ledger_stock_target_untouched", () -> WorkshopLedgerMoreGameTests::keepInStockTargetIsUntouchedByOrderToPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_CANCEL_COLLECTING =
+            TEST_FUNCTIONS.register("ledger_cancel_collecting", () -> WorkshopLedgerMoreGameTests::cancelWhileCollectingLeavesNoRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_DEATH_RESULTS =
+            TEST_FUNCTIONS.register("ledger_death_with_results", () -> WorkshopLedgerMoreGameTests::deathWithResultsKeepsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_DEATH_INGREDIENTS =
+            TEST_FUNCTIONS.register("ledger_death_with_ingredients", () -> WorkshopLedgerMoreGameTests::deathWithIngredientsKeepsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_PICKUP_RESULTS =
+            TEST_FUNCTIONS.register("ledger_pickup_with_results", () -> WorkshopLedgerMoreGameTests::pickUpWithResultsKeepsItems);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
             TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerOrder);
 
@@ -4042,6 +4072,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LEDGER_SAVE_LOAD, environment, structure, 800, 0);
         registerTest(event, LEDGER_BOARD_BREAK, environment, structure, 800, 0);
         registerTest(event, LEDGER_TWO_GOLEMS, environment, structure, 800, 0);
+        registerTest(event, ORPHAN_BREAK_COLLECTING, environment, structure, 800, 0);
+        registerTest(event, ORPHAN_BREAK_WAITING, environment, structure, 800, 0);
+        registerTest(event, ORPHAN_DIGEST, environment, structure, 800, 0);
+        registerTest(event, ORPHAN_SPECTATOR, environment, structure, 800, 0);
+        registerTest(event, LEDGER_CREATIVE, environment, structure, 800, 0);
+        registerTest(event, LEDGER_STOCK_TARGET, environment, structure, 800, 0);
+        registerTest(event, LEDGER_CANCEL_COLLECTING, environment, structure, 800, 0);
+        registerTest(event, LEDGER_DEATH_RESULTS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_DEATH_INGREDIENTS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_PICKUP_RESULTS, environment, structure, 800, 0);
         registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);

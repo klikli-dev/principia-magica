@@ -390,17 +390,19 @@ public class Workshops extends SavedData {
      * @param done  how many of the player's orders finished
      * @param stuck how many of the player's orders got stuck, each once per state
      */
-    public record Digest(int done, int stuck) {
+    public record Digest(int done, int stuck, int pickup) {
         public static final Codec<Digest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("done").forGetter(Digest::done),
-                Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("stuck").forGetter(Digest::stuck)
+                Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("stuck").forGetter(Digest::stuck),
+                Codec.intRange(0, OrderMessages.MAX_COUNT).optionalFieldOf("pickup", 0).forGetter(Digest::pickup)
         ).apply(instance, Digest::new));
 
         /**
          * @return the digest with the counts added, each capped at {@link OrderMessages#MAX_COUNT}
          */
-        public Digest plus(int moreDone, int moreStuck) {
-            return new Digest(Math.min(OrderMessages.MAX_COUNT, this.done + moreDone), Math.min(OrderMessages.MAX_COUNT, this.stuck + moreStuck));
+        public Digest plus(int moreDone, int moreStuck, int morePickup) {
+            return new Digest(Math.min(OrderMessages.MAX_COUNT, this.done + moreDone), Math.min(OrderMessages.MAX_COUNT, this.stuck + moreStuck),
+                    Math.min(OrderMessages.MAX_COUNT, this.pickup + morePickup));
         }
     }
 
@@ -409,12 +411,19 @@ public class Workshops extends SavedData {
      * newest player always gets one.
      */
     public void addDigest(UUID player, int done, int stuck) {
+        this.addDigest(player, done, stuck, 0);
+    }
+
+    /**
+     * Adds to a player's digest, with the records that wait for the player to pick them up, see {@link Digest#pickup}.
+     */
+    public void addDigest(UUID player, int done, int stuck, int pickup) {
         Digest previous = this.digests.get(player);
         if (previous == null && this.digests.size() >= MAX_DIGEST_PLAYERS) {
             this.digests.remove(this.digests.keySet().iterator().next());
         }
 
-        this.digests.put(player, (previous == null ? new Digest(0, 0) : previous).plus(done, stuck));
+        this.digests.put(player, (previous == null ? new Digest(0, 0, 0) : previous).plus(done, stuck, pickup));
         this.setDirty();
     }
 

@@ -153,7 +153,7 @@ final class SettingsPage extends BoardPage {
      * list. A row that the workshop cannot deliver to now is listed as not loaded, and its button is inactive.
      */
     private void chooser() {
-        List<Choice> choices = this.choices();
+        List<Choice> choices = this.choices(this.screen.ui().chooserPickup);
         int first = OrderBoardLayout.clampScroll(this.screen.ui().chooserScroll, choices.size(), OrderBoardLayout.LIST_ROWS);
         this.screen.ui().chooserScroll = first;
 
@@ -199,10 +199,13 @@ final class SettingsPage extends BoardPage {
     /**
      * The rows of the chooser: automatic first, then each linked container of the snapshot, in the snapshot's order.
      */
-    private List<Choice> choices() {
+    private List<Choice> choices(boolean pickup) {
         List<Choice> choices = new ArrayList<>();
+        // The automatic row of the pickup chest is the delivery place: the chest is empty, so the delivery place is used
         choices.add(new Choice(Optional.empty(), ItemStack.EMPTY,
-                Component.translatable("gui.principiamagica.workshop.board.settings.choose.automatic"), true));
+                Component.translatable(pickup
+                        ? "gui.principiamagica.workshop.board.settings.choose.pickup_automatic"
+                        : "gui.principiamagica.workshop.board.settings.choose.automatic"), true));
         for (WorkshopSnapshot.LinkRow link : this.snapshot.info().linked()) {
             BlockPos at = link.pos();
             Component role = Component.translatable(roleKey(link.role()));

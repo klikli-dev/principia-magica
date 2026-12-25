@@ -119,6 +119,9 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.refused.refused", List.of(), status, 1, "refused: refused"),
                 new Check("gui.principiamagica.workshop.board.refused.no_room", List.of(), status, 1, "refused: no room"),
                 new Check("gui.principiamagica.workshop.board.refused.not_yours", List.of(), status, 1, "refused: not yours"),
+                new Check("gui.principiamagica.workshop.board.refused.spectator", List.of(), status, 1, "refused: spectator"),
+                // The pickup chest's automatic row: it says that the delivery place is used, in the chooser's row
+                new Check("gui.principiamagica.workshop.board.settings.choose.pickup_automatic", List.of(), chooseLink, 1, "chooser: pickup automatic"),
                 // The asleep banner, on the status line, and the line of a JEI drop the workshop cannot make
                 new Check("gui.principiamagica.workshop.board.asleep", List.of(), status, 1, "status: asleep"),
                 new Check("gui.principiamagica.workshop.board.jei.cannot_make", List.of("Golden Apple"), status, 1, "status: cannot make"),

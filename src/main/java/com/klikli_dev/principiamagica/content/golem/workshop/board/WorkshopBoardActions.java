@@ -86,7 +86,9 @@ public final class WorkshopBoardActions {
         /** The inventory has no room for any item of the record, which stays where it is. Nothing changed. */
         NO_ROOM,
         /** The record belongs to another player, and the player is not the workshop's owner. Nothing changed. */
-        NOT_YOURS
+        NOT_YOURS,
+        /** A spectator may not take a record. */
+        SPECTATOR
     }
 
     private WorkshopBoardActions() {
@@ -279,7 +281,7 @@ public final class WorkshopBoardActions {
             case GIVEN_ALL, GIVEN_PART -> Outcome.DONE;
             case NOTHING_FITS -> Outcome.NO_ROOM;
             case NOT_YOURS -> Outcome.NOT_YOURS;
-            case UNAVAILABLE -> Outcome.NOT_ALLOWED;
+            case UNAVAILABLE -> Outcome.SPECTATOR;
             case GONE -> Outcome.NOT_FOUND;
         };
     }

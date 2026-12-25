@@ -176,6 +176,29 @@ public final class DeliveryRecords {
     private static final Set<UUID> PENDING_NOTICE = new HashSet<>();
 
     /**
+     * Ends the records of a workshop that is gone, as its board breaks. A collecting record is completed, since its order goes with the workshop, and
+     * the items it holds wait for the player. Every waiting record of the workshop is marked to be told once, from {@link #onServerTick}, where its
+     * items can be collected: at any order board of its player, see {@link WorkshopSnapshot#recordsFor}.
+     *
+     * @param level    the level the workshop is saved in
+     * @param workshop the workshop that ends
+     */
+    public static void abandon(ServerLevel level, UUID workshop) {
+        Workshops data = Workshops.of(level);
+        for (DeliveryRecord record : data.records()) {
+            if (record.workshop().equals(workshop) && record.stage() == DeliveryRecord.Stage.COLLECTING && record.order().isPresent()) {
+                collected(level, record.order().get());
+            }
+        }
+
+        for (DeliveryRecord record : data.records()) {
+            if (record.workshop().equals(workshop) && record.stage() == DeliveryRecord.Stage.WAITING_PICKUP) {
+                PENDING_NOTICE.add(record.id());
+            }
+        }
+    }
+
+    /**
      * Cancels the collecting record of an order: the items it holds go back to the workshop's storage, as far as the containers have room. What has
      * no room is complete, as if the order had finished: it joins the waiting record or waits in its own, see {@link #collected}.
      *
@@ -312,6 +335,15 @@ public final class DeliveryRecords {
             // A record that still holds items after the chest's pass waits for its player: told once, see PENDING_NOTICE
             for (DeliveryRecord record : emptyIntoPickup(level, workshop)) {
                 if (PENDING_NOTICE.remove(record.id())) {
+                    OrderMessages.pickupWaiting(server, record);
+                }
+            }
+        }
+
+        // A record whose workshop is gone has no chest: its player is told once where to take it, see abandon
+        if (server.getTickCount() % PICKUP_TICKS == 0) {
+            for (DeliveryRecord record : data.records()) {
+                if (record.stage() == DeliveryRecord.Stage.WAITING_PICKUP && data.get(record.workshop()).isEmpty() && PENDING_NOTICE.remove(record.id())) {
                     OrderMessages.pickupWaiting(server, record);
                 }
             }

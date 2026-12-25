@@ -309,7 +309,8 @@ public final class OrderMessages {
         }
 
         Workshops data = Workshops.of(server.overworld());
-        data.addDigest(message.placer(), message.kind() == Kind.DONE ? 1 : 0, message.kind() == Kind.STUCK ? 1 : 0);
+        data.addDigest(message.placer(), message.kind() == Kind.DONE ? 1 : 0, message.kind() == Kind.STUCK ? 1 : 0,
+                message.kind() == Kind.PICKUP ? 1 : 0);
     }
 
     /**
@@ -349,5 +350,7 @@ public final class OrderMessages {
         Optional<Workshops.Digest> digest = Workshops.of(player.level().getServer().overworld()).takeDigest(player.getUUID());
         digest.filter(missed -> missed.done() > 0 || missed.stuck() > 0).ifPresent(missed ->
                 player.sendSystemMessage(Component.translatable("message.principiamagica.workshop.notice.away", missed.done(), missed.stuck())));
+        digest.filter(missed -> missed.pickup() > 0).ifPresent(missed ->
+                player.sendSystemMessage(Component.translatable("message.principiamagica.workshop.notice.away_pickup", missed.pickup())));
     }
 }

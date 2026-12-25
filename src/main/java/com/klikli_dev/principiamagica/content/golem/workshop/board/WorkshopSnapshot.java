@@ -368,10 +368,13 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      */
     public static List<RecordRow> recordsFor(ServerLevel level, Workshop workshop, UUID viewer) {
         boolean owner = workshop.owner().filter(viewer::equals).isPresent();
-        return Workshops.of(level).records().stream()
-                .filter(record -> record.workshop().equals(workshop.id()))
+        Workshops data = Workshops.of(level);
+        return data.records().stream()
                 .filter(record -> record.stage() == DeliveryRecord.Stage.WAITING_PICKUP)
-                .filter(record -> owner || record.player().equals(viewer))
+                // A record of this workshop, or a record whose workshop is gone, which any order board of its player shows
+                .filter(record -> record.workshop().equals(workshop.id())
+                        ? owner || record.player().equals(viewer)
+                        : data.get(record.workshop()).isEmpty() && record.player().equals(viewer))
                 .limit(MAX_RECORDS)
                 .map(record -> new RecordRow(record.id(), List.copyOf(record.stacks())))
                 .toList();

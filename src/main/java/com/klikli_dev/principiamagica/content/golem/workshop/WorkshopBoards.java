@@ -140,6 +140,8 @@ public final class WorkshopBoards {
 
         // The golems keep their sharing: only the workshop goes. Its order runs end with it, its stock runs go on.
         List<GolemEntity> golems = OrderAccounting.loadedGolems(level, found.get());
+        // The records of the workshop outlive it: they are completed, and the player takes them at any order board, see DeliveryRecords.abandon
+        DeliveryRecords.abandon(level, workshopId);
         workshops.remove(workshopId);
         endOrderRuns(level, golems);
         WorkshopSelection.sync(level, workshopId);
