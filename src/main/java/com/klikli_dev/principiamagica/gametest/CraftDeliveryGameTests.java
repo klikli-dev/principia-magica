@@ -14,7 +14,9 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
@@ -197,5 +199,36 @@ public class CraftDeliveryGameTests {
         helper.assertTrue(delivery == CraftPlanning.Delivery.NO_ROOM, "A full container has no room, the delivery is " + delivery);
         helper.assertTrue(pouchTorches(scene.golem()) == AMOUNT, "The results stay in the pouch while the container is full");
         helper.succeed();
+    }
+
+    /**
+     * An order to the player whose last craft overshoots: the golem carries four torches, and the order still owes three. The owed three go into the
+     * record, and the surplus stays in the pouch. The run does not end before the owed results are delivered, so the order finishes.
+     */
+    public static void overshootDeliversOwedBeforeRunEnds(GameTestHelper helper) {
+        WorkshopLedgerGameTests.Scene scene = WorkshopLedgerGameTests.build(helper, 16, 0);
+        ServerLevel level = helper.getLevel();
+        UUID player = scene.players().get(0).getUUID();
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, player);
+        Optional<UUID> order = Workshops.of(level).get(scene.workshop()).stream()
+                .flatMap(found -> found.orders().stream()).filter(Order::toPlayer).map(Order::id).findFirst();
+        helper.assertTrue(order.isPresent(), "The order to the player is placed");
+        // One torch already reached the order, from the chest: three are still owed
+        OrderAccounting.recordDelivery(level, scene.workshop(), order.get(), 1);
+        GolemEntity golem = scene.golems().get(0);
+        golem.getPouch().insert(new ItemStack(Items.TORCH, 4));
+        golem.setCraftRun(new CraftRun(CraftStage.DELIVER, new CraftPurpose.Order(order.get(), helper.absolutePos(new BlockPos(4, 2, 0))),
+                TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 0));
+        // The check the golem makes on its run: the surplus is no reason to end a run that owes results to its record
+        CraftPlanning.trimRun(level, golem);
+        helper.assertTrue(golem.getCraftRun() != null, "The run to the record keeps its pouch, the surplus is no reason to end it");
+        helper.runAfterDelay(400, () -> {
+            Optional<Order> found = Workshops.of(level).get(scene.workshop()).flatMap(workshop -> workshop.order(order.get()));
+            int inRecords = Workshops.of(level).records().stream().filter(record -> record.workshop().equals(scene.workshop()))
+                    .mapToInt(DeliveryRecord::count).sum();
+            helper.assertTrue(inRecords == 3, "The owed three go into the record: the order is " + found + ", the records hold " + inRecords
+                    + ", the pouch " + pouchTorches(golem));
+            helper.succeed();
+        });
     }
 }

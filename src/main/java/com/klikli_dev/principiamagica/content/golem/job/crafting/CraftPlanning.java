@@ -307,6 +307,12 @@ public final class CraftPlanning {
         ItemStack result = run.result();
         int pouch = golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, result));
         int room = free.get() - pouch;
+        if (room < 0 && pouch > 0 && run.crafts() == 0 && toRecord(level, golem, run.purpose())) {
+            // A run to a record needs no room: the record takes what the order still owes, and the surplus of the last craft stays in the pouch as
+            // leftovers. The run keeps its pouch to deliver the owed results, and makes no more crafts.
+            golem.setCraftRun(run.withCrafts(0));
+            return;
+        }
         if (room < 0) {
             golem.endCraftRun();
             return;

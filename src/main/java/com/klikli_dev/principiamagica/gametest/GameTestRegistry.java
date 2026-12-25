@@ -2627,6 +2627,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_OUTSIDE_WORKSHOP =
             TEST_FUNCTIONS.register("delivery_outside_workshop_ends_run", () -> CraftDeliveryGameTests::deliveryOutsideWorkshopEndsTheRun);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_OVERSHOOT =
+            TEST_FUNCTIONS.register("delivery_overshoot_delivers_owed_first", () -> CraftDeliveryGameTests::overshootDeliversOwedBeforeRunEnds);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_FINISHED_ORDER =
             TEST_FUNCTIONS.register("delivery_finished_order_ends_run", () -> CraftDeliveryGameTests::deliveryToFinishedOrderEndsTheRun);
 
@@ -4301,6 +4304,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CLAIMS_BALANCED_WHILE_FULL, environment, structure, 1000, 0);
         registerTest(event, CLAIMS_BALANCED_AFTER_RESTORE, environment, structure, 1000, 0);
         registerTest(event, DELIVERY_OUTSIDE_WORKSHOP, environment, structure, 40, 0);
+        registerTest(event, DELIVERY_OVERSHOOT, environment, structure, 800, 0);
         registerTest(event, DELIVERY_FINISHED_ORDER, environment, structure, 40, 0);
         registerTest(event, DELIVERY_SETTLING, environment, structure, 40, 0);
         registerTest(event, DELIVERY_WITH_ROOM, environment, structure, 40, 0);

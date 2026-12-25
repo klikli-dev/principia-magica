@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
@@ -138,16 +139,21 @@ public class WorkshopLedgerMoreGameTests {
         UUID owner = scene.players().get(0).getUUID();
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 8, owner);
         WorkshopLedgerGameTests.checkEveryTick(helper, scene);
-        GolemEntity first = scene.golems().get(0);
-        boolean[] died = {false};
+        // Which golem takes the order's runs is decided by the order of the claims, so the golem that dies is the one that carries results
+        GolemEntity[] victim = {null};
         eachTick(helper, WINDOW, tick -> {
-            if (!died[0] && torchesIn(first) > 0) {
-                first.hurtServer(level, level.damageSources().generic(), 1000F);
-                died[0] = true;
+            for (GolemEntity golem : scene.golems()) {
+                // Carrying results: the pouch holds them, or the golem's run is delivering them to the record
+                boolean carries = torchesIn(golem) > 0 || golem.getCraftRun() != null && golem.getCraftRun().stage() == CraftStage.DELIVER;
+                if (victim[0] == null && carries) {
+                    victim[0] = golem;
+                    golem.hurtServer(level, level.damageSources().generic(), 1000F);
+                }
             }
         });
         helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
-            helper.assertTrue(died[0], "The golem dies while it carries results");
+            GolemEntity first = victim[0];
+            helper.assertTrue(first != null, "The golem dies while it carries results");
             helper.assertTrue(!first.isAlive(), "The golem stays dead");
             helper.assertTrue(WorkshopLedgerGameTests.waitingFor(level, scene.workshop(), owner) == 8, "The order is still delivered in full");
             helper.succeed();
