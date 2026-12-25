@@ -1712,6 +1712,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_GROUND_PLAIN =
             TEST_FUNCTIONS.register("portable_ground_plain_use", () -> WorkshopPortableGameTests::groundClickPassesToPlainUse);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_NAMES_PLAYER =
+            TEST_FUNCTIONS.register("to_player_names_player", () -> WorkshopToPlayerGameTests::toPlayerOrderNamesThePlayerAndNoContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_FLAG_NEEDS_PLAYER =
+            TEST_FUNCTIONS.register("to_player_flag_needs_player", () -> WorkshopToPlayerGameTests::toPlayerFlagNeedsAPlayerAndNoContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_SAVES =
+            TEST_FUNCTIONS.register("to_player_saves_and_loads", () -> WorkshopToPlayerGameTests::toPlayerOrderSavesAndLoads);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_NOT_CRAFTED =
+            TEST_FUNCTIONS.register("to_player_not_crafted_into_container", () -> WorkshopToPlayerGameTests::toPlayerOrderIsNotCraftedIntoAContainer);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CARRIED_OUT =
             TEST_FUNCTIONS.register("asleep_order_carried_out", () -> WorkshopAsleepGameTests::asleepOrderIsCarriedOutOnLoad);
 
@@ -3880,6 +3892,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COPIED_ORDER_CLEAN, environment, structure, 100, 0);
         registerTest(event, PORTABLE_CLICK_GAME_MODE, environment, structure, 100, 0);
         registerTest(event, PORTABLE_GROUND_PLAIN, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_NAMES_PLAYER, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_FLAG_NEEDS_PLAYER, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_SAVES, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_NOT_CRAFTED, environment, structure, 400, 0);
         registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
         registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
         registerTest(event, BUTTON_GATE, environment, structure, 100, 0);

@@ -488,7 +488,8 @@ public final class RunChooser {
         List<Slot> orders = new ArrayList<>();
         if (workshop.isPresent()) {
             for (Order order : workshop.get().orders()) {
-                if (order.finished()) {
+                // An order to the player is not started yet: its items would go into a container, and its record comes in a later step
+                if (order.finished() || order.toPlayer()) {
                     continue;
                 }
 

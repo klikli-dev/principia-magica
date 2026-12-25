@@ -25,11 +25,14 @@ import java.util.UUID;
  * @param result    the item, a stack of one
  * @param amount    how many items the order asks for
  * @param delivered how many of them went into the target so far
- * @param target    the canonical position of the container the items go to; empty for the place the storage rules choose
+ * @param target    the canonical position of the container the items go to; empty for the place the storage rules choose, and for an order to the player
  * @param placedBy  the player who placed the order, if known
  * @param created   the game time the order was placed
+ * @param toPlayer  whether the items go to the player who placed the order, in a delivery record, instead of a container. Only a player can choose it,
+ *                  so it is never set without {@code placedBy}, and it never has a {@code target}
  */
-public record Order(UUID id, ItemStack result, int amount, int delivered, Optional<BlockPos> target, Optional<UUID> placedBy, long created) {
+public record Order(UUID id, ItemStack result, int amount, int delivered, Optional<BlockPos> target, Optional<UUID> placedBy, long created,
+                    boolean toPlayer) {
 
     /**
      * The largest amount an order asks for. Bounds the saved form.
@@ -46,8 +49,16 @@ public record Order(UUID id, ItemStack result, int amount, int delivered, Option
             Codec.intRange(0, MAX_AMOUNT).optionalFieldOf("delivered", 0).forGetter(Order::delivered),
             BlockPos.CODEC.optionalFieldOf("target").forGetter(Order::target),
             UUIDUtil.CODEC.optionalFieldOf("placed_by").forGetter(Order::placedBy),
-            Codec.LONG.optionalFieldOf("created", 0L).forGetter(Order::created)
+            Codec.LONG.optionalFieldOf("created", 0L).forGetter(Order::created),
+            Codec.BOOL.optionalFieldOf("to_player", false).forGetter(Order::toPlayer)
     ).apply(instance, Order::new));
+
+    /**
+     * An order to a container, or to the player when {@code toPlayer} is false: the form before the destination kind existed.
+     */
+    public Order(UUID id, ItemStack result, int amount, int delivered, Optional<BlockPos> target, Optional<UUID> placedBy, long created) {
+        this(id, result, amount, delivered, target, placedBy, created, false);
+    }
 
     public Order {
         result = result.copyWithCount(1);
@@ -55,6 +66,11 @@ public record Order(UUID id, ItemStack result, int amount, int delivered, Option
         delivered = Math.max(0, Math.min(amount, delivered));
         target = target == null ? Optional.empty() : target;
         placedBy = placedBy == null ? Optional.empty() : placedBy;
+        // An order to the player needs the player, and names no container: both are kept only together with the flag
+        toPlayer = toPlayer && placedBy.isPresent();
+        if (toPlayer) {
+            target = Optional.empty();
+        }
     }
 
     /**
@@ -69,12 +85,13 @@ public record Order(UUID id, ItemStack result, int amount, int delivered, Option
                 && this.delivered == that.delivered
                 && this.target.equals(that.target)
                 && this.placedBy.equals(that.placedBy)
-                && this.created == that.created;
+                && this.created == that.created
+                && this.toPlayer == that.toPlayer;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.id, this.result.getItem(), this.amount, this.delivered, this.target, this.placedBy, this.created);
+        return Objects.hash(this.id, this.result.getItem(), this.amount, this.delivered, this.target, this.placedBy, this.created, this.toPlayer);
     }
 
     /**
@@ -96,6 +113,6 @@ public record Order(UUID id, ItemStack result, int amount, int delivered, Option
      */
     public Order withDelivered(int count) {
         return new Order(this.id, this.result, this.amount, Math.min(this.amount, this.delivered + Math.max(0, count)), this.target, this.placedBy,
-                this.created);
+                this.created, this.toPlayer);
     }
 }

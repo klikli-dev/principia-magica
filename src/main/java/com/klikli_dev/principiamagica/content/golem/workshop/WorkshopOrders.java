@@ -67,6 +67,26 @@ public final class WorkshopOrders {
      */
     public static Placement place(ServerLevel level, UUID workshop, ItemStack result, int requested, Optional<BlockPos> target,
                                   Optional<UUID> placedBy) {
+        return place(level, workshop, result, requested, target, placedBy, false);
+    }
+
+    /**
+     * Places an order for the item to the player who placed it: its items go to the player's delivery record, not to a container, and the order names
+     * no container. The order is placed like any other, at the end of the priority list.
+     *
+     * @param level    the level the workshop is saved in
+     * @param workshop the id of the workshop
+     * @param result   the item; its count is ignored, an order is for one item
+     * @param requested how many items are asked for, at least one
+     * @param player   the player who asks for the items, and the player whose record they go to
+     * @return the outcome, with the order if it was placed
+     */
+    public static Placement placeToPlayer(ServerLevel level, UUID workshop, ItemStack result, int requested, UUID player) {
+        return place(level, workshop, result, requested, Optional.empty(), Optional.of(player), true);
+    }
+
+    private static Placement place(ServerLevel level, UUID workshop, ItemStack result, int requested, Optional<BlockPos> target,
+                                   Optional<UUID> placedBy, boolean toPlayer) {
         Optional<Workshop> found = Workshops.of(level).get(workshop);
         if (found.isEmpty()) {
             return new Placement(PlaceResult.NO_WORKSHOP, Optional.empty());
@@ -91,7 +111,8 @@ public final class WorkshopOrders {
             return new Placement(PlaceResult.NO_RECIPE, Optional.empty());
         }
 
-        Order order = new Order(UUID.randomUUID(), result, amountFor(requested, perCraft.getAsInt()), 0, target, placedBy, level.getGameTime());
+        Order order = new Order(UUID.randomUUID(), result, amountFor(requested, perCraft.getAsInt()), 0, target, placedBy, level.getGameTime(),
+                toPlayer);
         Workshops.of(level).update(workshop, current -> current.withOrders(append(current.orders(), order)));
         return new Placement(PlaceResult.PLACED, Optional.of(order));
     }
