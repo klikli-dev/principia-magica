@@ -1780,6 +1780,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_tablet_shortcut_writes", () -> MachineTabletGameTests::tabletShortcutWritesTheMachine);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_SHORTCUT_SPARES =
             TEST_FUNCTIONS.register("machine_tablet_shortcut_spares", () -> MachineTabletGameTests::tabletShortcutSparesWhatIsNotAMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_GRID =
+            TEST_FUNCTIONS.register("recipe_tablet_transfer_grid", () -> RecipeTabletTransferGameTests::transferGridPlacesEachShownSlotInItsCell);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_MACHINE_REQUIRES =
+            TEST_FUNCTIONS.register("recipe_tablet_transfer_machine_requires", () -> RecipeTabletTransferGameTests::transferMachineNeedsAnInputAndAnOutput);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_MACHINE_WRITES =
+            TEST_FUNCTIONS.register("recipe_tablet_transfer_machine_writes", () -> RecipeTabletTransferGameTests::transferMachineIsWrittenAsTheScreenSendsIt);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_CRAFTING =
+            TEST_FUNCTIONS.register("recipe_tablet_transfer_crafting", () -> RecipeTabletTransferGameTests::transferCraftingSetsEveryCell);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_LAYOUT =
             TEST_FUNCTIONS.register("machine_tablet_layout", () -> RecipeTabletMachineLayoutGameTests::machineFormFitsItsBoxes);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_LABELS =
@@ -3649,6 +3657,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_TABLET_BLOCK_ITEM, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_SHORTCUT_WRITES, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_SHORTCUT_SPARES, environment, structure, 40, 0);
+        registerTest(event, RECIPE_TABLET_TRANSFER_GRID, environment, structure, 40, 0);
+        registerTest(event, RECIPE_TABLET_TRANSFER_MACHINE_REQUIRES, environment, structure, 40, 0);
+        registerTest(event, RECIPE_TABLET_TRANSFER_MACHINE_WRITES, environment, structure, 40, 0);
+        registerTest(event, RECIPE_TABLET_TRANSFER_CRAFTING, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_LAYOUT, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_LABELS, environment, structure, 40, 0);
         registerTest(event, BATCH_EXTREMES, environment, structure, 40, 0);

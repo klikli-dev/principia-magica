@@ -13,7 +13,6 @@ import com.klikli_dev.principiamagica.content.golem.item.TabletAction;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
-import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;

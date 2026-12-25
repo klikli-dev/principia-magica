@@ -312,6 +312,8 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("tooltip.principiamagica.recipe_tablet.machine.output_empty", "Output: click with an item to set it");
         this.add("tooltip.principiamagica.recipe_tablet.machine.time", "The batch is stuck after this many seconds without output. Click for the next time, right-click for the previous.");
         this.add("tooltip.principiamagica.recipe_tablet.machine.untie", "Untie: any machine of this block will do");
+        this.add("tooltip.principiamagica.recipe_tablet.jei.libation", "A Libation is not written on a tablet: supply it yourself at the libation slab");
+        this.add("tooltip.principiamagica.recipe_tablet.jei.not_written", "This recipe cannot be written on a tablet");
         this.add("tooltip.principiamagica.recipe_tablet.machine.makes", "Machine %s makes %s x%s");
         this.add("tooltip.principiamagica.recipe_tablet.machine.incomplete", "Machine %s: %s");
         this.add("gui.principiamagica.seal.display.search.hint", "Search items");

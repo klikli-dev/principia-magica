@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.item.MachineTabletHints;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletLayout;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletMenu;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletTransfer;
 import com.klikli_dev.principiamagica.content.golem.item.TabletAction;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
@@ -467,15 +468,76 @@ public class RecipeTabletScreen extends AbstractContainerScreen<RecipeTabletMenu
             return;
         }
 
+        this.dropMachine(target, carried);
+    }
+
+    /**
+     * Sets a machine target to one of the stack's item: the machine cell to a block, an input or the output to an item. This is a click with an item on
+     * the cursor, and a JEI drag onto the cell; the item on the cursor, or the dragged one, is not used up. The server checks the block and the index.
+     *
+     * @param target the target, see {@link #machineArea}
+     * @param stack  the stack whose item is set
+     */
+    public void dropMachine(int target, ItemStack stack) {
+        if (!this.menu.hasStylus() || this.form != Form.MACHINE || stack.isEmpty()) {
+            return;
+        }
+
         if (target == MACHINE_CELL) {
-            send(MachineTabletAction.setMachine(carried));
+            send(MachineTabletAction.setMachine(stack));
         } else if (target == OUTPUT_CELL) {
             this.selected = OUTPUT_CELL;
-            send(MachineTabletAction.setOutput(carried));
+            send(MachineTabletAction.setOutput(stack));
         } else {
             this.selected = target;
-            send(MachineTabletAction.setInput(target, carried));
+            send(MachineTabletAction.setInput(target, stack));
         }
+    }
+
+    /**
+     * @return true if the tablet holds a machine form, as the screen shows it now
+     */
+    public boolean hasMachine() {
+        return this.machine().isPresent();
+    }
+
+    /**
+     * @return the number of inputs of the machine form, zero if the tablet holds none
+     */
+    public int inputCount() {
+        return this.machine().map(recipe -> recipe.inputs().size()).orElse(0);
+    }
+
+    /**
+     * Writes the crafting form from a JEI transfer: every cell is set to its item, or cleared, and the Crafting form is shown. Without a Stylus nothing is
+     * sent, as for a click.
+     *
+     * @param grid the nine cells, row by row, see {@link RecipeTabletTransfer#grid}
+     */
+    public void writeCrafting(List<ItemStack> grid) {
+        if (!this.menu.hasStylus()) {
+            return;
+        }
+        for (TabletAction action : RecipeTabletTransfer.craftingActions(grid)) {
+            Networking.sendToServer(new MessageTabletAction(action));
+        }
+        this.setForm(Form.CRAFTING);
+    }
+
+    /**
+     * Writes the machine form from a JEI transfer: the machine is replaced by the recipe's, and the Machine form is shown. Without a Stylus nothing is
+     * sent, as for a click.
+     *
+     * @param recipe the machine form to write, see {@link RecipeTabletTransfer#machineActions}
+     */
+    public void writeMachine(MachineRecipe recipe) {
+        if (!this.menu.hasStylus()) {
+            return;
+        }
+        for (MachineTabletAction action : RecipeTabletTransfer.machineActions(recipe)) {
+            send(action);
+        }
+        this.setForm(Form.MACHINE);
     }
 
     /**

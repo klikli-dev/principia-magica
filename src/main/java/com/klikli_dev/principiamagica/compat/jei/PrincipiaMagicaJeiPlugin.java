@@ -44,6 +44,7 @@ import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.renderer.Rect2i;
@@ -218,6 +219,14 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
             }
         });
         registration.addGhostIngredientHandler(RecipeTabletScreen.class, new RecipeTabletGhostHandler());
+    }
+
+    /**
+     * The transfer button of a recipe writes an open Recipe Tablet, see {@link RecipeTabletTransferHandlers}.
+     */
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        RecipeTabletTransferHandlers.register(registration);
     }
 
     @Override
