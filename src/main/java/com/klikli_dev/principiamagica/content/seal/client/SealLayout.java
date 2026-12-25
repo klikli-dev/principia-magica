@@ -126,20 +126,13 @@ public final class SealLayout {
      */
     public static final int PICKER_X = PAGE_INNER.x() + (PAGE_INNER.width() - PICKER_WIDTH) / 2;
 
-    // --- Items: the entry grid, the two switches of the library's list filter, and a hint. One centred column, as wide as the grid's inset.
+    // --- Items: the entry grid and the two switches of the library's list filter: one centred column, as wide as the grid's inset.
 
     public static final int GRID_COLUMNS = 9;
     public static final int GRID_ROWS = 2;
     public static final int GRID_CAPACITY = GRID_COLUMNS * GRID_ROWS;
     public static final int GRID_WIDTH = GRID_COLUMNS * SLOT;
     public static final int GRID_HEIGHT = GRID_ROWS * SLOT;
-    /**
-     * The inset of the entry grid, with {@link #PAD} pixels around the slots on all four sides. It is centred, and sits under the title band.
-     */
-    public static final Box GRID_INSET = new Box((CONTENT_WIDTH - GRID_WIDTH - 2 * PAD) / 2, TITLE_BAND.bottom() + PAD, GRID_WIDTH + 2 * PAD,
-            GRID_HEIGHT + 2 * PAD);
-    public static final int GRID_X = GRID_INSET.x() + PAD;
-    public static final int GRID_Y = GRID_INSET.y() + PAD;
 
     /**
      * The padding of the options inset, and the height of a row of it: one switch row each, the golem's list rows.
@@ -147,9 +140,36 @@ public final class SealLayout {
     public static final int OPTION_PAD = 2;
     public static final int OPTION_ROW_HEIGHT = 16;
     /**
-     * The inset of the two switches, under the grid, as wide as the grid's inset. It is {@link #OPTION_PAD} pixels of padding around two rows.
+     * The height of the options inset: two rows, with {@link #OPTION_PAD} pixels of padding around them.
      */
-    public static final Box OPTIONS_INSET = new Box(GRID_INSET.x(), GRID_INSET.bottom() + PAD, GRID_INSET.width(), 2 * OPTION_ROW_HEIGHT + 2 * OPTION_PAD);
+    public static final int OPTIONS_HEIGHT = 2 * OPTION_ROW_HEIGHT + 2 * OPTION_PAD;
+    /**
+     * The gap between the grid's inset and the options' inset.
+     */
+    public static final int ITEMS_GAP = 4;
+
+    /**
+     * The free area of the Items page: from under the title band to the content's bottom.
+     */
+    public static final int ITEMS_TOP = TITLE_BAND.bottom() + PAD;
+    /**
+     * The height of the group of grid inset, gap and options inset, which is centred in the free area: 84 pixels, so the grid sits at 27 and the
+     * options at 75 in a content of 122 pixels.
+     */
+    public static final int ITEMS_GROUP_HEIGHT = (GRID_HEIGHT + 2 * PAD) + ITEMS_GAP + OPTIONS_HEIGHT;
+    public static final int ITEMS_GROUP_TOP = ITEMS_TOP + (CONTENT_HEIGHT - ITEMS_TOP - ITEMS_GROUP_HEIGHT) / 2;
+
+    /**
+     * The inset of the entry grid, with {@link #PAD} pixels around the slots on all four sides. It is centred in the free area of the page.
+     */
+    public static final Box GRID_INSET = new Box((CONTENT_WIDTH - GRID_WIDTH - 2 * PAD) / 2, ITEMS_GROUP_TOP, GRID_WIDTH + 2 * PAD, GRID_HEIGHT + 2 * PAD);
+    public static final int GRID_X = GRID_INSET.x() + PAD;
+    public static final int GRID_Y = GRID_INSET.y() + PAD;
+
+    /**
+     * The inset of the two switches, under the grid, as wide as the grid's inset.
+     */
+    public static final Box OPTIONS_INSET = new Box(GRID_INSET.x(), GRID_INSET.bottom() + ITEMS_GAP, GRID_INSET.width(), OPTIONS_HEIGHT);
     /**
      * The rows of the switches, inside the inset.
      */
@@ -170,11 +190,6 @@ public final class SealLayout {
         return GRID_Y + (index / GRID_COLUMNS) * SLOT;
     }
 
-    /**
-     * The hint under the switches: how a slot is set and cleared. It spans the content width and may wrap onto two lines, which end exactly at the
-     * content's bottom.
-     */
-    public static final Box ITEMS_HINT = new Box(0, OPTIONS_INSET.bottom() + PAD, CONTENT_WIDTH, 2 * TEXT_HEIGHT);
 
     // --- Attributes: the reference panel with the display choice, then the candidate column and the rule column
 

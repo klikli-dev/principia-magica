@@ -135,7 +135,6 @@ public class SealFontGameTests {
                 new Check("gui.principiamagica.seal.items.title", List.of(), SealLayout.TITLE_WIDTH, 1, "items title"),
                 new Check("gui.principiamagica.seal.items.exclude", List.of(), switchName, 1, "items switch"),
                 new Check("gui.principiamagica.seal.items.match_data", List.of(), switchName, 1, "items switch"),
-                new Check("gui.principiamagica.seal.items.hint", List.of(), SealLayout.ITEMS_HINT.width(), 2, "items hint"),
                 // Attributes tab
                 new Check("gui.principiamagica.seal.attributes.title", List.of(), SealLayout.TITLE_WIDTH, 1, "attributes title"),
                 new Check("gui.principiamagica.seal.attributes.match_any", List.of(), SealLayout.ATTRIBUTE_MODE.width() - BUTTON_INSET, 1, "mode button"),

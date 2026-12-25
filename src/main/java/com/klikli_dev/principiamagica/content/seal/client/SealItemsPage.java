@@ -6,7 +6,6 @@ package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
-import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
@@ -24,7 +23,7 @@ import java.util.List;
  * The Items page: the library's list filter. Its entries are the grid of slots, {@link SealLayout#GRID_CAPACITY} as in the library's filter. A
  * dropped item sets its slot, and a click on a filled slot with an empty cursor clears it, as the library's ghost slots do.
  * <p>
- * Two switches below the grid set the options: Exclude these items, which is the library's deny mode, and Match item data, which is its respect
+ * Two switches below the grid set the options: Invert Filter, which is the library's deny mode, and Match item data, which is its respect
  * of the items' data. The switches are the golem's on/off rows, as its job options are. Every change is sent to the server, which validates it.
  */
 final class SealItemsPage extends SealPage {
@@ -42,10 +41,6 @@ final class SealItemsPage extends SealPage {
         this.addTitle(Component.translatable("gui.principiamagica.seal.items.title"), SealLayout.TITLE_WIDTH);
         this.addGrid(SealConfig.itemSlots(items));
         this.addOptions(items);
-        this.add(new LabelWidget(this.x(SealLayout.ITEMS_HINT.x()), this.y(SealLayout.ITEMS_HINT.y()), SealLayout.ITEMS_HINT.width(),
-                SealLayout.ITEMS_HINT.height(), () -> Component.translatable("gui.principiamagica.seal.items.hint"))
-                .withStyle(this.style)
-                .withMaxLines(2));
     }
 
     /**
