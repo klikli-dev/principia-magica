@@ -858,6 +858,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (!Couriers.busy(this)) {
             this.getBrain().tick(level, this);
         }
+        // An idle golem looks for a waiting record on a steady beat too: its job's own wait may be long, see Couriers.idleLook
+        Couriers.idleLook(level, this);
         GolemAi.updateActivity(this);
         super.customServerAiStep(level);
 

@@ -1885,6 +1885,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NO_SPOT_GRACE =
             TEST_FUNCTIONS.register("courier_no_spot_keeps_record_ten_seconds", () -> CourierGameTests::courierNoSpotKeepsRecordTenSeconds);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_MOVING =
+            TEST_FUNCTIONS.register("courier_moving_player_gets_no_double", () -> CourierGameTests::courierMovingPlayerGetsNoDouble);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_THREE_RELEASES =
+            TEST_FUNCTIONS.register("courier_three_releases_give_up", () -> CourierGameTests::courierThreeReleasesGiveUp);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_NO_SAFE_SPOT =
             TEST_FUNCTIONS.register("courier_far_no_safe_spot", () -> CourierGameTests::courierFarNoSafeSpotHasNoCourier);
 
@@ -4397,6 +4403,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerIsolated(event, COURIER_SAFE_SPOT_HARMFUL, "safe_spot_harmful", structure);
         registerIsolated(event, COURIER_SAFE_SPOT_SIDE, "safe_spot_side", structure);
         registerIsolated(event, COURIER_NO_SPOT_GRACE, "no_spot_grace", structure);
+        registerIsolated(event, COURIER_MOVING, "moving", structure);
+        registerIsolated(event, COURIER_THREE_RELEASES, "three_releases", structure);
         registerIsolated(event, COURIER_FAR_DEATH, "far_death", structure);
         registerIsolated(event, COURIER_CONFIG_OFF, "config_off", structure);
         registerTest(event, COURIER_ASLEEP, environment, structure, 800, 0);

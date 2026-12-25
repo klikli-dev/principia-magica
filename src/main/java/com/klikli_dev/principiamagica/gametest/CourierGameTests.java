@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -326,7 +327,20 @@ public class CourierGameTests {
     }
 
     private static void setFarFloor(ServerLevel level, ServerPlayer owner, BlockState state) {
-        BlockPos centre = owner.blockPosition();
+        floorAround(level, owner.blockPosition(), state);
+    }
+
+    /**
+     * @return the block in the middle of the chunk of the position, at the position's height
+     */
+    private static BlockPos chunkCentre(BlockPos pos) {
+        return new BlockPos((pos.getX() & ~15) + 8, pos.getY(), (pos.getZ() & ~15) + 8);
+    }
+
+    /**
+     * Lays nine blocks square of the state, one block under the centre: a floor at a place of the far area.
+     */
+    private static void floorAround(ServerLevel level, BlockPos centre, BlockState state) {
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
                 level.setBlock(centre.offset(dx, -1, dz), state, 3);
@@ -732,6 +746,106 @@ public class CourierGameTests {
             helper.succeed();
         });
     }
+
+    /**
+     * A player who keeps moving, three blocks every half second, gets no double: a far delivery starts only when the player has stood still for a second.
+     * When they stop, the double comes and the four torches are handed over.
+     */
+    public static void courierMovingPlayerGetsNoDouble(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        farFromGolem(owner);
+        double x = owner.getX();
+        double y = owner.getY();
+        double z = owner.getZ();
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        // The player moves from the start, through the golem's crafting, until five seconds after the record is complete: the record is complete while
+        // they move, so no double may come then. Only when they stop does one come.
+        int stillTicks = 100;
+        long[] completeAt = {-1};
+        boolean[] doubleWhileMoving = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            if (completeAt[0] < 0 && record.isPresent() && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP) {
+                completeAt[0] = tick;
+            }
+
+            boolean moving = completeAt[0] < 0 || tick < completeAt[0] + stillTicks;
+            if (moving && tick % 10 == 0) {
+                owner.teleportTo(level, (tick / 10) % 2 == 0 ? x : x + 3, y, z, Set.of(), 0F, 0F, false);
+            }
+            if (moving && (golem.isCourierHidden() || doubleBeside(level, owner).isPresent())) {
+                doubleWhileMoving[0] = true;
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(completeAt[0] >= 0, "The record was seen complete and waiting, so the player moved while it waited");
+            helper.assertTrue(!doubleWhileMoving[0], "No double stands by a player who keeps moving");
+            helper.assertTrue(heldTorches(owner) == 4, "Once the player stands still, the four torches are handed over: " + heldTorches(owner));
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Each time the far double comes, the player walks twenty blocks off, so the run is released: three releases, and the record is given up. Then no
+     * fourth double comes, even though the player stands still.
+     */
+    public static void courierThreeReleasesGiveUp(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        farFromGolem(owner);
+        // The places are in the middle of their chunks: the ring of a double then lies in the player's own loaded chunk, not across an edge
+        BlockPos first = chunkCentre(owner.blockPosition());
+        // Twenty-four blocks on: a double stands at most four blocks from the first place, so it is always beyond the reach of the second
+        BlockPos second = chunkCentre(first.offset(24, 0, 0));
+        floorAround(level, first, Blocks.STONE.defaultBlockState());
+        floorAround(level, second, Blocks.STONE.defaultBlockState());
+        // A mock player holds no chunk ticket: a chunk it stands in for long unloads, and a real player's chunk would not. Both places stay loaded.
+        level.setChunkForced(first.getX() >> 4, first.getZ() >> 4, true);
+        level.setChunkForced(second.getX() >> 4, second.getZ() >> 4, true);
+        // The player visits the second place first: its chunk is then loaded before the scene needs it, see the warm up below
+        owner.teleportTo(level, second.getX() + 0.5, second.getY(), second.getZ() + 0.5, Set.of(), 0F, 0F, false);
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+        helper.runAfterDelay(WARM_UP_TICKS, () -> {
+            owner.teleportTo(level, first.getX() + 0.5, first.getY(), first.getZ() + 0.5, Set.of(), 0F, 0F, false);
+            WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        });
+
+        Set<UUID> doubles = new HashSet<>();
+        boolean[] atSecond = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            doubleBeside(level, owner).ifPresent(courier -> {
+                if (doubles.add(courier.getUUID()) && doubles.size() <= 3) {
+                    // The player walks off from this double: the run is released, and the next double comes only after the player stands still
+                    atSecond[0] = !atSecond[0];
+                    BlockPos to = atSecond[0] ? second : first;
+                    owner.teleportTo(level, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, Set.of(), 0F, 0F, false);
+                }
+            });
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(doubles.size() == 3, "Three doubles come, one for each of three tries, and no fourth: " + doubles.size());
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            helper.assertTrue(record.isPresent() && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP && record.get().courier().isEmpty(),
+                    "After three tries the record waits for pickup with no courier");
+            helper.assertTrue(record.isPresent() && record.get().count() == 4, "The record keeps its four torches");
+            clearFarFloor(level, owner);
+            floorAround(level, second, Blocks.AIR.defaultBlockState());
+            level.setChunkForced(first.getX() >> 4, first.getZ() >> 4, false);
+            level.setChunkForced(second.getX() >> 4, second.getZ() >> 4, false);
+            helper.succeed();
+        });
+    }
+
+    /** The ticks the player visits the far places before a scene uses them: their chunks load in the meantime. */
+    private static final int WARM_UP_TICKS = 40;
 
     /**
      * The floor two to four blocks around the player is gone: no block there is a safe spot for a double, so a far player gets no courier.

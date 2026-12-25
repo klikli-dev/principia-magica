@@ -119,6 +119,18 @@ public final class Couriers {
     /** How long a complete record is kept for a courier that can not yet come, ten seconds, before it goes to the pickup chest. */
     public static final int NO_COURIER_TICKS = 200;
 
+    /** How often an idle golem looks for a waiting record, see {@link #idleLook}. */
+    public static final int IDLE_LOOK_TICKS = 20;
+
+    /** A far delivery starts only when the player has stood still for this long: a second, see {@link #stillFor}. */
+    public static final int STILL_TICKS = 20;
+
+    /** A player who moves this many blocks from where they stood is moving again, see {@link #onServerTick}. */
+    private static final double MOVED_BLOCKS = 1.0;
+
+    /** How many runs of a record may be released before the record is given up for the session: a moving player gets no endless doubles. */
+    public static final int MAX_TRIES = 3;
+
     /** How often the walk is planned again, in ticks, while the golem is not yet at the player. */
     private static final int REPATH_TICKS = 10;
 
@@ -202,7 +214,27 @@ public final class Couriers {
     /** The tick a complete record first had no way to its player, see {@link #NO_COURIER_TICKS}. */
     private static final Map<UUID, Long> NO_COURIER_SINCE = new HashMap<>();
 
+    /** The runs of each record that were released, see {@link #MAX_TRIES}. */
+    private static final Map<UUID, Integer> RELEASES = new HashMap<>();
+
+    /** Where each player last moved from, and the tick they came to stand there, see {@link #stillFor}. */
+    private static final Map<UUID, Still> STILL = new HashMap<>();
+
+    /**
+     * A player's place since the tick they came to stand at it.
+     */
+    private record Still(Vec3 at, long since) {
+    }
+
     private Couriers() {
+    }
+
+    /**
+     * @return whether the player has stood still for {@link #STILL_TICKS}: moved less than a block in the last second
+     */
+    public static boolean stillFor(ServerPlayer player, long now) {
+        Still still = STILL.get(player.getUUID());
+        return still != null && now - still.since() >= STILL_TICKS;
     }
 
     /**
@@ -263,6 +295,16 @@ public final class Couriers {
     }
 
     /**
+     * An idle golem looks for a waiting record every {@link #IDLE_LOOK_TICKS}, staggered by its id: the golem's job waits for its own scan, which may be
+     * long, and a released or newly reachable record must not wait for that. The claim itself checks that the golem is idle.
+     */
+    public static void idleLook(ServerLevel level, GolemEntity golem) {
+        if ((level.getGameTime() + golem.getId()) % IDLE_LOOK_TICKS == 0) {
+            claim(level, golem, false);
+        }
+    }
+
+    /**
      * Sends the golem to the first complete record of its workshop it may take, if the golem is idle: no job, no run, an empty pouch. The record goes on
      * its way, and the items stay in it.
      *
@@ -300,7 +342,8 @@ public final class Couriers {
             }
 
             Reach reach = reachOf(level, golem, player);
-            if (reach == Reach.NONE) {
+            if (reach == Reach.NONE || reach == Reach.FAR && !stillFor(player, now)) {
+                // No way now, or a far way while the player moves: the double starts only when the player stands still
                 continue;
             }
 
@@ -333,6 +376,7 @@ public final class Couriers {
         MinecraftServer server = event.getServer();
         Workshops data = Workshops.of(server.overworld());
         long now = server.getTickCount();
+        trackStillness(server, now);
         for (Run run : List.copyOf(RUNS.values())) {
             step(server, data, run, now);
         }
@@ -349,7 +393,21 @@ public final class Couriers {
         }
         WAITING_SINCE.keySet().retainAll(present);
         NO_COURIER_SINCE.keySet().retainAll(present);
+        RELEASES.keySet().retainAll(present);
         GIVEN_UP.retainAll(present);
+    }
+
+    /**
+     * Each player's place is kept since the tick they last moved a block: a player who moves on keeps a new place each time.
+     */
+    private static void trackStillness(MinecraftServer server, long now) {
+        Set<UUID> online = new HashSet<>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            online.add(player.getUUID());
+            STILL.compute(player.getUUID(), (id, still) -> still == null || player.position().distanceTo(still.at()) >= MOVED_BLOCKS
+                    ? new Still(player.position(), now) : still);
+        }
+        STILL.keySet().retainAll(online);
     }
 
     /**
@@ -360,6 +418,9 @@ public final class Couriers {
         BY_GOLEM.clear();
         GIVEN_UP.clear();
         WAITING_SINCE.clear();
+        NO_COURIER_SINCE.clear();
+        RELEASES.clear();
+        STILL.clear();
     }
 
     /**
@@ -503,9 +564,16 @@ public final class Couriers {
         }
 
         ServerPlayer player = server.getPlayerList().getPlayer(run.player);
-        if (player == null || player != run.playerObject || !reachable(level, player) || now - run.started > RUN_LIMIT_TICKS) {
-            // The player logged out, died, changed dimension, or their chunk unloaded, or the run took too long: the record falls back to pickup
+        if (player == null || player != run.playerObject || !player.isAlive() || player.isSpectator() || player.level() != level
+                || now - run.started > RUN_LIMIT_TICKS) {
+            // The player logged out, died, changed dimension, or the run took too long: the record falls back to pickup for this session
             giveUp(data, run);
+            return;
+        }
+
+        if (!level.isLoaded(player.blockPosition())) {
+            // The player's chunk is not loaded, a teleport may load it a tick later: that is a try lost, not a give up
+            release(data, run);
             return;
         }
 
@@ -530,7 +598,7 @@ public final class Couriers {
 
             if (distance <= HAND_BLOCKS) {
                 hand(data, run, golem, player, level, now, golem.blockPosition());
-            } else if (now - run.progressAt >= STUCK_TICKS) {
+            } else if (now - run.progressAt >= STUCK_TICKS && stillFor(player, now)) {
                 // The walk is stuck, no path or no progress: the golem's double takes the order instead of waiting out the run
                 toDouble(data, run, golem, player, level, now);
             } else if ((now - run.started) % REPATH_TICKS == 0 || golem.getNavigation().isDone()) {
@@ -634,6 +702,10 @@ public final class Couriers {
      */
     private static void release(Workshops data, Run run) {
         data.record(run.record).ifPresent(record -> data.putRecord(record.released()));
+        if (RELEASES.merge(run.record, 1, Integer::sum) >= MAX_TRIES) {
+            // Three runs released: the player moves on, or the courier keeps failing. The record is given up for pickup
+            GIVEN_UP.add(run.record);
+        }
         end(run);
     }
 
