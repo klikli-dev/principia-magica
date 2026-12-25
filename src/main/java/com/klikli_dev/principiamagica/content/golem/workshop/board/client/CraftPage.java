@@ -150,7 +150,7 @@ final class CraftPage extends BoardPage {
                 Component.translatable(toPlayer ? "gui.principiamagica.workshop.board.craft.to_player.on"
                         : "gui.principiamagica.workshop.board.craft.to_player.off"),
                 Component.translatable("gui.principiamagica.workshop.board.craft.to_player.tooltip"), true, () -> {
-                    this.screen.ui().toPlayer = !this.screen.ui().toPlayer;
+                    this.screen.ui().setToPlayer(!this.screen.ui().toPlayer);
                     this.screen.requestRebuild();
                 });
 

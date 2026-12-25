@@ -50,8 +50,24 @@ final class OrderBoardUi {
     /** Whether the open chooser picks the pickup chest rather than the delivery place. */
     boolean chooserPickup;
     int chooserScroll;
-    /** Whether the next order goes to the player who places it, rather than to the delivery place. */
-    boolean toPlayer;
+    /**
+     * Whether the next order goes to the player who places it, rather than to the delivery place. Kept for the client session: a new screen starts
+     * with the last choice made, see {@link #setToPlayer}.
+     */
+    boolean toPlayer = sessionToPlayer;
+
+    /** The last choice of "Bring it to me" made on this client, for the rest of the session. */
+    private static boolean sessionToPlayer;
+
+    /**
+     * Sets whether the next order goes to the player, and remembers the choice for the rest of the client session.
+     *
+     * @param value the new choice
+     */
+    void setToPlayer(boolean value) {
+        this.toPlayer = value;
+        sessionToPlayer = value;
+    }
     /**
      * Whether the Settings tab shows the list of the workshop's machines instead of its settings, and the list's scroll.
      */
