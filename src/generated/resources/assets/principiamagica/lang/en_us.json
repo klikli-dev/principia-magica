@@ -1332,6 +1332,7 @@
   "hud.principiamagica.stylus.hint.lift_corner": "%s: raise or lower corner",
   "hud.principiamagica.stylus.hint.lift_next": "%s: adjust corner height",
   "hud.principiamagica.stylus.hint.link_as": "%s: link as %s",
+  "hud.principiamagica.stylus.hint.link_machine": "%1$s: link this machine",
   "hud.principiamagica.stylus.hint.move_closer": "Move closer to the golem to cancel the move",
   "hud.principiamagica.stylus.hint.move_corner": "%s: pick up and move corner",
   "hud.principiamagica.stylus.hint.place_moved_corner": "%s a block: place corner",
