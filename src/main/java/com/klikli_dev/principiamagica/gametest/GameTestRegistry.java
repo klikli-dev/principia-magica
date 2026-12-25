@@ -1778,8 +1778,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTICE_NONE =
             TEST_FUNCTIONS.register("pickup_notice_none_when_taken", () -> WorkshopPickupNoticeGameTests::pickupNoticeNotSentWhenChestTakesAll);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROMISED_WAITS_FOR_PLAYER =
-            TEST_FUNCTIONS.register("promised_record_waits_for_player", () -> WorkshopPickupNoticeGameTests::promisedRecordWaitsForThePlayer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROMISED_CHEST_TAKES_ALL =
+            TEST_FUNCTIONS.register("promised_chest_takes_all", () -> WorkshopPickupNoticeGameTests::promisedRecordGoesToChestWhenCourierGivesUp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROMISED_CHEST_PARTLY_FULL =
+            TEST_FUNCTIONS.register("promised_chest_partly_full", () -> WorkshopPickupNoticeGameTests::promisedRecordPartlyFitsChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROMISED_NO_CHEST =
+            TEST_FUNCTIONS.register("promised_no_chest", () -> WorkshopPickupNoticeGameTests::promisedRecordWaitsWithoutChest);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_SNAPSHOT_PICKUP_RECORDS =
             TEST_FUNCTIONS.register("board_snapshot_carries_pickup_and_records", () -> WorkshopRecordsOnBoardGameTests::snapshotCarriesPickupAndRecords);
@@ -4169,7 +4175,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PICKUP_NO_CHEST_TAKE, environment, structure, 200, 0);
         registerTest(event, PICKUP_TAKE_FULL, environment, structure, 200, 0);
         registerTest(event, PICKUP_OWNER_LINKED, environment, structure, 200, 0);
-        registerTest(event, PROMISED_WAITS_FOR_PLAYER, environment, structure, 400, 0);
+        registerTest(event, PROMISED_CHEST_TAKES_ALL, environment, structure, 400, 0);
+        registerTest(event, PROMISED_CHEST_PARTLY_FULL, environment, structure, 400, 0);
+        registerTest(event, PROMISED_NO_CHEST, environment, structure, 400, 0);
         registerTest(event, PICKUP_CANCEL_STORAGE, environment, structure, 200, 0);
         registerTest(event, PICKUP_CANCEL_NO_ROOM, environment, structure, 200, 0);
         registerTest(event, PICKUP_BOARD_BROKEN, environment, structure, 200, 0);

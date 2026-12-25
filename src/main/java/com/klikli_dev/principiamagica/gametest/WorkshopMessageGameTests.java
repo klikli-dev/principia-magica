@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -239,11 +240,14 @@ public class WorkshopMessageGameTests {
         // A store of its own: the save-wide digests of the other tests of the batch must not push these players out
         Workshops data = new Workshops();
         UUID player = new UUID(11, 1);
-        data.addDigest(player, 4, 2);
+        // A give-up whose items went to a pickup chest: the place is saved with the counts
+        BlockPos chest = new BlockPos(3, 64, -7);
+        data.addDigest(player, 4, 2, 0, 1, Optional.of(chest));
         Tag saved = Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         Workshops loaded = Workshops.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
         Workshops.Digest back = loaded.takeDigest(player).orElseThrow(() -> new AssertionError("The digest is not saved"));
         helper.assertTrue(back.done() == 4 && back.stuck() == 2, "The saved digest keeps its counts");
+        helper.assertTrue(back.gaveUp() == 1 && back.chest().equals(Optional.of(chest)), "The saved digest keeps the give-ups and the chest they went to");
         data.takeDigest(player);
         helper.succeed();
     }

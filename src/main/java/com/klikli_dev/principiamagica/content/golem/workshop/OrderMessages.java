@@ -75,10 +75,14 @@ public final class OrderMessages {
         /** The order is done, and its items go to the pickup chest or wait at a board, see {@link Event#pickup}. */
         DONE,
         /**
-         * An order to the player is done and a golem brings the items: they are promised to a courier, see {@link DeliveryRecords#promiseCourier}. If the
-         * courier does not come, the items wait for the player, and {@link #PICKUP} tells where.
+         * An order to the player is done and a golem brings the items: they are promised to a courier, see {@link DeliveryRecords#promiseCourier}.
          */
         COURIER,
+        /**
+         * A promised order whose courier gave up: the items went to the pickup chest, or some of them wait at an order board, or both. Told once, with
+         * where they are, see {@link #gaveUp}.
+         */
+        GAVE_UP,
         STUCK,
         /** The items of a complete delivery record wait for the player: they are not in the pickup chest, see {@link DeliveryRecords}. */
         PICKUP
@@ -97,9 +101,10 @@ public final class OrderMessages {
      * @param missingAmount how many of {@code missing} are lacking
      * @param toPlayer whether the order is one to the player, whose items are in a delivery record
      * @param pickup   for an order to the player that is done, the pickup chest its items go to; empty if they wait at the order boards
+     * @param waiting  for a give-up, how many of the items still wait in the record at an order board; zero otherwise
      */
     public record Event(Kind kind, UUID placer, UUID order, ItemStack result, int amount, OrderAccounting.State state, ItemStack missing,
-                        int missingAmount, boolean toPlayer, Optional<BlockPos> pickup) {
+                        int missingAmount, boolean toPlayer, Optional<BlockPos> pickup, int waiting) {
     }
 
     /**
@@ -179,7 +184,7 @@ public final class OrderMessages {
                 }
                 if (stuck(track.state()) && now - track.since() >= HOLD_TICKS && track.reported().add(track.state())) {
                     events.add(new Event(Kind.STUCK, track.placer(), order.id(), track.result(), track.amount(), track.state(), seen.missing(),
-                            seen.missingAmount(), false, Optional.empty()));
+                            seen.missingAmount(), false, Optional.empty(), 0));
                 }
                 known.put(order.id(), track);
             }
@@ -281,6 +286,21 @@ public final class OrderMessages {
         return PICKUP_NOTICES.getOrDefault(record, 0);
     }
 
+    /** How many give-up notices were sent for each record, for the tests: once per record, see {@link #gaveUp}. */
+    private static final Map<UUID, Integer> GIVE_UP_NOTICES = new LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, Integer> eldest) {
+            return this.size() > MAX_PICKUP_NOTICES;
+        }
+    };
+
+    /**
+     * @return how many give-up notices were sent for the record, for the tests
+     */
+    public static int giveUpNoticesOf(UUID record) {
+        return GIVE_UP_NOTICES.getOrDefault(record, 0);
+    }
+
     /**
      * The message of a finished order: a golem brings it when a courier is promised for the items, else the items go to the pickup chest or wait at a
      * board, as the workshop says. The promise is made here, once, when the order finishes, see {@link DeliveryRecords#promiseCourier}.
@@ -293,13 +313,30 @@ public final class OrderMessages {
             ServerLevel level = CraftableCounts.levelOf(server, workshop.get());
             if (level != null && DeliveryRecords.promiseCourier(level, workshop.get(), placer)) {
                 return new Event(Kind.COURIER, placer, order.id(), order.result(), order.amount(), OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0,
-                        true, Optional.empty());
+                        true, Optional.empty(), 0);
             }
         }
 
         Optional<BlockPos> pickup = order.toPlayer() ? workshop.map(DeliveryRecords::pickupOf).orElse(Optional.empty()) : Optional.empty();
         return new Event(Kind.DONE, placer, order.id(), order.result(), order.amount(), OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0,
-                order.toPlayer(), pickup);
+                order.toPlayer(), pickup, 0);
+    }
+
+    /**
+     * Tells the player of a promised order whose courier gave up where the items are: in the pickup chest, waiting at an order board, or both, in one
+     * message. Sent once per record, see {@link DeliveryRecords#emptyIntoPickup}.
+     *
+     * @param server the server
+     * @param gaveUp the record, with where its items went
+     */
+    public static void gaveUp(MinecraftServer server, DeliveryRecords.GaveUp gaveUp) {
+        if (!Config.ORDER_MESSAGES.get()) {
+            return;
+        }
+
+        GIVE_UP_NOTICES.merge(gaveUp.record(), 1, Integer::sum);
+        deliver(server, new Event(Kind.GAVE_UP, gaveUp.player(), gaveUp.record(), gaveUp.item(), gaveUp.total(), OrderAccounting.State.FINISHED,
+                ItemStack.EMPTY, 0, true, gaveUp.chest(), gaveUp.waiting()));
     }
 
     /**
@@ -317,7 +354,7 @@ public final class OrderMessages {
         PICKUP_NOTICES.merge(record.id(), 1, Integer::sum);
         ItemStack first = record.stacks().get(0).copyWithCount(1);
         deliver(server, new Event(Kind.PICKUP, record.player(), record.id(), first, record.count(), OrderAccounting.State.WAITING_PICKUP,
-                ItemStack.EMPTY, 0, true, Optional.empty()));
+                ItemStack.EMPTY, 0, true, Optional.empty(), 0));
     }
 
     /**
@@ -332,7 +369,11 @@ public final class OrderMessages {
 
         Workshops data = Workshops.of(server.overworld());
         boolean done = message.kind() == Kind.DONE || message.kind() == Kind.COURIER;
-        data.addDigest(message.placer(), done ? 1 : 0, message.kind() == Kind.STUCK ? 1 : 0, message.kind() == Kind.PICKUP ? 1 : 0);
+        boolean gaveUp = message.kind() == Kind.GAVE_UP;
+        // A give-up whose items wait at a board counts as a record waiting for pickup too, so the digest names the board
+        int pickup = message.kind() == Kind.PICKUP || gaveUp && message.waiting() > 0 ? 1 : 0;
+        data.addDigest(message.placer(), done ? 1 : 0, message.kind() == Kind.STUCK ? 1 : 0, pickup, gaveUp ? 1 : 0,
+                gaveUp ? message.pickup() : Optional.empty());
     }
 
     /**
@@ -345,6 +386,9 @@ public final class OrderMessages {
         }
         if (message.kind() == Kind.COURIER) {
             return Component.translatable("message.principiamagica.workshop.notice.done_courier", item, message.amount());
+        }
+        if (message.kind() == Kind.GAVE_UP) {
+            return giveUpText(message, item);
         }
         if (message.kind() == Kind.DONE && message.toPlayer()) {
             // The items of an order to the player wait in its record: say where they go, or that the player takes them at a board
@@ -365,6 +409,40 @@ public final class OrderMessages {
     }
 
     /**
+     * The chat line of a give-up: the chest the items went to, the board they wait at, or both in one line, see {@link #gaveUp}.
+     */
+    private static Component giveUpText(Event message, Component item) {
+        if (message.pickup().isEmpty()) {
+            return Component.translatable("message.principiamagica.workshop.notice.gave_up_board", item, message.amount());
+        }
+
+        BlockPos chest = message.pickup().get();
+        if (message.waiting() == 0) {
+            return Component.translatable("message.principiamagica.workshop.notice.gave_up_chest", item, chest.getX(), chest.getY(), chest.getZ());
+        }
+        return Component.translatable("message.principiamagica.workshop.notice.gave_up_both", item, message.amount() - message.waiting(), chest.getX(),
+                chest.getY(), chest.getZ(), message.waiting());
+    }
+
+    /**
+     * The summed line of the give-ups a player missed while logged out, where their items are: the last chest they went to, and the board if any
+     * waits for the player, as one line.
+     */
+    private static Component giveUpAway(Workshops.Digest missed) {
+        if (missed.chest().isEmpty()) {
+            return Component.translatable("message.principiamagica.workshop.notice.away_gave_up_board", missed.gaveUp());
+        }
+
+        BlockPos chest = missed.chest().get();
+        if (missed.pickup() == 0) {
+            return Component.translatable("message.principiamagica.workshop.notice.away_gave_up_chest", missed.gaveUp(), chest.getX(), chest.getY(),
+                    chest.getZ());
+        }
+        return Component.translatable("message.principiamagica.workshop.notice.away_gave_up_both", missed.gaveUp(), chest.getX(), chest.getY(),
+                chest.getZ());
+    }
+
+    /**
      * When a player logs in, the summed line of what they missed while logged out, if anything. The digest is taken, so it is told once.
      */
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
@@ -375,7 +453,9 @@ public final class OrderMessages {
         Optional<Workshops.Digest> digest = Workshops.of(player.level().getServer().overworld()).takeDigest(player.getUUID());
         digest.filter(missed -> missed.done() > 0 || missed.stuck() > 0).ifPresent(missed ->
                 player.sendSystemMessage(Component.translatable("message.principiamagica.workshop.notice.away", missed.done(), missed.stuck())));
-        digest.filter(missed -> missed.pickup() > 0).ifPresent(missed ->
+        digest.filter(missed -> missed.gaveUp() > 0).ifPresent(missed -> player.sendSystemMessage(giveUpAway(missed)));
+        // The records waiting at a board that a give-up names are told by that line, so the pickup line is for the others only
+        digest.filter(missed -> missed.gaveUp() == 0 && missed.pickup() > 0).ifPresent(missed ->
                 player.sendSystemMessage(Component.translatable("message.principiamagica.workshop.notice.away_pickup", missed.pickup())));
     }
 }

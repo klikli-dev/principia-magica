@@ -388,21 +388,27 @@ public class Workshops extends SavedData {
      * so a digest stays a number and not a log.
      *
      * @param done  how many of the player's orders finished
-     * @param stuck how many of the player's orders got stuck, each once per state
+     * @param stuck    how many of the player's orders got stuck, each once per state
+     * @param pickup   how many of the player's records wait at an order board for pickup
+     * @param gaveUp   how many of the player's promised orders a golem did not bring, so their items went to the pickup chest or wait at a board
+     * @param chest    the pickup chest the items of a give-up went to, the last one known; empty if none did
      */
-    public record Digest(int done, int stuck, int pickup) {
+    public record Digest(int done, int stuck, int pickup, int gaveUp, Optional<BlockPos> chest) {
         public static final Codec<Digest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("done").forGetter(Digest::done),
                 Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("stuck").forGetter(Digest::stuck),
-                Codec.intRange(0, OrderMessages.MAX_COUNT).optionalFieldOf("pickup", 0).forGetter(Digest::pickup)
+                Codec.intRange(0, OrderMessages.MAX_COUNT).optionalFieldOf("pickup", 0).forGetter(Digest::pickup),
+                Codec.intRange(0, OrderMessages.MAX_COUNT).optionalFieldOf("gaveUp", 0).forGetter(Digest::gaveUp),
+                BlockPos.CODEC.optionalFieldOf("chest").forGetter(Digest::chest)
         ).apply(instance, Digest::new));
 
         /**
-         * @return the digest with the counts added, each capped at {@link OrderMessages#MAX_COUNT}
+         * @return the digest with the counts added, each capped at {@link OrderMessages#MAX_COUNT}; a chest given replaces the last one, and none keeps it
          */
-        public Digest plus(int moreDone, int moreStuck, int morePickup) {
+        public Digest plus(int moreDone, int moreStuck, int morePickup, int moreGaveUp, Optional<BlockPos> newChest) {
             return new Digest(Math.min(OrderMessages.MAX_COUNT, this.done + moreDone), Math.min(OrderMessages.MAX_COUNT, this.stuck + moreStuck),
-                    Math.min(OrderMessages.MAX_COUNT, this.pickup + morePickup));
+                    Math.min(OrderMessages.MAX_COUNT, this.pickup + morePickup), Math.min(OrderMessages.MAX_COUNT, this.gaveUp + moreGaveUp),
+                    newChest.or(() -> this.chest));
         }
     }
 
@@ -418,12 +424,19 @@ public class Workshops extends SavedData {
      * Adds to a player's digest, with the records that wait for the player to pick them up, see {@link Digest#pickup}.
      */
     public void addDigest(UUID player, int done, int stuck, int pickup) {
+        this.addDigest(player, done, stuck, pickup, 0, Optional.empty());
+    }
+
+    /**
+     * Adds to a player's digest, with the give-ups of their promised orders and the pickup chest their items went to, see {@link Digest#gaveUp}.
+     */
+    public void addDigest(UUID player, int done, int stuck, int pickup, int gaveUp, Optional<BlockPos> chest) {
         Digest previous = this.digests.get(player);
         if (previous == null && this.digests.size() >= MAX_DIGEST_PLAYERS) {
             this.digests.remove(this.digests.keySet().iterator().next());
         }
 
-        this.digests.put(player, (previous == null ? new Digest(0, 0, 0) : previous).plus(done, stuck, pickup));
+        this.digests.put(player, (previous == null ? new Digest(0, 0, 0, 0, Optional.empty()) : previous).plus(done, stuck, pickup, gaveUp, chest));
         this.setDirty();
     }
 
