@@ -1841,6 +1841,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_PICKUP_RESULTS =
             TEST_FUNCTIONS.register("ledger_pickup_with_results", () -> WorkshopLedgerMoreGameTests::pickUpWithResultsKeepsItems);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_FURNACE_GLASS =
+            TEST_FUNCTIONS.register("ledger_furnace_glass_to_player", () -> WorkshopLedgerMoreGameTests::furnaceGlassToPlayerConserves);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
             TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerOrder);
 
@@ -4082,6 +4085,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LEDGER_DEATH_RESULTS, environment, structure, 800, 0);
         registerTest(event, LEDGER_DEATH_INGREDIENTS, environment, structure, 800, 0);
         registerTest(event, LEDGER_PICKUP_RESULTS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_FURNACE_GLASS, environment, structure, 1200, 0);
         registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);

@@ -6,15 +6,20 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.gametest.WorkshopLedgerGameTests.Scene;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.player.Player;
@@ -35,6 +40,8 @@ public class WorkshopLedgerMoreGameTests {
     private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
     private static final int COAL = 16;
     private static final int WINDOW = 600;
+    /** The window of the furnace scene: four glass in one vanilla furnace take about 800 ticks. */
+    private static final int FURNACE_WINDOW = 1000;
 
     /**
      * Runs the step on every tick of the window, with the tick number.
@@ -190,6 +197,44 @@ public class WorkshopLedgerMoreGameTests {
         helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(picked[0], "The golem is picked up while it carries results");
             helper.assertTrue(!golem.isAlive(), "The picked up golem is gone from the world");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A real furnace makes glass for an order to the player. Sand and glass are conserved one for one on every tick, wherever they are: in the chest,
+     * the furnace, the golem's pouch, the player's record and inventory. The furnace burns its coal as fuel, so the coal is not counted here, and the
+     * order is delivered to the player's record.
+     */
+    public static void furnaceGlassToPlayerConserves(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.COAL, 16), new ItemStack(Items.SAND, 8));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = WorkshopFuelGameTests.board(helper, owner, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        UUID id = workshop.id();
+        WorkshopFuelGameTests.setFuel(level, id, helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS),
+                Optional.of(WorkshopFuelGameTests.fuel(BuiltInRegistries.ITEM.getKey(Items.COAL), 4)));
+        List<GolemEntity> golems = List.of(golem);
+        List<ServerPlayer> players = List.of(owner);
+        int sand = WorkshopLedgerGameTests.everywhere(helper, golems, players, id, Items.SAND);
+        int glass = WorkshopLedgerGameTests.everywhere(helper, golems, players, id, Items.GLASS);
+        WorkshopOrders.placeToPlayer(level, id, new ItemStack(Items.GLASS), 4, owner.getUUID());
+        // A vanilla furnace smelts one glass in 200 ticks, so four glass take about 800 ticks in one furnace
+        int window = FURNACE_WINDOW;
+        for (int tick = 1; tick <= window; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                int now = WorkshopLedgerGameTests.everywhere(helper, golems, players, id, Items.SAND)
+                        + WorkshopLedgerGameTests.everywhere(helper, golems, players, id, Items.GLASS);
+                helper.assertTrue(now == sand + glass, "Sand and glass must be conserved: " + now + " against " + (sand + glass));
+            });
+        }
+        helper.runAfterDelay(window + 1, () -> {
+            helper.assertTrue(WorkshopLedgerGameTests.waitingFor(level, id, owner.getUUID()) == 4, "The four glass are delivered to the player's record");
             helper.succeed();
         });
     }
