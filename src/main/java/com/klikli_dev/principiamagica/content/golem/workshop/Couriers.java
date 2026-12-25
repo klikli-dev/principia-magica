@@ -98,6 +98,12 @@ public final class Couriers {
     /** How often the walk is planned again, in ticks, while the golem is not yet at the player. */
     private static final int REPATH_TICKS = 10;
 
+    /** A walk that gets closer by less than this, in blocks, makes no progress. */
+    private static final double PROGRESS_BLOCKS = 0.5;
+
+    /** A walk without progress for this long, ten seconds, is given up for the double: the golem does not wait out the whole run. */
+    public static final int STUCK_TICKS = 200;
+
     private static final double WALK_SPEED = 1.0;
 
     /**
@@ -131,10 +137,15 @@ public final class Couriers {
         private final ServerPlayer playerObject;
         private final ServerLevel level;
         private final long started;
-        private final boolean far;
+        private boolean far;
         private Phase phase;
         private long phaseStart;
         private UUID courier;
+        /** The tick the double came, or the run started: the double's life counts from here, see {@link #DOUBLE_LIFE_TICKS}. */
+        private long doubleSince;
+        /** The closest the golem has come to the player on its walk, and the tick it last came closer, see {@link #STUCK_TICKS}. */
+        private double bestDistance = Double.MAX_VALUE;
+        private long progressAt;
 
         private Run(UUID record, UUID workshop, UUID golem, ServerPlayer playerObject, ServerLevel level, long started, boolean far) {
             this.record = record;
@@ -147,6 +158,8 @@ public final class Couriers {
             this.far = far;
             this.phase = far ? Phase.APPEAR : Phase.WALK;
             this.phaseStart = started;
+            this.doubleSince = started;
+            this.progressAt = started;
         }
     }
 
@@ -188,12 +201,15 @@ public final class Couriers {
      * @return the reach, {@link Reach#NONE} if no courier can come
      */
     public static Reach reachOf(ServerLevel level, GolemEntity golem, ServerPlayer player) {
-        if (golem.distanceTo(player) > NEAR_BLOCKS) {
-            return safeSpot(level, player).isPresent() ? Reach.FAR : Reach.NONE;
+        if (golem.distanceTo(player) <= NEAR_BLOCKS) {
+            Path path = golem.getNavigation().createPath(player, 0);
+            if (path != null && path.canReach()) {
+                return Reach.NEAR;
+            }
         }
 
-        Path path = golem.getNavigation().createPath(player, 0);
-        return path != null && path.canReach() ? Reach.NEAR : Reach.NONE;
+        // Beyond the walk, or with no walkable path (a tower, water, a sealed room): the double goes, if a safe spot exists
+        return safeSpot(level, player).isPresent() ? Reach.FAR : Reach.NONE;
     }
 
     /**
@@ -415,15 +431,24 @@ public final class Couriers {
         }
 
         if (run.phase == Phase.WALK) {
-            if (golem.distanceTo(player) > NEAR_BLOCKS) {
+            double distance = golem.distanceTo(player);
+            if (distance > NEAR_BLOCKS) {
                 // The player moved away on the way: the record waits again
                 release(data, run);
                 return;
             }
 
             golem.getLookControl().setLookAt(player);
-            if (golem.distanceTo(player) <= HAND_BLOCKS) {
+            if (distance < run.bestDistance - PROGRESS_BLOCKS) {
+                run.bestDistance = distance;
+                run.progressAt = now;
+            }
+
+            if (distance <= HAND_BLOCKS) {
                 hand(data, run, golem, player, level, now, golem.blockPosition());
+            } else if (now - run.progressAt >= STUCK_TICKS) {
+                // The walk is stuck, no path or no progress: the golem's double takes the order instead of waiting out the run
+                toDouble(data, run, golem, player, level, now);
             } else if ((now - run.started) % REPATH_TICKS == 0 || golem.getNavigation().isDone()) {
                 golem.getNavigation().moveTo(player, WALK_SPEED);
             }
@@ -453,7 +478,7 @@ public final class Couriers {
             return;
         }
 
-        if (now - run.started >= DOUBLE_LIFE_TICKS) {
+        if (now - run.doubleSince >= DOUBLE_LIFE_TICKS) {
             giveUp(data, run);
             return;
         }
@@ -466,6 +491,26 @@ public final class Couriers {
         } else if (now - run.phaseStart >= ROOM_WAIT_TICKS) {
             hand(data, run, golem, player, level, now, double_.blockPosition());
         }
+    }
+
+    /**
+     * A walk that is stuck becomes a far run: the golem goes hidden, and its double stands at a safe spot by the player, for the rest of the run. With no
+     * safe spot the record waits again.
+     */
+    private static void toDouble(Workshops data, Run run, GolemEntity golem, ServerPlayer player, ServerLevel level, long now) {
+        Optional<CourierDouble> courier = safeSpot(level, player).flatMap(pos -> spawnDouble(level, golem, pos));
+        if (courier.isEmpty()) {
+            release(data, run);
+            return;
+        }
+
+        golem.getNavigation().stop();
+        golem.setCourierHidden(true);
+        run.courier = courier.get().getUUID();
+        run.far = true;
+        run.phase = Phase.APPEAR;
+        run.phaseStart = now;
+        run.doubleSince = now;
     }
 
     private static Optional<CourierDouble> doubleOf(ServerLevel level, Run run) {

@@ -536,6 +536,89 @@ public class CourierGameTests {
     }
 
     /**
+     * Walls a room of stone around the player, at the given centre: a floor, four walls and a roof. The player is inside, and nothing walks in or out.
+     */
+    private static void sealRoom(ServerLevel level, BlockPos centre) {
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                level.setBlock(centre.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 3);
+                level.setBlock(centre.offset(dx, 4, dz), Blocks.STONE.defaultBlockState(), 3);
+                if (Math.max(Math.abs(dx), Math.abs(dz)) == 5) {
+                    for (int dy = 0; dy <= 3; dy++) {
+                        level.setBlock(centre.offset(dx, dy, dz), Blocks.STONE.defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The player is twenty blocks from the golem, within the near range, but in a sealed room: no path reaches them. A safe spot inside the room is a
+     * place for the double, so the record is still delivered: by the double, not by a golem that walks.
+     */
+    public static void courierNearWithoutPathUsesDouble(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        owner.teleportTo(level, owner.getX() + 20, owner.getY(), owner.getZ(), Set.of(), 0F, 0F, false);
+        sealRoom(level, owner.blockPosition());
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        GolemEntity golem = scene.golems().get(0);
+        CourierDouble[] courier = {null};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (courier[0] == null && golem.isCourierHidden()) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(courier[0] != null, "With no path to the player, a double stands by them in the room");
+            helper.assertTrue(heldTorches(owner) == 4, "The player holds the four torches: " + heldTorches(owner));
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The golem walks to the player, and the way is walled in on the way: the walk makes no progress for ten seconds, then the golem's double takes over,
+     * and the four torches are handed over well before the old sixty seconds would have ended the run.
+     */
+    public static void courierStuckWalkSwitchesToDouble(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        golemAwayFromPlayer(scene, owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        int[] onWay = {-1};
+        boolean[] walled = {false};
+        CourierDouble[] courier = {null};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            if (onWay[0] < 0 && record.isPresent() && record.get().stage() == DeliveryRecord.Stage.ON_THE_WAY) {
+                onWay[0] = tick;
+            }
+            if (onWay[0] >= 0 && !walled[0] && tick == onWay[0] + 2) {
+                walled[0] = true;
+                sealRoom(level, owner.blockPosition());
+            }
+            if (courier[0] == null && golem.isCourierHidden()) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(onWay[0] >= 0 && walled[0], "The record went on its way, and the way was walled in");
+            helper.assertTrue(courier[0] != null, "The golem's double takes over once the walk is stuck");
+            helper.assertTrue(heldTorches(owner) == 4, "The player holds the four torches: " + heldTorches(owner));
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
+            helper.succeed();
+        });
+    }
+
+    /**
      * The floor two to four blocks around the player is gone: no block there is a safe spot for a double, so a far player gets no courier.
      */
     public static void courierFarNoSafeSpotHasNoCourier(GameTestHelper helper) {
