@@ -4250,7 +4250,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LEDGER_BOARD_BREAK, environment, structure, 800, 0);
         registerTest(event, LEDGER_TWO_GOLEMS, environment, structure, 800, 0);
         registerTest(event, ORPHAN_BREAK_COLLECTING, environment, structure, 800, 0);
-        registerTest(event, ORPHAN_BREAK_WAITING, environment, structure, 800, 0);
         registerTest(event, ORPHAN_SPECTATOR, environment, structure, 800, 0);
         registerTest(event, LEDGER_CREATIVE, environment, structure, 800, 0);
         registerTest(event, LEDGER_STOCK_TARGET, environment, structure, 800, 0);
@@ -4483,6 +4482,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerIsolated(event, COURIER_DOUBLE_SHOWS_GOLEM, "double_shows_golem", structure);
         registerIsolated(event, COURIER_TWO_PLAYERS, "two_players", structure);
         registerIsolated(event, COURIER_TWO_GOLEMS, "two_golems", structure);
+        registerIsolated(event, ORPHAN_BREAK_WAITING, "orphan_break_waiting", structure);
         registerIsolated(event, COURIER_STYLUS_HIDDEN, "stylus_hidden", structure);
         registerIsolated(event, COURIER_FAR_UNTOUCHABLE, "far_untouchable", structure);
         registerIsolated(event, COURIER_FAR_NEVER_SAVED, "far_never_saved", structure);
