@@ -24,6 +24,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -54,8 +55,19 @@ public class CourierDouble extends Mob implements GeoEntity {
         this.setPersistenceRequired();
     }
 
+    /**
+     * The golem's attributes: the double has the golem's max health, so Jade shows the same health.
+     */
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes();
+        return GolemEntity.createAttributes();
+    }
+
+    /**
+     * An unnamed double is called like the golem entity, not like its own type, which only the courier uses. A named golem's name is copied to the double.
+     */
+    @Override
+    protected Component getTypeName() {
+        return EntityTypeRegistry.GOLEM.get().getDescription();
     }
 
     public static void onEntityAttributeCreation(EntityAttributeCreationEvent event) {

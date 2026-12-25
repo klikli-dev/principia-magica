@@ -1894,6 +1894,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_DOUBLE_STAYS =
             TEST_FUNCTIONS.register("courier_far_double_stays", () -> CourierGameTests::courierFarDoubleStaysAfterHandOver);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DOUBLE_READS_LIKE_GOLEM =
+            TEST_FUNCTIONS.register("courier_double_reads_like_golem", () -> CourierGameTests::courierDoubleReadsLikeTheGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DOUBLE_KEEPS_NAME =
+            TEST_FUNCTIONS.register("courier_double_keeps_name", () -> CourierGameTests::courierDoubleKeepsTheGolemsName);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NEAR_NO_PATH =
             TEST_FUNCTIONS.register("courier_near_without_path_uses_double", () -> CourierGameTests::courierNearWithoutPathUsesDouble);
 
@@ -4440,6 +4446,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerIsolated(event, COURIER_FAR_NO_SAFE_SPOT, "far_no_safe_spot", structure);
         registerIsolated(event, COURIER_FAR_RETRY_WITHIN_LIFE, "far_retry_within_life", structure);
         registerIsolated(event, COURIER_FAR_DOUBLE_STAYS, "far_double_stays", structure);
+        registerIsolated(event, COURIER_DOUBLE_READS_LIKE_GOLEM, "double_reads_like_golem", structure);
+        registerIsolated(event, COURIER_DOUBLE_KEEPS_NAME, "double_keeps_name", structure);
         registerIsolated(event, COURIER_NEAR_NO_PATH, "near_no_path", structure);
         registerIsolated(event, COURIER_STUCK_WALK, "stuck_walk", structure);
         registerIsolated(event, COURIER_FAR_STEP, "far_step", structure);

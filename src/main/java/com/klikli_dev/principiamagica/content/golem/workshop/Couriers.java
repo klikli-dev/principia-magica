@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -596,6 +597,9 @@ public final class Couriers {
         }
 
         courier.setSpec(golem.getSpec());
+        // The golem's max health includes its axiom bonuses, which the double does not get: the base value is the golem's whole max
+        courier.getAttribute(Attributes.MAX_HEALTH).setBaseValue(golem.getMaxHealth());
+        courier.setHealth(golem.getHealth());
         courier.setBackItem(golem.getBackItem());
         courier.setTool(golem.isHeldTool(golem.getHandItem()) ? golem.getHandItem() : ItemStack.EMPTY);
         courier.setCarried(handed);

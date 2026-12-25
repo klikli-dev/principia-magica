@@ -530,6 +530,52 @@ public class CourierGameTests {
     }
 
     /**
+     * An unnamed golem's double is called like the golem entity, has the golem's health and is pickable like the golem is, so Jade reads it the same.
+     */
+    public static void courierDoubleReadsLikeTheGolem(GameTestHelper helper) {
+        farDoubleReadsLikeGolem(helper, false);
+    }
+
+    /**
+     * A named golem's double carries the golem's name, not the entity type's.
+     */
+    public static void courierDoubleKeepsTheGolemsName(GameTestHelper helper) {
+        farDoubleReadsLikeGolem(helper, true);
+    }
+
+    private static void farDoubleReadsLikeGolem(GameTestHelper helper, boolean named) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        if (named) {
+            golem.setCustomName(Component.literal("Bob"));
+        }
+        // Read while the golem is visible, as the golem is then shown
+        Component golemName = golem.getName();
+        float golemMaxHealth = golem.getMaxHealth();
+        farFromGolem(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        CourierDouble[] courier = {null};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (courier[0] == null && golem.isCourierHidden()) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(courier[0] != null, "While the golem is hidden, its double stands within six blocks of the player");
+            if (courier[0] != null) {
+                helper.assertTrue(courier[0].getName().equals(golemName), "The double is called like the golem: " + golemName.getString());
+                helper.assertTrue(courier[0].getMaxHealth() == golemMaxHealth, "The double has the golem's max health");
+            }
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
      * The double wears the golem's back item and carries its name, so the player sees the golem it stands for.
      */
     public static void courierDoubleShowsTheGolem(GameTestHelper helper) {
