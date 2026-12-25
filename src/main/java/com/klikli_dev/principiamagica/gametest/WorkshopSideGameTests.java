@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoard
 import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopHighlights;
 import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopRenderer;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopHighlights;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,7 +50,7 @@ public class WorkshopSideGameTests {
     /**
      * What a test works with: the owner, the level, the furnace, the workshop, and the stylus the owner holds with the workshop selected.
      */
-    private record Scene(ServerLevel level, ServerPlayer owner, BlockPos board, BlockPos furnace, UUID workshop, ItemStack stylus) {
+    private record Scene(ServerLevel level, ServerPlayer owner, BlockPos board, BlockPos furnace, UUID workshop, ItemStack stylus, GolemEntity golem) {
     }
 
     /**
@@ -85,6 +86,29 @@ public class WorkshopSideGameTests {
         stylusClick(scene, Direction.UP, true);
         helper.assertTrue(linked(scene), "A sneak-click on an unlinked machine links it, as a plain click does");
         helper.assertTrue(role(scene, Direction.UP) == MachineSide.INPUT, "A new link keeps the machine's sides");
+        helper.succeed();
+    }
+
+    /**
+     * With a golem selected instead of the workshop, the sneak-click cycles a face of its machine the same way, and a plain click unlinks the machine.
+     * A sneak-click on the unlinked machine links it again.
+     */
+    public static void golemSelectedSneakCyclesAndPlainClickUnlinks(GameTestHelper helper) {
+        Scene scene = setUp(helper);
+        ItemStack golemStylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        golemStylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), scene.golem().getUUID());
+        scene.owner().setItemInHand(InteractionHand.MAIN_HAND, golemStylus);
+        scene.owner().setPos(scene.golem().position());
+
+        helper.assertTrue(stylusClick(scene, Direction.UP, true) == InteractionResult.SUCCESS, "A sneak-click on a marked face is used with a golem selected");
+        helper.assertTrue(role(scene, Direction.UP) == MachineSide.FUEL, "With a golem selected the first sneak-click makes the top fuel");
+        helper.assertTrue(linked(scene), "The machine stays linked after a sneak-click with a golem selected");
+
+        stylusClick(scene, Direction.UP, false);
+        helper.assertTrue(!linked(scene), "A plain click unlinks the machine with a golem selected, as with the workshop selected");
+
+        stylusClick(scene, Direction.UP, true);
+        helper.assertTrue(linked(scene), "A sneak-click on the unlinked machine links it, as a plain click does");
         helper.succeed();
     }
 
@@ -166,7 +190,7 @@ public class WorkshopSideGameTests {
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
         WorkshopSelection.toggle(level, owner, stylus, board);
         owner.setItemInHand(InteractionHand.MAIN_HAND, stylus);
-        return new Scene(level, owner, board, furnace, workshop, stylus);
+        return new Scene(level, owner, board, furnace, workshop, stylus, golem);
     }
 
     /**

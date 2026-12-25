@@ -61,4 +61,26 @@ public class SideHintFontGameTests {
         helper.assertTrue(failures.isEmpty(), "Side hints that take too many lines in English: " + failures);
         helper.succeed();
     }
+
+    /**
+     * The hint of a machine block, with the golem selected or with the workshop selected, names both clicks and wraps in the narrow panel.
+     */
+    public static void machineToggleHintWrapsInEnglish(GameTestHelper helper) {
+        int[] advances = SealFontGameTests.advances(helper);
+        Map<String, String> lang = SealFontGameTests.lang(helper);
+        List<String> failures = new ArrayList<>();
+        for (String key : List.of("hud.principiamagica.stylus.hint.toggle_machine")) {
+            String template = lang.get(key);
+            helper.assertTrue(template != null, "The machine hint " + key + " has an English text");
+            String text = BoardFontGameTests.fill(template, List.of("Right Click", "Crouch + Right Click"));
+            int lines = SealFontGameTests.lines(advances, text, PANEL_WIDTH);
+            LOGGER.info("MACHINE HINT {}: '{}' is {} pixels, {} lines in {} pixels", key, text, SealFontGameTests.width(advances, text), lines, PANEL_WIDTH);
+            if (lines > MAX_LINES) {
+                failures.add("'" + text + "' takes " + lines + " lines in " + PANEL_WIDTH + " pixels");
+            }
+        }
+
+        helper.assertTrue(failures.isEmpty(), "Machine hints that take too many lines in English: " + failures);
+        helper.succeed();
+    }
 }

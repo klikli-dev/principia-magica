@@ -1099,6 +1099,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.hint.connect_board", "%s: connect or disconnect the golem to this board");
         this.add("hud.principiamagica.stylus.hint.toggle_part", "%s: link or unlink this part to the golem's workshop");
         this.add("hud.principiamagica.stylus.hint.toggle_part_of_workshop", "%s: link or unlink this part to the selected workshop");
+        this.add("hud.principiamagica.stylus.hint.toggle_machine", "%1$s: link or unlink. %2$s on a linked face cycles its role");
         this.add("hud.principiamagica.libation.empty", "Empty");
 this.add("hud.principiamagica.vessel.processing", "Processing: %s%%");
 this.add("hud.principiamagica.vessel.processed", "Processed, empties to run again");

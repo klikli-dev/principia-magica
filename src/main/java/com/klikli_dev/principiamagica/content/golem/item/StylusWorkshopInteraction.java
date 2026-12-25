@@ -49,9 +49,14 @@ final class StylusWorkshopInteraction {
     }
 
     /**
-     * @return whether the clicked block is a board or a part, and so the click is handled here and not as a work area corner or container link
+     * A board or a part clicked with a golem selected. A sneak-click on a face of a machine linked to the golem's workshop cycles the face's role, the
+     * same as with the workshop selected, see {@link #partWithoutGolem}. Every other click links or unlinks the part.
+     *
+     * @param face     the face of the clicked block
+     * @param sneaking whether the player is sneaking
+     * @return whether the click is a board or a part click, and so handled here and not as a work area corner or container link
      */
-    static boolean interact(ServerLevel level, ServerPlayer player, GolemEntity golem, BlockPos pos) {
+    static boolean interact(ServerLevel level, ServerPlayer player, GolemEntity golem, BlockPos pos, Direction face, boolean sneaking) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof OrderBoardBlock) {
             connect(level, player, golem, pos);
@@ -62,7 +67,12 @@ final class StylusWorkshopInteraction {
         // With a golem selected only the allowed machine blocks are marked: any other block stays a container link, so modded chests keep working
         boolean machineOfWorkshop = WorkshopParts.isAllowed(state) && WorkshopBoards.boardWorkshopOf(level, golem).isPresent();
         if (state.getBlock() instanceof TabletShelfBlock || ContainerAccess.isWorkshopPart(level, pos) || machineOfWorkshop) {
-            togglePart(level, player, golem, pos);
+            Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+            if (sneaking && workshop.isPresent() && workshop.get().partAt(pos).flatMap(WorkshopPart::machine).isPresent()) {
+                cycleSide(level, player, workshop.get(), pos, face);
+            } else {
+                togglePart(level, player, golem, pos);
+            }
             StylusItem.syncWorkplace(player, golem);
             return true;
         }

@@ -1722,6 +1722,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("side_sneak_cycles_and_keeps_link", () -> WorkshopSideGameTests::sneakCyclesTheClickedFaceAndKeepsTheLink);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_PLAIN_UNLINKS =
             TEST_FUNCTIONS.register("side_plain_click_unlinks_sneak_links", () -> WorkshopSideGameTests::plainClickStillUnlinksAndSneakLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_GOLEM_SNEAK =
+            TEST_FUNCTIONS.register("side_golem_sneak_cycles_and_plain_unlinks", () -> WorkshopSideGameTests::golemSelectedSneakCyclesAndPlainClickUnlinks);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_NON_OWNER =
             TEST_FUNCTIONS.register("side_non_owner_sneak_changes_nothing", () -> WorkshopSideGameTests::nonOwnerSneakChangesNothing);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_BOARD_SENT =
@@ -1732,6 +1734,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("board_machine_row_carries_fuel_and_sides", () -> BoardMachinesGameTests::machineRowCarriesFuelAndSides);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_HINT_FONT =
             TEST_FUNCTIONS.register("side_hint_wraps_in_english", () -> SideHintFontGameTests::machineSideHintWrapsInEnglish);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_TOGGLE_HINT_FONT =
+            TEST_FUNCTIONS.register("side_toggle_hint_wraps_in_english", () -> SideHintFontGameTests::machineToggleHintWrapsInEnglish);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_CLEAR_WITHOUT_BATCH =
             TEST_FUNCTIONS.register("board_clear_without_batch_changes_nothing", () -> BoardMachinesGameTests::clearWithoutBatchChangesNothing);
 
@@ -3775,6 +3779,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_MACHINE_RECIPE_RUN_ROUND_TRIP, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_MACHINE_RUN_END_TO_END, environment, structure, 1600, 0);
         registerTest(event, WORKSHOP_MACHINE_RUN_STUCK_CLEARED, environment, structure, 600, 0);
+        registerTest(event, WORKSHOP_MACHINE_RUN_CLEARED_RUNNING, environment, structure, 1200, 0);
+        registerTest(event, SIDE_GOLEM_SNEAK, environment, structure, 40, 0);
+        registerTest(event, SIDE_TOGGLE_HINT_FONT, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_MACHINE_RUN_BATCH_SAVED, environment, structure, 40, 0);
         registerTest(event, MACHINE_FEED_COUNTS_ENTRIES, environment, structure, 40, 0);
         registerTest(event, MACHINE_FEED_TRIES_SIDES, environment, structure, 40, 0);
