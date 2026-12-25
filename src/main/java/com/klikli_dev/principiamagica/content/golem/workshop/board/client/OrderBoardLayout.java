@@ -63,6 +63,11 @@ public final class OrderBoardLayout {
      */
     public static final int SLOT = 18;
     public static final int ROW_HEIGHT = SLOT;
+
+    /**
+     * The gap above the first row of the machine list, so the first row is not cut off at the top of the list.
+     */
+    public static final int LIST_TOP = 2;
     public static final int BUTTON_HEIGHT = 14;
     public static final int TEXT_HEIGHT = 9;
     /**

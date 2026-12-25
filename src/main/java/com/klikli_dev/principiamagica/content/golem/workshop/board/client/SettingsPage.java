@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
+import com.klikli_dev.codedefinedgui.api.widget.TooltipAreaWidget;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
@@ -231,14 +232,18 @@ final class SettingsPage extends BoardPage {
             OrderBoardLayout.Box open = new OrderBoardLayout.Box(width - 44, 2, 44, OrderBoardLayout.BUTTON_HEIGHT);
             for (int row = 0; row < OrderBoardLayout.LIST_ROWS && first + row < rows.size(); row++) {
                 WorkshopSnapshot.MachineRow machine = rows.get(first + row);
-                int y = list.y() + row * OrderBoardLayout.ROW_HEIGHT;
+                int y = list.y() + OrderBoardLayout.LIST_TOP + row * OrderBoardLayout.ROW_HEIGHT;
                 this.add(new ItemIcon(this.x(2), this.y(y), OrderBoardLayout.SLOT, machine.block()));
                 int textWidth = width - OrderBoardLayout.SLOT - 56;
-                Component line = machineLine(machine);
-                this.text(new OrderBoardLayout.Box(OrderBoardLayout.SLOT + 6, y, textWidth, OrderBoardLayout.TEXT_HEIGHT), line, line);
-                Component state = Component.translatable("gui.principiamagica.workshop.board.machine.state", stateName(machine));
+                Component batch = batchShort(machine);
+                this.text(new OrderBoardLayout.Box(OrderBoardLayout.SLOT + 6, y, textWidth, OrderBoardLayout.TEXT_HEIGHT), batch, batch);
+                Component fuel = fuelShort(machine);
                 this.text(new OrderBoardLayout.Box(OrderBoardLayout.SLOT + 6, y + OrderBoardLayout.TEXT_HEIGHT, textWidth,
-                        OrderBoardLayout.TEXT_HEIGHT), state, state);
+                        OrderBoardLayout.TEXT_HEIGHT), fuel, fuel);
+                Component tooltip = Component.translatable("gui.principiamagica.workshop.board.machines.row.tooltip", machineLine(machine),
+                        Component.translatable("gui.principiamagica.workshop.board.machine.state", stateName(machine)), batchLine(machine),
+                        fuelLine(machine));
+                this.add(new TooltipAreaWidget(this.x(OrderBoardLayout.SLOT + 6), this.y(y), textWidth, OrderBoardLayout.ROW_HEIGHT, tooltip));
                 this.button(new OrderBoardLayout.Box(open.x(), y + open.y(), open.width(), open.height()),
                         Component.translatable("gui.principiamagica.workshop.board.machines.open"),
                         Component.translatable("gui.principiamagica.workshop.board.machines.open.tooltip"), true, () -> {
@@ -437,6 +442,34 @@ final class SettingsPage extends BoardPage {
             return Component.translatable("gui.principiamagica.workshop.board.machine.fuel.slot", machine.fuel().getHoverName(), held);
         }
         return Component.translatable("gui.principiamagica.workshop.board.machine.fuel.none");
+    }
+
+    /**
+     * @return the batch of a list row, short enough for the row's first line: "Making Glass, 3 of 8", or that none runs
+     */
+    static Component batchShort(WorkshopSnapshot.MachineRow machine) {
+        Optional<WorkshopSnapshot.BatchRow> batch = machine.batch();
+        if (batch.isEmpty()) {
+            return Component.translatable("gui.principiamagica.workshop.board.machine.row.batch.none");
+        }
+        WorkshopSnapshot.BatchRow found = batch.get();
+        int total = found.crafts() * found.result().getCount();
+        return Component.translatable("gui.principiamagica.workshop.board.machine.row.batch", found.result().getHoverName(), found.collected(), total);
+    }
+
+    /**
+     * @return the fuel of a list row, short enough for the row's second line: "Coal 15/16", or that none is set
+     */
+    static Component fuelShort(WorkshopSnapshot.MachineRow machine) {
+        if (machine.fuelTarget() > 0) {
+            return Component.translatable("gui.principiamagica.workshop.board.machine.row.fuel", machine.fuel().getHoverName(),
+                    machine.fuelHeld() < 0 ? Component.translatable("gui.principiamagica.workshop.board.machine.fuel.unloaded") : machine.fuelHeld(),
+                    machine.fuelTarget());
+        }
+        if (!machine.fuel().isEmpty()) {
+            return Component.translatable("gui.principiamagica.workshop.board.machine.row.fuel.slot", machine.fuel().getHoverName(), machine.fuelHeld());
+        }
+        return Component.translatable("gui.principiamagica.workshop.board.machine.row.fuel.none");
     }
 
     /**
