@@ -3919,6 +3919,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var environment = event.registerEnvironment(PrincipiaMagica.loc("golem"));
         var structure = PrincipiaMagica.loc("golem_test");
 
+        registerOrphanDigestTest(event, structure);
         registerGolemCoreTests(event, environment, structure);
         registerStylusTests(event, environment, structure);
         registerMenuTests(event, environment, structure);
@@ -4077,7 +4078,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LEDGER_TWO_GOLEMS, environment, structure, 800, 0);
         registerTest(event, ORPHAN_BREAK_COLLECTING, environment, structure, 800, 0);
         registerTest(event, ORPHAN_BREAK_WAITING, environment, structure, 800, 0);
-        registerTest(event, ORPHAN_DIGEST, environment, structure, 800, 0);
         registerTest(event, ORPHAN_SPECTATOR, environment, structure, 800, 0);
         registerTest(event, LEDGER_CREATIVE, environment, structure, 800, 0);
         registerTest(event, LEDGER_STOCK_TARGET, environment, structure, 800, 0);
@@ -4277,6 +4277,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, HAUL_STANDS_NOT_ON_LADDER, environment, structure, 3000, 0);
         registerTest(event, PATHING_TALL_BLOCKS_NOT_PATHABLE, environment, structure, 3000, 0);
         registerTest(event, PATHING_VANILLA_MOB_AROUND_LOTUS_VASE, environment, structure, 3000, 0);
+    }
+
+    /**
+     * The offline digest is one save-wide store, which every test of a batch fills with the messages of its own mock placers. The test runs in an environment
+     * of its own, so its batch holds nothing else: no other test can push the offline player's digest out before it is taken.
+     */
+    private static void registerOrphanDigestTest(RegisterGameTestsEvent event, Identifier structure) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("orphan_digest"));
+        registerTest(event, ORPHAN_DIGEST, environment, structure, 800, 0);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

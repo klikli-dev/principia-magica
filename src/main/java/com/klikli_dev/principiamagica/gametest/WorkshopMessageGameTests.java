@@ -207,7 +207,8 @@ public class WorkshopMessageGameTests {
      * The offline digest of a player is summed, each count is capped, and the player's digest is taken once. Players beyond the bound are not kept.
      */
     public static void digestIsSummedBoundedAndTakenOnce(GameTestHelper helper) {
-        Workshops data = Workshops.of(helper.getLevel());
+        // A store of its own: the save-wide digests of the other tests of the batch must not push these players out
+        Workshops data = new Workshops();
         UUID first = new UUID(9, 1);
         UUID second = new UUID(9, 2);
         data.addDigest(first, 2, 1);
@@ -235,7 +236,8 @@ public class WorkshopMessageGameTests {
      * A digest survives a save and a load, so a player who was offline across a restart is still told.
      */
     public static void digestIsSaved(GameTestHelper helper) {
-        Workshops data = Workshops.of(helper.getLevel());
+        // A store of its own: the save-wide digests of the other tests of the batch must not push these players out
+        Workshops data = new Workshops();
         UUID player = new UUID(11, 1);
         data.addDigest(player, 4, 2);
         Tag saved = Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
