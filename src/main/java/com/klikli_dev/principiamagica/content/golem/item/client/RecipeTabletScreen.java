@@ -23,7 +23,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -83,13 +82,13 @@ public class RecipeTabletScreen extends AbstractContainerScreen<RecipeTabletMenu
     private Form form = Form.CRAFTING;
     private int selected = NO_SELECTION;
 
-    private @Nullable Button clear;
-    private @Nullable Button craftingTab;
-    private @Nullable Button machineTab;
-    private @Nullable Button minus;
-    private @Nullable Button plus;
-    private @Nullable Button time;
-    private @Nullable Button untie;
+    private @Nullable StyledButton clear;
+    private @Nullable StyledButton craftingTab;
+    private @Nullable StyledButton machineTab;
+    private @Nullable StyledButton minus;
+    private @Nullable StyledButton plus;
+    private @Nullable StyledButton time;
+    private @Nullable StyledButton untie;
     private final Cell[] cells = new Cell[TabletRecipe.SIZE];
     private final Cell[] inputs = new Cell[RecipeTabletLayout.INPUTS];
     private @Nullable Cell machineCell;
@@ -152,21 +151,16 @@ public class RecipeTabletScreen extends AbstractContainerScreen<RecipeTabletMenu
         Rect resultArea = new Rect(this.leftPos + RecipeTabletLayout.RESULT_X, this.topPos + RecipeTabletLayout.RESULT_Y,
                 RecipeTabletLayout.SLOT, RecipeTabletLayout.SLOT);
         this.result = this.addRenderableWidget(new Result(resultArea.x(), resultArea.y()));
-        this.clear = this.addRenderableWidget(Button.builder(Component.translatable("gui.principiamagica.recipe_tablet.clear"), button -> this.clear())
-                .bounds(this.leftPos + RecipeTabletLayout.CLEAR_X, this.topPos + RecipeTabletLayout.CLEAR_Y, RecipeTabletLayout.CLEAR_WIDTH,
-                        RecipeTabletLayout.CLEAR_HEIGHT)
-                .build());
+        this.clear = this.addRenderableWidget(new StyledButton(this.leftPos + RecipeTabletLayout.CLEAR_X, this.topPos + RecipeTabletLayout.CLEAR_Y,
+                RecipeTabletLayout.CLEAR_WIDTH, RecipeTabletLayout.CLEAR_HEIGHT, Component.translatable("gui.principiamagica.recipe_tablet.clear"),
+                this::clear));
 
-        this.craftingTab = this.addRenderableWidget(Button.builder(Component.translatable("gui.principiamagica.recipe_tablet.tab.crafting"),
-                        button -> this.setForm(Form.CRAFTING))
-                .bounds(this.leftPos + RecipeTabletLayout.CRAFTING_TAB_X, this.topPos + RecipeTabletLayout.TABS_Y, RecipeTabletLayout.TAB_WIDTH,
-                        RecipeTabletLayout.TAB_HEIGHT)
-                .build());
-        this.machineTab = this.addRenderableWidget(Button.builder(Component.translatable("gui.principiamagica.recipe_tablet.tab.machine"),
-                        button -> this.setForm(Form.MACHINE))
-                .bounds(this.leftPos + RecipeTabletLayout.MACHINE_TAB_X, this.topPos + RecipeTabletLayout.TABS_Y, RecipeTabletLayout.TAB_WIDTH,
-                        RecipeTabletLayout.TAB_HEIGHT)
-                .build());
+        this.craftingTab = this.addRenderableWidget(new StyledButton(this.leftPos + RecipeTabletLayout.CRAFTING_TAB_X,
+                this.topPos + RecipeTabletLayout.TABS_Y, RecipeTabletLayout.TAB_WIDTH, RecipeTabletLayout.TAB_HEIGHT,
+                Component.translatable("gui.principiamagica.recipe_tablet.tab.crafting"), () -> this.setForm(Form.CRAFTING), true));
+        this.machineTab = this.addRenderableWidget(new StyledButton(this.leftPos + RecipeTabletLayout.MACHINE_TAB_X,
+                this.topPos + RecipeTabletLayout.TABS_Y, RecipeTabletLayout.TAB_WIDTH, RecipeTabletLayout.TAB_HEIGHT,
+                Component.translatable("gui.principiamagica.recipe_tablet.tab.machine"), () -> this.setForm(Form.MACHINE), true));
 
         Rect machine = this.machineArea(MACHINE_CELL);
         this.machineCell = this.addRenderableWidget(new Cell(machine.x(), machine.y()));
@@ -177,22 +171,17 @@ public class RecipeTabletScreen extends AbstractContainerScreen<RecipeTabletMenu
         Rect output = this.machineArea(OUTPUT_CELL);
         this.outputCell = this.addRenderableWidget(new Cell(output.x(), output.y()));
 
-        this.minus = this.addRenderableWidget(Button.builder(Component.literal("-"), button -> this.adjust(-1))
-                .bounds(this.leftPos + RecipeTabletLayout.MINUS_X, this.topPos + RecipeTabletLayout.AMOUNT_Y, RecipeTabletLayout.AMOUNT_BUTTON,
-                        RecipeTabletLayout.AMOUNT_BUTTON)
-                .build());
-        this.plus = this.addRenderableWidget(Button.builder(Component.literal("+"), button -> this.adjust(1))
-                .bounds(this.leftPos + RecipeTabletLayout.PLUS_X, this.topPos + RecipeTabletLayout.AMOUNT_Y, RecipeTabletLayout.AMOUNT_BUTTON,
-                        RecipeTabletLayout.AMOUNT_BUTTON)
-                .build());
-        this.time = this.addRenderableWidget(Button.builder(Component.empty(), button -> this.cycleTime(1))
-                .bounds(this.leftPos + RecipeTabletLayout.TIME_X, this.topPos + RecipeTabletLayout.TIME_Y, RecipeTabletLayout.TIME_WIDTH,
-                        RecipeTabletLayout.TIME_HEIGHT)
-                .build());
-        this.untie = this.addRenderableWidget(Button.builder(Component.literal("x"), button -> this.untie())
-                .bounds(this.leftPos + RecipeTabletLayout.TIE_BUTTON_X, this.topPos + RecipeTabletLayout.TIE_BUTTON_Y,
-                        RecipeTabletLayout.TIE_BUTTON_SIZE, RecipeTabletLayout.TIE_BUTTON_SIZE)
-                .build());
+        this.minus = this.addRenderableWidget(new StyledButton(this.leftPos + RecipeTabletLayout.MINUS_X,
+                this.topPos + RecipeTabletLayout.AMOUNT_Y, RecipeTabletLayout.AMOUNT_BUTTON, RecipeTabletLayout.AMOUNT_BUTTON,
+                Component.literal("-"), () -> this.adjust(-1)));
+        this.plus = this.addRenderableWidget(new StyledButton(this.leftPos + RecipeTabletLayout.PLUS_X,
+                this.topPos + RecipeTabletLayout.AMOUNT_Y, RecipeTabletLayout.AMOUNT_BUTTON, RecipeTabletLayout.AMOUNT_BUTTON,
+                Component.literal("+"), () -> this.adjust(1)));
+        this.time = this.addRenderableWidget(new StyledButton(this.leftPos + RecipeTabletLayout.TIME_X, this.topPos + RecipeTabletLayout.TIME_Y,
+                RecipeTabletLayout.TIME_WIDTH, RecipeTabletLayout.TIME_HEIGHT, Component.empty(), () -> this.cycleTime(1)));
+        this.untie = this.addRenderableWidget(new StyledButton(this.leftPos + RecipeTabletLayout.TIE_BUTTON_X,
+                this.topPos + RecipeTabletLayout.TIE_BUTTON_Y, RecipeTabletLayout.TIE_BUTTON_SIZE, RecipeTabletLayout.TIE_BUTTON_SIZE,
+                Component.literal("x"), this::untie));
         this.refreshHints();
     }
 
@@ -237,10 +226,10 @@ public class RecipeTabletScreen extends AbstractContainerScreen<RecipeTabletMenu
         Optional<MachineRecipe> machine = this.machine();
         setVisible(this.untie, !crafting && machine.isPresent() && machine.get().tied().isPresent());
         if (this.craftingTab != null) {
-            this.craftingTab.active = !crafting;
+            this.craftingTab.selected = crafting;
         }
         if (this.machineTab != null) {
-            this.machineTab.active = crafting;
+            this.machineTab.selected = !crafting;
         }
 
         if (crafting) {
@@ -395,6 +384,14 @@ public class RecipeTabletScreen extends AbstractContainerScreen<RecipeTabletMenu
      */
     private Optional<MachineRecipe> machine() {
         return RecipeTabletItem.machineOf(this.menu.tablet());
+    }
+
+    /**
+     * The screen has no labels of its own: the tabs name the forms, and the title is not drawn under the Crafting tab. The inventory's label is left out
+     * too, as on the order board, so the note lines keep their room above the player's inventory.
+     */
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
     }
 
     /**
@@ -757,6 +754,11 @@ public class RecipeTabletScreen extends AbstractContainerScreen<RecipeTabletMenu
          */
         private static void drawSlot(GuiGraphicsExtractor graphics, Font font, int x, int y, ItemStack stack, int count) {
             GuiStyles.sprite("slot").extractRenderState(graphics, x, y, RecipeTabletLayout.SLOT, RecipeTabletLayout.SLOT);
+            int size = RecipeTabletLayout.SLOT;
+            graphics.fill(x, y, x + size, y + 1, GuiStyles.TEXT_SECONDARY);
+            graphics.fill(x, y + size - 1, x + size, y + size, GuiStyles.TEXT_SECONDARY);
+            graphics.fill(x, y, x + 1, y + size, GuiStyles.TEXT_SECONDARY);
+            graphics.fill(x + size - 1, y, x + size, y + size, GuiStyles.TEXT_SECONDARY);
             if (!stack.isEmpty()) {
                 graphics.item(stack, x + 1, y + 1);
                 int shown = count > 0 ? count : stack.getCount();
@@ -777,6 +779,56 @@ public class RecipeTabletScreen extends AbstractContainerScreen<RecipeTabletMenu
             graphics.fill(x - 1, y + size, x + size + 1, y + size + 1, GuiStyles.GOLD);
             graphics.fill(x - 1, y, x, y + size, GuiStyles.GOLD);
             graphics.fill(x + size, y, x + size + 1, y + size, GuiStyles.GOLD);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+        }
+    }
+
+    /**
+     * A button in the golem style: the golem GUI's button sprites, with the text centred on them. The form tabs use the same sprites, and the selected one
+     * is drawn lit, not greyed. A disabled button shows the disabled sprite, and its reason is in its tooltip.
+     */
+    private static final class StyledButton extends AbstractWidget {
+
+        private final Runnable onPress;
+        private final boolean tab;
+        private boolean selected;
+
+        private StyledButton(int x, int y, int width, int height, Component label, Runnable onPress) {
+            this(x, y, width, height, label, onPress, false);
+        }
+
+        private StyledButton(int x, int y, int width, int height, Component label, Runnable onPress, boolean tab) {
+            super(x, y, width, height, label);
+            this.onPress = onPress;
+            this.tab = tab;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            boolean hovered = this.isHovered() && this.active;
+            String sprite;
+            if (!this.active) {
+                sprite = "button_disabled";
+            } else if (this.tab && this.selected) {
+                sprite = "button_selected";
+            } else {
+                sprite = hovered ? "button_hover" : "button";
+            }
+            GuiStyles.sprite(sprite).extractRenderState(graphics, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+
+            Font font = Minecraft.getInstance().font;
+            String text = this.getMessage().getString();
+            int color = this.active ? GuiStyles.TEXT_PRIMARY : GuiStyles.TEXT_DISABLED;
+            graphics.text(font, text, this.getX() + (this.getWidth() - font.width(text)) / 2,
+                    this.getY() + (this.getHeight() - font.lineHeight) / 2 + 1, color, false);
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            this.onPress.run();
         }
 
         @Override
