@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
@@ -42,21 +43,36 @@ public class PortableOrderBoardItem extends Item {
     }
 
     /**
+     * The one rule for a portable board used on a block, the same on the client and the server: the block takes the use exactly when it is an order
+     * board. Any other block passes, so the game then sends the plain use of the item, which opens the bound board. A client that answered success
+     * for every block would never send that use, see {@link RecipeTabletItem#takesBlockUse}.
+     * <p>
+     * The board's own use is kept off the item's use: {@link OrderBoardBlock#useItemOn} passes a portable board to this item, so the board's screen
+     * does not open first.
+     *
+     * @return whether a portable board used on the block takes the use and binds to it
+     */
+    public static boolean takesBlockUse(Level level, BlockPos pos) {
+        return level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof OrderBoardBlockEntity;
+    }
+
+    /**
      * Binds the item to the order board clicked, if the board has a workshop. The click is not passed on, so the board's own screen does not open.
+     * A block that is not an order board passes, see {@link #takesBlockUse}.
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
+        BlockPos clicked = context.getClickedPos();
+        if (!takesBlockUse(context.getLevel(), clicked)) {
+            return InteractionResult.PASS;
+        }
+
         if (!(context.getLevel() instanceof ServerLevel level)) {
             return InteractionResult.SUCCESS;
         }
 
         if (!(context.getPlayer() instanceof ServerPlayer player)) {
             return InteractionResult.FAIL;
-        }
-
-        BlockPos clicked = context.getClickedPos();
-        if (!(level.getBlockEntity(clicked) instanceof OrderBoardBlockEntity)) {
-            return InteractionResult.PASS;
         }
 
         ItemStack stack = context.getItemInHand();

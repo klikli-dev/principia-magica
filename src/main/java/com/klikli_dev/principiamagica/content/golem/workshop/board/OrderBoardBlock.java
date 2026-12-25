@@ -9,8 +9,10 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -96,6 +98,20 @@ public class OrderBoardBlock extends BaseEntityBlock {
      * A right-click opens the order screen. Anyone who can use blocks may order from the board; only the owner of the workshop changes its settings,
      * and the server checks each action.
      */
+    /**
+     * A portable order board held over the board is used by its own item, which binds to the board, see {@link PortableOrderBoardItem#takesBlockUse}.
+     * The block passes it on rather than asking for the empty-hand use, which is the board's plain use and would open the screen first. Any other item
+     * keeps the vanilla answer.
+     */
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+                                          BlockHitResult hit) {
+        if (stack.getItem() instanceof PortableOrderBoardItem && PortableOrderBoardItem.takesBlockUse(level, pos)) {
+            return InteractionResult.PASS;
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide()) {

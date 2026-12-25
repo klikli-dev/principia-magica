@@ -108,6 +108,44 @@ public class WorkshopPortableGameTests {
     }
 
     /**
+     * A right click on the board, sent the way the game sends it, goes through the game mode: the item binds to the board, and the board's own use does
+     * not run first, so its screen does not open.
+     */
+    public static void clickBindsThroughGameMode(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerPlayer owner = scene.owner();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.PORTABLE_ORDER_BOARD.get()));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(scene.board()), Direction.NORTH, scene.board(), false);
+
+        InteractionResult result = owner.gameMode.useItemOn(owner, scene.level(), owner.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(!(owner.containerMenu instanceof OrderBoardMenu), "A right click on the board does not open its screen");
+        helper.assertTrue(bindingOf(owner.getMainHandItem()).isPresent(), "A right click on the board binds the item");
+        helper.assertTrue(result.consumesAction(), "The click on the board is used");
+        helper.succeed();
+    }
+
+    /**
+     * A click on another block passes, and the game then sends the plain use of the item, which opens the bound board. The same chain as the game:
+     * the game mode answers PASS for the block, then uses the item in the air.
+     */
+    public static void groundClickPassesToPlainUse(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerPlayer owner = scene.owner();
+        BlockPos stone = new BlockPos(6, 2, 6);
+        helper.setBlock(stone, Blocks.STONE);
+        ItemStack held = holdBound(scene, scene.board(), GlobalPos.of(scene.level().dimension(), scene.board()));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(stone)), Direction.UP, helper.absolutePos(stone), false);
+
+        InteractionResult click = owner.gameMode.useItemOn(owner, scene.level(), held, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(click == InteractionResult.PASS, "A click on another block passes, so the plain use can follow");
+        helper.assertTrue(!(owner.containerMenu instanceof OrderBoardMenu), "The click alone opens nothing");
+
+        owner.gameMode.useItem(owner, scene.level(), owner.getMainHandItem(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(owner.containerMenu instanceof OrderBoardMenu, "The plain use opens the bound board");
+        helper.succeed();
+    }
+
+    /**
      * A bound portable board used in the air opens the board's screen from anywhere in the same dimension. The screen stays open out of reach, as
      * the item is still carried.
      */
