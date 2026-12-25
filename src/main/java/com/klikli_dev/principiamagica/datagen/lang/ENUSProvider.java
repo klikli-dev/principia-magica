@@ -1339,6 +1339,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("gui.principiamagica.workshop.board.orders.short.collecting", "Collecting");
         this.add("gui.principiamagica.workshop.board.orders.short.on_the_way", "On the way");
         this.add("gui.principiamagica.workshop.board.orders.short.waiting_pickup", "Pickup");
+        this.add("gui.principiamagica.workshop.board.orders.short.asleep", "Asleep");
         this.add("gui.principiamagica.workshop.board.orders.record", "%1$s x%2$s");
         this.add("gui.principiamagica.workshop.board.orders.take", "Take");
         this.add("gui.principiamagica.workshop.board.orders.take.tooltip", "Take the waiting items into your inventory. What does not fit stays waiting.");
