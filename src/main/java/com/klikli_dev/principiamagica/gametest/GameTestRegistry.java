@@ -385,6 +385,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEMS_DENY_ADMITS_ONLY_LISTED =
             TEST_FUNCTIONS.register("seal_items_deny_admits_only_listed", () -> SealBlockGameTests::sealItemsDenyAdmitsOnlyListed);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE =
+            TEST_FUNCTIONS.register("seal_chooser_message_is_drawn_alone", () -> SealDisplayGameTests::sealChooserMessageIsDrawnAlone);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_MESSAGE_FOLLOWS_THE_MATCHES =
             TEST_FUNCTIONS.register("seal_chooser_message_follows_the_matches", () -> SealDisplayGameTests::sealChooserMessageFollowsTheMatches);
 
@@ -2922,6 +2925,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_ITEMS_DENY_ADMITS_ONLY_LISTED, environment, structure, 100, 0);
         registerTest(event, SEAL_CHOOSER_MATCHING_FILLS_AND_ENDS, environment, structure, 100, 0);
         registerTest(event, SEAL_CHOOSER_MESSAGE_FOLLOWS_THE_MATCHES, environment, structure, 100, 0);
+        registerTest(event, SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE, environment, structure, 100, 0);
         registerTest(event, SEAL_KEY_ROUTING_KEEPS_TYPING_IN_THE_SEARCH, environment, structure, 100, 0);
         registerTest(event, SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS, environment, structure, 200, 0);

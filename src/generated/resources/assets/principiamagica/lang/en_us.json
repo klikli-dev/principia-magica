@@ -1122,7 +1122,7 @@
   "gui.principiamagica.seal.display.clear.held": "Click again to show what the container holds once placed instead.",
   "gui.principiamagica.seal.display.hint.matching": "Checking items...",
   "gui.principiamagica.seal.display.hint.no_match": "No item passes the rules.",
-  "gui.principiamagica.seal.display.hint.no_rules": "Add a rule first.",
+  "gui.principiamagica.seal.display.hint.no_rules": "No attribute rules added yet.",
   "gui.principiamagica.seal.display.search": "Search items",
   "gui.principiamagica.seal.display.search.hint": "Search items",
   "gui.principiamagica.seal.display.shows_container": "Shows what the container holds",

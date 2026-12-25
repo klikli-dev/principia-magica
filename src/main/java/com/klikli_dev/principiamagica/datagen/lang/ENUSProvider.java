@@ -257,7 +257,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.seal.display.clear.held", "Click again to show what the container holds once placed instead.");
         this.add("gui.principiamagica.seal.display.search", "Search items");
         this.add("gui.principiamagica.seal.display.search.hint", "Search items");
-        this.add("gui.principiamagica.seal.display.hint.no_rules", "Add a rule first.");
+        this.add("gui.principiamagica.seal.display.hint.no_rules", "No attribute rules added yet.");
         this.add("gui.principiamagica.seal.display.hint.matching", "Checking items...");
         this.add("gui.principiamagica.seal.display.hint.no_match", "No item passes the rules.");
         this.add("gui.principiamagica.seal.items.title", "Items the seal matches");

@@ -17,12 +17,15 @@ import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.content.seal.client.SealCandidates;
 import com.klikli_dev.principiamagica.content.seal.client.SealChooserMessage;
+import com.klikli_dev.principiamagica.content.seal.client.SealItemGrid;
+import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.klikli_dev.principiamagica.content.seal.client.SealKeyRouting;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.logging.LogUtils;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
@@ -265,6 +268,35 @@ public class SealDisplayGameTests {
      * The chooser's grid says why it is empty: no rules, still checking, or no match. It says nothing while the matches exist, even when the
      * search filters them all out, since the search is not part of the decision.
      */
+    /**
+     * The grid draws the message, and the cells paint their slot frames over whatever is drawn under them. So while the grid draws a message no cell
+     * is drawn, and the message is the only thing in the grid's area. With items the cells are drawn and no message is.
+     */
+    public static void sealChooserMessageIsDrawnAlone(GameTestHelper helper) {
+        SealItemGrid grid = new SealItemGrid(0, 0, SealLayout.PICKER_COLUMNS, SealLayout.CHOOSER_ROWS, stack -> {
+        }, Component.empty());
+        int cells = SealLayout.PICKER_COLUMNS * SealLayout.CHOOSER_ROWS;
+
+        grid.setMessage(Component.translatable("gui.principiamagica.seal.display.hint.no_rules"));
+        helper.assertTrue(grid.showsMessage(), "An empty grid with a message should draw the message");
+        helper.assertTrue(grid.drawnWidgets().equals(List.of(grid)),
+                "While the message is drawn, only the grid should be drawn, the drawn widgets are " + grid.drawnWidgets().size());
+
+        grid.setEntries(List.of(new ItemStack(Items.COBBLESTONE)));
+        helper.assertTrue(!grid.showsMessage(), "A grid with items should not draw its message");
+        helper.assertTrue(grid.drawnWidgets().size() == cells + 1 && grid.drawnWidgets().getFirst() == grid,
+                "With items the grid and its " + cells + " cells should be drawn, in that order, drawn " + grid.drawnWidgets().size());
+
+        grid.setEntries(List.of());
+        helper.assertTrue(grid.showsMessage() && grid.drawnWidgets().equals(List.of(grid)),
+                "Emptying the grid again should bring the message back, alone in the grid");
+
+        grid.setMessage(null);
+        helper.assertTrue(!grid.showsMessage() && grid.drawnWidgets().size() == cells + 1,
+                "Without a message an empty grid should show its empty slots, and no text");
+        helper.succeed();
+    }
+
     public static void sealChooserMessageFollowsTheMatches(GameTestHelper helper) {
         helper.assertTrue(SealChooserMessage.of(false, false, false) == SealChooserMessage.NO_RULES, "Without rules the chooser says to add a rule");
         helper.assertTrue(SealChooserMessage.of(false, true, true) == SealChooserMessage.NO_RULES, "Without rules the chooser says to add a rule, whatever the matches");

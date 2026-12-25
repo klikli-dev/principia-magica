@@ -96,6 +96,38 @@ public final class SealItemGrid extends AbstractWidget {
      */
     public void setMessage(@Nullable Component text) {
         this.message = text;
+        this.syncCells();
+    }
+
+    /**
+     * @return whether the grid draws its message: a message is set, and the grid has no items
+     */
+    public boolean showsMessage() {
+        return this.message != null && this.entries.isEmpty();
+    }
+
+    /**
+     * @return the widgets the page draws for the grid, in the order the page adds them: the grid, then the cells that are visible. While the grid
+     * draws its message no cell is visible, because a cell paints its slot over whatever is drawn under it.
+     */
+    public List<AbstractWidget> drawnWidgets() {
+        List<AbstractWidget> drawn = new ArrayList<>();
+        for (AbstractWidget widget : this.widgets()) {
+            if (widget.visible) {
+                drawn.add(widget);
+            }
+        }
+        return drawn;
+    }
+
+    /**
+     * Hides the cells while the message is drawn, so that the message is drawn over the plain page and not over the slot frames.
+     */
+    private void syncCells() {
+        boolean hide = this.showsMessage();
+        for (Cell cell : this.cells) {
+            cell.visible = !hide;
+        }
     }
 
     /**
@@ -103,6 +135,7 @@ public final class SealItemGrid extends AbstractWidget {
      */
     public void setEntries(List<ItemStack> newEntries) {
         this.entries = List.copyOf(newEntries);
+        this.syncCells();
         this.firstRow = Math.min(this.firstRow, this.maxFirstRow());
         this.refresh();
     }
@@ -247,7 +280,7 @@ public final class SealItemGrid extends AbstractWidget {
      */
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        if (this.message != null && this.entries.isEmpty()) {
+        if (this.showsMessage()) {
             this.extractMessage(graphics);
         }
 
