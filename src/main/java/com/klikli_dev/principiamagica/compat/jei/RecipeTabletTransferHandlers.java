@@ -13,12 +13,14 @@ import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.transfer.IRecipeTransferContext;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -75,11 +77,14 @@ final class RecipeTabletTransferHandlers {
     }
 
     /**
-     * @return the open tablet screen if it is showing this container, see {@link RecipeTabletScreen}
+     * JEI shows its own recipe screen when the button is clicked, so the tablet screen is not the open screen then. JEI's context names the screen the
+     * transfer started from, and the handlers take the tablet from there.
+     *
+     * @return the tablet screen if it is the given screen and shows this container, see {@link RecipeTabletScreen}
      */
-    private static Optional<RecipeTabletScreen> openScreen(RecipeTabletMenu container) {
-        return Minecraft.getInstance().screen instanceof RecipeTabletScreen screen && screen.getMenu() == container
-                ? Optional.of(screen)
+    private static Optional<RecipeTabletScreen> openScreen(Screen screen, RecipeTabletMenu container) {
+        return screen instanceof RecipeTabletScreen tablet && tablet.getMenu() == container
+                ? Optional.of(tablet)
                 : Optional.empty();
     }
 
@@ -115,15 +120,27 @@ final class RecipeTabletTransferHandlers {
             return RecipeTypes.CRAFTING;
         }
 
-        // JEI marks this overload for removal, but it is the abstract one this JEI version requires: the context overload delegates to it.
+        @Override
+        public @Nullable IRecipeTransferError transferRecipe(IRecipeTransferContext<RecipeHolder<CraftingRecipe>, RecipeTabletMenu> context,
+                                                             boolean doTransfer) {
+            return this.transfer(context.getScreen(), context.getContainer(), context.getRecipe(), context.getRecipeSlots(), context.getPlayer(),
+                    doTransfer);
+        }
+
+        // JEI marks this overload for removal, but it is the abstract one this JEI version requires: the context overload above is the one JEI calls.
         @Override
         @SuppressWarnings("removal")
         public @Nullable IRecipeTransferError transferRecipe(RecipeTabletMenu container, RecipeHolder<CraftingRecipe> recipe,
                                                              IRecipeSlotsView recipeSlots, Player player, boolean maxTransfer, boolean doTransfer) {
+            return this.transfer(Minecraft.getInstance().screen, container, recipe, recipeSlots, player, doTransfer);
+        }
+
+        private @Nullable IRecipeTransferError transfer(Screen openScreen, RecipeTabletMenu container, RecipeHolder<CraftingRecipe> recipe,
+                                                        IRecipeSlotsView recipeSlots, Player player, boolean doTransfer) {
             if (!RecipeTabletMenu.hasStylus(player.getInventory())) {
                 return this.helper.createUserErrorWithTooltip(Component.translatable("gui.principiamagica.recipe_tablet.needs_stylus"));
             }
-            Optional<RecipeTabletScreen> screen = openScreen(container);
+            Optional<RecipeTabletScreen> screen = openScreen(openScreen, container);
             if (screen.isEmpty()) {
                 return this.helper.createInternalError();
             }
@@ -192,15 +209,25 @@ final class RecipeTabletTransferHandlers {
             return this.type;
         }
 
-        // JEI marks this overload for removal, but it is the abstract one this JEI version requires: the context overload delegates to it.
+        @Override
+        public @Nullable IRecipeTransferError transferRecipe(IRecipeTransferContext<R, RecipeTabletMenu> context, boolean doTransfer) {
+            return this.transfer(context.getScreen(), context.getContainer(), context.getRecipeSlots(), context.getPlayer(), doTransfer);
+        }
+
+        // JEI marks this overload for removal, but it is the abstract one this JEI version requires: the context overload above is the one JEI calls.
         @Override
         @SuppressWarnings("removal")
         public @Nullable IRecipeTransferError transferRecipe(RecipeTabletMenu container, R recipe, IRecipeSlotsView recipeSlots, Player player,
                                                              boolean maxTransfer, boolean doTransfer) {
+            return this.transfer(Minecraft.getInstance().screen, container, recipeSlots, player, doTransfer);
+        }
+
+        private @Nullable IRecipeTransferError transfer(Screen openScreen, RecipeTabletMenu container, IRecipeSlotsView recipeSlots, Player player,
+                                                        boolean doTransfer) {
             if (!RecipeTabletMenu.hasStylus(player.getInventory())) {
                 return this.helper.createUserErrorWithTooltip(Component.translatable("gui.principiamagica.recipe_tablet.needs_stylus"));
             }
-            Optional<RecipeTabletScreen> screen = openScreen(container);
+            Optional<RecipeTabletScreen> screen = openScreen(openScreen, container);
             if (screen.isEmpty()) {
                 return this.helper.createInternalError();
             }
