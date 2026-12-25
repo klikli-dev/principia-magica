@@ -1724,6 +1724,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("side_plain_click_unlinks_sneak_links", () -> WorkshopSideGameTests::plainClickStillUnlinksAndSneakLinks);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_GOLEM_SNEAK =
             TEST_FUNCTIONS.register("side_golem_sneak_cycles_and_plain_unlinks", () -> WorkshopSideGameTests::golemSelectedSneakCyclesAndPlainClickUnlinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_TARGETED_CLICK =
+            TEST_FUNCTIONS.register("side_targeted_click_is_workshop_click", () -> WorkshopSideGameTests::targetedClickOnMachineIsTheWorkshopsClick);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_NON_OWNER =
             TEST_FUNCTIONS.register("side_non_owner_sneak_changes_nothing", () -> WorkshopSideGameTests::nonOwnerSneakChangesNothing);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_BOARD_SENT =

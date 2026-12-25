@@ -5,6 +5,8 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
+import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
@@ -109,6 +111,38 @@ public class WorkshopSideGameTests {
 
         stylusClick(scene, Direction.UP, true);
         helper.assertTrue(linked(scene), "A sneak-click on the unlinked machine links it, as a plain click does");
+        helper.succeed();
+    }
+
+    /**
+     * The client sends a click on a container it targets as a targeted-link message, not as a use of the block, and a machine is such a container.
+     * Through that message the machine's click is the workshop's click too: a sneak cycles the clicked face, a plain click unlinks the machine, and
+     * neither adds a container link to the golem's storage.
+     */
+    public static void targetedClickOnMachineIsTheWorkshopsClick(GameTestHelper helper) {
+        Scene scene = setUp(helper);
+        ItemStack golemStylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        golemStylus.set(DataComponentRegistry.STYLUS_SELECTION.get(), scene.golem().getUUID());
+        scene.owner().setItemInHand(InteractionHand.MAIN_HAND, golemStylus);
+        scene.owner().setPos(scene.golem().position());
+
+        BlockPos furnace = scene.furnace();
+        helper.assertTrue(StylusItem.targetLink(scene.owner(), scene.golem(), furnace, Direction.UP, true),
+                "A sneak-click on a targeted marked machine is taken");
+        helper.assertTrue(role(scene, Direction.UP) == MachineSide.FUEL, "A targeted sneak-click makes the top fuel");
+        helper.assertTrue(linked(scene), "The machine stays linked after a targeted sneak-click");
+
+        helper.assertTrue(StylusItem.targetLink(scene.owner(), scene.golem(), furnace, Direction.UP, false),
+                "A plain targeted click on a marked machine is taken");
+        helper.assertTrue(!linked(scene), "A plain targeted click unlinks the machine");
+
+        helper.assertTrue(StylusItem.targetLink(scene.owner(), scene.golem(), furnace, Direction.UP, true),
+                "A sneak-click on the unlinked machine is taken");
+        helper.assertTrue(linked(scene), "A targeted sneak-click on the unlinked machine links it");
+
+        Workplace workplace = scene.golem().getWorkplace(scene.level()).orElse(Workplace.EMPTY);
+        helper.assertTrue(workplace.links().stream().noneMatch(link -> link.pos().equals(furnace)),
+                "A machine of the workshop is no container link of the golem's storage");
         helper.succeed();
     }
 

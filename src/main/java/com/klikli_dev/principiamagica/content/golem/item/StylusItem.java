@@ -361,6 +361,11 @@ public class StylusItem extends Item {
             return false;
         }
 
+        // The client sends a machine or a board as a targeted container, so it takes the workshop's click here, as useOn does
+        if (StylusWorkshopInteraction.interact(level, player, golem, pos, face, remove)) {
+            return true;
+        }
+
         return StylusBlockInteraction.targetLink(level, player, golem, pos, face, remove);
     }
 
