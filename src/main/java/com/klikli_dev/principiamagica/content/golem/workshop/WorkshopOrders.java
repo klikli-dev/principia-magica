@@ -229,8 +229,25 @@ public final class WorkshopOrders {
     public static List<CraftPlanning.Ingredient> ingredientsForNext(WorkshopLookups lookups, Workshop workshop, Order order) {
         // The results per craft come from the tablet that makes the item, not from the order's one-item stack
         int perCraft = Math.max(1, perCraftOf(lookups, workshop, order.result()).orElse(1));
-        int crafts = Math.min(CraftPlanning.BATCH_MAX, OrderAccounting.free(lookups.level(), workshop, order) / perCraft);
+        int free = OrderAccounting.free(lookups.level(), workshop, order);
+        // An order to the player is fetched from stock first: only what the stock cannot cover is crafted, see RunChooser
+        int crafts = order.toPlayer()
+                ? CraftPlanning.craftsFor(free - stockOf(lookups, workshop, order.result()), perCraft)
+                : Math.min(CraftPlanning.BATCH_MAX, free / perCraft);
         return crafts <= 0 ? List.of() : ingredients(lookups, workshop, order.result(), crafts);
+    }
+
+    /**
+     * @return what the containers of the workshop's storage hold above their targets, counted once, through the first loaded golem with storage
+     */
+    private static int stockOf(WorkshopLookups lookups, Workshop workshop, ItemStack result) {
+        for (GolemEntity golem : OrderAccounting.craftingGolems(lookups.level(), workshop)) {
+            Optional<StorageIndex> storage = lookups.storageOf(golem);
+            if (storage.isPresent()) {
+                return CraftPlanning.stockFor(storage.get(), result);
+            }
+        }
+        return 0;
     }
 
     /**

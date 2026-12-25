@@ -40,8 +40,8 @@ import java.util.UUID;
  * binding is checked on each use. A board that is gone or a workshop that changed clears the binding, another dimension keeps it.
  */
 public class WorkshopPortableGameTests {
-    private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
-    private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
+    static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
+    static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
     static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
 
     /**

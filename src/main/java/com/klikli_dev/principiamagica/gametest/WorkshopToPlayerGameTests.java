@@ -4,7 +4,12 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
@@ -18,9 +23,11 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -115,6 +122,105 @@ public class WorkshopToPlayerGameTests {
             helper.assertTrue(done.map(Order::delivered).orElse(-1) == order.amount(), "Every item of the order is delivered");
             helper.assertTrue(recordedFor(level, workshop) == order.amount(), "The record holds exactly the amount");
             helper.assertTrue(torchesIn(level, chest) == 0, "No torch of the order goes into a container");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A board, a golem that crafts torches, and a sorted chest with the given contents, its torch stock target at {@code target}. The owner stands
+     * next to the board.
+     */
+    static WorkshopPortableGameTests.Scene stockScene(GameTestHelper helper, int target, ItemStack... contents) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopPortableGameTests.SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, target), contents);
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopPortableGameTests.SORTED_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, WorkshopPortableGameTests.GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
+        ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, WorkshopPortableGameTests.BOARD_POS);
+        WorkshopBoards.connect(owner, level, helper.absolutePos(WorkshopPortableGameTests.BOARD_POS), golem);
+        Workshop workshop = WorkshopBoards.at(level, helper.absolutePos(WorkshopPortableGameTests.BOARD_POS)).orElseThrow();
+        WorkshopPortableGameTests.moveTo(helper, owner, 0.5, 1.5);
+        return new WorkshopPortableGameTests.Scene(level, owner, workshop, helper.absolutePos(WorkshopPortableGameTests.BOARD_POS));
+    }
+
+    /**
+     * An order to the player is fetched from stock when stock holds the item above its target: with no coal and no sticks in storage, the golem can
+     * only fetch, and the order finishes. Every tick the chest and the record hold all ten torches together, and the target is kept.
+     */
+    public static void stockIsFetchedNotCrafted(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = stockScene(helper, 4, new ItemStack(Items.TORCH, 10));
+        ServerLevel level = scene.level();
+        UUID workshop = scene.workshop().id();
+        Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, scene.owner().getUUID()).order().orElseThrow();
+        BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
+
+        helper.onEachTick(() -> {
+            helper.assertTrue(recordedFor(level, workshop) + torchesIn(level, chest) == 10, "No torch is lost or made on any tick");
+            helper.assertTrue(torchesIn(level, chest) >= 4, "The chest keeps its stock target");
+            helper.assertTrue(OrderAccounting.balanced(level, Workshops.of(level).get(workshop).orElseThrow()), "The accounting holds on every tick");
+        });
+
+        helper.runAfterDelay(300, () -> {
+            Optional<Order> done = Workshops.of(level).get(workshop).orElseThrow().finishedOrder(order.id());
+            helper.assertTrue(done.isPresent(), "The order is fetched from stock and finishes");
+            helper.assertTrue(recordedFor(level, workshop) == order.amount(), "The record holds exactly the amount, from stock");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A stock target is protected: five torches with a target of four give one torch to the order, and the other three can only be crafted, which
+     * this storage cannot do. The chest keeps its four, and the order stays open.
+     */
+    public static void stockTargetIsProtected(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = stockScene(helper, 4, new ItemStack(Items.TORCH, 5));
+        ServerLevel level = scene.level();
+        UUID workshop = scene.workshop().id();
+        Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, scene.owner().getUUID()).order().orElseThrow();
+        BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
+
+        helper.onEachTick(() -> helper.assertTrue(torchesIn(level, chest) >= 4, "The chest never goes below its stock target"));
+
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(torchesIn(level, chest) == 4, "The chest keeps exactly its target");
+            helper.assertTrue(recordedFor(level, workshop) == 1, "Only the surplus leaves the chest");
+            helper.assertTrue(Workshops.of(level).get(workshop).orElseThrow().order(order.id()).isPresent(), "The order stays open");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Stock covers part of an order, and the golem crafts the rest: the record ends with the whole amount, the chest keeps its target, and the stock
+     * is not crafted again.
+     */
+    public static void mixedStockAndCraftFinishes(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = stockScene(helper, 4, new ItemStack(Items.TORCH, 6), new ItemStack(Items.COAL, 16),
+                new ItemStack(Items.STICK, 16));
+        ServerLevel level = scene.level();
+        UUID workshop = scene.workshop().id();
+        Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 8, scene.owner().getUUID()).order().orElseThrow();
+        BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
+
+        helper.onEachTick(() -> {
+            helper.assertTrue(recordedFor(level, workshop) <= order.amount(), "The record never holds more than the amount");
+            helper.assertTrue(torchesIn(level, chest) >= 4, "The chest keeps its stock target");
+        });
+
+        helper.runAfterDelay(600, () -> {
+            Workshop now = Workshops.of(level).get(workshop).orElseThrow();
+            Optional<Order> done = now.finishedOrder(order.id());
+            String state = "record " + recordedFor(level, workshop) + ", chest " + torchesIn(level, chest) + ", open "
+                    + now.order(order.id()).map(open -> "delivered " + open.delivered() + " of " + open.amount()).orElse("none")
+                    + ", golems " + level.getEntitiesOfClass(GolemEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(WorkshopPortableGameTests.GOLEM_POS)).inflate(3)).stream()
+                    .map(golem -> "status " + golem.getStatus() + " task " + golem.getTask() + " run " + golem.getCraftRun() + " activity " + golem.getBrain().getActiveNonCoreActivity()
+                            + " gather " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value())
+                            + " craft " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value())
+                            + " deliver " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value())
+                            + " pouch " + golem.getPouch().stacks() + " settling " + golem.membershipSettling())
+                    .toList();
+            helper.assertTrue(done.isPresent(), "The mixed order finishes: " + state);
+            helper.assertTrue(recordedFor(level, workshop) == order.amount(), "The record holds exactly the amount");
             helper.succeed();
         });
     }

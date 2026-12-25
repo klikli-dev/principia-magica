@@ -1718,6 +1718,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_FLAG_NEEDS_PLAYER =
             TEST_FUNCTIONS.register("to_player_flag_needs_player", () -> WorkshopToPlayerGameTests::toPlayerFlagNeedsAPlayerAndNoContainer);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_STOCK_FETCHED =
+            TEST_FUNCTIONS.register("to_player_stock_fetched", () -> WorkshopToPlayerGameTests::stockIsFetchedNotCrafted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_STOCK_TARGET =
+            TEST_FUNCTIONS.register("to_player_stock_target_protected", () -> WorkshopToPlayerGameTests::stockTargetIsProtected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_MIXED =
+            TEST_FUNCTIONS.register("to_player_mixed_stock_craft", () -> WorkshopToPlayerGameTests::mixedStockAndCraftFinishes);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_SAVES =
             TEST_FUNCTIONS.register("to_player_saves_and_loads", () -> WorkshopToPlayerGameTests::toPlayerOrderSavesAndLoads);
 
@@ -3924,6 +3933,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PORTABLE_GROUND_PLAIN, environment, structure, 100, 0);
         registerTest(event, TO_PLAYER_NAMES_PLAYER, environment, structure, 100, 0);
         registerTest(event, TO_PLAYER_FLAG_NEEDS_PLAYER, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_STOCK_FETCHED, environment, structure, 500, 0);
+        registerTest(event, TO_PLAYER_STOCK_TARGET, environment, structure, 500, 0);
+        registerTest(event, TO_PLAYER_MIXED, environment, structure, 700, 0);
         registerTest(event, TO_PLAYER_SAVES, environment, structure, 100, 0);
         registerTest(event, TO_PLAYER_NOT_CRAFTED, environment, structure, 500, 0);
         registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);

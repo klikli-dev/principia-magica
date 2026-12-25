@@ -535,7 +535,9 @@ public final class RunChooser {
         }
 
         int perCraft = Math.max(1, slot.source().recipe().result().getCount());
-        int crafts = Math.min(CraftPlanning.BATCH_MAX, free / perCraft);
+        int crafts = order.toPlayer()
+                ? CraftPlanning.craftsFor(free - CraftPlanning.stockFor(storage, order.result()), perCraft)
+                : Math.min(CraftPlanning.BATCH_MAX, free / perCraft);
         if (crafts <= 0) {
             return Optional.empty();
         }

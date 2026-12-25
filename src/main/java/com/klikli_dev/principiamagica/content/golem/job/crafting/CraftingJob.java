@@ -155,7 +155,8 @@ public final class CraftingJob implements GolemJob {
     public List<BehaviorControl<? super GolemEntity>> createJobBehaviours() {
         // Collecting comes after the gathering: a golem that can start a run starts it, and collects only when it has nothing else to do
         // Fuel comes before collecting only for a batch that waits for it; the fuel that keeps a machine at its target comes last
+        // Fetching from stock comes before gathering, so a golem that can fetch an order's items does not start a craft for them
         return List.of(new DeliverCrafted(), new ReturnLeftovers(), new FuelMachine(true), new CollectMachine(false), new CraftOnce(), new FeedMachine(),
-                new GatherIngredients(), new CollectMachine(true), new FuelMachine(false));
+                new FetchForOrder(), new GatherIngredients(), new CollectMachine(true), new FuelMachine(false));
     }
 }

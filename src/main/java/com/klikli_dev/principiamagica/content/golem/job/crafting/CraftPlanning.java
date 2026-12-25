@@ -312,7 +312,9 @@ public final class CraftPlanning {
             return;
         }
 
-        int crafts = room / Math.max(1, result.getCount());
+        // An order to the player rounds up to whole crafts: its surplus is returned as leftovers, see craftsFor. Other orders keep the whole crafts only.
+        int per = Math.max(1, result.getCount());
+        int crafts = toRecord(level, golem, run.purpose()) ? (room + per - 1) / per : room / per;
         if (crafts == 0 && pouch == 0) {
             golem.endCraftRun();
             return;
@@ -493,6 +495,76 @@ public final class CraftPlanning {
 
         Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
         return index.linked().stream().filter(container -> level.isLoaded(container.pos())).min(nearest);
+    }
+
+    /**
+     * @return how many of the result the loaded containers of the index hold above their own stock targets: what a golem may fetch for an order
+     * without touching a stock target
+     */
+    public static int stockFor(StorageIndex index, ItemStack result) {
+        ItemStack kind = result.copyWithCount(1);
+        int total = 0;
+        for (StorageContainer container : index.linked()) {
+            if (index.level().isLoaded(container.pos())) {
+                total += takeable(index.level(), container, kind);
+            }
+        }
+        return total;
+    }
+
+    /**
+     * @return how many crafts of {@code perCraft} results make up the {@code needed} results, rounded up to whole crafts, and at most a batch. Zero if
+     * nothing is needed. The rounding can make one craft more than the order's rest; its surplus goes back to storage as leftovers.
+     */
+    public static int craftsFor(int needed, int perCraft) {
+        if (needed <= 0) {
+            return 0;
+        }
+        return Math.min(BATCH_MAX, (needed + perCraft - 1) / perCraft);
+    }
+
+    /**
+     * Fetches results for a to-record order from one loaded container, in one step: the items leave the container and enter the record in the same
+     * step, so none waits in a pouch and no claim is needed. Takes no more than the container's stock target allows, and no more than the order still
+     * needs, and only what the record takes: the rest stays in the container.
+     *
+     * @return how many moved
+     */
+    public static int fetchForRecord(ServerLevel level, Workshop workshop, Order order, StorageContainer container, ItemStack result) {
+        if (!order.toPlayer() || order.placedBy().isEmpty() || !level.isLoaded(container.pos())) {
+            return 0;
+        }
+
+        ItemStack kind = result.copyWithCount(1);
+        int want = Math.min(takeable(level, container, kind), OrderAccounting.free(level, workshop, order));
+        int accept = Math.min(want, DeliveryRecords.room(level, workshop.id(), order.placedBy().get(), kind.copyWithCount(Math.max(0, want))));
+        if (accept <= 0) {
+            return 0;
+        }
+
+        ResourceHandler<ItemResource> handler = container.handler();
+        try (Transaction transaction = Transaction.openRoot()) {
+            int extracted = 0;
+            for (int slot = 0; slot < handler.size() && extracted < accept; slot++) {
+                ItemResource resource = handler.getResource(slot);
+                if (resource.isEmpty() || !ItemStack.isSameItemSameComponents(resource.toStack(), kind)) {
+                    continue;
+                }
+                int take = Math.min(accept - extracted, handler.getAmountAsInt(slot));
+                extracted += handler.extract(slot, resource, take, transaction);
+            }
+
+            if (extracted <= 0) {
+                return 0;
+            }
+
+            // The record had room for the accepted count when it was counted above, and nothing changed since: it takes all of it
+            DeliveryRecords.deposit(level, workshop.id(), order.placedBy().get(), kind.copyWithCount(extracted));
+            // The order's delivered count rises with the record: the same step, see OrderAccounting.recordDelivery
+            OrderAccounting.recordDelivery(level, workshop.id(), order.id(), extracted);
+            transaction.commit();
+            return extracted;
+        }
     }
 
     /**

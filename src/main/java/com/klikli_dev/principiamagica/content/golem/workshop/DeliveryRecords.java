@@ -62,15 +62,53 @@ public final class DeliveryRecords {
             return stack.getCount();
         }
 
-        List<ItemStack> stacks = new ArrayList<>(existing.map(DeliveryRecord::stacks).orElse(List.of()));
+        Filled filled = fill(existing.map(DeliveryRecord::stacks).orElse(List.of()), stack);
+        if (filled.left() == stack.getCount()) {
+            return filled.left();
+        }
+
+        DeliveryRecord record = existing.orElseGet(() -> new DeliveryRecord(UUID.randomUUID(), workshop, player, List.of(),
+                DeliveryRecord.Stage.COLLECTING, Optional.empty(), level.getGameTime()));
+        data.putRecord(record.withStacks(filled.stacks()));
+        return filled.left();
+    }
+
+    /**
+     * @return how many of the stack's items the player's record would take now, without changing it: the same count {@link #deposit} returns the
+     * rest of. Zero if the save has no room for the player's first record.
+     */
+    public static int room(ServerLevel level, UUID workshop, UUID player, ItemStack stack) {
+        Workshops data = Workshops.of(level);
+        Optional<DeliveryRecord> existing = data.recordOf(workshop, player);
+        if (stack.isEmpty() || existing.isEmpty() && !data.hasRoomForRecord()) {
+            return 0;
+        }
+        return stack.getCount() - fill(existing.map(DeliveryRecord::stacks).orElse(List.of()), stack).left();
+    }
+
+    /**
+     * The stacks after the stack's items are put into them, and what is left over.
+     *
+     * @param stacks the stacks now
+     * @param left   the items that did not fit
+     */
+    private record Filled(List<ItemStack> stacks, int left) {
+    }
+
+    /**
+     * Fills the stacks with the stack's items: stacks of the same item join up to the stack size, then new stacks are started while there are fewer than
+     * {@link DeliveryRecord#MAX_STACKS}. Does not change its arguments.
+     */
+    private static Filled fill(List<ItemStack> held, ItemStack stack) {
+        List<ItemStack> stacks = new ArrayList<>(held);
         int max = stack.getMaxStackSize();
         int left = stack.getCount();
         for (int i = 0; i < stacks.size() && left > 0; i++) {
-            ItemStack held = stacks.get(i);
-            if (held.isStackable() && ItemStack.isSameItemSameComponents(held, stack)) {
-                int move = Math.min(max - held.getCount(), left);
+            ItemStack existing = stacks.get(i);
+            if (existing.isStackable() && ItemStack.isSameItemSameComponents(existing, stack)) {
+                int move = Math.min(max - existing.getCount(), left);
                 if (move > 0) {
-                    stacks.set(i, held.copyWithCount(held.getCount() + move));
+                    stacks.set(i, existing.copyWithCount(existing.getCount() + move));
                     left -= move;
                 }
             }
@@ -81,15 +119,7 @@ public final class DeliveryRecords {
             stacks.add(stack.copyWithCount(move));
             left -= move;
         }
-
-        if (left == stack.getCount()) {
-            return left;
-        }
-
-        DeliveryRecord record = existing.orElseGet(() -> new DeliveryRecord(UUID.randomUUID(), workshop, player, List.of(),
-                DeliveryRecord.Stage.COLLECTING, Optional.empty(), level.getGameTime()));
-        data.putRecord(record.withStacks(stacks));
-        return left;
+        return new Filled(stacks, left);
     }
 
     /**
