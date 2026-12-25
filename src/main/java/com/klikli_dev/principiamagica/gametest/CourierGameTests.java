@@ -4,19 +4,27 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.gametest.WorkshopLedgerGameTests.Scene;
+import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -262,11 +270,242 @@ public class CourierGameTests {
             }
             if (onWay[0] >= 0 && !walked[0] && tick == onWay[0] + 2) {
                 walked[0] = true;
-                BlockPos far = helper.absolutePos(OWNER_POS).offset(40, 0, 0);
-                owner.teleportTo(level, far.getX() + 0.5, far.getY(), far.getZ() + 0.5, Set.of(), 0F, 0F, false);
+                farFromGolem(owner);
             }
         });
-        assertFellBackAfterTheEvent(helper, scene, owner, onWay);
+        // Beyond the walk the record is not lost: it waits, and a hidden golem with its double brings it, see the far scenes
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(onWay[0] >= 0 && walked[0], "The record went on its way, and the player walked away on it");
+            helper.assertTrue(heldTorches(owner) == 4, "The four torches reach the player through the far courier, none are lost");
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record is empty and leaves");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    private static int heldTorches(ServerPlayer player) {
+        int count = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.is(Items.TORCH)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Moves the player 40 blocks along x, beyond the walk: the golem's courier goes hidden, and its double stands by the player. The far area is void
+     * outside the test plot, so a stone floor of nine blocks square is laid under the player: a safe spot needs solid ground.
+     */
+    private static void farFromGolem(ServerPlayer owner) {
+        ServerLevel level = (ServerLevel) owner.level();
+        owner.teleportTo(level, owner.getX() + 40, owner.getY(), owner.getZ(), Set.of(), 0F, 0F, false);
+        setFarFloor(level, owner, Blocks.STONE.defaultBlockState());
+    }
+
+    /**
+     * Takes the floor under the far player away again: the scene ends, and no other scene finds a safe spot where this one stood.
+     */
+    private static void clearFarFloor(ServerLevel level, ServerPlayer owner) {
+        setFarFloor(level, owner, Blocks.AIR.defaultBlockState());
+    }
+
+    private static void setFarFloor(ServerLevel level, ServerPlayer owner, BlockState state) {
+        BlockPos centre = owner.blockPosition();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                level.setBlock(centre.offset(dx, -1, dz), state, 3);
+            }
+        }
+    }
+
+    /**
+     * @return the double that stands nearest to the player, if it stands within six blocks of them
+     */
+    private static Optional<CourierDouble> doubleBeside(ServerLevel level, ServerPlayer player) {
+        return level.getEntitiesOfClass(CourierDouble.class, player.getBoundingBox().inflate(6)).stream()
+                .min(Comparator.comparingDouble(courier -> courier.distanceToSqr(player)));
+    }
+
+    /**
+     * The player is beyond the walk: the golem is hidden, its double stands by the player, and the double gives the four torches. Then both are gone.
+     */
+    public static void courierFarDoubleHandsOver(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        farFromGolem(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        CourierDouble[] courier = {null};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (courier[0] == null && golem.isCourierHidden()) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(courier[0] != null, "While the golem is hidden, its double stands within six blocks of the player");
+            helper.assertTrue(heldTorches(owner) == 4, "The player holds the four torches");
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
+            helper.assertTrue(!golem.isCourierHidden(), "The golem shows again after the run");
+            helper.assertTrue(courier[0] == null || courier[0].isRemoved(), "The double is gone after the run");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * While the golem is hidden it is untouchable: invulnerable, not pickable, no use, and no mob sees it as an enemy.
+     */
+    public static void courierFarHiddenGolemIsUntouchable(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        farFromGolem(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        boolean[] checked = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (!checked[0] && golem.isCourierHidden()) {
+                checked[0] = true;
+                helper.assertTrue(golem.isInvulnerable(), "A hidden golem is invulnerable");
+                helper.assertTrue(!golem.isPickable(), "A hidden golem can not be picked");
+                helper.assertTrue(!golem.canBeSeenAsEnemy(), "No mob sees a hidden golem as an enemy");
+                helper.assertTrue(!golem.hurtServer(level, level.damageSources().generic(), 4.0F), "A hidden golem takes no damage");
+                helper.assertTrue(golem.mobInteract(owner, InteractionHand.MAIN_HAND) == InteractionResult.PASS, "A hidden golem can not be used");
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(checked[0], "The golem was hidden at some tick");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The double is never saved: its type does not serialize, and it is invulnerable and not pickable.
+     */
+    public static void courierFarDoubleIsNeverSaved(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        farFromGolem(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        CourierDouble[] courier = {null};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (courier[0] == null) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+                if (courier[0] != null) {
+                    helper.assertTrue(courier[0].isInvulnerable(), "A double is invulnerable");
+                    helper.assertTrue(!courier[0].isPickable(), "A double can not be picked");
+                }
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(courier[0] != null, "A double stood by the player");
+            helper.assertTrue(!EntityTypeRegistry.COURIER_DOUBLE.get().canSerialize(), "The double's type is never saved");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The player logs out while the golem is hidden: the double is gone, the golem shows again, and the record waits for pickup with its items.
+     */
+    public static void courierFarLogoutRestoresGolem(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        farFromGolem(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        CourierDouble[] courier = {null};
+        boolean[] loggedOut = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (courier[0] == null && golem.isCourierHidden()) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+            }
+            if (courier[0] != null && !loggedOut[0]) {
+                loggedOut[0] = true;
+                level.getServer().getPlayerList().remove(owner);
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(loggedOut[0], "The player logged out while the golem was hidden");
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            helper.assertTrue(record.isPresent() && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP && record.get().courier().isEmpty(),
+                    "The record waits for pickup with no courier");
+            helper.assertTrue(record.isPresent() && record.get().count() == 4, "The record keeps its four torches");
+            helper.assertTrue(!golem.isCourierHidden(), "The golem shows again");
+            helper.assertTrue(courier[0] == null || courier[0].isRemoved(), "The double is gone");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The inventory stays full: the far double gives up after ten seconds, the golem shows again, and the record waits for pickup.
+     */
+    public static void courierFarNoRoomGivesUpAfterTenSeconds(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        farFromGolem(owner);
+        fillInventory(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        // The run starts when the golem hides: ten seconds later, the double has given up, and the record waits again
+        CourierDouble[] courier = {null};
+        long[] hiddenAt = {-1};
+        boolean[] checked = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, 780, tick -> {
+            if (courier[0] == null && golem.isCourierHidden()) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+                hiddenAt[0] = tick;
+            }
+            if (hiddenAt[0] >= 0 && !checked[0] && tick >= hiddenAt[0] + Couriers.DOUBLE_LIFE_TICKS + 5) {
+                checked[0] = true;
+                helper.assertTrue(courier[0] != null, "The double stood by the player");
+                Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+                helper.assertTrue(record.isPresent() && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP && record.get().courier().isEmpty(),
+                        "After ten seconds the record waits for pickup with no courier");
+                helper.assertTrue(record.isPresent() && record.get().count() == 4, "The record keeps its four torches");
+                helper.assertTrue(!golem.isCourierHidden(), "The golem shows again");
+                helper.assertTrue(courier[0].isRemoved(), "The double is gone");
+                clearFarFloor(level, owner);
+                helper.succeed();
+            }
+        });
+    }
+
+    /**
+     * The floor two to four blocks around the player is gone: no block there is a safe spot for a double, so a far player gets no courier.
+     */
+    public static void courierFarNoSafeSpotHasNoCourier(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        BlockPos centre = owner.blockPosition();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) >= 2) {
+                    level.setBlock(centre.offset(dx, -1, dz), Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        helper.assertTrue(Couriers.safeSpot(level, owner).isEmpty(), "No block two to four blocks out is a safe spot");
+        helper.succeed();
     }
 
     /**

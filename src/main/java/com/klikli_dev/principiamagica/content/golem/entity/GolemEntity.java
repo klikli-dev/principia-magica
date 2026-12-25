@@ -106,6 +106,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     private static final EntityDataAccessor<Integer> DATA_MODE = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<ItemStack> DATA_BACK = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<GolemTask> DATA_TASK = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializerRegistry.GOLEM_TASK.get());
+    /** Whether the golem is hidden on a courier run: drawn nowhere, no target, no use. Synced, and never saved, see Couriers. */
+    private static final EntityDataAccessor<Boolean> DATA_HIDDEN = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.BOOLEAN);
     private static final GolemSpec DEFAULT_SPEC = GolemSpec.of(GolemMaterialRegistry.WOOD);
     private static final int WORKPLACE_SYNC_TICKS = 10;
 
@@ -183,6 +185,52 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         entityData.define(DATA_MODE, GolemMode.WORK.ordinal());
         entityData.define(DATA_BACK, ItemStack.EMPTY);
         entityData.define(DATA_TASK, GolemTask.IDLE);
+        entityData.define(DATA_HIDDEN, false);
+    }
+
+    /**
+     * @return whether the golem is hidden on a courier run, see {@link Couriers}
+     */
+    public boolean isCourierHidden() {
+        return this.entityData.get(DATA_HIDDEN);
+    }
+
+    public void setCourierHidden(boolean hidden) {
+        this.entityData.set(DATA_HIDDEN, hidden);
+    }
+
+    /**
+     * A hidden golem is invulnerable: no mob sees it as an enemy, and no attack lands on it.
+     */
+    @Override
+    public boolean isInvulnerable() {
+        return this.isCourierHidden() || super.isInvulnerable();
+    }
+
+    /**
+     * A hidden golem takes no damage: the invulnerable flag alone does not stop every source, so the hurt is refused here.
+     */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (this.isCourierHidden()) {
+            return false;
+        }
+        return super.hurtServer(level, source, amount);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !this.isCourierHidden() && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.isCourierHidden() && super.isPushable();
+    }
+
+    @Override
+    public boolean canBeCollidedWith(Entity other) {
+        return !this.isCourierHidden() && super.canBeCollidedWith(other);
     }
 
     @Override
@@ -1248,6 +1296,11 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        // A hidden golem can not be used: no tablet, tool or menu
+        if (this.isCourierHidden()) {
+            return InteractionResult.PASS;
+        }
+
         if (hand != InteractionHand.MAIN_HAND) {
             return super.mobInteract(player, hand);
         }

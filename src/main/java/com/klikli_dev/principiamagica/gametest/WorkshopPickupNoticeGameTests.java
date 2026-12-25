@@ -58,7 +58,7 @@ public class WorkshopPickupNoticeGameTests {
     public static void pickupNoticeIsSentOnce(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
-        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
+        WorkshopToPlayerGameTests.noCourierFor(scene.owner());
         UUID workshop = scene.workshop().id();
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
         WorkshopPickupGameTests.fillWithStoneChest(level, chest);
@@ -82,7 +82,7 @@ public class WorkshopPickupNoticeGameTests {
     public static void pickupNoticeNotSentWhenChestTakesAll(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
-        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
+        WorkshopToPlayerGameTests.noCourierFor(scene.owner());
         UUID workshop = scene.workshop().id();
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
         WorkshopPickupGameTests.setPickup(level, workshop, Optional.of(chest));

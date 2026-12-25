@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica;
 import com.klikli_dev.principiamagica.book.page.PrincipiaBookPageTypes;
 import com.klikli_dev.principiamagica.datagen.PrincipiaMagicaDataGenerators;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
+import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
@@ -126,6 +127,7 @@ public class PrincipiaMagica {
         modEventBus.addListener(DataMapTypeRegistry::onRegisterDataMapTypes);
         modEventBus.addListener(PrincipiaMagicaRegistries::onRegisterDataPackRegistries);
         modEventBus.addListener(GolemEntity::onEntityAttributeCreation);
+        modEventBus.addListener(CourierDouble::onEntityAttributeCreation);
         modEventBus.addListener(Networking::register);
         NeoForge.EVENT_BUS.addListener(PrincipiaMagica::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WorkshopRecipes::onAddServerReloadListeners);

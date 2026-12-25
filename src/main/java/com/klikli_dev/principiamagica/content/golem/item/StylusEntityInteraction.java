@@ -24,6 +24,11 @@ final class StylusEntityInteraction {
     }
 
     static InteractionResult interact(ItemStack stack, ServerPlayer player, GolemEntity golem) {
+        // A golem on a courier run is hidden: the stylus does not reach it
+        if (golem.isCourierHidden()) {
+            return InteractionResult.PASS;
+        }
+
         UUID selected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get());
         if (StylusItem.cancelPending(stack, player) == StylusItem.CancelOutcome.MOVE_KEPT) {
             // The pending move belongs to the currently selected golem, so the selection must not change until it is restored

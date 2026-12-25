@@ -4,15 +4,22 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
+import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -26,7 +33,10 @@ import java.util.UUID;
 
 /**
  * The couriers: a golem brings a complete order to the player in person. A complete record that waits for pickup is claimed by an idle crafting golem
- * of its workshop, see {@link #claim}; the golem walks to the player and hands the items over, see {@link DeliveryRecords#handOver}.
+ * of its workshop, see {@link #claim}; the golem hands the items over, see {@link DeliveryRecords#handOver}.
+ * <p>
+ * Near, within {@link #NEAR_BLOCKS}, the golem walks to the player. Far, the golem is hidden for the run, and a {@link CourierDouble} of it stands at a
+ * safe spot near the player: the double takes the hand over, and is gone when the run ends, and the golem with it.
  * <p>
  * The items never leave the record while the golem carries them: the golem carries nothing real. So a courier that dies, is picked up, unloads, or is
  * cut off by a crash can not lose or double an item: its record goes back to waiting, and the next golem goes, or the record falls to pickup.
@@ -42,7 +52,7 @@ public final class Couriers {
     public static final int OVERDUE_TICKS = 1200;
 
     /**
-     * The most blocks between a golem and its player for the golem to walk to the player.
+     * The most blocks between a golem and its player for the golem to walk to the player. Beyond it the golem goes hidden, see {@link Reach#FAR}.
      */
     public static final double NEAR_BLOCKS = 32.0;
 
@@ -61,16 +71,48 @@ public final class Couriers {
      */
     public static final int RUN_LIMIT_TICKS = 1200;
 
+    /**
+     * How long a far double stands before the golem's hand over: it appears, then gives the items.
+     */
+    public static final int APPEAR_TICKS = 20;
+
+    /**
+     * How long a far double stands at all, counted from the start of the run: ten seconds. Then the record falls back to pickup.
+     */
+    public static final int DOUBLE_LIFE_TICKS = 200;
+
+    /**
+     * How far the player may move from their double before the run ends, and the record waits again.
+     */
+    public static final double DOUBLE_REACH_BLOCKS = 8.0;
+
+    /**
+     * The nearest and the farthest ring of blocks around the player where a double may stand.
+     */
+    private static final int SAFE_MIN_BLOCKS = 2;
+    private static final int SAFE_MAX_BLOCKS = 4;
+
     /** How often the walk is planned again, in ticks, while the golem is not yet at the player. */
     private static final int REPATH_TICKS = 10;
 
     private static final double WALK_SPEED = 1.0;
 
     /**
-     * Where a run is. Walking brings the golem to the player; waiting holds the golem at the player while the inventory has no room.
+     * How a golem reaches a player. Near: the golem walks there. Far: the golem is hidden and its double stands at a safe spot. None: no courier.
+     */
+    public enum Reach {
+        NONE,
+        NEAR,
+        FAR
+    }
+
+    /**
+     * Where a run is. Walking brings the golem to the player; appearing is a far double that is about to give; waiting holds the golem or double at the
+     * player while the inventory has no room.
      */
     private enum Phase {
         WALK,
+        APPEAR,
         WAIT_ROOM
     }
 
@@ -82,16 +124,22 @@ public final class Couriers {
         private final UUID workshop;
         private final UUID golem;
         private final UUID player;
+        private final ServerLevel level;
         private final long started;
-        private Phase phase = Phase.WALK;
+        private final boolean far;
+        private Phase phase;
         private long phaseStart;
+        private UUID courier;
 
-        private Run(UUID record, UUID workshop, UUID golem, UUID player, long started) {
+        private Run(UUID record, UUID workshop, UUID golem, UUID player, ServerLevel level, long started, boolean far) {
             this.record = record;
             this.workshop = workshop;
             this.golem = golem;
             this.player = player;
+            this.level = level;
             this.started = started;
+            this.far = far;
+            this.phase = far ? Phase.APPEAR : Phase.WALK;
             this.phaseStart = started;
         }
     }
@@ -119,12 +167,27 @@ public final class Couriers {
     }
 
     /**
-     * The one check of whether a player can receive items from a courier now. Extend here for more ways to be away.
+     * The one check of whether a player can receive items from a courier now. Extend here for more ways to be away. A spectator can not receive items,
+     * see {@link DeliveryRecords#handOver}, so no courier comes for one.
      *
-     * @return true if the player is alive, in the level, and in a loaded chunk
+     * @return true if the player is alive, not a spectator, in the level, and in a loaded chunk
      */
     public static boolean reachable(ServerLevel level, ServerPlayer player) {
-        return player.isAlive() && player.level() == level && level.isLoaded(player.blockPosition());
+        return player.isAlive() && !player.isSpectator() && player.level() == level && level.isLoaded(player.blockPosition());
+    }
+
+    /**
+     * How the golem reaches the player: near on foot, far as a hidden golem with its double, or not at all.
+     *
+     * @return the reach, {@link Reach#NONE} if no courier can come
+     */
+    public static Reach reachOf(ServerLevel level, GolemEntity golem, ServerPlayer player) {
+        if (golem.distanceTo(player) > NEAR_BLOCKS) {
+            return safeSpot(level, player).isPresent() ? Reach.FAR : Reach.NONE;
+        }
+
+        Path path = golem.getNavigation().createPath(player, 0);
+        return path != null && path.canReach() ? Reach.NEAR : Reach.NONE;
     }
 
     /**
@@ -135,10 +198,9 @@ public final class Couriers {
             return false;
         }
 
-        // A player beyond the walk, with no golem near enough to walk to them, gets no courier: the chest takes the record
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(record.player());
         return player != null && reachable(level, player)
-                && OrderAccounting.craftingGolems(level, workshop).stream().anyMatch(golem -> golem.distanceTo(player) <= NEAR_BLOCKS);
+                && OrderAccounting.craftingGolems(level, workshop).stream().anyMatch(golem -> reachOf(level, golem, player) != Reach.NONE);
     }
 
     /**
@@ -177,13 +239,25 @@ public final class Couriers {
                 continue;
             }
 
-            Path path = golem.getNavigation().createPath(player, 0);
-            if (golem.distanceTo(player) > NEAR_BLOCKS || path == null || !path.canReach()) {
+            Reach reach = reachOf(level, golem, player);
+            if (reach == Reach.NONE) {
                 continue;
             }
 
+            Run run = new Run(record.id(), workshop.get().id(), golem.getUUID(), record.player(), level, now, reach == Reach.FAR);
+            if (reach == Reach.FAR) {
+                // The double stands first: without one there is no run, and the golem stays in its place
+                Optional<BlockPos> spot = safeSpot(level, player);
+                Optional<CourierDouble> courier = spot.flatMap(pos -> spawnDouble(level, golem, pos));
+                if (courier.isEmpty()) {
+                    continue;
+                }
+
+                run.courier = courier.get().getUUID();
+                golem.setCourierHidden(true);
+            }
+
             data.putRecord(record.onTheWay(golem.getUUID()));
-            Run run = new Run(record.id(), workshop.get().id(), golem.getUUID(), record.player(), now);
             RUNS.put(run.record, run);
             BY_GOLEM.put(run.golem, run);
             WAITING_SINCE.remove(record.id());
@@ -227,6 +301,67 @@ public final class Couriers {
         WAITING_SINCE.clear();
     }
 
+    /**
+     * The safe spot for a double: a ring of blocks two to four blocks from the player, with a solid floor, two free blocks of air, no liquid, and in the
+     * player's view. The nearest ring first.
+     *
+     * @return the block the double stands on, empty if no block of the rings is safe
+     */
+    public static Optional<BlockPos> safeSpot(ServerLevel level, ServerPlayer player) {
+        BlockPos centre = player.blockPosition();
+        Vec3 eye = player.getEyePosition();
+        for (int ring = SAFE_MIN_BLOCKS; ring <= SAFE_MAX_BLOCKS; ring++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) {
+                        continue;
+                    }
+
+                    BlockPos pos = centre.offset(dx, 0, dz);
+                    if (isSafe(level, player, pos, eye)) {
+                        return Optional.of(pos);
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static boolean isSafe(ServerLevel level, ServerPlayer player, BlockPos pos, Vec3 eye) {
+        if (!level.isLoaded(pos) || !level.isInsideBuildHeight(pos.getY()) || !level.isInsideBuildHeight(pos.getY() + 1)) {
+            return false;
+        }
+
+        BlockPos below = pos.below();
+        if (!level.getBlockState(below).isSolid() || !level.getFluidState(below).isEmpty()) {
+            return false;
+        }
+
+        BlockPos above = pos.above();
+        if (!level.getBlockState(pos).isAir() || !level.getBlockState(above).isAir()) {
+            return false;
+        }
+
+        if (!level.getFluidState(pos).isEmpty() || !level.getFluidState(above).isEmpty()) {
+            return false;
+        }
+
+        // In view: the head of the double is seen from the player's eyes, not behind a wall
+        HitResult hit = level.clip(new ClipContext(eye, Vec3.atCenterOf(above), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        return hit.getType() == HitResult.Type.MISS;
+    }
+
+    private static Optional<CourierDouble> spawnDouble(ServerLevel level, GolemEntity golem, BlockPos spot) {
+        CourierDouble courier = EntityTypeRegistry.COURIER_DOUBLE.get().create(level, EntitySpawnReason.TRIGGERED);
+        if (courier == null) {
+            return Optional.empty();
+        }
+
+        courier.setSpec(golem.getSpec());
+        courier.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        return level.addFreshEntity(courier) ? Optional.of(courier) : Optional.empty();
+    }
+
     private static void step(MinecraftServer server, Workshops data, Run run, long now) {
         Optional<DeliveryRecord> found = data.record(run.record);
         if (found.isEmpty() || found.get().stage() != DeliveryRecord.Stage.ON_THE_WAY || !found.get().courier().equals(Optional.of(run.golem))) {
@@ -253,6 +388,11 @@ public final class Couriers {
             return;
         }
 
+        if (run.far) {
+            stepFar(data, run, golem, player, level, now);
+            return;
+        }
+
         if (run.phase == Phase.WALK) {
             if (golem.distanceTo(player) > NEAR_BLOCKS) {
                 // The player moved away on the way: the record waits again
@@ -262,25 +402,69 @@ public final class Couriers {
 
             golem.getLookControl().setLookAt(player);
             if (golem.distanceTo(player) <= HAND_BLOCKS) {
-                hand(data, run, golem, player, level, now);
+                hand(data, run, golem, player, level, now, golem.blockPosition());
             } else if ((now - run.started) % REPATH_TICKS == 0 || golem.getNavigation().isDone()) {
                 golem.getNavigation().moveTo(player, WALK_SPEED);
             }
         } else {
             golem.getLookControl().setLookAt(player);
             if (now - run.phaseStart >= ROOM_WAIT_TICKS) {
-                hand(data, run, golem, player, level, now);
+                hand(data, run, golem, player, level, now, golem.blockPosition());
             }
         }
     }
 
     /**
+     * A far run: the hidden golem's double stands at the player's side, gives the items, and is gone with the run. The double stands ten seconds at most.
+     */
+    private static void stepFar(Workshops data, Run run, GolemEntity golem, ServerPlayer player, ServerLevel level, long now) {
+        Optional<CourierDouble> courier = doubleOf(level, run);
+        if (courier.isEmpty()) {
+            // The double is gone, unloaded or removed: the record waits again
+            release(data, run);
+            return;
+        }
+
+        CourierDouble double_ = courier.get();
+        if (double_.distanceTo(player) > DOUBLE_REACH_BLOCKS) {
+            // The player walked off from the double: the record waits again
+            release(data, run);
+            return;
+        }
+
+        if (now - run.started >= DOUBLE_LIFE_TICKS) {
+            giveUp(data, run);
+            return;
+        }
+
+        double_.getLookControl().setLookAt(player);
+        if (run.phase == Phase.APPEAR) {
+            if (now - run.phaseStart >= APPEAR_TICKS) {
+                hand(data, run, golem, player, level, now, double_.blockPosition());
+            }
+        } else if (now - run.phaseStart >= ROOM_WAIT_TICKS) {
+            hand(data, run, golem, player, level, now, double_.blockPosition());
+        }
+    }
+
+    private static Optional<CourierDouble> doubleOf(ServerLevel level, Run run) {
+        if (run.courier == null) {
+            return Optional.empty();
+        }
+
+        Entity entity = level.getEntity(run.courier);
+        return entity instanceof CourierDouble courier && !courier.isRemoved() ? Optional.of(courier) : Optional.empty();
+    }
+
+    /**
      * The golem hands the record's items over, as many as the player's inventory takes. What is left waits for the retry, and after the retry it falls
      * back to pickup.
+     *
+     * @param near where the hand over happens: the golem's block when walking, the double's block when far
      */
-    private static void hand(Workshops data, Run run, GolemEntity golem, ServerPlayer player, ServerLevel level, long now) {
+    private static void hand(Workshops data, Run run, GolemEntity golem, ServerPlayer player, ServerLevel level, long now, BlockPos near) {
         golem.swingWorkArm();
-        level.playSound(null, golem.blockPosition(), SoundRegistry.GOLEM_PICKUP_ITEM.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+        level.playSound(null, near, SoundRegistry.GOLEM_PICKUP_ITEM.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         switch (DeliveryRecords.handOver(level, player, run.record)) {
             case GIVEN_ALL, GONE -> end(run);
             case GIVEN_PART, NOTHING_FITS -> {
@@ -311,8 +495,20 @@ public final class Couriers {
         release(data, run);
     }
 
+    /**
+     * Ends the run: the golem is no longer on it, and a hidden golem shows again, and its double is gone.
+     */
     private static void end(Run run) {
         RUNS.remove(run.record);
         BY_GOLEM.remove(run.golem);
+        if (run.far) {
+            if (run.level.getEntity(run.golem) instanceof GolemEntity golem) {
+                golem.setCourierHidden(false);
+            }
+
+            if (run.courier != null && run.level.getEntity(run.courier) instanceof CourierDouble courier) {
+                courier.discard();
+            }
+        }
     }
 }

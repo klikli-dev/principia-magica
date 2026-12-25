@@ -26,6 +26,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
@@ -105,7 +106,7 @@ public class WorkshopToPlayerGameTests {
     public static void toPlayerOrderIsCraftedIntoTheRecord(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
-        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
+        WorkshopToPlayerGameTests.noCourierFor(scene.owner());
         UUID workshop = scene.workshop().id();
         UUID player = scene.owner().getUUID();
         Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, player).order().orElseThrow();
@@ -135,7 +136,7 @@ public class WorkshopToPlayerGameTests {
     public static void collectedRecordWaitsForPickup(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
-        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
+        WorkshopToPlayerGameTests.noCourierFor(scene.owner());
         UUID workshop = scene.workshop().id();
         Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, scene.owner().getUUID()).order().orElseThrow();
 
@@ -156,7 +157,7 @@ public class WorkshopToPlayerGameTests {
     public static void completeOrdersOfOnePlayerJoinOneRecord(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
-        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
+        WorkshopToPlayerGameTests.noCourierFor(scene.owner());
         UUID workshop = scene.workshop().id();
         UUID player = scene.owner().getUUID();
         Order first = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, player).order().orElseThrow();
@@ -200,7 +201,7 @@ public class WorkshopToPlayerGameTests {
     public static void stockIsFetchedNotCrafted(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = stockScene(helper, 4, new ItemStack(Items.TORCH, 10));
         ServerLevel level = scene.level();
-        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
+        WorkshopToPlayerGameTests.noCourierFor(scene.owner());
         UUID workshop = scene.workshop().id();
         Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, scene.owner().getUUID()).order().orElseThrow();
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
@@ -248,7 +249,7 @@ public class WorkshopToPlayerGameTests {
         WorkshopPortableGameTests.Scene scene = stockScene(helper, 4, new ItemStack(Items.TORCH, 6), new ItemStack(Items.COAL, 16),
                 new ItemStack(Items.STICK, 16));
         ServerLevel level = scene.level();
-        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
+        WorkshopToPlayerGameTests.noCourierFor(scene.owner());
         UUID workshop = scene.workshop().id();
         Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 8, scene.owner().getUUID()).order().orElseThrow();
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
@@ -282,11 +283,12 @@ public class WorkshopToPlayerGameTests {
     }
 
     /**
-     * Moves the player 40 blocks along x, beyond the courier's walk of 32 blocks from the golems: no golem walks to them, so their complete records wait
-     * for pickup or the chest, as these scenes test.
+     * Moves the player to the nether: a courier only serves a player in its own level, so no courier comes, and the complete records wait for pickup or
+     * the chest, as these scenes test. Where the overworld has ground beyond the walk, a far double would otherwise stand by the player.
      */
-    static void beyondCourierReach(ServerPlayer player) {
-        player.teleportTo((ServerLevel) player.level(), player.getX() + 40, player.getY(), player.getZ(), Set.of(), 0F, 0F, false);
+    static void noCourierFor(ServerPlayer player) {
+        ServerLevel nether = ((ServerLevel) player.level()).getServer().getLevel(Level.NETHER);
+        player.teleportTo(nether, 0.5, 80, 0.5, Set.of(), 0F, 0F, false);
     }
 
     /** The torches in the container at the position, 0 if there is none. */
