@@ -606,11 +606,12 @@ public final class Couriers {
     }
 
     /**
-     * A puff of smoke where the double appears or leaves, so the golem's coming and going is seen.
+     * A small puff of smoke at the feet of the double where it appears or leaves, so the golem's coming and going is seen. Small and low, so it does not
+     * cover the double the player is looking at.
      */
     private static void puff(Entity at) {
         if (at.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.POOF, at.getX(), at.getY() + 1.0, at.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
+            level.sendParticles(ParticleTypes.POOF, at.getX(), at.getY() + 0.1, at.getZ(), 4, 0.12, 0.05, 0.12, 0.01);
         }
     }
 
