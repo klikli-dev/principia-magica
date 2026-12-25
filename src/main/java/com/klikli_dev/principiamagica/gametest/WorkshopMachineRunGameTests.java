@@ -30,10 +30,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -215,6 +218,85 @@ public class WorkshopMachineRunGameTests {
             helper.assertTrue(MachineBatches.claimedForOrder(level, workshop.id(), order) == 0, "A cleared batch frees its claim");
             helper.assertTrue(OrderAccounting.balanced(level, Workshops.of(level).get(workshop.id()).orElseThrow()), "The accounting balances after the clear");
         });
+    }
+
+    /**
+     * A batch that really runs, a golem's order fed to the furnace while it cooks, is cleared through the board by the owner in reach. The sand the
+     * furnace still holds and the glass in its output leave the furnace, and nothing else changes: the player's inventory is full, so everything taken
+     * is dropped at the player, and what left the furnace is exactly what lies at the player's feet. The batch is gone and its claim is freed.
+     */
+    public static void runningBatchIsClearedThroughTheBoardAndConserved(GameTestHelper helper) {
+        clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), new ItemStack(Items.SAND, 2));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, vanillaGlassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = workshopWithFurnace(helper, golem, player);
+        furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 2, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        BlockPos machine = helper.absolutePos(FURNACE_POS);
+        GlobalPos key = GlobalPos.of(level.dimension(), machine);
+        boolean[] cleared = {false};
+
+        helper.onEachTick(() -> {
+            if (cleared[0]) {
+                return;
+            }
+            Optional<MachineBatch> batch = Workshops.of(level).batchAt(key);
+            if (batch.isEmpty() || batch.get().state() != MachineBatch.State.RUNNING || furnace(helper).getItem(0).isEmpty()) {
+                return;
+            }
+            cleared[0] = true;
+            Vec3 near = helper.absoluteVec(new Vec3(BOARD_POS.getX() + 0.5, 2, BOARD_POS.getZ() + 1.5));
+            player.teleportTo(level, near.x, near.y, near.z, Set.of(), 0F, 0F, false);
+            // Creative players void what does not fit, as vanilla does, so the overflow is checked for a survival player
+            player.setGameMode(GameType.SURVIVAL);
+            for (int slot = 0; slot < 36; slot++) {
+                player.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
+            }
+
+            int sandInFurnace = furnace(helper).getItem(0).getCount();
+            int glassInFurnace = furnace(helper).getItem(2).getCount();
+            int sandInChestBefore = CraftingGameTests.countIn(helper, CHEST_POS, Items.SAND);
+            int sandHeld = heldOrDropped(level, player, Items.SAND);
+            int glassHeld = heldOrDropped(level, player, Items.GLASS);
+            helper.assertTrue(WorkshopBoardActions.apply(player, board, WorkshopAction.clearMachine(machine)) == WorkshopBoardActions.Outcome.DONE,
+                    "The owner in reach clears the running batch");
+            int sandTaken = sandInFurnace - furnace(helper).getItem(0).getCount();
+            int glassTaken = glassInFurnace - furnace(helper).getItem(2).getCount();
+            helper.assertTrue(sandTaken > 0, "The batch takes sand out of the furnace, it took " + sandTaken + " of " + sandInFurnace);
+            helper.assertTrue(furnace(helper).getItem(0).isEmpty(), "The furnace's input is empty after the clear, it holds " + furnace(helper).getItem(0));
+            helper.assertTrue(heldOrDropped(level, player, Items.SAND) - sandHeld == sandTaken,
+                    "Every sand taken out is with the player, in the full inventory or at its feet: " + sandTaken + " taken, chest before "
+                            + sandInChestBefore + " now " + CraftingGameTests.countIn(helper, CHEST_POS, Items.SAND) + ", held before " + sandHeld
+                            + " after " + heldOrDropped(level, player, Items.SAND) + ", inventory " + player.getInventory().countItem(Items.SAND)
+                            + ", items on the ground " + level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(player.position(), 40, 40, 40)).stream()
+                            .map(entity -> entity.getItem().toString()).toList() + ", pouch sand " + CraftingGameTests.countPouch(golem, Items.SAND)
+                            + ", furnace sand now " + furnace(helper).getItem(0).getCount() + ", player " + player.position() + " item " + player.getEyePosition());
+            helper.assertTrue(heldOrDropped(level, player, Items.GLASS) - glassHeld == glassTaken,
+                    "Every glass taken out is with the player, in the full inventory or at its feet: " + glassTaken + " taken");
+            helper.assertTrue(player.getInventory().countItem(Items.SAND) == 0 && player.getInventory().countItem(Items.GLASS) == 0,
+                    "The full inventory takes no sand or glass, the overflow is dropped");
+            helper.assertTrue(Workshops.of(level).batchAt(key).isEmpty(), "The cleared batch is gone");
+            helper.assertTrue(MachineBatches.claimedForOrder(level, workshop.id(), order) == 0, "A cleared batch frees its claim");
+            helper.assertTrue(OrderAccounting.balanced(level, Workshops.of(level).get(workshop.id()).orElseThrow()),
+                    "The accounting balances after the clear");
+        });
+        helper.succeedWhen(() -> helper.assertTrue(cleared[0], "The batch should run with sand in the furnace to be cleared, it is "
+                + Workshops.of(level).batchAt(key) + "; " + stateOf(helper, golem)));
+    }
+
+    /**
+     * What the player holds of an item, in the inventory and dropped on the ground within reach of the player.
+     */
+    private static int heldOrDropped(ServerLevel level, ServerPlayer player, Item item) {
+        int dropped = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(player.position(), 12, 12, 12), entity -> entity.getItem().is(item))
+                .stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+        return player.getInventory().countItem(item) + dropped;
     }
 
     /**

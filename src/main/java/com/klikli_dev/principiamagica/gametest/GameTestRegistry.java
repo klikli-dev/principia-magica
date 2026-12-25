@@ -1890,6 +1890,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("workshop_machine_run_end_to_end", () -> WorkshopMachineRunGameTests::machineRunDeliversAnOrderEndToEnd);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_STUCK_CLEARED =
             TEST_FUNCTIONS.register("workshop_machine_run_stuck_cleared", () -> WorkshopMachineRunGameTests::stuckBatchIsClearedAndFreesItsClaim);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_CLEARED_RUNNING =
+            TEST_FUNCTIONS.register("workshop_machine_run_cleared_running", () -> WorkshopMachineRunGameTests::runningBatchIsClearedThroughTheBoardAndConserved);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_BATCH_SAVED =
             TEST_FUNCTIONS.register("workshop_machine_run_batch_saved", () -> WorkshopMachineRunGameTests::batchKeepsItsProgressThroughSave);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FEED_COUNTS_ENTRIES =
