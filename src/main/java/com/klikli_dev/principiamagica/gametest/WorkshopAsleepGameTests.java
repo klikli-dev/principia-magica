@@ -1,0 +1,207 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCache;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSleep;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardAccess;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardBinding;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoardActions;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Gametests of a workshop that is asleep: its board is in a chunk that is not loaded, so the saved workshop is all there is. The board shows the last
+ * known craftables, takes an order for one of them, shows the order as asleep rather than as an alarm, refuses the changes that need a block, and the
+ * order goes on once the workshop is loaded again. The unloaded board is simulated by saving it far outside the test area, as the other tests do.
+ */
+public class WorkshopAsleepGameTests {
+
+    /**
+     * A position far from the test area, in a chunk that is not loaded.
+     */
+    private static BlockPos far(GameTestHelper helper) {
+        return helper.absolutePos(new BlockPos(4000, 2, 4000));
+    }
+
+    /**
+     * Saves the workshop's board far away, so the workshop is asleep.
+     */
+    private static void sleep(ServerLevel level, UUID workshop, BlockPos far) {
+        Workshops.of(level).update(workshop, current -> current.withBoard(Optional.of(GlobalPos.of(level.dimension(), far))));
+    }
+
+    /**
+     * Saves the workshop's board at its place again, so the workshop is loaded.
+     */
+    private static void wake(ServerLevel level, UUID workshop, BlockPos board) {
+        Workshops.of(level).update(workshop, current -> current.withBoard(Optional.of(GlobalPos.of(level.dimension(), board))));
+    }
+
+    /**
+     * The asleep board shows the last known craftables with their counts, and the time they were known at.
+     */
+    public static void asleepBoardShowsCachedCounts(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        UUID id = scene.workshop().id();
+        Workshops.of(scene.level()).cacheCraftables(id, 500L, List.of(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, 7)));
+        sleep(scene.level(), id, far(helper));
+
+        Workshop asleep = Workshops.of(scene.level()).get(id).orElseThrow();
+        helper.assertTrue(WorkshopSleep.asleep(scene.level(), asleep), "A workshop whose board is not loaded is asleep");
+        WorkshopSnapshot snapshot = BoardSnapshots.rebuild(scene.level(), asleep).snapshot();
+        helper.assertTrue(snapshot.info().asleep(), "The snapshot says the workshop is asleep");
+        helper.assertTrue(snapshot.info().countedAt() == 500L, "The counts are marked with the time they were known");
+        helper.assertTrue(snapshot.craftables().stream().anyMatch(row -> row.result().is(Items.TORCH) && row.amount() == 7),
+                "The last known count of the torch is shown");
+        helper.succeed();
+    }
+
+    /**
+     * The cache is bounded, and it survives a save and a load with its times and counts.
+     */
+    public static void cacheIsBoundedAndSaved(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        List<CraftableCache.Entry> many = new ArrayList<>();
+        for (int index = 0; index < CraftableCache.MAX_ENTRIES + 36; index++) {
+            many.add(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, index));
+        }
+        Workshops.of(level).cacheCraftables(id, 1L, many);
+        helper.assertTrue(Workshops.of(level).cached(id).orElseThrow().entries().size() == CraftableCache.MAX_ENTRIES,
+                "The cache keeps at most the bounded number of craftables");
+
+        Tag saved = Workshops.CODEC.encodeStart(NbtOps.INSTANCE, Workshops.of(level)).getOrThrow();
+        Workshops loaded = Workshops.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        CraftableCache.Cached back = loaded.cached(id).orElseThrow(() -> new AssertionError("The cache is not saved"));
+        helper.assertTrue(back.asOf() == 1L, "The cache keeps the time it was counted at");
+        helper.assertTrue(back.entries().size() == CraftableCache.MAX_ENTRIES, "The saved cache is bounded too");
+        helper.assertTrue(back.entries().get(0).amount() == 0, "The saved counts are kept in order");
+        helper.succeed();
+    }
+
+    /**
+     * An order for a cached craftable is accepted while the workshop is asleep, and its state is asleep, not an alarm such as no golem.
+     */
+    public static void asleepOrderIsAcceptedAndCalm(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        BlockPos far = far(helper);
+        GlobalPos farBoard = GlobalPos.of(level.dimension(), far);
+        // The torch is made by the loaded golem's tablet; the stone by nothing loaded, so only the cache can say what it makes
+        Workshops.of(level).cacheCraftables(id, 1L, List.of(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, 0),
+                new CraftableCache.Entry(new ItemStack(Items.STONE), 1, 0)));
+        sleep(level, id, far);
+        WorkshopPortableGameTests.holdBound(scene, far, farBoard);
+        BoardAccess carried = BoardAccess.carried(new BoardBinding(id, farBoard));
+
+        helper.assertTrue(WorkshopBoardActions.apply(scene.owner(), carried, WorkshopAction.placeOrder(new ItemStack(Items.STONE), 1, Optional.empty()))
+                == WorkshopBoardActions.Outcome.DONE, "An order for a cached craftable that no loaded golem makes is accepted while asleep");
+        helper.assertTrue(WorkshopBoardActions.apply(scene.owner(), carried, WorkshopAction.placeOrder(new ItemStack(Items.TORCH), 4, Optional.empty()))
+                == WorkshopBoardActions.Outcome.DONE, "An order for a cached craftable is accepted while asleep");
+        helper.assertTrue(WorkshopBoardActions.apply(scene.owner(), carried, WorkshopAction.placeOrder(new ItemStack(Items.DIRT), 1, Optional.empty()))
+                == WorkshopBoardActions.Outcome.NO_RECIPE, "A craftable that was never counted is still refused while asleep");
+
+        List<WorkshopOrders.Active> active = WorkshopOrders.active(level, Workshops.of(level).get(id).orElseThrow());
+        helper.assertTrue(active.size() == 2, "Both orders are open while asleep");
+        helper.assertTrue(active.stream().allMatch(order -> order.state() == OrderAccounting.State.ASLEEP),
+                "The orders show as asleep, not as alarms, while part of the workshop is not loaded, but were " + active.get(0).state());
+
+        wake(level, id, scene.board());
+        helper.assertTrue(!WorkshopSleep.asleep(level, Workshops.of(level).get(id).orElseThrow()), "A workshop whose board is loaded again is awake");
+        List<WorkshopOrders.Active> awake = WorkshopOrders.active(level, Workshops.of(level).get(id).orElseThrow());
+        helper.assertTrue(awake.size() == 2, "The orders are kept on load, none vanishes");
+        helper.assertTrue(awake.stream().noneMatch(order -> order.state() == OrderAccounting.State.ASLEEP),
+                "Once loaded, no order shows as asleep any more, but states were " + awake.get(0).state() + " and " + awake.get(1).state());
+        helper.succeed();
+    }
+
+    /**
+     * An action that changes a machine or a seal through its block is refused while the block is not loaded, and says so.
+     */
+    public static void blockActionRefusedWhileUnloaded(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        BlockPos far = far(helper);
+        GlobalPos farBoard = GlobalPos.of(level.dimension(), far);
+        sleep(level, id, far);
+        WorkshopPortableGameTests.holdBound(scene, far, farBoard);
+
+        helper.assertTrue(WorkshopBoardActions.apply(scene.owner(), BoardAccess.carried(new BoardBinding(id, farBoard)),
+                        WorkshopAction.clearMachine(far)) == WorkshopBoardActions.Outcome.UNLOADED,
+                "A machine that is not loaded cannot be changed");
+        helper.succeed();
+    }
+
+    /**
+     * The carried board of an asleep workshop stays open while the item is carried, and closes when it leaves the inventory.
+     */
+    public static void menuOfSleepingBoardStaysOpen(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        BlockPos far = far(helper);
+        GlobalPos farBoard = GlobalPos.of(level.dimension(), far);
+        sleep(level, id, far);
+        WorkshopPortableGameTests.holdBound(scene, far, farBoard);
+
+        OrderBoardMenu.openCarried(scene.owner(), new BoardBinding(id, farBoard));
+        helper.assertTrue(scene.owner().containerMenu instanceof OrderBoardMenu, "The asleep board's screen opens for the carried item");
+        helper.assertTrue(((OrderBoardMenu) scene.owner().containerMenu).stillValid(scene.owner()), "The asleep board's screen stays valid");
+
+        scene.owner().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        OrderBoardMenu.tickMenus(List.of(scene.owner()), false);
+        helper.assertTrue(!(scene.owner().containerMenu instanceof OrderBoardMenu), "The screen closes when the item leaves");
+        helper.succeed();
+    }
+
+    /**
+     * An order placed while asleep is carried out once the workshop loads: a golem makes the torch and it is delivered.
+     */
+    public static void asleepOrderIsCarriedOutOnLoad(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        BlockPos far = far(helper);
+        GlobalPos farBoard = GlobalPos.of(level.dimension(), far);
+        Workshops.of(level).cacheCraftables(id, 1L, List.of(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, 0)));
+        sleep(level, id, far);
+        WorkshopPortableGameTests.holdBound(scene, far, farBoard);
+        WorkshopBoardActions.apply(scene.owner(), BoardAccess.carried(new BoardBinding(id, farBoard)),
+                WorkshopAction.placeOrder(new ItemStack(Items.TORCH), 1, Optional.empty()));
+
+        helper.runAfterDelay(1, () -> wake(level, id, scene.board()));
+        helper.runAfterDelay(600, () -> {
+            Workshop loaded = Workshops.of(level).get(id).orElseThrow();
+            helper.assertTrue(loaded.orders().isEmpty() && !loaded.finished().isEmpty(), "The asleep order is carried out once the workshop loads");
+            helper.succeed();
+        });
+    }
+}

@@ -111,7 +111,6 @@ public class PortableOrderBoardItem extends Item {
     private static InteractionResult refuse(ServerPlayer player, ItemStack stack, WorkshopBoardActions.Outcome outcome) {
         switch (outcome) {
             case OTHER_DIMENSION -> player.sendOverlayMessage(Component.translatable("message.principiamagica.portable_order_board.other_dimension"));
-            case BOARD_UNLOADED -> player.sendOverlayMessage(Component.translatable("message.principiamagica.portable_order_board.board_unloaded"));
             case NO_BOARD -> {
                 stack.remove(DataComponentRegistry.ORDER_BOARD_BINDING.get());
                 player.sendOverlayMessage(Component.translatable("message.principiamagica.portable_order_board.board_gone"));

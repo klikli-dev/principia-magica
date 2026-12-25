@@ -403,12 +403,12 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.refused.changed", "The target changed. Showing the new amount.");
         this.add("gui.principiamagica.workshop.board.refused.full", "Too many orders. Finish one first.");
         this.add("gui.principiamagica.workshop.board.refused.no_recipe", "No recipe tablet of this workshop makes that item.");
-        this.add("gui.principiamagica.workshop.board.refused.unloaded", "The seal is not loaded, so it cannot change now.");
+        this.add("gui.principiamagica.workshop.board.refused.unloaded", "The seal or machine is not loaded, so it cannot change now.");
         this.add("gui.principiamagica.workshop.board.refused.bad_target", "That container is not linked to this workshop.");
         this.add("gui.principiamagica.workshop.board.refused.no_board", "The board is gone or out of reach.");
         this.add("gui.principiamagica.workshop.board.refused.not_carried", "The portable board is no longer in your inventory, or is not bound to this board.");
         this.add("gui.principiamagica.workshop.board.refused.other_dimension", "The board is in another dimension.");
-        this.add("gui.principiamagica.workshop.board.refused.board_unloaded", "The board is not loaded, so it cannot be used now.");
+        this.add("gui.principiamagica.workshop.board.asleep", "The workshop is asleep: part of it is not loaded. Its counts and orders are as they were last known, and its orders go on when it loads.");
         this.add("gui.principiamagica.workshop.board.refused.no_workshop", "This board has no workshop.");
         this.add("gui.principiamagica.workshop.board.refused.refused", "The server refused that change.");
 
@@ -1313,12 +1313,12 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.order.waiting_machine", "Waiting for a free machine: the marked ones are busy");
         this.add("message.principiamagica.workshop.order.processing", "A machine is making it");
         this.add("message.principiamagica.workshop.order.machine_stuck", "The machine makes no new output. Check its fuel and its output, or clear its batch.");
+        this.add("message.principiamagica.workshop.order.asleep", "Asleep: part of the workshop is not loaded. It goes on when it loads.");
         this.add("message.principiamagica.workshop.order.waiting_fuel", "The machine has no fuel. Add fuel to it, or set a fuel target for it.");
         this.add("message.principiamagica.portable_order_board.bound", "Bound to the order board at %1$s, %2$s, %3$s");
         this.add("message.principiamagica.portable_order_board.unbound", "Not bound: right-click an order board with it first");
         this.add("message.principiamagica.portable_order_board.no_workshop", "This board has no workshop yet. Connect a golem to it with a stylus first.");
         this.add("message.principiamagica.portable_order_board.other_dimension", "The bound board is in another dimension");
-        this.add("message.principiamagica.portable_order_board.board_unloaded", "The bound board is not loaded");
         this.add("message.principiamagica.portable_order_board.board_gone", "The bound board is gone. The portable board is unbound.");
         this.add("message.principiamagica.portable_order_board.workshop_gone", "The bound board has no workshop any more. The portable board is unbound.");
         this.add("tooltip.principiamagica.portable_order_board.unbound", "Not bound to a board. Right-click an order board with it.");

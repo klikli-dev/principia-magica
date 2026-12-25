@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
@@ -89,9 +90,17 @@ public record BoardAccess(Source source, BlockPos board, Optional<BoardBinding> 
             return Optional.of(WorkshopBoardActions.Outcome.NOT_CARRIED);
         }
 
-        if (!(player.level() instanceof ServerLevel level) || !level.hasChunkAt(this.board)) {
-            // The chunk is not loaded: the board may well be there, so it is not called gone
-            return Optional.of(WorkshopBoardActions.Outcome.BOARD_UNLOADED);
+        if (!(player.level() instanceof ServerLevel level)) {
+            return Optional.of(WorkshopBoardActions.Outcome.NO_BOARD);
+        }
+
+        if (!level.hasChunkAt(this.board)) {
+            // Asleep: the board's chunk is not loaded, so the board is not called gone. The saved workshop says where its board is, and that is enough
+            // to show it and to take orders; the actions that need the block itself are refused, see WorkshopBoardActions.
+            boolean ours = Workshops.of(level).get(bound.workshop())
+                    .filter(workshop -> workshop.board().equals(Optional.of(bound.board())))
+                    .isPresent();
+            return ours ? Optional.empty() : Optional.of(WorkshopBoardActions.Outcome.NO_WORKSHOP);
         }
 
         if (!(level.getBlockEntity(this.board) instanceof OrderBoardBlockEntity)) {
@@ -104,6 +113,19 @@ public record BoardAccess(Source source, BlockPos board, Optional<BoardBinding> 
         }
 
         return Optional.empty();
+    }
+
+    /**
+     * The workshop the access is for, read the same way for both sources: at the board, the board's workshop; carried, the bound workshop. Does not
+     * load a chunk, so a carried access to an asleep board still finds its workshop.
+     *
+     * @return the workshop, if the access has one
+     */
+    public Optional<Workshop> workshop(ServerLevel level) {
+        return switch (this.source) {
+            case AT_BOARD -> WorkshopBoards.at(level, this.board);
+            case CARRIED -> this.binding.flatMap(bound -> Workshops.of(level).get(bound.workshop()));
+        };
     }
 
     /**

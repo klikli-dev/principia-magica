@@ -83,7 +83,12 @@ public final class OrderAccounting {
         /** A machine batch of the order is stuck: no new output within its time limit while its machine is loaded. */
         MACHINE_STUCK,
         /** A machine batch of the order waits for fuel: its machine is not lit and holds no fuel. */
-        WAITING_FUEL;
+        WAITING_FUEL,
+        /**
+         * The workshop is asleep: part of it is not loaded, so the order cannot be checked now, and it goes on when the parts load. Shown instead of
+         * any alarm, see {@link #stateOf}. Appended last, so the ordinals of the states above are unchanged.
+         */
+        ASLEEP;
 
         /**
          * The state on the wire, by its ordinal. An ordinal that is no state is rejected with a {@link DecoderException}, so a bad packet fails to decode
@@ -203,6 +208,23 @@ public final class OrderAccounting {
      * once.
      */
     public static State stateOf(WorkshopLookups lookups, Workshop workshop, Order order) {
+        State state = evaluate(lookups, workshop, order);
+        // A part that is not loaded may be the whole reason for an order to wait or to look stuck, so the order is asleep then. Only the states that
+        // say something is happening now are kept: a golem or a machine that is working on it is loaded and truthful.
+        return waitsWhenAsleep(state) && WorkshopSleep.asleep(lookups.level(), workshop) ? State.ASLEEP : state;
+    }
+
+    /**
+     * @return whether an order in this state, in an asleep workshop, is shown as asleep: every state but the ones that say the order is moving now
+     */
+    private static boolean waitsWhenAsleep(State state) {
+        return switch (state) {
+            case FINISHED, IN_PROGRESS, PROCESSING, ASLEEP -> false;
+            default -> true;
+        };
+    }
+
+    private static State evaluate(WorkshopLookups lookups, Workshop workshop, Order order) {
         ServerLevel level = lookups.level();
         if (order.finished()) {
             return State.FINISHED;

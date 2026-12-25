@@ -1640,6 +1640,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_FULL_TARGET =
             TEST_FUNCTIONS.register("state_full_target_waits", () -> WorkshopStateGameTests::fullExplicitTargetWaitsEvenWithRoomElsewhere);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_SHOWS_CACHED =
+            TEST_FUNCTIONS.register("asleep_shows_cached", () -> WorkshopAsleepGameTests::asleepBoardShowsCachedCounts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CACHE_SAVED =
+            TEST_FUNCTIONS.register("asleep_cache_bounded_saved", () -> WorkshopAsleepGameTests::cacheIsBoundedAndSaved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_ORDER_CALM =
+            TEST_FUNCTIONS.register("asleep_order_accepted_calm", () -> WorkshopAsleepGameTests::asleepOrderIsAcceptedAndCalm);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_BLOCK_REFUSED =
+            TEST_FUNCTIONS.register("asleep_block_action_refused", () -> WorkshopAsleepGameTests::blockActionRefusedWhileUnloaded);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_MENU_OPEN =
+            TEST_FUNCTIONS.register("asleep_menu_stays_open", () -> WorkshopAsleepGameTests::menuOfSleepingBoardStaysOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CARRIED_OUT =
+            TEST_FUNCTIONS.register("asleep_order_carried_out", () -> WorkshopAsleepGameTests::asleepOrderIsCarriedOutOnLoad);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_FAR_PLACES =
             TEST_FUNCTIONS.register("remote_far_places_order", () -> WorkshopRemoteGameTests::carriedFarPlacesOrder);
 
@@ -3791,6 +3809,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PORTABLE_GONE_BOARD_CLEARS, environment, structure, 100, 0);
         registerTest(event, PORTABLE_OTHER_DIMENSION_KEEPS, environment, structure, 100, 0);
         registerTest(event, PORTABLE_REPLACED_WORKSHOP_CLEARS, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_SHOWS_CACHED, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_CACHE_SAVED, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_ORDER_CALM, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_BLOCK_REFUSED, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_MENU_OPEN, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_CARRIED_OUT, environment, structure, 800, 0);
         registerTest(event, REMOTE_FAR_PLACES, environment, structure, 100, 0);
         registerTest(event, REMOTE_STRANGER_NOT_OWNER, environment, structure, 100, 0);
         registerTest(event, REMOTE_DROPPED_REFUSES, environment, structure, 100, 0);

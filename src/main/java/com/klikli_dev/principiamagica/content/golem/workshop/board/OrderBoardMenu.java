@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSleep;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopOutcome;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopPreview;
@@ -164,7 +165,7 @@ public class OrderBoardMenu extends AbstractContainerMenu {
 
         WorkshopBoardActions.Outcome outcome = WorkshopBoardActions.apply(player, this.access, action);
         if (player.level() instanceof ServerLevel level) {
-            WorkshopBoards.at(level, this.board()).ifPresent(workshop -> BoardSnapshots.invalidate(workshop.id()));
+            this.access.workshop(level).ifPresent(workshop -> BoardSnapshots.invalidate(workshop.id()));
         }
         this.dirty = true;
         if (outcome != WorkshopBoardActions.Outcome.DONE && outcome != WorkshopBoardActions.Outcome.NONE) {
@@ -220,7 +221,7 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      */
     private void recheck(ServerPlayer player) {
         if (player.level() instanceof ServerLevel level) {
-            WorkshopBoards.at(level, this.board()).ifPresent(workshop -> BoardSnapshots.recheckOne(level, workshop));
+            this.access.workshop(level).ifPresent(workshop -> BoardSnapshots.recheckOne(level, workshop));
         }
     }
 
@@ -234,8 +235,9 @@ public class OrderBoardMenu extends AbstractContainerMenu {
             return;
         }
 
-        Optional<Workshop> found = WorkshopBoards.at(level, this.board());
-        this.follow(player, found.map(Workshop::id).orElse(null));
+        Optional<Workshop> found = this.access.workshop(level);
+        // An asleep workshop is not counted: its storage is not all loaded, so a count would be a false zero. It shows its last known counts instead.
+        this.follow(player, found.filter(workshop -> !WorkshopSleep.asleep(level, workshop)).map(Workshop::id).orElse(null));
 
         Optional<WorkshopSnapshot> snapshot = Optional.empty();
         boolean owner = false;

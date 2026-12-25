@@ -250,7 +250,8 @@ public class WorkshopMachineRowsGameTests {
     }
 
     private static WorkshopSnapshot.Info withMachines(WorkshopSnapshot.Info info, List<MachineRow> machines) {
-        return new WorkshopSnapshot.Info(info.linked(), info.shelves(), info.golems(), info.counted(), machines, info.machinesCut());
+        return new WorkshopSnapshot.Info(info.linked(), info.shelves(), info.golems(), info.counted(), machines, info.machinesCut(), info.asleep(),
+                info.countedAt());
     }
 
     /**
@@ -300,7 +301,7 @@ public class WorkshopMachineRowsGameTests {
             favourites.add(stack(Items.GLASS, 1, realistic));
         }
         return new WorkshopSnapshot(new Settings(Optional.of(pos), true, favourites),
-                new Info(linked, WorkshopSnapshot.MAX_LINKED, WorkshopSnapshot.MAX_CRAFTABLES, true, machines, 0),
+                new Info(linked, WorkshopSnapshot.MAX_LINKED, WorkshopSnapshot.MAX_CRAFTABLES, true, machines, 0, false, -1L),
                 active, finished, craftables, 0, 0, standing);
     }
 

@@ -81,6 +81,12 @@ public final class WorkshopOrders {
         }
 
         OptionalInt perCraft = perCraftOf(new WorkshopLookups(level), found.get(), result);
+        if (perCraft.isEmpty() && WorkshopSleep.asleep(level, found.get())) {
+            // Asleep: the golems and shelves that make it are not loaded, so the last counted craftables say what it makes. The order is checked
+            // again on load, see OrderAccounting.stateOf, so a craftable that is no longer made shows its state, and does not vanish.
+            perCraft = CraftableCache.find(Workshops.of(level).cached(workshop), result)
+                    .map(entry -> OptionalInt.of(entry.perCraft())).orElse(OptionalInt.empty());
+        }
         if (perCraft.isEmpty()) {
             return new Placement(PlaceResult.NO_RECIPE, Optional.empty());
         }
@@ -240,6 +246,14 @@ public final class WorkshopOrders {
         for (GolemEntity golem : OrderAccounting.loadedGolems(level, workshop)) {
             CraftPlanning.endIfOrderGone(level, golem);
         }
+    }
+
+    /**
+     * @return the number of items one craft of the item's recipe makes, from a loaded golem's tablet or a shelf of the workshop, if any is loaded and
+     * makes it. Empty when none does; an asleep workshop answers from its cache in {@link #place} instead.
+     */
+    public static OptionalInt perCraft(ServerLevel level, Workshop workshop, ItemStack result) {
+        return perCraftOf(new WorkshopLookups(level), workshop, result);
     }
 
     /**

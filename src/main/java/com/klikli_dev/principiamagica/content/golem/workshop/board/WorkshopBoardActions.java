@@ -79,9 +79,7 @@ public final class WorkshopBoardActions {
         /** The player carries no portable order board bound to this board. Nothing changed. */
         NOT_CARRIED,
         /** The player is in another dimension than the board the portable board is bound to. Nothing changed. */
-        OTHER_DIMENSION,
-        /** The board's chunk is not loaded, so the board cannot be used now. Nothing changed. */
-        BOARD_UNLOADED
+        OTHER_DIMENSION
     }
 
     private WorkshopBoardActions() {
@@ -127,13 +125,17 @@ public final class WorkshopBoardActions {
         }
 
         ServerLevel level = (ServerLevel) player.level();
-        BlockPos board = access.board();
-        Optional<Workshop> found = WorkshopBoards.at(level, board);
+        Optional<Workshop> found = access.workshop(level);
         if (found.isEmpty()) {
             return Outcome.NO_WORKSHOP;
         }
 
         Workshop workshop = found.get();
+        if (needsLoadedBlock(action.kind()) && action.pos().filter(pos -> !level.hasChunkAt(pos)).isPresent()) {
+            // A machine or a seal is changed through its block, which is not loaded: it is refused until it loads. Orders and settings go on.
+            return Outcome.UNLOADED;
+        }
+
         return switch (action.kind()) {
             case NONE -> Outcome.NONE;
             case PLACE_ORDER -> place(player, level, workshop, action);
@@ -146,6 +148,16 @@ public final class WorkshopBoardActions {
             case SET_MACHINE_FUEL -> machineFuel(player, level, workshop, action);
             case SET_MACHINE_SIDE -> machineSide(player, level, workshop, action);
             case CLEAR_MACHINE -> clearMachine(player, level, workshop, action);
+        };
+    }
+
+    /**
+     * @return whether the action changes a machine or a seal through its block, so the block must be loaded for it
+     */
+    private static boolean needsLoadedBlock(WorkshopAction.Kind kind) {
+        return switch (kind) {
+            case CLEAR_MACHINE, SET_MACHINE_FUEL, SET_MACHINE_SIDE, SET_STANDING_AMOUNT -> true;
+            default -> false;
         };
     }
 

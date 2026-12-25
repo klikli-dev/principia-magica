@@ -19,6 +19,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.slf4j.Logger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -69,26 +70,45 @@ public class Workshops extends SavedData {
             .validate(list -> list.size() > MAX_WORKSHOPS ? DataResult.error(() -> "Too many workshops") : DataResult.success(list));
 
     /**
-     * The form with batches: the workshops and their batches, in one compound.
+     * One workshop's last known craftables, see {@link CraftableCache}, as saved.
+     *
+     * @param workshop the workshop
+     * @param cached   its craftables
+     */
+    private record SavedCache(UUID workshop, CraftableCache.Cached cached) {
+        private static final Codec<SavedCache> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                UUIDUtil.CODEC.fieldOf("workshop").forGetter(SavedCache::workshop),
+                CraftableCache.Cached.CODEC.fieldOf("cached").forGetter(SavedCache::cached)
+        ).apply(instance, SavedCache::new));
+    }
+
+    /**
+     * The craftables of the workshops, each read on its own: a cache that does not load is dropped alone, see {@link LenientLists}.
+     */
+    private static final Codec<List<SavedCache>> CACHE_LIST = LenientLists.of(SavedCache.CODEC, "cached workshop");
+
+    /**
+     * The form with batches and craftables: the workshops, their batches and their last known craftables, in one compound.
      */
     private static final Codec<Workshops> WITH_BATCHES = RecordCodecBuilder.create(instance -> instance.group(
             WORKSHOP_LIST.fieldOf("workshops").forGetter(Workshops::toList),
-            BATCH_LIST.optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList)
+            BATCH_LIST.optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList),
+            CACHE_LIST.optionalFieldOf("craftables", List.of()).forGetter(Workshops::cacheList)
     ).apply(instance, Workshops::fromSaved));
 
     /**
-     * The form without batches: the plain list of workshops, as it was saved before batches existed. Written whenever no batch runs, so a save with no
-     * batch is the same as before.
+     * The form without batches or craftables: the plain list of workshops, as it was saved before they existed. Written whenever neither runs or
+     * is known, so a save like that is the same as before.
      */
     private static final Codec<Workshops> WITHOUT_BATCHES = WORKSHOP_LIST.xmap(Workshops::fromList, Workshops::toList);
 
     /**
-     * Writes the plain list when no batch runs, and the compound with the batches otherwise. Reads either form.
+     * Writes the plain list when no batch runs and no craftables are kept, and the compound otherwise. Reads either form.
      */
     private static final Encoder<Workshops> ENCODER = new Encoder<>() {
         @Override
         public <T> DataResult<T> encode(Workshops data, DynamicOps<T> ops, T prefix) {
-            return data.batches.isEmpty()
+            return data.batches.isEmpty() && data.craftables.isEmpty()
                     ? WITHOUT_BATCHES.encode(data, ops, prefix)
                     : WITH_BATCHES.encode(data, ops, prefix);
         }
@@ -109,6 +129,11 @@ public class Workshops extends SavedData {
      * The machine batches, by the position of their machine. One batch per machine: a machine takes a batch only when it is free.
      */
     private final Map<GlobalPos, MachineBatch> batches = new LinkedHashMap<>();
+
+    /**
+     * The last known craftables of each workshop, see {@link CraftableCache}. Kept so a workshop that is asleep still shows them.
+     */
+    private final Map<UUID, CraftableCache.Cached> craftables = new LinkedHashMap<>();
 
     /**
      * The linked parts of all workshops, by the dimension of their board and their position. Rebuilt on every change of a workshop, so
@@ -238,6 +263,32 @@ public class Workshops extends SavedData {
     }
 
     /**
+     * @return the last known craftables of the workshop, if it has ever been counted while loaded
+     */
+    public Optional<CraftableCache.Cached> cached(UUID workshop) {
+        return Optional.ofNullable(this.craftables.get(workshop));
+    }
+
+    /**
+     * Keeps the craftables of a loaded workshop as they were counted at the game time, see {@link CraftableCache}. Only the changed counts, or a copy
+     * older than {@link CraftableCache#REFRESH_TICKS}, are written, so the save is not rewritten at every scan. Does nothing for a workshop that is gone.
+     */
+    public void cacheCraftables(UUID workshop, long asOf, List<CraftableCache.Entry> entries) {
+        if (!this.workshops.containsKey(workshop)) {
+            return;
+        }
+
+        CraftableCache.Cached previous = this.craftables.get(workshop);
+        boolean sameCounts = previous != null && previous.entries().equals(List.copyOf(entries));
+        if (sameCounts && asOf - previous.asOf() < CraftableCache.REFRESH_TICKS) {
+            return;
+        }
+
+        this.craftables.put(workshop, new CraftableCache.Cached(asOf, entries));
+        this.setDirty();
+    }
+
+    /**
      * Stores the batch at its machine's position, replacing the batch there, and saves it. The workshop is woken and its boards refreshed only when the
      * batch's state or claim changed, since those decide what a golem may do and what an order shows. A tick of progress is saved without either.
      */
@@ -270,6 +321,7 @@ public class Workshops extends SavedData {
      */
     public void remove(UUID id) {
         if (this.workshops.remove(id) != null) {
+            this.craftables.remove(id);
             this.batches.values().removeIf(batch -> batch.workshop().equals(id));
             this.rebuildLinkedParts();
             RunChooser.forgetWorkshop(id);
@@ -300,10 +352,10 @@ public class Workshops extends SavedData {
     }
 
     private static Workshops fromList(List<Workshop> list) {
-        return fromSaved(list, List.of());
+        return fromSaved(list, List.of(), List.of());
     }
 
-    private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches) {
+    private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches, List<SavedCache> savedCaches) {
         Workshops data = new Workshops();
         for (Workshop workshop : list) {
             data.workshops.putIfAbsent(workshop.id(), workshop);
@@ -311,8 +363,18 @@ public class Workshops extends SavedData {
         for (MachineBatch batch : savedBatches) {
             data.batches.putIfAbsent(batch.machine(), batch);
         }
+        for (SavedCache saved : savedCaches) {
+            // A craftable list of a workshop that is not in the save is dropped with it
+            if (data.workshops.containsKey(saved.workshop())) {
+                data.craftables.putIfAbsent(saved.workshop(), saved.cached());
+            }
+        }
         data.rebuildLinkedParts();
         return data;
+    }
+
+    private List<SavedCache> cacheList() {
+        return this.craftables.entrySet().stream().map(entry -> new SavedCache(entry.getKey(), entry.getValue())).toList();
     }
 
     private static List<Workshop> toList(Workshops data) {

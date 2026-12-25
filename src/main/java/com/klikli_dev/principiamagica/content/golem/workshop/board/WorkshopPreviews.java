@@ -68,8 +68,7 @@ public final class WorkshopPreviews {
         }
 
         ServerLevel level = (ServerLevel) player.level();
-        BlockPos board = access.board();
-        Optional<Workshop> found = WorkshopBoards.at(level, board);
+        Optional<Workshop> found = access.workshop(level);
         if (found.isEmpty()) {
             return WorkshopPreview.none(WorkshopPreview.Status.NO_WORKSHOP);
         }

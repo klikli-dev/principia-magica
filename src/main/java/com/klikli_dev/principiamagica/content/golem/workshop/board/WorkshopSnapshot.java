@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCache;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
@@ -18,7 +19,9 @@ import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSettings;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSleep;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import net.minecraft.core.BlockPos;
@@ -37,6 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -168,8 +172,11 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param counted      whether the first scan of the workshop's storage has finished; until then the counts are unknown
      * @param machines     the workshop's machines, in the order of the parts, capped at {@link #MAX_MACHINES}
      * @param machinesCut  how many machines are not in the list, because of the cap
+     * @param asleep       whether part of the workshop is not loaded: its counts and states are then the last known ones, see {@link WorkshopSleep}
+     * @param countedAt    the game time the counts were last known at, while asleep; -1 when they are live
      */
-    public record Info(List<LinkRow> linked, int shelves, int golems, boolean counted, List<MachineRow> machines, int machinesCut) {
+    public record Info(List<LinkRow> linked, int shelves, int golems, boolean counted, List<MachineRow> machines, int machinesCut, boolean asleep,
+                       long countedAt) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Info> STREAM_CODEC = StreamCodec.composite(
                 LinkRow.STREAM_CODEC.apply(ByteBufCodecs.list()), Info::linked,
                 ByteBufCodecs.VAR_INT, Info::shelves,
@@ -177,6 +184,8 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
                 ByteBufCodecs.BOOL, Info::counted,
                 MachineRow.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_MACHINES)), Info::machines,
                 ByteBufCodecs.VAR_INT, Info::machinesCut,
+                ByteBufCodecs.BOOL, Info::asleep,
+                ByteBufCodecs.VAR_LONG, Info::countedAt,
                 Info::new);
     }
 
@@ -266,20 +275,36 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
         List<LinkRow> linked = links.stream().limit(MAX_LINKED)
                 .map(link -> new LinkRow(link.pos(), link.role(), level.isLoaded(link.pos()), iconOf(level, link.pos()))).toList();
         int shelves = (int) workshop.parts().stream().filter(part -> part.kind() == PartKind.SHELF).count();
-        boolean counted = CraftableCounts.hasCounts(workshop.id());
+        boolean asleep = WorkshopSleep.asleep(level, workshop);
+        Optional<CraftableCache.Cached> cached = Workshops.of(level).cached(workshop.id());
+        boolean counted = asleep ? cached.isPresent() : CraftableCounts.hasCounts(workshop.id());
         List<MachineRow> machines = machineRows(level, workshop);
         int machineCount = (int) workshop.parts().stream().filter(part -> part.kind() == PartKind.MACHINE && part.machine().isPresent()).count();
-        Info info = new Info(linked, shelves, OrderAccounting.loadedGolems(level, workshop).size(), counted, machines, machineCount - machines.size());
+        long countedAt = asleep && cached.isPresent() ? cached.get().asOf() : -1L;
+        Info info = new Info(linked, shelves, OrderAccounting.loadedGolems(level, workshop).size(), counted, machines,
+                machineCount - machines.size(), asleep, countedAt);
 
         List<OrderRow> finished = workshop.finished().stream().limit(MAX_FINISHED)
                 .map(order -> new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(),
                         OrderAccounting.State.FINISHED, List.of()))
                 .toList();
 
-        List<ItemStack> results = CraftableCounts.results(level, workshop);
-        List<CraftRow> craftables = results.stream().limit(MAX_CRAFTABLES)
-                .map(result -> new CraftRow(result, counted ? CraftableCounts.countOf(workshop.id(), result) : -1)).toList();
-        int craftablesCut = Math.max(0, results.size() - MAX_CRAFTABLES);
+        List<CraftRow> craftables;
+        int craftablesCut;
+        if (asleep) {
+            // The last known counts, see Info.countedAt: nothing is read from the golems or the shelves, which are not loaded
+            List<CraftableCache.Entry> entries = cached.map(CraftableCache.Cached::entries).orElse(List.of());
+            craftables = entries.stream().limit(MAX_CRAFTABLES).map(entry -> new CraftRow(entry.result(), entry.amount())).toList();
+            craftablesCut = Math.max(0, entries.size() - MAX_CRAFTABLES);
+        } else {
+            List<ItemStack> results = CraftableCounts.results(level, workshop);
+            craftables = results.stream().limit(MAX_CRAFTABLES)
+                    .map(result -> new CraftRow(result, counted ? CraftableCounts.countOf(workshop.id(), result) : -1)).toList();
+            craftablesCut = Math.max(0, results.size() - MAX_CRAFTABLES);
+            if (counted) {
+                keepCraftables(level, workshop, craftables);
+            }
+        }
 
         List<StorageItems.StorageContainer> sorted = StandingOrders.sortedContainers(level, workshop);
         Set<BlockPos> loadedContainers = sorted.stream().map(StorageItems.StorageContainer::key).collect(Collectors.toUnmodifiableSet());
@@ -295,8 +320,30 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
         }
         standing = List.copyOf(standing.stream().limit(MAX_STANDING).toList());
 
+        int unreachable = asleep
+                ? (int) links.stream().filter(link -> !level.hasChunkAt(link.pos())).count()
+                : CraftableCounts.unreachable(workshop.id());
         return new WorkshopSnapshot(settingsRow, info, List.copyOf(active.stream().limit(MAX_ACTIVE).toList()), finished, craftables, craftablesCut,
-                CraftableCounts.unreachable(workshop.id()), standing);
+                unreachable, standing);
+    }
+
+    /**
+     * Keeps the counted craftables of a loaded workshop, so the board still knows them when the workshop is asleep, see {@link Workshops#cacheCraftables}.
+     * Only the craftables whose recipe a loaded tablet makes are kept, with the results per craft that the orders need.
+     */
+    private static void keepCraftables(ServerLevel level, Workshop workshop, List<CraftRow> craftables) {
+        List<CraftableCache.Entry> entries = new ArrayList<>();
+        for (CraftRow row : craftables) {
+            if (row.amount() < 0) {
+                continue;
+            }
+
+            OptionalInt perCraft = WorkshopOrders.perCraft(level, workshop, row.result());
+            if (perCraft.isPresent() && entries.size() < CraftableCache.MAX_ENTRIES) {
+                entries.add(new CraftableCache.Entry(row.result(), perCraft.getAsInt(), row.amount()));
+            }
+        }
+        Workshops.of(level).cacheCraftables(workshop.id(), level.getGameTime(), entries);
     }
 
     /**
