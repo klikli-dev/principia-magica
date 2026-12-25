@@ -8,7 +8,9 @@ import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoard
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopPreview;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
@@ -18,8 +20,15 @@ import java.util.Optional;
  */
 public final class ClientOrderBoard {
 
+    /** How long a pick asked from JEI waits for the board to open: if the server refuses the open, the pick is dropped. */
+    private static final long PICK_TICKS = 100L;
+
     private static Optional<WorkshopSnapshot> snapshot = Optional.empty();
+    /** The board the snapshot is for: the board the open screen showed when the snapshot came. */
+    private static Optional<GlobalPos> snapshotBoard = Optional.empty();
     private static boolean owner;
+    private static Optional<ItemStack> pick = Optional.empty();
+    private static long pickSince;
 
     private ClientOrderBoard() {
     }
@@ -29,6 +38,28 @@ public final class ClientOrderBoard {
      */
     public static Optional<WorkshopSnapshot> snapshot() {
         return snapshot;
+    }
+
+    /**
+     * @return the board the last snapshot is for, or empty if it came with no board screen open
+     */
+    public static Optional<GlobalPos> snapshotBoard() {
+        return snapshotBoard;
+    }
+
+    /**
+     * Asks the board to open on an item: the recipe button's pick. The board selects the item when the server's snapshot arrives, see
+     * {@link #receive}. Nothing is ordered by it.
+     *
+     * @param item the item to select, a stack of one
+     */
+    public static void request(ItemStack item) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        pick = Optional.of(item.copyWithCount(1));
+        pickSince = level.getGameTime();
     }
 
     /**
@@ -48,8 +79,25 @@ public final class ClientOrderBoard {
         snapshot = received;
         owner = isOwner;
         if (Minecraft.getInstance().screen instanceof OrderBoardScreen screen) {
+            snapshotBoard = Optional.of(screen.board());
             screen.snapshotChanged();
+            takePick().ifPresent(screen::pickFromJei);
+        } else {
+            snapshotBoard = Optional.empty();
         }
+    }
+
+    /**
+     * @return the pending pick, if it was asked recently enough to still belong to this open
+     */
+    private static Optional<ItemStack> takePick() {
+        Optional<ItemStack> taken = pick;
+        pick = Optional.empty();
+        Level level = Minecraft.getInstance().level;
+        if (taken.isEmpty() || level == null || level.getGameTime() - pickSince > PICK_TICKS) {
+            return Optional.empty();
+        }
+        return taken;
     }
 
     /**

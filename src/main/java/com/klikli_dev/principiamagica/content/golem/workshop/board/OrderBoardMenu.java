@@ -71,6 +71,13 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      */
     private final PreviewLimiter previews = new PreviewLimiter();
 
+    /**
+     * @return the board's position, on the client too: the screen names the board its snapshot is for
+     */
+    public BlockPos boardPos() {
+        return this.access.board();
+    }
+
     public OrderBoardMenu(int containerId, BoardAccess access) {
         super(MenuRegistry.ORDER_BOARD.get(), containerId);
         this.access = access;

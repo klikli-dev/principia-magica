@@ -28,6 +28,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.client.Minecraft;
@@ -98,6 +99,13 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
 
     public OrderBoardScreen(OrderBoardMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, WIDTH, HEIGHT);
+    }
+
+    /**
+     * @return the board this screen shows, with its dimension
+     */
+    public GlobalPos board() {
+        return GlobalPos.of(this.minecraft.level.dimension(), this.menu.boardPos());
     }
 
     @Override

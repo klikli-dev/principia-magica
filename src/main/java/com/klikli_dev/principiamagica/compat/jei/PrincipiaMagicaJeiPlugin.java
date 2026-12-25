@@ -38,6 +38,7 @@ import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
@@ -220,6 +221,14 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
             }
         });
         registration.addGhostIngredientHandler(RecipeTabletScreen.class, new RecipeTabletGhostHandler());
+    }
+
+    /**
+     * The order board's button on a recipe, shown only while a bound portable board is held, see {@link OrderBoardRecipeButton}.
+     */
+    @Override
+    public void registerAdvanced(IAdvancedRegistration registration) {
+        registration.addRecipeButtonFactory(new OrderBoardRecipeButton.Factory());
     }
 
     /**
