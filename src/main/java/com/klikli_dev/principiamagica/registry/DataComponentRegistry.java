@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardBinding;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -112,6 +113,14 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_WORKSHOP = DATA_COMPONENTS.registerComponentType("stylus_workshop", builder -> builder
             .persistent(UUIDUtil.CODEC)
             .networkSynchronized(UUIDUtil.STREAM_CODEC)
+    );
+
+    /**
+     * The board a portable order board is bound to, see {@link BoardBinding}. Kept on the item, so it survives a drop and a pickup.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BoardBinding>> ORDER_BOARD_BINDING = DATA_COMPONENTS.registerComponentType("order_board_binding", builder -> builder
+            .persistent(BoardBinding.CODEC)
+            .networkSynchronized(BoardBinding.STREAM_CODEC)
     );
 
     /**

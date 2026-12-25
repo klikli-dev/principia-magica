@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "portable",
+  "show_title_separator": true,
+  "sort_number": 9,
+  "text": "book.principiamagica.principia.golems.order_board.portable.text",
+  "title": "book.principiamagica.principia.golems.order_board.portable.title"
+}

@@ -75,7 +75,13 @@ public final class WorkshopBoardActions {
         /** The standing order changed since the player saw it. Nothing changed. */
         CHANGED,
         /** The standing order's seal is not loaded or not there now. Nothing changed. */
-        UNLOADED
+        UNLOADED,
+        /** The player carries no portable order board bound to this board. Nothing changed. */
+        NOT_CARRIED,
+        /** The player is in another dimension than the board the portable board is bound to. Nothing changed. */
+        OTHER_DIMENSION,
+        /** The board's chunk is not loaded, so the board cannot be used now. Nothing changed. */
+        BOARD_UNLOADED
     }
 
     private WorkshopBoardActions() {
@@ -98,15 +104,30 @@ public final class WorkshopBoardActions {
      * @return the outcome
      */
     public static Outcome apply(ServerPlayer player, BlockPos board, WorkshopAction action) {
+        return apply(player, BoardAccess.atBoard(board), action);
+    }
+
+    /**
+     * Applies an action of the player through the access they have to the board, see {@link BoardAccess}. The access is checked first, on every
+     * action, so a player who stopped carrying the bound item, or went to another dimension, changes nothing.
+     *
+     * @param player the player who asks
+     * @param access how the player reaches the board
+     * @param action the action
+     * @return the outcome
+     */
+    public static Outcome apply(ServerPlayer player, BoardAccess access, WorkshopAction action) {
         if (action.kind() == WorkshopAction.Kind.NONE) {
             return Outcome.NONE;
         }
 
-        if (!inReach(player, board)) {
-            return Outcome.NO_BOARD;
+        Optional<Outcome> refused = access.refusal(player);
+        if (refused.isPresent()) {
+            return refused.get();
         }
 
         ServerLevel level = (ServerLevel) player.level();
+        BlockPos board = access.board();
         Optional<Workshop> found = WorkshopBoards.at(level, board);
         if (found.isEmpty()) {
             return Outcome.NO_WORKSHOP;

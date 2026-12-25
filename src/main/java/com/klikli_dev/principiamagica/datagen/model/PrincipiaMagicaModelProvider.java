@@ -166,6 +166,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
 
         orderBoardBlockState(blockModels, BlockRegistry.ORDER_BOARD.get());
         itemModels.itemModelOutput.accept(ItemRegistry.ORDER_BOARD.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/order_board")));
+        // Until an artist draws its own sprite, the handheld board wears the imprint tablet's model, the closest existing flat item, see the report
+        itemModels.itemModelOutput.accept(ItemRegistry.PORTABLE_ORDER_BOARD.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("item/imprint_tablet")));
         tabletShelfBlockState(blockModels, BlockRegistry.TABLET_SHELF.get());
         itemModels.itemModelOutput.accept(ItemRegistry.TABLET_SHELF.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/tablet_shelf")));
         cofferBlockState(blockModels, BlockRegistry.CLAY_COFFER.get(), "clay_coffer");

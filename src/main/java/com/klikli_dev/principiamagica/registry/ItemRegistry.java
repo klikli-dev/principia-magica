@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.item.ImprintTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.PortableOrderBoardItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
@@ -156,6 +157,12 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> PITCH_LINED_COFFER = ITEMS.registerSimpleBlockItem("pitch_lined_coffer", BlockRegistry.PITCH_LINED_COFFER);
     public static final DeferredItem<BlockItem> GLAZED_COFFER = ITEMS.registerSimpleBlockItem("glazed_coffer", BlockRegistry.GLAZED_COFFER);
     public static final DeferredItem<BlockItem> ORDER_BOARD = ITEMS.registerSimpleBlockItem("order_board", BlockRegistry.ORDER_BOARD);
+
+    /**
+     * The handheld order board: bound to one board of a workshop, it opens that board's screen from the inventory, see {@link PortableOrderBoardItem}.
+     */
+    public static final DeferredItem<PortableOrderBoardItem> PORTABLE_ORDER_BOARD = ITEMS.registerItem("portable_order_board",
+            p -> new PortableOrderBoardItem(p.stacksTo(1)));
     public static final DeferredItem<BlockItem> TABLET_SHELF = ITEMS.registerSimpleBlockItem("tablet_shelf", BlockRegistry.TABLET_SHELF);
 
     public static final DeferredItem<SealItem> CLAY_SEAL = ITEMS.registerItem("clay_seal", p -> new SealItem(BlockRegistry.CLAY_SEAL.get(), SealKind.ITEMS, p));

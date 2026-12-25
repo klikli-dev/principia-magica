@@ -48,7 +48,11 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      */
     public static final int SNAPSHOT_INTERVAL = 10;
 
-    private final BlockPos board;
+    /**
+     * How the player reaches the board, see {@link BoardAccess}: standing at it, or with a bound portable board in the inventory. Every action and
+     * the menu's validity are checked against it.
+     */
+    private final BoardAccess access;
     /**
      * The workshop the menu counts for on the server, or null while nothing is counted: on the client, or with no workshop at the board.
      */
@@ -66,32 +70,49 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      */
     private final PreviewLimiter previews = new PreviewLimiter();
 
-    public OrderBoardMenu(int containerId, BlockPos board) {
+    public OrderBoardMenu(int containerId, BoardAccess access) {
         super(MenuRegistry.ORDER_BOARD.get(), containerId);
-        this.board = board;
+        this.access = access;
     }
 
     /**
-     * Reads the menu from the buffer written by {@link #open}: the board's position.
+     * Reads the menu from the buffer written by {@link #open} or {@link #openCarried}: whether the player carries the board, and the board's position.
+     * On the client the access has no binding; the server checks every action with its own.
      */
     public static OrderBoardMenu fromNetwork(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
-        return new OrderBoardMenu(containerId, buf.readBlockPos());
+        boolean carried = buf.readBoolean();
+        BlockPos board = buf.readBlockPos();
+        return new OrderBoardMenu(containerId, new BoardAccess(carried ? BoardAccess.Source.CARRIED : BoardAccess.Source.AT_BOARD, board, Optional.empty()));
     }
 
     /**
-     * Opens the order board's menu for the player, and sends the player the board as it is.
+     * Opens the order board's menu for the player standing at the board, and sends the player the board as it is.
      */
     public static void open(ServerPlayer player, BlockPos board) {
-        player.openMenu(new Provider(board), buf -> buf.writeBlockPos(board));
+        open(player, BoardAccess.atBoard(board));
+    }
+
+    /**
+     * Opens the order board's menu for a player who carries a portable board bound to it, and sends the player the board as it is.
+     */
+    public static void openCarried(ServerPlayer player, BoardBinding binding) {
+        open(player, BoardAccess.carried(binding));
+    }
+
+    private static void open(ServerPlayer player, BoardAccess access) {
+        player.openMenu(new Provider(access), buf -> {
+            buf.writeBoolean(access.source() == BoardAccess.Source.CARRIED);
+            buf.writeBlockPos(access.board());
+        });
         if (player.containerMenu instanceof OrderBoardMenu menu) {
             menu.sync(player, true);
         }
     }
 
     /**
-     * The menu provider of the board: its menu needs only the position.
+     * The menu provider of the board: its menu needs only the access.
      */
-    private record Provider(BlockPos board) implements MenuProvider {
+    private record Provider(BoardAccess access) implements MenuProvider {
         @Override
         public Component getDisplayName() {
             return Component.translatable("block.principiamagica.order_board");
@@ -99,21 +120,21 @@ public class OrderBoardMenu extends AbstractContainerMenu {
 
         @Override
         public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-            return new OrderBoardMenu(containerId, this.board);
+            return new OrderBoardMenu(containerId, this.access);
         }
     }
 
     public BlockPos board() {
-        return this.board;
+        return this.access.board();
     }
 
     /**
-     * The menu is valid while the board is there and the player stands within reach of it.
+     * The menu is valid while the player may use the board: standing within reach of it, or carrying the bound portable board while the board is
+     * there. Closing follows when the item leaves the inventory or the board goes.
      */
     @Override
     public boolean stillValid(Player player) {
-        return player.level().getBlockEntity(this.board) instanceof OrderBoardBlockEntity
-                && player.distanceToSqr(Vec3.atCenterOf(this.board)) <= WorkshopBoardActions.MAX_DISTANCE_SQR;
+        return player instanceof ServerPlayer serverPlayer && this.access.valid(serverPlayer);
     }
 
     /**
@@ -141,9 +162,9 @@ public class OrderBoardMenu extends AbstractContainerMenu {
             return;
         }
 
-        WorkshopBoardActions.Outcome outcome = WorkshopBoardActions.apply(player, this.board, action);
+        WorkshopBoardActions.Outcome outcome = WorkshopBoardActions.apply(player, this.access, action);
         if (player.level() instanceof ServerLevel level) {
-            WorkshopBoards.at(level, this.board).ifPresent(workshop -> BoardSnapshots.invalidate(workshop.id()));
+            WorkshopBoards.at(level, this.board()).ifPresent(workshop -> BoardSnapshots.invalidate(workshop.id()));
         }
         this.dirty = true;
         if (outcome != WorkshopBoardActions.Outcome.DONE && outcome != WorkshopBoardActions.Outcome.NONE) {
@@ -156,7 +177,7 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      * item and the amount, so the screen can drop it if it asked for something else since.
      */
     public void requestPreview(ServerPlayer player, ItemStack item, int amount) {
-        WorkshopPreview answer = WorkshopPreviews.answer(player, this.board, item, amount, this.previews, player.level().getGameTime());
+        WorkshopPreview answer = WorkshopPreviews.answer(player, this.board(), item, amount, this.previews, player.level().getGameTime());
         Networking.sendTo(player, new MessageWorkshopPreview(item.copyWithCount(1), amount, answer));
     }
 
@@ -199,7 +220,7 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      */
     private void recheck(ServerPlayer player) {
         if (player.level() instanceof ServerLevel level) {
-            WorkshopBoards.at(level, this.board).ifPresent(workshop -> BoardSnapshots.recheckOne(level, workshop));
+            WorkshopBoards.at(level, this.board()).ifPresent(workshop -> BoardSnapshots.recheckOne(level, workshop));
         }
     }
 
@@ -213,7 +234,7 @@ public class OrderBoardMenu extends AbstractContainerMenu {
             return;
         }
 
-        Optional<Workshop> found = WorkshopBoards.at(level, this.board);
+        Optional<Workshop> found = WorkshopBoards.at(level, this.board());
         this.follow(player, found.map(Workshop::id).orElse(null));
 
         Optional<WorkshopSnapshot> snapshot = Optional.empty();

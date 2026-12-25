@@ -141,6 +141,11 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("PPP", "PIP", "PPP"),
                 Map.of('P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS)), 'I', Ingredient.of(Items.IRON_INGOT)));
 
+        // The handheld board: the board's planks and iron, as a ring, so it is gated by the same iron
+        this.shapedIngredients(consumer, ItemRegistry.PORTABLE_ORDER_BOARD.get(),
+                List.of("PIP", "I I", "PIP"),
+                Map.of('P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS)), 'I', Ingredient.of(Items.IRON_INGOT)));
+
         this.shapedIngredients(consumer, ItemRegistry.TABLET_SHELF.get(),
                 List.of("PPP", " P ", "PPP"),
                 Map.of('P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS))));

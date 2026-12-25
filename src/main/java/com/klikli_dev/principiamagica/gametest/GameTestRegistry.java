@@ -1640,6 +1640,27 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_FULL_TARGET =
             TEST_FUNCTIONS.register("state_full_target_waits", () -> WorkshopStateGameTests::fullExplicitTargetWaitsEvenWithRoomElsewhere);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_CLICK_BINDS =
+            TEST_FUNCTIONS.register("portable_click_binds", () -> WorkshopPortableGameTests::clickBindsToBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_OPENS_IN_AIR =
+            TEST_FUNCTIONS.register("portable_opens_in_air", () -> WorkshopPortableGameTests::useInAirOpensBoundBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_UNBOUND_OPENS_NOTHING =
+            TEST_FUNCTIONS.register("portable_unbound_opens_nothing", () -> WorkshopPortableGameTests::unboundUseOpensNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_DROP_CLOSES =
+            TEST_FUNCTIONS.register("portable_drop_closes", () -> WorkshopPortableGameTests::screenClosesWhenItemIsDropped);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_GONE_BOARD_CLEARS =
+            TEST_FUNCTIONS.register("portable_gone_board_clears", () -> WorkshopPortableGameTests::goneBoardClearsBinding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_OTHER_DIMENSION_KEEPS =
+            TEST_FUNCTIONS.register("portable_other_dimension_keeps", () -> WorkshopPortableGameTests::otherDimensionKeepsBinding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_REPLACED_WORKSHOP_CLEARS =
+            TEST_FUNCTIONS.register("portable_replaced_workshop_clears", () -> WorkshopPortableGameTests::replacedWorkshopClearsBinding);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_VIEWER =
             TEST_FUNCTIONS.register("menu_counts_while_open", () -> WorkshopMenuGameTests::menuCountsTheWorkshopWhileOpen);
 
@@ -3742,6 +3763,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ORDER_NO_TARGET, environment, structure, 40, 0);
         registerTest(event, MENU_FOLLOWS_CONNECT, environment, structure, 100, 0);
         registerTest(event, MENU_STOPS_COUNTING_REMOVED, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_CLICK_BINDS, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_OPENS_IN_AIR, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_UNBOUND_OPENS_NOTHING, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_DROP_CLOSES, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_GONE_BOARD_CLEARS, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_OTHER_DIMENSION_KEEPS, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_REPLACED_WORKSHOP_CLEARS, environment, structure, 100, 0);
         registerTest(event, MENU_MOVES_COUNT_TO_REPLACED, environment, structure, 100, 0);
         registerTest(event, VIEWERS_END_ON_CLOSE, environment, structure, 100, 0);
         registerTest(event, VIEWERS_END_ON_REPLACE, environment, structure, 100, 0);

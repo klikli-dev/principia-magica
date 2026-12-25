@@ -406,6 +406,9 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.refused.unloaded", "The seal is not loaded, so it cannot change now.");
         this.add("gui.principiamagica.workshop.board.refused.bad_target", "That container is not linked to this workshop.");
         this.add("gui.principiamagica.workshop.board.refused.no_board", "The board is gone or out of reach.");
+        this.add("gui.principiamagica.workshop.board.refused.not_carried", "The portable board is no longer in your inventory, or is not bound to this board.");
+        this.add("gui.principiamagica.workshop.board.refused.other_dimension", "The board is in another dimension.");
+        this.add("gui.principiamagica.workshop.board.refused.board_unloaded", "The board is not loaded, so it cannot be used now.");
         this.add("gui.principiamagica.workshop.board.refused.no_workshop", "This board has no workshop.");
         this.add("gui.principiamagica.workshop.board.refused.refused", "The server refused that change.");
 
@@ -1206,6 +1209,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.golem.material", "Material: %s");
         this.add("message.principiamagica.golem.destroyed", "Your %s was destroyed at %s, %s, %s.");
         this.add("item.principiamagica.copper_stylus", "Copper Stylus");
+        this.add("item.principiamagica.portable_order_board", "Portable Order Board");
+        this.addTooltip(ItemRegistry.PORTABLE_ORDER_BOARD, "Holds the orders of one order board. Use it in the air to open that board from anywhere in its dimension.");
         this.add("item.principiamagica.scribes_brush", "Scribe's Brush");
         this.add("item.principiamagica.encrusted_relic", "Encrusted Relic");
 
@@ -1309,6 +1314,15 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.order.processing", "A machine is making it");
         this.add("message.principiamagica.workshop.order.machine_stuck", "The machine makes no new output. Check its fuel and its output, or clear its batch.");
         this.add("message.principiamagica.workshop.order.waiting_fuel", "The machine has no fuel. Add fuel to it, or set a fuel target for it.");
+        this.add("message.principiamagica.portable_order_board.bound", "Bound to the order board at %1$s, %2$s, %3$s");
+        this.add("message.principiamagica.portable_order_board.unbound", "Not bound: right-click an order board with it first");
+        this.add("message.principiamagica.portable_order_board.no_workshop", "This board has no workshop yet. Connect a golem to it with a stylus first.");
+        this.add("message.principiamagica.portable_order_board.other_dimension", "The bound board is in another dimension");
+        this.add("message.principiamagica.portable_order_board.board_unloaded", "The bound board is not loaded");
+        this.add("message.principiamagica.portable_order_board.board_gone", "The bound board is gone. The portable board is unbound.");
+        this.add("message.principiamagica.portable_order_board.workshop_gone", "The bound board has no workshop any more. The portable board is unbound.");
+        this.add("tooltip.principiamagica.portable_order_board.unbound", "Not bound to a board. Right-click an order board with it.");
+        this.add("tooltip.principiamagica.portable_order_board.bound", "Board: %1$s, %2$s, %3$s in %4$s");
         this.add("message.principiamagica.workshop.not_in_workshop", "Not part of a workshop");
         this.add("message.principiamagica.workshop.other_dimension", "The board is in another dimension");
         this.add("message.principiamagica.workshop.part_linked", "Part linked to the workshop");

@@ -30,6 +30,7 @@ public class OrderBoardEntry extends PrincipiaEntryProvider {
         this.notebookPage("orders", "The Orders tab lists the open orders in priority order. A waiting order's tooltip lists the items it is missing. Move an order to the top so the golems take it first, or cancel it. Finished orders are listed below the open ones.");
         this.notebookPage("standing", "The Standing tab lists the keep-in-stock targets set on seals. Type a new target in its field and press Enter. Only the workshop's owner can change a target. A container that is not loaded cannot be changed until it loads again.");
         this.notebookPage("settings", "The Settings tab sets where orders are delivered: automatic, or one linked container. It also sets whether orders come before the stock targets. Only the owner changes these. The tab shows the golems loaded, the shelves and the linked containers.");
+        this.notebookPage("portable", "A Portable Order Board is the board in your hand. Right-click the board with it to bind it to that board, then use it in the air to open the board's screen from anywhere in the same dimension, as long as you carry it. A bound board that is gone, or whose workshop is gone, unbinds it.");
     }
 
     @Override
