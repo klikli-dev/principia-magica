@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
@@ -16,11 +17,10 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 /**
- * Gametests of the order messages: a stuck order reports once per state after the state held, a done order reports once and only to the placer, a
+ * Gametests of the order messages: a stuck order reports once per state after the state held, a finished order is queued where it finishes, a
  * cancelled order reports nothing, and the offline digest is summed, bounded and saved.
  */
 public class WorkshopMessageGameTests {
@@ -43,20 +43,20 @@ public class WorkshopMessageGameTests {
     public static void stuckReportsOnceAfterHold(GameTestHelper helper) {
         OrderMessages.Tracker tracker = new OrderMessages.Tracker();
         Order order = order(new UUID(1, 1), Optional.of(PLACER));
-        helper.assertTrue(tracker.observe(0L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM), Set.of()).isEmpty(),
+        helper.assertTrue(tracker.observe(0L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM)).isEmpty(),
                 "A new stuck state does not report at once");
-        helper.assertTrue(tracker.observe(599L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM), Set.of()).isEmpty(),
+        helper.assertTrue(tracker.observe(599L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM)).isEmpty(),
                 "A stuck state does not report before it held for the hold time");
 
-        List<OrderMessages.Event> events = tracker.observe(600L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM), Set.of());
+        List<OrderMessages.Event> events = tracker.observe(600L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM));
         helper.assertTrue(events.size() == 1 && events.get(0).kind() == OrderMessages.Kind.STUCK, "The stuck state reports once it held");
         helper.assertTrue(events.get(0).state() == OrderAccounting.State.NO_GOLEM, "The report names the state");
-        helper.assertTrue(tracker.observe(900L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM), Set.of()).isEmpty(),
+        helper.assertTrue(tracker.observe(900L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM)).isEmpty(),
                 "The same state is not reported again");
 
-        helper.assertTrue(tracker.observe(1000L, WORKSHOP, seen(order, OrderAccounting.State.NO_STORAGE), Set.of()).isEmpty(),
+        helper.assertTrue(tracker.observe(1000L, WORKSHOP, seen(order, OrderAccounting.State.NO_STORAGE)).isEmpty(),
                 "Another stuck state starts its own hold");
-        List<OrderMessages.Event> next = tracker.observe(1600L, WORKSHOP, seen(order, OrderAccounting.State.NO_STORAGE), Set.of());
+        List<OrderMessages.Event> next = tracker.observe(1600L, WORKSHOP, seen(order, OrderAccounting.State.NO_STORAGE));
         helper.assertTrue(next.size() == 1 && next.get(0).state() == OrderAccounting.State.NO_STORAGE,
                 "Each stuck state reports once, when it has held");
         helper.succeed();
@@ -68,34 +68,56 @@ public class WorkshopMessageGameTests {
     public static void passingStateDoesNotReport(GameTestHelper helper) {
         OrderMessages.Tracker tracker = new OrderMessages.Tracker();
         Order order = order(new UUID(1, 2), Optional.of(PLACER));
-        tracker.observe(0L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM), Set.of());
-        tracker.observe(300L, WORKSHOP, seen(order, OrderAccounting.State.WAITING_INGREDIENTS), Set.of());
-        helper.assertTrue(tracker.observe(700L, WORKSHOP, seen(order, OrderAccounting.State.WAITING_INGREDIENTS), Set.of()).isEmpty(),
+        tracker.observe(0L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM));
+        tracker.observe(300L, WORKSHOP, seen(order, OrderAccounting.State.QUEUED));
+        helper.assertTrue(tracker.observe(700L, WORKSHOP, seen(order, OrderAccounting.State.QUEUED)).isEmpty(),
                 "A waiting state is not stuck, and the passed stuck state does not report");
 
-        tracker.observe(800L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM), Set.of());
-        helper.assertTrue(tracker.observe(1200L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM), Set.of()).isEmpty(),
+        tracker.observe(800L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM));
+        helper.assertTrue(tracker.observe(1200L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM)).isEmpty(),
                 "A state that came back starts its hold again, so it is not reported after 400 ticks");
-        helper.assertTrue(tracker.observe(1400L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM), Set.of()).size() == 1,
+        helper.assertTrue(tracker.observe(1400L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM)).size() == 1,
                 "It reports once it held for the hold time after coming back");
         helper.succeed();
     }
 
     /**
-     * A finished order reports as done once, and a cancelled order, which leaves without finishing, reports nothing.
+     * An order that leaves the open list without finishing, which is a cancel, reports nothing and is no longer tracked.
      */
-    public static void doneReportsOnceCancelledIsSilent(GameTestHelper helper) {
+    public static void cancelledOrderIsSilent(GameTestHelper helper) {
         OrderMessages.Tracker tracker = new OrderMessages.Tracker();
-        Order done = order(new UUID(1, 3), Optional.of(PLACER));
         Order cancelled = order(new UUID(1, 4), Optional.of(PLACER));
-        List<OrderMessages.Seen> both = List.of(new OrderMessages.Seen(done, OrderAccounting.State.IN_PROGRESS),
-                new OrderMessages.Seen(cancelled, OrderAccounting.State.IN_PROGRESS));
-        tracker.observe(0L, WORKSHOP, both, Set.of());
+        tracker.observe(0L, WORKSHOP, seen(cancelled, OrderAccounting.State.NO_GOLEM));
+        helper.assertTrue(tracker.observe(700L, WORKSHOP, List.of()).isEmpty(), "A cancelled order reports nothing");
+        helper.assertTrue(tracker.tracked(WORKSHOP) == 0, "A cancelled order is no longer tracked");
+        helper.succeed();
+    }
 
-        List<OrderMessages.Event> events = tracker.observe(100L, WORKSHOP, List.of(), Set.of(done.id()));
-        helper.assertTrue(events.size() == 1 && events.get(0).kind() == OrderMessages.Kind.DONE, "A finished order reports as done");
-        helper.assertTrue(tracker.observe(200L, WORKSHOP, List.of(), Set.of(done.id())).isEmpty(), "A done order reports once");
-        helper.assertTrue(tracker.tracked(WORKSHOP) == 0, "A gone order is no longer tracked");
+    /**
+     * An order is queued as done where it becomes finished in the workshop, so a finish between two checks is not missed, and the queue is handed out
+     * once. A load does not queue the finished orders it already holds.
+     */
+    public static void finishedOrderIsQueuedWhereItFinishes(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        Workshops data = Workshops.of(scene.level());
+        UUID id = scene.workshop().id();
+        data.drainFinished();
+
+        Order order = order(new UUID(14, 1), Optional.of(PLACER));
+        Workshop open = data.get(id).orElseThrow().withOrders(List.of(order));
+        data.put(open);
+        helper.assertTrue(data.drainFinished().isEmpty(), "An order that is only placed is not done");
+
+        data.put(open.updateOrder(order.withDelivered(4)));
+        List<Workshops.Finished> done = data.drainFinished();
+        helper.assertTrue(done.size() == 1 && done.get(0).order().id().equals(order.id()) && done.get(0).workshop().equals(id),
+                "A finished order is queued where it finishes");
+        helper.assertTrue(data.drainFinished().isEmpty(), "A queued finish is handed out once");
+
+        Tag saved = Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        Workshops loaded = Workshops.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        helper.assertTrue(loaded.drainFinished().isEmpty(), "A load does not queue the orders it already holds as done");
+        data.put(open);
         helper.succeed();
     }
 
@@ -107,13 +129,11 @@ public class WorkshopMessageGameTests {
         Order mine = order(new UUID(1, 5), Optional.of(PLACER));
         Order theirs = order(new UUID(1, 6), Optional.of(OTHER));
         Order nobodys = order(new UUID(1, 7), Optional.empty());
-        tracker.observe(0L, WORKSHOP, List.of(new OrderMessages.Seen(mine, OrderAccounting.State.NO_GOLEM),
+        List<OrderMessages.Seen> open = List.of(new OrderMessages.Seen(mine, OrderAccounting.State.NO_GOLEM),
                 new OrderMessages.Seen(theirs, OrderAccounting.State.NO_GOLEM),
-                new OrderMessages.Seen(nobodys, OrderAccounting.State.NO_GOLEM)), Set.of());
-        List<OrderMessages.Event> events = tracker.observe(600L, WORKSHOP, List.of(
-                new OrderMessages.Seen(mine, OrderAccounting.State.NO_GOLEM),
-                new OrderMessages.Seen(theirs, OrderAccounting.State.NO_GOLEM),
-                new OrderMessages.Seen(nobodys, OrderAccounting.State.NO_GOLEM)), Set.of());
+                new OrderMessages.Seen(nobodys, OrderAccounting.State.NO_GOLEM));
+        tracker.observe(0L, WORKSHOP, open);
+        List<OrderMessages.Event> events = tracker.observe(600L, WORKSHOP, open);
 
         helper.assertTrue(events.size() == 2, "Each placed order reports, and an order nobody placed does not");
         helper.assertTrue(events.stream().anyMatch(event -> event.placer().equals(PLACER) && event.order().equals(mine.id())),

@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.function.UnaryOperator;
 
 /**
@@ -241,6 +242,9 @@ public class Workshops extends SavedData {
     public void put(Workshop workshop) {
         Workshop previous = this.workshops.put(workshop.id(), workshop);
         if (!workshop.equals(previous)) {
+            if (previous != null) {
+                this.queueFinished(previous, workshop);
+            }
             // The index of parts only depends on the parts and the board's dimension: a delivery or an order does not rebuild it
             if (previous == null || !previous.parts().equals(workshop.parts()) || !previous.board().equals(workshop.board())) {
                 this.rebuildLinkedParts();
@@ -248,6 +252,49 @@ public class Workshops extends SavedData {
             this.setDirty();
             this.notifyWorkshop(workshop.id());
         }
+    }
+
+    /**
+     * An order that became finished, queued for its placer to be told, see {@link OrderMessages}. Transient: a load does not queue, so an order finished
+     * before a restart is not told again.
+     *
+     * @param workshop the workshop
+     * @param order    the order, as it finished
+     */
+    public record Finished(UUID workshop, Order order) {
+    }
+
+    /**
+     * The most finished orders kept waiting to be told. Bounds the queue; the oldest is dropped first.
+     */
+    public static final int MAX_PENDING_FINISHED = 256;
+
+    private final List<Finished> finishedOrders = new ArrayList<>();
+
+    /**
+     * Queues the orders of the workshop that are finished now but were not finished before the change. Placed by nobody, an order is not queued.
+     */
+    private void queueFinished(Workshop previous, Workshop workshop) {
+        Set<UUID> before = previous.finished().stream().map(Order::id).collect(Collectors.toUnmodifiableSet());
+        for (Order order : workshop.finished()) {
+            if (before.contains(order.id()) || order.placedBy().isEmpty()) {
+                continue;
+            }
+
+            if (this.finishedOrders.size() >= MAX_PENDING_FINISHED) {
+                this.finishedOrders.removeFirst();
+            }
+            this.finishedOrders.add(new Finished(workshop.id(), order));
+        }
+    }
+
+    /**
+     * @return the orders that finished since the last call, in the order they finished, and forgets them: each is handed out once
+     */
+    public List<Finished> drainFinished() {
+        List<Finished> drained = List.copyOf(this.finishedOrders);
+        this.finishedOrders.clear();
+        return drained;
     }
 
     /**

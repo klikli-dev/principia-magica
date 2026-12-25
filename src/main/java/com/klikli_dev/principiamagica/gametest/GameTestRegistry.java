@@ -1664,8 +1664,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PASSING_STATE =
             TEST_FUNCTIONS.register("message_passing_state", () -> WorkshopMessageGameTests::passingStateDoesNotReport);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DONE_ONCE =
-            TEST_FUNCTIONS.register("message_done_once", () -> WorkshopMessageGameTests::doneReportsOnceCancelledIsSilent);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_CANCEL_SILENT =
+            TEST_FUNCTIONS.register("message_cancel_silent", () -> WorkshopMessageGameTests::cancelledOrderIsSilent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_FINISH_QUEUED =
+            TEST_FUNCTIONS.register("message_finish_queued", () -> WorkshopMessageGameTests::finishedOrderIsQueuedWhereItFinishes);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PLACER_ONLY =
             TEST_FUNCTIONS.register("message_placer_only", () -> WorkshopMessageGameTests::messageGoesOnlyToPlacer);
@@ -3859,7 +3862,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PORTABLE_GROUND_PLAIN, environment, structure, 100, 0);
         registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
         registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
-        registerTest(event, MSG_DONE_ONCE, environment, structure, 100, 0);
+        registerTest(event, MSG_CANCEL_SILENT, environment, structure, 100, 0);
+        registerTest(event, MSG_FINISH_QUEUED, environment, structure, 100, 0);
         registerTest(event, MSG_PLACER_ONLY, environment, structure, 100, 0);
         registerTest(event, MSG_DIGEST_BOUNDED, environment, structure, 100, 0);
         registerTest(event, MSG_DIGEST_SAVED, environment, structure, 100, 0);

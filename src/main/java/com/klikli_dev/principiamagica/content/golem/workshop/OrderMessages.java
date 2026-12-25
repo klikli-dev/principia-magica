@@ -113,16 +113,16 @@ public final class OrderMessages {
         private final Map<UUID, Map<UUID, Track>> tracks = new HashMap<>();
 
         /**
-         * Observes one workshop: its open orders in their states now, and the ids of its finished orders. An order that was open and is no longer open
-         * is done if it is in the finished ids, and gone (cancelled) otherwise. A stuck order reports once its state held for {@link #HOLD_TICKS}.
+         * Observes one workshop: its open orders in their states now. A stuck order reports once its state held for {@link #HOLD_TICKS}. An order that
+         * leaves the open list is forgotten here: a finished one is reported where it finishes, see {@link Workshops#drainFinished}, so only a cancel is
+         * left to notice, and that is silent.
          *
          * @param now      the game time
          * @param workshop the workshop
          * @param open     its open orders that were placed by a player, with their states
-         * @param finished the ids of its finished orders
          * @return the messages to send, in order
          */
-        public List<Event> observe(long now, UUID workshop, List<Seen> open, Set<UUID> finished) {
+        public List<Event> observe(long now, UUID workshop, List<Seen> open) {
             Map<UUID, Track> known = this.tracks.computeIfAbsent(workshop, id -> new HashMap<>());
             List<Event> events = new ArrayList<>();
             Set<UUID> stillOpen = new HashSet<>();
@@ -145,16 +145,7 @@ public final class OrderMessages {
                 known.put(order.id(), track);
             }
 
-            for (UUID order : new ArrayList<>(known.keySet())) {
-                if (stillOpen.contains(order)) {
-                    continue;
-                }
-
-                Track track = known.remove(order);
-                if (finished.contains(order)) {
-                    events.add(new Event(Kind.DONE, track.placer(), order, track.result(), track.amount(), OrderAccounting.State.FINISHED));
-                }
-            }
+            known.keySet().retainAll(stillOpen);
             return events;
         }
 
@@ -182,7 +173,17 @@ public final class OrderMessages {
      */
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        if (!Config.ORDER_MESSAGES.get() || server.getTickCount() % CHECK_TICKS != 0) {
+        boolean enabled = Config.ORDER_MESSAGES.get();
+        // A finished order is told at once, every tick, from the queue the workshop filled where it finished
+        for (Workshops.Finished finished : Workshops.of(server.overworld()).drainFinished()) {
+            if (enabled) {
+                Order order = finished.order();
+                deliver(server, new Event(Kind.DONE, order.placedBy().orElseThrow(), order.id(), order.result(), order.amount(),
+                        OrderAccounting.State.FINISHED));
+            }
+        }
+
+        if (!enabled || server.getTickCount() % CHECK_TICKS != 0) {
             return;
         }
 
@@ -198,8 +199,7 @@ public final class OrderMessages {
             WorkshopLookups lookups = new WorkshopLookups(level);
             List<Seen> open = workshop.orders().stream().limit(WorkshopSnapshot.MAX_ACTIVE)
                     .map(order -> new Seen(order, OrderAccounting.stateOf(lookups, workshop, order))).toList();
-            Set<UUID> finished = workshop.finished().stream().map(Order::id).collect(Collectors.toUnmodifiableSet());
-            for (Event message : TRACKER.observe(level.getGameTime(), workshop.id(), open, finished)) {
+            for (Event message : TRACKER.observe(level.getGameTime(), workshop.id(), open)) {
                 deliver(server, message);
             }
         }
