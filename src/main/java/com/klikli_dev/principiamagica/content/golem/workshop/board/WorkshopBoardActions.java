@@ -71,6 +71,8 @@ public final class WorkshopBoardActions {
         REFUSED,
         /** No tablet of the workshop makes the item. Nothing changed. */
         NO_RECIPE,
+        /** The workshop is asleep and does not know yet what it makes: go near it, then order. Nothing changed. */
+        ASLEEP,
         /** The workshop keeps as many orders as it can. Nothing changed. */
         FULL,
         /** The container is not a linked container of the workshop. Nothing changed. */
@@ -205,6 +207,7 @@ public final class WorkshopBoardActions {
             case NO_WORKSHOP -> Outcome.NO_WORKSHOP;
             case FULL -> Outcome.FULL;
             case NO_RECIPE -> Outcome.NO_RECIPE;
+            case ASLEEP -> Outcome.ASLEEP;
             case BAD_TARGET -> Outcome.BAD_TARGET;
         };
     }

@@ -240,7 +240,7 @@ public class WorkshopAsleepGameTests {
         helper.assertTrue(WorkshopBoardActions.apply(scene.owner(), carried, WorkshopAction.placeOrder(new ItemStack(Items.TORCH), 4, Optional.empty()))
                 == WorkshopBoardActions.Outcome.DONE, "An order for a cached craftable is accepted while asleep");
         helper.assertTrue(WorkshopBoardActions.apply(scene.owner(), carried, WorkshopAction.placeOrder(new ItemStack(Items.DIRT), 1, Optional.empty()))
-                == WorkshopBoardActions.Outcome.NO_RECIPE, "A craftable that was never counted is still refused while asleep");
+                == WorkshopBoardActions.Outcome.ASLEEP, "A craftable that was never counted is refused while asleep, and the refusal says it is the sleep");
 
         List<WorkshopOrders.Active> active = WorkshopOrders.active(level, Workshops.of(level).get(id).orElseThrow());
         helper.assertTrue(active.size() == 2, "Both orders are open while asleep");

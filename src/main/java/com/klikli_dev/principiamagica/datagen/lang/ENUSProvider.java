@@ -406,6 +406,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.refused.changed", "The target changed. Showing the new amount.");
         this.add("gui.principiamagica.workshop.board.refused.full", "Too many orders. Finish one first.");
         this.add("gui.principiamagica.workshop.board.refused.no_recipe", "No recipe tablet of this workshop makes that item.");
+        this.add("gui.principiamagica.workshop.board.refused.asleep", "The workshop is asleep and does not know yet what it makes. Go near it, then order.");
         this.add("gui.principiamagica.workshop.board.refused.unloaded", "Its seal or machine is not loaded.");
         this.add("gui.principiamagica.workshop.board.refused.bad_target", "That container is not linked to this workshop.");
         this.add("gui.principiamagica.workshop.board.refused.no_board", "The board is gone or out of reach.");

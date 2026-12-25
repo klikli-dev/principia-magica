@@ -40,6 +40,8 @@ public final class WorkshopOrders {
         FULL,
         /** No tablet of the workshop, neither a loaded golem's nor a shelf's, makes the item. */
         NO_RECIPE,
+        /** The workshop is asleep and has no counted recipe for the item: what it makes is known again when it is near. Nothing was placed. */
+        ASLEEP,
         /** The target is not a linked container of the workshop. Nothing was placed. */
         BAD_TARGET
     }
@@ -108,7 +110,8 @@ public final class WorkshopOrders {
                     .map(entry -> OptionalInt.of(entry.perCraft())).orElse(OptionalInt.empty());
         }
         if (perCraft.isEmpty()) {
-            return new Placement(PlaceResult.NO_RECIPE, Optional.empty());
+            // Asleep, nothing counted says it makes the item: the reason is the sleep, not a missing recipe
+            return new Placement(WorkshopSleep.asleep(level, found.get()) ? PlaceResult.ASLEEP : PlaceResult.NO_RECIPE, Optional.empty());
         }
 
         Order order = new Order(UUID.randomUUID(), result, amountFor(requested, perCraft.getAsInt()), 0, target, placedBy, level.getGameTime(),
