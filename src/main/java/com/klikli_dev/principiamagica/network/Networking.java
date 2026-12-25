@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.network.messages.MessageResizeCorner;
 import com.klikli_dev.principiamagica.network.messages.MessageScarabFeedback;
 import com.klikli_dev.principiamagica.network.messages.MessageSealAction;
 import com.klikli_dev.principiamagica.network.messages.MessageSealConfig;
+import com.klikli_dev.principiamagica.network.messages.MessageMachineTabletAction;
 import com.klikli_dev.principiamagica.network.messages.MessageTabletAction;
 import com.klikli_dev.principiamagica.network.messages.MessageSetGolemMode;
 import com.klikli_dev.principiamagica.network.messages.MessageSetJobOption;
@@ -69,6 +70,7 @@ public class Networking {
         registrar.playToServer(MessageCycleScarabTarget.TYPE, MessageCycleScarabTarget.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageSealAction.TYPE, MessageSealAction.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageTabletAction.TYPE, MessageTabletAction.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageMachineTabletAction.TYPE, MessageMachineTabletAction.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSealConfig.TYPE, MessageSealConfig.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageWorkshopAction.TYPE, MessageWorkshopAction.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageWorkshopPreviewRequest.TYPE, MessageWorkshopPreviewRequest.STREAM_CODEC, MessageHandler::handle);

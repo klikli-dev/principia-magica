@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.item;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipes;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * The menu of a Recipe Tablet's pattern, for a tablet in the player's inventory. The grid is not a set of slots: the pattern is the tablet's own
@@ -171,7 +173,7 @@ public class RecipeTabletMenu extends AbstractContainerMenu {
      * does nothing.
      */
     public void apply(ServerPlayer player, TabletAction action) {
-        if (!this.stillValid(player) || !hasStylus(this.inventory)) {
+        if (!this.stillValid(player) || !hasStylus(this.inventory) || !(player.level() instanceof ServerLevel level)) {
             return;
         }
 
@@ -189,28 +191,59 @@ public class RecipeTabletMenu extends AbstractContainerMenu {
             }
         }
 
-        this.write(player, pattern);
-    }
-
-    /**
-     * Writes the pattern to one tablet of the slot's stack. A blank pattern removes the recipe component, so the tablet is blank again and stacks
-     * with the other blank tablets. The recipe key and result come from the pattern, see {@link TabletRecipes#resolve}.
-     */
-    private void write(ServerPlayer player, List<ItemStack> pattern) {
-        if (!(player.level() instanceof ServerLevel level)) {
+        // A tablet holding a machine form shows a blank pattern: a blank edit must not take the machine form away
+        boolean blank = pattern.stream().allMatch(ItemStack::isEmpty);
+        if (blank && RecipeTabletItem.machineOf(this.tablet()).isPresent()) {
             return;
         }
 
-        // The bound slot keeps one tablet, which is the one written. The rest of a stack leaves the slot first, so every later edit goes to the
-        // same tablet, and it is written in place before the rest comes back, so the rest cannot merge into it while it is written.
+        TabletRecipe written = blank ? null : TabletRecipes.resolve(level, new TabletRecipe(pattern, Optional.empty(), ItemStack.EMPTY));
+        this.write(player, held -> {
+            // A tablet holds one form: the crafting pattern takes the place of the machine form
+            held.remove(DataComponentRegistry.RECIPE_MACHINE.get());
+            if (written == null) {
+                held.remove(DataComponentRegistry.RECIPE_TABLET.get());
+            } else {
+                held.set(DataComponentRegistry.RECIPE_TABLET.get(), written);
+            }
+        });
+    }
+
+    /**
+     * Applies an edit of the machine form from the screen. Server side only. The edit is refused without a Stylus, once the tablet is gone from its
+     * slot, or if the edit is not valid, see {@link MachineTabletEdits}; a refused edit writes nothing. The machine form takes the place of the crafting
+     * form on the tablet.
+     */
+    public void applyMachine(ServerPlayer player, MachineTabletAction action) {
+        if (!this.stillValid(player) || !hasStylus(this.inventory) || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        Optional<MachineRecipe> current = RecipeTabletItem.machineOf(this.tablet());
+        Optional<MachineRecipe> next = MachineTabletEdits.apply(level, current, action);
+        if (next.equals(current)) {
+            return;
+        }
+
+        this.write(player, held -> {
+            held.remove(DataComponentRegistry.RECIPE_TABLET.get());
+            if (next.isPresent()) {
+                held.set(DataComponentRegistry.RECIPE_MACHINE.get(), next.get());
+            } else {
+                held.remove(DataComponentRegistry.RECIPE_MACHINE.get());
+            }
+        });
+    }
+
+    /**
+     * Writes the change to one tablet of the slot's stack. A stack keeps its other tablets: they leave the slot first, the one tablet is changed in
+     * place, and the rest comes back to the player (or is dropped at the player when the inventory is full), so nothing is lost and the rest cannot
+     * merge into the changed tablet.
+     */
+    private void write(ServerPlayer player, Consumer<ItemStack> change) {
         ItemStack held = this.inventory.getItem(this.slot);
         ItemStack rest = held.getCount() > 1 ? held.split(held.getCount() - 1) : ItemStack.EMPTY;
-        if (pattern.stream().allMatch(ItemStack::isEmpty)) {
-            held.remove(DataComponentRegistry.RECIPE_TABLET.get());
-        } else {
-            TabletRecipe written = TabletRecipes.resolve(level, new TabletRecipe(pattern, Optional.empty(), ItemStack.EMPTY));
-            held.set(DataComponentRegistry.RECIPE_TABLET.get(), written);
-        }
+        change.accept(held);
 
         if (!rest.isEmpty()) {
             this.inventory.add(rest);

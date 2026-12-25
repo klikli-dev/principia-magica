@@ -1754,6 +1754,28 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_recipe_extremes", () -> MachineRecipeGameTests::extremesEncodeAndLoad);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_NETWORK_VALUES =
             TEST_FUNCTIONS.register("machine_recipe_network_values", () -> MachineRecipeGameTests::networkValuesAreRefusedWhenUsed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_FORM_BUILT =
+            TEST_FUNCTIONS.register("machine_tablet_form_built", () -> MachineTabletGameTests::machineFormIsBuiltFromEdits);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_BAD_VALUES =
+            TEST_FUNCTIONS.register("machine_tablet_bad_values", () -> MachineTabletGameTests::badMachineValuesAreRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_NEEDS_STYLUS =
+            TEST_FUNCTIONS.register("machine_tablet_needs_stylus", () -> MachineTabletGameTests::machineEditNeedsStylus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_DRAFT_KEPT =
+            TEST_FUNCTIONS.register("machine_tablet_draft_kept", () -> MachineTabletGameTests::draftWithoutInputsIsKept);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_VANILLA_FILL =
+            TEST_FUNCTIONS.register("machine_tablet_vanilla_fill", () -> MachineTabletGameTests::vanillaOutputFillsOnlyWhenEmpty);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_TIE_DROPS =
+            TEST_FUNCTIONS.register("machine_tablet_tie_drops", () -> MachineTabletGameTests::changingTheMachineDropsTheTie);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_ONE_FORM =
+            TEST_FUNCTIONS.register("machine_tablet_one_form", () -> MachineTabletGameTests::aTabletHoldsOneForm);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_CLEAR =
+            TEST_FUNCTIONS.register("machine_tablet_clear", () -> MachineTabletGameTests::clearingTheMachineFormBlanksTheTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_REFUSED_CURRENT =
+            TEST_FUNCTIONS.register("machine_tablet_refused_current", () -> MachineTabletGameTests::editsReturnTheCurrentFormWhenRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_PROBLEM_WORDS =
+            TEST_FUNCTIONS.register("machine_tablet_problem_words", () -> MachineTabletGameTests::everyProblemHasItsWords);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_BLOCK_ITEM =
+            TEST_FUNCTIONS.register("machine_tablet_block_item", () -> MachineTabletGameTests::blockItemNamesItsBlock);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_EXTREMES =
             TEST_FUNCTIONS.register("batch_extremes", () -> WorkshopBatchGameTests::batchExtremesSaveAndClamp);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_NOTHING_SELECTED =
@@ -3606,6 +3628,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_SHELF_HOLDS_TABLET, environment, structure, 40, 0);
         registerTest(event, MACHINE_RECIPE_EXTREMES, environment, structure, 40, 0);
         registerTest(event, MACHINE_RECIPE_NETWORK_VALUES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_FORM_BUILT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_BAD_VALUES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_NEEDS_STYLUS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_DRAFT_KEPT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_VANILLA_FILL, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_TIE_DROPS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_ONE_FORM, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_CLEAR, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_REFUSED_CURRENT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_PROBLEM_WORDS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_BLOCK_ITEM, environment, structure, 40, 0);
         registerTest(event, BATCH_EXTREMES, environment, structure, 40, 0);
         registerTest(event, MARK_NOTHING_SELECTED, environment, structure, 40, 0);
         registerTest(event, MARK_LINKED_IS_CLICK, environment, structure, 40, 0);
