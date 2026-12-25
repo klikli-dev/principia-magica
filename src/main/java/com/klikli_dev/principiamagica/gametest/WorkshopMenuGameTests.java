@@ -189,6 +189,24 @@ public class WorkshopMenuGameTests {
     }
 
     /**
+     * An order to the player is marked in its row, and an ordinary order is not: the row carries the order's flag to the board.
+     */
+    public static void rowsMarkOrdersToPlayer(GameTestHelper helper) {
+        Setup setup = setup(helper);
+        WorkshopOrders.place(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+        WorkshopOrders.PlaceResult toPlayer = WorkshopOrders.placeToPlayer(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 2,
+                setup.owner().getUUID()).result();
+        helper.assertTrue(toPlayer == WorkshopOrders.PlaceResult.PLACED, "The order to the player is placed, it was " + toPlayer);
+
+        List<WorkshopSnapshot.OrderRow> rows = BoardSnapshots.rebuild(setup.level(), saved(setup)).snapshot().active();
+        helper.assertTrue(rows.size() == 2, "Both orders are listed, there are " + rows.size());
+        helper.assertTrue(rows.stream().filter(WorkshopSnapshot.OrderRow::toPlayer).count() == 1,
+                "Exactly one row is an order to the player");
+        helper.assertTrue(rows.get(0).toPlayer() == false && rows.get(1).toPlayer(), "The order to the player is the second row, and only it is marked");
+        helper.succeed();
+    }
+
+    /**
      * Two lists of order rows show the same orders: the same ids, the same item and count, and the same amounts, target, state and missing items.
      * The items are compared as the board compares them, by item and components, not by the stack's full equality.
      */

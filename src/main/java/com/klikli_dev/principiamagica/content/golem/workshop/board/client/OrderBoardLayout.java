@@ -165,11 +165,23 @@ public final class OrderBoardLayout {
     }
 
     /**
-     * The state of an order in its row: what it does, or that it is finished. It is cut to the width left by the name and the two buttons.
+     * The width of the mark of an order to the player, see {@link #orderMark}.
+     */
+    public static final int MARK_WIDTH = 24;
+
+    /**
+     * The state of an order in its row: what it does, or that it is finished. It is cut to the width left by the name, the mark and the two buttons.
      */
     public static Box orderState(int rowWidth) {
         int left = orderName().right() + 2;
-        return new Box(left, ROW_TEXT_Y, rowWidth - left - 2 * SLOT - 2, TEXT_HEIGHT);
+        return new Box(left, ROW_TEXT_Y, rowWidth - left - 2 * SLOT - 2 - MARK_WIDTH - 2, TEXT_HEIGHT);
+    }
+
+    /**
+     * The mark of an order to the player: a short "You" at the row's right, left of the buttons.
+     */
+    public static Box orderMark(int rowWidth) {
+        return new Box(rowWidth - 2 * SLOT - 2 - MARK_WIDTH, ROW_TEXT_Y, MARK_WIDTH, TEXT_HEIGHT);
     }
 
     /**

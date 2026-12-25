@@ -509,6 +509,8 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.preview.ingredient", "%1$s: %2$s in stock, %3$s needed");
         this.add("gui.principiamagica.workshop.board.preview.ingredient.missing", "%1$s: %2$s free, %3$s needed, %4$s missing");
         this.add("gui.principiamagica.workshop.board.orders.missing", "Missing: %1$s x%2$s");
+        this.add("gui.principiamagica.workshop.board.orders.mark.player", "You");
+        this.add("gui.principiamagica.workshop.board.orders.mark.player.tooltip", "This order's items go to you, not to a chest.");
         this.add("gui.principiamagica.workshop.board.orders.cancel", "Cancel the order");
         this.add("gui.principiamagica.workshop.board.orders.move_top", "Move to the top: the golems take it first");
         this.add("gui.principiamagica.workshop.board.standing.none", "No keep-in-stock targets. Set one on a seal in the storage.");

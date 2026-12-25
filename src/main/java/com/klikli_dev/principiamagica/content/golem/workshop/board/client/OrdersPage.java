@@ -82,6 +82,13 @@ final class OrdersPage extends BoardPage {
         Component label = Component.translatable(open ? shortKey(order.state()) : "gui.principiamagica.workshop.board.orders.short.finished");
         this.text(OrderBoardLayout.at(OrderBoardLayout.orderState(width), y), label, this.tooltip(order, full));
 
+        // an order to the player says so in the row, the tooltip says what it means
+        if (order.toPlayer()) {
+            Component you = Component.translatable("gui.principiamagica.workshop.board.orders.mark.player");
+            this.text(OrderBoardLayout.at(OrderBoardLayout.orderMark(width), y), you,
+                    Component.translatable("gui.principiamagica.workshop.board.orders.mark.player.tooltip"));
+        }
+
         if (open) {
             OrderBoardLayout.Box cancel = OrderBoardLayout.orderCancel(width);
             this.iconButton(cancel.x(), y + cancel.y(), "icon_cancel", Component.translatable("gui.principiamagica.workshop.board.orders.cancel"),

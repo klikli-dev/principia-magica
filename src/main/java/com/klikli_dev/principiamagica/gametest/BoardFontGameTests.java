@@ -60,6 +60,7 @@ public class BoardFontGameTests {
         int list = OrderBoardLayout.LIST.width();
         int orderName = OrderBoardLayout.orderName().width();
         int orderState = OrderBoardLayout.orderState(list).width();
+        int orderMark = OrderBoardLayout.orderMark(list).width();
         int standingStock = OrderBoardLayout.standingStock().width();
         int settingsRow = OrderBoardLayout.settingsRow(0).width();
         int half = settingsRow / 2 - 2;
@@ -128,6 +129,7 @@ public class BoardFontGameTests {
                 // Orders: the none hint, and a row's name and state
                 new Check("gui.principiamagica.workshop.board.orders.none", List.of(), list, 2, "orders: none hint"),
                 new Check("gui.principiamagica.workshop.board.orders.row", List.of("Golden Apple", "12", "64"), orderName, 1, "orders: row name"),
+                new Check("gui.principiamagica.workshop.board.orders.mark.player", List.of(), orderMark, 1, "orders: to player mark"),
                 // every state's short label is drawn in the state box, on one line; the full sentence is in the tooltip
                 new Check("gui.principiamagica.workshop.board.orders.short.finished", List.of(), orderState, 1, "orders: finished label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.in_progress", List.of(), orderState, 1, "orders: crafting label"),

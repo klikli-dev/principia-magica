@@ -173,7 +173,7 @@ public final class BoardSnapshots {
         List<OrderRow> rows = new ArrayList<>(open.size());
         for (Order order : open) {
             Known known = memory.known.get(order.id());
-            rows.add(new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(), known.state(), known.missing()));
+            rows.add(new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(), known.state(), known.missing(), order.toPlayer()));
         }
         return List.copyOf(rows);
     }

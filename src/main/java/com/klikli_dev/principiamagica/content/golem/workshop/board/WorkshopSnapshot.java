@@ -230,7 +230,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param missing   the ingredients that are missing, each as a stack of the missing count
      */
     public record OrderRow(UUID id, ItemStack result, int amount, int delivered, Optional<BlockPos> target, OrderAccounting.State state,
-                           List<ItemStack> missing) {
+                           List<ItemStack> missing, boolean toPlayer) {
         public static final StreamCodec<RegistryFriendlyByteBuf, OrderRow> STREAM_CODEC = StreamCodec.composite(
                 UUIDUtil.STREAM_CODEC, OrderRow::id,
                 ItemStack.OPTIONAL_STREAM_CODEC, OrderRow::result,
@@ -239,6 +239,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
                 ByteBufCodecs.optional(BlockPos.STREAM_CODEC), OrderRow::target,
                 OrderAccounting.State.STREAM_CODEC, OrderRow::state,
                 ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()), OrderRow::missing,
+                ByteBufCodecs.BOOL, OrderRow::toPlayer,
                 OrderRow::new);
     }
 
@@ -315,7 +316,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
 
         List<OrderRow> finished = workshop.finished().stream().limit(MAX_FINISHED)
                 .map(order -> new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(),
-                        OrderAccounting.State.FINISHED, List.of()))
+                        OrderAccounting.State.FINISHED, List.of(), order.toPlayer()))
                 .toList();
 
         List<CraftRow> craftables;
