@@ -1722,7 +1722,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("to_player_saves_and_loads", () -> WorkshopToPlayerGameTests::toPlayerOrderSavesAndLoads);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_NOT_CRAFTED =
-            TEST_FUNCTIONS.register("to_player_not_crafted_into_container", () -> WorkshopToPlayerGameTests::toPlayerOrderIsNotCraftedIntoAContainer);
+            TEST_FUNCTIONS.register("to_player_not_crafted_into_container", () -> WorkshopToPlayerGameTests::toPlayerOrderIsCraftedIntoTheRecord);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
             TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerPlayerAndWorkshop);
@@ -3925,7 +3925,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, TO_PLAYER_NAMES_PLAYER, environment, structure, 100, 0);
         registerTest(event, TO_PLAYER_FLAG_NEEDS_PLAYER, environment, structure, 100, 0);
         registerTest(event, TO_PLAYER_SAVES, environment, structure, 100, 0);
-        registerTest(event, TO_PLAYER_NOT_CRAFTED, environment, structure, 400, 0);
+        registerTest(event, TO_PLAYER_NOT_CRAFTED, environment, structure, 500, 0);
         registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
         registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);

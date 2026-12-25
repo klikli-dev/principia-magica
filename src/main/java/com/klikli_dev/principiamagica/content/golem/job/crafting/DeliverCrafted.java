@@ -72,6 +72,11 @@ public class DeliverCrafted extends MoveToAndInteract {
             return Optional.empty();
         }
 
+        // An order to the player goes to its record at the delivery place, which needs no room: the place is walked to, the record takes the results
+        if (CraftPlanning.toRecord(level, golem, run.purpose())) {
+            return CraftPlanning.recordPlaceOf(level, golem, run.purpose()).map(StorageContainer::pos);
+        }
+
         // A gone container ends the run, and the golem says so. An unloaded one is paused: the results stay in the pouch until the chunk loads.
         CraftPlanning.TargetState state = CraftPlanning.stockState(level, golem, run.purpose(), run.result());
         if (state == CraftPlanning.TargetState.GONE) {
@@ -112,6 +117,9 @@ public class DeliverCrafted extends MoveToAndInteract {
     @Override
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
         CraftRun run = golem.getCraftRun();
+        if (run != null && CraftPlanning.toRecord(level, golem, run.purpose())) {
+            return run.stage() == CraftStage.DELIVER && level.isLoaded(pos);
+        }
         return run != null && run.stage() == CraftStage.DELIVER && level.isLoaded(pos)
                 && CraftPlanning.stockOf(level, golem, run.purpose()).isPresent();
     }
@@ -119,12 +127,20 @@ public class DeliverCrafted extends MoveToAndInteract {
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
         CraftRun run = golem.getCraftRun();
+        if (run != null && CraftPlanning.toRecord(level, golem, run.purpose())) {
+            applyDelivery(golem, CraftPlanning.deliverToRecord(level, golem, run));
+            return;
+        }
+
         Optional<StorageContainer> stock = run == null ? Optional.empty() : CraftPlanning.stockOf(level, golem, run.purpose());
         if (run == null || stock.isEmpty()) {
             return;
         }
 
-        CraftPlanning.Delivery delivery = CraftPlanning.deliverRun(level, golem, run, stock.get());
+        applyDelivery(golem, CraftPlanning.deliverRun(level, golem, run, stock.get()));
+    }
+
+    private void applyDelivery(GolemEntity golem, CraftPlanning.Delivery delivery) {
         if (delivery == CraftPlanning.Delivery.NO_ROOM) {
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
             golem.reportBlocker(GolemStatus.NO_ROOM);

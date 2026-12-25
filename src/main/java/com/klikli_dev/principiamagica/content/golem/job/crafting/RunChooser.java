@@ -488,8 +488,7 @@ public final class RunChooser {
         List<Slot> orders = new ArrayList<>();
         if (workshop.isPresent()) {
             for (Order order : workshop.get().orders()) {
-                // An order to the player is not started yet: its items would go into a container, and its record comes in a later step
-                if (order.finished() || order.toPlayer()) {
+                if (order.finished()) {
                     continue;
                 }
 
@@ -527,7 +526,10 @@ public final class RunChooser {
             return Optional.empty();
         }
 
-        Optional<StorageContainer> target = CraftPlanning.deliveryFor(storage, golem, order, found.settings().delivery(), order.result());
+        // An order to the player goes to its record, at a place that needs no room; any other order to a container that has room
+        Optional<StorageContainer> target = order.toPlayer()
+                ? CraftPlanning.recordPlace(storage, golem, order, found.settings().delivery())
+                : CraftPlanning.deliveryFor(storage, golem, order, found.settings().delivery(), order.result());
         if (target.isEmpty()) {
             return Optional.empty();
         }

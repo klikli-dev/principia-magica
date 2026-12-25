@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
@@ -396,6 +397,60 @@ public final class CraftPlanning {
             return Delivery.NO_ROOM;
         }
 
+        return afterDelivery(level, golem, run, moved);
+    }
+
+    /**
+     * True if the run's order goes to its player's delivery record, see {@link Order#toPlayer}. Such a run delivers with {@link #deliverToRecord}, to a
+     * place that needs no room.
+     */
+    public static boolean toRecord(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
+        return purpose instanceof CraftPurpose.Order owned
+                && WorkshopBoards.boardWorkshopOf(level, golem).flatMap(workshop -> workshop.order(owned.order())).map(Order::toPlayer).orElse(false);
+    }
+
+    /**
+     * Moves the run's results from the pouch into the record of the order's player, in this step: the record takes what it has room for, the pouch
+     * keeps the rest, and {@code delivered} counts what moved. A run to a record never needs a container with room.
+     */
+    public static Delivery deliverToRecord(ServerLevel level, GolemEntity golem, CraftRun run) {
+        int limit = deliveryLimit(level, golem, run.purpose());
+        if (limit == 0) {
+            if (golem.membershipSettling()) {
+                return Delivery.SETTLING;
+            }
+            golem.endCraftRun();
+            return Delivery.ENDED;
+        }
+
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        Optional<UUID> player = workshop.flatMap(found -> found.order(((CraftPurpose.Order) run.purpose()).order())).flatMap(Order::placedBy);
+        if (workshop.isEmpty() || player.isEmpty()) {
+            golem.endCraftRun();
+            return Delivery.ENDED;
+        }
+
+        int held = golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result()));
+        int offer = Math.min(limit, held);
+        if (offer <= 0) {
+            return Delivery.NO_ROOM;
+        }
+
+        int left = DeliveryRecords.deposit(level, workshop.get().id(), player.get(), run.result().copyWithCount(offer));
+        int moved = offer - left;
+        if (moved == 0) {
+            return Delivery.NO_ROOM;
+        }
+
+        golem.getPouch().removeKind(run.result(), moved);
+        return afterDelivery(level, golem, run, moved);
+    }
+
+    /**
+     * After {@code moved} results left the pouch for the run's order: the run ends when the pouch holds none of them, otherwise it keeps its claim,
+     * which is what the pouch still holds, see {@link CraftRun#remaining}.
+     */
+    private static Delivery afterDelivery(ServerLevel level, GolemEntity golem, CraftRun run, int moved) {
         RunChooser.wakeScope(level, golem);
         recordDelivered(level, golem, run.purpose(), moved);
         if (golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, run.result())) == 0) {
@@ -404,6 +459,40 @@ public final class CraftPlanning {
             golem.syncCraftClaim();
         }
         return Delivery.MOVED;
+    }
+
+    /**
+     * The place a run to a record walks to: the order's own place or the workshop's delivery place if it is a linked loaded container, else the
+     * nearest linked loaded container. Needs no room. Empty if none is loaded.
+     */
+    public static Optional<StorageContainer> recordPlaceOf(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
+        if (!(purpose instanceof CraftPurpose.Order owned)) {
+            return Optional.empty();
+        }
+
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        Optional<Order> order = workshop.flatMap(found -> found.order(owned.order())).filter(Order::toPlayer);
+        if (order.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return golem.getWorkplace(level).flatMap(place -> recordPlace(new StorageIndex(level, place), golem, order.get(),
+                workshop.get().settings().delivery()));
+    }
+
+    /**
+     * The container a to-record order's items are delivered at, see {@link #recordPlaceOf}. The choice does not depend on the container's room.
+     */
+    public static Optional<StorageContainer> recordPlace(StorageIndex index, GolemEntity golem, Order order, Optional<BlockPos> delivery) {
+        ServerLevel level = index.level();
+        Optional<BlockPos> wanted = order.target().or(() -> delivery);
+        if (wanted.isPresent()) {
+            BlockPos key = WorkshopDelivery.keyOf(level, wanted.get());
+            return index.linked().stream().filter(container -> container.key().equals(key) && level.isLoaded(container.pos())).findFirst();
+        }
+
+        Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
+        return index.linked().stream().filter(container -> level.isLoaded(container.pos())).min(nearest);
     }
 
     /**

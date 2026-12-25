@@ -4,8 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
-import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
-import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
+import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
@@ -18,10 +17,10 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -92,33 +91,51 @@ public class WorkshopToPlayerGameTests {
     }
 
     /**
-     * An order to the player is not crafted into a container: a container order placed beside it is crafted, the order to the player is not.
+     * An order to the player is crafted and its results go into the player's record, never into a container. Every tick the accounting holds and
+     * the record never holds more than the amount; at the end the record holds exactly the amount and the order is finished.
      */
-    public static void toPlayerOrderIsNotCraftedIntoAContainer(GameTestHelper helper) {
+    public static void toPlayerOrderIsCraftedIntoTheRecord(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
-        WorkshopOrders.Placement toPlayer = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, scene.owner().getUUID());
-        WorkshopOrders.Placement container = WorkshopOrders.place(level, workshop, new ItemStack(Items.TORCH), 4, Optional.empty(),
-                Optional.of(scene.owner().getUUID()));
-        UUID toPlayerId = toPlayer.order().orElseThrow().id();
-        UUID containerId = container.order().orElseThrow().id();
+        UUID player = scene.owner().getUUID();
+        Order order = WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, player).order().orElseThrow();
+        BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
 
-        helper.runAfterDelay(300, () -> {
+        helper.onEachTick(() -> {
             Workshop current = Workshops.of(level).get(workshop).orElseThrow();
-            List<GolemEntity> golems = OrderAccounting.craftingGolems(level, current);
-            // A finished order leaves the open orders for the history, so the control is looked up in both
-            Order playerOrder = current.order(toPlayerId).orElseThrow(() -> new AssertionError("The order to the player is still open"));
-            Order containerOrder = current.order(containerId).or(() -> current.finishedOrder(containerId))
-                    .orElseThrow(() -> new AssertionError("The container order is known"));
-            helper.assertTrue(containerOrder.delivered() > 0 || OrderAccounting.claimed(level, current, containerId) > 0,
-                    "The container order is crafted (control)");
-            helper.assertTrue(playerOrder.delivered() == 0, "The order to the player delivers nothing into a container");
-            helper.assertTrue(OrderAccounting.claimed(level, current, toPlayerId) == 0, "The order to the player is not claimed by a golem");
-            helper.assertTrue(golems.stream().noneMatch(golem -> golem.getCraftRun() != null
-                            && golem.getCraftRun().purpose() instanceof CraftPurpose.Order run && run.order().equals(toPlayerId)),
-                    "No golem runs the order to the player");
+            helper.assertTrue(OrderAccounting.balanced(level, current), "The accounting holds on every tick");
+            helper.assertTrue(recordedFor(level, workshop) <= order.amount(), "The record never holds more than the amount");
+        });
+
+        helper.runAfterDelay(400, () -> {
+            Workshop current = Workshops.of(level).get(workshop).orElseThrow();
+            Optional<Order> done = current.finishedOrder(order.id());
+            helper.assertTrue(done.isPresent(), "The order to the player finishes");
+            helper.assertTrue(done.map(Order::delivered).orElse(-1) == order.amount(), "Every item of the order is delivered");
+            helper.assertTrue(recordedFor(level, workshop) == order.amount(), "The record holds exactly the amount");
+            helper.assertTrue(torchesIn(level, chest) == 0, "No torch of the order goes into a container");
             helper.succeed();
         });
+    }
+
+    /** The items held by the records of the workshop. */
+    static int recordedFor(ServerLevel level, UUID workshop) {
+        return WorkshopRecordGameTests.recordsOf(level, workshop).stream().mapToInt(DeliveryRecord::count).sum();
+    }
+
+    /** The torches in the container at the position, 0 if there is none. */
+    static int torchesIn(ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof Container container)) {
+            return 0;
+        }
+        int count = 0;
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            ItemStack stack = container.getItem(slot);
+            if (stack.is(Items.TORCH)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
     }
 }

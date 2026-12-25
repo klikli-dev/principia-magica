@@ -42,7 +42,7 @@ import java.util.UUID;
 public class WorkshopPortableGameTests {
     private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
     private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
-    private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
+    static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
 
     /**
      * A connected golem with its sorted chest and a board, and the owner standing next to the board.

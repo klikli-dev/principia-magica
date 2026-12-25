@@ -233,7 +233,7 @@ public final class OrderAccounting {
 
         if (claimed(level, workshop, order.id()) > 0) {
             // Claimed results wait on a full delivery place: the order says so, not that a run is in progress
-            if (deliveryFull(lookups, craftingGolems(level, workshop), workshop, order)) {
+            if (!order.toPlayer() && deliveryFull(lookups, craftingGolems(level, workshop), workshop, order)) {
                 return State.NO_ROOM;
             }
             return machineState(level, workshop, order.id()).orElse(State.IN_PROGRESS);
@@ -253,16 +253,25 @@ public final class OrderAccounting {
         }
 
         Optional<BlockPos> wanted = order.target().or(() -> workshop.settings().delivery());
-        if (isUnloaded(level, golems, wanted)) {
-            return State.UNREACHABLE;
-        }
+        if (order.toPlayer()) {
+            // The record takes the items at a loaded delivery place, which needs no room: that place is all the order waits for
+            boolean placed = golems.stream().anyMatch(golem -> lookups.storageOf(golem)
+                    .flatMap(storage -> CraftPlanning.recordPlace(storage, golem, order, workshop.settings().delivery())).isPresent());
+            if (!placed) {
+                return State.NO_ACCEPTOR;
+            }
+        } else {
+            if (isUnloaded(level, golems, wanted)) {
+                return State.UNREACHABLE;
+            }
 
-        if (!hasDelivery(lookups, golems, workshop, order)) {
-            return wanted.isPresent() ? State.NO_TARGET : State.NO_ACCEPTOR;
-        }
+            if (!hasDelivery(lookups, golems, workshop, order)) {
+                return wanted.isPresent() ? State.NO_TARGET : State.NO_ACCEPTOR;
+            }
 
-        if (!hasRoom(lookups, golems, workshop, order)) {
-            return State.NO_ROOM;
+            if (!hasRoom(lookups, golems, workshop, order)) {
+                return State.NO_ROOM;
+            }
         }
 
         if (!missing(lookups, workshop, order).isEmpty()) {
