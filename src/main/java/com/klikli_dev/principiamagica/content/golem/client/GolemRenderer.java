@@ -66,6 +66,12 @@ public class GolemRenderer extends GeoEntityRenderer<GolemEntity, GolemRenderSta
         super.extractRenderState(entity, renderState, partialTick);
 
         renderState.statusSeverity = entity.getStatus().severity();
+
+        // A golem on a courier run is hidden: no body, no items, no shadow and no name tag, see Couriers
+        if (entity.isCourierHidden()) {
+            renderState.isInvisible = true;
+            renderState.nameTag = null;
+        }
     }
 
     @Override

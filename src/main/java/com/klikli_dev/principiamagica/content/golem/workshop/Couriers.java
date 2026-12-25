@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -364,7 +365,21 @@ public final class Couriers {
 
         courier.setSpec(golem.getSpec());
         courier.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
-        return level.addFreshEntity(courier) ? Optional.of(courier) : Optional.empty();
+        if (!level.addFreshEntity(courier)) {
+            return Optional.empty();
+        }
+
+        puff(courier);
+        return Optional.of(courier);
+    }
+
+    /**
+     * A puff of smoke where the double appears or leaves, so the golem's coming and going is seen.
+     */
+    private static void puff(Entity at) {
+        if (at.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.POOF, at.getX(), at.getY() + 1.0, at.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
+        }
     }
 
     private static void step(MinecraftServer server, Workshops data, Run run, long now) {
@@ -512,6 +527,7 @@ public final class Couriers {
             }
 
             if (run.courier != null && run.level.getEntity(run.courier) instanceof CourierDouble courier) {
+                puff(courier);
                 courier.discard();
             }
         }

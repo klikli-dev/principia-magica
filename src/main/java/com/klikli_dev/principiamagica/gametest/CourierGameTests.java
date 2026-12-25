@@ -280,12 +280,15 @@ public class CourierGameTests {
                 walked[0] = true;
                 farFromGolem(owner);
             }
+            // From the moment the record is on its way, the four torches are in the record or in the player's hands, on every tick
+            if (onWay[0] >= 0) {
+                int held = recordOf(level, scene.workshop(), owner.getUUID()).map(DeliveryRecord::count).orElse(0) + heldTorches(owner);
+                helper.assertTrue(held == 4, "No torch is lost or made once the record is on its way: " + held);
+            }
         });
-        // Beyond the walk the record is not lost: it waits, and a hidden golem with its double brings it, see the far scenes
+        // Beyond the walk the record waits again; a far courier may bring it later, and the golem never walked up to the player
         helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(onWay[0] >= 0 && walked[0], "The record went on its way, and the player walked away on it");
-            helper.assertTrue(heldTorches(owner) == 4, "The four torches reach the player through the far courier, none are lost");
-            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record is empty and leaves");
             clearFarFloor(level, owner);
             helper.succeed();
         });

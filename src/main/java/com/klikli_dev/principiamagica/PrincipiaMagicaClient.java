@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabCl
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabEntityRenderer;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabInput;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
+import com.klikli_dev.principiamagica.content.golem.client.CourierDoubleRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.item.client.RecipeTabletScreen;
@@ -153,6 +154,7 @@ public class PrincipiaMagicaClient {
 
     public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EntityTypeRegistry.GOLEM.get(), GolemRenderer::new);
+        event.registerEntityRenderer(EntityTypeRegistry.COURIER_DOUBLE.get(), CourierDoubleRenderer::new);
         event.registerEntityRenderer(EntityTypeRegistry.SEEKING_SCARAB.get(), ScarabEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SLAB.get(), LibationSlabRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SPOUT.get(), LibationSpoutRenderer::new);
