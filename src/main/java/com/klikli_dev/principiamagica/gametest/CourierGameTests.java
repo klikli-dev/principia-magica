@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.Config;
 import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
@@ -13,7 +14,10 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.gametest.WorkshopLedgerGameTests.Scene;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -41,6 +45,10 @@ public class CourierGameTests {
     /** A stretch of ticks: the walk, the room wait and the retry all fit in it. */
     private static final int ROOM_WAIT = 200;
     private static final BlockPos OWNER_POS = new BlockPos(2, 2, 1);
+    /** A board position far away, outside any loaded chunk: a workshop saved there is asleep. */
+    private static final BlockPos ASLEEP_POS = new BlockPos(20000, 64, 20000);
+    /** The tick the asleep workshop wakes: after it, the golem may carry the record. */
+    private static final int ASLEEP_TICKS = 200;
 
     /**
      * The ledger scene with its owner online, standing near the golem on the floor.
@@ -560,6 +568,133 @@ public class CourierGameTests {
             }
         });
         assertFellBackAfterTheEvent(helper, scene, owner, onWay);
+    }
+
+    /**
+     * The workshop sleeps, its board not loaded: no courier goes out. Awake again, the golem carries the complete record to the player.
+     */
+    public static void courierWaitsWhileWorkshopAsleep(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        UUID workshop = scene.workshop();
+        Optional<GlobalPos> board = Workshops.of(level).get(workshop).orElseThrow().board();
+        Workshops.of(level).update(workshop, current -> current.withBoard(Optional.of(GlobalPos.of(level.dimension(), ASLEEP_POS))));
+        WorkshopOrders.placeToPlayer(level, workshop, new ItemStack(Items.TORCH), 4, owner.getUUID());
+
+        boolean[] onWayWhileAsleep = {false};
+        boolean[] awake = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (tick == ASLEEP_TICKS && !awake[0]) {
+                awake[0] = true;
+                Workshops.of(level).update(workshop, current -> current.withBoard(board));
+            }
+            Optional<DeliveryRecord> record = recordOf(level, workshop, owner.getUUID());
+            if (!awake[0] && record.isPresent() && record.get().stage() == DeliveryRecord.Stage.ON_THE_WAY) {
+                onWayWhileAsleep[0] = true;
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(!onWayWhileAsleep[0], "No courier goes out while the workshop sleeps");
+            helper.assertTrue(heldTorches(owner) == 4, "Awake, the golem carries the record: the player holds the four torches");
+            helper.assertTrue(recordOf(level, workshop, owner.getUUID()).isEmpty(), "The record leaves with the items");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The courier switch is off: no golem carries the record, and the record waits for pickup with its items.
+     */
+    public static void courierConfigOffKeepsRecordForPickup(GameTestHelper helper) {
+        Config.COURIERS.set(false);
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+
+        boolean[] onWay = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            if (record.isPresent() && record.get().stage() == DeliveryRecord.Stage.ON_THE_WAY) {
+                onWay[0] = true;
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            Config.COURIERS.set(true);
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            helper.assertTrue(!onWay[0], "With the switch off no courier goes out");
+            helper.assertTrue(record.isPresent() && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP && record.get().count() == 4,
+                    "The record waits for pickup with its four torches");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The player dies while the far double stands by them: the double is gone, the golem shows again, and the record waits for pickup with its items.
+     */
+    public static void courierFarDeathGivesUp(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        farFromGolem(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        CourierDouble[] courier = {null};
+        boolean[] died = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (courier[0] == null && golem.isCourierHidden()) {
+                courier[0] = doubleBeside(level, owner).orElse(null);
+            }
+            if (courier[0] != null && !died[0]) {
+                died[0] = true;
+                // Health at zero: the player is dead, and is no longer reachable for a courier
+                owner.setHealth(0.0F);
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(died[0] && !owner.isAlive(), "The player is dead while the double stood by them");
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            helper.assertTrue(record.isPresent() && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP && record.get().courier().isEmpty(),
+                    "The record waits for pickup with no courier");
+            helper.assertTrue(record.isPresent() && record.get().count() == 4, "The record keeps its four torches");
+            helper.assertTrue(heldTorches(owner) == 0, "The dead player is given nothing");
+            helper.assertTrue(record.isPresent() && record.get().count() == 4, "The record keeps its four torches");
+            helper.assertTrue(!golem.isCourierHidden(), "The golem shows again");
+            helper.assertTrue(courier[0] == null || courier[0].isRemoved(), "The double is gone");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The workshops are saved while a record is on its way: the saved record keeps its courier and its four torches, and the loaded one is the same.
+     */
+    public static void courierSaveAndLoadOnTheWay(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+
+        boolean[] saved = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            if (!saved[0] && record.isPresent() && record.get().stage() == DeliveryRecord.Stage.ON_THE_WAY) {
+                saved[0] = true;
+                Workshops data = Workshops.of(level);
+                Tag tag = Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).result().orElseThrow();
+                Workshops loaded = Workshops.CODEC.parse(NbtOps.INSTANCE, tag).result().orElseThrow();
+                helper.assertTrue(loaded.records().equals(data.records()), "The loaded records are the saved ones");
+                helper.assertTrue(loaded.record(record.get().id()).map(DeliveryRecord::count).orElse(0) == 4,
+                        "The save keeps the four torches of the record on its way");
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(saved[0], "The record was on its way and was saved");
+            helper.assertTrue(heldTorches(owner) == 4, "The player still gets the four torches");
+            helper.succeed();
+        });
     }
 
     /**

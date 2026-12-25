@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.Config;
 import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
@@ -124,6 +125,8 @@ public final class Couriers {
         private final UUID workshop;
         private final UUID golem;
         private final UUID player;
+        /** The player object the run began with: a death and respawn, or a new login, makes a new object, and ends the run. */
+        private final ServerPlayer playerObject;
         private final ServerLevel level;
         private final long started;
         private final boolean far;
@@ -131,11 +134,12 @@ public final class Couriers {
         private long phaseStart;
         private UUID courier;
 
-        private Run(UUID record, UUID workshop, UUID golem, UUID player, ServerLevel level, long started, boolean far) {
+        private Run(UUID record, UUID workshop, UUID golem, ServerPlayer playerObject, ServerLevel level, long started, boolean far) {
             this.record = record;
             this.workshop = workshop;
             this.golem = golem;
-            this.player = player;
+            this.player = playerObject.getUUID();
+            this.playerObject = playerObject;
             this.level = level;
             this.started = started;
             this.far = far;
@@ -194,7 +198,7 @@ public final class Couriers {
      * Whether a complete record of a workshop is kept for a courier rather than emptied into the pickup chest: a courier may come for it now.
      */
     public static boolean keepsForCourier(ServerLevel level, Workshop workshop, DeliveryRecord record) {
-        if (record.stage() != DeliveryRecord.Stage.WAITING_PICKUP || GIVEN_UP.contains(record.id())) {
+        if (!Config.COURIERS.get() || record.stage() != DeliveryRecord.Stage.WAITING_PICKUP || GIVEN_UP.contains(record.id())) {
             return false;
         }
 
@@ -217,7 +221,8 @@ public final class Couriers {
         }
 
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-        if (workshop.isEmpty()) {
+        // No new delivery while the switch is off, or while the workshop sleeps: its board is not loaded, see WorkshopSleep
+        if (workshop.isEmpty() || !Config.COURIERS.get() || WorkshopSleep.asleep(level, workshop.get())) {
             return false;
         }
 
@@ -244,7 +249,7 @@ public final class Couriers {
                 continue;
             }
 
-            Run run = new Run(record.id(), workshop.get().id(), golem.getUUID(), record.player(), level, now, reach == Reach.FAR);
+            Run run = new Run(record.id(), workshop.get().id(), golem.getUUID(), player, level, now, reach == Reach.FAR);
             if (reach == Reach.FAR) {
                 // The double stands first: without one there is no run, and the golem stays in its place
                 Optional<BlockPos> spot = safeSpot(level, player);
@@ -382,7 +387,7 @@ public final class Couriers {
         }
 
         ServerPlayer player = server.getPlayerList().getPlayer(run.player);
-        if (player == null || !reachable(level, player) || now - run.started > RUN_LIMIT_TICKS) {
+        if (player == null || player != run.playerObject || !reachable(level, player) || now - run.started > RUN_LIMIT_TICKS) {
             // The player logged out, died, changed dimension, or their chunk unloaded, or the run took too long: the record falls back to pickup
             giveUp(data, run);
             return;

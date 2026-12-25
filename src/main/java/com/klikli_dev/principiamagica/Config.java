@@ -24,5 +24,13 @@ public class Config {
             .comment("Whether the player who placed an order is told in chat when it is done or stuck, and at the next login if they were offline.")
             .define("orderMessages", true);
 
+    /**
+     * Whether a golem carries a complete order to its player. Off: the order waits in its record for pickup, at the workshop's pickup chest, as before the
+     * couriers.
+     */
+    public static final ModConfigSpec.BooleanValue COURIERS = BUILDER
+            .comment("Whether a golem carries a complete order to its player. Off: the order waits for pickup at the workshop's pickup chest.")
+            .define("couriers", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

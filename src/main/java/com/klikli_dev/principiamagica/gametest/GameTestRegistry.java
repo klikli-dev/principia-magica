@@ -1867,6 +1867,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_NO_SAFE_SPOT =
             TEST_FUNCTIONS.register("courier_far_no_safe_spot", () -> CourierGameTests::courierFarNoSafeSpotHasNoCourier);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_ASLEEP =
+            TEST_FUNCTIONS.register("courier_asleep", () -> CourierGameTests::courierWaitsWhileWorkshopAsleep);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_CONFIG_OFF =
+            TEST_FUNCTIONS.register("courier_config_off", () -> CourierGameTests::courierConfigOffKeepsRecordForPickup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_DEATH =
+            TEST_FUNCTIONS.register("courier_far_death", () -> CourierGameTests::courierFarDeathGivesUp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_SAVE_LOAD =
+            TEST_FUNCTIONS.register("courier_save_load", () -> CourierGameTests::courierSaveAndLoadOnTheWay);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_SPECTATOR =
             TEST_FUNCTIONS.register("orphan_spectator_take", () -> WorkshopOrphanGameTests::spectatorTakeIsRefusedAsSpectator);
 
@@ -4348,7 +4360,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COURIER_OFFLINE_NOT_SENT, environment, structure, 800, 0);
         registerTest(event, COURIER_LOGOUT, environment, structure, 800, 0);
         registerTest(event, COURIER_DIMENSION, environment, structure, 800, 0);
-        registerTest(event, COURIER_WALKS_AWAY, environment, structure, 800, 0);
+        registerIsolated(event, COURIER_WALKS_AWAY, "walks_away", structure);
         registerTest(event, COURIER_GOLEM_KILLED, environment, structure, 800, 0);
         registerTest(event, COURIER_JOB_TAKEN, environment, structure, 800, 0);
         registerIsolated(event, COURIER_FAR_HANDS_OVER, "far_hands_over", structure);
@@ -4357,6 +4369,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerIsolated(event, COURIER_FAR_LOGOUT, "far_logout", structure);
         registerIsolated(event, COURIER_FAR_NO_ROOM, "far_no_room", structure);
         registerIsolated(event, COURIER_FAR_NO_SAFE_SPOT, "far_no_safe_spot", structure);
+        registerIsolated(event, COURIER_FAR_DEATH, "far_death", structure);
+        registerIsolated(event, COURIER_CONFIG_OFF, "config_off", structure);
+        registerTest(event, COURIER_ASLEEP, environment, structure, 800, 0);
+        registerTest(event, COURIER_SAVE_LOAD, environment, structure, 800, 0);
     }
 
     /**
