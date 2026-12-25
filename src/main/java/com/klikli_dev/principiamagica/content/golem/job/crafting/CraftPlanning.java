@@ -491,7 +491,7 @@ public final class CraftPlanning {
         Optional<BlockPos> wanted = order.target().or(() -> delivery);
         if (wanted.isPresent()) {
             BlockPos key = WorkshopDelivery.keyOf(level, wanted.get());
-            return index.linked().stream().filter(container -> container.key().equals(key) && level.isLoaded(container.pos())).findFirst();
+            return index.linkedAt(key).filter(container -> level.isLoaded(container.pos()));
         }
 
         Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
@@ -599,7 +599,7 @@ public final class CraftPlanning {
         Optional<BlockPos> wanted = order.target().or(() -> delivery);
         if (wanted.isPresent()) {
             BlockPos key = WorkshopDelivery.keyOf(level, wanted.get());
-            return index.linked().stream().filter(container -> container.key().equals(key)).findFirst();
+            return index.linkedAt(key);
         }
 
         Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
@@ -983,10 +983,12 @@ public final class CraftPlanning {
      */
     public static Optional<StorageContainer> stockOf(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
         return golem.getWorkplace(level).flatMap(workplace -> {
-            List<StorageContainer> containers = purpose instanceof CraftPurpose.Order
-                    ? linked(level, workplace)
-                    : StorageItems.containers(level, workplace, StorageRank.SORTED);
-            return containers.stream().filter(container -> container.key().equals(purpose.container())).findFirst();
+            // An order's place is any linked container, see StorageIndex#linkedAt; a stock run's is a sorted one
+            if (purpose instanceof CraftPurpose.Order) {
+                return new StorageIndex(level, workplace).linkedAt(purpose.container());
+            }
+            return StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
+                    .filter(container -> container.key().equals(purpose.container())).findFirst();
         });
     }
 

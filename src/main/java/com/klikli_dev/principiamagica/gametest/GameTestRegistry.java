@@ -2005,6 +2005,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CARRIED_OUT =
             TEST_FUNCTIONS.register("asleep_order_carried_out", () -> WorkshopAsleepGameTests::asleepOrderIsCarriedOutOnLoad);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WAKE_NO_DELIVERY =
+            TEST_FUNCTIONS.register("wake_no_delivery_place", () -> WorkshopWakeGameTests::wakeWithNoDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WAKE_BOTH_DELIVERY =
+            TEST_FUNCTIONS.register("wake_both_delivery_place", () -> WorkshopWakeGameTests::wakeWithBothDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WAKE_SORTED_DELIVERY =
+            TEST_FUNCTIONS.register("wake_sorted_delivery_place", () -> WorkshopWakeGameTests::wakeWithSortedDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WAKE_DEPOSIT_DELIVERY =
+            TEST_FUNCTIONS.register("wake_deposit_delivery_place", () -> WorkshopWakeGameTests::wakeWithDepositDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AWAKE_BOTH_DELIVERY =
+            TEST_FUNCTIONS.register("awake_both_delivery_place", () -> WorkshopWakeGameTests::awakeBothDeliveryPlace);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_FAR_PLACES =
             TEST_FUNCTIONS.register("remote_far_places_order", () -> WorkshopRemoteGameTests::carriedFarPlacesOrder);
 
@@ -4164,6 +4179,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ASLEEP_BLOCK_REFUSED, environment, structure, 100, 0);
         registerTest(event, ASLEEP_MENU_OPEN, environment, structure, 100, 0);
         registerTest(event, ASLEEP_CARRIED_OUT, environment, structure, 800, 0);
+        registerTest(event, WAKE_NO_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, WAKE_BOTH_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, WAKE_SORTED_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, WAKE_DEPOSIT_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, AWAKE_BOTH_DELIVERY, environment, structure, 3400, 0);
         registerTest(event, JEI_DROP_SELECTS, environment, structure, 100, 0);
         registerTest(event, BOARD_BROKEN_CLOSES, environment, structure, 100, 0);
         registerTest(event, MISSING_MEMBERS_SLEEP, environment, structure, 100, 0);

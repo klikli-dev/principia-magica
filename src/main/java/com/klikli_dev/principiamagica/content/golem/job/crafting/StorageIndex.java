@@ -4,9 +4,11 @@
 
 package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +20,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -71,6 +74,31 @@ public final class StorageIndex {
             this.linked = List.copyOf(containers);
         }
         return this.linked;
+    }
+
+    /**
+     * @return the container at the canonical position: the linked one of the storage ranks if there is one, else a loaded container of the workplace
+     * with another role, such as a supply, deposit or both container. A workshop's delivery place may be any of them, see
+     * {@link CraftPlanning#deliveryFor}. Such a container is held as an intake container: it takes no sorted or catch-all items, see
+     * {@link StorageItems#accepts}, and an order delivers into it only when it is the wanted place.
+     */
+    public Optional<StorageContainer> linkedAt(BlockPos key) {
+        Optional<StorageContainer> found = linked().stream().filter(container -> container.key().equals(key)).findFirst();
+        if (found.isPresent()) {
+            return found;
+        }
+
+        for (ContainerLink link : this.workplace.links()) {
+            if (StorageRank.ofRole(link.role()) != null || !this.level.isLoaded(link.pos()) || !StorageItems.canonical(this.level, link.pos()).equals(key)) {
+                continue;
+            }
+
+            var handler = ContainerAccess.itemHandler(this.level, link);
+            if (handler != null) {
+                return Optional.of(StorageItems.containerOf(this.level, link, StorageRank.INTAKE, handler));
+            }
+        }
+        return Optional.empty();
     }
 
     /**
