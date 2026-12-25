@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
@@ -238,6 +239,11 @@ public final class RunChooser {
         long now = level.getGameTime();
         GolemState state = GOLEMS.computeIfAbsent(id, found -> new GolemState());
 
+        // A complete record that waited long enough goes before the golem's next job; the golem then carries it, see Couriers
+        if (Couriers.claim(level, golem, true)) {
+            return Outcome.DEFERRED;
+        }
+
         // A wake of the golem's scope ends its wait. During a pass that is not finished, the pass goes on and remembers the wake.
         Scope scope = scope(level, golem);
         if (!scope.equals(state.seenScope)) {
@@ -250,6 +256,9 @@ public final class RunChooser {
         }
 
         if (state.nextScan >= 0 && state.idle != null && now < state.nextScan) {
+            if (Couriers.claim(level, golem, false)) {
+                return Outcome.DEFERRED;
+            }
             return state.idle;
         }
 
@@ -265,6 +274,13 @@ public final class RunChooser {
             state.nextScan = -1;
             state.idle = null;
             return outcome;
+        }
+
+        // No job for the golem: an idle golem carries a waiting record, see Couriers
+        if (Couriers.claim(level, golem, false)) {
+            state.nextScan = -1;
+            state.idle = null;
+            return Outcome.DEFERRED;
         }
 
         if (outcome.complete()) {

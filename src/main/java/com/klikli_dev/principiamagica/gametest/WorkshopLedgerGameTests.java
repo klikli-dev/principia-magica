@@ -263,6 +263,8 @@ public class WorkshopLedgerGameTests {
         second.teleportTo(level, helper.absolutePos(PLAYER2_POS).getX() + 0.5, helper.absolutePos(PLAYER2_POS).getY(),
                 helper.absolutePos(PLAYER2_POS).getZ() + 0.5, Set.of(), 0F, 0F, false);
         scene.players().add(second);
+        WorkshopToPlayerGameTests.beyondCourierReach(scene.players().get(0));
+        WorkshopToPlayerGameTests.beyondCourierReach(second);
         UUID owner = scene.players().get(0).getUUID();
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner);
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, second.getUUID());

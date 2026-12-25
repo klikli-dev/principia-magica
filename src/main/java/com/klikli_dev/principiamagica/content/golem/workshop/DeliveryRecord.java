@@ -139,4 +139,18 @@ public record DeliveryRecord(UUID id, UUID workshop, UUID player, List<ItemStack
     public DeliveryRecord complete(Stage next) {
         return new DeliveryRecord(this.id, this.workshop, this.player, this.stacks, next, this.courier, this.created, Optional.empty());
     }
+
+    /**
+     * @return the complete record on its way: the golem carries it to the player, and the items stay in the record
+     */
+    public DeliveryRecord onTheWay(UUID golem) {
+        return new DeliveryRecord(this.id, this.workshop, this.player, this.stacks, Stage.ON_THE_WAY, Optional.of(golem), this.created, this.order);
+    }
+
+    /**
+     * @return the record back to waiting for pickup, with no courier: the items stay in it
+     */
+    public DeliveryRecord released() {
+        return new DeliveryRecord(this.id, this.workshop, this.player, this.stacks, Stage.WAITING_PICKUP, Optional.empty(), this.created, this.order);
+    }
 }

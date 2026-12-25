@@ -253,8 +253,10 @@ public final class DeliveryRecords {
      */
     public static List<DeliveryRecord> emptyIntoPickup(ServerLevel level, Workshop workshop) {
         Workshops data = Workshops.of(level);
+        // A record a courier may still bring to its player stays in the record: the chest gets it only when no courier comes, see Couriers
         List<DeliveryRecord> waiting = data.records().stream()
                 .filter(record -> record.workshop().equals(workshop.id()) && record.stage() == DeliveryRecord.Stage.WAITING_PICKUP)
+                .filter(record -> !Couriers.keepsForCourier(level, workshop, record))
                 .toList();
         if (waiting.isEmpty()) {
             return List.of();

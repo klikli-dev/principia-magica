@@ -33,6 +33,7 @@ import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceDefaults;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceSource;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
@@ -805,7 +806,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
     @Override
     protected void customServerAiStep(ServerLevel level) {
-        this.getBrain().tick(level, this);
+        // A golem on a courier run takes no job: its brain waits until the run ends, see Couriers
+        if (!Couriers.busy(this)) {
+            this.getBrain().tick(level, this);
+        }
         GolemAi.updateActivity(this);
         super.customServerAiStep(level);
 

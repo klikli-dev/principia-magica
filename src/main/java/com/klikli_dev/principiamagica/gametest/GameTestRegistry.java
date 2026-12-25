@@ -1820,6 +1820,35 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_DIGEST =
             TEST_FUNCTIONS.register("orphan_offline_digest", () -> WorkshopOrphanGameTests::offlinePlayerIsToldInDigest);
 
+    // --- Courier ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NEAR_HANDS_OVER =
+            TEST_FUNCTIONS.register("courier_near_hands_over", () -> CourierGameTests::nearCourierHandsOver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_WAITS_FOR_ROOM =
+            TEST_FUNCTIONS.register("courier_waits_for_room", () -> CourierGameTests::courierWaitsForRoomThenHandsOver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NO_ROOM_PICKUP =
+            TEST_FUNCTIONS.register("courier_no_room_pickup", () -> CourierGameTests::courierGivesUpWhenNoRoomThenPickup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_OFFLINE_NOT_SENT =
+            TEST_FUNCTIONS.register("courier_offline_not_sent", () -> CourierGameTests::offlinePlayersRecordIsNeverSent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_LOGOUT =
+            TEST_FUNCTIONS.register("courier_logout", () -> CourierGameTests::courierGivesUpWhenPlayerLogsOut);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DIMENSION =
+            TEST_FUNCTIONS.register("courier_dimension", () -> CourierGameTests::courierGivesUpWhenPlayerChangesDimension);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_WALKS_AWAY =
+            TEST_FUNCTIONS.register("courier_walks_away", () -> CourierGameTests::courierStopsWhenPlayerWalksAway);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_GOLEM_KILLED =
+            TEST_FUNCTIONS.register("courier_golem_killed", () -> CourierGameTests::courierGolemKilledLeavesRecordWaiting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_JOB_TAKEN =
+            TEST_FUNCTIONS.register("courier_job_taken", () -> CourierGameTests::courierJobTakenAwayLeavesRecordWaiting);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_SPECTATOR =
             TEST_FUNCTIONS.register("orphan_spectator_take", () -> WorkshopOrphanGameTests::spectatorTakeIsRefusedAsSpectator);
 
@@ -3920,6 +3949,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var structure = PrincipiaMagica.loc("golem_test");
 
         registerOrphanDigestTest(event, structure);
+        registerCourierTests(event, structure);
         registerGolemCoreTests(event, environment, structure);
         registerStylusTests(event, environment, structure);
         registerMenuTests(event, environment, structure);
@@ -4286,6 +4316,23 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     private static void registerOrphanDigestTest(RegisterGameTestsEvent event, Identifier structure) {
         var environment = event.registerEnvironment(PrincipiaMagica.loc("orphan_digest"));
         registerTest(event, ORPHAN_DIGEST, environment, structure, 800, 0);
+    }
+
+    /**
+     * The courier tests run in an environment of their own: the courier's shared state (the save and the courier runs) is then never shared with the
+     * golem tests of a batch.
+     */
+    private static void registerCourierTests(RegisterGameTestsEvent event, Identifier structure) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("courier"));
+        registerTest(event, COURIER_NEAR_HANDS_OVER, environment, structure, 800, 0);
+        registerTest(event, COURIER_WAITS_FOR_ROOM, environment, structure, 800, 0);
+        registerTest(event, COURIER_NO_ROOM_PICKUP, environment, structure, 800, 0);
+        registerTest(event, COURIER_OFFLINE_NOT_SENT, environment, structure, 800, 0);
+        registerTest(event, COURIER_LOGOUT, environment, structure, 800, 0);
+        registerTest(event, COURIER_DIMENSION, environment, structure, 800, 0);
+        registerTest(event, COURIER_WALKS_AWAY, environment, structure, 800, 0);
+        registerTest(event, COURIER_GOLEM_KILLED, environment, structure, 800, 0);
+        registerTest(event, COURIER_JOB_TAKEN, environment, structure, 800, 0);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

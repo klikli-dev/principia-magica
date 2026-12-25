@@ -61,6 +61,7 @@ public class WorkshopPickupGameTests {
     public static void pickupChestTakesWaitingRecord(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
+        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
         UUID workshop = scene.workshop().id();
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
         setPickup(level, workshop, Optional.of(chest));
@@ -79,6 +80,7 @@ public class WorkshopPickupGameTests {
     public static void pickupChestFullKeepsItemsThenRoom(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
+        WorkshopToPlayerGameTests.beyondCourierReach(scene.owner());
         UUID workshop = scene.workshop().id();
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
         fillWithStoneChest(level, chest);
