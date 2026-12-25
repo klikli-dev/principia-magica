@@ -161,6 +161,27 @@ public class WorkshopAsleepGameTests {
     }
 
     /**
+     * A stack dragged from JEI selects the craftable the workshop makes, and only that: a craftable is found with its stack of one, and an item the
+     * workshop does not make is not selected. The drop itself orders nothing, which the order tests show.
+     */
+    public static void jeiDropSelectsOnlyMadeCraftables(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        Workshops.of(level).cacheCraftables(id, 1L, List.of(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, 3)));
+        sleep(level, id, far(helper));
+        WorkshopSnapshot snapshot = BoardSnapshots.rebuild(level, Workshops.of(level).get(id).orElseThrow()).snapshot();
+
+        Optional<ItemStack> torch = WorkshopSnapshot.craftable(snapshot, new ItemStack(Items.TORCH, 16));
+        helper.assertTrue(torch.isPresent() && torch.get().is(Items.TORCH) && torch.get().getCount() == 1,
+                "A dragged torch selects the torch craftable, as one stack");
+        helper.assertTrue(WorkshopSnapshot.craftable(snapshot, new ItemStack(Items.DIRT)).isEmpty(),
+                "A dragged item the workshop does not make selects nothing");
+        helper.assertTrue(WorkshopSnapshot.craftable(snapshot, ItemStack.EMPTY).isEmpty(), "An empty drop selects nothing");
+        helper.succeed();
+    }
+
+    /**
      * The carried board of an asleep workshop stays open while the item is carried, and closes when it leaves the inventory.
      */
     public static void menuOfSleepingBoardStaysOpen(GameTestHelper helper) {

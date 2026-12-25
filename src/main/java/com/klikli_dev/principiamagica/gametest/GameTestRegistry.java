@@ -1655,6 +1655,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_MENU_OPEN =
             TEST_FUNCTIONS.register("asleep_menu_stays_open", () -> WorkshopAsleepGameTests::menuOfSleepingBoardStaysOpen);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> JEI_DROP_SELECTS =
+            TEST_FUNCTIONS.register("jei_drop_selects_made", () -> WorkshopAsleepGameTests::jeiDropSelectsOnlyMadeCraftables);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CARRIED_OUT =
             TEST_FUNCTIONS.register("asleep_order_carried_out", () -> WorkshopAsleepGameTests::asleepOrderIsCarriedOutOnLoad);
 
@@ -3815,6 +3818,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ASLEEP_BLOCK_REFUSED, environment, structure, 100, 0);
         registerTest(event, ASLEEP_MENU_OPEN, environment, structure, 100, 0);
         registerTest(event, ASLEEP_CARRIED_OUT, environment, structure, 800, 0);
+        registerTest(event, JEI_DROP_SELECTS, environment, structure, 100, 0);
         registerTest(event, REMOTE_FAR_PLACES, environment, structure, 100, 0);
         registerTest(event, REMOTE_STRANGER_NOT_OWNER, environment, structure, 100, 0);
         registerTest(event, REMOTE_DROPPED_REFUSES, environment, structure, 100, 0);

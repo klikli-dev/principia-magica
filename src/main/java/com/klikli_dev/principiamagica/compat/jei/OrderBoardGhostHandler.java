@@ -18,6 +18,9 @@ import java.util.Optional;
  * Lets JEI drag a fuel onto the fuel cell of a machine on the order board. The drop is the same edit as a click with the fuel on the cursor: the screen
  * sends it, and the server validates it. Only a fuel is offered, and only while a machine's fuel is shown, see {@link OrderBoardScreen#fuelDrop}.
  * <p>
+ * Any other stack dropped on the board's panel selects the craftable it makes in the order panel, see {@link OrderBoardScreen#pickFromJei}. Nothing is
+ * ordered by a drop: the player sets the amount and presses the order button.
+ * <p>
  * Everything here is JEI's API: the class is only loaded by JEI, so the mod runs without JEI.
  */
 public class OrderBoardGhostHandler implements IGhostIngredientHandler<OrderBoardScreen> {
@@ -25,21 +28,36 @@ public class OrderBoardGhostHandler implements IGhostIngredientHandler<OrderBoar
     @Override
     public <I> List<Target<I>> getTargetsTyped(OrderBoardScreen gui, ITypedIngredient<I> ingredient, boolean doStart) {
         Optional<ItemStack> stack = ingredient.getItemStack();
-        OrderBoardScreen.FuelDrop drop = gui.fuelDrop();
-        if (stack.isEmpty() || drop == null || !isFuel(stack.get())) {
+        if (stack.isEmpty()) {
             return List.of();
         }
 
         ItemStack item = stack.get();
+        OrderBoardScreen.FuelDrop drop = gui.fuelDrop();
+        if (drop != null && isFuel(item)) {
+            return List.of(new Target<I>() {
+                @Override
+                public Rect2i getArea() {
+                    return drop.area();
+                }
+
+                @Override
+                public void accept(I ignored) {
+                    gui.dropFuel(item);
+                }
+            });
+        }
+
+        // Any other stack selects the craftable it makes in the order panel; nothing is ordered, see OrderBoardScreen#pickFromJei
         return List.of(new Target<I>() {
             @Override
             public Rect2i getArea() {
-                return drop.area();
+                return gui.craftDropArea();
             }
 
             @Override
             public void accept(I ignored) {
-                gui.dropFuel(item);
+                gui.pickFromJei(item);
             }
         });
     }

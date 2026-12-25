@@ -484,7 +484,45 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
      * The panel, which JEI's recipe overlays must not cover.
      */
     public List<Rect2i> jeiExtraAreas() {
-        return List.of(new Rect2i(this.leftPos + OrderBoardLayout.PANEL_X, this.topPos + OrderBoardLayout.PANEL_Y,
-                OrderBoardLayout.PANEL_WIDTH, OrderBoardLayout.PANEL_HEIGHT));
+        return List.of(this.panelArea());
+    }
+
+    private Rect2i panelArea() {
+        return new Rect2i(this.leftPos + OrderBoardLayout.PANEL_X, this.topPos + OrderBoardLayout.PANEL_Y,
+                OrderBoardLayout.PANEL_WIDTH, OrderBoardLayout.PANEL_HEIGHT);
+    }
+
+    /**
+     * Where a stack dragged from JEI, that is not a fuel, can be dropped: the whole panel of the board, on any tab.
+     *
+     * @return the panel's area on screen
+     */
+    public Rect2i craftDropArea() {
+        return this.panelArea();
+    }
+
+    /**
+     * A stack dragged from JEI selects the craftable it makes, on the Craft tab, in the order panel. Nothing is ordered: the player sets the amount and
+     * presses the order button, as with a click. A stack the workshop does not make is said so on the status line, and selects nothing.
+     *
+     * @param stack the stack dragged in
+     */
+    public void pickFromJei(ItemStack stack) {
+        Optional<WorkshopSnapshot> board = ClientOrderBoard.snapshot();
+        if (board.isEmpty() || stack.isEmpty()) {
+            return;
+        }
+
+        Optional<ItemStack> craftable = WorkshopSnapshot.craftable(board.get(), stack);
+        if (craftable.isEmpty()) {
+            this.refusal = Component.translatable("gui.principiamagica.workshop.board.jei.cannot_make", stack.getHoverName());
+        } else {
+            this.refusal = null;
+            this.ui.tab = OrderBoardUi.CRAFT;
+            this.ui.selected = craftable.get();
+            this.ui.amount = Math.max(1, this.ui.amount);
+            this.ui.previewScroll = 0;
+        }
+        this.requestRebuild();
     }
 }

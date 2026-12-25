@@ -328,6 +328,27 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
     }
 
     /**
+     * What a stack dragged in from JEI selects on the order board: the craftable the workshop makes of the same item and components, as one stack, so
+     * the order panel can show it. Nothing is ordered: the player sets the amount and presses the order button. Empty when the workshop does not make
+     * the item, which the screen says.
+     *
+     * @param snapshot the board's snapshot, as the screen has it
+     * @param stack    the stack dragged in
+     * @return the craftable to select, if the workshop makes the item
+     */
+    public static Optional<ItemStack> craftable(WorkshopSnapshot snapshot, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return snapshot.craftables().stream()
+                .map(CraftRow::result)
+                .filter(result -> ItemStack.isSameItemSameComponents(result, stack))
+                .findFirst()
+                .map(result -> result.copyWithCount(1));
+    }
+
+    /**
      * Keeps the counted craftables of a loaded workshop, so the board still knows them when the workshop is asleep, see {@link Workshops#cacheCraftables}.
      * Only the craftables whose recipe a loaded tablet makes are kept, with the results per craft that the orders need.
      */
