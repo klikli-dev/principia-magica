@@ -1,0 +1,245 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.workshop;
+
+import com.klikli_dev.principiamagica.Config;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/**
+ * Tells the player who placed an order when it is done, or when it is stuck, see {@link Tracker}. The message goes to that player only: in chat if they
+ * are online, and as one summed line at their next login if they were not, see {@link Workshops.Digest}. A stuck order is reported once per state, and
+ * only once the state has held for {@link #HOLD_TICKS}, so a state that passes at once does not report. Standing stock orders never report: they are not
+ * orders of the workshop's list, see {@link StandingOrders}. An asleep workshop reports nothing, its states are not known, see {@link WorkshopSleep}.
+ * <p>
+ * Off when the {@link Config#ORDER_MESSAGES} switch is off.
+ */
+public final class OrderMessages {
+
+    /**
+     * How long a state must hold before a stuck order reports it: thirty seconds.
+     */
+    public static final long HOLD_TICKS = 600L;
+
+    /**
+     * How often the orders are checked: every five seconds. Each check evaluates the open orders, so it is not every tick.
+     */
+    public static final int CHECK_TICKS = 100;
+
+    /**
+     * The largest count a digest keeps for one kind of message. Bounds the saved form.
+     */
+    public static final int MAX_COUNT = 999;
+
+    private OrderMessages() {
+    }
+
+    /**
+     * What a message says: an order is done, or it is stuck in a state.
+     */
+    public enum Kind {
+        DONE,
+        STUCK
+    }
+
+    /**
+     * One message to send.
+     *
+     * @param kind   what happened
+     * @param placer the player who placed the order, who alone gets the message
+     * @param order  the order's id
+     * @param result the item, a stack of one
+     * @param amount how many the order asks for
+     * @param state  the state it is stuck in, or {@link OrderAccounting.State#FINISHED} for a done order
+     */
+    public record Event(Kind kind, UUID placer, UUID order, ItemStack result, int amount, OrderAccounting.State state) {
+    }
+
+    /**
+     * An open order and its current state, as the check sees it.
+     *
+     * @param order the order
+     * @param state its state now
+     */
+    public record Seen(Order order, OrderAccounting.State state) {
+    }
+
+    /**
+     * @return whether a state means the order is stuck: it needs the player, rather than waiting for a golem, an ingredient or a machine
+     */
+    public static boolean stuck(OrderAccounting.State state) {
+        return switch (state) {
+            case NO_GOLEM, NO_STORAGE, NO_RECIPE, NO_TARGET, NO_ACCEPTOR, UNREACHABLE, NO_ROOM, NO_MACHINE, MACHINE_STUCK, WAITING_FUEL -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * What one order was seen to be doing, kept between the checks.
+     *
+     * @param state    the state it was last seen in
+     * @param since    the game time it entered the state
+     * @param reported whether a stuck message was sent for this state
+     * @param placer   the player who placed it
+     * @param result   the item
+     * @param amount   how many it asks for
+     */
+    private record Track(OrderAccounting.State state, long since, boolean reported, UUID placer, ItemStack result, int amount) {
+    }
+
+    /**
+     * The checks' memory and their rules, without the world: given what each open order is in now, it says what to send. Kept per workshop, so a
+     * workshop that is not checked keeps its orders.
+     */
+    public static final class Tracker {
+        private final Map<UUID, Map<UUID, Track>> tracks = new HashMap<>();
+
+        /**
+         * Observes one workshop: its open orders in their states now, and the ids of its finished orders. An order that was open and is no longer open
+         * is done if it is in the finished ids, and gone (cancelled) otherwise. A stuck order reports once its state held for {@link #HOLD_TICKS}.
+         *
+         * @param now      the game time
+         * @param workshop the workshop
+         * @param open     its open orders that were placed by a player, with their states
+         * @param finished the ids of its finished orders
+         * @return the messages to send, in order
+         */
+        public List<Event> observe(long now, UUID workshop, List<Seen> open, Set<UUID> finished) {
+            Map<UUID, Track> known = this.tracks.computeIfAbsent(workshop, id -> new HashMap<>());
+            List<Event> events = new ArrayList<>();
+            Set<UUID> stillOpen = new HashSet<>();
+
+            for (Seen seen : open) {
+                Order order = seen.order();
+                if (order.placedBy().isEmpty()) {
+                    continue;
+                }
+
+                stillOpen.add(order.id());
+                Track track = known.get(order.id());
+                if (track == null || track.state() != seen.state()) {
+                    track = new Track(seen.state(), now, false, order.placedBy().get(), order.result(), order.amount());
+                }
+                if (!track.reported() && stuck(track.state()) && now - track.since() >= HOLD_TICKS) {
+                    events.add(new Event(Kind.STUCK, track.placer(), order.id(), track.result(), track.amount(), track.state()));
+                    track = new Track(track.state(), track.since(), true, track.placer(), track.result(), track.amount());
+                }
+                known.put(order.id(), track);
+            }
+
+            for (UUID order : new ArrayList<>(known.keySet())) {
+                if (stillOpen.contains(order)) {
+                    continue;
+                }
+
+                Track track = known.remove(order);
+                if (finished.contains(order)) {
+                    events.add(new Event(Kind.DONE, track.placer(), order, track.result(), track.amount(), OrderAccounting.State.FINISHED));
+                }
+            }
+            return events;
+        }
+
+        /**
+         * Forgets the workshops that are gone, so their orders are not kept.
+         *
+         * @param present the ids of the workshops that exist
+         */
+        public void retain(Set<UUID> present) {
+            this.tracks.keySet().retainAll(present);
+        }
+
+        /**
+         * @return how many orders are tracked in the workshop, for the tests
+         */
+        public int tracked(UUID workshop) {
+            return this.tracks.getOrDefault(workshop, Map.of()).size();
+        }
+    }
+
+    private static final Tracker TRACKER = new Tracker();
+
+    /**
+     * The server tick hook: every {@link #CHECK_TICKS}, each loaded workshop's open orders are checked and the messages they give are sent.
+     */
+    public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (!Config.ORDER_MESSAGES.get() || server.getTickCount() % CHECK_TICKS != 0) {
+            return;
+        }
+
+        List<Workshop> workshops = Workshops.of(server.overworld()).all();
+        TRACKER.retain(workshops.stream().map(Workshop::id).collect(Collectors.toUnmodifiableSet()));
+        for (Workshop workshop : workshops) {
+            ServerLevel level = CraftableCounts.levelOf(server, workshop);
+            if (level == null || WorkshopSleep.asleep(level, workshop)) {
+                // Not loaded: the states are not known, so nothing is said, and what was tracked is kept
+                continue;
+            }
+
+            WorkshopLookups lookups = new WorkshopLookups(level);
+            List<Seen> open = workshop.orders().stream().limit(WorkshopSnapshot.MAX_ACTIVE)
+                    .map(order -> new Seen(order, OrderAccounting.stateOf(lookups, workshop, order))).toList();
+            Set<UUID> finished = workshop.finished().stream().map(Order::id).collect(Collectors.toUnmodifiableSet());
+            for (Event message : TRACKER.observe(level.getGameTime(), workshop.id(), open, finished)) {
+                deliver(server, message);
+            }
+        }
+    }
+
+    /**
+     * Sends a message to the player who placed the order: in chat when they are online, and into their digest when they are not.
+     */
+    private static void deliver(MinecraftServer server, Event message) {
+        ServerPlayer player = server.getPlayerList().getPlayer(message.placer());
+        if (player != null) {
+            player.sendSystemMessage(text(message));
+            return;
+        }
+
+        Workshops data = Workshops.of(server.overworld());
+        data.addDigest(message.placer(), message.kind() == Kind.DONE ? 1 : 0, message.kind() == Kind.STUCK ? 1 : 0);
+    }
+
+    /**
+     * The chat line of one message: the item and the amount, and for a stuck order the state, in the words the order board uses.
+     */
+    private static Component text(Event message) {
+        Component item = message.result().getHoverName();
+        if (message.kind() == Kind.DONE) {
+            return Component.translatable("message.principiamagica.workshop.notice.done", item, message.amount());
+        }
+        return Component.translatable("message.principiamagica.workshop.notice.stuck", item, Component.translatable(OrderAccounting.reasonKey(message.state())));
+    }
+
+    /**
+     * When a player logs in, the summed line of what they missed while logged out, if anything. The digest is taken, so it is told once.
+     */
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!Config.ORDER_MESSAGES.get() || !(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+
+        Optional<Workshops.Digest> digest = Workshops.of(player.level().getServer().overworld()).takeDigest(player.getUUID());
+        digest.filter(missed -> missed.done() > 0 || missed.stuck() > 0).ifPresent(missed ->
+                player.sendSystemMessage(Component.translatable("message.principiamagica.workshop.notice.away", missed.done(), missed.stuck())));
+    }
+}

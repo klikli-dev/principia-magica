@@ -54,6 +54,11 @@ public class Workshops extends SavedData {
      */
     public static final int MAX_WORKSHOPS = 1024;
 
+    /**
+     * The most players a save keeps a digest for. Bounds the saved form; a digest is dropped with the player's next login.
+     */
+    public static final int MAX_DIGEST_PLAYERS = 64;
+
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /**
@@ -88,12 +93,31 @@ public class Workshops extends SavedData {
     private static final Codec<List<SavedCache>> CACHE_LIST = LenientLists.of(SavedCache.CODEC, "cached workshop");
 
     /**
-     * The form with batches and craftables: the workshops, their batches and their last known craftables, in one compound.
+     * What a player missed while logged out, see {@link Digest}, as saved.
+     *
+     * @param player the player
+     * @param digest what the player missed
+     */
+    private record SavedDigest(UUID player, Digest digest) {
+        private static final Codec<SavedDigest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                UUIDUtil.CODEC.fieldOf("player").forGetter(SavedDigest::player),
+                Digest.CODEC.fieldOf("digest").forGetter(SavedDigest::digest)
+        ).apply(instance, SavedDigest::new));
+    }
+
+    /**
+     * The digests of the players, each read on its own, see {@link LenientLists}.
+     */
+    private static final Codec<List<SavedDigest>> DIGEST_LIST = LenientLists.of(SavedDigest.CODEC, "digest");
+
+    /**
+     * The form with batches, craftables and digests: the workshops, their batches, their last known craftables and what the players missed, in one compound.
      */
     private static final Codec<Workshops> WITH_BATCHES = RecordCodecBuilder.create(instance -> instance.group(
             WORKSHOP_LIST.fieldOf("workshops").forGetter(Workshops::toList),
             BATCH_LIST.optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList),
-            CACHE_LIST.optionalFieldOf("craftables", List.of()).forGetter(Workshops::cacheList)
+            CACHE_LIST.optionalFieldOf("craftables", List.of()).forGetter(Workshops::cacheList),
+            DIGEST_LIST.optionalFieldOf("digests", List.of()).forGetter(Workshops::digestList)
     ).apply(instance, Workshops::fromSaved));
 
     /**
@@ -108,7 +132,7 @@ public class Workshops extends SavedData {
     private static final Encoder<Workshops> ENCODER = new Encoder<>() {
         @Override
         public <T> DataResult<T> encode(Workshops data, DynamicOps<T> ops, T prefix) {
-            return data.batches.isEmpty() && data.craftables.isEmpty()
+            return data.batches.isEmpty() && data.craftables.isEmpty() && data.digests.isEmpty()
                     ? WITHOUT_BATCHES.encode(data, ops, prefix)
                     : WITH_BATCHES.encode(data, ops, prefix);
         }
@@ -134,6 +158,11 @@ public class Workshops extends SavedData {
      * The last known craftables of each workshop, see {@link CraftableCache}. Kept so a workshop that is asleep still shows them.
      */
     private final Map<UUID, CraftableCache.Cached> craftables = new LinkedHashMap<>();
+
+    /**
+     * What each player missed while logged out, see {@link Digest}. Bounded: at most {@link #MAX_DIGEST_PLAYERS} players are kept.
+     */
+    private final Map<UUID, Digest> digests = new LinkedHashMap<>();
 
     /**
      * The linked parts of all workshops, by the dimension of their board and their position. Rebuilt on every change of a workshop, so
@@ -289,6 +318,51 @@ public class Workshops extends SavedData {
     }
 
     /**
+     * What a player missed while logged out: the orders of theirs that finished and that got stuck, summed, see {@link OrderMessages}. Counts are capped,
+     * so a digest stays a number and not a log.
+     *
+     * @param done  how many of the player's orders finished
+     * @param stuck how many of the player's orders got stuck, each once per state
+     */
+    public record Digest(int done, int stuck) {
+        public static final Codec<Digest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("done").forGetter(Digest::done),
+                Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("stuck").forGetter(Digest::stuck)
+        ).apply(instance, Digest::new));
+
+        /**
+         * @return the digest with the counts added, each capped at {@link OrderMessages#MAX_COUNT}
+         */
+        public Digest plus(int moreDone, int moreStuck) {
+            return new Digest(Math.min(OrderMessages.MAX_COUNT, this.done + moreDone), Math.min(OrderMessages.MAX_COUNT, this.stuck + moreStuck));
+        }
+    }
+
+    /**
+     * Adds to a player's digest, for an event the player did not see. A player beyond {@link #MAX_DIGEST_PLAYERS} is not kept.
+     */
+    public void addDigest(UUID player, int done, int stuck) {
+        Digest previous = this.digests.get(player);
+        if (previous == null && this.digests.size() >= MAX_DIGEST_PLAYERS) {
+            return;
+        }
+
+        this.digests.put(player, (previous == null ? new Digest(0, 0) : previous).plus(done, stuck));
+        this.setDirty();
+    }
+
+    /**
+     * Takes the player's digest out, so it is told once. Empty if nothing was missed.
+     */
+    public Optional<Digest> takeDigest(UUID player) {
+        Digest digest = this.digests.remove(player);
+        if (digest != null) {
+            this.setDirty();
+        }
+        return Optional.ofNullable(digest);
+    }
+
+    /**
      * Stores the batch at its machine's position, replacing the batch there, and saves it. The workshop is woken and its boards refreshed only when the
      * batch's state or claim changed, since those decide what a golem may do and what an order shows. A tick of progress is saved without either.
      */
@@ -352,10 +426,12 @@ public class Workshops extends SavedData {
     }
 
     private static Workshops fromList(List<Workshop> list) {
-        return fromSaved(list, List.of(), List.of());
+        return fromSaved(list, List.of(), List.of(), List.of());
     }
 
-    private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches, List<SavedCache> savedCaches) {
+    private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches, List<SavedCache> savedCaches,
+                                       List<SavedDigest> savedDigests) {
+
         Workshops data = new Workshops();
         for (Workshop workshop : list) {
             data.workshops.putIfAbsent(workshop.id(), workshop);
@@ -369,12 +445,21 @@ public class Workshops extends SavedData {
                 data.craftables.putIfAbsent(saved.workshop(), saved.cached());
             }
         }
+        for (SavedDigest saved : savedDigests) {
+            if (data.digests.size() < MAX_DIGEST_PLAYERS) {
+                data.digests.putIfAbsent(saved.player(), saved.digest());
+            }
+        }
         data.rebuildLinkedParts();
         return data;
     }
 
     private List<SavedCache> cacheList() {
         return this.craftables.entrySet().stream().map(entry -> new SavedCache(entry.getKey(), entry.getValue())).toList();
+    }
+
+    private List<SavedDigest> digestList() {
+        return this.digests.entrySet().stream().map(entry -> new SavedDigest(entry.getKey(), entry.getValue())).toList();
     }
 
     private static List<Workshop> toList(Workshops data) {

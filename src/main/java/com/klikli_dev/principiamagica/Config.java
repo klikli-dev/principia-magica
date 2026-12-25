@@ -16,5 +16,13 @@ public class Config {
             .comment("The most blocks a workshop part (such as a tablet shelf) may be from its order board to be linked to it.")
             .defineInRange("workshopPartRange", 32, 1, 128);
 
+    /**
+     * Whether the player who placed an order is told in chat when it is done, or when it gets stuck, and told of both at the next login if they were
+     * offline. Standing stock orders never report.
+     */
+    public static final ModConfigSpec.BooleanValue ORDER_MESSAGES = BUILDER
+            .comment("Whether the player who placed an order is told in chat when it is done or stuck, and at the next login if they were offline.")
+            .define("orderMessages", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -114,6 +114,9 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.refused.no_board", List.of(), status, 1, "refused: no board"),
                 new Check("gui.principiamagica.workshop.board.refused.no_workshop", List.of(), status, 1, "refused: no workshop"),
                 new Check("gui.principiamagica.workshop.board.refused.refused", List.of(), status, 1, "refused: refused"),
+                // The asleep banner, on the status line, and the line of a JEI drop the workshop cannot make
+                new Check("gui.principiamagica.workshop.board.asleep", List.of(), status, 1, "status: asleep"),
+                new Check("gui.principiamagica.workshop.board.jei.cannot_make", List.of("Golden Apple"), status, 1, "status: cannot make"),
                 // Orders: the none hint, and a row's name and state
                 new Check("gui.principiamagica.workshop.board.orders.none", List.of(), list, 2, "orders: none hint"),
                 new Check("gui.principiamagica.workshop.board.orders.row", List.of("Golden Apple", "12", "64"), orderName, 1, "orders: row name"),

@@ -143,6 +143,13 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
             this.addGuiWidget(new LabelWidget(content.x() + status.x(), content.y() + status.y(), status.width(), status.height(), () -> reason)
                     .withStyle(style).withMaxLines(1));
             this.addGuiWidget(new TooltipAreaWidget(content.x() + status.x(), content.y() + status.y(), status.width(), status.height(), reason));
+        } else if (board.info().asleep()) {
+            // Shown where a refusal or a waiting line goes: the counts are the last known ones, and the orders go on when the workshop loads
+            Component asleep = Component.translatable("gui.principiamagica.workshop.board.asleep");
+            OrderBoardLayout.Box status = OrderBoardLayout.STATUS;
+            this.addGuiWidget(new LabelWidget(content.x() + status.x(), content.y() + status.y(), status.width(), status.height(), () -> asleep)
+                    .withStyle(style).withMaxLines(1));
+            this.addGuiWidget(new TooltipAreaWidget(content.x() + status.x(), content.y() + status.y(), status.width(), status.height(), asleep));
         }
     }
 

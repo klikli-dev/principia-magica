@@ -1658,6 +1658,24 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> JEI_DROP_SELECTS =
             TEST_FUNCTIONS.register("jei_drop_selects_made", () -> WorkshopAsleepGameTests::jeiDropSelectsOnlyMadeCraftables);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_STUCK_ONCE =
+            TEST_FUNCTIONS.register("message_stuck_once", () -> WorkshopMessageGameTests::stuckReportsOnceAfterHold);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PASSING_STATE =
+            TEST_FUNCTIONS.register("message_passing_state", () -> WorkshopMessageGameTests::passingStateDoesNotReport);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DONE_ONCE =
+            TEST_FUNCTIONS.register("message_done_once", () -> WorkshopMessageGameTests::doneReportsOnceCancelledIsSilent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PLACER_ONLY =
+            TEST_FUNCTIONS.register("message_placer_only", () -> WorkshopMessageGameTests::messageGoesOnlyToPlacer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_BOUNDED =
+            TEST_FUNCTIONS.register("message_digest_bounded", () -> WorkshopMessageGameTests::digestIsSummedBoundedAndTakenOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_SAVED =
+            TEST_FUNCTIONS.register("message_digest_saved", () -> WorkshopMessageGameTests::digestIsSaved);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CARRIED_OUT =
             TEST_FUNCTIONS.register("asleep_order_carried_out", () -> WorkshopAsleepGameTests::asleepOrderIsCarriedOutOnLoad);
 
@@ -3819,6 +3837,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ASLEEP_MENU_OPEN, environment, structure, 100, 0);
         registerTest(event, ASLEEP_CARRIED_OUT, environment, structure, 800, 0);
         registerTest(event, JEI_DROP_SELECTS, environment, structure, 100, 0);
+        registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
+        registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
+        registerTest(event, MSG_DONE_ONCE, environment, structure, 100, 0);
+        registerTest(event, MSG_PLACER_ONLY, environment, structure, 100, 0);
+        registerTest(event, MSG_DIGEST_BOUNDED, environment, structure, 100, 0);
+        registerTest(event, MSG_DIGEST_SAVED, environment, structure, 100, 0);
         registerTest(event, REMOTE_FAR_PLACES, environment, structure, 100, 0);
         registerTest(event, REMOTE_STRANGER_NOT_OWNER, environment, structure, 100, 0);
         registerTest(event, REMOTE_DROPPED_REFUSES, environment, structure, 100, 0);

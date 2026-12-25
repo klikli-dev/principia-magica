@@ -222,7 +222,7 @@ final class CraftPage extends BoardPage {
      * The line that says the order waits, on the status line; a refusal of the last action keeps the line, so it is not covered.
      */
     private void waits(Component text) {
-        if (this.screen.refusal() == null) {
+        if (this.screen.refusal() == null && !this.snapshot.info().asleep()) {
             this.text(OrderBoardLayout.STATUS, text, text);
         }
     }
