@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCache;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
@@ -103,6 +104,41 @@ public class WorkshopAsleepGameTests {
         helper.assertTrue(back.asOf() == 1L, "The cache keeps the time it was counted at");
         helper.assertTrue(back.entries().size() == CraftableCache.MAX_ENTRIES, "The saved cache is bounded too");
         helper.assertTrue(back.entries().get(0).amount() == 0, "The saved counts are kept in order");
+        helper.succeed();
+    }
+
+    /**
+     * Counts that did not change, copied into new stacks, do not mark the save dirty: the comparison is by item, components and numbers.
+     */
+    public static void unchangedCountsDoNotDirtyTheSave(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        Workshops data = Workshops.of(scene.level());
+        UUID id = scene.workshop().id();
+        data.cacheCraftables(id, 1L, List.of(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, 3)));
+        data.setDirty(false);
+
+        data.cacheCraftables(id, 2L, List.of(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, 3)));
+        helper.assertTrue(!data.isDirty(), "The same counts, in new stacks, do not dirty the save");
+
+        data.cacheCraftables(id, 3L, List.of(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, 4)));
+        helper.assertTrue(data.isDirty(), "A changed count does dirty the save");
+        helper.succeed();
+    }
+
+    /**
+     * An order copied into a new stack, with the same content, does not change the workshop: the save is not rewritten and the golems not woken.
+     */
+    public static void copiedOrderDoesNotDirtyTheSave(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        Workshops data = Workshops.of(scene.level());
+        UUID id = scene.workshop().id();
+        UUID orderId = new UUID(12, 1);
+        Workshop base = data.get(id).orElseThrow();
+        data.put(base.withOrders(List.of(new Order(orderId, new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L))));
+        data.setDirty(false);
+
+        data.put(base.withOrders(List.of(new Order(orderId, new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L))));
+        helper.assertTrue(!data.isDirty(), "An equal order, in a new stack, does not dirty the save");
         helper.succeed();
     }
 

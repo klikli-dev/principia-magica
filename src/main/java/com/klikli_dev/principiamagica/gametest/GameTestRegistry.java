@@ -1679,6 +1679,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_BROKEN_CLOSES =
             TEST_FUNCTIONS.register("board_broken_closes_screen", () -> WorkshopAsleepGameTests::brokenBoardClosesOpenScreen);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> UNCHANGED_COUNTS_CLEAN =
+            TEST_FUNCTIONS.register("unchanged_counts_not_dirty", () -> WorkshopAsleepGameTests::unchangedCountsDoNotDirtyTheSave);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPIED_ORDER_CLEAN =
+            TEST_FUNCTIONS.register("copied_order_not_dirty", () -> WorkshopAsleepGameTests::copiedOrderDoesNotDirtyTheSave);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_CLICK_GAME_MODE =
             TEST_FUNCTIONS.register("portable_click_game_mode", () -> WorkshopPortableGameTests::clickBindsThroughGameMode);
 
@@ -3847,6 +3853,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ASLEEP_CARRIED_OUT, environment, structure, 800, 0);
         registerTest(event, JEI_DROP_SELECTS, environment, structure, 100, 0);
         registerTest(event, BOARD_BROKEN_CLOSES, environment, structure, 100, 0);
+        registerTest(event, UNCHANGED_COUNTS_CLEAN, environment, structure, 100, 0);
+        registerTest(event, COPIED_ORDER_CLEAN, environment, structure, 100, 0);
         registerTest(event, PORTABLE_CLICK_GAME_MODE, environment, structure, 100, 0);
         registerTest(event, PORTABLE_GROUND_PLAIN, environment, structure, 100, 0);
         registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);

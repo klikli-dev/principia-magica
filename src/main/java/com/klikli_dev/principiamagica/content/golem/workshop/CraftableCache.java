@@ -11,6 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -49,6 +50,23 @@ public final class CraftableCache {
 
         public Entry {
             result = result.copyWithCount(1);
+        }
+
+        /**
+         * Compares the item with its components, not the stack's identity: a count copied into a new stack is the same count, so an unchanged count does
+         * not mark the save dirty, see {@link Workshops#cacheCraftables}.
+         */
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Entry that
+                    && ItemStack.isSameItemSameComponents(this.result, that.result)
+                    && this.perCraft == that.perCraft
+                    && this.amount == that.amount;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(this.result.getItem(), this.perCraft, this.amount);
         }
     }
 
