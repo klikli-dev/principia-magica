@@ -3795,6 +3795,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, WORKSHOP_MACHINE_RUN_STUCK_CLEARED, environment, structure, 600, 0);
         registerTest(event, WORKSHOP_MACHINE_RUN_CLEARED_RUNNING, environment, structure, 1200, 0);
         registerTest(event, SIDE_GOLEM_SNEAK, environment, structure, 40, 0);
+        registerTest(event, SIDE_TARGETED_CLICK, environment, structure, 40, 0);
         registerTest(event, SIDE_TOGGLE_HINT_FONT, environment, structure, 40, 0);
         registerTest(event, WORKSHOP_MACHINE_RUN_BATCH_SAVED, environment, structure, 40, 0);
         registerTest(event, MACHINE_FEED_COUNTS_ENTRIES, environment, structure, 40, 0);
@@ -4154,6 +4155,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SELECTION_CLEARS_WHEN_WORKSHOP_IS_GONE, environment, structure, 40, 0);
         registerTest(event, SELECTION_HIGHLIGHT_ONLY_IN_BOARD_DIMENSION, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_HINTS_MATCH_CLICK, environment, structure, 40, 0);
+        registerTest(event, SELECTION_GOLEM_SHOWS_WORKSHOP, environment, structure, 40, 0);
         registerTest(event, SIDE_SNEAK_CYCLES, environment, structure, 40, 0);
         registerTest(event, SIDE_PLAIN_UNLINKS, environment, structure, 40, 0);
         registerTest(event, SIDE_NON_OWNER, environment, structure, 40, 0);
