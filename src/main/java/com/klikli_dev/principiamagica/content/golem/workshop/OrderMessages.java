@@ -15,6 +15,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -97,12 +98,12 @@ public final class OrderMessages {
      *
      * @param state    the state it was last seen in
      * @param since    the game time it entered the state
-     * @param reported whether a stuck message was sent for this state
+     * @param reported the stuck states a message was already sent for, for this order, whatever the order went through since
      * @param placer   the player who placed it
      * @param result   the item
      * @param amount   how many it asks for
      */
-    private record Track(OrderAccounting.State state, long since, boolean reported, UUID placer, ItemStack result, int amount) {
+    private record Track(OrderAccounting.State state, long since, EnumSet<OrderAccounting.State> reported, UUID placer, ItemStack result, int amount) {
     }
 
     /**
@@ -135,12 +136,14 @@ public final class OrderMessages {
 
                 stillOpen.add(order.id());
                 Track track = known.get(order.id());
-                if (track == null || track.state() != seen.state()) {
-                    track = new Track(seen.state(), now, false, order.placedBy().get(), order.result(), order.amount());
+                if (track == null) {
+                    track = new Track(seen.state(), now, EnumSet.noneOf(OrderAccounting.State.class), order.placedBy().get(), order.result(), order.amount());
+                } else if (track.state() != seen.state()) {
+                    // The states already reported stay reported: a state that comes back is not told again for this order
+                    track = new Track(seen.state(), now, track.reported(), track.placer(), track.result(), track.amount());
                 }
-                if (!track.reported() && stuck(track.state()) && now - track.since() >= HOLD_TICKS) {
+                if (stuck(track.state()) && now - track.since() >= HOLD_TICKS && track.reported().add(track.state())) {
                     events.add(new Event(Kind.STUCK, track.placer(), order.id(), track.result(), track.amount(), track.state()));
-                    track = new Track(track.state(), track.since(), true, track.placer(), track.result(), track.amount());
                 }
                 known.put(order.id(), track);
             }

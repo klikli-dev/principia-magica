@@ -82,6 +82,27 @@ public class WorkshopMessageGameTests {
     }
 
     /**
+     * An order that goes back and forth between two stuck states reports each state once for the order, not once per visit: a state that came back
+     * after another one does not report again.
+     */
+    public static void stuckStateReportsOncePerOrder(GameTestHelper helper) {
+        OrderMessages.Tracker tracker = new OrderMessages.Tracker();
+        Order order = order(new UUID(1, 8), Optional.of(PLACER));
+        tracker.observe(0L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM));
+        helper.assertTrue(tracker.observe(600L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM)).size() == 1,
+                "The first stuck state reports once it held");
+
+        tracker.observe(700L, WORKSHOP, seen(order, OrderAccounting.State.NO_STORAGE));
+        helper.assertTrue(tracker.observe(1300L, WORKSHOP, seen(order, OrderAccounting.State.NO_STORAGE)).size() == 1,
+                "The other stuck state reports once it held");
+
+        tracker.observe(1400L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM));
+        helper.assertTrue(tracker.observe(2000L, WORKSHOP, seen(order, OrderAccounting.State.NO_GOLEM)).isEmpty(),
+                "The first state came back, but it was already reported for this order");
+        helper.succeed();
+    }
+
+    /**
      * An order that leaves the open list without finishing, which is a cancel, reports nothing and is no longer tracked.
      */
     public static void cancelledOrderIsSilent(GameTestHelper helper) {
