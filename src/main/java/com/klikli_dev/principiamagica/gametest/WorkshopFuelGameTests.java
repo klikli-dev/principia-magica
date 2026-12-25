@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -450,6 +451,39 @@ public class WorkshopFuelGameTests {
             helper.assertTrue(fuelSeen[0], "The waiting furnace gets fuel");
             ended[0] = true;
             helper.succeed();
+        });
+    }
+
+    /**
+     * Two furnaces, each with a fuel target of sixteen, and only sixteen coal in the storage, with sixteen sand for sixteen glass. The coal is spread
+     * over both furnaces before either is filled to its target, so both get fuel, and the order finishes without help.
+     */
+    public static void scarceFuelIsSharedBetweenTwoFurnaces(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.COAL, 16), new ItemStack(Items.SAND, 16));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = golemWith(helper, GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS,
+                WorkshopMachineRunGameTests.SECOND_FURNACE_POS);
+        UUID id = workshop.id();
+        setFuel(level, id, helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS), Optional.of(fuel(COAL_ID, 16)));
+        setFuel(level, id, helper.absolutePos(WorkshopMachineRunGameTests.SECOND_FURNACE_POS), Optional.of(fuel(COAL_ID, 16)));
+        UUID order = WorkshopOrders.place(level, id, new ItemStack(Items.GLASS), 16, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] fuelled = {false, false};
+        helper.onEachTick(() -> {
+            fuelled[0] |= fuelCoal(WorkshopMachineRunGameTests.furnace(helper)) > 0;
+            fuelled[1] |= fuelCoal(second(helper)) > 0;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(fuelled[0] && fuelled[1], "Both furnaces get fuel from the shared coal, the first got " + fuelled[0] + ", the second "
+                    + fuelled[1]);
+            helper.assertTrue(Workshops.of(level).get(id).orElseThrow().order(order).isEmpty(), "The order finishes without help");
         });
     }
 

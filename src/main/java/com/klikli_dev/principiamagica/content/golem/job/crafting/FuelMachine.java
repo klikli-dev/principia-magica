@@ -23,7 +23,9 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -37,7 +39,8 @@ import java.util.Optional;
  * is not an ingredient for any order: the pool of the runs is the pouch and the containers' surplus, and the fuel is neither.
  * <p>
  * There are two of these behaviours in the job. The one with {@code waitingOnly} comes before the collecting and the crafts, and claims a machine only
- * when a batch of it waits for fuel: a batch that cannot burn gets its fuel first. The other comes last, and keeps every machine at its target.
+ * when a batch of it waits for fuel: a batch that cannot burn gets its fuel first. The other comes last, and keeps every machine at its target, once each
+ * machine has its share of the storage's fuel, see {@link #goal}.
  */
 public class FuelMachine extends MoveToAndInteract {
 
@@ -105,7 +108,7 @@ public class FuelMachine extends MoveToAndInteract {
 
             int held = MachineFuel.fuelIn(level, pos, machine, fuel);
             boolean waiting = Workshops.of(level).batchAt(key).isPresent() && held == 0;
-            if (fuel.amount() - held <= 0 || (this.waitingOnly && !waiting) || !takesFuel(level, pos, machine, fuel)) {
+            if (goal(level, golem, workshop, pos, fuel) - held <= 0 || (this.waitingOnly && !waiting) || !takesFuel(level, pos, machine, fuel)) {
                 continue;
             }
 
@@ -158,7 +161,7 @@ public class FuelMachine extends MoveToAndInteract {
         Machine.Fuel fuel = machine.fuel().get();
         int held = MachineFuel.fuelIn(level, machinePos, machine, fuel);
         int pouched = golem.getPouch().count(fuel::matches);
-        if (fuel.amount() - held <= 0 || !takesFuel(level, machinePos, machine, fuel)) {
+        if (goal(level, golem, workshop.get(), machinePos, fuel) - held <= 0 || !takesFuel(level, machinePos, machine, fuel)) {
             return Optional.empty();
         }
 
@@ -200,6 +203,60 @@ public class FuelMachine extends MoveToAndInteract {
     }
 
     /**
+     * The fuel the machine should hold now. While a machine of the workshop that can take fuel now holds less than its share, no machine is filled past
+     * its share: the storage's fuel is spread first, and only then is each machine filled to its target. The share is the fuel the storage can give,
+     * divided by the machines still short of their target, at least one. So a scarce fuel does not all go to the first machine.
+     *
+     * @return the fuel the machine should hold, at most its target
+     */
+    private static int goal(ServerLevel level, GolemEntity golem, Workshop workshop, BlockPos pos, Machine.Fuel fuel) {
+        record Need(int held, int amount) {
+        }
+
+        List<Need> needs = new ArrayList<>();
+        for (WorkshopPart part : workshop.parts()) {
+            if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || part.machine().get().fuel().isEmpty()) {
+                continue;
+            }
+            Machine other = part.machine().get();
+            Machine.Fuel otherFuel = other.fuel().get();
+            BlockPos otherPos = part.pos();
+            boolean reachable = otherFuel.item().equals(fuel.item()) && level.isLoaded(otherPos) && MachineBatches.blockStands(level, otherPos, other)
+                    && !MachineFuel.claimedByOther(level, GlobalPos.of(level.dimension(), otherPos), golem.getUUID())
+                    && takesFuel(level, otherPos, other, otherFuel);
+            if (reachable) {
+                needs.add(new Need(MachineFuel.fuelIn(level, otherPos, other, otherFuel), otherFuel.amount()));
+            }
+        }
+
+        long shortMachines = needs.stream().filter(need -> need.held() < need.amount()).count();
+        int share = Math.max(1, availableFuel(level, golem, fuel) / (int) Math.max(1, shortMachines));
+        boolean someBelowShare = needs.stream().anyMatch(need -> need.held() < Math.min(need.amount(), share));
+        return someBelowShare ? Math.min(fuel.amount(), share) : fuel.amount();
+    }
+
+    /**
+     * @return the fuel the golem's linked storage can give for the fuel: what can be taken from its containers, see {@link CraftPlanning#takeable}
+     */
+    private static int availableFuel(ServerLevel level, GolemEntity golem, Machine.Fuel fuel) {
+        Optional<Workplace> workplace = golem.getWorkplace(level);
+        if (workplace.isEmpty()) {
+            return 0;
+        }
+
+        int total = 0;
+        for (StorageContainer container : CraftPlanning.linked(level, workplace.get())) {
+            for (int slot = 0; slot < container.handler().size(); slot++) {
+                ItemStack stack = container.handler().getResource(slot).toStack();
+                if (fuel.matches(stack)) {
+                    total += CraftPlanning.takeable(level, container, stack);
+                }
+            }
+        }
+        return total;
+    }
+
+    /**
      * @return true if the golem can still bring fuel: the claim's machine is valid for the golem's next step, see {@link #next}
      */
     @Override
@@ -233,7 +290,8 @@ public class FuelMachine extends MoveToAndInteract {
         Machine.Fuel fuel = machine.fuel().get();
         if (pos.equals(machinePos)) {
             // The machine takes what it still needs, and the claim ends once it holds its target or the pouch has no fuel left
-            int need = fuel.amount() - MachineFuel.fuelIn(level, machinePos, machine, fuel);
+            int target = goal(level, golem, workshop.get(), machinePos, fuel);
+            int need = target - MachineFuel.fuelIn(level, machinePos, machine, fuel);
             boolean hadFuel = golem.getPouch().count(fuel::matches) > 0;
             int inserted = MachineFuel.insert(level, machinePos, machine, fuel, need, golem.getPouch());
             if (inserted == 0 && hadFuel && need > 0) {
@@ -241,7 +299,7 @@ public class FuelMachine extends MoveToAndInteract {
                 MachineFuel.refuse(level, machinePos, machine, fuel);
             }
             boolean pouchEmpty = golem.getPouch().count(fuel::matches) == 0;
-            if (inserted == 0 || pouchEmpty || fuel.amount() - MachineFuel.fuelIn(level, machinePos, machine, fuel) <= 0) {
+            if (inserted == 0 || pouchEmpty || target - MachineFuel.fuelIn(level, machinePos, machine, fuel) <= 0) {
                 MachineFuel.release(golem.getUUID());
             }
             return;
@@ -255,7 +313,8 @@ public class FuelMachine extends MoveToAndInteract {
         }
 
         // The storage gives only its surplus, and the pouch takes no more than the machine still needs beyond the fuel the golem holds
-        int need = fuel.amount() - MachineFuel.fuelIn(level, machinePos, machine, fuel) - golem.getPouch().count(fuel::matches);
+        int target = goal(level, golem, workshop.get(), machinePos, fuel);
+        int need = target - MachineFuel.fuelIn(level, machinePos, machine, fuel) - golem.getPouch().count(fuel::matches);
         int moved = CraftPlanning.gatherFrom(level, container.get(), fuel::matches, stack -> Math.max(0, need), golem.getPouch());
         if (moved == 0) {
             // The container gave nothing after all: the claim ends, and the golem is free for other work

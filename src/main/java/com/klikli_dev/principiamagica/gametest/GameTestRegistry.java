@@ -1980,6 +1980,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("fuel_no_storage_no_block", () -> WorkshopFuelGameTests::noFuelInStorageDoesNotBlockOtherWork);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_BATCH_WAITING_FIRST =
             TEST_FUNCTIONS.register("fuel_batch_waiting_first", () -> WorkshopFuelGameTests::batchWaitingForFuelIsServedFirst);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_SCARCE_SHARED =
+            TEST_FUNCTIONS.register("fuel_scarce_shared", () -> WorkshopFuelGameTests::scarceFuelIsSharedBetweenTwoFurnaces);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_TWO_GOLEMS_NO_OVERFILL =
             TEST_FUNCTIONS.register("fuel_two_golems_no_overfill", () -> WorkshopFuelGameTests::twoGolemsDoNotOverfillAMachine);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FUEL_LOGS_FUEL_AND_INGREDIENT =
@@ -3835,6 +3837,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, FUEL_COAL_NEVER_INPUT, environment, structure, 1600, 0);
         registerTest(event, FUEL_NO_STORAGE_NO_BLOCK, environment, structure, 1600, 0);
         registerTest(event, FUEL_BATCH_WAITING_FIRST, environment, structure, 1000, 0);
+        registerTest(event, FUEL_SCARCE_SHARED, environment, structure, 3000, 0);
         registerTest(event, FUEL_TWO_GOLEMS_NO_OVERFILL, environment, structure, 1100, 0);
         registerTest(event, FUEL_LOGS_FUEL_AND_INGREDIENT, environment, structure, 2000, 0);
         registerTest(event, FUEL_TARGET_REMOVED_MIDWAY, environment, structure, 1100, 0);
