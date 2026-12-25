@@ -24,7 +24,7 @@ public class RecipeTabletGhostHandler implements IGhostIngredientHandler<RecipeT
     @Override
     public <I> List<Target<I>> getTargetsTyped(RecipeTabletScreen gui, ITypedIngredient<I> ingredient, boolean doStart) {
         Optional<ItemStack> stack = ingredient.getItemStack();
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || gui.form() != RecipeTabletScreen.Form.CRAFTING) {
             return List.of();
         }
 

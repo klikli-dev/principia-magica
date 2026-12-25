@@ -4,24 +4,35 @@
 
 package com.klikli_dev.principiamagica.content.golem.item;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
+
 /**
  * The positions of the Recipe Tablet screen, in pixels from its top left corner. Pure numbers, so the screen, the menu and the layout tests
  * share one set of them.
  * <p>
- * From the top: the title, the 3x3 grid of cells with the result to its right and the clear button under the result, the note lines, then the
- * player's inventory, rows of nine slots, the hotbar last.
+ * From the top: the two form tabs, Crafting and Machine. The crafting form: the 3x3 grid of cells with the result to its right and the clear button
+ * under the result, then the note lines. The machine form, in the same space: the machine cell with its tie, the row of up to nine input cells, the
+ * amount row for the selected cell, the output cell, the time limit button, and the note lines. Then the player's inventory, rows of nine slots, the
+ * hotbar last.
  */
 public final class RecipeTabletLayout {
 
     public static final int WIDTH = 176;
-    public static final int HEIGHT = 202;
+    public static final int HEIGHT = 226;
 
     /**
      * The size of a cell, a slot or the result, in pixels.
      */
     public static final int SLOT = 18;
 
-    public static final int TITLE_Y = 6;
+    /**
+     * The form tabs: Crafting on the left, Machine on the right, both at the top.
+     */
+    public static final int TABS_Y = 4;
+    public static final int TAB_HEIGHT = 14;
+    public static final int TAB_WIDTH = 80;
+    public static final int CRAFTING_TAB_X = 8;
+    public static final int MACHINE_TAB_X = 88;
 
     public static final int GRID_X = 30;
     public static final int GRID_Y = 20;
@@ -43,13 +54,69 @@ public final class RecipeTabletLayout {
     public static final int NOTE_LINES = 3;
     public static final int LINE_HEIGHT = 9;
 
+    /**
+     * The machine form: the machine cell at the left of the name, the tie line under the name, the input row, the amount row, the output row with its
+     * label, the time limit button, and the note lines.
+     */
+    public static final int MACHINE_X = 8;
+    public static final int MACHINE_Y = 20;
+    public static final int NAME_X = 30;
+    public static final int NAME_Y = 22;
+    public static final int TIE_Y = 31;
+    public static final int TIE_BUTTON_X = 158;
+    public static final int TIE_BUTTON_Y = 30;
+    public static final int TIE_BUTTON_SIZE = 12;
+
+    public static final int INPUT_X = 8;
+    public static final int INPUT_Y = 42;
+    public static final int INPUTS = MachineRecipe.MAX_INPUTS;
+
+    public static final int AMOUNT_Y = 62;
+    public static final int AMOUNT_BUTTON = 14;
+    public static final int MINUS_X = 8;
+    public static final int COUNT_X = 24;
+    public static final int COUNT_WIDTH = 36;
+    public static final int PLUS_X = 62;
+    public static final int SELECTED_X = 82;
+    public static final int SELECTED_WIDTH = 88;
+
+    public static final int OUTPUT_X = 8;
+    public static final int OUTPUT_Y = 82;
+    public static final int OUTPUT_TEXT_X = 30;
+    public static final int OUTPUT_TEXT_Y = 86;
+    public static final int OUTPUT_TEXT_WIDTH = 136;
+
+    public static final int TIME_X = 8;
+    public static final int TIME_Y = 102;
+    public static final int TIME_WIDTH = 160;
+    public static final int TIME_HEIGHT = 14;
+
+    public static final int MACHINE_NOTE_X = 8;
+    public static final int MACHINE_NOTE_Y = 120;
+    public static final int MACHINE_NOTE_WIDTH = 160;
+    public static final int MACHINE_NOTE_LINES = 2;
+
     public static final int PLAYER_X = 8;
     public static final int PLAYER_COLUMNS = 9;
     public static final int PLAYER_ROWS = 3;
-    public static final int MAIN_Y = 126;
-    public static final int HOTBAR_Y = 184;
+    public static final int MAIN_Y = 146;
+    public static final int HOTBAR_Y = 204;
 
     private RecipeTabletLayout() {
+    }
+
+    /**
+     * @return the left edge of the machine's input cell at the index, cells in one row
+     */
+    public static int inputX(int index) {
+        return INPUT_X + index * SLOT;
+    }
+
+    /**
+     * @return the left edge of the form tab
+     */
+    public static int tabX(boolean machine) {
+        return machine ? MACHINE_TAB_X : CRAFTING_TAB_X;
     }
 
     /**

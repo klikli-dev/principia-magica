@@ -1776,6 +1776,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_tablet_problem_words", () -> MachineTabletGameTests::everyProblemHasItsWords);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_BLOCK_ITEM =
             TEST_FUNCTIONS.register("machine_tablet_block_item", () -> MachineTabletGameTests::blockItemNamesItsBlock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_LAYOUT =
+            TEST_FUNCTIONS.register("machine_tablet_layout", () -> RecipeTabletMachineLayoutGameTests::machineFormFitsItsBoxes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_LABELS =
+            TEST_FUNCTIONS.register("machine_tablet_labels", () -> RecipeTabletMachineLayoutGameTests::machineLabelsFitTheirBoxesInEnglish);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_EXTREMES =
             TEST_FUNCTIONS.register("batch_extremes", () -> WorkshopBatchGameTests::batchExtremesSaveAndClamp);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_NOTHING_SELECTED =
@@ -3639,6 +3643,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_TABLET_REFUSED_CURRENT, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_PROBLEM_WORDS, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_BLOCK_ITEM, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_LAYOUT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_LABELS, environment, structure, 40, 0);
         registerTest(event, BATCH_EXTREMES, environment, structure, 40, 0);
         registerTest(event, MARK_NOTHING_SELECTED, environment, structure, 40, 0);
         registerTest(event, MARK_LINKED_IS_CLICK, environment, structure, 40, 0);
