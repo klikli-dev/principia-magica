@@ -224,9 +224,10 @@ public class WorkshopMessageGameTests {
         for (int index = 0; index < Workshops.MAX_DIGEST_PLAYERS + 6; index++) {
             data.addDigest(new UUID(10, index), 1, 0);
         }
-        helper.assertTrue(data.takeDigest(new UUID(10, Workshops.MAX_DIGEST_PLAYERS + 5)).isEmpty(),
-                "A player beyond the bound is not kept");
-        helper.assertTrue(data.takeDigest(new UUID(10, 0)).isPresent(), "A player within the bound is kept");
+        helper.assertTrue(data.takeDigest(new UUID(10, Workshops.MAX_DIGEST_PLAYERS + 5)).isPresent(),
+                "The newest player gets a digest, even when the store is full");
+        helper.assertTrue(data.takeDigest(new UUID(10, 0)).isEmpty(), "The oldest digest is dropped for it");
+        helper.assertTrue(data.takeDigest(new UUID(10, 6)).isPresent(), "The digests after the dropped oldest are kept");
         helper.succeed();
     }
 

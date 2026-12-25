@@ -386,12 +386,13 @@ public class Workshops extends SavedData {
     }
 
     /**
-     * Adds to a player's digest, for an event the player did not see. A player beyond {@link #MAX_DIGEST_PLAYERS} is not kept.
+     * Adds to a player's digest, for an event the player did not see. When the store is full, the oldest digest is dropped for a new player, so the
+     * newest player always gets one.
      */
     public void addDigest(UUID player, int done, int stuck) {
         Digest previous = this.digests.get(player);
         if (previous == null && this.digests.size() >= MAX_DIGEST_PLAYERS) {
-            return;
+            this.digests.remove(this.digests.keySet().iterator().next());
         }
 
         this.digests.put(player, (previous == null ? new Digest(0, 0) : previous).plus(done, stuck));
