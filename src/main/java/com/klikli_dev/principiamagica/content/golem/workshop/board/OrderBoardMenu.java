@@ -140,10 +140,13 @@ public class OrderBoardMenu extends AbstractContainerMenu {
     /**
      * The menu is valid while the player may use the board: standing within reach of it, or carrying the bound portable board while the board is
      * there. Closing follows when the item leaves the inventory or the board goes.
+     * <p>
+     * Only the server can check this: the client has no board state and no binding, so it answers valid, and the server closes the menu on its
+     * tick, see {@link #tickMenus}. A client that asked the server's check would close its own screen on the first tick.
      */
     @Override
     public boolean stillValid(Player player) {
-        return player instanceof ServerPlayer serverPlayer && this.access.valid(serverPlayer);
+        return !(player instanceof ServerPlayer serverPlayer) || this.access.valid(serverPlayer);
     }
 
     /**
