@@ -7,7 +7,8 @@
 #
 #   agent-client.ps1 start [-WatchSeconds 900]   start the client and arm the watchdog
 #   agent-client.ps1 wait  [-TimeoutSeconds 120] wait for /status; exits 2 on timeout (then run stop)
-#   agent-client.ps1 stop                        kill everything this helper started; verify port 28473 is free
+#   agent-client.ps1 stop  [-GraceSeconds 45]    close the game first, as a window close does, so it saves its worlds;
+#                                                kill whatever is still running after the grace period; verify port 28473 is free
 #
 # Only processes recorded by "start" (matched by PID and creation time) or java processes whose command line
 # contains "clientAgent" and this worktree path are stopped. Never by process name.
@@ -16,7 +17,8 @@ param(
     [ValidateSet('start', 'wait', 'stop', 'watch')]
     [string]$Action,
     [int]$TimeoutSeconds = 120,
-    [int]$WatchSeconds = 900
+    [int]$WatchSeconds = 900,
+    [int]$GraceSeconds = 45
 )
 
 $ErrorActionPreference = 'Stop'
@@ -85,9 +87,27 @@ function Test-PortOpen {
     return [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
 }
 
+function Count-SavedLines {
+    if (-not (Test-Path $gameLatest)) { return 0 }
+    return @(Select-String -Path $gameLatest -Pattern 'All dimensions are saved' -SimpleMatch).Count
+}
+
 function Stop-Agent($state) {
     $victims = Get-AgentProcesses $state
-    # taskkill /T also stops children. Run through cmd so "already gone" is not a PowerShell error.
+    $savedBefore = Count-SavedLines
+    # 1. Graceful first: a close request without /F, as when a player closes the window. The game then saves its worlds
+    #    and exits by itself. Only a short grace period; a process still running after it gets the kill below.
+    foreach ($id in @($victims.Keys)) {
+        cmd.exe /c "taskkill /PID $id >nul 2>&1"
+    }
+    $graceDeadline = (Get-Date).AddSeconds($GraceSeconds)
+    while (((Get-AgentProcesses $state).Count -gt 0) -and (Get-Date) -lt $graceDeadline) { Start-Sleep -Milliseconds 500 }
+    $graceful = @($victims.Keys | Where-Object { -not (Get-Process -Id $_ -ErrorAction SilentlyContinue) })
+    $savedAfter = Count-SavedLines
+    # Write-Host, not Write-Note: this function returns its result, and anything written to the output would be part of it
+    Write-Host ("{0} graceful close: {1} of {2} processes exited; world saved by the game: {3}" -f (Get-Date).ToString('HH:mm:ss'), $graceful.Count, $victims.Count, ($savedAfter -gt $savedBefore))
+    # 2. The kill, as before, for whatever is left. taskkill /T also stops children. Run through cmd so "already gone" is not a PowerShell error.
+    $victims = Get-AgentProcesses $state
     foreach ($id in @($victims.Keys)) {
         cmd.exe /c "taskkill /PID $id /T /F >nul 2>&1"
     }
