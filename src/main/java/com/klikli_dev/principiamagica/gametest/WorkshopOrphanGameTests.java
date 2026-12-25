@@ -90,7 +90,7 @@ public class WorkshopOrphanGameTests {
                 taken[0] = WorkshopBoardActions.apply(owner, board2, WorkshopAction.takeRecord(record[0])) == WorkshopBoardActions.Outcome.DONE;
             }
         });
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(broken[0], "The board breaks while the record is " + whileIn + " with " + whileCount + " items");
             helper.assertTrue(Workshops.of(level).get(first).isEmpty(), "The workshop is gone with its board");
             helper.assertTrue(taken[0], "The record is offered at the second board, and the player takes it there");

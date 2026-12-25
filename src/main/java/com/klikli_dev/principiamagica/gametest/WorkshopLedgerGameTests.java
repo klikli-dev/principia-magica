@@ -55,6 +55,12 @@ public class WorkshopLedgerGameTests {
     private static final int TORCH_SEED = 1;
     /** The window that is checked on every tick: long enough for the crafts of the orders below. */
     private static final int WINDOW = 600;
+    /**
+     * The tick a scene finishes on: one tick after its last count. A finished test clears the non-player entities of its structure, see
+     * {@code GameTestInfo#succeed}, and the tasks due on one tick run in no fixed order, so a scene that finished on its last count could lose its own
+     * dropped items before that count. Every count is at most {@link #WINDOW}, so every count runs before any scene finishes.
+     */
+    static final int FINISH = WINDOW + 1;
 
     /**
      * The workshop of a scene: its golems, its links, its owner and any other player, and the counts of the items when it began.
@@ -223,7 +229,7 @@ public class WorkshopLedgerGameTests {
         ServerLevel level = helper.getLevel();
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, scene.players().get(0).getUUID());
         checkEveryTick(helper, scene);
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(finishedOrders(level, scene.workshop()) == 1, "The order from stock is done");
             helper.assertTrue(everywhere(helper, scene.golems(), scene.players(), scene.workshop(), Items.COAL) == scene.coal(),
                     "Nothing is crafted, so the coal is as it was");
@@ -239,7 +245,7 @@ public class WorkshopLedgerGameTests {
         ServerLevel level = helper.getLevel();
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 8, scene.players().get(0).getUUID());
         checkEveryTick(helper, scene);
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(finishedOrders(level, scene.workshop()) == 1, "The mixed order is done");
             helper.assertTrue(everywhere(helper, scene.golems(), scene.players(), scene.workshop(), Items.COAL) == scene.coal() - 1,
                     "The stock covers all but four, so exactly one craft is made");
@@ -261,7 +267,7 @@ public class WorkshopLedgerGameTests {
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner);
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, second.getUUID());
         checkEveryTick(helper, scene);
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(waitingFor(level, scene.workshop(), owner) == 4, "The owner's record holds their four torches");
             helper.assertTrue(waitingFor(level, scene.workshop(), second.getUUID()) == 4, "The second player's record holds their four torches");
             helper.succeed();
@@ -278,7 +284,7 @@ public class WorkshopLedgerGameTests {
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner);
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner);
         checkEveryTick(helper, scene);
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             long records = Workshops.of(level).records().stream()
                     .filter(record -> record.workshop().equals(scene.workshop()) && record.player().equals(owner)
                             && record.stage() == DeliveryRecord.Stage.WAITING_PICKUP)
@@ -300,7 +306,7 @@ public class WorkshopLedgerGameTests {
         helper.assertTrue(order.isPresent(), "The order is placed");
         checkEveryTick(helper, scene);
         helper.runAfterDelay(60, () -> WorkshopOrders.cancel(level, scene.workshop(), order.get()));
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(Workshops.of(level).get(scene.workshop()).orElseThrow().orders().isEmpty(), "The cancelled order is gone");
             helper.assertTrue(waitingFor(level, scene.workshop(), scene.players().get(0).getUUID()) == 0, "Nothing is delivered");
             helper.succeed();
@@ -324,7 +330,7 @@ public class WorkshopLedgerGameTests {
                     "The order waits for ingredients");
             WorkshopOrders.cancel(level, scene.workshop(), order.get());
         });
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(Workshops.of(level).get(scene.workshop()).orElseThrow().orders().isEmpty(), "The cancelled order is gone");
             helper.succeed();
         });
@@ -348,7 +354,7 @@ public class WorkshopLedgerGameTests {
             helper.assertTrue(loaded.records().equals(saved.records()), "The loaded records are the saved ones");
             helper.assertTrue(waitingFor(level, scene.workshop(), scene.players().get(0).getUUID()) == 4, "The record still waits after the load");
         });
-        helper.runAfterDelay(WINDOW, helper::succeed);
+        helper.runAfterDelay(FINISH, helper::succeed);
     }
 
     /**
@@ -364,7 +370,7 @@ public class WorkshopLedgerGameTests {
             helper.assertTrue(waitingFor(level, scene.workshop(), owner) == 4, "The record waits before the board breaks");
             WorkshopBoards.dissolve(level, scene.workshop());
         });
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(Workshops.of(level).get(scene.workshop()).isEmpty(), "The workshop is gone with its board");
             helper.assertTrue(Workshops.of(level).records().stream().anyMatch(record -> record.workshop().equals(scene.workshop())
                     && record.player().equals(owner) && record.count() == 4), "The record with its four torches is kept");
@@ -381,7 +387,7 @@ public class WorkshopLedgerGameTests {
         ServerLevel level = helper.getLevel();
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 8, scene.players().get(0).getUUID());
         checkEveryTick(helper, scene);
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(waitingFor(level, scene.workshop(), scene.players().get(0).getUUID()) == 8, "Both golems' items are delivered");
             helper.succeed();
         });

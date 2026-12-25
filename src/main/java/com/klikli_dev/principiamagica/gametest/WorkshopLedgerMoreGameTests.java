@@ -86,7 +86,7 @@ public class WorkshopLedgerMoreGameTests {
         ServerLevel level = helper.getLevel();
         WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, scene.players().get(0).getUUID());
         WorkshopLedgerGameTests.checkEveryTick(helper, scene);
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(CraftingGameTests.countIn(helper, SORTED_POS, Items.TORCH) == 8, "The chest keeps its eight torches, the target");
             helper.assertTrue(WorkshopLedgerGameTests.waitingFor(level, scene.workshop(), scene.players().get(0).getUUID()) == 4,
                     "The order is delivered to the player's record");
@@ -112,7 +112,7 @@ public class WorkshopLedgerMoreGameTests {
                 cancelled[0] = true;
             }
         });
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(cancelled[0], "The order is cancelled while its record collects");
             helper.assertTrue(collectingOf(level, scene.workshop(), owner).isEmpty(), "No collecting record is left");
             helper.assertTrue(Workshops.of(level).get(scene.workshop()).orElseThrow().orders().isEmpty(), "The order is gone");
@@ -139,7 +139,7 @@ public class WorkshopLedgerMoreGameTests {
                 died[0] = true;
             }
         });
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(died[0], "The golem dies while it carries results");
             helper.assertTrue(!first.isAlive(), "The golem stays dead");
             helper.assertTrue(WorkshopLedgerGameTests.waitingFor(level, scene.workshop(), owner) == 8, "The order is still delivered in full");
@@ -163,7 +163,7 @@ public class WorkshopLedgerMoreGameTests {
                 died[0] = true;
             }
         });
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(died[0], "The golem dies while it carries ingredients");
             helper.assertTrue(!golem.isAlive(), "The golem stays dead");
             helper.succeed();
@@ -187,7 +187,7 @@ public class WorkshopLedgerMoreGameTests {
                 picked[0] = StylusItem.pickUp(owner, golem);
             }
         });
-        helper.runAfterDelay(WINDOW, () -> {
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
             helper.assertTrue(picked[0], "The golem is picked up while it carries results");
             helper.assertTrue(!golem.isAlive(), "The picked up golem is gone from the world");
             helper.succeed();
