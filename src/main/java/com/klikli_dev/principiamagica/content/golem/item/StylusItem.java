@@ -125,7 +125,7 @@ public class StylusItem extends Item {
             return InteractionResult.SUCCESS;
         }
         // A workshop part with no golem selected acts for the workshop the stylus has selected, see StylusWorkshopInteraction
-        if (!golemSelected && StylusWorkshopInteraction.partWithoutGolem(serverLevel, player, stack, clicked)) {
+        if (!golemSelected && StylusWorkshopInteraction.partWithoutGolem(serverLevel, player, stack, clicked, context.getClickedFace(), player.isShiftKeyDown())) {
             return InteractionResult.SUCCESS;
         }
 

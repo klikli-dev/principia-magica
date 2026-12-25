@@ -6,6 +6,9 @@ package com.klikli_dev.principiamagica.content.golem.item;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopBoardActions;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards.ConnectResult;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards.PartResult;
@@ -18,6 +21,7 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -70,10 +74,15 @@ final class StylusWorkshopInteraction {
      * A part clicked with no golem selected. The part links to or unlinks from the workshop the stylus has selected. With no workshop selected, an
      * unlinked part is not part of a workshop, and a linked part is in one, so nothing is wrong with it. An unlinked machine block with no workshop
      * selected is no part at all: the click is not handled here.
+     * <p>
+     * A sneak-click on a face of a machine that is marked in the selected workshop cycles the face's role instead, see {@link #cycleSide}: the machine
+     * stays linked. Every other click on a part links or unlinks it, sneaking or not, as before.
      *
+     * @param face     the face of the part's block that was clicked
+     * @param sneaking whether the player is sneaking
      * @return whether the click was a part click, and so was handled here
      */
-    static boolean partWithoutGolem(ServerLevel level, ServerPlayer player, ItemStack stylus, BlockPos part) {
+    static boolean partWithoutGolem(ServerLevel level, ServerPlayer player, ItemStack stylus, BlockPos part, Direction face, boolean sneaking) {
         BlockState state = level.getBlockState(part);
         boolean linked = Workshops.of(level).isLinkedPart(level.dimension(), part);
         boolean shelf = state.getBlock() instanceof TabletShelfBlock;
@@ -102,8 +111,29 @@ final class StylusWorkshopInteraction {
             return true;
         }
 
+        if (sneaking && workshop.get().partAt(part).flatMap(WorkshopPart::machine).isPresent()) {
+            cycleSide(level, player, workshop.get(), part, face);
+            return true;
+        }
+
         togglePart(level, player, null, workshop.get(), part);
         return true;
+    }
+
+    /**
+     * Sets the role of a machine's face to the next one: any, input, fuel, output, and any again. The owner only: anyone else is told, and nothing
+     * changes. The message names the role the face has now, and the role the next sneak-click makes.
+     */
+    private static void cycleSide(ServerLevel level, ServerPlayer player, Workshop workshop, BlockPos machine, Direction face) {
+        MachineSide present = workshop.partAt(machine).flatMap(WorkshopPart::machine).map(found -> found.sideOf(face)).orElse(MachineSide.ANY);
+        MachineSide now = present.next();
+        WorkshopBoardActions.Outcome outcome = WorkshopBoardActions.setSide(player, level, workshop, machine, face, now);
+        switch (outcome) {
+            case DONE -> feedback(level, machine, player, SoundRegistry.STYLUS_LINK_SUPPLY.get(), "message.principiamagica.workshop.side_set",
+                    MachineSide.faceName(face), now.displayName(), now.next().displayName());
+            case NOT_OWNER -> fail(level, machine, player, "message.principiamagica.workshop.not_owner");
+            default -> fail(level, machine, player, "message.principiamagica.workshop.side_unchanged");
+        }
     }
 
     private static void connect(ServerLevel level, ServerPlayer player, GolemEntity golem, BlockPos board) {

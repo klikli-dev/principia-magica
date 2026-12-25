@@ -1718,6 +1718,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_HINTS_MATCH_CLICK =
             TEST_FUNCTIONS.register("selection_board_hints_match_click", () -> WorkshopSelectionGameTests::boardHintsMatchTheClick);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_SNEAK_CYCLES =
+            TEST_FUNCTIONS.register("side_sneak_cycles_and_keeps_link", () -> WorkshopSideGameTests::sneakCyclesTheClickedFaceAndKeepsTheLink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_PLAIN_UNLINKS =
+            TEST_FUNCTIONS.register("side_plain_click_unlinks_sneak_links", () -> WorkshopSideGameTests::plainClickStillUnlinksAndSneakLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_NON_OWNER =
+            TEST_FUNCTIONS.register("side_non_owner_sneak_changes_nothing", () -> WorkshopSideGameTests::nonOwnerSneakChangesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_BOARD_SENT =
+            TEST_FUNCTIONS.register("side_board_set_is_sent_to_holders", () -> WorkshopSideGameTests::boardSetSideIsSentToTheHolders);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_CLIENT_LOOKUP =
+            TEST_FUNCTIONS.register("side_client_looks_up_roles", () -> WorkshopSideGameTests::clientLooksUpFaceRoles);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS =
             TEST_FUNCTIONS.register("workshop_link_board_connects_and_disconnects", () -> WorkshopLinkGameTests::boardConnectsAndDisconnectsAGolem);
 
@@ -4112,6 +4123,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SELECTION_CLEARS_WHEN_WORKSHOP_IS_GONE, environment, structure, 40, 0);
         registerTest(event, SELECTION_HIGHLIGHT_ONLY_IN_BOARD_DIMENSION, environment, structure, 40, 0);
         registerTest(event, SELECTION_BOARD_HINTS_MATCH_CLICK, environment, structure, 40, 0);
+        registerTest(event, SIDE_SNEAK_CYCLES, environment, structure, 40, 0);
+        registerTest(event, SIDE_PLAIN_UNLINKS, environment, structure, 40, 0);
+        registerTest(event, SIDE_NON_OWNER, environment, structure, 40, 0);
+        registerTest(event, SIDE_BOARD_SENT, environment, structure, 40, 0);
+        registerTest(event, SIDE_CLIENT_LOOKUP, environment, structure, 40, 0);
         registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS, environment, structure, 2400, 0);
         registerTest(event, CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS, environment, structure, 1200, 0);
         registerTest(event, CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE, environment, structure, 2400, 0);

@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -261,14 +262,31 @@ public final class WorkshopBoardActions {
             return Outcome.REFUSED;
         }
 
-        Direction side = sides[action.index()];
-        MachineSide role = roles[action.amount()];
-        Workshops.of(level).update(workshop.id(), current -> withMachine(current, machine.get(), found -> {
+        return setSide(player, level, workshop, machine.get(), sides[action.index()], roles[action.amount()]);
+    }
+
+    /**
+     * Sets the role of one face of a marked machine of the workshop, and sends the workshop's copy to the holders of its stylus, so the faces show the
+     * new role. Only the workshop's owner may, from the board or with a stylus, and nothing changes for a position that is not a marked machine of the
+     * workshop.
+     *
+     * @return the outcome: {@link Outcome#DONE}, {@link Outcome#NOT_OWNER}, or {@link Outcome#NOT_FOUND} for a position that is no marked machine
+     */
+    public static Outcome setSide(ServerPlayer player, ServerLevel level, Workshop workshop, BlockPos machine, Direction side, MachineSide role) {
+        if (!isOwner(player, workshop)) {
+            return Outcome.NOT_OWNER;
+        }
+        if (workshop.partAt(machine).flatMap(WorkshopPart::machine).isEmpty()) {
+            return Outcome.NOT_FOUND;
+        }
+
+        Workshops.of(level).update(workshop.id(), current -> withMachine(current, machine, found -> {
             Map<Direction, MachineSide> sidesOf = new EnumMap<>(Direction.class);
             sidesOf.putAll(found.sides());
             sidesOf.put(side, role);
             return found.withSides(Map.copyOf(sidesOf));
         }));
+        WorkshopSelection.sync(level, workshop.id());
         return Outcome.DONE;
     }
 

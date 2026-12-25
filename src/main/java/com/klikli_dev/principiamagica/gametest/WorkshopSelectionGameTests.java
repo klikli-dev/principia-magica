@@ -203,7 +203,7 @@ public class WorkshopSelectionGameTests {
     public static void highlightShowsOnlyInTheBoardsDimension(GameTestHelper helper) {
         BlockPos board = new BlockPos(3, 60, 3);
         BlockPos part = new BlockPos(5, 60, 3);
-        WorkshopHighlights.receive(Optional.of(GlobalPos.of(Level.NETHER, board)), List.of(part));
+        WorkshopHighlights.receive(Optional.of(GlobalPos.of(Level.NETHER, board)), List.of(part), List.of());
         helper.assertTrue(WorkshopHighlights.board(Level.OVERWORLD).isEmpty(), "A board in the nether does not glow in the overworld");
         helper.assertTrue(WorkshopHighlights.parts(Level.OVERWORLD).isEmpty(), "Its parts do not glow in the overworld either");
         helper.assertTrue(WorkshopHighlights.board(Level.NETHER).equals(Optional.of(board)), "The board glows in its own dimension");

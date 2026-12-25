@@ -4,7 +4,10 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.client;
 
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopHighlights;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -14,8 +17,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The client's copy of the workshop a stylus has selected: its board and its linked parts, as the server last sent them. Empty when the selection is
- * cleared. The parts glow and the line of light runs to the board, but only in the board's dimension, see {@link #board} and {@link #parts}.
+ * The client's copy of the workshop a stylus has selected: its board, its linked parts and the role of each face of its marked machines, as the server
+ * last sent them. Empty when the selection is cleared. The parts glow and the line of light runs to the board, and the faces show their roles, but only
+ * in the board's dimension, see {@link #board} and {@link #parts}.
  * <p>
  * The copy belongs to the login: it is cleared when the client logs out, so a world or a server never shows the last one's selection.
  */
@@ -23,6 +27,7 @@ public final class WorkshopHighlights {
 
     private static Optional<GlobalPos> board = Optional.empty();
     private static List<BlockPos> parts = List.of();
+    private static List<MessageWorkshopHighlights.Face> faces = List.of();
 
     private WorkshopHighlights() {
     }
@@ -30,16 +35,17 @@ public final class WorkshopHighlights {
     /**
      * Takes the server's copy. Replaces the previous one.
      */
-    public static void receive(Optional<GlobalPos> newBoard, List<BlockPos> newParts) {
+    public static void receive(Optional<GlobalPos> newBoard, List<BlockPos> newParts, List<MessageWorkshopHighlights.Face> newFaces) {
         board = newBoard;
         parts = List.copyOf(newParts);
+        faces = List.copyOf(newFaces);
     }
 
     /**
      * Forgets the copy, as the client logs out.
      */
     public static void clear() {
-        receive(Optional.empty(), List.of());
+        receive(Optional.empty(), List.of(), List.of());
     }
 
     /**
@@ -56,6 +62,27 @@ public final class WorkshopHighlights {
      */
     public static List<BlockPos> parts(ResourceKey<Level> current) {
         return board(current).isPresent() ? parts : List.of();
+    }
+
+    /**
+     * @param current the dimension the player is in
+     * @return the faces of the marked machines of the selected workshop, empty if the board is not in the current dimension
+     */
+    public static List<MessageWorkshopHighlights.Face> faces(ResourceKey<Level> current) {
+        return board(current).isPresent() ? faces : List.of();
+    }
+
+    /**
+     * @param current the dimension the player is in
+     * @param machine the position of a part
+     * @param side    the face of the part's block
+     * @return the role of the face if the part is a marked machine of the selected workshop, empty otherwise
+     */
+    public static Optional<MachineSide> role(ResourceKey<Level> current, BlockPos machine, Direction side) {
+        return faces(current).stream()
+                .filter(face -> face.machine().equals(machine) && face.side() == side)
+                .map(MessageWorkshopHighlights.Face::role)
+                .findFirst();
     }
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {

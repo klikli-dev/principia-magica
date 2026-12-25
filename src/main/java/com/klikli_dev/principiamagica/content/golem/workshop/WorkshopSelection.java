@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopHighlights;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +38,7 @@ import java.util.UUID;
  */
 public final class WorkshopSelection {
 
-    private static final MessageWorkshopHighlights CLEAR = new MessageWorkshopHighlights(Optional.empty(), List.of());
+    private static final MessageWorkshopHighlights CLEAR = new MessageWorkshopHighlights(Optional.empty(), List.of(), List.of());
 
     /**
      * The workshop each player's client was last told about, by player id. A player is absent while the client shows no selection. Only touched on
@@ -189,6 +191,14 @@ public final class WorkshopSelection {
     public static MessageWorkshopHighlights highlight(Workshop workshop) {
         Optional<GlobalPos> board = workshop.board();
         List<BlockPos> parts = workshop.parts().stream().map(WorkshopPart::pos).toList();
-        return new MessageWorkshopHighlights(board, parts);
+        List<MessageWorkshopHighlights.Face> faces = new ArrayList<>();
+        for (WorkshopPart part : workshop.parts()) {
+            part.machine().ifPresent(machine -> {
+                for (Direction side : Direction.values()) {
+                    faces.add(new MessageWorkshopHighlights.Face(part.pos(), side, machine.sideOf(side)));
+                }
+            });
+        }
+        return new MessageWorkshopHighlights(board, parts, faces);
     }
 }

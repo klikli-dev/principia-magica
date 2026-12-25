@@ -6,7 +6,9 @@ package com.klikli_dev.principiamagica.content.golem.workshop.client;
 
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceGeometry;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
+import com.klikli_dev.principiamagica.network.messages.MessageWorkshopHighlights;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -40,6 +42,11 @@ public class WorkshopRenderer {
      * The glow is drawn for the workshop within this distance of the camera, squared, in blocks.
      */
     private static final double RANGE_SQR = 96.0 * 96.0;
+    /**
+     * The width of a face's shape across the face, in blocks, and its alpha.
+     */
+    private static final float FACE_SIZE = 0.5F;
+    private static final float FACE_ALPHA = 0.9F;
 
     private MultiBufferSource.@Nullable BufferSource buffers;
 
@@ -58,7 +65,37 @@ public class WorkshopRenderer {
         MultiBufferSource.BufferSource buffers = this.buffers();
         WorkplaceGeometry geometry = new WorkplaceGeometry(buffers, event.getPoseStack().last(), camera);
         render(geometry, board.get(), WorkshopHighlights.parts(level.dimension()), camera, time);
+        renderFaces(geometry, WorkshopHighlights.faces(level.dimension()), camera);
         buffers.endBatch();
+    }
+
+    /**
+     * Draws the role of each face of the marked machines: a shape per role, see {@link WorkplaceGeometry#sideIcon}, in the role's colour. Faces out of
+     * range are skipped.
+     *
+     * @param geometry the geometry to draw with
+     * @param faces    the faces with their roles, see {@link WorkshopHighlights#faces}
+     * @param camera   the camera, to measure the range from
+     */
+    public static void renderFaces(WorkplaceGeometry geometry, List<MessageWorkshopHighlights.Face> faces, Vec3 camera) {
+        for (MessageWorkshopHighlights.Face face : faces) {
+            if (WorkplaceGeometry.isWithin(Vec3.atCenterOf(face.machine()), camera, RANGE_SQR)) {
+                geometry.sideIcon(face.machine(), face.side(), FACE_SIZE, face.role(), WorkplaceGeometry.argb(roleColour(face.role()), FACE_ALPHA));
+            }
+        }
+    }
+
+    /**
+     * @return the colour of a role's shape: any is a cool grey, input blue, fuel orange and output green. The shape carries the role on its own, so the
+     * colour is only a second cue.
+     */
+    public static int roleColour(MachineSide role) {
+        return switch (role) {
+            case ANY -> 0xC8C8C8;
+            case INPUT -> 0x4DA6FF;
+            case FUEL -> 0xFF9A3C;
+            case OUTPUT -> 0x6BD96B;
+        };
     }
 
     /**

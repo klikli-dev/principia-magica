@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.client.render.workplace;
 
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -173,21 +174,27 @@ public final class WorkplaceGeometry {
         this.decal(this.xrayDecals, pos, face, size, argb);
     }
 
+    /**
+     * The two unit axes lying in a block face, for a shape drawn flat on it: the first is across the face, the second up or along it.
+     *
+     * @return the two axes, as {@code [across, up]}
+     */
+    private static Vec3[] planeAxes(Direction face) {
+        if (face.getAxis() == Direction.Axis.Y) {
+            return new Vec3[]{new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 0.0, 1.0)};
+        }
+        if (face.getAxis() == Direction.Axis.Z) {
+            return new Vec3[]{new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 1.0, 0.0)};
+        }
+        return new Vec3[]{new Vec3(0.0, 0.0, 1.0), new Vec3(0.0, 1.0, 0.0)};
+    }
+
     private void decal(VertexConsumer consumer, BlockPos pos, Direction face, float size, int argb) {
         Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
         Vec3 centre = Vec3.atCenterOf(pos).add(normal.scale(0.5 + DECAL_OFFSET));
-        Vec3 u;
-        Vec3 v;
-        if (face.getAxis() == Direction.Axis.Y) {
-            u = new Vec3(1.0, 0.0, 0.0);
-            v = new Vec3(0.0, 0.0, 1.0);
-        } else if (face.getAxis() == Direction.Axis.Z) {
-            u = new Vec3(1.0, 0.0, 0.0);
-            v = new Vec3(0.0, 1.0, 0.0);
-        } else {
-            u = new Vec3(0.0, 0.0, 1.0);
-            v = new Vec3(0.0, 1.0, 0.0);
-        }
+        Vec3[] axes = planeAxes(face);
+        Vec3 u = axes[0];
+        Vec3 v = axes[1];
 
         double half = size * 0.5;
         Vec3 du = u.scale(half);
@@ -196,6 +203,51 @@ public final class WorkplaceGeometry {
         this.vertex(consumer, centre.subtract(du).add(dv), 0.0F, 1.0F, argb);
         this.vertex(consumer, centre.add(du).add(dv), 1.0F, 1.0F, argb);
         this.vertex(consumer, centre.add(du).subtract(dv), 1.0F, 0.0F, argb);
+    }
+
+    /**
+     * The shape of a machine face's role, drawn flat on the face as ribbons, so the role reads without its colour: a square for a side with no role, a
+     * V pointing down for input, a diamond for fuel, and a caret pointing up for output. Depth tested, like the other ribbons.
+     *
+     * @param pos  the machine's position
+     * @param face the face of the machine's block the shape lies on
+     * @param size the width of the shape across the face, in blocks
+     * @param role the face's role, see {@link MachineSide}
+     * @param argb the colour of the shape
+     */
+    public void sideIcon(BlockPos pos, Direction face, float size, MachineSide role, int argb) {
+        Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
+        Vec3 centre = Vec3.atCenterOf(pos).add(normal.scale(0.5 + DECAL_OFFSET));
+        Vec3[] axes = planeAxes(face);
+        Vec3 u = axes[0].scale(size * 0.5);
+        Vec3 v = axes[1].scale(size * 0.5);
+        float width = size * 0.12F;
+        Vec3 bottomLeft = centre.subtract(u).subtract(v);
+        Vec3 bottomRight = centre.add(u).subtract(v);
+        Vec3 topRight = centre.add(u).add(v);
+        Vec3 topLeft = centre.subtract(u).add(v);
+        switch (role) {
+            case ANY -> {
+                this.segment(this.ribbons, bottomLeft, bottomRight, width, argb);
+                this.segment(this.ribbons, bottomRight, topRight, width, argb);
+                this.segment(this.ribbons, topRight, topLeft, width, argb);
+                this.segment(this.ribbons, topLeft, bottomLeft, width, argb);
+            }
+            case INPUT -> {
+                this.segment(this.ribbons, topLeft, centre.subtract(v), width, argb);
+                this.segment(this.ribbons, centre.subtract(v), topRight, width, argb);
+            }
+            case FUEL -> {
+                this.segment(this.ribbons, centre.add(v), centre.add(u), width, argb);
+                this.segment(this.ribbons, centre.add(u), centre.subtract(v), width, argb);
+                this.segment(this.ribbons, centre.subtract(v), centre.subtract(u), width, argb);
+                this.segment(this.ribbons, centre.subtract(u), centre.add(v), width, argb);
+            }
+            case OUTPUT -> {
+                this.segment(this.ribbons, bottomLeft, centre.add(v), width, argb);
+                this.segment(this.ribbons, centre.add(v), bottomRight, width, argb);
+            }
+        }
     }
 
     /**

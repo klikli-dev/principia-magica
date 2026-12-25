@@ -19,6 +19,8 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopHighlights;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
@@ -133,6 +135,14 @@ public final class StylusHud {
         // A board or a part is a workshop click, resolved before any corner or container, see StylusWorkshopInteraction
         if (minecraft.hitResult instanceof BlockHitResult aimed) {
             BlockState state = level.getBlockState(aimed.getBlockPos());
+            // A face of a machine marked in the selected workshop: the sneak-click cycles its role, see StylusWorkshopInteraction
+            if (selected == null) {
+                Optional<MachineSide> role = WorkshopHighlights.role(level.dimension(), aimed.getBlockPos(), aimed.getDirection());
+                if (role.isPresent()) {
+                    return List.of(neutral(Component.translatable("hud.principiamagica.machine_side.hint", MachineSide.faceName(aimed.getDirection()),
+                            role.get().displayName(), KeyCombo.CROUCH_RIGHT_CLICK.component(), role.get().next().displayName())));
+                }
+            }
             if (state.getBlock() instanceof OrderBoardBlock) {
                 Optional<UUID> workshop = level.getBlockEntity(aimed.getBlockPos()) instanceof OrderBoardBlockEntity board ? board.workshop() : Optional.empty();
                 boolean selectedHere = workshop.isPresent() && workshop.equals(Optional.ofNullable(stylus.get(DataComponentRegistry.STYLUS_WORKSHOP.get())));
