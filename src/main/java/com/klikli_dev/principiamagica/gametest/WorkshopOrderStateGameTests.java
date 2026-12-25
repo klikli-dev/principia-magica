@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 import java.util.List;
 import java.util.Optional;
@@ -195,7 +196,8 @@ public class WorkshopOrderStateGameTests {
         WorkshopMachineRunGameTests.clearMachines(helper);
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), ItemStack.EMPTY);
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
+                new ItemStack(Items.SAND, 2));
         List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
         GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links,
                 WorkshopMachineRunGameTests.glassRecipe(Optional.empty()));
@@ -210,6 +212,8 @@ public class WorkshopOrderStateGameTests {
         helper.onEachTick(() -> {
             if (!made[0]) {
                 if (Workshops.of(level).batchAt(key).isPresent()) {
+                    // The chest gives no more sand, so the furnace's input stays empty once the results are set
+                    helper.getBlockEntity(WorkshopMachineRunGameTests.CHEST_POS, ChestBlockEntity.class).clearContent();
                     var furnace = WorkshopMachineRunGameTests.furnace(helper);
                     furnace.setItem(0, ItemStack.EMPTY);
                     furnace.setItem(1, ItemStack.EMPTY);
