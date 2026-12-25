@@ -189,6 +189,23 @@ public class WorkshopMenuGameTests {
     }
 
     /**
+     * The menu's path to the board: a new order shows in the cached snapshot within one snapshot interval, the period the menu sends at most. The
+     * cache is held for that interval by design, see {@link BoardSnapshots}.
+     */
+    public static void cachedSnapshotShowsNewOrderWithinInterval(GameTestHelper helper) {
+        Setup setup = setup(helper);
+        WorkshopSnapshot before = BoardSnapshots.current(setup.level(), saved(setup)).snapshot();
+        helper.assertTrue(before.active().isEmpty(), "No order is listed before the order is placed");
+
+        WorkshopOrders.place(setup.level(), setup.workshop().id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
+        helper.runAfterDelay(OrderBoardMenu.SNAPSHOT_INTERVAL, () -> {
+            WorkshopSnapshot after = BoardSnapshots.current(setup.level(), saved(setup)).snapshot();
+            helper.assertTrue(after.active().size() == 1, "The cached snapshot shows the new order within one interval, it lists " + after.active().size());
+            helper.succeed();
+        });
+    }
+
+    /**
      * An order to the player is marked in its row, and an ordinary order is not: the row carries the order's flag to the board.
      */
     public static void rowsMarkOrdersToPlayer(GameTestHelper helper) {

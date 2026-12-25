@@ -296,6 +296,34 @@ public class WorkshopAsleepGameTests {
     }
 
     /**
+     * An open board of an asleep workshop shows an order placed while it is open, within one snapshot interval: the server's copy the menu sends is
+     * rebuilt on its own, so the board does not wait for the player to reopen it.
+     */
+    public static void asleepOpenBoardShowsNewOrder(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        BlockPos far = far(helper);
+        GlobalPos farBoard = GlobalPos.of(level.dimension(), far);
+        sleep(level, id, far);
+        WorkshopPortableGameTests.holdBound(scene, far, farBoard);
+        OrderBoardMenu.openCarried(scene.owner(), new BoardBinding(id, farBoard));
+        helper.assertTrue(scene.owner().containerMenu instanceof OrderBoardMenu, "The asleep board's screen is open");
+
+        helper.assertTrue(BoardSnapshots.current(level, Workshops.of(level).get(id).orElseThrow()).snapshot().active().isEmpty(),
+                "No order is listed before the order is placed");
+        WorkshopOrders.PlaceResult placed = WorkshopOrders.placeToPlayer(level, id, new ItemStack(Items.TORCH), 4, scene.owner().getUUID()).result();
+        helper.assertTrue(placed == WorkshopOrders.PlaceResult.PLACED, "The asleep workshop takes the order, it was " + placed);
+
+        helper.runAfterDelay(OrderBoardMenu.SNAPSHOT_INTERVAL, () -> {
+            int listed = BoardSnapshots.current(level, Workshops.of(level).get(id).orElseThrow()).snapshot().active().size();
+            helper.assertTrue(listed == 1, "The asleep board's next snapshot lists the new order, it lists " + listed);
+            helper.assertTrue(scene.owner().containerMenu instanceof OrderBoardMenu, "The asleep board's screen stays open");
+            helper.succeed();
+        });
+    }
+
+    /**
      * The carried board of an asleep workshop stays open while the item is carried, and closes when it leaves the inventory.
      */
     public static void menuOfSleepingBoardStaysOpen(GameTestHelper helper) {

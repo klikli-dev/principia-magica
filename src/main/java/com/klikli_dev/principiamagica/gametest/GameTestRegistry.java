@@ -1655,6 +1655,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_MENU_OPEN =
             TEST_FUNCTIONS.register("asleep_menu_stays_open", () -> WorkshopAsleepGameTests::menuOfSleepingBoardStaysOpen);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_OPEN_SHOWS_NEW_ORDER =
+            TEST_FUNCTIONS.register("asleep_open_board_shows_new_order", () -> WorkshopAsleepGameTests::asleepOpenBoardShowsNewOrder);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> JEI_DROP_SELECTS =
             TEST_FUNCTIONS.register("jei_drop_selects_made", () -> WorkshopAsleepGameTests::jeiDropSelectsOnlyMadeCraftables);
 
@@ -2082,6 +2085,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_ROWS_MARK_TO_PLAYER =
             TEST_FUNCTIONS.register("menu_rows_mark_to_player", () -> WorkshopMenuGameTests::rowsMarkOrdersToPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_CACHED_SHOWS_NEW_ORDER =
+            TEST_FUNCTIONS.register("menu_cached_shows_new_order", () -> WorkshopMenuGameTests::cachedSnapshotShowsNewOrderWithinInterval);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GIVE_UP_SAYS_FULL_INVENTORY =
             TEST_FUNCTIONS.register("give_up_says_full_inventory", () -> WorkshopRecordGameTests::giveUpSaysFullInventory);
@@ -4187,6 +4193,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ASLEEP_ORDER_CALM, environment, structure, 100, 0);
         registerTest(event, ASLEEP_BLOCK_REFUSED, environment, structure, 100, 0);
         registerTest(event, ASLEEP_MENU_OPEN, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_OPEN_SHOWS_NEW_ORDER, environment, structure, 100, 0);
         registerTest(event, ASLEEP_CARRIED_OUT, environment, structure, 800, 0);
         registerTest(event, WAKE_NO_DELIVERY, environment, structure, 3400, 0);
         registerTest(event, WAKE_BOTH_DELIVERY, environment, structure, 3400, 0);
@@ -4746,6 +4753,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MENU_UNCHANGED_SENT_ONCE, environment, structure, 60, 0);
         registerTest(event, MENU_NEW_AND_CANCELLED_SHOW_AT_ONCE, environment, structure, 60, 0);
         registerTest(event, MENU_ROWS_MARK_TO_PLAYER, environment, structure, 60, 0);
+        registerTest(event, MENU_CACHED_SHOWS_NEW_ORDER, environment, structure, 60, 0);
         registerTest(event, GIVE_UP_SAYS_FULL_INVENTORY, environment, structure, 40, 0);
         registerTest(event, SELECTION_NEEDS_A_HAND, environment, structure, 60, 0);
         registerTest(event, BOARD_LAYOUT_CONTENT, environment, structure, 20, 0);
