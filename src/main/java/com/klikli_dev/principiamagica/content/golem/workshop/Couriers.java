@@ -230,6 +230,17 @@ public final class Couriers {
     }
 
     /**
+     * A record that a new order joined gets a fresh try: a courier that gave it up for lack of room or of tries may come for the joined items now.
+     *
+     * @param record the waiting record the items joined
+     */
+    public static void joined(UUID record) {
+        GIVEN_UP.remove(record);
+        RELEASES.remove(record);
+        NO_COURIER_SINCE.remove(record);
+    }
+
+    /**
      * @return whether the player has stood still for {@link #STILL_TICKS}: moved less than a block in the last second
      */
     public static boolean stillFor(ServerPlayer player, long now) {

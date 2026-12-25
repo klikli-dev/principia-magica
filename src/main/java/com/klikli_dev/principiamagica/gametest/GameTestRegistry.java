@@ -1891,6 +1891,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_THREE_RELEASES =
             TEST_FUNCTIONS.register("courier_three_releases_give_up", () -> CourierGameTests::courierThreeReleasesGiveUp);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_JOINED_FRESH_TRY =
+            TEST_FUNCTIONS.register("courier_joined_order_gets_a_fresh_try", () -> CourierGameTests::courierJoinedOrderGetsAFreshTry);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_NO_SAFE_SPOT =
             TEST_FUNCTIONS.register("courier_far_no_safe_spot", () -> CourierGameTests::courierFarNoSafeSpotHasNoCourier);
 
@@ -4386,6 +4389,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COURIER_NO_ROOM_PICKUP, environment, structure, 800, 0);
         registerTest(event, COURIER_OFFLINE_NOT_SENT, environment, structure, 800, 0);
         registerTest(event, COURIER_LOGOUT, environment, structure, 800, 0);
+        registerTest(event, COURIER_JOINED_FRESH_TRY, environment, structure, 800, 0);
         registerTest(event, COURIER_DIMENSION, environment, structure, 800, 0);
         registerIsolated(event, COURIER_WALKS_AWAY, "walks_away", structure);
         registerTest(event, COURIER_GOLEM_KILLED, environment, structure, 800, 0);

@@ -210,6 +210,44 @@ public class CourierGameTests {
     }
 
     /**
+     * A record the courier gave up for lack of room gets a second order that joins it: the room is back, and the courier tries again for the joined
+     * record, so all eight torches reach the player.
+     */
+    public static void courierJoinedOrderGetsAFreshTry(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        fillInventory(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        int[] onWay = {-1};
+        boolean[] joined = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            Optional<DeliveryRecord> record = recordOf(level, scene.workshop(), owner.getUUID());
+            if (onWay[0] < 0 && record.isPresent() && record.get().stage() == DeliveryRecord.Stage.ON_THE_WAY) {
+                onWay[0] = tick;
+            }
+            // The courier gave up after its wait: the room comes, and a second order joins the waiting record
+            if (onWay[0] >= 0 && !joined[0] && tick >= onWay[0] + ROOM_WAIT + 20 && record.isPresent()
+                    && record.get().stage() == DeliveryRecord.Stage.WAITING_PICKUP) {
+                joined[0] = true;
+                for (int slot = 0; slot < owner.getInventory().getContainerSize(); slot++) {
+                    owner.getInventory().setItem(slot, ItemStack.EMPTY);
+                }
+                WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(joined[0], "The room came and the second order was placed after the courier gave up");
+            helper.assertTrue(heldTorches(owner) == 8, "The joined record gets a fresh try: all eight torches reach the player, it holds "
+                    + heldTorches(owner));
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
+            helper.succeed();
+        });
+    }
+
+    /**
      * The player logs out on the way: the courier is given up, the record waits for pickup, and the items stay in it.
      */
     public static void courierGivesUpWhenPlayerLogsOut(GameTestHelper helper) {

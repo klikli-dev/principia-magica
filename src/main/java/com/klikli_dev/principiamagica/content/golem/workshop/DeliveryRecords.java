@@ -147,6 +147,8 @@ public final class DeliveryRecords {
         }
 
         data.putRecord(waiting.get().withStacks(joined));
+        // The joined items get a fresh try from a courier, see Couriers.joined
+        Couriers.joined(waiting.get().id());
         keepOrRemove(data, record.withStacks(rest).complete(next));
         noticeIfKept(data, record.id());
     }
