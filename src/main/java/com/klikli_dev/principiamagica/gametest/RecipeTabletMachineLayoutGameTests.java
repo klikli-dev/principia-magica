@@ -39,9 +39,12 @@ public class RecipeTabletMachineLayoutGameTests {
 
         for (int index = 0; index < RecipeTabletLayout.INPUTS; index++) {
             helper.assertTrue(RecipeTabletLayout.inputX(index) + SLOT <= RecipeTabletLayout.WIDTH, "Input " + index + " is on the screen");
-            helper.assertTrue(RecipeTabletLayout.inputX(index) + SLOT <= RecipeTabletLayout.inputX(index + 1) || index == RecipeTabletLayout.INPUTS - 1,
-                    "Input " + index + " does not overlap the next");
+            helper.assertTrue(RecipeTabletLayout.inputX(index) + RecipeTabletLayout.INPUT_PITCH <= RecipeTabletLayout.inputX(index + 1)
+                    || index == RecipeTabletLayout.INPUTS - 1, "Input " + index + " does not overlap the next");
         }
+        int lastInput = RecipeTabletLayout.inputX(RecipeTabletLayout.INPUTS - 1) + SLOT;
+        helper.assertTrue(lastInput <= RecipeTabletLayout.TIME_X + RecipeTabletLayout.TIME_WIDTH,
+                "The row of inputs ends inside the right edge the other elements keep, it ends at " + lastInput);
         helper.assertTrue(RecipeTabletLayout.INPUT_Y + SLOT <= RecipeTabletLayout.AMOUNT_Y, "The inputs end above the amount row");
 
         helper.assertTrue(RecipeTabletLayout.MINUS_X + RecipeTabletLayout.AMOUNT_BUTTON <= RecipeTabletLayout.COUNT_X, "The minus button is left of the count");

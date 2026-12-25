@@ -71,6 +71,12 @@ public final class RecipeTabletLayout {
     public static final int INPUT_Y = 42;
     public static final int INPUTS = MachineRecipe.MAX_INPUTS;
 
+    /**
+     * The distance between two input cells. Nine cells of the slot's size would reach past the right inner edge of the frame, so neighbouring cells share
+     * their edge: the frame lines of the cells touch, and the row ends inside the margin the other elements keep.
+     */
+    public static final int INPUT_PITCH = 17;
+
     public static final int AMOUNT_Y = 62;
     public static final int AMOUNT_BUTTON = 14;
     public static final int MINUS_X = 8;
@@ -109,7 +115,7 @@ public final class RecipeTabletLayout {
      * @return the left edge of the machine's input cell at the index, cells in one row
      */
     public static int inputX(int index) {
-        return INPUT_X + index * SLOT;
+        return INPUT_X + index * INPUT_PITCH;
     }
 
     /**
