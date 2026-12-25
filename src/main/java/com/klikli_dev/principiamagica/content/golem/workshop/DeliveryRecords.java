@@ -530,7 +530,8 @@ public final class DeliveryRecords {
 
     /**
      * @return how many of the stack's items the inventory has room for, counted the way {@link Inventory#add} fills it: the main slots, and the offhand
-     * for a stack that stacks. A damaged stack takes a free main slot and nothing else.
+     * for a stack that stacks, but only where the offhand already holds the same item: {@link Inventory#add} never puts an item into an empty offhand.
+     * A damaged stack takes a free main slot and nothing else.
      */
     static int fitCount(Inventory inventory, ItemStack stack) {
         int max = inventory.getMaxStackSize(stack);
@@ -539,8 +540,9 @@ public final class DeliveryRecords {
             room += roomIn(inventory.getItem(slot), stack, max);
         }
 
-        if (stack.isStackable() && !stack.isDamaged()) {
-            room += roomIn(inventory.getItem(Inventory.SLOT_OFFHAND), stack, max);
+        ItemStack offhand = inventory.getItem(Inventory.SLOT_OFFHAND);
+        if (stack.isStackable() && !stack.isDamaged() && !offhand.isEmpty()) {
+            room += roomIn(offhand, stack, max);
         }
         return Math.min(stack.getCount(), room);
     }

@@ -11,6 +11,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -192,6 +193,31 @@ public class WorkshopRecordGameTests {
         helper.assertTrue(recordCount(level, record) == 10, "The items stay in the record");
         // 36 main slots and the offhand, each a full stack of stone
         helper.assertTrue(held(creative, Items.STONE) == 64 * 37, "The creative inventory is unchanged");
+        helper.succeed();
+    }
+
+    /**
+     * A creative player with a full main inventory and an empty offhand gets nothing, and no torch is lost. The offhand is no room for the inventory's
+     * add, which fills only an offhand that already holds the item, and a creative add gives away what does not fit: a count that took the empty offhand
+     * as room would hand the items over and lose them.
+     */
+    public static void creativeHandOverWithEmptyOffhandNeverLoses(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID workshop = scene.workshop().id();
+        Player creative = helper.makeMockPlayer(GameType.CREATIVE);
+        for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+            creative.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
+        }
+        helper.assertTrue(creative.getInventory().getItem(Inventory.SLOT_OFFHAND).isEmpty(), "The offhand starts empty");
+        deposit(level, workshop, creative.getUUID(), new ItemStack(Items.TORCH, 10));
+        UUID record = recordOf(helper, level, workshop, creative.getUUID());
+
+        helper.assertTrue(DeliveryRecords.handOver(level, creative, record) == DeliveryRecords.Result.NOTHING_FITS,
+                "A full main inventory takes nothing, whatever the offhand");
+        helper.assertTrue(recordCount(level, record) == 10, "The items stay in the record");
+        helper.assertTrue(held(creative, Items.TORCH) == 0, "No torch is given, and none is swallowed");
+        helper.assertTrue(held(creative, Items.STONE) == 64 * Inventory.INVENTORY_SIZE, "The creative inventory is unchanged");
         helper.succeed();
     }
 

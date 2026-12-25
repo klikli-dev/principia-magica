@@ -1987,6 +1987,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_CREATIVE =
             TEST_FUNCTIONS.register("record_creative_never_loses", () -> WorkshopRecordGameTests::creativeHandOverNeverLoses);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_CREATIVE_EMPTY_OFFHAND =
+            TEST_FUNCTIONS.register("record_creative_empty_offhand_never_loses", () -> WorkshopRecordGameTests::creativeHandOverWithEmptyOffhandNeverLoses);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_SPECTATOR =
             TEST_FUNCTIONS.register("record_spectator_unavailable", () -> WorkshopRecordGameTests::spectatorIsUnavailable);
 
@@ -4222,6 +4225,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, RECORD_STRANGER, environment, structure, 100, 0);
         registerTest(event, RECORD_OWNER_TAKES, environment, structure, 100, 0);
         registerTest(event, RECORD_CREATIVE, environment, structure, 100, 0);
+        registerTest(event, RECORD_CREATIVE_EMPTY_OFFHAND, environment, structure, 100, 0);
         registerTest(event, RECORD_SPECTATOR, environment, structure, 100, 0);
         registerTest(event, RECORD_STACKS_BOUNDED, environment, structure, 100, 0);
         registerTest(event, RECORD_SERVER_BOUNDED, environment, structure, 100, 0);
