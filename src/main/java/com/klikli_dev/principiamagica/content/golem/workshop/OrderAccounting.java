@@ -293,7 +293,15 @@ public final class OrderAccounting {
         BlockState block = level.getBlockState(pos);
         boolean lit = block.hasProperty(BlockStateProperties.LIT) && block.getValue(BlockStateProperties.LIT);
         return !lit && level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace && furnace.getItem(1).isEmpty()
-                && hasFuelSource(level, batch);
+                && !holdsResultsOnly(furnace) && hasFuelSource(level, batch);
+    }
+
+    /**
+     * @return true if the furnace has made what it was given and holds only the results: its input is empty and its result is not. Its last fuel
+     * burnt with the results, so it owes no fuel, and the batch does not wait for fuel while the results wait to be collected.
+     */
+    private static boolean holdsResultsOnly(AbstractFurnaceBlockEntity furnace) {
+        return furnace.getItem(0).isEmpty() && !furnace.getItem(2).isEmpty();
     }
 
     /**

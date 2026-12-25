@@ -187,6 +187,49 @@ public class WorkshopOrderStateGameTests {
     }
 
     /**
+     * A batch whose results are all made, with its last fuel burnt, owes no fuel: the glass waits in the furnace's result slot, and the order does not
+     * say it waits for fuel. Once the batch exists the furnace is given the glass, with no input and no fuel, and the order must not say WAITING_FUEL
+     * while the glass is there.
+     */
+    public static void orderWithResultsMadeDoesNotWaitForFuel(GameTestHelper helper) {
+        WorkshopMachineRunGameTests.clearMachines(helper);
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0), ItemStack.EMPTY);
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links,
+                WorkshopMachineRunGameTests.glassRecipe(Optional.empty()));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        Workshop workshop = WorkshopFuelGameTests.board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);
+        UUID order = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.GLASS), 1, Optional.empty(), Optional.of(player.getUUID()))
+                .order().orElseThrow().id();
+
+        boolean[] made = {false};
+        int[] ticks = {0};
+        GlobalPos key = GlobalPos.of(level.dimension(), helper.absolutePos(WorkshopMachineRunGameTests.FURNACE_POS));
+        helper.onEachTick(() -> {
+            if (!made[0]) {
+                if (Workshops.of(level).batchAt(key).isPresent()) {
+                    var furnace = WorkshopMachineRunGameTests.furnace(helper);
+                    furnace.setItem(0, ItemStack.EMPTY);
+                    furnace.setItem(1, ItemStack.EMPTY);
+                    furnace.setItem(2, new ItemStack(Items.GLASS));
+                    made[0] = true;
+                }
+                return;
+            }
+            ticks[0]++;
+            OrderAccounting.State state = stateOf(level, workshop.id(), order);
+            helper.assertTrue(state != OrderAccounting.State.WAITING_FUEL,
+                    "The results wait in the furnace, so the order does not wait for fuel, it is " + state);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(made[0], "The batch of the order exists, so the furnace can be given its results");
+            helper.assertTrue(ticks[0] >= 20, "The order is watched after the results are made, for " + ticks[0] + " ticks");
+        });
+    }
+
+    /**
      * The preview of a glass order names the machine it needs, a furnace, and whether one is marked. Before the furnace is marked the preview says it is
      * not, and once it is marked the preview says it is. The order itself is not refused in either case.
      */

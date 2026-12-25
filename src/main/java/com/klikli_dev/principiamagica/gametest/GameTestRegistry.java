@@ -2010,6 +2010,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("order_waits_for_free_marked_machine", () -> WorkshopOrderStateGameTests::orderWaitsForAFreeMarkedMachine);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SHOWS_FUEL_STUCK_PROCESSING =
             TEST_FUNCTIONS.register("order_shows_fuel_stuck_processing", () -> WorkshopOrderStateGameTests::orderShowsFuelThenStuckThenProcessing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_WITH_RESULTS_NOT_WAITING =
+        TEST_FUNCTIONS.register("order_with_results_not_waiting", () -> WorkshopOrderStateGameTests::orderWithResultsMadeDoesNotWaitForFuel);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_NAMES_MACHINE_AND_MARKED =
             TEST_FUNCTIONS.register("preview_names_machine_and_marked", () -> WorkshopOrderStateGameTests::previewNamesTheMachineAndWhetherItIsMarked);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ROW_SHOWS_FUEL_AND_BATCH =
@@ -3852,6 +3854,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ORDER_SAYS_NO_MACHINE_UNTIL_MARKED, environment, structure, 300, 0);
         registerTest(event, ORDER_WAITS_FOR_FREE_MARKED_MACHINE, environment, structure, 300, 0);
         registerTest(event, ORDER_SHOWS_FUEL_STUCK_PROCESSING, environment, structure, 800, 0);
+        registerTest(event, ORDER_WITH_RESULTS_NOT_WAITING, environment, structure, 400, 0);
         registerTest(event, ORDER_SHOWS_PROCESSING, environment, structure, 1000, 0);
         registerTest(event, PREVIEW_NAMES_MACHINE_AND_MARKED, environment, structure, 100, 0);
         registerTest(event, UNKNOWN_STATES_REJECTED, environment, structure, 20, 0);
