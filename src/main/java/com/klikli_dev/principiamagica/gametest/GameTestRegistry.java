@@ -1891,6 +1891,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_RETRY_WITHIN_LIFE =
             TEST_FUNCTIONS.register("courier_far_retry_within_life", () -> CourierGameTests::courierFarRetryWithinLifeHandsOver);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_DOUBLE_STAYS =
+            TEST_FUNCTIONS.register("courier_far_double_stays", () -> CourierGameTests::courierFarDoubleStaysAfterHandOver);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NEAR_NO_PATH =
             TEST_FUNCTIONS.register("courier_near_without_path_uses_double", () -> CourierGameTests::courierNearWithoutPathUsesDouble);
 
@@ -4436,6 +4439,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerIsolated(event, COURIER_FAR_NO_ROOM, "far_no_room", structure);
         registerIsolated(event, COURIER_FAR_NO_SAFE_SPOT, "far_no_safe_spot", structure);
         registerIsolated(event, COURIER_FAR_RETRY_WITHIN_LIFE, "far_retry_within_life", structure);
+        registerIsolated(event, COURIER_FAR_DOUBLE_STAYS, "far_double_stays", structure);
         registerIsolated(event, COURIER_NEAR_NO_PATH, "near_no_path", structure);
         registerIsolated(event, COURIER_STUCK_WALK, "stuck_walk", structure);
         registerIsolated(event, COURIER_FAR_STEP, "far_step", structure);

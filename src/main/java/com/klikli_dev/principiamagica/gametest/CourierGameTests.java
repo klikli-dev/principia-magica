@@ -795,6 +795,75 @@ public class CourierGameTests {
     }
 
     /**
+     * The inventory is full when the double first gives, and gets room while it waits, so the retry hands over the four torches. The double then stands
+     * with empty hands for {@link Couriers#LEAVE_TICKS}, is still there near the end of the stay, and leaves with the run: the golem shows again then.
+     */
+    public static void courierFarDoubleStaysAfterHandOver(GameTestHelper helper) {
+        helper.assertTrue(Couriers.DOUBLE_LIFE_TICKS >= Couriers.APPEAR_TICKS + Couriers.ROOM_WAIT_TICKS + Couriers.LEAVE_TICKS,
+                "The double's life covers its appear, its wait for room and its stay");
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        farFromGolem(owner);
+        fillInventory(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        long[] hiddenAt = {-1};
+        boolean[] roomMade = {false};
+        long[] handedAt = {-1};
+        CourierDouble[] courier = {null};
+        boolean[] checkedEarly = {false};
+        boolean[] earlyOk = {false};
+        boolean[] checkedLate = {false};
+        boolean[] lateOk = {false};
+        boolean[] checkedGone = {false};
+        boolean[] goneOk = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            if (hiddenAt[0] < 0 && golem.isCourierHidden()) {
+                hiddenAt[0] = tick;
+                courier[0] = doubleBeside(level, owner).orElse(null);
+            }
+            // The room comes while the double waits, so the retry, twenty ticks of appear and two hundred of wait after the start, hands over
+            if (hiddenAt[0] >= 0 && !roomMade[0] && tick >= hiddenAt[0] + 100) {
+                roomMade[0] = true;
+                owner.getInventory().setItem(0, ItemStack.EMPTY);
+            }
+            if (handedAt[0] < 0 && heldTorches(owner) == 4) {
+                handedAt[0] = tick;
+            }
+            if (handedAt[0] < 0 || courier[0] == null) {
+                return;
+            }
+
+            long since = tick - handedAt[0];
+            boolean standing = !courier[0].isRemoved() && courier[0].isAlive();
+            if (since >= 10 && !checkedEarly[0]) {
+                checkedEarly[0] = true;
+                earlyOk[0] = standing && courier[0].getCarried().isEmpty();
+            }
+            if (since >= Couriers.LEAVE_TICKS - 5 && !checkedLate[0]) {
+                checkedLate[0] = true;
+                lateOk[0] = standing && courier[0].getCarried().isEmpty();
+            }
+            if (since >= Couriers.LEAVE_TICKS + 5 && !checkedGone[0]) {
+                checkedGone[0] = true;
+                goneOk[0] = !standing && !golem.isCourierHidden();
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(handedAt[0] >= 0, "The retry hands over the four torches");
+            helper.assertTrue(checkedEarly[0] && earlyOk[0], "Ten ticks after the hand over the double still stands, with empty hands");
+            helper.assertTrue(checkedLate[0] && lateOk[0], "Near the end of its stay the double still stands, with empty hands");
+            helper.assertTrue(checkedGone[0] && goneOk[0], "After its stay the double is gone and the golem shows again");
+            helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
      * Walls a room of stone around the player, at the given centre: a floor, four walls and a roof. The player is inside, and nothing walks in or out.
      */
     private static void sealRoom(ServerLevel level, BlockPos centre) {
