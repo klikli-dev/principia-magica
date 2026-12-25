@@ -74,6 +74,14 @@ public final class ContainerAccess {
     }
 
     /**
+     * @return whether the block at pos exposes an item handler on at least one side, whatever links it. Unlike {@link #hasItemCapability} it does not
+     * ask whether the block is a workshop part, as only the server knows the links; the capability itself is the same on both sides, so a client can ask.
+     */
+    public static boolean exposesItemCapability(Level level, BlockPos pos) {
+        return resolveSide(null, side -> level.getCapability(Capabilities.Item.BLOCK, pos, side) != null) != null;
+    }
+
+    /**
      * @return the side a container link should query: the preferred side if it exposes an item handler, otherwise the first side that does
      * @see #resolveSide(Direction, Predicate)
      */

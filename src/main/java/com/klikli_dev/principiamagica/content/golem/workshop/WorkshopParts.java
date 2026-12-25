@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -106,6 +107,22 @@ public final class WorkshopParts {
      */
     public static boolean canMark(ServerLevel level, BlockPos pos, boolean viaBoard) {
         return level.hasChunkAt(pos) && markable(level.getBlockState(pos), viaBoard) && ContainerAccess.hasItemCapability(level, pos);
+    }
+
+    /**
+     * The tablet's rule for a block it is used on, the same on the client and the server: the block may be a machine by its type, see
+     * {@link #markable}, it is not a tablet shelf, and it exposes an item capability. The workshop links are left out on purpose: a client does not
+     * know them, and a machine that is already linked still takes a tablet's machine form. The stylus marking keeps its own check, see {@link #canMark}.
+     *
+     * @return whether a tablet used on the block takes the use and writes its machine
+     */
+    public static boolean canBeMachine(Level level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) {
+            return false;
+        }
+
+        BlockState state = level.getBlockState(pos);
+        return !(state.getBlock() instanceof TabletShelfBlock) && markable(state, false) && ContainerAccess.exposesItemCapability(level, pos);
     }
 
     /**

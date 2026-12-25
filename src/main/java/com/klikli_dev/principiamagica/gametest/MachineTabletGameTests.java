@@ -308,6 +308,32 @@ public class MachineTabletGameTests {
     }
 
     /**
+     * The one rule for a tablet's use on a block: a furnace takes it with a Stylus, and nothing else does, neither air on the ground, nor a chest, a
+     * crafting table or a tablet shelf, nor a furnace without a Stylus. The client asks the same method, so its answer is this one too.
+     */
+    public static void tabletUseTakesABlockOnlyForAMachineWithAStylus(GameTestHelper helper) {
+        ServerPlayer player = scene(helper);
+        BlockPos furnace = helper.absolutePos(FURNACE_POS);
+        helper.assertTrue(RecipeTabletItem.takesBlockUse(player, helper.getLevel(), furnace), "A furnace with a Stylus takes the tablet's use");
+        helper.assertTrue(!RecipeTabletItem.takesBlockUse(player, helper.getLevel(), helper.absolutePos(CHEST_POS)), "A chest passes the use");
+
+        BlockPos table = new BlockPos(5, 2, 1);
+        helper.setBlock(table, Blocks.CRAFTING_TABLE);
+        helper.assertTrue(!RecipeTabletItem.takesBlockUse(player, helper.getLevel(), helper.absolutePos(table)), "A crafting table passes the use");
+        helper.assertTrue(!RecipeTabletItem.takesBlockUse(player, helper.getLevel(), helper.absolutePos(new BlockPos(5, 2, 5))),
+                "The ground in reach passes the use");
+
+        WorkshopLinkGameTests.placeShelf(helper, new BlockPos(1, 2, 3));
+        helper.assertTrue(!RecipeTabletItem.takesBlockUse(player, helper.getLevel(), helper.absolutePos(new BlockPos(1, 2, 3))),
+                "The tablet shelf passes the use");
+
+        player.getInventory().setItem(1, ItemStack.EMPTY);
+        helper.assertTrue(!RecipeTabletItem.takesBlockUse(player, helper.getLevel(), furnace), "Without a Stylus a furnace passes the use");
+        player.discard();
+        helper.succeed();
+    }
+
+    /**
      * Uses the tablet in the player's main hand on the block, as the game does: the block's use is suppressed by the event for a machine, and the item
      * then writes it.
      */

@@ -1805,6 +1805,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_tablet_shortcut_writes", () -> MachineTabletGameTests::tabletShortcutWritesTheMachine);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_SHORTCUT_SPARES =
             TEST_FUNCTIONS.register("machine_tablet_shortcut_spares", () -> MachineTabletGameTests::tabletShortcutSparesWhatIsNotAMachine);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_USE_RULE =
+            TEST_FUNCTIONS.register("machine_tablet_use_rule", () -> MachineTabletGameTests::tabletUseTakesABlockOnlyForAMachineWithAStylus);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_GRID =
             TEST_FUNCTIONS.register("recipe_tablet_transfer_grid", () -> RecipeTabletTransferGameTests::transferGridPlacesEachShownSlotInItsCell);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_MACHINE_REQUIRES =
@@ -3696,6 +3699,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_TABLET_BLOCK_ITEM, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_SHORTCUT_WRITES, environment, structure, 40, 0);
         registerTest(event, MACHINE_TABLET_SHORTCUT_SPARES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_USE_RULE, environment, structure, 40, 0);
         registerTest(event, RECIPE_TABLET_TRANSFER_GRID, environment, structure, 40, 0);
         registerTest(event, RECIPE_TABLET_TRANSFER_MACHINE_REQUIRES, environment, structure, 40, 0);
         registerTest(event, RECIPE_TABLET_TRANSFER_MACHINE_WRITES, environment, structure, 40, 0);

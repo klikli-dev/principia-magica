@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
-import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -27,7 +26,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.Optional;
@@ -137,22 +135,31 @@ public class RecipeTabletItem extends Item {
     }
 
     /**
+     * The one rule for a tablet used on a block, on the client and on the server: the block takes the use, and the tablet writes its machine, only with a
+     * Stylus in the inventory and a block that can be a machine, see {@link WorkshopParts#canBeMachine}. Any other block passes. Vanilla sends the plain
+     * use of the item, which opens the tablet, only after the block passes, so both sides must answer alike: a client that answered success here would
+     * never open the tablet on the ground, and the server would never see the use.
+     *
+     * @return true if the tablet's use takes the block, see {@link #useOn} and {@link #onRightClickBlock}
+     */
+    public static boolean takesBlockUse(Player player, Level level, BlockPos pos) {
+        return RecipeTabletMenu.hasStylus(player.getInventory()) && WorkshopParts.canBeMachine(level, pos);
+    }
+
+    /**
      * Using a tablet on a machine block writes that block as the tablet's machine, and a sneak also ties the machine to that very block, see
-     * {@link MachineTabletEdits#pointAt}. The shortcut writes with a Stylus in the inventory, as the screen does; without one, or on a block that cannot
-     * be a machine, the use passes on to the block as it always did.
+     * {@link MachineTabletEdits#pointAt}. The use takes the block only where {@link #takesBlockUse} says so; anywhere else it passes, and the plain use
+     * of the tablet opens it. The client answers the same as the server and writes nothing: the server does the write.
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (!(context.getLevel() instanceof ServerLevel level)) {
-            return InteractionResult.SUCCESS;
-        }
-        if (!(context.getPlayer() instanceof ServerPlayer player)) {
-            return InteractionResult.PASS;
-        }
-
+        Player contextPlayer = context.getPlayer();
         BlockPos pos = context.getClickedPos();
-        if (!RecipeTabletMenu.hasStylus(player.getInventory()) || !WorkshopParts.canMark(level, pos, false)) {
+        if (contextPlayer == null || !takesBlockUse(contextPlayer, context.getLevel(), pos)) {
             return InteractionResult.PASS;
+        }
+        if (!(context.getLevel() instanceof ServerLevel level) || !(contextPlayer instanceof ServerPlayer player)) {
+            return InteractionResult.SUCCESS;
         }
 
         ItemStack stack = context.getItemInHand();
@@ -168,22 +175,15 @@ public class RecipeTabletItem extends Item {
     }
 
     /**
-     * Stops the block's own use, such as a furnace opening, when a tablet is used on a machine block with a Stylus in the inventory: the tablet writes
-     * the machine instead, see {@link #useOn}. The tablet shelf keeps its own use, and any other block keeps its use.
+     * Stops the block's own use, such as a furnace opening, where {@link #takesBlockUse} takes the tablet's use: the tablet writes the machine instead,
+     * see {@link #useOn}. The tablet shelf and every other block keep their own use. Runs on both sides with the same rule.
      */
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getItemStack().getItem() instanceof RecipeTabletItem)) {
             return;
         }
 
-        BlockPos pos = event.getPos();
-        BlockState state = event.getLevel().getBlockState(pos);
-        if (state.getBlock() instanceof TabletShelfBlock || !RecipeTabletMenu.hasStylus(event.getEntity().getInventory())) {
-            return;
-        }
-
-        boolean machine = event.getLevel() instanceof ServerLevel level ? WorkshopParts.canMark(level, pos, false) : WorkshopParts.isAllowed(state);
-        if (machine) {
+        if (takesBlockUse(event.getEntity(), event.getLevel(), event.getPos())) {
             event.setUseBlock(TriState.FALSE);
         }
     }
