@@ -1947,6 +1947,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("machine_not_resent_while_batch_runs", () -> WorkshopMachineRowsGameTests::machineIsNotResentWhileItsBatchOnlyRuns);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ROW_FOLLOWS_FUEL =
             TEST_FUNCTIONS.register("machine_row_follows_fuel", () -> WorkshopMachineRowsGameTests::machineRowFollowsItsFuelWithoutAnEvent);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SHOWS_NO_MACHINE =
+            TEST_FUNCTIONS.register("golem_shows_no_machine", () -> GolemMachineStatusGameTests::golemShowsNoMachineUntilOneIsMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SHOWS_NO_FREE_MACHINE =
+            TEST_FUNCTIONS.register("golem_shows_no_free_machine", () -> GolemMachineStatusGameTests::golemShowsNoFreeMachineWhileItsMachineIsBusy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SHOWS_MACHINE_STUCK =
+            TEST_FUNCTIONS.register("golem_shows_machine_stuck", () -> GolemMachineStatusGameTests::golemShowsMachineStuck);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SHOWS_WAITING_FUEL =
+            TEST_FUNCTIONS.register("golem_shows_waiting_fuel", () -> GolemMachineStatusGameTests::golemShowsWaitingForFuelThenBusy);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> UNKNOWN_STATES_REJECTED =
             TEST_FUNCTIONS.register("unknown_states_rejected", () -> WorkshopOrderStateGameTests::unknownStatesAreRejectedOnTheWire);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SHOWS_PROCESSING =
@@ -3751,6 +3759,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_LIST_BOUNDED_ROUND_TRIPS, environment, structure, 100, 0);
         registerTest(event, MACHINE_NOT_RESENT_WHILE_BATCH_RUNS, environment, structure, 300, 0);
         registerTest(event, MACHINE_ROW_FOLLOWS_FUEL, environment, structure, 100, 0);
+        registerTest(event, GOLEM_SHOWS_NO_MACHINE, environment, structure, 600, 0);
+        registerTest(event, GOLEM_SHOWS_NO_FREE_MACHINE, environment, structure, 600, 0);
+        registerTest(event, GOLEM_SHOWS_MACHINE_STUCK, environment, structure, 600, 0);
+        registerTest(event, GOLEM_SHOWS_WAITING_FUEL, environment, structure, 600, 0);
         registerTest(event, FUEL_OTHER_FUEL_NOT_CLAIMED, environment, structure, 600, 0);
         registerTest(event, FUEL_NO_MORE_FITS_NOT_CLAIMED, environment, structure, 600, 0);
         registerTest(event, FUEL_REFUSED_NOT_CLAIMED_AGAIN, environment, structure, 900, 0);
