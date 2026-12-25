@@ -104,7 +104,7 @@ public final class OrderMessages {
      * @param waiting  for a give-up, how many of the items still wait in the record at an order board; zero otherwise
      */
     public record Event(Kind kind, UUID placer, UUID order, ItemStack result, int amount, OrderAccounting.State state, ItemStack missing,
-                        int missingAmount, boolean toPlayer, Optional<BlockPos> pickup, int waiting) {
+                        int missingAmount, boolean toPlayer, Optional<BlockPos> pickup, int waiting, int given) {
     }
 
     /**
@@ -184,7 +184,7 @@ public final class OrderMessages {
                 }
                 if (stuck(track.state()) && now - track.since() >= HOLD_TICKS && track.reported().add(track.state())) {
                     events.add(new Event(Kind.STUCK, track.placer(), order.id(), track.result(), track.amount(), track.state(), seen.missing(),
-                            seen.missingAmount(), false, Optional.empty(), 0));
+                            seen.missingAmount(), false, Optional.empty(), 0, 0));
                 }
                 known.put(order.id(), track);
             }
@@ -313,13 +313,13 @@ public final class OrderMessages {
             ServerLevel level = CraftableCounts.levelOf(server, workshop.get());
             if (level != null && DeliveryRecords.promiseCourier(level, workshop.get(), placer)) {
                 return new Event(Kind.COURIER, placer, order.id(), order.result(), order.amount(), OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0,
-                        true, Optional.empty(), 0);
+                        true, Optional.empty(), 0, 0);
             }
         }
 
         Optional<BlockPos> pickup = order.toPlayer() ? workshop.map(DeliveryRecords::pickupOf).orElse(Optional.empty()) : Optional.empty();
         return new Event(Kind.DONE, placer, order.id(), order.result(), order.amount(), OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0,
-                order.toPlayer(), pickup, 0);
+                order.toPlayer(), pickup, 0, 0);
     }
 
     /**
@@ -336,7 +336,7 @@ public final class OrderMessages {
 
         GIVE_UP_NOTICES.merge(gaveUp.record(), 1, Integer::sum);
         deliver(server, new Event(Kind.GAVE_UP, gaveUp.player(), gaveUp.record(), gaveUp.item(), gaveUp.total(), OrderAccounting.State.FINISHED,
-                ItemStack.EMPTY, 0, true, gaveUp.chest(), gaveUp.waiting()));
+                ItemStack.EMPTY, 0, true, gaveUp.chest(), gaveUp.waiting(), gaveUp.given()));
     }
 
     /**
@@ -354,7 +354,7 @@ public final class OrderMessages {
         PICKUP_NOTICES.merge(record.id(), 1, Integer::sum);
         ItemStack first = record.stacks().get(0).copyWithCount(1);
         deliver(server, new Event(Kind.PICKUP, record.player(), record.id(), first, record.count(), OrderAccounting.State.WAITING_PICKUP,
-                ItemStack.EMPTY, 0, true, Optional.empty(), 0));
+                ItemStack.EMPTY, 0, true, Optional.empty(), 0, 0));
     }
 
     /**
@@ -412,15 +412,32 @@ public final class OrderMessages {
      * The chat line of a give-up: the chest the items went to, the board they wait at, or both in one line, see {@link #gaveUp}.
      */
     private static Component giveUpText(Event message, Component item) {
+        // The amount is what the record still held, so the chest holds the rest of it that is not waiting at a board
+        int inChest = message.pickup().isEmpty() ? 0 : message.amount() - message.waiting();
+        if (message.given() > 0) {
+            // Some went into the player's inventory on an earlier try: the message says so, and where the rest is
+            if (message.pickup().isEmpty()) {
+                return Component.translatable("message.principiamagica.workshop.notice.gave_up_given_board", item, message.given(), message.waiting());
+            }
+            BlockPos chest = message.pickup().get();
+            if (message.waiting() == 0) {
+                return Component.translatable("message.principiamagica.workshop.notice.gave_up_given_chest", item, message.given(), inChest,
+                        chest.getX(), chest.getY(), chest.getZ());
+            }
+            return Component.translatable("message.principiamagica.workshop.notice.gave_up_given_both", item, message.given(), inChest, chest.getX(),
+                    chest.getY(), chest.getZ(), message.waiting());
+        }
+
         if (message.pickup().isEmpty()) {
             return Component.translatable("message.principiamagica.workshop.notice.gave_up_board", item, message.amount());
         }
 
         BlockPos chest = message.pickup().get();
         if (message.waiting() == 0) {
-            return Component.translatable("message.principiamagica.workshop.notice.gave_up_chest", item, chest.getX(), chest.getY(), chest.getZ());
+            return Component.translatable("message.principiamagica.workshop.notice.gave_up_chest", item, message.amount(), chest.getX(), chest.getY(),
+                    chest.getZ());
         }
-        return Component.translatable("message.principiamagica.workshop.notice.gave_up_both", item, message.amount() - message.waiting(), chest.getX(),
+        return Component.translatable("message.principiamagica.workshop.notice.gave_up_both", item, message.amount(), inChest, chest.getX(),
                 chest.getY(), chest.getZ(), message.waiting());
     }
 

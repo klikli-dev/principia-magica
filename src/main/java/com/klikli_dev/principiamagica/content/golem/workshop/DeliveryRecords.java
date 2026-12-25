@@ -22,8 +22,10 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -263,14 +265,33 @@ public final class DeliveryRecords {
      * @param total   how many items the record had
      * @param chest   the pickup chest the items went to; empty if none went into it
      * @param waiting how many items still wait in the record, at an order board
+     * @param given   how many items the courier had already handed to the player, before it gave up
      */
-    public record GaveUp(UUID record, UUID player, ItemStack item, int total, Optional<BlockPos> chest, int waiting) {
+    public record GaveUp(UUID record, UUID player, ItemStack item, int total, Optional<BlockPos> chest, int waiting, int given) {
     }
 
     /**
      * The give-ups of this tick, told by {@link #onServerTick}. Transient.
      */
     private static final List<GaveUp> GAVE_UP = new ArrayList<>();
+
+    /**
+     * How many items each record's courier handed to the player before it gave up, see {@link #noteHandedOver}. Transient, and kept until the record
+     * leaves.
+     */
+    private static final Map<UUID, Integer> HANDED = new HashMap<>();
+
+    /**
+     * Notes how many items a courier handed over from a record, on one try. The give-up message says it, see {@link GaveUp#given}.
+     *
+     * @param record the record the items came from
+     * @param count  how many items went to the player
+     */
+    public static void noteHandedOver(UUID record, int count) {
+        if (count > 0) {
+            HANDED.merge(record, count, Integer::sum);
+        }
+    }
 
     /**
      * Promises a courier for the items a player's finished order put into the player's waiting record in the workshop, when a courier may come for
@@ -339,7 +360,8 @@ public final class DeliveryRecords {
                 int waitingCount = kept.count();
                 int inChest = record.count() - waitingCount;
                 ItemStack item = record.stacks().isEmpty() ? ItemStack.EMPTY : record.stacks().get(0).copyWithCount(1);
-                GAVE_UP.add(new GaveUp(record.id(), record.player(), item, record.count(), inChest > 0 ? pickup : Optional.empty(), waitingCount));
+                GAVE_UP.add(new GaveUp(record.id(), record.player(), item, record.count(), inChest > 0 ? pickup : Optional.empty(), waitingCount,
+                        HANDED.getOrDefault(record.id(), 0)));
             } else if (!stacks.isEmpty()) {
                 left.add(kept);
             }
@@ -390,6 +412,7 @@ public final class DeliveryRecords {
         Workshops data = Workshops.of(server.overworld());
         PENDING_NOTICE.removeIf(record -> data.record(record).isEmpty());
         PROMISED.removeIf(record -> data.record(record).isEmpty());
+        HANDED.keySet().removeIf(record -> data.record(record).isEmpty());
         for (Workshop workshop : data.all()) {
             if (!dueAt(server.getTickCount(), workshop.id())) {
                 continue;

@@ -784,7 +784,11 @@ public final class Couriers {
         // A far hand over: the double reaches out its hand, as the golem does when it walks there
         doubleOf(level, run).ifPresent(courier -> courier.triggerAnim(GolemAnimations.WORK_CONTROLLER, GolemAnimations.REACH));
         level.playSound(null, near, SoundRegistry.GOLEM_PICKUP_ITEM.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
-        switch (DeliveryRecords.handOver(level, player, run.record)) {
+        int before = data.record(run.record).map(DeliveryRecord::count).orElse(0);
+        DeliveryRecords.Result result = DeliveryRecords.handOver(level, player, run.record);
+        // What this try handed over, for the message of a give-up: the record keeps the rest, or is gone with all of it
+        DeliveryRecords.noteHandedOver(run.record, before - data.record(run.record).map(DeliveryRecord::count).orElse(0));
+        switch (result) {
             case GIVEN_ALL -> {
                 if (run.far) {
                     // A far double stays with empty hands for LEAVE_TICKS, so the player sees it after the items are given
