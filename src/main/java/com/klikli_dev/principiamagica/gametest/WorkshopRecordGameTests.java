@@ -6,10 +6,14 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.mojang.serialization.Codec;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +32,26 @@ import java.util.UUID;
  * the save, and the saved form. Every item is counted on both sides of a step: in the record, in the player's inventory, or handed back as not fitting.
  */
 public class WorkshopRecordGameTests {
+
+    /**
+     * A give-up whose courier found the inventory full says so first, and one without that flag does not.
+     */
+    public static void giveUpSaysFullInventory(GameTestHelper helper) {
+        OrderMessages.Event full = new OrderMessages.Event(OrderMessages.Kind.GAVE_UP, UUID.randomUUID(), UUID.randomUUID(),
+                new ItemStack(Items.TORCH), 3, OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0, true, Optional.empty(), 3, 0, true);
+        OrderMessages.Event plain = new OrderMessages.Event(OrderMessages.Kind.GAVE_UP, full.placer(), full.order(), full.result(), 3,
+                OrderAccounting.State.FINISHED, ItemStack.EMPTY, 0, true, Optional.empty(), 3, 0, false);
+        String fullKey = key(OrderMessages.text(full));
+        helper.assertTrue(fullKey.equals("message.principiamagica.workshop.notice.inventory_full"),
+                "A give-up with a full inventory says so first, it is " + fullKey);
+        String plainKey = key(OrderMessages.text(plain));
+        helper.assertTrue(!plainKey.equals("message.principiamagica.workshop.notice.inventory_full"), "A give-up without it does not say so");
+        helper.succeed();
+    }
+
+    private static String key(Component text) {
+        return text.getContents() instanceof TranslatableContents translatable ? translatable.getKey() : "";
+    }
 
     /** The items of the player's inventory, the offhand included, of one item. */
     static int held(Player player, Item item) {

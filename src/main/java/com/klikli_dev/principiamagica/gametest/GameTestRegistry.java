@@ -2080,6 +2080,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_NEW_AND_CANCELLED_SHOW_AT_ONCE =
             TEST_FUNCTIONS.register("menu_new_and_cancelled_show_at_once", () -> WorkshopMenuGameTests::newAndCancelledOrdersShowAtOnce);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GIVE_UP_SAYS_FULL_INVENTORY =
+            TEST_FUNCTIONS.register("give_up_says_full_inventory", () -> WorkshopRecordGameTests::giveUpSaysFullInventory);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_NEEDS_A_HAND =
             TEST_FUNCTIONS.register("selection_shows_only_for_a_stylus_in_a_hand", () -> WorkshopMenuGameTests::selectionShowsOnlyForAStylusInAHand);
 
@@ -4739,6 +4742,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MENU_SNAPSHOT, environment, structure, 60, 0);
         registerTest(event, MENU_UNCHANGED_SENT_ONCE, environment, structure, 60, 0);
         registerTest(event, MENU_NEW_AND_CANCELLED_SHOW_AT_ONCE, environment, structure, 60, 0);
+        registerTest(event, GIVE_UP_SAYS_FULL_INVENTORY, environment, structure, 40, 0);
         registerTest(event, SELECTION_NEEDS_A_HAND, environment, structure, 60, 0);
         registerTest(event, BOARD_LAYOUT_CONTENT, environment, structure, 20, 0);
         registerTest(event, BOARD_LAYOUT_OVERLAP, environment, structure, 20, 0);

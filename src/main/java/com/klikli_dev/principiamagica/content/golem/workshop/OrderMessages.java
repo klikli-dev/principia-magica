@@ -104,7 +104,13 @@ public final class OrderMessages {
      * @param waiting  for a give-up, how many of the items still wait in the record at an order board; zero otherwise
      */
     public record Event(Kind kind, UUID placer, UUID order, ItemStack result, int amount, OrderAccounting.State state, ItemStack missing,
-                        int missingAmount, boolean toPlayer, Optional<BlockPos> pickup, int waiting, int given) {
+                        int missingAmount, boolean toPlayer, Optional<BlockPos> pickup, int waiting, int given, boolean full) {
+
+        /** An event without a full inventory, the common case. */
+        public Event(Kind kind, UUID placer, UUID order, ItemStack result, int amount, OrderAccounting.State state, ItemStack missing,
+                     int missingAmount, boolean toPlayer, Optional<BlockPos> pickup, int waiting, int given) {
+            this(kind, placer, order, result, amount, state, missing, missingAmount, toPlayer, pickup, waiting, given, false);
+        }
     }
 
     /**
@@ -336,7 +342,7 @@ public final class OrderMessages {
 
         GIVE_UP_NOTICES.merge(gaveUp.record(), 1, Integer::sum);
         deliver(server, new Event(Kind.GAVE_UP, gaveUp.player(), gaveUp.record(), gaveUp.item(), gaveUp.total(), OrderAccounting.State.FINISHED,
-                ItemStack.EMPTY, 0, true, gaveUp.chest(), gaveUp.waiting(), gaveUp.given()));
+                ItemStack.EMPTY, 0, true, gaveUp.chest(), gaveUp.waiting(), gaveUp.given(), gaveUp.full()));
     }
 
     /**
@@ -379,7 +385,7 @@ public final class OrderMessages {
     /**
      * The chat line of one message: the item and the amount, and for a stuck order the state, in the words the order board uses.
      */
-    private static Component text(Event message) {
+    public static Component text(Event message) {
         Component item = message.result().getHoverName();
         if (message.kind() == Kind.PICKUP) {
             return Component.translatable("message.principiamagica.workshop.notice.pickup", item, message.amount());
@@ -388,7 +394,8 @@ public final class OrderMessages {
             return Component.translatable("message.principiamagica.workshop.notice.done_courier", item, message.amount());
         }
         if (message.kind() == Kind.GAVE_UP) {
-            return giveUpText(message, item);
+            Component text = giveUpText(message, item);
+            return message.full() ? Component.translatable("message.principiamagica.workshop.notice.inventory_full", text) : text;
         }
         if (message.kind() == Kind.DONE && message.toPlayer()) {
             // The items of an order to the player wait in its record: say where they go, or that the player takes them at a board

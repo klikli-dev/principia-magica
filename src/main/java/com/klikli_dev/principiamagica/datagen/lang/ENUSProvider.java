@@ -421,6 +421,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("message.principiamagica.workshop.notice.gave_up_given_board", "The golem could not bring all of your order of %s. %s are in your inventory; %s wait for you: take them at an order board.");
         this.add("message.principiamagica.workshop.notice.gave_up_given_chest", "The golem could not bring all of your order of %s. %s are in your inventory; %s are in the pickup chest at %s %s %s.");
         this.add("message.principiamagica.workshop.notice.gave_up_given_both", "The golem could not bring all of your order of %s. %s are in your inventory; %s are in the pickup chest at %s %s %s, and %s wait for you: take them at an order board.");
+        this.add("message.principiamagica.workshop.notice.inventory_full", "Your inventory was full. %s");
         this.add("message.principiamagica.workshop.notice.away_gave_up_board", "The golem could not bring %s of your orders: their items wait for you at an order board.");
         this.add("message.principiamagica.workshop.notice.away_gave_up_chest", "The golem could not bring %s of your orders: their items are in the pickup chest at %s %s %s.");
         this.add("message.principiamagica.workshop.notice.away_gave_up_both", "The golem could not bring %s of your orders: some items are in the pickup chest at %s %s %s, the rest wait for you at an order board.");

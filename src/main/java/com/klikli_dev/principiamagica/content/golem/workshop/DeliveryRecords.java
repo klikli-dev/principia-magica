@@ -266,9 +266,16 @@ public final class DeliveryRecords {
      * @param chest   the pickup chest the items went to; empty if none went into it
      * @param waiting how many items still wait in the record, at an order board
      * @param given   how many items the courier had already handed to the player, before it gave up
+     * @param full    whether the player's inventory was full on a try of the courier, see {@link #FULL_INVENTORY}
      */
-    public record GaveUp(UUID record, UUID player, ItemStack item, int total, Optional<BlockPos> chest, int waiting, int given) {
+    public record GaveUp(UUID record, UUID player, ItemStack item, int total, Optional<BlockPos> chest, int waiting, int given, boolean full) {
     }
+
+    /**
+     * The records whose courier found the player's inventory full on a try: nothing fitted, or only part of the stack. The give-up message says it,
+     * see {@link GaveUp#full}. Transient, and kept until the record leaves.
+     */
+    private static final Set<UUID> FULL_INVENTORY = new HashSet<>();
 
     /**
      * The give-ups of this tick, told by {@link #onServerTick}. Transient.
@@ -360,8 +367,9 @@ public final class DeliveryRecords {
                 int waitingCount = kept.count();
                 int inChest = record.count() - waitingCount;
                 ItemStack item = record.stacks().isEmpty() ? ItemStack.EMPTY : record.stacks().get(0).copyWithCount(1);
+                boolean full = FULL_INVENTORY.remove(record.id());
                 GAVE_UP.add(new GaveUp(record.id(), record.player(), item, record.count(), inChest > 0 ? pickup : Optional.empty(), waitingCount,
-                        HANDED.getOrDefault(record.id(), 0)));
+                        HANDED.getOrDefault(record.id(), 0), full));
             } else if (!stacks.isEmpty()) {
                 left.add(kept);
             }
@@ -412,6 +420,7 @@ public final class DeliveryRecords {
         Workshops data = Workshops.of(server.overworld());
         PENDING_NOTICE.removeIf(record -> data.record(record).isEmpty());
         PROMISED.removeIf(record -> data.record(record).isEmpty());
+        FULL_INVENTORY.removeIf(record -> data.record(record).isEmpty());
         HANDED.keySet().removeIf(record -> data.record(record).isEmpty());
         for (Workshop workshop : data.all()) {
             if (!dueAt(server.getTickCount(), workshop.id())) {
@@ -538,6 +547,7 @@ public final class DeliveryRecords {
         }
 
         if (moved == 0) {
+            FULL_INVENTORY.add(record.id());
             return Result.NOTHING_FITS;
         }
 
@@ -547,6 +557,8 @@ public final class DeliveryRecords {
             return Result.GIVEN_ALL;
         }
 
+        // Only part fitted, so the inventory is full
+        FULL_INVENTORY.add(record.id());
         data.putRecord(record.withStacks(left));
         return Result.GIVEN_PART;
     }
