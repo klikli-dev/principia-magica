@@ -928,6 +928,12 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_machines",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_of_crafting"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_of_gathering",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms"

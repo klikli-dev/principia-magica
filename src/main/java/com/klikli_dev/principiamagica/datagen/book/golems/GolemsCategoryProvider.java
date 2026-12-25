@@ -37,6 +37,7 @@ y=0         quickened_clay    axiom_tablet    axioms       axiom_of_gathering(pl
 y=2         the_body          purpose                      axiom_of_felling
 y=4         imprint_tablet    kudurru           coffer     axiom_of_storage                   order_board
 y=6                                           clay_seal    axiom_of_crafting  recipe_tablet   tablet_shelves
+y=8                                                        machines
      */
     @Override
     protected void generateEntries() {
@@ -69,6 +70,10 @@ y=6                                           clay_seal    axiom_of_crafting  re
         var recipeTablet = this.add(new RecipeTabletEntry(this).generate());
         this.layout().entry(recipeTablet).at(8, 6);
         recipeTablet.withParent(axiomOfCrafting);
+
+        var machines = this.add(new MachinesEntry(this).generate());
+        this.layout().entry(machines).at(6, 8);
+        machines.withParent(axiomOfCrafting);
 
         var axiomOfGathering = this.add(new AxiomOfGatheringEntry(this).generate());
         this.layout().entry(axiomOfGathering).at(6, 0);
