@@ -148,7 +148,35 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.settings.choose.link", List.of("Chest", "-1234", "64", "-5678", "Catch-all"),
                         chooseLink, 1, "chooser: linked"),
                 new Check("gui.principiamagica.workshop.board.settings.choose.link.unloaded",
-                        List.of("Chest", "-1234", "64", "-5678", "Catch-all"), chooseLink, 1, "chooser: linked, not loaded"));
+                        List.of("Chest", "-1234", "64", "-5678", "Catch-all"), chooseLink, 1, "chooser: linked, not loaded"),
+                // Settings: the machines row, the list of the machines, and a machine's view
+                new Check("gui.principiamagica.workshop.board.settings.machines", List.of("12"), settingsRow - BUTTON_INSET, 1, "machines row"),
+                new Check("gui.principiamagica.workshop.board.machines.empty", List.of(), list, 2, "machines: none hint"),
+                new Check("gui.principiamagica.workshop.board.machines.line", List.of("Blast Furnace", "-1234", "64", "-5678"), chooseLink, 1,
+                        "machines: row, name and position"),
+                new Check("gui.principiamagica.workshop.board.machine.state", List.of("out of fuel"), chooseLink, 1, "machines: row, state"),
+                new Check("gui.principiamagica.workshop.board.machine.state", List.of("stuck"), chooseLink, 1, "machines: row, stuck"),
+                new Check("gui.principiamagica.workshop.board.machines.open", List.of(), 44 - BUTTON_INSET, 1, "machines: open button"),
+                new Check("gui.principiamagica.workshop.board.machine.name", List.of("Blast Furnace", "-1234", "64", "-5678"),
+                        content - OrderBoardLayout.SLOT - 6, 1, "machine: name"),
+                new Check("gui.principiamagica.workshop.board.machine.state", List.of("out of fuel"), content, 1, "machine: state"),
+                new Check("gui.principiamagica.workshop.board.machine.state", List.of("not loaded"), content, 1, "machine: state, not loaded"),
+                new Check("gui.principiamagica.workshop.board.machine.batch", List.of("Golden Apple", "12", "64"), content, 1, "machine: batch"),
+                new Check("gui.principiamagica.workshop.board.machine.batch.none", List.of(), content, 1, "machine: no batch"),
+                new Check("gui.principiamagica.workshop.board.machine.fuel", List.of("Coal", "64", "128"), content, 1, "machine: fuel target"),
+                new Check("gui.principiamagica.workshop.board.machine.fuel.slot", List.of("Coal", "64"), content, 1, "machine: fuel in slot"),
+                new Check("gui.principiamagica.workshop.board.machine.fuel.none", List.of(), content, 1, "machine: no fuel"),
+                new Check("gui.principiamagica.workshop.board.machine.sides", List.of("Top: Input, Bottom: Output, North: Fuel"), content, 2,
+                        "machine: sides"),
+                new Check("gui.principiamagica.workshop.board.machine.sides.any", List.of(), content, 2, "machine: every side any"),
+                new Check("gui.principiamagica.workshop.board.machine.fuel.set", List.of(), 84 - BUTTON_INSET, 1, "machine: set fuel"),
+                new Check("gui.principiamagica.workshop.board.machine.fuel.remove", List.of(), 56 - BUTTON_INSET, 1, "machine: remove fuel"),
+                new Check("gui.principiamagica.workshop.board.machine.clear", List.of(), 96 - BUTTON_INSET, 1, "machine: clear batch"),
+                new Check("gui.principiamagica.workshop.board.machine.clear.confirm", List.of(), 96 - BUTTON_INSET, 1, "machine: confirm clear"),
+                new Check("gui.principiamagica.workshop.board.machine.clear.keep", List.of(), 56 - BUTTON_INSET, 1, "machine: keep"),
+                new Check("gui.principiamagica.workshop.board.machine.clear.confirm_text", List.of(), content, 3, "machine: confirm text"),
+                new Check("gui.principiamagica.workshop.board.preview.machine_unmarked", List.of("Blast Furnace"), status, 1,
+                        "status: machine unmarked waits"));
 
         List<String> failures = new ArrayList<>();
         for (Check check : checks) {

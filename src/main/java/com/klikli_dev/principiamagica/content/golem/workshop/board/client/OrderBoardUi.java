@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -47,6 +48,19 @@ final class OrderBoardUi {
      */
     boolean chooser;
     int chooserScroll;
+    /**
+     * Whether the Settings tab shows the list of the workshop's machines instead of its settings, and the list's scroll.
+     */
+    boolean machines;
+    int machinesScroll;
+    /**
+     * The machine the list opened, by its position, or null while the list is shown. The machine's view replaces the list.
+     */
+    @Nullable BlockPos machine;
+    /**
+     * Whether the machine's batch clear was asked for, so the next click on the clear button confirms it.
+     */
+    boolean clearAsk;
 
     /**
      * Selects the tab, clamped to the tabs there are.
