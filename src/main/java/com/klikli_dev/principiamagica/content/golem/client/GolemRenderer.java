@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -67,11 +68,19 @@ public class GolemRenderer extends GeoEntityRenderer<GolemEntity, GolemRenderSta
 
         renderState.statusSeverity = entity.getStatus().severity();
 
-        // A golem on a courier run is hidden: no body, no items, no shadow and no name tag, see Couriers
+        // A golem on a courier run is hidden: no name tag here, and no drawing at all, see shouldRender. Its double stands in for it
         if (entity.isCourierHidden()) {
             renderState.isInvisible = true;
             renderState.nameTag = null;
         }
+    }
+
+    /**
+     * A golem on a courier run is not drawn: isInvisible alone still draws the body opaque, so the golem stood in the workshop while its double was out.
+     */
+    @Override
+    public boolean shouldRender(GolemEntity entity, Frustum culler, double camX, double camY, double camZ) {
+        return !entity.isCourierHidden() && super.shouldRender(entity, culler, camX, camY, camZ);
     }
 
     @Override
