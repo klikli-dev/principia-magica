@@ -21,8 +21,12 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SupplyWantCache;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
@@ -623,9 +627,27 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             if (this.craftRun == null) {
                 data.clearClaim(storage, this.getUUID());
             } else {
-                data.setClaim(storage, this.getUUID(), this.craftRun.claim(this.pouch));
+                data.setClaim(storage, this.getUUID(), this.cappedClaim(level, this.craftRun.claim(this.pouch)));
             }
         });
+    }
+
+    /**
+     * An order's claim never asks for more than the order still owes beside the other golems' claims. A craft makes whole batches, so the last one
+     * may make more than is owed: the surplus stays in the pouch, and goes back to storage with the leftovers, see
+     * CraftPlanning#deliveryLimit. Claims of other purposes are not capped.
+     */
+    private CraftClaim cappedClaim(ServerLevel level, CraftClaim claim) {
+        if (!(this.craftRun.purpose() instanceof CraftPurpose.Order order)) {
+            return claim;
+        }
+
+        return WorkshopBoards.boardWorkshopOf(level, this)
+                .flatMap(workshop -> workshop.order(order.order()).map(found -> {
+                    int owed = Math.max(0, found.remaining() - OrderAccounting.claimedByOthers(level, workshop, found.id(), this.getUUID()));
+                    return new CraftClaim(claim.purpose(), claim.result(), Math.min(claim.remaining(), owed));
+                }))
+                .orElse(claim);
     }
 
     /**
