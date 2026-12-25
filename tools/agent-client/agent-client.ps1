@@ -95,10 +95,14 @@ function Count-SavedLines {
 function Stop-Agent($state) {
     $victims = Get-AgentProcesses $state
     $savedBefore = Count-SavedLines
-    # 1. Graceful first: a close request without /F, as when a player closes the window. The game then saves its worlds
-    #    and exits by itself. Only a short grace period; a process still running after it gets the kill below.
+    # 1. Graceful first: a close request without /F to the processes that own a window, as when a player closes the window. Only the game
+    #    has one: the Gradle wrapper gets no request, because a close to it reaches the game as an interrupt, which skips the save.
+    #    The game then saves its worlds and exits by itself. Only a short grace period; a process still running after it gets the kill below.
     foreach ($id in @($victims.Keys)) {
-        cmd.exe /c "taskkill /PID $id >nul 2>&1"
+        $window = Get-Process -Id $id -ErrorAction SilentlyContinue
+        if ($window -and $window.MainWindowHandle -ne 0) {
+            cmd.exe /c "taskkill /PID $id >nul 2>&1"
+        }
     }
     $graceDeadline = (Get-Date).AddSeconds($GraceSeconds)
     while (((Get-AgentProcesses $state).Count -gt 0) -and (Get-Date) -lt $graceDeadline) { Start-Sleep -Milliseconds 500 }
