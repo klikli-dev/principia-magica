@@ -1849,6 +1849,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_JOB_TAKEN =
             TEST_FUNCTIONS.register("courier_job_taken", () -> CourierGameTests::courierJobTakenAwayLeavesRecordWaiting);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DOUBLE_SHOWS_GOLEM =
+            TEST_FUNCTIONS.register("courier_double_shows_the_golem", () -> CourierGameTests::courierDoubleShowsTheGolem);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_HANDS_OVER =
             TEST_FUNCTIONS.register("courier_far_hands_over", () -> CourierGameTests::courierFarDoubleHandsOver);
 
@@ -4398,6 +4401,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, COURIER_GOLEM_KILLED, environment, structure, 800, 0);
         registerTest(event, COURIER_JOB_TAKEN, environment, structure, 800, 0);
         registerIsolated(event, COURIER_FAR_HANDS_OVER, "far_hands_over", structure);
+        registerIsolated(event, COURIER_DOUBLE_SHOWS_GOLEM, "double_shows_golem", structure);
         registerIsolated(event, COURIER_FAR_UNTOUCHABLE, "far_untouchable", structure);
         registerIsolated(event, COURIER_FAR_NEVER_SAVED, "far_never_saved", structure);
         registerIsolated(event, COURIER_FAR_LOGOUT, "far_logout", structure);

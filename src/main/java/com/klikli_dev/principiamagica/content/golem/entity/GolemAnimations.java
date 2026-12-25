@@ -19,11 +19,14 @@ public final class GolemAnimations {
 
     public static final String WORK_CONTROLLER = "work";
 
-    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.golem.idle");
-    private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.golem.walk");
+    /** The standing idle of the golem, also played by its courier double. */
+    public static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.golem.idle");
+    /** The walk of the golem, also played by its courier double. */
+    public static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.golem.walk");
     private static final RawAnimation CARRY_IDLE_ANIM = RawAnimation.begin().thenLoop("animation.golem.carry_idle");
     private static final RawAnimation CARRY_WALK_ANIM = RawAnimation.begin().thenLoop("animation.golem.carry_walk");
-    private static final RawAnimation ARM_SWING_RIGHT_ANIM = RawAnimation.begin().thenPlay("animation.golem.arm_swing_right");
+    /** The swing of the golem's right arm, also the reach of its courier double at a hand over. */
+    public static final RawAnimation ARM_SWING_RIGHT_ANIM = RawAnimation.begin().thenPlay("animation.golem.arm_swing_right");
     private static final RawAnimation AXE_CHOP_ANIM = RawAnimation.begin().thenPlay("animation.golem.axe_chop");
     private static final RawAnimation HOE_TILL_ANIM = RawAnimation.begin().thenPlay("animation.golem.hoe_till");
     private static final RawAnimation STOW_ANIM = RawAnimation.begin().thenPlay("animation.golem.stow");
@@ -39,6 +42,11 @@ public final class GolemAnimations {
      * The triggerable animation that moves the tool from the back to the hand.
      */
     public static final String UNSTOW = "unstow";
+
+    /**
+     * The triggerable animation that reaches the right arm out, when a courier double hands the items over.
+     */
+    public static final String REACH = "arm_swing_right";
 
     private GolemAnimations() {
     }

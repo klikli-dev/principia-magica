@@ -20,6 +20,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -518,6 +519,35 @@ public class CourierGameTests {
             helper.assertTrue(recordOf(level, scene.workshop(), owner.getUUID()).isEmpty(), "The record leaves with the items");
             helper.assertTrue(!golem.isCourierHidden(), "The golem shows again after the run");
             helper.assertTrue(courier[0] == null || courier[0].isRemoved(), "The double is gone after the run");
+            clearFarFloor(level, owner);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The double wears the golem's back item and carries its name, so the player sees the golem it stands for.
+     */
+    public static void courierDoubleShowsTheGolem(GameTestHelper helper) {
+        Scene scene = scene(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = scene.players().get(0);
+        GolemEntity golem = scene.golems().get(0);
+        golem.setBackItem(new ItemStack(Items.TORCH));
+        golem.setCustomName(Component.literal("Ada"));
+        farFromGolem(owner);
+        WorkshopOrders.placeToPlayer(level, scene.workshop(), new ItemStack(Items.TORCH), 4, owner.getUUID());
+        WorkshopLedgerGameTests.checkEveryTick(helper, scene);
+
+        boolean[] shown = {false};
+        WorkshopLedgerMoreGameTests.eachTick(helper, WINDOW, tick -> {
+            Optional<CourierDouble> courier = golem.isCourierHidden() ? doubleBeside(level, owner) : Optional.empty();
+            if (!shown[0] && courier.isPresent()) {
+                shown[0] = courier.get().getBackItem().is(Items.TORCH) && courier.get().getCustomName() != null
+                        && "Ada".equals(courier.get().getCustomName().getString());
+            }
+        });
+        helper.runAfterDelay(WorkshopLedgerGameTests.FINISH, () -> {
+            helper.assertTrue(shown[0], "While the golem is hidden, its double wears the golem's back item and carries its name");
             clearFarFloor(level, owner);
             helper.succeed();
         });

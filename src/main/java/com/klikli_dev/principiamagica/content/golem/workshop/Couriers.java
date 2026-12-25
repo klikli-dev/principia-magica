@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.Config;
 import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemAnimations;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
@@ -580,6 +581,11 @@ public final class Couriers {
         }
 
         courier.setSpec(golem.getSpec());
+        courier.setBackItem(golem.getBackItem());
+        if (golem.hasCustomName()) {
+            courier.setCustomName(golem.getCustomName());
+            courier.setCustomNameVisible(true);
+        }
         courier.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
         if (!level.addFreshEntity(courier)) {
             return Optional.empty();
@@ -736,6 +742,8 @@ public final class Couriers {
      */
     private static void hand(Workshops data, Run run, GolemEntity golem, ServerPlayer player, ServerLevel level, long now, BlockPos near) {
         golem.swingWorkArm();
+        // A far hand over: the double reaches out its hand, as the golem does when it walks there
+        doubleOf(level, run).ifPresent(courier -> courier.triggerAnim(GolemAnimations.WORK_CONTROLLER, GolemAnimations.REACH));
         level.playSound(null, near, SoundRegistry.GOLEM_PICKUP_ITEM.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         switch (DeliveryRecords.handOver(level, player, run.record)) {
             case GIVEN_ALL, GONE -> end(run);

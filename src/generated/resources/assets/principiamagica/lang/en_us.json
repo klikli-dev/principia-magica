@@ -983,6 +983,7 @@
   "counts.principiamagica.unavailable_links.other": "%s unavailable container links",
   "counts.principiamagica.unavailable_links.zero": "%s unavailable container links",
   "effect.principiamagica.sight": "Sight",
+  "entity.principiamagica.courier_double": "Courier Double",
   "entity.principiamagica.golem": "Golem",
   "entity.principiamagica.seeking_scarab": "Seeking Scarab",
   "fluid.principiamagica.libation": "Libation",

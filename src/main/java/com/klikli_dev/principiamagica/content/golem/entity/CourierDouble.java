@@ -4,6 +4,8 @@
 
 package com.klikli_dev.principiamagica.content.golem.entity;
 
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -142,9 +144,17 @@ public class CourierDouble extends Mob implements GeoEntity {
         return false;
     }
 
+    /**
+     * The double plays the golem's idle and walk, and the golem's right arm swing when it reaches out to hand the items over.
+     */
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        // The double shows the golem's pose: no animation of its own
+        controllers.add(
+                new AnimationController<CourierDouble>("base", 5,
+                        test -> test.setAndContinue(test.isMoving() ? GolemAnimations.WALK_ANIM : GolemAnimations.IDLE_ANIM)),
+                new AnimationController<CourierDouble>(GolemAnimations.WORK_CONTROLLER, 0, test -> PlayState.STOP)
+                        .triggerableAnim(GolemAnimations.REACH, GolemAnimations.ARM_SWING_RIGHT_ANIM)
+        );
     }
 
     @Override

@@ -925,6 +925,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("attribute.principiamagica.golem_work_speed", "Golem Work Speed");
 
         this.add("entity.principiamagica.golem", "Golem");
+        this.add("entity.principiamagica.courier_double", "Courier Double");
         this.add("item.principiamagica.golem", "Golem");
         this.add("item.principiamagica.golem.named", "%s Golem");
 
