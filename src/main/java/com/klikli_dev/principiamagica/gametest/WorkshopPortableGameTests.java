@@ -47,10 +47,10 @@ public class WorkshopPortableGameTests {
     /**
      * A connected golem with its sorted chest and a board, and the owner standing next to the board.
      */
-    private record Scene(ServerLevel level, ServerPlayer owner, Workshop workshop, BlockPos board) {
+    record Scene(ServerLevel level, ServerPlayer owner, Workshop workshop, BlockPos board) {
     }
 
-    private static Scene scene(GameTestHelper helper) {
+    static Scene scene(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
@@ -66,7 +66,7 @@ public class WorkshopPortableGameTests {
         return new Scene(level, owner, workshop, helper.absolutePos(BOARD_POS));
     }
 
-    private static void moveTo(GameTestHelper helper, ServerPlayer player, double dx, double dz) {
+    static void moveTo(GameTestHelper helper, ServerPlayer player, double dx, double dz) {
         Vec3 spot = helper.absoluteVec(new Vec3(BOARD_POS.getX() + dx, 2, BOARD_POS.getZ() + dz));
         player.teleportTo(helper.getLevel(), spot.x, spot.y, spot.z, Set.of(), 0F, 0F, false);
     }
@@ -74,7 +74,7 @@ public class WorkshopPortableGameTests {
     /**
      * Holds a portable board in the main hand, bound to the board, and returns the held stack.
      */
-    private static ItemStack holdBound(Scene scene, BlockPos board, GlobalPos bound) {
+    static ItemStack holdBound(Scene scene, BlockPos board, GlobalPos bound) {
         ItemStack held = new ItemStack(ItemRegistry.PORTABLE_ORDER_BOARD.get());
         held.set(DataComponentRegistry.ORDER_BOARD_BINDING.get(), new BoardBinding(scene.workshop().id(), bound));
         scene.owner().setItemInHand(InteractionHand.MAIN_HAND, held);

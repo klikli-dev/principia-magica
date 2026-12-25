@@ -1640,6 +1640,27 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_FULL_TARGET =
             TEST_FUNCTIONS.register("state_full_target_waits", () -> WorkshopStateGameTests::fullExplicitTargetWaitsEvenWithRoomElsewhere);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_FAR_PLACES =
+            TEST_FUNCTIONS.register("remote_far_places_order", () -> WorkshopRemoteGameTests::carriedFarPlacesOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_STRANGER_NOT_OWNER =
+            TEST_FUNCTIONS.register("remote_stranger_orders_not_owns", () -> WorkshopRemoteGameTests::strangerWithItemOrdersButNotOwns);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_DROPPED_REFUSES =
+            TEST_FUNCTIONS.register("remote_dropped_refuses", () -> WorkshopRemoteGameTests::droppedItemRefusesActions);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_REBOUND_REFUSES =
+            TEST_FUNCTIONS.register("remote_rebound_refuses", () -> WorkshopRemoteGameTests::reboundItemRefusesOldAccess);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_OTHER_DIMENSION_REFUSES =
+            TEST_FUNCTIONS.register("remote_other_dimension_refuses", () -> WorkshopRemoteGameTests::otherDimensionRefusesActions);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_FORGED_REFUSED =
+            TEST_FUNCTIONS.register("remote_forged_order_refused", () -> WorkshopRemoteGameTests::forgedOrderIdRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_PREVIEW_REACHES =
+            TEST_FUNCTIONS.register("remote_preview_reaches_carried", () -> WorkshopRemoteGameTests::previewReachesCarriedBoard);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_CLICK_BINDS =
             TEST_FUNCTIONS.register("portable_click_binds", () -> WorkshopPortableGameTests::clickBindsToBoard);
 
@@ -3770,6 +3791,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PORTABLE_GONE_BOARD_CLEARS, environment, structure, 100, 0);
         registerTest(event, PORTABLE_OTHER_DIMENSION_KEEPS, environment, structure, 100, 0);
         registerTest(event, PORTABLE_REPLACED_WORKSHOP_CLEARS, environment, structure, 100, 0);
+        registerTest(event, REMOTE_FAR_PLACES, environment, structure, 100, 0);
+        registerTest(event, REMOTE_STRANGER_NOT_OWNER, environment, structure, 100, 0);
+        registerTest(event, REMOTE_DROPPED_REFUSES, environment, structure, 100, 0);
+        registerTest(event, REMOTE_REBOUND_REFUSES, environment, structure, 100, 0);
+        registerTest(event, REMOTE_OTHER_DIMENSION_REFUSES, environment, structure, 100, 0);
+        registerTest(event, REMOTE_FORGED_REFUSED, environment, structure, 100, 0);
+        registerTest(event, REMOTE_PREVIEW_REACHES, environment, structure, 100, 0);
         registerTest(event, MENU_MOVES_COUNT_TO_REPLACED, environment, structure, 100, 0);
         registerTest(event, VIEWERS_END_ON_CLOSE, environment, structure, 100, 0);
         registerTest(event, VIEWERS_END_ON_REPLACE, environment, structure, 100, 0);

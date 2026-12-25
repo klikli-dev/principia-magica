@@ -39,7 +39,23 @@ public final class WorkshopPreviews {
      * @return the answer
      */
     public static WorkshopPreview answer(ServerPlayer player, BlockPos board, ItemStack item, int amount, PreviewLimiter limiter, long now) {
-        if (!WorkshopBoardActions.inReach(player, board)) {
+        return answer(player, BoardAccess.atBoard(board), item, amount, limiter, now);
+    }
+
+    /**
+     * The same answer, for the way the player reaches the board: a player who carries the bound portable board gets it from anywhere in the
+     * dimension, see {@link BoardAccess}. Any refusal of the access is the board being unavailable to this player.
+     *
+     * @param player  the player who asks
+     * @param access  how the player reaches the board
+     * @param item    the item of the order
+     * @param amount  the amount asked for
+     * @param limiter the player's limiter, which counts the asks
+     * @param now     the game time
+     * @return the answer
+     */
+    public static WorkshopPreview answer(ServerPlayer player, BoardAccess access, ItemStack item, int amount, PreviewLimiter limiter, long now) {
+        if (!access.valid(player)) {
             return WorkshopPreview.none(WorkshopPreview.Status.NO_BOARD);
         }
 
@@ -52,6 +68,7 @@ public final class WorkshopPreviews {
         }
 
         ServerLevel level = (ServerLevel) player.level();
+        BlockPos board = access.board();
         Optional<Workshop> found = WorkshopBoards.at(level, board);
         if (found.isEmpty()) {
             return WorkshopPreview.none(WorkshopPreview.Status.NO_WORKSHOP);

@@ -177,7 +177,7 @@ public class OrderBoardMenu extends AbstractContainerMenu {
      * item and the amount, so the screen can drop it if it asked for something else since.
      */
     public void requestPreview(ServerPlayer player, ItemStack item, int amount) {
-        WorkshopPreview answer = WorkshopPreviews.answer(player, this.board(), item, amount, this.previews, player.level().getGameTime());
+        WorkshopPreview answer = WorkshopPreviews.answer(player, this.access, item, amount, this.previews, player.level().getGameTime());
         Networking.sendTo(player, new MessageWorkshopPreview(item.copyWithCount(1), amount, answer));
     }
 
