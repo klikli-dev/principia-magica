@@ -236,22 +236,32 @@ public class RecipeTabletMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Writes the change to one tablet of the slot's stack. A stack keeps its other tablets: they leave the slot first, the one tablet is changed in
-     * place, and the rest comes back to the player (or is dropped at the player when the inventory is full), so nothing is lost and the rest cannot
-     * merge into the changed tablet.
+     * Writes the change to one tablet of the slot's stack, see {@link #writeOne}.
      */
     private void write(ServerPlayer player, Consumer<ItemStack> change) {
-        ItemStack held = this.inventory.getItem(this.slot);
+        writeOne(player, this.inventory.getItem(this.slot), change);
+    }
+
+    /**
+     * Writes the change to one tablet of a stack. The stack keeps its other tablets: they leave it first, the one tablet is changed in place, and the
+     * rest comes back to the player (or is dropped at the player when the inventory is full), so nothing is lost and the rest cannot merge into the
+     * changed tablet.
+     *
+     * @param player the player whose inventory the rest goes to
+     * @param held   the stack the tablet is in: the slot's stack, or the stack in hand, which is changed in place
+     * @param change the change to the one tablet
+     */
+    public static void writeOne(ServerPlayer player, ItemStack held, Consumer<ItemStack> change) {
         ItemStack rest = held.getCount() > 1 ? held.split(held.getCount() - 1) : ItemStack.EMPTY;
         change.accept(held);
 
         if (!rest.isEmpty()) {
-            this.inventory.add(rest);
+            player.getInventory().add(rest);
             if (!rest.isEmpty()) {
                 player.drop(rest, false);
             }
         }
-        this.inventory.setChanged();
+        player.getInventory().setChanged();
     }
 
     /**

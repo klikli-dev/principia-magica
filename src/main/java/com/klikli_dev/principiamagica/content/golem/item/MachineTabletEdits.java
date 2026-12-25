@@ -64,10 +64,31 @@ public final class MachineTabletEdits {
             return current;
         }
 
-        MachineRecipe base = current.orElse(new MachineRecipe(block.get(), List.of(), ItemStack.EMPTY, Optional.empty(), Optional.empty()));
-        boolean sameBlock = base.block().equals(block.get());
-        MachineRecipe next = new MachineRecipe(block.get(), base.inputs(), base.output(), base.timeLimit(),
-                sameBlock ? base.tied() : Optional.empty());
+        Optional<BlockPos> tie = current.filter(form -> form.block().equals(block.get())).flatMap(MachineRecipe::tied);
+        return machine(level, current, block.get(), tie);
+    }
+
+    /**
+     * The machine a tablet is pointed at, see {@link RecipeTabletItem#useOn}: the block at the position is the machine's block, and the machine is tied to
+     * the position if the player sneaked, or untied, so any machine of the block will do.
+     *
+     * @param level   the level the block is read from
+     * @param current the machine form the tablet holds now, empty if it holds none
+     * @param pos     the position of the block that is pointed at
+     * @param tie     true to tie the machine to the position
+     * @return the machine form after the point, or {@code current} if the form is refused
+     */
+    public static Optional<MachineRecipe> pointAt(Level level, Optional<MachineRecipe> current, BlockPos pos, boolean tie) {
+        Identifier block = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock());
+        return machine(level, current, block, tie ? Optional.of(pos.immutable()) : Optional.empty());
+    }
+
+    /**
+     * The machine of the block with the tie: the inputs, output and time limit of the current form are kept, and the block is the new one.
+     */
+    private static Optional<MachineRecipe> machine(Level level, Optional<MachineRecipe> current, Identifier block, Optional<BlockPos> tie) {
+        MachineRecipe base = current.orElse(new MachineRecipe(block, List.of(), ItemStack.EMPTY, Optional.empty(), Optional.empty()));
+        MachineRecipe next = new MachineRecipe(block, base.inputs(), base.output(), base.timeLimit(), tie);
         return accepted(next, current, level);
     }
 

@@ -7,11 +7,16 @@ package com.klikli_dev.principiamagica.content.golem.item;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,7 +25,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -126,6 +134,58 @@ public class RecipeTabletItem extends Item {
             RecipeTabletMenu.openHeld(serverPlayer, slot);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Using a tablet on a machine block writes that block as the tablet's machine, and a sneak also ties the machine to that very block, see
+     * {@link MachineTabletEdits#pointAt}. The shortcut writes with a Stylus in the inventory, as the screen does; without one, or on a block that cannot
+     * be a machine, the use passes on to the block as it always did.
+     */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        if (!(context.getLevel() instanceof ServerLevel level)) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(context.getPlayer() instanceof ServerPlayer player)) {
+            return InteractionResult.PASS;
+        }
+
+        BlockPos pos = context.getClickedPos();
+        if (!RecipeTabletMenu.hasStylus(player.getInventory()) || !WorkshopParts.canMark(level, pos, false)) {
+            return InteractionResult.PASS;
+        }
+
+        ItemStack stack = context.getItemInHand();
+        Optional<MachineRecipe> current = machineOf(stack);
+        Optional<MachineRecipe> next = MachineTabletEdits.pointAt(level, current, pos, player.isShiftKeyDown());
+        if (next.isPresent() && !next.equals(current)) {
+            RecipeTabletMenu.writeOne(player, stack, held -> {
+                held.remove(DataComponentRegistry.RECIPE_TABLET.get());
+                held.set(DataComponentRegistry.RECIPE_MACHINE.get(), next.get());
+            });
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Stops the block's own use, such as a furnace opening, when a tablet is used on a machine block with a Stylus in the inventory: the tablet writes
+     * the machine instead, see {@link #useOn}. The tablet shelf keeps its own use, and any other block keeps its use.
+     */
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getItemStack().getItem() instanceof RecipeTabletItem)) {
+            return;
+        }
+
+        BlockPos pos = event.getPos();
+        BlockState state = event.getLevel().getBlockState(pos);
+        if (state.getBlock() instanceof TabletShelfBlock || !RecipeTabletMenu.hasStylus(event.getEntity().getInventory())) {
+            return;
+        }
+
+        boolean machine = event.getLevel() instanceof ServerLevel level ? WorkshopParts.canMark(level, pos, false) : WorkshopParts.isAllowed(state);
+        if (machine) {
+            event.setUseBlock(TriState.FALSE);
+        }
     }
 
     /**

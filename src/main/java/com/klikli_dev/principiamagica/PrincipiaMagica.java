@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.book.page.PrincipiaBookPageTypes;
 import com.klikli_dev.principiamagica.datagen.PrincipiaMagicaDataGenerators;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.readings.Readings;
 import com.klikli_dev.principiamagica.content.readings.ReadingsCommands;
@@ -136,6 +137,7 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(RunChooser::onServerStopped);
         NeoForge.EVENT_BUS.addListener(SandalsItem::onItemAttributeModifier);
         NeoForge.EVENT_BUS.addListener(StylusItem::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(RecipeTabletItem::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(PrincipleGaugeBlockEntity::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(ScarabVisitedSites::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SealBlock::onRightClickBlock);

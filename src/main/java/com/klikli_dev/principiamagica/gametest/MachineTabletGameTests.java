@@ -13,13 +13,22 @@ import com.klikli_dev.principiamagica.content.golem.item.TabletAction;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.TriState;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.List;
 import java.util.Optional;
@@ -253,6 +262,69 @@ public class MachineTabletGameTests {
         }
         helper.assertTrue(MachineTabletHints.keyOf(MachineRecipes.Problem.NO_OUTPUT).endsWith("no_output"), "The output problem names the output");
         helper.succeed();
+    }
+
+    /**
+     * Using a tablet on a machine block writes that block as the machine, untied; the same use with a sneak ties the machine to that block. The use is the
+     * tablet's, so the furnace does not open.
+     */
+    public static void tabletShortcutWritesTheMachine(GameTestHelper helper) {
+        ServerPlayer player = scene(helper);
+        BlockPos furnace = helper.absolutePos(FURNACE_POS);
+        ItemStack tablet = player.getInventory().getItem(0);
+        helper.assertTrue(useOn(player, furnace).consumesAction(), "A tablet used on a machine block is used");
+        helper.assertTrue(form(player).orElseThrow().block().equals(FURNACE), "The furnace is written as the machine");
+        helper.assertTrue(form(player).orElseThrow().tied().isEmpty(), "A plain use leaves the machine untied");
+        helper.assertTrue(tablet == player.getInventory().getItem(0), "The tablet stays in its slot");
+
+        player.setShiftKeyDown(true);
+        helper.assertTrue(useOn(player, furnace).consumesAction(), "A sneak use is used too");
+        helper.assertTrue(form(player).orElseThrow().tied().equals(Optional.of(furnace)), "A sneak ties the machine to that block");
+        player.setShiftKeyDown(false);
+        player.discard();
+        helper.succeed();
+    }
+
+    /**
+     * The shortcut refuses what is not a machine: a chest keeps its own use, the shelf keeps its own use, and a tablet with no Stylus does nothing, so the
+     * block's use stays as it was.
+     */
+    public static void tabletShortcutSparesWhatIsNotAMachine(GameTestHelper helper) {
+        ServerPlayer player = scene(helper);
+        BlockPos chest = helper.absolutePos(CHEST_POS);
+        helper.assertTrue(!useOn(player, chest).consumesAction(), "A chest is not a machine, the tablet does nothing to it");
+        helper.assertTrue(form(player).isEmpty(), "The tablet is untouched by a chest");
+        helper.assertTrue(blockUseIsKept(player, chest), "A chest keeps its own use");
+
+        WorkshopLinkGameTests.placeShelf(helper, new BlockPos(1, 2, 3));
+        BlockPos shelf = helper.absolutePos(new BlockPos(1, 2, 3));
+        helper.assertTrue(blockUseIsKept(player, shelf), "The tablet shelf keeps its own use");
+
+        player.getInventory().setItem(1, ItemStack.EMPTY);
+        helper.assertTrue(blockUseIsKept(player, helper.absolutePos(FURNACE_POS)), "Without a Stylus a furnace keeps its own use");
+        helper.assertTrue(!useOn(player, helper.absolutePos(FURNACE_POS)).consumesAction(), "Without a Stylus the tablet writes nothing");
+        helper.assertTrue(form(player).isEmpty(), "Without a Stylus no machine is written");
+        player.discard();
+        helper.succeed();
+    }
+
+    /**
+     * Uses the tablet in the player's main hand on the block, as the game does: the block's use is suppressed by the event for a machine, and the item
+     * then writes it.
+     */
+    private static InteractionResult useOn(ServerPlayer player, BlockPos pos) {
+        return player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+    }
+
+    /**
+     * @return true if the block's use is not suppressed for the tablet in hand, see {@link RecipeTabletItem#onRightClickBlock}
+     */
+    private static boolean blockUseIsKept(ServerPlayer player, BlockPos pos) {
+        PlayerInteractEvent.RightClickBlock event = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        RecipeTabletItem.onRightClickBlock(event);
+        return event.getUseBlock() != TriState.FALSE;
     }
 
     /**
