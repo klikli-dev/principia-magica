@@ -394,6 +394,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.craft.favourite.label.tooltip", "Pinned items come first in the grid.");
         this.add("gui.principiamagica.workshop.board.craft.none", "Pick an item to order.");
         this.add("gui.principiamagica.workshop.board.craft.no_recipes", "The workshop makes nothing yet. Add recipe tablets to a golem or to a shelf.");
+        this.add("gui.principiamagica.workshop.board.craft.asleep", "The workshop is asleep. Its recipes show when you come near it.");
         this.add("gui.principiamagica.workshop.board.craft.no_match", "Nothing matches the search.");
         this.add("gui.principiamagica.workshop.board.orders.row", "%1$s %2$s/%3$s");
         this.add("gui.principiamagica.workshop.board.orders.none", "No orders yet. Order an item in the Craft tab.");

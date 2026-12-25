@@ -281,13 +281,19 @@ final class CraftPage extends BoardPage {
     }
 
     /**
-     * The hint under the grid when the workshop makes nothing yet, or when the search has no match.
+     * The hint under the grid when the workshop makes nothing yet, or when the search has no match. An asleep workshop may make things that are not
+     * known while it sleeps, so it says that instead of that it makes nothing.
      */
     private void noRecipes() {
         OrderBoardLayout.Box grid = OrderBoardLayout.GRID;
-        Component hint = this.snapshot.craftables().isEmpty()
-                ? Component.translatable("gui.principiamagica.workshop.board.craft.no_recipes")
-                : Component.translatable("gui.principiamagica.workshop.board.craft.no_match");
+        Component hint;
+        if (!this.snapshot.craftables().isEmpty()) {
+            hint = Component.translatable("gui.principiamagica.workshop.board.craft.no_match");
+        } else if (this.snapshot.info().asleep()) {
+            hint = Component.translatable("gui.principiamagica.workshop.board.craft.asleep");
+        } else {
+            hint = Component.translatable("gui.principiamagica.workshop.board.craft.no_recipes");
+        }
         this.hint(new OrderBoardLayout.Box(grid.x(), grid.bottom() + 4, OrderBoardLayout.CONTENT.width(), 2 * OrderBoardLayout.TEXT_HEIGHT), hint);
     }
 
