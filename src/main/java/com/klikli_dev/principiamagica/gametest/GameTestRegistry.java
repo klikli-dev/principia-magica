@@ -388,8 +388,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICONS_ARE_FLAT_AND_FACE_OUT_ON_EVERY_FACING =
             TEST_FUNCTIONS.register("seal_icons_are_flat_and_face_out_on_every_facing", () -> SealIconGameTests::sealIconsAreFlatAndFaceOutOnEveryFacing);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICONS_SIT_IN_THE_RECESS =
-            TEST_FUNCTIONS.register("seal_icons_sit_in_the_recess", () -> SealIconGameTests::sealIconsSitInTheRecess);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICONS_FIT_THE_RECESS_WITH_AND_WITHOUT_MORE =
+            TEST_FUNCTIONS.register("seal_icons_fit_the_recess_with_and_without_more", () -> SealIconGameTests::sealIconsFitTheRecessWithAndWithoutMore);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICON_DEPTH_STAYS_IN_THE_RECESS =
+            TEST_FUNCTIONS.register("seal_icon_depth_stays_in_the_recess", () -> SealIconGameTests::sealIconDepthStaysInTheRecess);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PHIAL_LAYERS_KEEP_THEIR_GAP_IN_THE_WORLD =
+            TEST_FUNCTIONS.register("seal_phial_layers_keep_their_gap_in_the_world", () -> SealIconGameTests::phialLayersKeepTheirGapInTheWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SHIFT_VIEW_IS_OFF_ONLY_INSIDE_ITS_SCOPE =
+            TEST_FUNCTIONS.register("seal_shift_view_is_off_only_inside_its_scope", () -> SealIconGameTests::shiftViewIsOffOnlyInsideItsScope);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE =
             TEST_FUNCTIONS.register("seal_chooser_message_is_drawn_alone", () -> SealDisplayGameTests::sealChooserMessageIsDrawnAlone);
@@ -2933,7 +2942,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_CHOOSER_MESSAGE_FOLLOWS_THE_MATCHES, environment, structure, 100, 0);
         registerTest(event, SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE, environment, structure, 100, 0);
         registerTest(event, SEAL_ICONS_ARE_FLAT_AND_FACE_OUT_ON_EVERY_FACING, environment, structure, 100, 0);
-        registerTest(event, SEAL_ICONS_SIT_IN_THE_RECESS, environment, structure, 100, 0);
+        registerTest(event, SEAL_ICONS_FIT_THE_RECESS_WITH_AND_WITHOUT_MORE, environment, structure, 100, 0);
+        registerTest(event, SEAL_ICON_DEPTH_STAYS_IN_THE_RECESS, environment, structure, 100, 0);
+        registerTest(event, SEAL_PHIAL_LAYERS_KEEP_THEIR_GAP_IN_THE_WORLD, environment, structure, 100, 0);
+        registerTest(event, SEAL_SHIFT_VIEW_IS_OFF_ONLY_INSIDE_ITS_SCOPE, environment, structure, 100, 0);
         registerTest(event, SEAL_KEY_ROUTING_KEEPS_TYPING_IN_THE_SEARCH, environment, structure, 100, 0);
         registerTest(event, SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS, environment, structure, 200, 0);

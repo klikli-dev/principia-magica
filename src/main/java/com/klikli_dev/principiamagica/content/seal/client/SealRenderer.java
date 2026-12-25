@@ -62,12 +62,19 @@ public class SealRenderer implements BlockEntityRenderer<SealBlockEntity, SealRe
                 continue;
             }
 
-            AABB footprint = item.getModelBoundingBox();
-            float scale = SealIcons.scale((float) Math.max(footprint.getXsize(), footprint.getYsize()));
+            AABB box = item.getModelBoundingBox();
+            float footprint = (float) Math.max(box.getXsize(), box.getYsize());
+            float size = SealIcons.size(items.size());
+            float scale = SealIcons.scale(size, footprint);
+            float natural = SealIcons.naturalDepth((float) box.getZsize(), footprint, size);
+            float flatten = SealIcons.flatten(natural);
+            float depth = natural * flatten;
             float x = SealIcons.iconX(items.size(), index);
             poseStack.pushPose();
-            SealIcons.place(poseStack, state.facing, x, SealIcons.ICON_Y, SealIcons.ICON_Z, scale);
-            item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            SealIcons.place(poseStack, state.facing, x, SealIcons.ICON_Y, SealIcons.centreZ(depth), scale, flatten);
+            // The phial's layers are flattened with the picture, so their steps are scaled to keep their gaps in the world.
+            float layerScale = ClayPhialRenderer.layerScaleFor(scale * flatten);
+            ClayPhialRenderer.withLayerScale(layerScale, () -> item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0));
             poseStack.popPose();
         }
     }

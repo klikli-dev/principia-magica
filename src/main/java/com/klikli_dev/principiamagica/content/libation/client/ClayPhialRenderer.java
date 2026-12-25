@@ -81,6 +81,77 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
     }
 
     /**
+     * @return whether the shift grid is off on this thread, see {@link #withoutShiftView(Supplier)}
+     */
+    public static boolean shiftViewSuppressed() {
+        return SHIFT_VIEW_OFF.get();
+    }
+
+    /**
+     * The step between the layers of the phial: the body, the outline and the icon are stacked this far apart in the phial's own model. A seal
+     * flattens the phial with the rest of its picture, so it scales the steps to keep them apart, see {@link #withLayerScale(float, Runnable)}.
+     */
+    public static final float LAYER_STEP = 0.001f;
+
+    /**
+     * The smallest gap in world blocks between two layers of the phial drawn on a seal. The step the phial has in its own model is smaller
+     * than the other renderers' lifts of 0.01 block, and flattening makes it smaller still. Two steps of this gap fit the recess, which
+     * is 0.5 model pixels deep, so the gap is half the lifts of the other renderers.
+     */
+    public static final float MIN_LAYER_GAP = 0.005f;
+
+    /**
+     * The layer scale of the phial on this thread. It multiplies {@link #LAYER_STEP}, and is 1 outside a seal.
+     */
+    private static final ThreadLocal<Float> LAYER_SCALE = ThreadLocal.withInitial(() -> 1f);
+
+    /**
+     * Runs the action with the phial's layer steps multiplied by the given scale, and restores the previous scale afterwards. A seal sets this
+     * from {@link #layerScaleFor(float)} around the submit of an icon, so its phial keeps the gaps of the world.
+     */
+    public static void withLayerScale(float scale, Runnable action) {
+        float previous = LAYER_SCALE.get();
+        LAYER_SCALE.set(scale);
+        try {
+            action.run();
+        } finally {
+            LAYER_SCALE.set(previous);
+        }
+    }
+
+    /**
+     * @param depthScale the factor by which the drawn phial's z is scaled, in world blocks per block of the phial's model
+     * @return the layer scale that makes each step at least {@link #MIN_LAYER_GAP} blocks in the world, or 1 if the steps are already that large
+     */
+    public static float layerScaleFor(float depthScale) {
+        if (depthScale <= 0.0f) {
+            return 1.0f;
+        }
+        return Math.max(1.0f, MIN_LAYER_GAP / (LAYER_STEP * depthScale));
+    }
+
+    /**
+     * @return the z of the body's front face: the outline and the icon are in front of it.
+     */
+    public static float bodyFrontZ() {
+        return BODY_FRONT_Z;
+    }
+
+    /**
+     * @return the z of the outline quads, one layer step in front of the body. It is one step behind the icon.
+     */
+    public static float outlineZ() {
+        return BODY_FRONT_Z + LAYER_STEP * LAYER_SCALE.get();
+    }
+
+    /**
+     * @return the z of the icon quad, two layer steps in front of the body.
+     */
+    public static float iconZ() {
+        return BODY_FRONT_Z + 2 * LAYER_STEP * LAYER_SCALE.get();
+    }
+
+    /**
      * The cream label on the belly of the labeled body, in canvas pixels: columns {@link #LABEL_LEFT} to
      * {@link #LABEL_LEFT} + {@link #LABEL_COLUMNS} − 1, rows {@link #LABEL_TOP} to {@link #LABEL_TOP} + {@link #LABEL_ROWS} − 1.
      * The label is centred on canvas x 8 and y 11.
@@ -134,11 +205,6 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
      */
     private static final float ICON_SCALE = 0.252f;
 
-    /**
-     * The icon of a single-link chain sits 0.002 block in front of the body face, and its outline 0.001 block behind the icon.
-     */
-    private static final float ICON_OUTLINE_Z = BODY_FRONT_Z + 0.001f;
-    private static final float ICON_Z = BODY_FRONT_Z + 0.002f;
 
     /**
      * Share of its grid cell that a principle icon fills in the shift grid. The rest is the gap around it.
@@ -189,7 +255,7 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
 
         if (principles.size() == 1) {
             // A single link is one principle, so its icon fills the label as it did before the label pixels.
-            this.submitIcon(principles.getFirst().texture(), ICON_SCALE, 0f, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, NO_CLIP, poseStack, submitNodeCollector, light, overlay);
+            this.submitIcon(principles.getFirst().texture(), ICON_SCALE, 0f, ICON_OFFSET_Y, outlineZ(), iconZ(), NO_CLIP, poseStack, submitNodeCollector, light, overlay);
             return;
         }
 
@@ -209,9 +275,9 @@ public class ClayPhialRenderer implements SpecialModelRenderer<ClayPhialRenderSt
         float currentX = canvasToBlockX(centre - shift);
         float nextX = canvasToBlockX(centre + LABEL_COLUMNS - shift);
 
-        this.submitIcon(principles.get(link).texture(), ICON_SCALE, currentX, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, TICKER_WINDOW,
+        this.submitIcon(principles.get(link).texture(), ICON_SCALE, currentX, ICON_OFFSET_Y, outlineZ(), iconZ(), TICKER_WINDOW,
                 poseStack, submitNodeCollector, light, overlay);
-        this.submitIcon(principles.get((link + 1) % principles.size()).texture(), ICON_SCALE, nextX, ICON_OFFSET_Y, ICON_OUTLINE_Z, ICON_Z, TICKER_WINDOW,
+        this.submitIcon(principles.get((link + 1) % principles.size()).texture(), ICON_SCALE, nextX, ICON_OFFSET_Y, outlineZ(), iconZ(), TICKER_WINDOW,
                 poseStack, submitNodeCollector, light, overlay);
     }
 

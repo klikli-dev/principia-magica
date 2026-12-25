@@ -4,44 +4,80 @@
 
 package com.klikli_dev.principiamagica.content.seal.client;
 
+import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.LibationGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.Direction;
 
 /**
- * The placement of the icons in a seal's recess. An icon is an item drawn in its GUI display, so it looks as it does in the inventory, and it is
- * squashed to a flat picture in the recess. The placement is kept apart from the renderer so that the tests can check it.
+ * The placement of the icons in a seal's recess. An icon is an item drawn in its GUI display, so it looks as it does in the inventory. Its
+ * picture is sized to the recess, and its depth is flattened only as far as the recess needs. The placement is kept apart from the renderer so
+ * that the tests can check it.
  * <p>
- * The seal's model is authored for north, with its outside at -Z. The facing turns it, and so the icons, into the block's place.
+ * All numbers are model pixels of the north-facing seal (sixteen to a block), as in {@code clay_seal.json} and {@code clay_seal_more.json}: the
+ * rim of the plate is at z 15, the recess floor at z 15.5, and the recess spans x and y from 4 to 12. The seal's outside is -Z, and the facing
+ * turns the model, and so the icons, into the block's place.
  */
 public final class SealIcons {
 
     /**
-     * The edge of an icon's picture, in model pixels (sixteen to a block).
+     * The edge of the picture of a single icon: it fills the recess, with a quarter pixel to spare on the top and right and three quarters at the
+     * bottom.
      */
-    public static final float ICON_SIZE = 3.5F;
+    public static final float SINGLE_SIZE = 7.0F;
     /**
-     * The height of the icons' centres, in model pixels.
+     * The edge of each picture of two icons. Two of them and their gap fill the recess with a quarter pixel on each side.
      */
-    public static final float ICON_Y = 8.75F;
+    public static final float PAIR_SIZE = 3.5F;
     /**
-     * The depth of the icons' centres, in model pixels: between the plate's front at z 15 and the recess floor at z 15.5, on the outside.
+     * The height of the icons' centres. It keeps the pictures clear of the "more" mark at the bottom of the recess.
      */
-    public static final float ICON_Z = 15.45F;
+    public static final float ICON_Y = 8.25F;
     public static final float LEFT_X = 10.0F;
     public static final float RIGHT_X = 6.0F;
     public static final float SINGLE_X = 8.0F;
+
     /**
-     * The factor that squashes the depth of an icon, so that it is a flat picture on the recess floor. Applied to the picture after its GUI
-     * transform, so the picture keeps its shape and only its thickness goes.
+     * The recess, in model pixels along x and y.
      */
-    public static final float FLAT_DEPTH = 0.001F;
+    public static final float RECESS_MIN = 4.0F;
+    public static final float RECESS_MAX = 12.0F;
+    /**
+     * The plate's rim, which is the outside of the seal, and the recess floor, in model pixels along z.
+     */
+    public static final float RIM_Z = 15.0F;
+    public static final float FLOOR_Z = 15.5F;
+    /**
+     * The back of the icons' pictures: the side towards the floor. It sits in front of the floor with room for the phial's layers, see
+     * {@link ClayPhialRenderer#MIN_LAYER_GAP}.
+     */
+    public static final float BACK_Z = 15.3F;
+    /**
+     * The deepest a picture may be, in model pixels. Items thinner than this keep their own depth.
+     */
+    public static final float MAX_DEPTH = 0.25F;
+
+    /**
+     * The "more" mark's quad in {@code clay_seal_more.json}: x 6 to 10, y 4.5 to 6.1, at z 15.45. Its visible pixels fill the quad.
+     */
+    public static final float MORE_MIN_X = 6.0F;
+    public static final float MORE_MAX_X = 10.0F;
+    public static final float MORE_MIN_Y = 4.5F;
+    public static final float MORE_MAX_Y = 6.1F;
 
     private SealIcons() {
     }
 
     /**
-     * @return the x of the icon with the index, in model pixels, of the icons on a seal with the count of icons
+     * @return the edge of each picture, in model pixels, on a seal with the count of icons: one fills the recess, two share it.
+     */
+    public static float size(int count) {
+        return count == 1 ? SINGLE_SIZE : PAIR_SIZE;
+    }
+
+    /**
+     * @return the x of the icon with the index, in model pixels, of the icons on a seal with the count of icons. Two icons are evenly spaced around
+     * the middle of the recess.
      */
     public static float iconX(int count, int index) {
         if (count == 1) {
@@ -51,24 +87,53 @@ public final class SealIcons {
     }
 
     /**
+     * @param size      the edge of the picture in model pixels, see {@link #size(int)}
      * @param footprint the width of the item's picture in its GUI display, in blocks. A picture of one block is 1.
-     * @return the scale that makes the picture {@link #ICON_SIZE} model pixels wide.
+     * @return the scale of the item's model, which makes its picture {@code size} model pixels wide.
      */
-    public static float scale(float footprint) {
-        float width = footprint > 0.0F ? footprint : 1.0F;
-        return (ICON_SIZE / 16.0F) / width;
+    public static float scale(float size, float footprint) {
+        return (size / 16.0F) / positiveOr(footprint, 1.0F);
     }
 
     /**
-     * Places an icon's picture in the seal's recess. The picture is centred on the given point, in model pixels of the north-facing seal,
-     * and the facing turns it into the place of the block. The picture's xy scale is applied to the position only, and its depth is squashed by
-     * {@link #FLAT_DEPTH}. The normals keep the rotation of the facing, so the faces are shaded by the light of their direction.
-     *
-     * @param scale the scale of the picture, as given by {@link #scale(float)}
+     * @return the depth of the picture in model pixels, before any flattening: the depth of the GUI display scaled as the picture is.
      */
-    public static void place(PoseStack poseStack, Direction facing, float xPixels, float yPixels, float zPixels, float scale) {
+    public static float naturalDepth(float depthBlocks, float footprint, float size) {
+        return depthBlocks * size / positiveOr(footprint, 1.0F);
+    }
+
+    /**
+     * @return the factor that flattens a picture of the natural depth to at most {@link #MAX_DEPTH}. A thinner picture is not flattened.
+     */
+    public static float flatten(float naturalDepthPixels) {
+        if (naturalDepthPixels <= MAX_DEPTH) {
+            return 1.0F;
+        }
+        return MAX_DEPTH / naturalDepthPixels;
+    }
+
+    /**
+     * @return the z of the picture's centre, in model pixels, so that its back sits at {@link #BACK_Z}.
+     */
+    public static float centreZ(float depthPixels) {
+        return BACK_Z - depthPixels / 2.0F;
+    }
+
+    /**
+     * Places an icon's picture in the seal's recess. The picture is centred on the given point, in model pixels. The facing turns it into the
+     * place of the block. Its xy scale and its depth are applied to the position only, so the normals keep the rotation of the facing and the
+     * faces are lit by the direction they face.
+     *
+     * @param scale   the xy scale of the item, see {@link #scale(float, float)}
+     * @param flatten the depth factor, see {@link #flatten(float)}
+     */
+    public static void place(PoseStack poseStack, Direction facing, float xPixels, float yPixels, float zPixels, float scale, float flatten) {
         LibationGeometry.applyFacing(poseStack, facing);
         poseStack.translate(xPixels / 16.0F, yPixels / 16.0F, zPixels / 16.0F);
-        poseStack.last().pose().scale(scale, scale, FLAT_DEPTH);
+        poseStack.last().pose().scale(scale, scale, scale * flatten);
+    }
+
+    private static float positiveOr(float value, float fallback) {
+        return value > 0.0F ? value : fallback;
     }
 }
