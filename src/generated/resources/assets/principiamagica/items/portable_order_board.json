@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "principiamagica:item/imprint_tablet"
+    "model": "principiamagica:item/portable_order_board"
   }
 }
