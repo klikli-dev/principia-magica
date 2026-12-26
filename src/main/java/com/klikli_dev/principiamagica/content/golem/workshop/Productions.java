@@ -828,6 +828,67 @@ public final class Productions {
     }
 
     /**
+     * How long a record entry may wait for its golem: a minute. A golem that is back within it keeps its entry; one that is not is forgotten, and its
+     * items are reserved in the storage again.
+     */
+    public static final long ORPHAN_TICKS = 60L * TICKS_PER_SECOND;
+
+    /**
+     * The game time at which each golem of a record entry was first seen missing, see {@link #ORPHAN_TICKS}. In memory only.
+     */
+    private static final Map<UUID, Long> ORPHANS = new HashMap<>();
+
+    /**
+     * Releases the golem from its production: its claim is dropped and its load becomes leftovers, in the pouch, which the storage takes back. This is
+     * what leaving the production means for a golem: its death, a job change, and a stylus pickup, where the pouch goes with the golem.
+     */
+    public static void releaseGolem(ServerLevel level, GolemEntity golem) {
+        dropClaim(golem.getUUID());
+        returnAsLeftovers(level, golem);
+    }
+
+    /**
+     * A load is only real while the record holds its entry: a load without one, as a save can leave it, becomes leftovers, so the record is the truth
+     * about what a golem carries.
+     */
+    public static void reconcileLoad(ServerLevel level, GolemEntity golem) {
+        ProductionLoad load = golem.getLoad();
+        if (load == null) {
+            return;
+        }
+
+        boolean recorded = of(level, load.order())
+                .map(production -> production.carried().stream().anyMatch(carry -> carry.golem().equals(golem.getUUID())
+                        && carry.count() == load.count() && ItemStack.isSameItemSameComponents(carry.item(), load.item())))
+                .orElse(false);
+        if (!recorded) {
+            golem.setLoad(null);
+        }
+    }
+
+    /**
+     * Forgets the record entries whose golem has been missing for {@link #ORPHAN_TICKS}: the items they carry are reserved in the storage again. An entry
+     * whose golem is back is no longer missing.
+     */
+    private static void forgetOrphans(ServerLevel level) {
+        long now = level.getGameTime();
+        for (Production production : List.copyOf(Workshops.of(level).productions())) {
+            for (Carry carry : production.carried()) {
+                if (level.getEntity(carry.golem()) != null) {
+                    ORPHANS.remove(carry.golem());
+                    continue;
+                }
+
+                long since = ORPHANS.computeIfAbsent(carry.golem(), golem -> now);
+                if (now - since >= ORPHAN_TICKS) {
+                    ORPHANS.remove(carry.golem());
+                    setCarry(level, production.order(), carry.golem(), carry.item(), 0);
+                }
+            }
+        }
+    }
+
+    /**
      * The longest a refused answer is kept when nothing it depends on has changed. The contents of a storage do not bump its revision, so an answer that
      * depends on them (MISSING) expires by time: a few seconds.
      */
@@ -895,6 +956,7 @@ public final class Productions {
         ASKED.clear();
         RESOLVED.clear();
         CLAIMS.clear();
+        ORPHANS.clear();
     }
 
     /**
@@ -932,6 +994,7 @@ public final class Productions {
             if (gameTime % TICKS_PER_SECOND == 0) {
                 releaseOwnersWithoutProduction(level);
                 expireClaims(level);
+                forgetOrphans(level);
             }
         }
     }

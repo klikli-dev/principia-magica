@@ -434,6 +434,8 @@ public class StylusItem extends Item {
         // The full workplace is carried along, so links that are inactive in this dimension are not lost by the pickup
         Workplace workplace = golem.resolvedWorkplace(level).orElse(Workplace.EMPTY);
 
+        // The golem's load becomes leftovers before its pouch goes into the item: see GolemEntity#releaseFromProduction
+        golem.releaseFromProduction();
         ItemStack stack = golem.toItemStack();
         stack.set(DataComponentRegistry.GOLEM_WORKPLACE.get(), StylusActions.stampDimension(workplace, level.dimension()));
         if (golem.linkDimension() != null) {

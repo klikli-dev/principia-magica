@@ -279,6 +279,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             this.regenerate();
             // A change of a workshop wakes the idle golems. A gather cooldown that an earlier idle pass set would otherwise hold this golem back
             // for up to 40 ticks, so the wake ends it too.
+            if (this.load != null && this.tickCount % Productions.TICKS_PER_SECOND == 0 && this.level() instanceof ServerLevel loadLevel) {
+                // A load the record does not hold is leftovers: checked once a second, and only while the golem carries one
+                Productions.reconcileLoad(loadLevel, this);
+            }
             if (this.level() instanceof ServerLevel serverLevel) {
                 RunChooser.Scope scope = RunChooser.scope(serverLevel, this);
                 if (!scope.equals(this.seenWakeScope)) {
@@ -582,8 +586,19 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     @Override
     public void die(DamageSource source) {
+        this.releaseFromProduction();
         this.leaveSharedStorage();
         super.die(source);
+    }
+
+    /**
+     * Leaves the production the golem works for: its claim is dropped and its load becomes leftovers, see {@link Productions#releaseGolem}. A stylus
+     * pickup calls it before the golem's pouch goes into its item.
+     */
+    public void releaseFromProduction() {
+        if (this.level() instanceof ServerLevel level) {
+            Productions.releaseGolem(level, this);
+        }
     }
 
     @Override
@@ -592,6 +607,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         // The golem's place in the order rotation goes with it: a golem that comes back starts from the first candidate
         RunChooser.forget(this.getUUID());
         MachineBatches.release(this.getUUID());
+        // A claim is in memory only, and the golem's load stays with it: an unloaded golem gives up what it was about to take
+        Productions.dropClaim(this.getUUID());
         if (permanent) {
             this.leaveSharedStorage();
         } else if (this.pickedUp && this.level() instanceof ServerLevel level) {
@@ -1277,6 +1294,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             return;
         }
 
+        // The pouch's raw items of a production drop with it: the production gets them back in its storage
+        Productions.releaseGolem(level, this);
         List<ItemStack> drops = new ArrayList<>(this.pouch.stacks());
         this.pouch.clear();
         for (ItemStack stack : drops) {

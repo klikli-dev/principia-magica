@@ -3913,6 +3913,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_claim_dropped_releases", () -> ProductionClaimGameTests::droppedClaimReleasesItsLogs);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_INTO_SILO =
             TEST_FUNCTIONS.register("production_collect_into_silo", () -> ProductionCollectGameTests::golemCollectsTheReservedLogsIntoTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_DEATH =
+            TEST_FUNCTIONS.register("production_life_death_releases", () -> ProductionLifeGameTests::deathReleasesTheLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_JOB_CHANGE =
+            TEST_FUNCTIONS.register("production_life_job_change_releases", () -> ProductionLifeGameTests::jobChangeReleasesTheLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_PICKUP =
+            TEST_FUNCTIONS.register("production_life_pickup_leftovers", () -> ProductionLifeGameTests::pickupMakesTheLoadLeftovers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_UNLOAD =
+            TEST_FUNCTIONS.register("production_life_unload_drops_claim", () -> ProductionLifeGameTests::unloadDropsTheClaimAndKeepsTheLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_NO_RECORD =
+            TEST_FUNCTIONS.register("production_life_load_without_record", () -> ProductionLifeGameTests::loadWithoutRecordBecomesLeftovers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_ORPHAN =
+            TEST_FUNCTIONS.register("production_life_orphan_forgotten", () -> ProductionLifeGameTests::orphanEntryIsForgottenAfterAMinute);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_SERVER_STOP =
             TEST_FUNCTIONS.register("production_claim_server_stop_forgets", () -> ProductionClaimGameTests::serverStopForgetsEveryClaim);
 
@@ -4204,6 +4216,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_CLAIM_EXPIRES, environment, structure, 700, 0);
         registerTest(event, PRODUCTION_CLAIM_DROPPED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_COLLECT_INTO_SILO, environment, structure, 400, 0);
+        registerTest(event, PRODUCTION_LIFE_DEATH, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LIFE_JOB_CHANGE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LIFE_PICKUP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LIFE_UNLOAD, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LIFE_NO_RECORD, environment, structure, 120, 0);
+        registerTest(event, PRODUCTION_LIFE_ORPHAN, environment, structure, 1400, 0);
         var claimForgetEnvironment = event.registerEnvironment(PrincipiaMagica.loc("production_claim_forget"));
         registerTest(event, PRODUCTION_CLAIM_SERVER_STOP, claimForgetEnvironment, structure, 40, 0);
         registerTest(event, PRODUCTION_START_OFF_WITHOUT_FEATURE, environment, structure, 100, 0);
