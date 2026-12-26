@@ -195,4 +195,20 @@ public final class ProductionResolveGameTests {
         helper.assertTrue(Productions.plans() == before, "No plan is made without a silo");
         helper.succeed();
     }
+
+    /**
+     * An idle workshop, with a golem, a silo and a mat but no order, costs no plan while it is resolved: a second of resolving with nothing to do makes
+     * no plan at all.
+     */
+    public static void idleWorkshopCostsNoPlan(GameTestHelper helper) {
+        ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkMat(helper, scene);
+        int before = Productions.plans();
+        for (int tick = 0; tick < 20; tick++) {
+            Productions.resolveAll(scene.level());
+        }
+        helper.assertTrue(Productions.plans() == before, "An idle workshop plans nothing, got " + (Productions.plans() - before));
+        helper.succeed();
+    }
 }
