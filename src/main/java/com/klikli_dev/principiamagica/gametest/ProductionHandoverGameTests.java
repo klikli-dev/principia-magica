@@ -102,6 +102,14 @@ public final class ProductionHandoverGameTests {
     static final BlockPos CATCH_ALL_REL = new BlockPos(2, 2, 2);
 
     static Scene build(GameTestHelper helper, int golemCount, List<Chest> chests) {
+        return build(helper, golemCount, chests, List.of(ProductionStartGameTests.chestTablet(helper)));
+    }
+
+    /**
+     * Builds the scene as {@link #build(GameTestHelper, int, List)} does, but the golems carry the tablets of the list: golem n carries the tablet at
+     * n modulo the size of the list. The planner knows the recipes of the golems' tablets, so a scene whose recipes are not chests names them here.
+     */
+    static Scene build(GameTestHelper helper, int golemCount, List<Chest> chests, List<ItemStack> tablets) {
         StorageGameTests.buildFloor(helper);
         List<ContainerLink> links = new ArrayList<>();
         List<BlockPos> absolute = new ArrayList<>();
@@ -115,7 +123,7 @@ public final class ProductionHandoverGameTests {
             absolute.add(helper.absolutePos(chest.rel()));
         }
 
-        GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEMS[0], links, ProductionStartGameTests.chestTablet(helper));
+        GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEMS[0], links, tablets.get(0));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, first);
         WorkshopRecipeGameTests.workshopWithShelf(helper, first, player);
         WorkshopRecipeGameTests.shelf(helper).addTablet(CraftingGameTests.tablet(helper, Items.OAK_LOG, null, null, null, null, null, null, null, null));
@@ -127,7 +135,7 @@ public final class ProductionHandoverGameTests {
         List<GolemEntity> golems = new ArrayList<>();
         golems.add(first);
         for (int index = 1; index < golemCount; index++) {
-            GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEMS[index], links, ProductionStartGameTests.chestTablet(helper));
+            GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEMS[index], links, tablets.get(index % tablets.size()));
             golem.setOwnerUUID(player.getUUID());
             helper.assertTrue(WorkshopBoards.connect(player, level, board, golem) == WorkshopBoards.ConnectResult.CONNECTED, "A golem connects");
             golems.add(golem);

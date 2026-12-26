@@ -3918,6 +3918,20 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_craft_mat_taken_away", () -> ProductionCraftFlowGameTests::matTakenAwayThenPlacedAgain);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_FULL_PLACE_AND_SILO =
             TEST_FUNCTIONS.register("production_craft_full_place_and_silo", () -> ProductionCraftFlowGameTests::fullPlaceAndSiloEndTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SHARED_PLANKS =
+            TEST_FUNCTIONS.register("production_recipe_shared_planks", () -> ProductionRecipeGameTests::sharedPlanksMakeThePickaxeAndSurplusReturns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_CAKE_BUCKETS =
+            TEST_FUNCTIONS.register("production_recipe_cake_buckets", () -> ProductionRecipeGameTests::cakeReturnsItsBuckets);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_STOCK_INTERMEDIATE =
+            TEST_FUNCTIONS.register("production_recipe_stock_intermediate", () -> ProductionRecipeGameTests::stockOfAnIntermediateStaysUntouched);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_PLANKS_PARTLY_STOCK =
+            TEST_FUNCTIONS.register("production_recipe_planks_partly_stock", () -> ProductionRecipeGameTests::planksPartlyInStockPartlyCrafted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_TWO_INDEPENDENT_STEPS =
+            TEST_FUNCTIONS.register("production_recipe_two_independent_steps", () -> ProductionRecipeGameTests::twoIndependentStepsRunInParallel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_ORDER_TO_PLAYER =
+            TEST_FUNCTIONS.register("production_recipe_order_to_player", () -> ProductionRecipeGameTests::orderToThePlayerGoesThroughTheRecord);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SLEEP_WHILE_DELIVERING =
+            TEST_FUNCTIONS.register("production_recipe_sleep_while_delivering", () -> ProductionRecipeGameTests::sleepWhileDeliveringKeepsTheLedger);
 
     // --- Productions: the loads of the golems and the items they carry for a production ---
 
@@ -4331,6 +4345,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_CRAFT_TWO_MATS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_MAT_TAKEN_AWAY, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_FULL_PLACE_AND_SILO, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_SHARED_PLANKS, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_CAKE_BUCKETS, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_STOCK_INTERMEDIATE, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_PLANKS_PARTLY_STOCK, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_TWO_INDEPENDENT_STEPS, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_ORDER_TO_PLAYER, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_SLEEP_WHILE_DELIVERING, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_LOAD_CARRIED_NOT_RESERVED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_CARRY_WITHIN_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_SAVES_WITH_GOLEM, environment, structure, 40, 0);
