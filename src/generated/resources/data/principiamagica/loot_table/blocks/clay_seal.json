@@ -10,7 +10,7 @@
             {
               "function": "minecraft:copy_components",
               "include": [
-                "principiamagica:seal_config"
+                "principiamagica:items_seal_config"
               ],
               "source": "block_entity"
             }

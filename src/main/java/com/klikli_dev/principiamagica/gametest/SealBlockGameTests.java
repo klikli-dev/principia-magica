@@ -14,7 +14,8 @@ import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealDisplay;
-import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
+import com.klikli_dev.principiamagica.content.seal.SealItem;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -65,22 +66,22 @@ public class SealBlockGameTests {
         SealGameTests.seal(helper, SEAL_POS, Direction.EAST, config);
     }
 
-    private static SealConfig items(Item... items) {
+    private static SealConfig.ItemsSettings items(Item... items) {
         return SealGameTests.itemsConfig(items);
     }
 
     /**
      * An Items configuration in allow mode with one entry per stack, the entries matched as the library's list filter matches them.
      */
-    private static SealConfig itemsOf(ItemStack... stacks) {
-        return SealConfig.DEFAULT.withMode(SealMode.ITEMS)
+    private static SealConfig.ItemsSettings itemsOf(ItemStack... stacks) {
+        return SealConfig.ItemsSettings.EMPTY
                 .withItems(new ListFilterState(ItemContainerContents.fromItems(List.of(stacks)), ListFilterMode.ALLOW, false));
     }
 
     /**
      * The configuration with the Items filter's respect option set.
      */
-    private static SealConfig respecting(SealConfig config, boolean respect) {
+    private static SealConfig.ItemsSettings respecting(SealConfig.ItemsSettings config, boolean respect) {
         ListFilterState items = config.items();
         return config.withItems(new ListFilterState(items.entries(), items.mode(), respect));
     }
@@ -89,7 +90,7 @@ public class SealBlockGameTests {
      * Breaking the chest takes the seal with it: the seal only stands while its support has an item handler.
      */
     public static void sealPopsOffWhenSupportLosesHandler(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         helper.setBlock(CHEST_POS, Blocks.AIR);
 
         helper.runAfterDelay(2, () -> {
@@ -109,7 +110,7 @@ public class SealBlockGameTests {
 
         List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(SEAL_POS), seal, null, ItemStack.EMPTY);
         helper.assertTrue(drops.size() == 1 && drops.get(0).is(ItemRegistry.CLAY_SEAL.get()), "A seal should drop one clay seal, got " + drops);
-        helper.assertTrue(config.equals(drops.get(0).get(DataComponentRegistry.SEAL_CONFIG.get())), "The dropped seal should keep its configuration");
+        helper.assertTrue(config.equals(drops.get(0).get(SealItem.componentOf(SealKind.ITEMS))), "The dropped seal should keep its configuration");
         helper.succeed();
     }
 
@@ -117,13 +118,13 @@ public class SealBlockGameTests {
      * A default seal drops without a configuration, so it is the same item as a new seal and stacks with it.
      */
     public static void sealDefaultDropStacks(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         BlockState state = helper.getBlockState(SEAL_POS);
         SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
 
         List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(SEAL_POS), seal, null, ItemStack.EMPTY);
         ItemStack drop = drops.get(0);
-        helper.assertTrue(!drop.has(DataComponentRegistry.SEAL_CONFIG.get()), "A default seal should carry no configuration");
+        helper.assertTrue(!drop.has(SealItem.componentOf(SealKind.ITEMS)), "A default seal should carry no configuration");
         helper.assertTrue(ItemStack.isSameItemSameComponents(drop, new ItemStack(ItemRegistry.CLAY_SEAL.get())), "A default seal should be the plain seal item");
         helper.assertTrue(drop.getMaxStackSize() > 1, "A seal should stack");
         helper.succeed();
@@ -137,7 +138,7 @@ public class SealBlockGameTests {
         helper.setBlock(CHEST_POS, Blocks.CHEST);
         SealConfig config = respecting(items(Items.DIRT), true);
         ItemStack stack = new ItemStack(ItemRegistry.CLAY_SEAL.get());
-        stack.set(DataComponentRegistry.SEAL_CONFIG.get(), config);
+        stack.set(SealItem.componentOf(SealKind.ITEMS), config);
 
         helper.setBlock(SEAL_POS, BlockRegistry.CLAY_SEAL.get().defaultBlockState().setValue(SealBlock.MORE, false));
         helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).applyComponentsFromItemStack(stack);
@@ -149,7 +150,7 @@ public class SealBlockGameTests {
      * A click on a seal next to a single chest opens the chest, as a click on the chest does.
      */
     public static void sealClickOpensSingleChest(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         ServerPlayer player = MockPlayers.serverPlayer(helper);
 
         clickSeal(helper, player, SEAL_POS, Direction.EAST);
@@ -163,7 +164,7 @@ public class SealBlockGameTests {
     public static void sealClickOpensDoubleChest(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.doubleChest(helper);
-        SealGameTests.seal(helper, new BlockPos(2, 2, 3), Direction.NORTH, SealConfig.DEFAULT);
+        SealGameTests.seal(helper, new BlockPos(2, 2, 3), Direction.NORTH, SealConfig.ItemsSettings.EMPTY);
         ServerPlayer player = MockPlayers.serverPlayer(helper);
 
         clickSeal(helper, player, new BlockPos(2, 2, 3), Direction.NORTH);
@@ -186,8 +187,8 @@ public class SealBlockGameTests {
     public static void sealComponentOptionIsRespected(GameTestHelper helper) {
         ItemStack named = new ItemStack(Items.IRON_SWORD);
         named.set(DataComponents.CUSTOM_NAME, Component.literal("Bob"));
-        SealConfig strict = respecting(itemsOf(named), true);
-        SealConfig loose = respecting(strict, false);
+        SealConfig.ItemsSettings strict = respecting(itemsOf(named), true);
+        SealConfig.ItemsSettings loose = respecting(strict, false);
         ItemStack plain = new ItemStack(Items.IRON_SWORD);
 
         helper.assertTrue(strict.matches(named, helper.getLevel()), "The named sword matches the named entry");
@@ -200,7 +201,7 @@ public class SealBlockGameTests {
      * Items in deny mode admit what the entries do not match: with planks listed, dirt is admitted and planks are not.
      */
     public static void sealItemsDenyAdmitsOnlyListed(GameTestHelper helper) {
-        SealConfig deny = SealConfig.DEFAULT.withMode(SealMode.ITEMS).withItems(new ListFilterState(
+        SealConfig deny = SealConfig.ItemsSettings.EMPTY.withItems(new ListFilterState(
                 ItemContainerContents.fromItems(List.of(new ItemStack(Items.OAK_PLANKS))), ListFilterMode.DENY, false));
 
         helper.assertTrue(deny.filters(), "A deny with an entry filters");
@@ -216,7 +217,7 @@ public class SealBlockGameTests {
         CompoundTag payload = new CompoundTag();
         payload.putString("id", "minecraft:planks");
         AttributeRule planks = new AttributeRule(Identifier.fromNamespaceAndPath(CodeDefinedGui.MODID, "in_tag"), CustomData.of(payload), false);
-        SealConfig deny = SealConfig.DEFAULT.withMode(SealMode.ATTRIBUTES)
+        SealConfig deny = SealConfig.AttributeSettings.EMPTY
                 .withAttributes(new AttributeFilterState(ItemStack.EMPTY, AttributeFilterMode.DENY, List.of(planks)));
 
         helper.assertTrue(deny.filters(), "A deny with a rule filters");
@@ -229,8 +230,8 @@ public class SealBlockGameTests {
      * A selected filter without entries or rules does not filter: the seal shows its container's contents.
      */
     public static void sealUnconfiguredModesCountAsContents(GameTestHelper helper) {
-        SealConfig items = SealConfig.DEFAULT.withMode(SealMode.ITEMS);
-        SealConfig attributes = SealConfig.DEFAULT.withMode(SealMode.ATTRIBUTES);
+        SealConfig items = SealConfig.ItemsSettings.EMPTY;
+        SealConfig attributes = SealConfig.AttributeSettings.EMPTY;
         helper.assertTrue(!items.filters(), "Items without entries should not filter");
         helper.assertTrue(!attributes.filters(), "Attributes without rules should not filter");
         helper.assertTrue(!items.matches(new ItemStack(Items.DIRT), helper.getLevel()), "An unconfigured seal matches nothing");
@@ -241,7 +242,7 @@ public class SealBlockGameTests {
      * Contents mode shows the first two kinds the chest holds, and the more mark for a third.
      */
     public static void sealDisplayShowsFirstKindsOfContents(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.COBBLESTONE, 1), new ItemStack(Items.DIRT, 1), new ItemStack(Items.SAND, 1));
 
         helper.runAfterDelay(2, () -> {
@@ -275,19 +276,19 @@ public class SealBlockGameTests {
     /**
      * An Items configuration in deny mode with one entry per stack: the seal filters out the listed items.
      */
-    private static SealConfig deniedItemsOf(ItemStack... stacks) {
-        return SealConfig.DEFAULT.withMode(SealMode.ITEMS)
+    private static SealConfig.ItemsSettings deniedItemsOf(ItemStack... stacks) {
+        return SealConfig.ItemsSettings.EMPTY
                 .withItems(new ListFilterState(ItemContainerContents.fromItems(List.of(stacks)), ListFilterMode.DENY, false));
     }
 
     /**
      * An Attributes configuration in deny mode with a rule for planks.
      */
-    private static SealConfig deniedPlanks() {
+    private static SealConfig.AttributeSettings deniedPlanks() {
         CompoundTag payload = new CompoundTag();
         payload.putString("id", "minecraft:planks");
         AttributeRule planks = new AttributeRule(Identifier.fromNamespaceAndPath(CodeDefinedGui.MODID, "in_tag"), CustomData.of(payload), false);
-        return SealConfig.DEFAULT.withMode(SealMode.ATTRIBUTES)
+        return SealConfig.AttributeSettings.EMPTY
                 .withAttributes(new AttributeFilterState(ItemStack.EMPTY, AttributeFilterMode.DENY, List.of(planks)));
     }
 
@@ -313,7 +314,8 @@ public class SealBlockGameTests {
     }
 
     /**
-     * No badge for a deny without entries, which filters nothing, nor for the attribute filter, even in deny mode.
+     * No badge for a deny without entries, which filters nothing. The attribute seal has no badge at all: its block has no inverted state, even
+     * in deny mode.
      */
     public static void sealInvertedBadgeNotForEmptyOrAttributes(GameTestHelper helper) {
         sealOnChest(helper, deniedItemsOf());
@@ -322,10 +324,21 @@ public class SealBlockGameTests {
             SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
             helper.assertTrue(!seal.display().inverted() && !helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED),
                     "An empty deny should not show the badge, got " + seal.display());
+            helper.succeed();
+        });
+    }
 
-            seal.setConfig(deniedPlanks());
-            helper.assertTrue(!seal.display().inverted() && !helper.getBlockState(SEAL_POS).getValue(SealBlock.INVERTED),
-                    "The attribute filter should not show the badge, got " + seal.display());
+    /**
+     * An attribute seal in deny mode shows no badge, and its block has no inverted state to show one with.
+     */
+    public static void sealAttributeSealHasNoBadge(GameTestHelper helper) {
+        sealOnChest(helper, deniedPlanks());
+
+        helper.runAfterDelay(2, () -> {
+            SealBlockEntity seal = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class);
+            helper.assertTrue(!seal.display().inverted(), "The attribute filter should not show the badge, got " + seal.display());
+            helper.assertTrue(!helper.getBlockState(SEAL_POS).hasProperty(SealBlock.INVERTED),
+                    "The attribute seal's block should have no inverted state");
             helper.succeed();
         });
     }
@@ -370,7 +383,7 @@ public class SealBlockGameTests {
      * The display follows the container within one refresh interval, without any notification from the container.
      */
     public static void sealDisplayFollowsContainerChanges(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.DIRT, 1));
 
         helper.runAfterDelay(2, () -> {
@@ -400,7 +413,7 @@ public class SealBlockGameTests {
      * The chunk gets the display in the update tag even when it is empty. An empty tag is not sent with the chunk, so the key must stay.
      */
     public static void sealUpdateTagIsNeverEmpty(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         CompoundTag tag = helper.getBlockEntity(SEAL_POS, SealBlockEntity.class).getUpdateTag(helper.getLevel().registryAccess());
         helper.assertTrue(!tag.isEmpty() && tag.contains("display"), "An empty display should still be in the update tag, got " + tag);
         helper.succeed();
@@ -425,7 +438,7 @@ public class SealBlockGameTests {
      * The clients follow the display of a seal: a new kind in the container, and a new configuration, both reach the client's copy.
      */
     public static void sealUpdatePacketFollowsNewKindAndConfig(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.DIRT, 1));
 
         helper.runAfterDelay(2, () -> {
@@ -452,7 +465,7 @@ public class SealBlockGameTests {
      * When the container empties, the client's copy of the display clears, the empty display is sent and loaded over the old one.
      */
     public static void sealUpdatePacketClearsWhenEmptied(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.DIRT, 1));
 
         helper.runAfterDelay(2, () -> {
@@ -475,7 +488,7 @@ public class SealBlockGameTests {
      * Refreshing reports a change only when the display changed: a count change sends nothing, a new kind and an emptied chest send.
      */
     public static void sealRefreshSendsOnlyDisplayChanges(GameTestHelper helper) {
-        sealOnChest(helper, SealConfig.DEFAULT);
+        sealOnChest(helper, SealConfig.ItemsSettings.EMPTY);
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.DIRT, 1));
 
         helper.runAfterDelay(2, () -> {
@@ -525,12 +538,12 @@ public class SealBlockGameTests {
     public static void sealConfigCodecRoundTrip(GameTestHelper helper) {
         ItemStack named = new ItemStack(Items.IRON_SWORD);
         named.set(DataComponents.CUSTOM_NAME, Component.literal("Bob"));
-        SealConfig config = SealConfig.DEFAULT.withMode(SealMode.ITEMS).withItems(new ListFilterState(
+        SealConfig config = SealConfig.ItemsSettings.EMPTY.withItems(new ListFilterState(
                 ItemContainerContents.fromItems(List.of(named, new ItemStack(Items.OAK_PLANKS))), ListFilterMode.DENY, true));
 
         var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        Tag saved = SealConfig.CODEC.encodeStart(ops, config).getOrThrow();
-        assertSameConfig(helper, config, SealConfig.CODEC.parse(ops, saved).getOrThrow(), "saved");
+        Tag saved = SealConfig.codecOf(SealKind.ITEMS).encodeStart(ops, config).getOrThrow();
+        assertSameConfig(helper, config, SealConfig.codecOf(SealKind.ITEMS).parse(ops, saved).getOrThrow(), "saved");
 
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         SealConfig.STREAM_CODEC.encode(buf, config);
@@ -542,18 +555,19 @@ public class SealBlockGameTests {
      * Compares a read-back configuration part by part, so a failure names the part that differs.
      */
     private static void assertSameConfig(GameTestHelper helper, SealConfig written, SealConfig read, String label) {
-        helper.assertTrue(read.mode() == written.mode(), label + ": the mode should read back");
-        helper.assertTrue(read.items().mode() == written.items().mode()
-                && read.items().respectDataComponents() == written.items().respectDataComponents(), label + ": the items options should read back");
-        helper.assertTrue(read.attributes().equals(written.attributes()), label + ": the attributes should read back equal, read " + read.attributes() + " wrote " + written.attributes());
-        List<ItemStack> expectedSlots = SealConfig.itemSlots(written.items());
-        List<ItemStack> actualSlots = SealConfig.itemSlots(read.items());
-        for (int index = 0; index < expectedSlots.size(); index++) {
-            ItemStack expected = expectedSlots.get(index);
-            ItemStack actual = actualSlots.get(index);
-            helper.assertTrue(ItemStack.isSameItemSameComponents(expected, actual),
-                    label + ": slot " + index + " should read back the same item, wrote " + expected + ", read " + actual);
+        helper.assertTrue(read.kind() == written.kind(), label + ": the kind should read back");
+        if (written instanceof SealConfig.ItemsSettings writtenItems && read instanceof SealConfig.ItemsSettings readItems) {
+            helper.assertTrue(readItems.items().mode() == writtenItems.items().mode()
+                    && readItems.items().respectDataComponents() == writtenItems.items().respectDataComponents(), label + ": the items options should read back");
+            List<ItemStack> expectedSlots = SealConfig.itemSlots(writtenItems.items());
+            List<ItemStack> actualSlots = SealConfig.itemSlots(readItems.items());
+            for (int index = 0; index < expectedSlots.size(); index++) {
+                ItemStack expected = expectedSlots.get(index);
+                ItemStack actual = actualSlots.get(index);
+                helper.assertTrue(ItemStack.isSameItemSameComponents(expected, actual),
+                        label + ": slot " + index + " should read back the same item, wrote " + expected + ", read " + actual);
+            }
         }
-        helper.assertTrue(read.equals(written), label + ": the configuration should read back equal");
+        helper.assertTrue(read.equals(written), label + ": the configuration should read back equal, read " + read + " wrote " + written);
     }
 }

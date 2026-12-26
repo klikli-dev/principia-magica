@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.seal;
 
 import com.klikli_dev.principiamagica.content.KeyCombo;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import java.util.function.Consumer;
 
 /**
- * The item of a clay seal. A seal with a configuration carries it as {@link DataComponentRegistry#SEAL_CONFIG}, and the tooltip shows it, see
+ * The item of a clay seal. A seal with a configuration carries it in its kind's data component, see {@link #componentOf}, and the tooltip shows it, see
  * {@link SealText}. A default seal has no such component, so it stacks.
  * <p>
  * Crouching and right-clicking the air, or a block no seal can be placed on, with the seal in hand opens its settings, which apply to the whole
@@ -35,8 +36,35 @@ import java.util.function.Consumer;
  */
 public class SealItem extends BlockItem {
 
-    public SealItem(Block block, Item.Properties properties) {
+    private final SealKind kind;
+
+    public SealItem(Block block, SealKind kind, Item.Properties properties) {
         super(block, properties.useBlockDescriptionPrefix());
+        this.kind = kind;
+    }
+
+    /**
+     * @return the kind of seal this item is
+     */
+    public SealKind kind() {
+        return this.kind;
+    }
+
+    /**
+     * The data component the seal's config is kept in on the item. Each kind has its own, so the component's type is the kind's config.
+     */
+    public static DataComponentType<SealConfig> componentOf(SealKind kind) {
+        return switch (kind) {
+            case ITEMS -> DataComponentRegistry.ITEMS_SEAL_CONFIG.get();
+            case ATTRIBUTES -> DataComponentRegistry.ATTRIBUTES_SEAL_CONFIG.get();
+        };
+    }
+
+    /**
+     * @return the config the stack keeps, or the default config of the kind
+     */
+    public SealConfig configOf(ItemStack stack) {
+        return stack.getOrDefault(componentOf(this.kind), SealConfig.defaultOf(this.kind));
     }
 
     /**
@@ -102,11 +130,10 @@ public class SealItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
-        SealConfig config = stack.getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT);
-        SealText.lines(config).forEach(adder);
-        adder.accept(Component.translatable("tooltip.principiamagica.clay_seal.hint_held", KeyCombo.CROUCH_RIGHT_CLICK.component())
+        SealText.lines(this.configOf(stack)).forEach(adder);
+        adder.accept(Component.translatable(this.kind.tooltipKey("hint_held"), KeyCombo.CROUCH_RIGHT_CLICK.component())
                 .withStyle(ChatFormatting.DARK_GRAY));
-        adder.accept(Component.translatable("tooltip.principiamagica.clay_seal.hint_placed", KeyCombo.CROUCH_RIGHT_CLICK.component())
+        adder.accept(Component.translatable(this.kind.tooltipKey("hint_placed"), KeyCombo.CROUCH_RIGHT_CLICK.component())
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -103,7 +103,7 @@ public class BlockEntityTypeRegistry {
             () -> new BlockEntityType<VesselBlockEntity>((pos, state) -> new SemaTableBlockEntity(pos, state), BlockRegistry.SEMA_TABLE.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SealBlockEntity>> SEAL = BLOCK_ENTITY_TYPES.register("seal",
-            () -> new BlockEntityType<>(SealBlockEntity::new, BlockRegistry.CLAY_SEAL.get()));
+            () -> new BlockEntityType<>(SealBlockEntity::new, BlockRegistry.CLAY_SEAL.get(), BlockRegistry.CLAY_ATTRIBUTE_SEAL.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingSlabBlockEntity>> DRYING_SLAB = BLOCK_ENTITY_TYPES.register("drying_slab",
             () -> new BlockEntityType<>(DryingSlabBlockEntity::new, BlockRegistry.DRYING_SLAB.get()));

@@ -34,6 +34,7 @@ import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.seal.SealItem;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.sight.KohlMakeupItem;
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
 import net.minecraft.core.component.DataComponentPatch;
@@ -153,7 +154,9 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> PITCH_LINED_COFFER = ITEMS.registerSimpleBlockItem("pitch_lined_coffer", BlockRegistry.PITCH_LINED_COFFER);
     public static final DeferredItem<BlockItem> GLAZED_COFFER = ITEMS.registerSimpleBlockItem("glazed_coffer", BlockRegistry.GLAZED_COFFER);
 
-    public static final DeferredItem<SealItem> CLAY_SEAL = ITEMS.registerItem("clay_seal", p -> new SealItem(BlockRegistry.CLAY_SEAL.get(), p));
+    public static final DeferredItem<SealItem> CLAY_SEAL = ITEMS.registerItem("clay_seal", p -> new SealItem(BlockRegistry.CLAY_SEAL.get(), SealKind.ITEMS, p));
+
+    public static final DeferredItem<SealItem> CLAY_ATTRIBUTE_SEAL = ITEMS.registerItem("clay_attribute_seal", p -> new SealItem(BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(), SealKind.ATTRIBUTES, p));
 
     /**
      * A seshta papyrus, one per seshta and player. Not stackable, each papyrus holds its own progress.

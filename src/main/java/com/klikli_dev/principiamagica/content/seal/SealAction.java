@@ -32,51 +32,61 @@ public record SealAction(Kind kind, int index, int value, ItemStack stack, Optio
         /**
          * Sent by a client that knows no edit of this number. The server ignores it.
          */
-        NONE,
+        NONE(null),
         /**
-         * Sets the mode; the value is the {@link SealMode} ordinal.
+         * Sets the Items mode to allow or deny; the value is the {@code ListFilterMode} ordinal. An item seal's edit.
          */
-        MODE,
-        /**
-         * Sets the Items mode to allow or deny; the value is the {@code ListFilterMode} ordinal.
-         */
-        ITEMS_MODE,
+        ITEMS_MODE(SealKind.ITEMS),
         /**
          * Sets whether Items entries match the data components of the item, or only its item; the value is 1 to respect the data, 0 to ignore it.
+         * An item seal's edit.
          */
-        RESPECT_DATA,
+        RESPECT_DATA(SealKind.ITEMS),
         /**
-         * Sets the Items entry slot at the index to one item of the stack, or clears the slot if the stack is empty.
+         * Sets the Items entry slot at the index to one item of the stack, or clears the slot if the stack is empty. An item seal's edit.
          */
-        SET_ITEM,
+        SET_ITEM(SealKind.ITEMS),
         /**
-         * Sets the reference item of the Attributes mode, or clears it when the stack is empty.
+         * Sets the reference item of an attribute seal, or clears it when the stack is empty.
          */
-        SET_REFERENCE,
+        SET_REFERENCE(SealKind.ATTRIBUTES),
         /**
-         * Sets the Attributes match mode; the value is the {@code AttributeFilterMode} ordinal.
+         * Sets the attribute seal's match mode; the value is the {@code AttributeFilterMode} ordinal.
          */
-        ATTRIBUTE_MODE,
+        ATTRIBUTE_MODE(SealKind.ATTRIBUTES),
         /**
-         * Adds the rule, which must be one of the rules the library offers for the reference item.
+         * Adds the rule, which must be one of the rules the library offers for the reference item. An attribute seal's edit.
          */
-        ADD_RULE,
+        ADD_RULE(SealKind.ATTRIBUTES),
         /**
-         * Removes the attribute rule at the index.
+         * Removes the attribute rule at the index. An attribute seal's edit.
          */
-        REMOVE_RULE,
+        REMOVE_RULE(SealKind.ATTRIBUTES),
         /**
-         * Inverts the attribute rule at the index.
+         * Inverts the attribute rule at the index. An attribute seal's edit.
          */
-        INVERT_RULE,
+        INVERT_RULE(SealKind.ATTRIBUTES),
         /**
-         * Sets the item the attribute filter shows: a single item that passes the rules. An empty stack shows the container's contents again.
+         * Sets the item an attribute seal shows: a single item that passes the rules. An empty stack shows the container's contents again.
          */
-        SET_DISPLAY,
+        SET_DISPLAY(SealKind.ATTRIBUTES),
         /**
-         * Removes every attribute rule. The reference item and the match mode stay.
+         * Removes every attribute rule of an attribute seal. The reference item and the match mode stay.
          */
-        CLEAR_RULES
+        CLEAR_RULES(SealKind.ATTRIBUTES);
+
+        private final SealKind sealKind;
+
+        Kind(SealKind sealKind) {
+            this.sealKind = sealKind;
+        }
+
+        /**
+         * @return the kind of seal the edit is for; null for {@link #NONE}, which no seal takes. A seal refuses an edit of another kind.
+         */
+        public SealKind sealKind() {
+            return this.sealKind;
+        }
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SealAction> STREAM_CODEC = StreamCodec.composite(

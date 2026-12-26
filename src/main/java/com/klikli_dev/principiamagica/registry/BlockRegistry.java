@@ -23,6 +23,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthBlock;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
@@ -153,7 +154,7 @@ public class BlockRegistry {
     /**
      * The clay seal, a thin label mounted on a horizontal face of a container, see {@link SealBlock}. It is clay, so it breaks with the rest of the clay.
      */
-    public static final DeferredBlock<SealBlock> CLAY_SEAL = BLOCKS.registerBlock("clay_seal", SealBlock::new,
+    public static final DeferredBlock<SealBlock> CLAY_SEAL = BLOCKS.registerBlock("clay_seal", properties -> new SealBlock(SealKind.ITEMS, properties),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_ORANGE)
                     .strength(HARDNESS)
@@ -161,6 +162,18 @@ public class BlockRegistry {
                     .noOcclusion()
                     // A flat seal on the front of a container must not block the cell in front of it: golems stand there to reach the container.
                     // Clicks still hit the seal, since the player's target uses the outline shape.
+                    .noCollision());
+
+    /**
+     * The clay attribute seal, the item seal's twin for attribute rules, see {@link SealBlock}. It is clay too, so it breaks with the rest of the clay.
+     */
+    public static final DeferredBlock<SealBlock> CLAY_ATTRIBUTE_SEAL = BLOCKS.registerBlock("clay_attribute_seal", properties -> new SealBlock(SealKind.ATTRIBUTES, properties),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
+                    // As the item seal: a flat seal must not block the cell in front of a container, and clicks still hit the seal.
                     .noCollision());
 
     public static final DeferredBlock<AlembicBlock> ALEMBIC = BLOCKS.registerBlock("alembic", AlembicBlock::new,

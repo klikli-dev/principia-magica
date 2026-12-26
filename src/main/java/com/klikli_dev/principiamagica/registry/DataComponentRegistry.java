@@ -23,6 +23,7 @@ import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
@@ -223,11 +224,20 @@ public class DataComponentRegistry {
      * The burn time in ticks an incense cone has left, stored when a censer douses or drops it. A cone without it burns its full time.
      */
     /**
-     * The configuration of a clay seal, kept on the item when a configured seal breaks. Default seals have no component and stack.
+     * The configuration of an item seal, kept on the item when a configured seal breaks. Default seals have no component and stack. Each kind of
+     * seal has its own component, so the component holds the config of its kind only.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SealConfig>> SEAL_CONFIG = DATA_COMPONENTS.registerComponentType("seal_config", builder -> builder
-            .persistent(SealConfig.CODEC)
-            .networkSynchronized(SealConfig.STREAM_CODEC)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SealConfig>> ITEMS_SEAL_CONFIG = DATA_COMPONENTS.registerComponentType("items_seal_config", builder -> builder
+            .persistent(SealConfig.codecOf(SealKind.ITEMS))
+            .networkSynchronized(SealConfig.streamCodecOf(SealKind.ITEMS))
+    );
+
+    /**
+     * The configuration of an attribute seal, see {@link #ITEMS_SEAL_CONFIG}.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SealConfig>> ATTRIBUTES_SEAL_CONFIG = DATA_COMPONENTS.registerComponentType("attributes_seal_config", builder -> builder
+            .persistent(SealConfig.codecOf(SealKind.ATTRIBUTES))
+            .networkSynchronized(SealConfig.streamCodecOf(SealKind.ATTRIBUTES))
     );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> INCENSE_REMAINING = DATA_COMPONENTS.registerComponentType("incense_remaining", builder -> builder

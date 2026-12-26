@@ -5,15 +5,12 @@
 package com.klikli_dev.principiamagica.content.seal.client;
 
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
-import com.klikli_dev.codedefinedgui.api.screen.page.PageContext;
-import com.klikli_dev.codedefinedgui.api.screen.page.Tab;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ItemIconWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
 import com.klikli_dev.codedefinedgui.api.widget.TooltipAreaWidget;
-import com.klikli_dev.codedefinedgui.api.widget.tab.TabIcon;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
@@ -31,7 +28,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Base for the pages of the seal screen, one per mode. A page builds its widgets when the screen is built, and adds them when it is shown.
+ * Base for the pages of the seal screen, one per kind of seal. A page builds its widgets when the screen is built, and the screen adds them.
  * The screen is rebuilt whenever the server sends a new config or the player changes the selection, so a page always shows the state it was
  * built from.
  * <p>
@@ -40,7 +37,7 @@ import java.util.function.Supplier;
  * <p>
  * Every text that can be cut short has a tooltip with the full text, and every button has a tooltip.
  */
-abstract class SealPage implements Tab {
+abstract class SealPage {
 
     /**
      * A slot cell of a page, in screen coordinates.
@@ -56,34 +53,20 @@ abstract class SealPage implements Tab {
     protected final SealScreen screen;
     protected final ContentRect bounds;
     protected final StyleContext style;
-    private final TabIcon icon;
-    private final Component title;
     private final List<AbstractWidget> widgets = new ArrayList<>();
     private final List<Cell> cells = new ArrayList<>();
 
-    protected SealPage(SealScreen screen, ContentRect bounds, StyleContext style, Component title, GuiSprite icon) {
+    protected SealPage(SealScreen screen, ContentRect bounds, StyleContext style) {
         this.screen = screen;
         this.bounds = bounds;
         this.style = style;
-        this.title = title;
-        this.icon = GuiStyles.tabIcon(icon);
     }
 
-    @Override
-    public Component title() {
-        return this.title;
-    }
-
-    @Override
-    public TabIcon icon() {
-        return this.icon;
-    }
-
-    @Override
-    public void show(PageContext context) {
-        for (AbstractWidget widget : this.widgets) {
-            context.widgets().add(widget);
-        }
+    /**
+     * @return the widgets of the page, which the screen adds when it builds the page
+     */
+    List<AbstractWidget> widgets() {
+        return this.widgets;
     }
 
     /**

@@ -210,7 +210,9 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.addTooltip(ItemRegistry.SCRIBES_DESK,
                 "A desk for solving seshta papyruses.");
         this.addTooltip(ItemRegistry.CLAY_SEAL,
-                "A thin clay label. Mount it on the side of a container, and clicking it works like clicking the container.");
+                "A thin clay label that sorts by a list of items. Mount it on the side of a container, and clicking it works like clicking the container.");
+        this.addTooltip(ItemRegistry.CLAY_ATTRIBUTE_SEAL,
+                "A thin clay label that sorts by attribute rules. Mount it on the side of a container, and clicking it works like clicking the container.");
         this.addTooltip(ItemRegistry.CLAY_COFFER,
                 "A coffer of fired clay with 36 slots. Golems can sort items into it.");
         this.addTooltip(ItemRegistry.PITCH_LINED_COFFER,
@@ -238,15 +240,20 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
 this.add("block.principiamagica.alembic", "Alembic");
 this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.scribes_desk", "Scribe's Desk");
-        this.add("block.principiamagica.clay_seal", "Clay Seal");
+        this.add("block.principiamagica.clay_seal", "Clay Item Seal");
         this.add("tooltip.principiamagica.clay_seal.contents", "Shows what its container holds");
         this.add("tooltip.principiamagica.clay_seal.contents.held", "Shows what its container holds once placed");
         this.add("tooltip.principiamagica.clay_seal.items", "Sorts by %s items");
         this.add("tooltip.principiamagica.clay_seal.items.deny", "Sorts by all items except the %s listed");
-        this.add("tooltip.principiamagica.clay_seal.attributes", "Sorts by %s attribute rules");
         this.add("tooltip.principiamagica.clay_seal.respect_data", "Items must match the data of their entries, such as enchantments or names");
         this.add("tooltip.principiamagica.clay_seal.hint_held", "%s in the air or on a block no seal can go on: edit the settings of the seal in your hand, for the whole stack.");
         this.add("tooltip.principiamagica.clay_seal.hint_placed", "%s a placed seal with an empty hand: edit its settings.");
+        this.add("block.principiamagica.clay_attribute_seal", "Clay Attribute Seal");
+        this.add("tooltip.principiamagica.clay_attribute_seal.contents", "Shows what its container holds");
+        this.add("tooltip.principiamagica.clay_attribute_seal.contents.held", "Shows what its container holds once placed");
+        this.add("tooltip.principiamagica.clay_attribute_seal.attributes", "Sorts by %s attribute rules");
+        this.add("tooltip.principiamagica.clay_attribute_seal.hint_held", "%s in the air or on a block no seal can go on: edit the settings of the seal in your hand, for the whole stack.");
+        this.add("tooltip.principiamagica.clay_attribute_seal.hint_placed", "%s a placed seal with an empty hand: edit its settings.");
         this.add("gui.principiamagica.seal.tab.items", "Items");
         this.add("gui.principiamagica.seal.tab.attributes", "Attributes");
         this.add("gui.principiamagica.seal.display.title", "Display settings");

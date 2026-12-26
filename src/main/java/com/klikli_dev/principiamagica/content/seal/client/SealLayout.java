@@ -4,8 +4,6 @@
 
 package com.klikli_dev.principiamagica.content.seal.client;
 
-import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
-
 /**
  * The positions of the seal screen, in pure numbers, so the screen and the layout tests use the same layout.
  * <p>
@@ -44,13 +42,12 @@ public final class SealLayout {
         }
     }
 
-    // --- Screen: the tab rail, the main panel and the player inventory below it
+    // --- Screen: the main panel, centred, and the player inventory below it, centred too
 
-    public static final int RAIL_WIDTH = GolemMenuLayout.RAIL_WIDTH;
-    public static final int PANEL_X = RAIL_WIDTH;
+    public static final int PANEL_X = 0;
     public static final int PANEL_Y = 0;
     /**
-     * The panel's width: with the rail, the screen is 316 pixels wide, which fits Minecraft's smallest GUI size of 320 by 240.
+     * The panel's width: the screen is as wide as the panel, which fits Minecraft's smallest GUI size of 320 by 240.
      */
     public static final int PANEL_WIDTH = 288;
     public static final int PANEL_HEIGHT = 144;
@@ -61,7 +58,7 @@ public final class SealLayout {
     public static final int INVENTORY_PANEL_Y = PANEL_Y + PANEL_HEIGHT + 6;
 
     /**
-     * The whole screen: the rail and the panel side by side, and the inventory panel below.
+     * The whole screen: the panel, and the inventory panel below it.
      */
     public static final int WIDTH = PANEL_X + PANEL_WIDTH;
     public static final int HEIGHT = INVENTORY_PANEL_Y + INVENTORY_PANEL_HEIGHT;

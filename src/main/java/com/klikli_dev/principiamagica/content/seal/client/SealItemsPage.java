@@ -9,10 +9,10 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
-import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.client.gui.ToggleRow;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -35,10 +35,10 @@ final class SealItemsPage extends SealPage {
     }
 
     SealItemsPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.items"), GuiStyles.sprite("icon_items"));
-        ListFilterState items = this.config().items();
+        super(screen, bounds, style);
+        ListFilterState items = ((SealConfig.ItemsSettings) this.config()).items();
 
-        this.addTitle(Component.translatable("gui.principiamagica.seal.items.title"), SealLayout.TITLE_WIDTH);
+        this.addTitle(SealKind.ITEMS.displayName(), SealLayout.TITLE_WIDTH);
         this.addGrid(SealConfig.itemSlots(items));
         this.addOptions(items);
     }

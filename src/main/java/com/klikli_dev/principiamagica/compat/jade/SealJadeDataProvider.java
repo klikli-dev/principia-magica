@@ -19,7 +19,7 @@ import snownee.jade.api.IServerDataProvider;
  * halves are separate classes.
  */
 public class SealJadeDataProvider implements IServerDataProvider<BlockAccessor> {
-    static final String MODE = "mode";
+    static final String KIND = "kind";
     static final String FILTERS = "filters";
     static final String COUNT = "count";
     static final String DENY = "deny";
@@ -37,10 +37,12 @@ public class SealJadeDataProvider implements IServerDataProvider<BlockAccessor> 
         }
 
         SealConfig config = seal.config();
-        data.putString(MODE, config.mode().name());
+        data.putString(KIND, config.kind().name());
         data.putBoolean(FILTERS, config.filters());
         data.putInt(COUNT, SealText.count(config));
-        data.putBoolean(DENY, config.items().mode() == ListFilterMode.DENY);
-        data.putBoolean(RESPECT_DATA, config.items().respectDataComponents());
+        boolean deny = config instanceof SealConfig.ItemsSettings items && items.items().mode() == ListFilterMode.DENY;
+        boolean respectData = config instanceof SealConfig.ItemsSettings items && items.items().respectDataComponents();
+        data.putBoolean(DENY, deny);
+        data.putBoolean(RESPECT_DATA, respectData);
     }
 }

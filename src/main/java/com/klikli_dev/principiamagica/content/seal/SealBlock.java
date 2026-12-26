@@ -61,14 +61,38 @@ public class SealBlock extends BaseEntityBlock {
     private static final VoxelShape EAST = Block.box(0, 3, 3, 1, 13, 13);
     private static final VoxelShape WEST = Block.box(15, 3, 3, 16, 13, 13);
 
-    public SealBlock(BlockBehaviour.Properties properties) {
+    private final SealKind kind;
+
+    /**
+     * @param kind the kind of seal this block is, fixed for the block: the item seal and the attribute seal share this class
+     */
+    public SealBlock(SealKind kind, BlockBehaviour.Properties properties) {
+        // The kind is set before the super constructor, which builds the state definition and asks for the kind's properties.
+        this.kind = kind;
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(MORE, false).setValue(INVERTED, false));
+        BlockState state = this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(MORE, false);
+        // Only the item seal has the inverted badge, so only its block has the property.
+        this.registerDefaultState(kind == SealKind.ITEMS ? state.setValue(INVERTED, false) : state);
+    }
+
+    /**
+     * @return the kind of seal this block is
+     */
+    public SealKind kind() {
+        return this.kind;
+    }
+
+    /**
+     * @return the kind of the seal in the state, which is the kind of its block
+     */
+    public static SealKind kindOf(BlockState state) {
+        return ((SealBlock) state.getBlock()).kind();
     }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(SealBlock::new);
+        SealKind kind = this.kind;
+        return simpleCodec(properties -> new SealBlock(kind, properties));
     }
 
     @Override
@@ -83,7 +107,11 @@ public class SealBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BlockStateProperties.HORIZONTAL_FACING, MORE, INVERTED);
+        if (this.kind == SealKind.ITEMS) {
+            builder.add(BlockStateProperties.HORIZONTAL_FACING, MORE, INVERTED);
+        } else {
+            builder.add(BlockStateProperties.HORIZONTAL_FACING, MORE);
+        }
     }
 
     /**

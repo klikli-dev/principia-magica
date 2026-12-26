@@ -7,7 +7,7 @@ package com.klikli_dev.principiamagica.content.seal;
 import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealConfig;
-import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import net.minecraft.core.component.DataComponentType;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -110,12 +110,12 @@ public class SealMenu extends AbstractContainerMenu {
      */
     public static void openHeld(ServerPlayer player, int slot) {
         ItemStack stack = player.getInventory().getItem(slot);
-        if (!(stack.getItem() instanceof SealItem)) {
+        if (!(stack.getItem() instanceof SealItem item)) {
             return;
         }
 
         SealTarget target = new SealTarget.Held(slot);
-        SealConfig config = stack.getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT);
+        SealConfig config = item.configOf(stack);
         player.openMenu(new HeldProvider(target, config), buf -> {
             SealTarget.STREAM_CODEC.encode(buf, target);
             SealConfig.STREAM_CODEC.encode(buf, config);
@@ -128,7 +128,7 @@ public class SealMenu extends AbstractContainerMenu {
     private record HeldProvider(SealTarget target, SealConfig config) implements MenuProvider {
         @Override
         public Component getDisplayName() {
-            return Component.translatable("block.principiamagica.clay_seal");
+            return this.config.kind().displayName();
         }
 
         @Override
@@ -161,7 +161,7 @@ public class SealMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         if (this.target instanceof SealTarget.Held held) {
-            return player.getInventory().getItem(held.slot()).getItem() instanceof SealItem;
+            return player.getInventory().getItem(held.slot()).getItem() instanceof SealItem item && item.kind() == this.config.kind();
         }
 
         if (this.seal == null) {
@@ -199,7 +199,7 @@ public class SealMenu extends AbstractContainerMenu {
     private @Nullable SealConfig serverConfig(ServerPlayer player) {
         if (this.target instanceof SealTarget.Held held) {
             ItemStack stack = player.getInventory().getItem(held.slot());
-            return stack.getItem() instanceof SealItem ? stack.getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT) : null;
+            return stack.getItem() instanceof SealItem item && item.kind() == this.config.kind() ? item.configOf(stack) : null;
         }
 
         return this.seal == null ? null : this.seal.config();
@@ -211,10 +211,11 @@ public class SealMenu extends AbstractContainerMenu {
     private void store(ServerPlayer player, SealConfig next) {
         if (this.target instanceof SealTarget.Held held) {
             ItemStack stack = player.getInventory().getItem(held.slot());
-            if (next.equals(SealConfig.DEFAULT)) {
-                stack.remove(DataComponentRegistry.SEAL_CONFIG.get());
+            DataComponentType<SealConfig> component = SealItem.componentOf(next.kind());
+            if (next.equals(SealConfig.defaultOf(next.kind()))) {
+                stack.remove(component);
             } else {
-                stack.set(DataComponentRegistry.SEAL_CONFIG.get(), next);
+                stack.set(component, next);
             }
             player.getInventory().setChanged();
         } else if (this.seal != null) {

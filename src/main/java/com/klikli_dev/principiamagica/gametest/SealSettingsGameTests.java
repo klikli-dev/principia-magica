@@ -18,7 +18,8 @@ import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
-import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
+import com.klikli_dev.principiamagica.content.seal.SealItem;
 import com.klikli_dev.principiamagica.content.seal.SealTarget;
 import com.klikli_dev.principiamagica.content.seal.SealText;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -72,7 +73,7 @@ public class SealSettingsGameTests {
     static void sealOnChest(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         helper.setBlock(CHEST_POS, Blocks.CHEST);
-        SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.DEFAULT);
+        SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.ItemsSettings.EMPTY);
     }
 
     /**
@@ -100,12 +101,12 @@ public class SealSettingsGameTests {
     }
 
     static SealMenu heldMenuFor(ServerPlayer player, int slot) {
-        SealConfig config = player.getInventory().getItem(slot).getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT);
+        SealConfig config = player.getInventory().getItem(slot).getOrDefault(SealItem.componentOf(SealKind.ITEMS), SealConfig.ItemsSettings.EMPTY);
         return new SealMenu(0, player.getInventory(), new SealTarget.Held(slot), config, null);
     }
 
     static SealConfig heldConfig(ServerPlayer player, int slot) {
-        return player.getInventory().getItem(slot).getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT);
+        return player.getInventory().getItem(slot).getOrDefault(SealItem.componentOf(SealKind.ITEMS), SealConfig.ItemsSettings.EMPTY);
     }
 
     /**
@@ -134,7 +135,7 @@ public class SealSettingsGameTests {
                 "The held seal's edit should be stored on the item, it has " + heldConfig(player, 0));
         helper.assertTrue(player.getInventory().getItem(0).getCount() == 4, "The edit should keep the stack's count");
         helper.assertTrue(entryCount(menu.config()) == 1, "The menu should show the new config");
-        helper.assertTrue(stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "The stack in the slot should carry the config");
+        helper.assertTrue(stack.has(SealItem.componentOf(SealKind.ITEMS)), "The stack in the slot should carry the config");
         helper.succeed();
     }
 
@@ -168,13 +169,12 @@ public class SealSettingsGameTests {
         heldSeal(player, 0);
         SealMenu menu = heldMenuFor(player, 0);
 
-        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
         menu.apply(player, addItem(0, Items.COBBLESTONE));
-        helper.assertTrue(player.getInventory().getItem(0).has(DataComponentRegistry.SEAL_CONFIG.get()), "A configured seal should carry its config");
+        helper.assertTrue(player.getInventory().getItem(0).has(SealItem.componentOf(SealKind.ITEMS)), "A configured seal should carry its config");
 
         menu.apply(player, action(SealAction.Kind.SET_ITEM, 0, 0, ItemStack.EMPTY));
         ItemStack stack = player.getInventory().getItem(0);
-        helper.assertTrue(!stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "A default config should be removed from the item, the item has " + stack.getComponents());
+        helper.assertTrue(!stack.has(SealItem.componentOf(SealKind.ITEMS)), "A default config should be removed from the item, the item has " + stack.getComponents());
         helper.assertTrue(ItemStack.isSameItemSameComponents(stack, new ItemStack(ItemRegistry.CLAY_SEAL.get())), "The item should be a plain seal again");
         helper.assertTrue(stack.getMaxStackSize() > 1, "A plain seal should stack");
         helper.succeed();
@@ -192,7 +192,7 @@ public class SealSettingsGameTests {
         player.getInventory().setItem(0, ItemStack.EMPTY);
         helper.assertTrue(!menu.stillValid(player), "The menu should be invalid once the seal left its slot");
         menu.apply(player, addItem(0, Items.COBBLESTONE));
-        helper.assertTrue(!stack.has(DataComponentRegistry.SEAL_CONFIG.get()), "An edit should not reach the seal that left the slot");
+        helper.assertTrue(!stack.has(SealItem.componentOf(SealKind.ITEMS)), "An edit should not reach the seal that left the slot");
         helper.assertTrue(player.getInventory().getItem(0).isEmpty(), "An edit should not put a seal back into the slot");
         helper.succeed();
     }
@@ -233,7 +233,7 @@ public class SealSettingsGameTests {
         ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(Inventory.SLOT_OFFHAND, new ItemStack(ItemRegistry.CLAY_SEAL.get(), 4));
         ItemStack offhand = player.getInventory().getItem(Inventory.SLOT_OFFHAND);
-        SealMenu menu = new SealMenu(0, player.getInventory(), new SealTarget.Held(Inventory.SLOT_OFFHAND), SealConfig.DEFAULT, null);
+        SealMenu menu = new SealMenu(0, player.getInventory(), new SealTarget.Held(Inventory.SLOT_OFFHAND), SealConfig.ItemsSettings.EMPTY, null);
 
         menu.clicked(menuSlotOf(menu, player, 9), Inventory.SLOT_OFFHAND, ContainerInput.SWAP, player);
         helper.assertTrue(player.getInventory().getItem(Inventory.SLOT_OFFHAND) == offhand, "A swap with the offhand should not move the held seal");
@@ -262,10 +262,34 @@ public class SealSettingsGameTests {
     public static void sealHeldMenuShowsItsOwnConfig(GameTestHelper helper) {
         ServerPlayer player = MockPlayers.serverPlayer(helper);
         heldSeal(player, 0);
-        heldMenuFor(player, 0).apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
+        heldMenuFor(player, 0).apply(player, addItem(0, Items.STONE));
         SealMenu reopened = heldMenuFor(player, 0);
-        helper.assertTrue(reopened.config().mode() == SealMode.ITEMS, "The reopened menu should show the item's mode, it is " + reopened.config().mode());
+        helper.assertTrue(reopened.config() instanceof SealConfig.ItemsSettings && entryCount(reopened.config()) == 1,
+                "The reopened menu should show the item's own entries, it has " + reopened.config());
         helper.succeed();
+    }
+
+    /**
+     * The Items settings of an item seal's config.
+     */
+    public static SealConfig.ItemsSettings itemsOf(SealConfig config) {
+        return (SealConfig.ItemsSettings) config;
+    }
+
+    /**
+     * The attribute settings of an attribute seal's config.
+     */
+    public static SealConfig.AttributeSettings attributesOf(SealConfig config) {
+        return (SealConfig.AttributeSettings) config;
+    }
+
+    /**
+     * An attribute seal on the chest, with no settings: the attribute kind's block, see {@link SealGameTests#seal}.
+     */
+    static void sealAttributesOnChest(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        helper.setBlock(CHEST_POS, Blocks.CHEST);
+        SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.AttributeSettings.EMPTY);
     }
 
     static SealConfig current(GameTestHelper helper) {
@@ -284,14 +308,20 @@ public class SealSettingsGameTests {
      * @return the number of entry slots of the config that hold an item
      */
     static int entryCount(SealConfig config) {
-        return (int) SealConfig.itemSlots(config.items()).stream().filter(stack -> !stack.isEmpty()).count();
+        if (!(config instanceof SealConfig.ItemsSettings items)) {
+            return 0;
+        }
+        return (int) SealConfig.itemSlots(items.items()).stream().filter(stack -> !stack.isEmpty()).count();
     }
 
     /**
-     * @return the item of the entry slot at the index, empty if the slot is empty
+     * @return the item of the entry slot at the index, empty if the slot is empty or the config has no Items filter
      */
     static ItemStack slot(SealConfig config, int index) {
-        return SealConfig.itemSlots(config.items()).get(index);
+        if (!(config instanceof SealConfig.ItemsSettings items)) {
+            return ItemStack.EMPTY;
+        }
+        return SealConfig.itemSlots(items.items()).get(index);
     }
 
     private static SealAction addRule(AttributeRule rule) {
@@ -324,15 +354,12 @@ public class SealSettingsGameTests {
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
 
-        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ITEMS.ordinal(), ItemStack.EMPTY));
-        helper.assertTrue(current(helper).mode() == SealMode.ITEMS, "The mode edit should set the mode, it is " + current(helper).mode());
-
         menu.apply(player, addItem(0, Items.COBBLESTONE));
         helper.assertTrue(entryCount(current(helper)) == 1, "The item edit should add one entry");
         helper.assertTrue(slot(current(helper), 0).is(Items.COBBLESTONE), "The entry should be cobblestone");
 
         menu.apply(player, action(SealAction.Kind.RESPECT_DATA, 0, 1, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).items().respectDataComponents(), "The components edit should turn the component option on");
+        helper.assertTrue(itemsOf(current(helper)).items().respectDataComponents(), "The components edit should turn the component option on");
 
         menu.apply(player, action(SealAction.Kind.SET_ITEM, 0, 0, ItemStack.EMPTY));
         helper.assertTrue(entryCount(current(helper)) == 0, "The remove edit should remove the entry");
@@ -349,8 +376,8 @@ public class SealSettingsGameTests {
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
 
-        menu.apply(player, action(SealAction.Kind.MODE, 0, 9, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).mode() == SealMode.ITEMS, "An unknown mode should be refused");
+        menu.apply(player, action(SealAction.Kind.ATTRIBUTE_MODE, 0, 9, ItemStack.EMPTY));
+        helper.assertTrue(current(helper) instanceof SealConfig.ItemsSettings && entryCount(current(helper)) == 0, "An attribute edit on an item seal should be refused");
 
         menu.apply(player, action(SealAction.Kind.NONE, 0, 0, ItemStack.EMPTY));
         menu.apply(player, action(SealAction.Kind.SET_ITEM, 0, 0, ItemStack.EMPTY));
@@ -361,11 +388,29 @@ public class SealSettingsGameTests {
         menu.apply(player, addItem(1, Items.COBBLESTONE));
         helper.assertTrue(entryCount(current(helper)) == 2, "A slot may hold an item another slot holds, as the library's filter allows");
 
+        menu.apply(player, addRule(libraryCandidates(new ItemStack(Items.OAK_PLANKS), helper).get(0).rule()));
+        helper.assertTrue(current(helper) instanceof SealConfig.ItemsSettings && entryCount(current(helper)) == 2, "An attribute rule on an item seal should be refused");
+        helper.succeed();
+    }
+
+    /**
+     * An attribute seal refuses the item seal's edits, and its own invalid edits: an unknown attribute mode, and a rule without a reference item.
+     */
+    public static void sealMenuRejectsInvalidAttributeEdits(GameTestHelper helper) {
+        sealAttributesOnChest(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
+        standNear(helper, player, 2);
+        SealMenu menu = menuFor(helper, player);
+
+        menu.apply(player, addItem(0, Items.COBBLESTONE));
+        helper.assertTrue(current(helper) instanceof SealConfig.AttributeSettings && entryCount(current(helper)) == 0,
+                "An item edit on an attribute seal should be refused");
+
         menu.apply(player, action(SealAction.Kind.ATTRIBUTE_MODE, 0, 7, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).attributes().mode() == AttributeFilterMode.MATCH_ANY, "An unknown attribute mode should be refused");
+        helper.assertTrue(attributesOf(current(helper)).attributes().mode() == AttributeFilterMode.MATCH_ANY, "An unknown attribute mode should be refused");
 
         menu.apply(player, addRule(libraryCandidates(new ItemStack(Items.OAK_PLANKS), helper).get(0).rule()));
-        helper.assertTrue(current(helper).attributes().rules().isEmpty(), "A rule without a reference item should be refused");
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().isEmpty(), "A rule without a reference item should be refused");
         helper.succeed();
     }
 
@@ -398,8 +443,8 @@ public class SealSettingsGameTests {
         standNear(helper, player, 20);
         SealMenu menu = menuFor(helper, player);
 
-        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ATTRIBUTES.ordinal(), ItemStack.EMPTY));
-        helper.assertTrue(current(helper).mode() == SealMode.ITEMS, "A player far from the seal should not change it");
+        menu.apply(player, addItem(0, Items.STONE));
+        helper.assertTrue(entryCount(current(helper)) == 0, "A player far from the seal should not change it");
         helper.succeed();
     }
 
@@ -408,13 +453,13 @@ public class SealSettingsGameTests {
      * payload or type is refused, a rule is kept once, and the inverted flag is kept.
      */
     public static void sealMenuAttributeRulesAreTheLibrarysOwn(GameTestHelper helper) {
-        sealOnChest(helper);
+        sealAttributesOnChest(helper);
         ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
 
         menu.apply(player, action(SealAction.Kind.SET_REFERENCE, 0, 0, new ItemStack(Items.OAK_PLANKS)));
-        helper.assertTrue(current(helper).attributes().referenceStack().is(Items.OAK_PLANKS), "The reference should be the planks");
+        helper.assertTrue(attributesOf(current(helper)).attributes().referenceStack().is(Items.OAK_PLANKS), "The reference should be the planks");
 
         List<AttributeCandidate> candidates = libraryCandidates(new ItemStack(Items.OAK_PLANKS), helper);
         AttributeCandidate tag = candidates.stream().filter(candidate -> candidate.rule().typeId().getPath().equals("in_tag")).findFirst().orElseThrow();
@@ -422,30 +467,30 @@ public class SealSettingsGameTests {
                 .orElseThrow(() -> new IllegalStateException("The library should offer a non-tag attribute for oak planks"));
 
         menu.apply(player, addRule(tag.rule()));
-        helper.assertTrue(current(helper).attributes().rules().size() == 1, "A library tag candidate should be accepted");
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().size() == 1, "A library tag candidate should be accepted");
 
         menu.apply(player, addRule(other.rule()));
-        helper.assertTrue(current(helper).attributes().rules().size() == 2, "A library candidate of another type should be accepted");
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().size() == 2, "A library candidate of another type should be accepted");
 
         menu.apply(player, addRule(tag.rule()));
-        helper.assertTrue(current(helper).attributes().rules().size() == 2, "A rule should be kept once");
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().size() == 2, "A rule should be kept once");
 
         AttributeRule forgedPayload = new AttributeRule(tag.rule().typeId(), forgedPayload(), false);
         menu.apply(player, addRule(forgedPayload));
         AttributeRule unknownType = new AttributeRule(Identifier.fromNamespaceAndPath("codedefinedgui", "nope"), tag.rule().payload(), false);
         menu.apply(player, addRule(unknownType));
-        helper.assertTrue(current(helper).attributes().rules().size() == 2, "A forged payload or an unknown type should be refused");
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().size() == 2, "A forged payload or an unknown type should be refused");
 
         menu.apply(player, action(SealAction.Kind.INVERT_RULE, 1, 0, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).attributes().rules().get(1).inverted(), "The rule should be inverted");
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().get(1).inverted(), "The rule should be inverted");
 
         AttributeRule invertedTag = new AttributeRule(tag.rule().typeId(), tag.rule().payload(), true);
         menu.apply(player, addRule(invertedTag));
-        helper.assertTrue(current(helper).attributes().rules().size() == 3 && current(helper).attributes().rules().get(2).inverted(),
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().size() == 3 && attributesOf(current(helper)).attributes().rules().get(2).inverted(),
                 "A library candidate may be added inverted");
 
         menu.apply(player, action(SealAction.Kind.REMOVE_RULE, 0, 0, ItemStack.EMPTY));
-        helper.assertTrue(current(helper).attributes().rules().size() == 2, "The rule should be removed");
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().size() == 2, "The rule should be removed");
         helper.succeed();
     }
 
@@ -454,7 +499,7 @@ public class SealSettingsGameTests {
      */
     public static void sealMenuRuleLimitIsSixteen(GameTestHelper helper) {
         helper.assertTrue(SealConfig.MAX_RULES == 16, "The seal should keep sixteen rules, MAX_RULES is " + SealConfig.MAX_RULES);
-        sealOnChest(helper);
+        sealAttributesOnChest(helper);
         ServerPlayer player = MockPlayers.serverPlayer(helper);
         standNear(helper, player, 2);
         SealMenu menu = menuFor(helper, player);
@@ -468,8 +513,8 @@ public class SealSettingsGameTests {
             menu.apply(player, addRule(candidate.rule()));
             menu.apply(player, addRule(new AttributeRule(candidate.rule().typeId(), candidate.rule().payload(), true)));
         }
-        helper.assertTrue(current(helper).attributes().rules().size() == SealConfig.MAX_RULES,
-                "The seal should stop at sixteen rules, it holds " + current(helper).attributes().rules().size());
+        helper.assertTrue(attributesOf(current(helper)).attributes().rules().size() == SealConfig.MAX_RULES,
+                "The seal should stop at sixteen rules, it holds " + attributesOf(current(helper)).attributes().rules().size());
         helper.succeed();
     }
     /**
@@ -544,23 +589,23 @@ public class SealSettingsGameTests {
      */
     public static void sealTooltipShowsConfiguration(GameTestHelper helper) {
         // The item's tooltip: an item is not placed, so its contents line says the container shows once it is placed.
-        List<Component> contents = SealText.lines(SealConfig.DEFAULT);
+        List<Component> contents = SealText.lines(SealConfig.ItemsSettings.EMPTY);
         helper.assertTrue(contents.size() == 1 && keyOf(contents.get(0)).equals("tooltip.principiamagica.clay_seal.contents.held"),
                 "A default seal item should say it shows its contents once placed, lines are " + contents);
 
-        helper.assertTrue(keyOf(SealText.lines(SealConfig.DEFAULT.withMode(SealMode.ITEMS)).get(0))
+        helper.assertTrue(keyOf(SealText.lines(SealConfig.ItemsSettings.EMPTY).get(0))
                         .equals("tooltip.principiamagica.clay_seal.contents.held"),
                 "Items without entries should fall back to the contents line");
-        helper.assertTrue(keyOf(SealText.lines(SealConfig.DEFAULT.withMode(SealMode.ATTRIBUTES)).get(0))
-                        .equals("tooltip.principiamagica.clay_seal.contents.held"),
+        helper.assertTrue(keyOf(SealText.lines(SealConfig.AttributeSettings.EMPTY).get(0))
+                        .equals("tooltip.principiamagica.clay_attribute_seal.contents.held"),
                 "Attributes without rules should fall back to the contents line");
 
         // Jade's line for a placed seal, which shows its container now.
-        helper.assertTrue(keyOf(SealText.lines(false, SealMode.ITEMS, 0, false, false, true).get(0))
+        helper.assertTrue(keyOf(SealText.lines(false, SealKind.ITEMS, 0, false, false, true).get(0))
                         .equals("tooltip.principiamagica.clay_seal.contents"),
                 "A placed seal without filters should say it shows its contents");
 
-        SealConfig items = SealGameTests.itemsConfig(Items.COBBLESTONE, Items.DIRT);
+        SealConfig.ItemsSettings items = SealGameTests.itemsConfig(Items.COBBLESTONE, Items.DIRT);
         List<Component> itemLines = SealText.lines(items);
         helper.assertTrue(itemLines.size() == 1 && keyOf(itemLines.get(0)).equals("tooltip.principiamagica.clay_seal.items"),
                 "Items with entries should say so, lines are " + itemLines);
@@ -584,25 +629,29 @@ public class SealSettingsGameTests {
      * else.
      */
     public static void sealOpenDataRoundTrips(GameTestHelper helper) {
-        SealConfig config = new SealConfig(SealMode.ATTRIBUTES,
-                new ListFilterState(ItemContainerContents.fromItems(List.of(new ItemStack(Items.IRON_INGOT))), ListFilterMode.DENY, true),
+        SealConfig items = new SealConfig.ItemsSettings(new ListFilterState(
+                ItemContainerContents.fromItems(List.of(new ItemStack(Items.IRON_INGOT))), ListFilterMode.DENY, true));
+        SealConfig attributes = new SealConfig.AttributeSettings(
                 new AttributeFilterState(new ItemStack(Items.OAK_PLANKS), AttributeFilterMode.MATCH_ANY, List.of()),
                 new ItemStack(Items.OAK_PLANKS));
         List<SealTarget> targets = List.of(new SealTarget.Held(4), new SealTarget.Placed(new BlockPos(12, 64, -7)));
 
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
-        for (SealTarget target : targets) {
-            SealTarget.STREAM_CODEC.encode(buf, target);
-            SealConfig.STREAM_CODEC.encode(buf, config);
-        }
+        for (SealConfig config : List.of(items, attributes)) {
+            RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+            for (SealTarget target : targets) {
+                SealTarget.STREAM_CODEC.encode(buf, target);
+                SealConfig.STREAM_CODEC.encode(buf, config);
+            }
 
-        for (SealTarget target : targets) {
-            helper.assertTrue(SealTarget.STREAM_CODEC.decode(buf).equals(target), "The target should read back as it was written: " + target);
-            SealConfig read = SealConfig.STREAM_CODEC.decode(buf);
-            helper.assertTrue(read.equals(config), "The config should read back equal to what was written, for " + target);
-            helper.assertTrue(read.hashCode() == config.hashCode(), "Equal configs should hash alike, for " + target);
+            for (SealTarget target : targets) {
+                helper.assertTrue(SealTarget.STREAM_CODEC.decode(buf).equals(target), "The target should read back as it was written: " + target);
+                SealConfig read = SealConfig.STREAM_CODEC.decode(buf);
+                helper.assertTrue(read.kind() == config.kind(), "The config should read back with its kind, for " + config);
+                helper.assertTrue(read.equals(config), "The config should read back equal to what was written, for " + target);
+                helper.assertTrue(read.hashCode() == config.hashCode(), "Equal configs should hash alike, for " + target);
+            }
+            helper.assertTrue(buf.readableBytes() == 0, "The open data should be read to its end, " + buf.readableBytes() + " bytes are left");
         }
-        helper.assertTrue(buf.readableBytes() == 0, "The open data should be read to its end, " + buf.readableBytes() + " bytes are left");
         helper.succeed();
     }
 }

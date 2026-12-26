@@ -18,6 +18,8 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemTagAttributeTy
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.SealConfig.AttributeSettings;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -62,7 +64,7 @@ final class SealAttributesPage extends SealPage {
     private static final String IS_NOT_TOOLTIP = "gui.principiamagica.seal.attributes.is_not.tooltip";
 
     SealAttributesPage(SealScreen screen, ContentRect bounds, StyleContext style) {
-        super(screen, bounds, style, Component.translatable("gui.principiamagica.seal.tab.attributes"), GuiStyles.sprite("icon_attributes"));
+        super(screen, bounds, style);
         SealScreen.Ui ui = screen.ui();
         if (!ui.displayChooser) {
             screen.forgetScrolling(SealScreen.Scrolling.CHOOSER);
@@ -72,12 +74,12 @@ final class SealAttributesPage extends SealPage {
             return;
         }
 
-        SealConfig config = this.config();
+        AttributeSettings config = this.settings();
         AttributeFilterState attributes = config.attributes();
         ItemStack reference = attributes.referenceStack();
         Level level = screen.level();
 
-        this.addTitle(Component.translatable("gui.principiamagica.seal.attributes.title"), SealLayout.TITLE_WIDTH);
+        this.addTitle(SealKind.ATTRIBUTES.displayName(), SealLayout.TITLE_WIDTH);
         this.addModeButton(attributes);
         this.addReference(reference, config, screen);
 
@@ -86,6 +88,13 @@ final class SealAttributesPage extends SealPage {
         this.addCandidates(reference, candidates, chosen, ui, screen);
 
         this.addRules(attributes.rules(), ui, screen, level);
+    }
+
+    /**
+     * @return the config of this page, which is an attribute seal's
+     */
+    private AttributeSettings settings() {
+        return (AttributeSettings) this.config();
     }
 
     private void addModeButton(AttributeFilterState attributes) {
@@ -97,7 +106,7 @@ final class SealAttributesPage extends SealPage {
     /**
      * The reference slot, its name and how many rules the seal has, and the display choice at the right, which shows what the seal shows now.
      */
-    private void addReference(ItemStack reference, SealConfig config, SealScreen screen) {
+    private void addReference(ItemStack reference, AttributeSettings config, SealScreen screen) {
         this.addFrame(SealLayout.REFERENCE_PANEL);
         this.addSlot(this.dropCell(SealLayout.REFERENCE_SLOT.x(), SealLayout.REFERENCE_SLOT.y(),
                 stack -> new SealAction(SealAction.Kind.SET_REFERENCE, 0, 0, stack)), () -> reference);
@@ -155,7 +164,7 @@ final class SealAttributesPage extends SealPage {
             widget.setEntries(choices);
         }
 
-        boolean canAdd = chosen != null && this.config().attributes().rules().size() < SealConfig.MAX_RULES;
+        boolean canAdd = chosen != null && this.settings().attributes().rules().size() < SealConfig.MAX_RULES;
         this.textButton(SealLayout.CANDIDATE_ADD, Component.translatable("gui.principiamagica.seal.attributes.add_rule"),
                 Component.translatable("gui.principiamagica.seal.attributes.add_rule.tooltip"), canAdd,
                 () -> this.send(new SealAction(SealAction.Kind.ADD_RULE, 0, 0, ItemStack.EMPTY, Optional.of(chosen.rule()))));
@@ -228,7 +237,7 @@ final class SealAttributesPage extends SealPage {
      * chooser stays open; Back or Escape closes it. The search keeps its text, cursor and focus across the rebuild that the new display brings.
      */
     private void buildChooser(SealScreen screen, SealScreen.Ui ui) {
-        ItemStack shown = this.config().shown();
+        ItemStack shown = this.settings().shown();
         this.addTitle(Component.translatable("gui.principiamagica.seal.display.title"), SealLayout.BACK_BUTTON.x() - SealLayout.PAD);
         this.textButton(SealLayout.BACK_BUTTON, Component.translatable("gui.principiamagica.seal.nav.back"),
                 Component.translatable("gui.principiamagica.seal.nav.back.tooltip"), true, () -> screen.update(state -> state.displayChooser = false));

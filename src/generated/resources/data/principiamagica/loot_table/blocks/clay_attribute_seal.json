@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "principiamagica:attributes_seal_config"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "principiamagica:clay_attribute_seal"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "principiamagica:blocks/clay_attribute_seal"
+}

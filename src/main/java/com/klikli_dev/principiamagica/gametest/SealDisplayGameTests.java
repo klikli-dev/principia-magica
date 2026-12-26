@@ -14,7 +14,8 @@ import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealDisplay;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
-import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
+import com.klikli_dev.principiamagica.content.seal.SealItem;
 import com.klikli_dev.principiamagica.content.seal.client.SealCandidates;
 import com.klikli_dev.principiamagica.content.seal.client.SealChooserMessage;
 import com.klikli_dev.principiamagica.content.seal.client.SealItemGrid;
@@ -76,11 +77,10 @@ public class SealDisplayGameTests {
      * A seal on a chest in attributes mode, with oak planks as its reference and the planks tag rule, from a player next to it.
      */
     private static SealMenu attributesSeal(GameTestHelper helper, ServerPlayer player, boolean withRule) {
-        SealSettingsGameTests.sealOnChest(helper);
+        SealSettingsGameTests.sealAttributesOnChest(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
         SealMenu menu = SealSettingsGameTests.menuFor(helper, player);
         menu.apply(player, action(SealAction.Kind.SET_REFERENCE, 0, 0, new ItemStack(Items.OAK_PLANKS)));
-        menu.apply(player, action(SealAction.Kind.MODE, 0, SealMode.ATTRIBUTES.ordinal(), ItemStack.EMPTY));
         if (withRule) {
             menu.apply(player, addRule(planksTagRule(helper)));
         }
@@ -95,7 +95,7 @@ public class SealDisplayGameTests {
         SealMenu menu = attributesSeal(helper, player, true);
 
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS, 5)));
-        SealConfig config = SealSettingsGameTests.current(helper);
+        SealConfig.AttributeSettings config = SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper));
         helper.assertTrue(config.shown().is(Items.SPRUCE_PLANKS), "A spruce plank passes the planks rule, so it should be the display");
         helper.assertTrue(config.shown().getCount() == 1, "A pick should be stored as a single item, it has " + config.shown().getCount());
         helper.assertTrue(config.pickedDisplay(helper.getLevel()).isPresent(), "The pick should be the display while it passes");
@@ -110,7 +110,7 @@ public class SealDisplayGameTests {
         SealMenu menu = attributesSeal(helper, player, true);
 
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.COBBLESTONE)));
-        helper.assertTrue(SealSettingsGameTests.current(helper).shown().isEmpty(), "Cobblestone does not pass the planks rule and should be refused");
+        helper.assertTrue(SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper)).shown().isEmpty(), "Cobblestone does not pass the planks rule and should be refused");
         helper.succeed();
     }
 
@@ -122,7 +122,7 @@ public class SealDisplayGameTests {
         SealMenu menu = attributesSeal(helper, player, false);
 
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
-        helper.assertTrue(SealSettingsGameTests.current(helper).shown().isEmpty(), "A pick without rules should be refused");
+        helper.assertTrue(SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper)).shown().isEmpty(), "A pick without rules should be refused");
         helper.succeed();
     }
 
@@ -135,7 +135,7 @@ public class SealDisplayGameTests {
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
 
         menu.apply(player, action(SealAction.Kind.SET_REFERENCE, 0, 0, new ItemStack(Items.COBBLESTONE)));
-        SealConfig config = SealSettingsGameTests.current(helper);
+        SealConfig.AttributeSettings config = SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper));
         helper.assertTrue(config.attributes().referenceStack().is(Items.COBBLESTONE), "The reference should be the cobblestone");
         helper.assertTrue(config.shown().is(Items.SPRUCE_PLANKS), "The reference should not change the display");
         helper.assertTrue(config.pickedDisplay(helper.getLevel()).isPresent(), "The pick should still pass the same rules");
@@ -152,7 +152,7 @@ public class SealDisplayGameTests {
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
 
         menu.apply(player, action(SealAction.Kind.REMOVE_RULE, 0, 0, ItemStack.EMPTY));
-        SealConfig config = SealSettingsGameTests.current(helper);
+        SealConfig.AttributeSettings config = SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper));
         helper.assertTrue(config.pickedDisplay(helper.getLevel()).isEmpty(), "Without the rule the display should fall back to the container");
         helper.assertTrue(config.shown().is(Items.SPRUCE_PLANKS), "The pick should be kept while the rules do not pass it");
 
@@ -172,17 +172,16 @@ public class SealDisplayGameTests {
         menu.apply(player, action(SealAction.Kind.SET_DISPLAY, 0, 0, new ItemStack(Items.SPRUCE_PLANKS)));
         menu.apply(player, action(SealAction.Kind.INVERT_RULE, 0, 0, ItemStack.EMPTY));
         menu.apply(player, addRule(new AttributeRule(planksTagRule(helper).typeId(), planksTagRule(helper).payload(), false)));
-        helper.assertTrue(SealSettingsGameTests.current(helper).attributes().rules().size() == 2, "Two rules should be set before clearing");
+        helper.assertTrue(SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper)).attributes().rules().size() == 2, "Two rules should be set before clearing");
 
         menu.apply(player, action(SealAction.Kind.CLEAR_RULES, 0, 0, ItemStack.EMPTY));
-        SealConfig config = SealSettingsGameTests.current(helper);
+        SealConfig.AttributeSettings config = SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper));
         helper.assertTrue(config.attributes().rules().isEmpty(), "Clearing should remove every rule");
         helper.assertTrue(config.attributes().referenceStack().is(Items.OAK_PLANKS), "Clearing should keep the reference item");
-        helper.assertTrue(config.mode() == SealMode.ATTRIBUTES, "Clearing should keep the filter selected");
         helper.assertTrue(config.pickedDisplay(helper.getLevel()).isEmpty(), "Without rules the display should fall back to the container");
 
         menu.apply(player, action(SealAction.Kind.CLEAR_RULES, 0, 0, ItemStack.EMPTY));
-        helper.assertTrue(SealSettingsGameTests.current(helper).attributes().rules().isEmpty(), "A second clear should keep the seal without rules");
+        helper.assertTrue(SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper)).attributes().rules().isEmpty(), "A second clear should keep the seal without rules");
         helper.succeed();
     }
 
@@ -199,7 +198,7 @@ public class SealDisplayGameTests {
         helper.assertTrue(picked.icons().size() == 1 && picked.icons().get(0).is(Items.SPRUCE_PLANKS) && !picked.more(),
                 "The display should carry the pick alone, it carries " + picked.icons().size() + " icons");
 
-        SealDisplay none = SealDisplay.of(SealSettingsGameTests.current(helper).withShown(ItemStack.EMPTY), helper.getLevel(), null);
+        SealDisplay none = SealDisplay.of(SealSettingsGameTests.attributesOf(SealSettingsGameTests.current(helper)).withShown(ItemStack.EMPTY), helper.getLevel(), null);
         helper.assertTrue(none.icons().isEmpty(), "Without a pick and without a container there should be nothing to send");
         helper.succeed();
     }
@@ -363,10 +362,10 @@ public class SealDisplayGameTests {
     public static void sealFreshStacksStack(GameTestHelper helper) {
         ItemStack first = new ItemStack(ItemRegistry.CLAY_SEAL.get());
         ItemStack second = new ItemStack(ItemRegistry.CLAY_SEAL.get());
-        helper.assertTrue(!first.has(DataComponentRegistry.SEAL_CONFIG.get()), "A fresh seal should carry no config");
+        helper.assertTrue(!first.has(SealItem.componentOf(SealKind.ITEMS)), "A fresh seal should carry no config");
         helper.assertTrue(ItemStack.isSameItemSameComponents(first, second), "Fresh seals should stack together");
-        helper.assertTrue(SealConfig.DEFAULT.withShown(ItemStack.EMPTY).equals(SealConfig.DEFAULT), "An empty display should equal the default config");
-        helper.assertTrue(!SealConfig.DEFAULT.withShown(new ItemStack(Items.COBBLESTONE)).equals(SealConfig.DEFAULT),
+        helper.assertTrue(SealConfig.AttributeSettings.EMPTY.withShown(ItemStack.EMPTY).equals(SealConfig.AttributeSettings.EMPTY), "An empty display should equal the default config");
+        helper.assertTrue(!SealConfig.AttributeSettings.EMPTY.withShown(new ItemStack(Items.COBBLESTONE)).equals(SealConfig.AttributeSettings.EMPTY),
                 "A config with a display should differ from the default");
         helper.succeed();
     }

@@ -9,7 +9,8 @@ import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
-import com.klikli_dev.principiamagica.content.seal.SealMode;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
+import com.klikli_dev.principiamagica.content.seal.SealItem;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -41,7 +43,8 @@ public class SealGameTests {
      * A seal at rel, on the side of the container at rel - facing. Its configuration is set through its block entity.
      */
     static void seal(GameTestHelper helper, BlockPos rel, Direction facing, SealConfig config) {
-        BlockState state = BlockRegistry.CLAY_SEAL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        Block block = config.kind() == SealKind.ITEMS ? BlockRegistry.CLAY_SEAL.get() : BlockRegistry.CLAY_ATTRIBUTE_SEAL.get();
+        BlockState state = block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
         helper.setBlock(rel, state);
         helper.getBlockEntity(rel, SealBlockEntity.class).setConfig(config);
     }
@@ -49,9 +52,9 @@ public class SealGameTests {
     /**
      * An Items configuration with one entry per item, matched by item.
      */
-    static SealConfig itemsConfig(Item... items) {
+    static SealConfig.ItemsSettings itemsConfig(Item... items) {
         List<ItemStack> stacks = Arrays.stream(items).map(ItemStack::new).toList();
-        return SealConfig.DEFAULT.withMode(SealMode.ITEMS).withItems(new ListFilterState(ItemContainerContents.fromItems(stacks),
+        return SealConfig.ItemsSettings.EMPTY.withItems(new ListFilterState(ItemContainerContents.fromItems(stacks),
                 ListFilterMode.ALLOW, false));
     }
 
@@ -212,7 +215,7 @@ public class SealGameTests {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COBBLESTONE, 3));
         StorageGameTests.chest(helper, SORTED_POS, new ItemStack(Items.COBBLESTONE, 1));
-        seal(helper, new BlockPos(5, 2, 0), Direction.EAST, SealConfig.DEFAULT.withMode(SealMode.ITEMS));
+        seal(helper, new BlockPos(5, 2, 0), Direction.EAST, SealConfig.ItemsSettings.EMPTY);
         StorageGameTests.spawnStorage(helper, GOLEM_POS,
                 List.of(StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), StorageGameTests.link(helper, SORTED_POS, ContainerRole.SORTED)), 0);
 

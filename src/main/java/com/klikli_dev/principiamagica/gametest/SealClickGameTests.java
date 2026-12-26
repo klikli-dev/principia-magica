@@ -72,7 +72,7 @@ public class SealClickGameTests {
     private static void sealOnChest(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         helper.setBlock(CHEST_POS, Blocks.CHEST);
-        SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.DEFAULT);
+        SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.ItemsSettings.EMPTY);
     }
 
     /**
@@ -168,7 +168,7 @@ public class SealClickGameTests {
         ProtectionProbe.install();
         StorageGameTests.buildFloor(helper);
         helper.setBlock(CHEST_POS, BlockRegistry.CLAY_COFFER.get());
-        SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.DEFAULT);
+        SealGameTests.seal(helper, SEAL_POS, Direction.EAST, SealConfig.ItemsSettings.EMPTY);
         ServerPlayer player = MockPlayers.serverPlayer(helper);
         SealSettingsGameTests.standNear(helper, player, 2);
 

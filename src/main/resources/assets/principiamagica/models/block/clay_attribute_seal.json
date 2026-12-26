@@ -1,0 +1,7 @@
+{
+  "parent": "principiamagica:block/clay_seal",
+  "textures": {
+    "particle": "principiamagica:block/clay_attribute_seal",
+    "seal": "principiamagica:block/clay_attribute_seal"
+  }
+}

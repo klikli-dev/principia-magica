@@ -50,12 +50,20 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
     private static final String CONFIG_KEY = "config";
     private static final String DISPLAY_KEY = "display";
 
-    private SealConfig config = SealConfig.DEFAULT;
+    private SealConfig config;
     private SealDisplay display = SealDisplay.EMPTY;
     private int ticksUntilRefresh = 0;
 
     public SealBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.SEAL.get(), pos, state);
+        this.config = SealConfig.defaultOf(SealBlock.kindOf(state));
+    }
+
+    /**
+     * @return the kind of this seal, which is the kind of its block. The config is always of this kind.
+     */
+    public SealKind kind() {
+        return SealBlock.kindOf(this.getBlockState());
     }
 
     public SealConfig config() {
@@ -67,9 +75,13 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     /**
-     * Replaces the configuration on the server and refreshes the display at once.
+     * Replaces the configuration on the server and refreshes the display at once. A config of another kind is refused.
      */
     public void setConfig(SealConfig newConfig) {
+        if (newConfig.kind() != this.kind()) {
+            return;
+        }
+
         this.config = newConfig;
         this.setChanged();
         this.refreshDisplay();
@@ -111,7 +123,10 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
         SealDisplay next = SealDisplay.of(this.config, this.level, supportHandler(this.level, this.worldPosition, state));
         // The more mark and the inverted badge are part of the model, so they are block states. Both are set in one update, and a seal whose
         // display did not change still gets them, so seals placed before a block state existed pick it up at the next refresh.
-        BlockState updated = state.setValue(SealBlock.MORE, next.more()).setValue(SealBlock.INVERTED, next.inverted());
+        BlockState updated = state.setValue(SealBlock.MORE, next.more());
+        if (state.hasProperty(SealBlock.INVERTED)) {
+            updated = updated.setValue(SealBlock.INVERTED, next.inverted());
+        }
         boolean changed = !next.equals(this.display);
         if (!changed && updated == state) {
             return false;
@@ -155,7 +170,7 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.principiamagica.clay_seal");
+        return this.kind().displayName();
     }
 
     /**
@@ -181,15 +196,15 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        input.read(CONFIG_KEY, SealConfig.CODEC).ifPresent(config -> this.config = config);
+        input.read(CONFIG_KEY, SealConfig.codecOf(this.kind())).ifPresent(config -> this.config = config);
         input.read(DISPLAY_KEY, SealDisplay.CODEC).ifPresent(display -> this.display = display);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (!this.config.equals(SealConfig.DEFAULT)) {
-            output.store(CONFIG_KEY, SealConfig.CODEC, this.config);
+        if (!this.config.equals(SealConfig.defaultOf(this.kind()))) {
+            output.store(CONFIG_KEY, SealConfig.codecOf(this.kind()), this.config);
         }
     }
 
@@ -198,13 +213,13 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
      */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
-        if (!this.config.equals(SealConfig.DEFAULT)) {
-            components.set(DataComponentRegistry.SEAL_CONFIG.get(), this.config);
+        if (!this.config.equals(SealConfig.defaultOf(this.kind()))) {
+            components.set(SealItem.componentOf(this.kind()), this.config);
         }
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
-        this.config = components.getOrDefault(DataComponentRegistry.SEAL_CONFIG.get(), SealConfig.DEFAULT);
+        this.config = components.getOrDefault(SealItem.componentOf(this.kind()), SealConfig.defaultOf(this.kind()));
     }
 }

@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.datagen.model;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
@@ -147,8 +148,10 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         cofferBlockState(blockModels, BlockRegistry.CLAY_COFFER.get(), "clay_coffer");
         cofferBlockState(blockModels, BlockRegistry.PITCH_LINED_COFFER.get(), "pitch_lined_coffer");
         cofferBlockState(blockModels, BlockRegistry.GLAZED_COFFER.get(), "glazed_coffer");
-        sealBlockState(blockModels, BlockRegistry.CLAY_SEAL.get());
+        sealBlockState(blockModels, BlockRegistry.CLAY_SEAL.get(), SealKind.ITEMS);
         itemModels.generateFlatItem(ItemRegistry.CLAY_SEAL.get(), ModelTemplates.FLAT_ITEM);
+        sealBlockState(blockModels, BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(), SealKind.ATTRIBUTES);
+        itemModels.generateFlatItem(ItemRegistry.CLAY_ATTRIBUTE_SEAL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.itemModelOutput.accept(ItemRegistry.CLAY_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.PITCH_LINED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_lined_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_coffer")));
@@ -261,14 +264,17 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     /**
-     * A seal is modelled for north, with its front at north, and turns to its facing.
+     * A seal is modelled for north, with its front at north, and turns to its facing. Both kinds share the more mark. The inverted badge is the
+     * item seal's only, so only its block has that state.
      */
-    private static void sealBlockState(BlockModelGenerators blockModels, Block block) {
+    private static void sealBlockState(BlockModelGenerators blockModels, Block block, SealKind kind) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
-            generator.with(facingCondition(facing), plainVariant("clay_seal").with(yRotation(facing)));
+            generator.with(facingCondition(facing), plainVariant(kind.id()).with(yRotation(facing)));
             generator.with(facingCondition(facing).term(SealBlock.MORE, true), plainVariant("clay_seal_more").with(yRotation(facing)));
-            generator.with(facingCondition(facing).term(SealBlock.INVERTED, true), plainVariant("clay_seal_inverted").with(yRotation(facing)));
+            if (kind == SealKind.ITEMS) {
+                generator.with(facingCondition(facing).term(SealBlock.INVERTED, true), plainVariant("clay_seal_inverted").with(yRotation(facing)));
+            }
         }
         blockModels.blockStateOutput.accept(generator);
     }

@@ -87,9 +87,10 @@ public record SealDisplay(List<ItemStack> icons, boolean more, boolean inverted)
      * which has no container and shows nothing.
      */
     public static SealDisplay of(SealConfig config, @Nullable Level level, @Nullable ResourceHandler<ItemResource> support) {
-        if (config.mode() == SealMode.ITEMS && config.filters()) {
-            List<ItemStack> icons = SealConfig.itemSlots(config.items()).stream().filter(stack -> !stack.isEmpty()).toList();
-            boolean inverted = config.items().mode() == ListFilterMode.DENY;
+        if (config instanceof SealConfig.ItemsSettings items && items.filters()) {
+            List<ItemStack> icons = SealConfig.itemSlots(items.items()).stream().filter(stack -> !stack.isEmpty()).toList();
+            // Only an item seal that denies its entries is inverted: the attribute seal has no badge.
+            boolean inverted = items.items().mode() == ListFilterMode.DENY;
             return new SealDisplay(first(icons), icons.size() > MAX_ICONS, inverted);
         }
 

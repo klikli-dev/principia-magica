@@ -7,8 +7,6 @@ package com.klikli_dev.principiamagica.content.seal.client;
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.screen.GuiHost;
 import com.klikli_dev.codedefinedgui.api.screen.WidgetGroup;
-import com.klikli_dev.codedefinedgui.api.screen.page.Tab;
-import com.klikli_dev.codedefinedgui.api.screen.page.TabHost;
 import com.klikli_dev.codedefinedgui.api.style.BuiltinGuiParts;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
@@ -19,9 +17,10 @@ import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.SealConfig.AttributeSettings;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.seal.SealDisplay;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
-import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.content.seal.SealTarget;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealAction;
@@ -49,8 +48,8 @@ import java.util.function.Supplier;
 import java.util.function.Function;
 
 /**
- * The settings screen of a clay seal, in the golem GUI's look: a tab rail on the left, the mode's page in its own panel, and the player inventory
- * in the golem's inventory panel below. Every edit is sent to the server as a {@link SealAction}, and the screen is rebuilt when the server
+ * The settings screen of a clay seal, in the golem GUI's look: the seal's page in its panel, centred, and the player inventory in the golem's
+ * inventory panel below it. Every edit is sent to the server as a {@link SealAction}, and the screen is rebuilt when the server
  * sends the new config. The screen is also rebuilt when the seal's display changes, so the display chooser stays live.
  * <p>
  * The screen keeps its own state, the {@link Ui}: the selected tab, the open display chooser, the pages and the scroll positions. The state
@@ -69,10 +68,6 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      * What the player has open on the screen, kept across rebuilds. Client side only.
      */
     static final class Ui {
-        /**
-         * The selected tab, the mode's ordinal.
-         */
-        int tab;
         /**
          * The selected candidate of the Attributes list, or -1.
          */
@@ -112,8 +107,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
 
     private final Ui ui = new Ui();
     private final SealScrollKeeper<Scrolling> keptScrolls = new SealScrollKeeper<>();
-    private @Nullable TabHost tabs;
-    private final List<SealPage> pages = new ArrayList<>();
+    private @Nullable SealPage page;
     private SealDisplay builtDisplay = SealDisplay.EMPTY;
     /**
      * The matching of the candidates against the current rules, kept while the rules stay the same. Null until the chooser opens.
@@ -130,8 +124,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
 
     public SealScreen(SealMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, WIDTH, HEIGHT);
-        this.ui.tab = menu.config().mode() == SealMode.ATTRIBUTES ? 1 : 0;
-        this.ui.seenRules = menu.config().attributes().rules().size();
+        this.ui.seenRules = menu.config() instanceof AttributeSettings attributes ? attributes.attributes().rules().size() : 0;
     }
 
     @Override
@@ -139,13 +132,12 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         super.init();
         this.dropQueuedKeyClicks();
         this.captureSearch();
-        this.pages.clear();
         this.chooserGrid = null;
         this.builtDisplay = this.display();
 
         Level level = this.level();
-        if (this.ui.displayChooser && level != null && !this.config().attributes().rules().isEmpty()) {
-            this.matchJob = SealCandidates.jobFor(this.matchJob, this.config().attributes(), level);
+        if (this.ui.displayChooser && level != null && this.attributeConfig() != null && !this.attributeConfig().attributes().rules().isEmpty()) {
+            this.matchJob = SealCandidates.jobFor(this.matchJob, this.attributeConfig().attributes(), level);
         }
 
         ContentRect screen = new ContentRect(this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
@@ -167,12 +159,12 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             playerSlots.add(GolemSlotWidgets.background(screen, playerSlot, slot, -1, -1));
         }
 
-        this.pages.add(new SealItemsPage(this, content, style));
-        this.pages.add(new SealAttributesPage(this, content, style));
-        List<Tab> tabs = List.copyOf(this.pages);
-
-        this.tabs = new TabHost(this, panel, tabs, this::selectTab, style);
-        this.tabs.select(this.ui.tab);
+        // The seal has one page, of its kind: an item seal's entries, or an attribute seal's rules.
+        this.page = this.menu.config() instanceof AttributeSettings
+                ? new SealAttributesPage(this, content, style) : new SealItemsPage(this, content, style);
+        for (AbstractWidget widget : this.page.widgets()) {
+            this.addGuiWidget(widget);
+        }
         if (this.ui.displayChooser && this.ui.searchFocused && this.searchField != null) {
             this.setFocused(this.searchField);
         }
@@ -268,7 +260,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      * @return the matches the chooser shows: none without rules, otherwise those whose name contains the search
      */
     List<ItemStack> chooserEntries() {
-        if (this.matchJob == null || this.config().attributes().rules().isEmpty()) {
+        if (this.matchJob == null || !this.hasRules()) {
             return List.of();
         }
 
@@ -292,7 +284,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     @Nullable Component chooserMessage() {
         boolean hasMatches = this.matchJob != null && !this.matchJob.matched().isEmpty();
         boolean finished = this.matchJob != null && this.matchJob.done();
-        return switch (SealChooserMessage.of(!this.config().attributes().rules().isEmpty(), hasMatches, finished)) {
+        return switch (SealChooserMessage.of(this.hasRules(), hasMatches, finished)) {
             case NONE -> null;
             case NO_RULES -> Component.translatable("gui.principiamagica.seal.display.hint.no_rules");
             case CHECKING -> Component.translatable("gui.principiamagica.seal.display.hint.matching");
@@ -345,27 +337,6 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * A tab click: the mode becomes the tab's mode, as before, and the tab's view resets to its default.
-     */
-    private void selectTab(int index) {
-        // The tabs report the tab they select when the screen builds its pages too. That is not a change: resetting the views then would close
-        // the display chooser right after it was built, and its matching would stop.
-        if (index != this.ui.tab) {
-            boolean chooserOpen = this.ui.displayChooser;
-            this.ui.displayChooser = false;
-            if (chooserOpen) {
-                // The open chooser's page is still built, so it is rebuilt with its view closed, rather than shown again stale.
-                this.minecraft.execute(this::rebuildWidgets);
-            }
-        }
-        this.ui.tab = index;
-        SealMode mode = index == 0 ? SealMode.ITEMS : SealMode.ATTRIBUTES;
-        if (this.menu.config().mode() != mode) {
-            this.send(new SealAction(SealAction.Kind.MODE, 0, mode.ordinal(), ItemStack.EMPTY));
-        }
-    }
-
-    /**
      * Sends an edit to the server. The server validates it and answers with the new config.
      */
     void send(SealAction action) {
@@ -374,6 +345,20 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
 
     SealConfig config() {
         return this.menu.config();
+    }
+
+    /**
+     * @return the config as an attribute seal's, or null for an item seal
+     */
+    AttributeSettings attributeConfig() {
+        return this.menu.config() instanceof AttributeSettings attributes ? attributes : null;
+    }
+
+    /**
+     * @return true if the seal is an attribute seal with rules, so the chooser has something to match
+     */
+    private boolean hasRules() {
+        return this.attributeConfig() != null && !this.attributeConfig().attributes().rules().isEmpty();
     }
 
     Ui ui() {
@@ -437,11 +422,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      * The slot cells of the shown page. JEI drops its ingredients on the cells that take items.
      */
     List<SealPage.Cell> cells() {
-        if (this.tabs == null || this.tabs.selected() < 0 || this.tabs.selected() >= this.pages.size()) {
-            return List.of();
-        }
-
-        return this.pages.get(this.tabs.selected()).cells();
+        return this.page == null ? List.of() : this.page.cells();
     }
 
     /**

@@ -8,6 +8,8 @@ import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.content.seal.SealItem;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -37,7 +39,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.VESSEL_TAP.get());
         this.dropSelf(BlockRegistry.DRYING_SLAB.get());
         this.add(BlockRegistry.SCRIBES_DESK.get(), this.createScribesDeskTable());
-        this.add(BlockRegistry.CLAY_SEAL.get(), this.createSealTable());
+        this.add(BlockRegistry.CLAY_SEAL.get(), this.createSealTable(BlockRegistry.CLAY_SEAL.get(), SealKind.ITEMS));
+        this.add(BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(), this.createSealTable(BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(), SealKind.ATTRIBUTES));
         this.add(BlockRegistry.CLAY_COFFER.get(), this.createCofferTable(BlockRegistry.CLAY_COFFER.get()));
         this.add(BlockRegistry.PITCH_LINED_COFFER.get(), this.createCofferTable(BlockRegistry.PITCH_LINED_COFFER.get()));
         this.add(BlockRegistry.GLAZED_COFFER.get(), this.createCofferTable(BlockRegistry.GLAZED_COFFER.get()));
@@ -151,13 +154,13 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
      * Drops the seal with its configuration, which the seal's block entity keeps in its implicit components.
      * A default seal drops as a plain item, so it stacks.
      */
-    private LootTable.Builder createSealTable() {
+    private LootTable.Builder createSealTable(Block block, SealKind kind) {
         return LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(BlockRegistry.CLAY_SEAL.get())
+                        .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-                                        .include(DataComponentRegistry.SEAL_CONFIG.get()))));
+                                        .include(SealItem.componentOf(kind)))));
     }
 
     /**
@@ -183,6 +186,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.PITCH_LINED_COFFER.get(),
                 BlockRegistry.GLAZED_COFFER.get(),
                 BlockRegistry.CLAY_SEAL.get(),
+                BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(),
                 BlockRegistry.LIBATION_SLAB.get(),
                 BlockRegistry.LIBATION_SPOUT.get(),
                 BlockRegistry.LIBATION_RISER.get(),

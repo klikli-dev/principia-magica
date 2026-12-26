@@ -12,6 +12,8 @@ import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributeType;
 import com.klikli_dev.codedefinedgui.premade.filter.attribute.ItemAttributes;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
+import com.klikli_dev.principiamagica.content.seal.SealConfig.AttributeSettings;
+import com.klikli_dev.principiamagica.content.seal.SealConfig.ItemsSettings;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -20,9 +22,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The edits of a seal's settings. Every edit is checked here, on the server, against the config and the world: indices must exist, the mode
- * must be a known one, the entry and rule limits must hold, and an attribute rule must be one the library offers for the reference item. A
- * rejected edit leaves the config as it was.
+ * The edits of a seal's settings. Every edit is checked here, on the server, against the config and the world: an edit of the other kind is
+ * refused, indices must exist, the entry and rule limits must hold, and an attribute rule must be one the library offers for the reference
+ * item. A rejected edit leaves the config as it was.
  */
 public final class SealEdits {
 
@@ -30,22 +32,26 @@ public final class SealEdits {
     }
 
     /**
-     * @return the config after the action, or empty if the action is not valid for the config
+     * @return the config after the action, or empty if the action is not valid for the config: an edit of another kind, or one the config refuses
      */
     public static Optional<SealConfig> apply(SealConfig config, SealAction action, Level level) {
+        if (action.kind().sealKind() != config.kind()) {
+            return Optional.empty();
+        }
+
         return switch (action.kind()) {
             case NONE -> Optional.empty();
-            case MODE -> mode(config, action.value());
-            case ITEMS_MODE -> itemsMode(config, action.value());
-            case RESPECT_DATA -> respectData(config, action.value());
-            case SET_ITEM -> setItem(config, action.index(), action.stack());
-            case SET_REFERENCE -> Optional.of(config.withAttributes(withReferenceStack(config.attributes(), action.stack())));
-            case ATTRIBUTE_MODE -> attributeMode(config, action.value());
-            case ADD_RULE -> addRule(config, action.rule(), level);
-            case REMOVE_RULE -> removeRule(config, action.index());
-            case INVERT_RULE -> invertRule(config, action.index());
-            case SET_DISPLAY -> setDisplay(config, action.stack(), level);
-            case CLEAR_RULES -> clearRules(config);
+            case ITEMS_MODE -> config instanceof ItemsSettings items ? itemsMode(items, action.value()) : Optional.empty();
+            case RESPECT_DATA -> config instanceof ItemsSettings items ? respectData(items, action.value()) : Optional.empty();
+            case SET_ITEM -> config instanceof ItemsSettings items ? setItem(items, action.index(), action.stack()) : Optional.empty();
+            case SET_REFERENCE -> config instanceof AttributeSettings attributes
+                    ? Optional.of(attributes.withAttributes(withReferenceStack(attributes.attributes(), action.stack()))) : Optional.empty();
+            case ATTRIBUTE_MODE -> config instanceof AttributeSettings attributes ? attributeMode(attributes, action.value()) : Optional.empty();
+            case ADD_RULE -> config instanceof AttributeSettings attributes ? addRule(attributes, action.rule(), level) : Optional.empty();
+            case REMOVE_RULE -> config instanceof AttributeSettings attributes ? removeRule(attributes, action.index()) : Optional.empty();
+            case INVERT_RULE -> config instanceof AttributeSettings attributes ? invertRule(attributes, action.index()) : Optional.empty();
+            case SET_DISPLAY -> config instanceof AttributeSettings attributes ? setDisplay(attributes, action.stack(), level) : Optional.empty();
+            case CLEAR_RULES -> config instanceof AttributeSettings attributes ? clearRules(attributes) : Optional.empty();
         };
     }
 
@@ -53,7 +59,7 @@ public final class SealEdits {
      * The shown item is a single item that passes the attribute settings of the seal, the same match the sorting uses. An empty stack clears it,
      * which always works. A pick needs rules to pass, since without rules there is nothing to choose by.
      */
-    private static Optional<SealConfig> setDisplay(SealConfig config, ItemStack stack, Level level) {
+    private static Optional<SealConfig> setDisplay(AttributeSettings config, ItemStack stack, Level level) {
         if (stack.isEmpty()) {
             return Optional.of(config.withShown(ItemStack.EMPTY));
         }
@@ -71,18 +77,10 @@ public final class SealEdits {
         return Optional.of(config.withShown(picked));
     }
 
-    private static Optional<SealConfig> mode(SealConfig config, int value) {
-        if (!inRange(value, SealMode.values().length)) {
-            return Optional.empty();
-        }
-
-        return Optional.of(config.withMode(SealMode.values()[value]));
-    }
-
     /**
      * Sets the Items mode to allow or deny; the value is the {@link ListFilterMode} ordinal.
      */
-    private static Optional<SealConfig> itemsMode(SealConfig config, int value) {
+    private static Optional<SealConfig> itemsMode(ItemsSettings config, int value) {
         if (!inRange(value, ListFilterMode.values().length)) {
             return Optional.empty();
         }
@@ -94,7 +92,7 @@ public final class SealEdits {
     /**
      * Sets whether Items entries match the data components of their item; the value is 1 to respect the data and 0 to ignore it.
      */
-    private static Optional<SealConfig> respectData(SealConfig config, int value) {
+    private static Optional<SealConfig> respectData(ItemsSettings config, int value) {
         if (!inRange(value, 2)) {
             return Optional.empty();
         }
@@ -107,7 +105,7 @@ public final class SealEdits {
      * Sets an entry slot to one item of the stack, or clears it if the stack is empty. Like the library's filter slots, a slot takes any item,
      * including one already in another slot.
      */
-    private static Optional<SealConfig> setItem(SealConfig config, int index, ItemStack stack) {
+    private static Optional<SealConfig> setItem(ItemsSettings config, int index, ItemStack stack) {
         if (!inRange(index, SealConfig.MAX_ENTRIES)) {
             return Optional.empty();
         }
@@ -115,15 +113,15 @@ public final class SealEdits {
         return Optional.of(config.withItems(SealConfig.withItemSlot(config.items(), index, stack)));
     }
 
-    private static ItemStack withReference(AttributeFilterState attributes, ItemStack stack) {
+    private static ItemStack withReference(ItemStack stack) {
         return stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
     }
 
     private static AttributeFilterState withReferenceStack(AttributeFilterState attributes, ItemStack stack) {
-        return new AttributeFilterState(withReference(attributes, stack), attributes.mode(), attributes.rules());
+        return new AttributeFilterState(withReference(stack), attributes.mode(), attributes.rules());
     }
 
-    private static Optional<SealConfig> attributeMode(SealConfig config, int value) {
+    private static Optional<SealConfig> attributeMode(AttributeSettings config, int value) {
         if (!inRange(value, AttributeFilterMode.values().length)) {
             return Optional.empty();
         }
@@ -136,7 +134,7 @@ public final class SealEdits {
      * A rule is kept if the library offers it for the reference item: the same attribute type and payload as one of its candidates. The
      * inverted flag is the player's choice. A rule is kept once, and at most {@link SealConfig#MAX_RULES} are kept.
      */
-    private static Optional<SealConfig> addRule(SealConfig config, Optional<AttributeRule> rule, Level level) {
+    private static Optional<SealConfig> addRule(AttributeSettings config, Optional<AttributeRule> rule, Level level) {
         AttributeFilterState attributes = config.attributes();
         ItemStack reference = attributes.referenceStack();
         if (rule.isEmpty() || reference.isEmpty() || attributes.rules().size() >= SealConfig.MAX_RULES) {
@@ -157,7 +155,7 @@ public final class SealEdits {
         return Optional.of(config.withAttributes(new AttributeFilterState(attributes.referenceStack(), attributes.mode(), rules)));
     }
 
-    private static Optional<SealConfig> removeRule(SealConfig config, int index) {
+    private static Optional<SealConfig> removeRule(AttributeSettings config, int index) {
         AttributeFilterState attributes = config.attributes();
         if (!inRange(index, attributes.rules().size())) {
             return Optional.empty();
@@ -170,9 +168,9 @@ public final class SealEdits {
 
     /**
      * Removes every rule in one edit. Without rules the display falls back to the container, and a shown item is kept dormant, see
-     * {@link SealConfig#pickedDisplay}. Clearing a seal that has no rules changes nothing.
+     * {@link AttributeSettings#pickedDisplay}. Clearing a seal that has no rules changes nothing.
      */
-    private static Optional<SealConfig> clearRules(SealConfig config) {
+    private static Optional<SealConfig> clearRules(AttributeSettings config) {
         AttributeFilterState attributes = config.attributes();
         if (attributes.rules().isEmpty()) {
             return Optional.empty();
@@ -181,7 +179,7 @@ public final class SealEdits {
         return Optional.of(config.withAttributes(new AttributeFilterState(attributes.referenceStack(), attributes.mode(), List.of())));
     }
 
-    private static Optional<SealConfig> invertRule(SealConfig config, int index) {
+    private static Optional<SealConfig> invertRule(AttributeSettings config, int index) {
         AttributeFilterState attributes = config.attributes();
         if (!inRange(index, attributes.rules().size())) {
             return Optional.empty();
