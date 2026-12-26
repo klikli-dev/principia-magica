@@ -3810,6 +3810,57 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_RESET_CLEARS_READINGS_AND_SESHTAS =
             TEST_FUNCTIONS.register("readings_reset_clears_readings_and_seshta", () -> SeshtaCommandGameTests::readingsResetClearsReadingsAndSeshtas);
 
+    // --- Production planning (pure) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STICKS_AND_TORCHES_FROM_LOGS_AND_COAL =
+            TEST_FUNCTIONS.register("production_sticks_and_torches_from_logs_and_coal", () -> ProductionPlannerGameTests::productionSticksAndTorchesFromLogsAndCoal);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STICKS_FROM_LOGS =
+            TEST_FUNCTIONS.register("production_sticks_from_logs", () -> ProductionPlannerGameTests::productionSticksFromLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_TORCH_NEEDS_THREE_LEVELS =
+            TEST_FUNCTIONS.register("production_torch_needs_three_levels", () -> ProductionPlannerGameTests::productionTorchNeedsThreeLevels);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CHEST_FROM_LOGS =
+            TEST_FUNCTIONS.register("production_chest_from_logs", () -> ProductionPlannerGameTests::productionChestFromLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_IRON_CIRCLE_BOTH_DIRECTIONS =
+            TEST_FUNCTIONS.register("production_iron_circle_both_directions", () -> ProductionPlannerGameTests::productionIronCircleBothDirections);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FIRST_RECIPE_IMPOSSIBLE_IS_SKIPPED =
+            TEST_FUNCTIONS.register("production_first_recipe_impossible_is_skipped", () -> ProductionPlannerGameTests::productionFirstRecipeImpossibleIsSkipped);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LEAST_MISSING_RECIPE_IS_REPORTED =
+            TEST_FUNCTIONS.register("production_least_missing_recipe_is_reported", () -> ProductionPlannerGameTests::productionLeastMissingRecipeIsReported);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_TAG_PLANKS_FROM_LOGS_WITH_MIXED_STOCK =
+            TEST_FUNCTIONS.register("production_tag_planks_from_logs_with_mixed_stock", () -> ProductionPlannerGameTests::productionTagPlanksFromLogsWithMixedStock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SHARED_INTERMEDIATE_IS_ONE_STEP =
+            TEST_FUNCTIONS.register("production_shared_intermediate_is_one_step", () -> ProductionPlannerGameTests::productionSharedIntermediateIsOneStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ROUNDING_LEAVES_SURPLUS =
+            TEST_FUNCTIONS.register("production_rounding_leaves_surplus", () -> ProductionPlannerGameTests::productionRoundingLeavesSurplus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_BUCKETS_NEED_REFILL_RECIPE =
+            TEST_FUNCTIONS.register("production_buckets_need_refill_recipe", () -> ProductionPlannerGameTests::productionBucketsNeedRefillRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_REMAINDERS_COUNT_AFTER_THEIR_STEP =
+            TEST_FUNCTIONS.register("production_remainders_count_after_their_step", () -> ProductionPlannerGameTests::productionRemaindersCountAfterTheirStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_REMAINDERS_REUSED_BY_LATER_STEP =
+            TEST_FUNCTIONS.register("production_remainders_reused_by_later_step", () -> ProductionPlannerGameTests::productionRemaindersReusedByLaterStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SMELTING_IS_A_STEP =
+            TEST_FUNCTIONS.register("production_smelting_is_a_step", () -> ProductionPlannerGameTests::productionSmeltingIsAStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_NOTHING_IN_STOCK_IS_MISSING =
+            TEST_FUNCTIONS.register("production_nothing_in_stock_is_missing", () -> ProductionPlannerGameTests::productionNothingInStockIsMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_NO_RECIPE_IS_MISSING =
+            TEST_FUNCTIONS.register("production_no_recipe_is_missing", () -> ProductionPlannerGameTests::productionNoRecipeIsMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HUGE_AMOUNT_IS_TOO_LARGE =
+            TEST_FUNCTIONS.register("production_huge_amount_is_too_large", () -> ProductionPlannerGameTests::productionHugeAmountIsTooLarge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORK_BOUND_IS_TOO_LARGE =
+            TEST_FUNCTIONS.register("production_work_bound_is_too_large", () -> ProductionPlannerGameTests::productionWorkBoundIsTooLarge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HUNDRED_RECIPES_WITHIN_WORK_BOUND =
+            TEST_FUNCTIONS.register("production_hundred_recipes_within_work_bound", () -> ProductionPlannerGameTests::productionHundredRecipesWithinWorkBound);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_IS_DETERMINISTIC =
+            TEST_FUNCTIONS.register("production_is_deterministic", () -> ProductionPlannerGameTests::productionIsDeterministic);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CODEC_ROUND_TRIP =
+            TEST_FUNCTIONS.register("production_codec_round_trip", () -> ProductionPlannerGameTests::productionCodecRoundTrip);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_DAMAGED_PLANS_ARE_REFUSED =
+            TEST_FUNCTIONS.register("production_damaged_plans_are_refused", () -> ProductionPlannerGameTests::productionDamagedPlansAreRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SUMMARY_MATCHES_PLAN =
+            TEST_FUNCTIONS.register("production_summary_matches_plan", () -> ProductionPlannerGameTests::productionSummaryMatchesPlan);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RANDOM_PLANS_HOLD_THEIR_RULES =
+            TEST_FUNCTIONS.register("production_random_plans_hold_their_rules", () -> ProductionPropertyGameTests::randomPlansHoldTheirRules);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -3821,7 +3872,38 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerSightTests(event);
         registerSeshtaTests(event);
         registerDeskTests(event);
+        registerProductionTests(event);
         assertEveryTestFunctionIsRegistered();
+    }
+
+    private static void registerProductionTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("production"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, PRODUCTION_STICKS_AND_TORCHES_FROM_LOGS_AND_COAL, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_STICKS_FROM_LOGS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_TORCH_NEEDS_THREE_LEVELS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CHEST_FROM_LOGS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_IRON_CIRCLE_BOTH_DIRECTIONS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_FIRST_RECIPE_IMPOSSIBLE_IS_SKIPPED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LEAST_MISSING_RECIPE_IS_REPORTED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_TAG_PLANKS_FROM_LOGS_WITH_MIXED_STOCK, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_SHARED_INTERMEDIATE_IS_ONE_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_ROUNDING_LEAVES_SURPLUS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_BUCKETS_NEED_REFILL_RECIPE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_REMAINDERS_COUNT_AFTER_THEIR_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_REMAINDERS_REUSED_BY_LATER_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_SMELTING_IS_A_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_NOTHING_IN_STOCK_IS_MISSING, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_NO_RECIPE_IS_MISSING, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_HUGE_AMOUNT_IS_TOO_LARGE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_WORK_BOUND_IS_TOO_LARGE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_HUNDRED_RECIPES_WITHIN_WORK_BOUND, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_IS_DETERMINISTIC, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CODEC_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_DAMAGED_PLANS_ARE_REFUSED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_SUMMARY_MATCHES_PLAN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RANDOM_PLANS_HOLD_THEIR_RULES, environment, structure, 200, 0);
     }
 
     /**
