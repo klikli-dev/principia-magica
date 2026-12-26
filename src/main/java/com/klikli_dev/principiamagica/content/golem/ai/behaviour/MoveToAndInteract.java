@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkReservations;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionStall;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
@@ -26,10 +27,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * Walks to a target block, then performs one interaction once the work delay has elapsed.
@@ -173,8 +173,15 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
      * @return true if the position is not blacklisted as unreachable for this golem and not reserved by another golem.
      */
     public static boolean isAvailable(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        Set<BlockPos> unreachable = golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Set.of());
-        return !unreachable.contains(pos) && !WorkReservations.isReservedByOther(level, pos, golem.getUUID());
+        return !isUnreachable(golem, pos) && !WorkReservations.isReservedByOther(level, pos, golem.getUUID());
+    }
+
+    /**
+     * @return whether the golem gave up the position and still leaves it alone
+     */
+    public static boolean isUnreachable(GolemEntity golem, BlockPos pos) {
+        Map<BlockPos, Long> until = golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Map.of());
+        return until.getOrDefault(pos, 0L) > golem.level().getGameTime();
     }
 
     /**
@@ -195,10 +202,15 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
                 .orElse(true);
     }
 
-    protected static void markUnreachable(GolemEntity golem, BlockPos pos) {
-        Set<BlockPos> unreachable = new HashSet<>(golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Set.of()));
-        unreachable.add(pos);
-        golem.getBrain().setMemoryWithExpiry(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value(), unreachable, UNREACHABLE_TICKS);
+    /**
+     * Leaves the position alone for {@link #UNREACHABLE_TICKS}. Each position has its own time.
+     */
+    public static void markUnreachable(GolemEntity golem, BlockPos pos) {
+        long now = golem.level().getGameTime();
+        Map<BlockPos, Long> until = new HashMap<>(golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Map.of()));
+        until.values().removeIf(end -> end <= now);
+        until.put(pos.immutable(), now + UNREACHABLE_TICKS);
+        golem.getBrain().setMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value(), until);
     }
 
     /**
@@ -305,6 +317,7 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     private void completeInteraction(ServerLevel level, GolemEntity golem, BlockPos pos) {
         this.clearBreakProgress(level, golem);
         golem.swingWorkArm();
+        ProductionStall.reached(golem, pos);
         this.interact(level, golem, pos);
         this.target = null;
     }
@@ -362,6 +375,10 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
      */
     private void giveUp(GolemEntity golem, BlockPos stand) {
         markUnreachable(golem, stand);
+        // No free side was left to try: the target itself is out of reach
+        if (stand.equals(this.target)) {
+            ProductionStall.failed(golem, stand);
+        }
         this.target = null;
     }
 

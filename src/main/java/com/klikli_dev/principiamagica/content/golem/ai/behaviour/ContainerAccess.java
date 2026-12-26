@@ -23,8 +23,13 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 public final class ContainerAccess {
@@ -142,6 +147,10 @@ public final class ContainerAccess {
                 if (!isStandable(level, golem, cell) || !MoveToAndInteract.isAvailable(level, golem, cell)) {
                     continue;
                 }
+                int back = golem.blockPosition().getY() - CLIMB;
+                if (cell.getY() < back && !hasWayUp(level, golem, cell, back)) {
+                    continue;
+                }
 
                 double distance = cell.distSqr(golem.blockPosition());
                 if (distance < bestDistance) {
@@ -152,6 +161,44 @@ public final class ContainerAccess {
         }
 
         return best != null ? best : container;
+    }
+
+    /**
+     * How many blocks up a golem gets with one step or jump.
+     */
+    private static final int CLIMB = 1;
+
+    /**
+     * The most cells looked at for a way up, see {@link #hasWayUp}. A space larger than this is taken to have one.
+     */
+    private static final int MAX_WAY_CELLS = 128;
+
+    /**
+     * Whether a golem that stands in the cell gets back up to the height, one block at a time: a golem drops further than it climbs, and must not walk
+     * into a pit it stays in.
+     */
+    private static boolean hasWayUp(ServerLevel level, GolemEntity golem, BlockPos from, int height) {
+        Deque<BlockPos> open = new ArrayDeque<>(List.of(from));
+        Set<BlockPos> seen = new HashSet<>(open);
+        while (!open.isEmpty()) {
+            BlockPos cell = open.poll();
+            if (cell.getY() >= height) {
+                return true;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                for (int rise = -CLIMB; rise <= CLIMB; rise++) {
+                    BlockPos next = cell.relative(side).above(rise);
+                    if (!seen.contains(next) && isStandable(level, golem, next)) {
+                        seen.add(next);
+                        open.add(next);
+                    }
+                }
+            }
+            if (seen.size() > MAX_WAY_CELLS) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

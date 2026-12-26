@@ -104,7 +104,15 @@ public final class OrderAccounting {
         /** A delivery record is complete and waits for the player to take it, at an order board or in the pickup chest. Not an error. */
         WAITING_PICKUP,
         /** A cancelled order's production gives its items back to the storage. Its row stays until they are back; storage full is said on the row. */
-        RETURNING;
+        RETURNING,
+        /** No golem that works gets to a work mat the production needs, see {@link ProductionStall}. Appended, like the three below. */
+        UNREACHABLE_MAT,
+        /** No golem that works gets to a machine the production needs. */
+        UNREACHABLE_MACHINE,
+        /** No golem that works gets to the silos of the production. */
+        UNREACHABLE_SILO,
+        /** No golem that works gets to a container the production takes from or delivers to. */
+        UNREACHABLE_CONTAINER;
 
         /**
          * The state on the wire, by its ordinal. An ordinal that is no state is rejected with a {@link DecoderException}, so a bad packet fails to decode
@@ -358,6 +366,10 @@ public final class OrderAccounting {
         // A production collects the order's raw materials from its storage, see Productions: it is collecting, or waiting when the storage lacks them
         Optional<Production> production = Productions.of(level, order.id());
         if (production.isPresent()) {
+            Optional<State> cut = ProductionStall.unreachable(level, workshop, production.get());
+            if (cut.isPresent()) {
+                return cut.get();
+            }
             if (production.get().stage() == Production.Stage.RETURNING) {
                 return State.RETURNING;
             }

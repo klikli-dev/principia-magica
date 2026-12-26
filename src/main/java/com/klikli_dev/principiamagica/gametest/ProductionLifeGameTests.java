@@ -4,6 +4,9 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import java.util.Optional;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionStall;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
@@ -148,7 +151,8 @@ public final class ProductionLifeGameTests {
     }
 
     /**
-     * A record entry whose golem never comes back is forgotten after a minute, so the storage reserves its items again.
+     * A record entry whose golem never comes back is forgotten after a minute, so the storage reserves its items again. The golem carried items of the
+     * production, so the production ends, see {@link ProductionStall}.
      */
     public static void orphanEntryIsForgottenAfterAMinute(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
@@ -162,8 +166,9 @@ public final class ProductionLifeGameTests {
         helper.assertTrue(Productions.setCarry(level, order.id(), gone, new ItemStack(Items.OAK_LOG), 1), "A golem that is gone carries a log");
 
         helper.runAfterDelay(Productions.ORPHAN_TICKS + 40, () -> {
-            helper.assertTrue(Productions.of(level, order.id()).orElseThrow().carried().isEmpty(),
-                    "The entry of a golem that never came back is forgotten");
+            Optional<Production> ended = Productions.of(level, order.id());
+            helper.assertTrue(ended.map(found -> found.stage() == Production.Stage.RETURNING && found.carried().isEmpty()).orElse(true),
+                    "The entry of a golem that never came back is forgotten and its production ends, got " + ended);
             Workshops.of(level).removeProduction(order.id());
             helper.succeed();
         });

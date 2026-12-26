@@ -143,7 +143,7 @@ public final class OrderMessages {
     public static boolean stuck(OrderAccounting.State state) {
         return switch (state) {
             case NO_GOLEM, NO_STORAGE, NO_RECIPE, NO_TARGET, NO_ACCEPTOR, UNREACHABLE, NO_ROOM, NO_MACHINE, MACHINE_STUCK, WAITING_FUEL,
-                 WAITING_INGREDIENTS -> true;
+                 WAITING_INGREDIENTS, UNREACHABLE_MAT, UNREACHABLE_MACHINE, UNREACHABLE_SILO, UNREACHABLE_CONTAINER -> true;
             default -> false;
         };
     }

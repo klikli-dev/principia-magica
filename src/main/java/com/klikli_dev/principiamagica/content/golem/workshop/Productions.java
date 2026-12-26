@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanner;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -665,12 +666,35 @@ public final class Productions {
     }
 
     /**
-     * @return the loaded silo of the production that is owned by the order and has room, the nearest to the position; empty if none has room
+     * @return the loaded silo of the production that is owned by the order and has room, the nearest to the golem that it has not given up; empty if
+     * none has room
      */
-    public static Optional<BlockPos> siloWithRoom(ServerLevel level, Production production, BlockPos from) {
+    public static Optional<BlockPos> siloWithRoom(ServerLevel level, Production production, GolemEntity golem) {
         return production.silos().stream()
                 .filter(pos -> siloHasRoom(level, production.order(), pos))
-                .min(Comparator.comparingDouble(pos -> pos.distSqr(from)));
+                .min(reachableFirst(golem));
+    }
+
+    /**
+     * The nearest position to the golem first, and the ones it gave up last, see {@link MoveToAndInteract#isUnreachable}.
+     */
+    static Comparator<BlockPos> reachableFirst(GolemEntity golem) {
+        return Comparator.<BlockPos, Boolean>comparing(pos -> MoveToAndInteract.isUnreachable(golem, pos))
+                .thenComparingDouble(pos -> pos.distSqr(golem.blockPosition()));
+    }
+
+    /**
+     * @return whether the golem gave up every silo of the production, so it can do nothing with its items
+     */
+    static boolean silosOutOfReach(GolemEntity golem, Production production) {
+        return !production.silos().isEmpty() && production.silos().stream().allMatch(pos -> MoveToAndInteract.isUnreachable(golem, pos));
+    }
+
+    /**
+     * @return the golems that claim raw items of the order now
+     */
+    static List<UUID> claimants(UUID order) {
+        return CLAIMS.entrySet().stream().filter(entry -> entry.getValue().order().equals(order)).map(Map.Entry::getKey).toList();
     }
 
     /**
@@ -956,15 +980,11 @@ public final class Productions {
     }
 
     /**
-     * How long a record entry may wait for its golem: a minute. A golem that is back within it keeps its entry; one that is not is forgotten, and its
-     * items are reserved in the storage again.
+     * How long a golem that is not loaded is waited for: a minute. A golem that is back within it keeps its claim; one that is not is lost, see
+     * {@link ProductionStall}.
      */
     public static final long ORPHAN_TICKS = 60L * TICKS_PER_SECOND;
 
-    /**
-     * The game time at which each golem of a record entry was first seen missing, see {@link #ORPHAN_TICKS}. In memory only.
-     */
-    private static final Map<UUID, Long> ORPHANS = new HashMap<>();
 
     /**
      * Releases the golem from its production: its claim is dropped and its load becomes leftovers, in the pouch, which the storage takes back. This is
@@ -991,28 +1011,6 @@ public final class Productions {
                 .orElse(false);
         if (!recorded) {
             golem.setLoad(null);
-        }
-    }
-
-    /**
-     * Forgets the record entries whose golem has been missing for {@link #ORPHAN_TICKS}: the items they carry are reserved in the storage again. An entry
-     * whose golem is back is no longer missing.
-     */
-    private static void forgetOrphans(ServerLevel level) {
-        long now = level.getGameTime();
-        for (Production production : List.copyOf(Workshops.of(level).productions())) {
-            for (Carry carry : production.carried()) {
-                if (level.getEntity(carry.golem()) != null) {
-                    ORPHANS.remove(carry.golem());
-                    continue;
-                }
-
-                long since = ORPHANS.computeIfAbsent(carry.golem(), golem -> now);
-                if (now - since >= ORPHAN_TICKS) {
-                    ORPHANS.remove(carry.golem());
-                    setCarry(level, production.order(), carry.golem(), carry.item(), 0);
-                }
-            }
         }
     }
 
@@ -1084,7 +1082,7 @@ public final class Productions {
         ASKED.clear();
         RESOLVED.clear();
         CLAIMS.clear();
-        ORPHANS.clear();
+        ProductionStall.forgetAll();
         UNMADE.clear();
     }
 
@@ -1123,7 +1121,7 @@ public final class Productions {
             if (gameTime % TICKS_PER_SECOND == 0) {
                 releaseOwnersWithoutProduction(level);
                 expireClaims(level);
-                forgetOrphans(level);
+                ProductionStall.check(level);
             }
         }
     }

@@ -4,9 +4,9 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
-import com.klikli_dev.principiamagica.content.golem.workplace.WorkReservations;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.MachineRun;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
@@ -252,7 +252,7 @@ public final class ProductionCrafts {
         return workshop.parts().stream()
                 .filter(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()) && !held.contains(part.pos()))
                 .map(WorkshopPart::pos)
-                .filter(pos -> !WorkReservations.isReservedByOther(level, pos, golem.getUUID()))
+                .filter(pos -> MoveToAndInteract.isAvailable(level, golem, pos))
                 .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
     }
 
@@ -311,6 +311,9 @@ public final class ProductionCrafts {
             }
 
             Production production = found.get();
+            if (Productions.silosOutOfReach(golem, production)) {
+                continue;
+            }
             for (int step : readySteps(production)) {
                 Step planned = production.plan().steps().get(step);
                 if (planned.machine()) {
@@ -365,7 +368,8 @@ public final class ProductionCrafts {
 
             Production production = found.get();
             ItemStack target = production.plan().target();
-            Optional<BlockPos> silo = ProductionFlow.siloHolding(level, production, target, golem.blockPosition());
+            Optional<BlockPos> silo = ProductionFlow.siloHolding(level, production, target, golem)
+                    .filter(pos -> !MoveToAndInteract.isUnreachable(golem, pos));
             if (silo.isEmpty()) {
                 continue;
             }

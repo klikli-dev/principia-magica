@@ -74,7 +74,7 @@ public class ReturnProduction extends MoveToAndInteract {
         List<StorageContainer> containers = containersOf(level, golem);
         return Productions.returningFor(level, workshop.get()).stream()
                 .flatMap(production -> silosOf(level, production).stream())
-                .filter(pos -> this.roomFor(level, golem, pos, containers))
+                .filter(pos -> !isUnreachable(golem, pos) && this.roomFor(level, golem, pos, containers))
                 .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
     }
 

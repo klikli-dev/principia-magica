@@ -469,7 +469,7 @@ public final class ProductionMachineGameTests {
         return tablet;
     }
 
-    private static List<ItemStack> smoothStoneTablets(GameTestHelper helper) {
+    static List<ItemStack> smoothStoneTablets(GameTestHelper helper) {
         return List.of(smelt(helper, "furnace", Items.COBBLESTONE, Items.STONE), smelt(helper, "furnace", Items.STONE, Items.SMOOTH_STONE));
     }
 
@@ -485,7 +485,7 @@ public final class ProductionMachineGameTests {
      * The scene of {@link ProductionHandoverGameTests#build}, with the tablets on the shelf, a chest of raw items, a chest of coal, and the machines,
      * marked with a fuel target of coal.
      */
-    private static Scene build(GameTestHelper helper, int golems, List<ItemStack> tablets, Block machine, List<BlockPos> machines, boolean marked,
+    static Scene build(GameTestHelper helper, int golems, List<ItemStack> tablets, Block machine, List<BlockPos> machines, boolean marked,
                                ItemStack... raw) {
         ServerLevel level = helper.getLevel();
         for (BlockPos pos : List.of(FURNACE_ONE, FURNACE_TWO)) {
@@ -512,7 +512,7 @@ public final class ProductionMachineGameTests {
         return built;
     }
 
-    private record Scene(GameTestHelper helper, ProductionHandoverGameTests.Scene scene) {
+    record Scene(GameTestHelper helper, ProductionHandoverGameTests.Scene scene) {
 
         ServerLevel level() {
             return this.scene.level();

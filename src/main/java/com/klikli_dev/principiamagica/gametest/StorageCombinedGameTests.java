@@ -162,7 +162,7 @@ public class StorageCombinedGameTests {
             helper.assertTrue(middleSand == 5, "The middle coffer should hold the 5 sand, it holds " + middleSand + ", intake sand "
                     + count(helper, INTAKE_POS, Items.SAND) + ", golem carries " + StorageGameTests.carried(golem, Items.SAND) + ", golem status " + golem.getStatus()
                     + ", intake cooldown " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_INTAKE_COOLDOWN.value())
-                    + ", unreachable " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(java.util.Set.of()));
+                    + ", unreachable " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(java.util.Map.of()));
             helper.assertTrue(topCobble == 10, "The top coffer should hold the 10 cobblestone, it holds " + topCobble);
             helper.assertTrue(intake == 0, "The intake should be empty, it still holds " + intake + " items");
             helper.succeed();

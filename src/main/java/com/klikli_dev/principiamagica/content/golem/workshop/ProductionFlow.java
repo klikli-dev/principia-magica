@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
@@ -22,7 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -113,11 +113,11 @@ public final class ProductionFlow {
     /**
      * @return the loaded silo of the production that holds the kind, the nearest to the position
      */
-    public static Optional<BlockPos> siloHolding(ServerLevel level, Production production, ItemStack kind, BlockPos from) {
+    public static Optional<BlockPos> siloHolding(ServerLevel level, Production production, ItemStack kind, GolemEntity golem) {
         return production.silos().stream()
                 .filter(pos -> Productions.siloAt(level, pos)
                         .map(silo -> silo.owner().equals(Optional.of(production.order())) && silo.count(kind) > 0).orElse(false))
-                .min(Comparator.comparingDouble(pos -> pos.distSqr(from)));
+                .min(Productions.reachableFirst(golem));
     }
 
     /**
@@ -174,7 +174,7 @@ public final class ProductionFlow {
                     return place;
                 }
             }
-            return Productions.siloWithRoom(level, production, golem.blockPosition());
+            return Productions.siloWithRoom(level, production, golem);
         }
 
         Optional<List<List<ItemStack>>> picks = picksOf(level, golem, production, work.step());
@@ -185,7 +185,7 @@ public final class ProductionFlow {
         List<List<ItemStack>> remaining = picks.get().subList(work.next(), work.end());
         List<Amount> missing = missingOf(golem, work, remaining);
         if (!missing.isEmpty()) {
-            return siloHolding(level, production, missing.get(0).item(), golem.blockPosition());
+            return siloHolding(level, production, missing.get(0).item(), golem);
         }
         return work.crafts() > 0 ? Optional.of(work.mat()) : Optional.empty();
     }
@@ -208,8 +208,9 @@ public final class ProductionFlow {
      * @return the place, if it takes the target now; empty otherwise
      */
     public static Optional<StorageContainer> deliverablePlaceOf(ServerLevel level, GolemEntity golem, Production production) {
-        return targetPlaceOf(level, golem, production).filter(place -> toPlayer(level, golem, production)
-                || CraftPlanning.hasRoom(place, production.plan().target()));
+        return targetPlaceOf(level, golem, production)
+                .filter(place -> !MoveToAndInteract.isUnreachable(golem, place.pos()))
+                .filter(place -> toPlayer(level, golem, production) || CraftPlanning.hasRoom(place, production.plan().target()));
     }
 
     /**

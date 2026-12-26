@@ -3970,6 +3970,20 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_machine_job_taken", () -> ProductionMachineGameTests::jobTakenWhileWorking);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_UNLOADED_SILO =
             TEST_FUNCTIONS.register("production_machine_unloaded_silo", () -> ProductionMachineGameTests::endWithUnloadedSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_WALLED_IN =
+            TEST_FUNCTIONS.register("production_stall_walled_in", () -> ProductionStallGameTests::walledInWhileCarrying);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_STAY =
+            TEST_FUNCTIONS.register("production_stall_stay", () -> ProductionStallGameTests::stayWithAMachineClaimed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_FINISHED_MACHINE =
+            TEST_FUNCTIONS.register("production_stall_finished_machine", () -> ProductionStallGameTests::finishedMachineIsNotKeptForAGolemThatCannotCome);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_MAT_WALLED =
+            TEST_FUNCTIONS.register("production_stall_mat_walled", () -> ProductionStallGameTests::walledOffMatIsNamed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_MAT_ONE =
+            TEST_FUNCTIONS.register("production_stall_mat_one", () -> ProductionStallGameTests::matUnreachableForOneGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_UNLOADED =
+            TEST_FUNCTIONS.register("production_stall_unloaded", () -> ProductionStallGameTests::unloadedWithInputs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_PIT =
+            TEST_FUNCTIONS.register("production_stall_pit", () -> ProductionStallGameTests::noStandingSpotWithoutAWayBack);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SHARED_PLANKS =
             TEST_FUNCTIONS.register("production_recipe_shared_planks", () -> ProductionRecipeGameTests::sharedPlanksMakeThePickaxeAndSurplusReturns);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_CAKE_BUCKETS =
@@ -4423,6 +4437,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_MACHINE_RANDOM_9, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_MACHINE_JOB_TAKEN, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_MACHINE_UNLOADED_SILO, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_STALL_WALLED_IN, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_STAY, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_FINISHED_MACHINE, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_MAT_WALLED, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_MAT_ONE, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_UNLOADED, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_PIT, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RECIPE_SHARED_PLANKS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_CAKE_BUCKETS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_STOCK_INTERMEDIATE, environment, structure, 3100, 0);

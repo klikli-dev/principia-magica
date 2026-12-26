@@ -95,7 +95,7 @@ public class CollectMachine extends MoveToAndInteract {
         }
 
         Optional<BlockPos> target = workshop.get().parts().stream()
-                .filter(part -> part.machine().isPresent() && level.isLoaded(part.pos()))
+                .filter(part -> part.machine().isPresent() && level.isLoaded(part.pos()) && !isUnreachable(golem, part.pos()))
                 .filter(part -> !MachineBatches.reservedByOther(level, GlobalPos.of(level.dimension(), part.pos()), golem.getUUID()))
                 .filter(part -> due(level, workshop.get(), part.pos(), part.machine().get(), partial))
                 .map(WorkshopPart::pos)
@@ -183,6 +183,15 @@ public class CollectMachine extends MoveToAndInteract {
         if (emptied.results() + emptied.others() == 0 && golem.getPouch().isFull()) {
             golem.reportBlocker(GolemStatus.NO_ROOM);
         }
+    }
+
+    /**
+     * The machine is reserved for a golem on its way only.
+     */
+    @Override
+    protected void stop(ServerLevel level, GolemEntity golem, long timestamp) {
+        super.stop(level, golem, timestamp);
+        MachineBatches.releaseReservations(golem.getUUID());
     }
 
     /**

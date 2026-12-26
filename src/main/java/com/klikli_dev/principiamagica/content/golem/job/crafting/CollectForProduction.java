@@ -65,7 +65,7 @@ public class CollectForProduction extends MoveToAndInteract {
         ProductionLoad load = golem.getLoad();
         if (load != null) {
             return collectingOf(level, load.order())
-                    .flatMap(production -> Productions.siloWithRoom(level, production, golem.blockPosition()));
+                    .flatMap(production -> Productions.siloWithRoom(level, production, golem));
         }
 
         if (golem.getCraftRun() != null || !golem.getPouch().isEmpty() || !Productions.hasAnyProduction(level)
@@ -94,7 +94,8 @@ public class CollectForProduction extends MoveToAndInteract {
      * @return the container of the claim, if one was made
      */
     private static Optional<BlockPos> claimIn(ServerLevel level, GolemEntity golem, Production production) {
-        Optional<BlockPos> silo = Productions.siloWithRoom(level, production, golem.blockPosition());
+        Optional<BlockPos> silo = Productions.siloWithRoom(level, production, golem)
+                .filter(pos -> !isUnreachable(golem, pos));
         if (silo.isEmpty()) {
             return Optional.empty();
         }

@@ -1388,6 +1388,14 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.order.crafting", "The golems craft the steps of the production.");
         this.add("message.principiamagica.workshop.order.crafting_of", "The golems have made %s of %s crafts.");
         this.add("message.principiamagica.workshop.order.waiting_mat", "Waiting for a free work mat.");
+        this.add("gui.principiamagica.workshop.board.orders.short.unreachable_mat", "Mat blocked");
+        this.add("gui.principiamagica.workshop.board.orders.short.unreachable_machine", "Machine blocked");
+        this.add("gui.principiamagica.workshop.board.orders.short.unreachable_silo", "Silo blocked");
+        this.add("gui.principiamagica.workshop.board.orders.short.unreachable_container", "Chest blocked");
+        this.add("message.principiamagica.workshop.order.unreachable_mat", "No golem can reach the work mat.");
+        this.add("message.principiamagica.workshop.order.unreachable_machine", "No golem can reach the machine.");
+        this.add("message.principiamagica.workshop.order.unreachable_silo", "No golem can reach the silo.");
+        this.add("message.principiamagica.workshop.order.unreachable_container", "No golem can reach the container.");
         this.add("gui.principiamagica.workshop.board.orders.short.returning", "Returning %s");
         this.add("gui.principiamagica.workshop.board.orders.short.returning_full", "Returning %s, storage is full");
         this.add("gui.principiamagica.workshop.board.orders.short.on_the_way", "On the way");

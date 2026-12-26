@@ -16,7 +16,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 public class MemoryModuleTypeRegistry {
@@ -27,7 +26,7 @@ public class MemoryModuleTypeRegistry {
 
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<List<BlockPos>>> WORK_CANDIDATES = MEMORY_MODULE_TYPES.register("work_candidates", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<BlockPos>> WORK_TARGET = MEMORY_MODULE_TYPES.register("work_target", () -> new MemoryModuleType<>(Optional.empty()));
-    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Set<BlockPos>>> UNREACHABLE_TARGETS = MEMORY_MODULE_TYPES.register("unreachable_targets", () -> new MemoryModuleType<>(Optional.empty()));
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Map<BlockPos, Long>>> UNREACHABLE_TARGETS = MEMORY_MODULE_TYPES.register("unreachable_targets", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> RESTOCK_COOLDOWN = MEMORY_MODULE_TYPES.register("restock_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> DEPOSIT_COOLDOWN = MEMORY_MODULE_TYPES.register("deposit_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> PICKUP_COOLDOWN = MEMORY_MODULE_TYPES.register("pickup_cooldown", () -> new MemoryModuleType<>(Optional.empty()));

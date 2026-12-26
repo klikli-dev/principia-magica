@@ -27,6 +27,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionFlow;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionStall;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
@@ -617,7 +618,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             if (this.level() instanceof ServerLevel level) {
                 ProductionFlow.loseWork(level, this);
             }
-        } else if (this.pickedUp && this.level() instanceof ServerLevel level) {
+        } else if (this.level() instanceof ServerLevel) {
+            ProductionStall.unloading(this);
+        }
+        if (!permanent && this.pickedUp && this.level() instanceof ServerLevel level) {
             // A picked up golem keeps its membership, and its run goes with it into the golem item. Its claim is keyed by this id, so it is released here.
             this.sharedStorage().ifPresent(storage -> SharedStorages.of(level).clearClaim(storage, this.getUUID()));
         }

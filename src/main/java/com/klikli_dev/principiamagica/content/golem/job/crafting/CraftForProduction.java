@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionFlow;
@@ -179,6 +180,17 @@ public class CraftForProduction extends MoveToAndInteract {
                 .map(work -> work.crafts() > 0 && work.mat().equals(target))
                 .orElse(false);
         return mat ? CraftPlanning.CRAFT_TICKS : this.baseWorkTicks();
+    }
+
+    /**
+     * A finished machine is reserved for a golem on its way only: one that gave up, or was told to do something else, holds none.
+     */
+    @Override
+    protected void stop(ServerLevel level, GolemEntity golem, long timestamp) {
+        super.stop(level, golem, timestamp);
+        if (!ProductionCrafts.working(level, golem.getUUID())) {
+            MachineBatches.releaseReservations(golem.getUUID());
+        }
     }
 
     /**

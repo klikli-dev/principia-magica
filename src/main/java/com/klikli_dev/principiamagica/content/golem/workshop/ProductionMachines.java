@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
@@ -74,7 +75,9 @@ public final class ProductionMachines {
             return Optional.empty();
         }
 
-        List<BlockPos> free = MachineBatches.freeMachines(level, workshop, recipe.get(), golem.getUUID());
+        List<BlockPos> free = MachineBatches.freeMachines(level, workshop, recipe.get(), golem.getUUID()).stream()
+                .filter(pos -> !MoveToAndInteract.isUnreachable(golem, pos))
+                .toList();
         Optional<BlockPos> machine = free.stream().min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
         if (machine.isEmpty()) {
             return Optional.empty();
@@ -336,7 +339,7 @@ public final class ProductionMachines {
                 continue;
             }
             for (MachineRun run : production.running()) {
-                if (collectable(level, golem, production, run)
+                if (!MoveToAndInteract.isUnreachable(golem, run.machine()) && collectable(level, golem, production, run)
                         && found.map(pos -> run.machine().distSqr(golem.blockPosition()) < pos.distSqr(golem.blockPosition())).orElse(true)) {
                     found = Optional.of(run.machine());
                 }

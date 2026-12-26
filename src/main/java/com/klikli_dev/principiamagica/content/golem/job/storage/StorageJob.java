@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.job.storage;
 
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
@@ -137,14 +138,13 @@ public final class StorageJob implements GolemJob {
      * that the walk fell back to is blacklisted, so this does not fire while the golem is still walking to a side of it.
      */
     private static boolean hasUnreachableContainer(ServerLevel level, GolemEntity golem, Workplace workplace) {
-        Set<BlockPos> unreachable = golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Set.of());
-        if (unreachable.isEmpty()) {
+        if (golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).isEmpty()) {
             return false;
         }
 
         return Stream.of(StorageRank.INTAKE, StorageRank.SORTED, StorageRank.CATCH_ALL)
                 .flatMap(rank -> StorageItems.containers(level, workplace, rank).stream())
-                .filter(container -> unreachable.contains(container.pos()))
+                .filter(container -> MoveToAndInteract.isUnreachable(golem, container.pos()))
                 .anyMatch(container -> hasItems(container.handler()));
     }
 
