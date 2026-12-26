@@ -448,37 +448,71 @@ public final class Productions {
     public static final int TICKS_PER_SECOND = 20;
 
     /**
-     * A plan asked for an order: the second it was asked in, the storage revision it saw, and what it said.
+     * The longest a refused answer is kept when nothing it depends on has changed. The contents of a storage do not bump its revision, so an answer that
+     * depends on them (MISSING) expires by time: a few seconds.
      */
-    private record Asked(long second, long revision, Result result) {
+    public static final int ASK_KEPT_TICKS = 3 * TICKS_PER_SECOND;
+
+    /**
+     * A plan asked for an order: the tick it was asked at, what the answer depended on (see {@link #askState}), and what it said.
+     */
+    private record Asked(long tick, AskState state, Result result) {
     }
 
     /**
-     * The last answer of each order that did not start; see {@link #ask}. Kept in memory: a restart asks again.
+     * What a refused answer depends on: the storage's revision (its links and members), the workshop's parts and settings, and its productions (the
+     * places, the silos and their owners). Changes of the storage's contents, the claims and the recipes are not in it: they expire by time.
+     */
+    private record AskState(long revision, List<WorkshopPart> parts, WorkshopSettings settings, List<Production> productions) {
+    }
+
+    /**
+     * The last answer of each order that did not start; see {@link #ask}. Kept in memory and cleared with the server, see {@link #forgetAll}.
      */
     private static final Map<UUID, Asked> ASKED = new HashMap<>();
 
     /**
-     * Asks whether the order can be started, as {@link #tryStart} does, but at most once per second per order: within the second the last answer is
-     * kept, and a refused answer is kept until the storage changes. A started production is not asked again.
+     * @return what the answer of a plan for the workshop depends on, see {@link AskState}
+     */
+    private static AskState askState(ServerLevel level, Workshop workshop) {
+        long revision = workshop.storage().map(storage -> SharedStorages.of(level).revision(storage)).orElse(-1L);
+        return new AskState(revision, workshop.parts(), workshop.settings(), Workshops.of(level).productions());
+    }
+
+    /**
+     * Asks whether the order can be started, as {@link #tryStart} does, but planning at most once a second per order. A refused answer is kept for a
+     * second. After that it is asked again at once when what it depends on has changed (see {@link AskState}), and at the latest after
+     * {@link #ASK_KEPT_TICKS}. A started production is not asked again.
      *
      * @return the answer, see {@link Result}
      */
     public static Result ask(ServerLevel level, Workshop workshop, Order order) {
-        long second = level.getGameTime() / TICKS_PER_SECOND;
-        long revision = workshop.storage().map(storage -> SharedStorages.of(level).revision(storage)).orElse(-1L);
+        long now = level.getGameTime();
+        AskState state = askState(level, workshop);
         Asked asked = ASKED.get(order.id());
-        if (asked != null && (asked.second() == second || asked.revision() == revision)) {
-            return asked.result();
+        if (asked != null) {
+            long age = now - asked.tick();
+            boolean planned = age < TICKS_PER_SECOND;
+            boolean unchanged = asked.state().equals(state) && age < ASK_KEPT_TICKS;
+            if (planned || unchanged) {
+                return asked.result();
+            }
         }
 
         Result result = tryStart(level, workshop, order);
         if (result.start() == Start.STARTED) {
             ASKED.remove(order.id());
         } else {
-            ASKED.put(order.id(), new Asked(second, revision, result));
+            ASKED.put(order.id(), new Asked(now, state, result));
         }
         return result;
+    }
+
+    /**
+     * Forgets the answers kept for the orders, when the server stops: a server that starts again asks again. See {@link #ask}.
+     */
+    public static void forgetAll() {
+        ASKED.clear();
     }
 
     /**

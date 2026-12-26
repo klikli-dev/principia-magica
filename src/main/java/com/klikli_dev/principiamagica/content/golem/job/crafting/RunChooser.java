@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -475,6 +476,7 @@ public final class RunChooser {
         GOLEMS.clear();
         WORKSHOPS.clear();
         MachineBatches.forgetAll();
+        Productions.forgetAll();
     }
 
     /**

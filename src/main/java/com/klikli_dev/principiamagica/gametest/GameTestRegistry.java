@@ -3963,6 +3963,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_fault_places_level", () -> ProductionFaultGameTests::placesAreTheDesksOfTheWorkshopsLevel);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_RESERVATION_DIMENSION =
             TEST_FUNCTIONS.register("production_fault_reservation_dimension", () -> ProductionFaultGameTests::reservationIsOnlyForTheStoragesDimension);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_NO_PLACE =
+            TEST_FUNCTIONS.register("production_fault_ask_no_place", () -> ProductionFaultGameTests::noPlaceIsAskedAgainAfterTheProductionEnds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_MISSING =
+            TEST_FUNCTIONS.register("production_fault_ask_missing", () -> ProductionFaultGameTests::missingIsAskedAgainWhenTheItemsArrive);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_NO_PARTS =
+            TEST_FUNCTIONS.register("production_fault_ask_no_parts", () -> ProductionFaultGameTests::noPartsIsAskedAgainAfterTheSiloIsLinked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_NO_SILO_SPACE =
+            TEST_FUNCTIONS.register("production_fault_ask_no_silo_space", () -> ProductionFaultGameTests::noSiloSpaceIsAskedAgainAfterTheOwnerEnds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_BUSY =
+            TEST_FUNCTIONS.register("production_fault_ask_busy", () -> ProductionFaultGameTests::busyIsAskedAgainAfterTheClaimEnds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_CAP =
+            TEST_FUNCTIONS.register("production_fault_ask_cap", () -> ProductionFaultGameTests::changesAreSeenAtMostOncePerSecond);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
@@ -4177,6 +4189,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_FAULT_OTHER_DIMENSION, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_FAULT_PLACES_LEVEL, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_FAULT_RESERVATION_DIMENSION, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_NO_PLACE, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_MISSING, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_NO_PARTS, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_NO_SILO_SPACE, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_BUSY, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_CAP, environment, structure, 200, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }
