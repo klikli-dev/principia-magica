@@ -365,6 +365,7 @@ public final class RunChooser {
      */
     private static Scan scan(ServerLevel level, GolemEntity golem, Workplace workplace, GolemState state) {
         state.scans++;
+        WorkshopBoards.boardWorkshopOf(level, golem).ifPresent(workshop -> askOrders(level, workshop));
         List<Slot> slots = slots(level, golem, workplace);
         if (slots.isEmpty()) {
             endPass(state);
@@ -443,6 +444,21 @@ public final class RunChooser {
         state.cursor = (start + looked) % size;
         state.examined = examined;
         return new Scan(new Outcome(Optional.empty(), Optional.ofNullable(best), false), looked, size);
+    }
+
+    /**
+     * Asks each open order of the workshop whether its production can start, see {@link Productions#ask}. The golems' scans do this, so a production
+     * starts by itself, at the scans' rhythm and within their budget. Does nothing where productions are off for the workshop.
+     */
+    private static void askOrders(ServerLevel level, Workshop workshop) {
+        if (!Productions.enabledFor(workshop.id())) {
+            return;
+        }
+        for (Order order : workshop.orders()) {
+            if (!order.finished()) {
+                Productions.ask(level, workshop, order);
+            }
+        }
     }
 
     /**

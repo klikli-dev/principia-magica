@@ -3983,6 +3983,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_fault_index_once", () -> ProductionFaultGameTests::reservationIndexesTheStorageOnce);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_EXACT_COMPONENTS =
             TEST_FUNCTIONS.register("production_fault_exact_components", () -> ProductionFaultGameTests::reservationUsesTheExactComponents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_STARTS_ON_SCAN =
+            TEST_FUNCTIONS.register("production_collect_starts_on_scan", () -> ProductionCollectGameTests::productionStartsByItselfOnTheScan);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_NAMED_STACK =
             TEST_FUNCTIONS.register("production_fault_named_stack", () -> ProductionFaultGameTests::namedStackIsNotThePlainOne);
 
@@ -4210,6 +4212,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_FAULT_EXACT_COMPONENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_FAULT_NAMED_STACK, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_FAULT_INDEX_ONCE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_COLLECT_STARTS_ON_SCAN, environment, structure, 200, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }
