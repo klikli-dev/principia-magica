@@ -22,6 +22,7 @@ import mezz.jei.api.recipe.advanced.IRecipeButtonControllerFactory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.GlobalPos;
@@ -33,7 +34,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * The order board's button on a recipe, shown as a plus. It is there only while a bound portable board is held. Pressing it opens the held board on
+ * The order board's button on a recipe, shown as a plus. It is there while a bound portable board is held, and while a board's screen is open or its recipe
+ * view is. Pressing it opens the held board, or shows the open board on
  * the recipe's result, see {@link ClientOrderBoard#request}, and never orders: the player sets the amount and presses the order button. Disabled, with
  * the reason as its tooltip, only when the held board's last snapshot says the workshop cannot make the result; see {@link OrderBoardButtonGate}.
  * <p>
@@ -74,9 +76,10 @@ public final class OrderBoardRecipeButton implements IIconButtonController {
      * What the button shows now: whether a bound board is held, and whether the held board's own snapshot refuses the result.
      */
     private OrderBoardButtonGate.Shown shown() {
-        // The board's own screen is open: the button shows for the board it shows, as for a held board
-        if (Minecraft.getInstance().screen instanceof OrderBoardScreen screen) {
-            return this.shownFor(screen.board());
+        // The board's own screen is open, or the recipe view it was opened from: the button shows for the board it shows, as for a held board
+        Optional<OrderBoardScreen> board = boardScreen();
+        if (board.isPresent()) {
+            return this.shownFor(board.get().board());
         }
 
         LocalPlayer player = Minecraft.getInstance().player;
@@ -87,6 +90,22 @@ public final class OrderBoardRecipeButton implements IIconButtonController {
 
         BoardBinding binding = player.getItemInHand(hand.get()).get(DataComponentRegistry.ORDER_BOARD_BINDING.get());
         return this.shownFor(binding.board());
+    }
+
+    /**
+     * @return the open board screen, or the board screen JEI's recipe view was opened from: a recipe view replaces the board's screen, and JEI keeps
+     *         the screen it came from as its parent
+     */
+    private static Optional<OrderBoardScreen> boardScreen() {
+        Screen screen = Minecraft.getInstance().screen;
+        if (screen instanceof OrderBoardScreen board) {
+            return Optional.of(board);
+        }
+
+        return PrincipiaMagicaJeiPlugin.runtime()
+                .flatMap(runtime -> runtime.getRecipesGui().getParentScreen())
+                .filter(OrderBoardScreen.class::isInstance)
+                .map(OrderBoardScreen.class::cast);
     }
 
     /**
@@ -120,9 +139,15 @@ public final class OrderBoardRecipeButton implements IIconButtonController {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof OrderBoardScreen) {
-            // The board's screen is open: the pick goes to its page, and nothing is used, so nothing is ordered
-            ClientOrderBoard.request(this.result);
+        Optional<OrderBoardScreen> board = boardScreen();
+        if (board.isPresent()) {
+            // The board's screen is open, or its recipe view is: the recipe view gives the screen back to the board, and the pick goes to its page.
+            // Nothing is used, so nothing is ordered. The board has the snapshot already, and no new one comes for a reopened screen, so the pick is
+            // applied now rather than with a snapshot.
+            if (minecraft.screen != board.get()) {
+                minecraft.setScreen(board.get());
+            }
+            board.get().pickFromJei(this.result);
             return true;
         }
 

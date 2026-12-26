@@ -57,6 +57,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -65,6 +66,9 @@ import java.util.Optional;
 
 @JeiPlugin
 public class PrincipiaMagicaJeiPlugin implements IModPlugin {
+
+    /** The runtime JEI gave the plugin, while JEI runs: see {@link #runtime()}. */
+    private static @Nullable IJeiRuntime jeiRuntimeHolder;
 
     @Override
     public Identifier getPluginUid() {
@@ -171,9 +175,22 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
      */
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        jeiRuntimeHolder = jeiRuntime;
         var recipes = jeiRuntime.getRecipeManager();
         recipes.hideRecipes(RecipeTypes.SMELTING, inactiveKernelCooking(RecipeType.SMELTING));
         recipes.hideRecipes(RecipeTypes.BLASTING, inactiveKernelCooking(RecipeType.BLASTING));
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        jeiRuntimeHolder = null;
+    }
+
+    /**
+     * @return the JEI runtime while JEI runs, so a recipe button can ask JEI's recipe view for the screen it was opened from
+     */
+    public static Optional<IJeiRuntime> runtime() {
+        return Optional.ofNullable(jeiRuntimeHolder);
     }
 
     /**
