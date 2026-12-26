@@ -154,6 +154,36 @@ public final class Productions {
     }
 
     /**
+     * The linked containers of a storage, in the order of its links, resolved once per tick and revision of the storage: a reservation of many containers
+     * and kinds in one tick indexes the storage once. The counts are read live, so a change of the contents is seen at once; only the containers
+     * themselves are kept for the tick.
+     */
+    private record Resolved(long tick, long revision, List<StorageContainer> containers) {
+    }
+
+    /**
+     * The containers of each storage, resolved for the tick, see {@link #linkedContainers}. Cleared with the server, see {@link #forgetAll}.
+     */
+    private static final Map<UUID, Resolved> RESOLVED = new HashMap<>();
+
+    /**
+     * @return the linked containers of the storage in the order of its links, see {@link Resolved}: built with a {@link StorageIndex} once per tick
+     */
+    static List<StorageContainer> linkedContainers(ServerLevel level, UUID storage) {
+        long tick = level.getGameTime();
+        long revision = SharedStorages.of(level).revision(storage);
+        Resolved resolved = RESOLVED.get(storage);
+        if (resolved != null && resolved.tick() == tick && resolved.revision() == revision) {
+            return resolved.containers();
+        }
+
+        List<ContainerLink> links = SharedStorages.of(level).links(storage).orElse(List.of());
+        List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+        RESOLVED.put(storage, new Resolved(tick, revision, containers));
+        return containers;
+    }
+
+    /**
      * How many of the kind the container holds are reserved for the collecting productions of its storage. The storage's outstanding amount of the kind
      * is charged to its containers in the order of its links: each takes what it holds, up to what is left. Players can still take the items; only the
      * golems' availability (see {@link CraftPlanning#takeable} and {@link CraftPlanning#surplus}) is reduced by this amount.
@@ -172,8 +202,7 @@ public final class Productions {
         }
 
         for (UUID storage : collecting.stream().map(Production::storage).distinct().toList()) {
-            List<ContainerLink> links = SharedStorages.of(level).links(storage).orElse(List.of());
-            List<StorageContainer> ordered = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+            List<StorageContainer> ordered = linkedContainers(level, storage);
             if (ordered.stream().noneMatch(found -> found.key().equals(container.key()))) {
                 continue;
             }
@@ -531,6 +560,7 @@ public final class Productions {
      */
     public static void forgetAll() {
         ASKED.clear();
+        RESOLVED.clear();
     }
 
     /**
