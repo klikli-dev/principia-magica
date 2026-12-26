@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanner;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
@@ -13,9 +14,12 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Carry;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLimits;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlanner;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloContents;
 import net.minecraft.core.BlockPos;
@@ -328,8 +332,9 @@ public final class Productions {
     /**
      * Asks whether the order can be made as a production now, and starts it when it can. The checks run in this order, and the first that fails is the
      * result: the feature is on for the workshop; the order has no production yet; the workshop has a loaded silo, a loaded work mat, a live storage and a
-     * loaded golem to plan with; a place is free; crafting in one step does not cover the whole free amount; the order has no claims or batches running;
-     * the depth-{@link #DEPTH} plan is complete; and the silos have the plan's space, chosen by {@link #chooseSilos}.
+     * loaded golem to plan with; a place is free; no golem covers the whole free amount by crafting in one step; the order has no claims or batches running;
+     * the depth-{@link #DEPTH} plan from the
+     * tablets of all golems and shelves (see {@link WorkshopProductions#methodsOf(ServerLevel, Workshop)}) is complete; and the silos have the plan's space, chosen by {@link #chooseSilos}.
      * <p>
      * A start changes the silos (owned by the order) and saves the production, collecting. Nothing else changes.
      *
@@ -353,8 +358,7 @@ public final class Productions {
         List<BlockPos> silos = loadedSilos(level, workshop);
         boolean mat = workshop.parts().stream().anyMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()));
         List<GolemEntity> golems = OrderAccounting.craftingGolems(level, workshop);
-        Optional<Workplace> place = golems.isEmpty() ? Optional.empty() : golems.get(0).getWorkplace(level);
-        if (storage.isEmpty() || silos.isEmpty() || !mat || place.isEmpty()) {
+        if (storage.isEmpty() || silos.isEmpty() || !mat || golems.isEmpty()) {
             return Result.of(Start.NO_PARTS);
         }
 
@@ -362,9 +366,11 @@ public final class Productions {
             return Result.of(Start.NO_PLACE);
         }
 
-        GolemEntity golem = golems.get(0);
+        // What the storage gives: a production collects from it only, so no golem's pouch is stock
+        List<ContainerLink> links = SharedStorages.of(level).links(storage.get()).orElse(List.of());
+        List<ItemStack> stock = CraftPlanner.pool(new StorageIndex(level, Workplace.EMPTY.withLinks(links)).surplus(), order.result());
         plans++;
-        if (planFor(level, golem, place.get(), order.result(), order.remaining(), 1).outcome() == ProductionPlan.Outcome.COMPLETE) {
+        if (coveredInOneStep(level, golems, stock, order)) {
             return Result.of(Start.NOT_NEEDED);
         }
 
@@ -373,7 +379,7 @@ public final class Productions {
             return Result.of(Start.BUSY);
         }
 
-        ProductionPlan plan = planFor(level, golem, place.get(), order.result(), order.remaining(), DEPTH);
+        ProductionPlan plan = planFor(stock, WorkshopProductions.methodsOf(level, workshop), order, DEPTH);
         if (plan.outcome() == ProductionPlan.Outcome.MISSING) {
             return Result.of(Start.MISSING);
         }
@@ -476,10 +482,26 @@ public final class Productions {
     }
 
     /**
-     * Plans the amount of the target for the golem, see {@link #tryStart}.
+     * Plans what is left of the order from the stock with the methods, see {@link #tryStart}.
      */
-    private static ProductionPlan planFor(ServerLevel level, GolemEntity golem, Workplace place, ItemStack target, int amount, int depth) {
-        return WorkshopProductions.plan(level, golem, place, target, amount, depth).plan();
+    private static ProductionPlan planFor(List<ItemStack> stock, List<Method> methods, Order order, int depth) {
+        return ProductionPlanner.plan(stock, methods, order.result(), order.remaining(), depth, ProductionLimits.DEFAULT_WORK).plan();
+    }
+
+    /**
+     * @return whether one of the golems makes all that is left of the order in one step, from its own tablet and the shelves. Golems with the same
+     * recipes are asked once
+     */
+    private static boolean coveredInOneStep(ServerLevel level, List<GolemEntity> golems, List<ItemStack> stock, Order order) {
+        Set<List<String>> asked = new HashSet<>();
+        for (GolemEntity golem : golems) {
+            List<Method> methods = WorkshopProductions.methodsOf(level, golem);
+            if (asked.add(methods.stream().map(Method::id).toList())
+                    && planFor(stock, methods, order, 1).outcome() == ProductionPlan.Outcome.COMPLETE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1037,6 +1059,7 @@ public final class Productions {
         RESOLVED.clear();
         CLAIMS.clear();
         ORPHANS.clear();
+        UNMADE.clear();
     }
 
     /**
@@ -1113,10 +1136,39 @@ public final class Productions {
             data.putProduction(current);
         }
         boolean gone = workshop.isEmpty() || workshop.get().order(current.order()).isEmpty();
-        if (gone) {
+        if (gone || unmadeTooLong(level, workshop.get(), current)) {
             end(level, current.order());
         }
         finishReturn(level, current.order());
+    }
+
+    /**
+     * The game time since which each crafting production has had a ready step that nothing in its workshop makes. In memory only.
+     */
+    private static final Map<UUID, Long> UNMADE = new HashMap<>();
+
+    /**
+     * Whether a step of the production is ready and has had no recipe in the workshop for {@link #ORPHAN_TICKS}: the tablet it was planned with is gone,
+     * so the production would wait for good. An asleep workshop may hold the tablet where it is not loaded, so its productions wait. So does a
+     * production a golem works on: the golem ends it itself, see CraftForProduction. The wait is as long as for a lost golem, since the golems of a
+     * world that just loaded may not be there yet.
+     */
+    private static boolean unmadeTooLong(ServerLevel level, Workshop workshop, Production production) {
+        boolean unmade = production.stage() == Production.Stage.CRAFTING && production.working().isEmpty()
+                && ProductionCrafts.readySteps(production).stream()
+                .anyMatch(step -> WorkshopProductions.picksOf(level, workshop, production.plan().steps().get(step)).isEmpty())
+                && !WorkshopSleep.asleep(level, workshop);
+        if (!unmade) {
+            UNMADE.remove(production.order());
+            return false;
+        }
+        long now = level.getGameTime();
+        long since = UNMADE.computeIfAbsent(production.order(), found -> now);
+        if (now - since < ORPHAN_TICKS) {
+            return false;
+        }
+        UNMADE.remove(production.order());
+        return true;
     }
 
     /**

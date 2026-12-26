@@ -16,14 +16,24 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Cell;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLimits;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlanner;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 
 /**
@@ -47,7 +57,32 @@ public final class WorkshopProductions {
     }
 
     /**
-     * Plans the amount of the target for a golem from its workshop, with the default work bound, see {@link ProductionLimits#DEFAULT_WORK}.
+     * A golem's own tablet as written: what the union of the workshop is made of, see {@link #methodsOf(ServerLevel, Workshop)}.
+     */
+    private record GolemTablet(UUID golem, WorkshopRecipe recipe) {
+    }
+
+    /**
+     * What the methods of a workshop depend on: the golems' tablets by golem, the shelves' tablets, and for each machine recipe among them whether a
+     * machine is marked for it.
+     */
+    private record Inputs(List<GolemTablet> golems, List<WorkshopRecipes.ShelfTablet> shelves, List<Boolean> marked) {
+    }
+
+    /**
+     * The methods of a workshop as last built, with the picks searched so far for the steps made with them.
+     */
+    private record Known(Inputs inputs, Map<String, Method> methods, Map<Step, Optional<List<List<ItemStack>>>> picks) {
+    }
+
+    /**
+     * The methods of each workshop. A working golem asks for them on every tick, so they are built anew only when their {@link Inputs} change.
+     */
+    private static final Map<UUID, Known> KNOWN = new HashMap<>();
+
+    /**
+     * Plans the amount of the target for a golem from what it crafts in one step, its own tablet and the workshop's shelves, with the default work
+     * bound, see {@link ProductionLimits#DEFAULT_WORK}. The stock is the golem's pool.
      *
      * @param level     the level of the golem
      * @param golem     the golem whose pouch, tablet and workshop are used
@@ -63,21 +98,99 @@ public final class WorkshopProductions {
     }
 
     /**
-     * The method the golem's workshop makes a recipe by, found by its name: the name of a step, see {@link #methodsOf}. Empty if the golem has no
-     * usable source with that name now, so a golem only crafts a step it can resolve itself.
+     * The methods the workshop can plan a production with: the tablets of all its loaded crafting golems and of its loaded shelves. A recipe of the
+     * same name is listed once. The order is the planner's priority: with the tablets of one golem at most, that golem's tablet and then the shelves,
+     * as the golem crafts in one step; with tablets on several golems, the shelves first and then the golems by their ids.
      */
-    public static Optional<Method> methodNamed(ServerLevel level, GolemEntity golem, String name) {
-        return methodsOf(level, golem).stream().filter(method -> method.id().equals(name)).findFirst();
+    public static List<Method> methodsOf(ServerLevel level, Workshop workshop) {
+        return List.copyOf(known(level, workshop).methods().values());
     }
 
     /**
-     * The methods the golem can plan with, in the order of its recipe sources. A method's name is the result's id and where its recipe comes from: the
-     * shelf's position, or "own" for the golem's own tablet. The name does not depend on the golem, so two golems name a recipe the same way.
+     * The method of the workshop with the name of a step, see {@link #methodsOf(ServerLevel, Workshop)}. Empty if no tablet of the workshop holds the
+     * step's recipe now, so no golem can make the step.
+     */
+    public static Optional<Method> methodNamed(ServerLevel level, Workshop workshop, String name) {
+        return Optional.ofNullable(known(level, workshop).methods().get(name));
+    }
+
+    /**
+     * @return the picks of every craft of the step, see {@link ProductionCrafts#crafts}, from the workshop's method of the step; empty if the workshop
+     * has no such method now. The search is made once for each step and method.
+     */
+    static Optional<List<List<ItemStack>>> picksOf(ServerLevel level, Workshop workshop, Step step) {
+        Known known = known(level, workshop);
+        Method method = known.methods().get(step.recipe());
+        return method == null ? Optional.empty() : known.picks().computeIfAbsent(step, found -> ProductionCrafts.crafts(method, step));
+    }
+
+    /**
+     * Forgets the methods of all workshops: the recipes changed, or the server stopped.
+     */
+    static void forgetAll() {
+        KNOWN.clear();
+    }
+
+    private static Known known(ServerLevel level, Workshop workshop) {
+        List<GolemTablet> golems = new ArrayList<>();
+        for (GolemEntity golem : OrderAccounting.craftingGolems(level, workshop)) {
+            WorkshopRecipes.writtenOn(golem).ifPresent(recipe -> golems.add(new GolemTablet(golem.getUUID(), recipe)));
+        }
+        golems.sort(Comparator.comparing(GolemTablet::golem));
+        List<WorkshopRecipes.ShelfTablet> shelves = WorkshopRecipes.shelfTablets(level, workshop);
+        List<Boolean> marked = new ArrayList<>();
+        for (GolemTablet golem : golems) {
+            addMarked(level, workshop, golem.recipe(), marked);
+        }
+        for (WorkshopRecipes.ShelfTablet shelf : shelves) {
+            addMarked(level, workshop, shelf.recipe(), marked);
+        }
+
+        Inputs inputs = new Inputs(golems, shelves, marked);
+        Known known = KNOWN.get(workshop.id());
+        if (known != null && known.inputs().equals(inputs)) {
+            return known;
+        }
+
+        List<WorkshopRecipes.Source> own = new ArrayList<>();
+        for (GolemTablet golem : golems) {
+            WorkshopRecipes.resolvedOf(level, golem.recipe()).ifPresent(recipe -> own.add(new WorkshopRecipes.Source(recipe, Optional.empty())));
+        }
+        List<WorkshopRecipes.Source> sources = new ArrayList<>();
+        for (WorkshopRecipes.ShelfTablet shelf : shelves) {
+            sources.add(new WorkshopRecipes.Source(shelf.recipe(), Optional.of(shelf.shelf())));
+        }
+        sources.addAll(golems.size() > 1 ? sources.size() : 0, own);
+
+        Map<String, Method> methods = new LinkedHashMap<>();
+        for (Method method : methodsFrom(level, Optional.of(workshop), sources)) {
+            methods.putIfAbsent(method.id(), method);
+        }
+        known = new Known(inputs, methods, new HashMap<>());
+        KNOWN.put(workshop.id(), known);
+        return known;
+    }
+
+    private static void addMarked(ServerLevel level, Workshop workshop, WorkshopRecipe recipe, List<Boolean> marked) {
+        if (recipe instanceof MachineRecipe machine) {
+            marked.add(MachineBatches.markedFor(level, workshop, machine).isPresent());
+        }
+    }
+
+    /**
+     * The methods one golem makes things with in one step, in the order of its recipe sources, see {@link WorkshopRecipes#sourcesFor}. A method's name
+     * is the same for every golem and for the workshop's union, see {@link #nameOf}.
      */
     public static List<Method> methodsOf(ServerLevel level, GolemEntity golem) {
-        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        return methodsFrom(level, WorkshopBoards.boardWorkshopOf(level, golem), WorkshopRecipes.sourcesFor(level, golem));
+    }
+
+    /**
+     * The methods of the usable sources, in their order.
+     */
+    private static List<Method> methodsFrom(ServerLevel level, Optional<Workshop> workshop, List<WorkshopRecipes.Source> sources) {
         List<Usable> usable = new ArrayList<>();
-        for (WorkshopRecipes.Source source : WorkshopRecipes.sourcesFor(level, golem)) {
+        for (WorkshopRecipes.Source source : sources) {
             usableOf(level, workshop, source).ifPresent(usable::add);
         }
 
@@ -94,6 +207,21 @@ public final class WorkshopProductions {
     }
 
     /**
+     * The name of a recipe, saved with the steps that use it: the result's id, where the tablet is (the shelf's position, or "own" for a golem's), and
+     * a digest of the recipe itself. Two tablets with the same result are two names, and golems with the same tablet share one. The saved form of a
+     * recipe lists its keys in order, so the digest is the same after a restart.
+     */
+    private static String nameOf(ServerLevel level, WorkshopRecipes.Source source) {
+        DynamicOps<Tag> ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        DataResult<Tag> saved = source.recipe() instanceof MachineRecipe machine
+                ? MachineRecipe.CODEC.encodeStart(ops, machine)
+                : TabletRecipe.CODEC.encodeStart(ops, (TabletRecipe) source.recipe());
+        String where = source.shelf().map(shelf -> Long.toString(shelf.asLong())).orElse("own");
+        String suffix = "#" + where + "/" + Integer.toHexString(saved.getOrThrow().toString().hashCode());
+        String result = BuiltInRegistries.ITEM.getKey(source.recipe().result().getItem()).toString();
+        return result.substring(0, Math.min(result.length(), ProductionLimits.MAX_ID - suffix.length())) + suffix;
+    }
+    /**
      * The usable form of one recipe source: empty if the source is not usable now, a machine recipe without a marked machine, or a recipe whose
      * ingredients no longer resolve.
      */
@@ -109,9 +237,7 @@ public final class WorkshopProductions {
             return Optional.empty();
         }
 
-        String where = source.shelf().map(shelf -> Long.toString(shelf.asLong())).orElse("own");
-        String name = BuiltInRegistries.ITEM.getKey(recipe.result().getItem()) + "#" + where;
-        return Optional.of(new Usable(recipe, machine, ingredients.get(), name));
+        return Optional.of(new Usable(recipe, machine, ingredients.get(), nameOf(level, source)));
     }
 
     /**

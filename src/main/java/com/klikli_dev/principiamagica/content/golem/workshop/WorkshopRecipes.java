@@ -133,7 +133,7 @@ public final class WorkshopRecipes {
      * @return the recipe as it is usable now: a crafting recipe with its key and its result, empty if its pattern does not resolve any more. A machine
      * recipe is usable as it is written, see {@link MachineRecipes#problem}.
      */
-    private static Optional<WorkshopRecipe> resolvedOf(ServerLevel level, WorkshopRecipe recipe) {
+    static Optional<WorkshopRecipe> resolvedOf(ServerLevel level, WorkshopRecipe recipe) {
         if (recipe instanceof TabletRecipe tablet) {
             return TabletRecipes.stillResolves(level, tablet)
                     .map(resolved -> new TabletRecipe(tablet.pattern(), Optional.of(resolved.key()), resolved.result()));
@@ -156,18 +156,7 @@ public final class WorkshopRecipes {
      */
     public static List<Source> sourcesFor(ServerLevel level, GolemEntity golem) {
         List<Source> sources = new ArrayList<>();
-        ItemStack tablet = golem.getTablet();
-        Optional<MachineRecipe> machine = RecipeTabletItem.machineOf(tablet);
-        if (machine.isPresent()) {
-            if (MachineRecipes.problem(machine.get()).isEmpty()) {
-                sources.add(new Source(machine.get(), Optional.empty()));
-            }
-        } else {
-            TabletRecipe own = RecipeTabletItem.recipeOf(tablet);
-            if (!own.isBlankPattern()) {
-                resolvedOf(level, own).ifPresent(resolved -> sources.add(new Source(resolved, Optional.empty())));
-            }
-        }
+        writtenOn(golem).flatMap(written -> resolvedOf(level, written)).ifPresent(own -> sources.add(new Source(own, Optional.empty())));
 
         WorkshopBoards.boardWorkshopOf(level, golem).ifPresent(workshop -> {
             for (ShelfTablet shelf : shelfTablets(level, workshop)) {
@@ -175,6 +164,19 @@ public final class WorkshopRecipes {
             }
         });
         return List.copyOf(sources);
+    }
+
+    /**
+     * @return the recipe written on the golem's own tablet: a valid machine recipe, or a pattern, which may not resolve now, see {@link #resolvedOf}
+     */
+    static Optional<WorkshopRecipe> writtenOn(GolemEntity golem) {
+        ItemStack tablet = golem.getTablet();
+        Optional<MachineRecipe> machine = RecipeTabletItem.machineOf(tablet);
+        if (machine.isPresent()) {
+            return MachineRecipes.problem(machine.get()).isEmpty() ? Optional.of(machine.get()) : Optional.empty();
+        }
+        TabletRecipe own = RecipeTabletItem.recipeOf(tablet);
+        return own.isBlankPattern() ? Optional.empty() : Optional.of(own);
     }
 
     /**
@@ -216,6 +218,7 @@ public final class WorkshopRecipes {
      */
     public static void invalidateAll() {
         CACHE.clear();
+        WorkshopProductions.forgetAll();
     }
 
     /**

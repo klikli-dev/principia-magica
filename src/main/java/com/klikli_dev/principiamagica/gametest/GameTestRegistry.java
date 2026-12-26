@@ -3918,6 +3918,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_craft_mat_taken_away", () -> ProductionCraftFlowGameTests::matTakenAwayThenPlacedAgain);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_FULL_PLACE_AND_SILO =
             TEST_FUNCTIONS.register("production_craft_full_place_and_silo", () -> ProductionCraftFlowGameTests::fullPlaceAndSiloEndTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_OTHER_TABLET =
+            TEST_FUNCTIONS.register("production_union_other_tablet", () -> ProductionUnionGameTests::anotherGolemsTabletIsCraftedFrom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_ONE_STEP =
+            TEST_FUNCTIONS.register("production_union_one_step", () -> ProductionUnionGameTests::anyGolemCoversOneStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_TABLET_GONE =
+            TEST_FUNCTIONS.register("production_union_tablet_gone", () -> ProductionUnionGameTests::tabletGoneEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_LARGE_STEP =
+            TEST_FUNCTIONS.register("production_union_large_step", () -> ProductionUnionGameTests::largeStepGetsItsPicks);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SHARED_PLANKS =
             TEST_FUNCTIONS.register("production_recipe_shared_planks", () -> ProductionRecipeGameTests::sharedPlanksMakeThePickaxeAndSurplusReturns);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_CAKE_BUCKETS =
@@ -4345,6 +4353,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_CRAFT_TWO_MATS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_MAT_TAKEN_AWAY, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_FULL_PLACE_AND_SILO, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_UNION_OTHER_TABLET, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_UNION_ONE_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_UNION_TABLET_GONE, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_UNION_LARGE_STEP, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_RECIPE_SHARED_PLANKS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_CAKE_BUCKETS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_STOCK_INTERMEDIATE, environment, structure, 3100, 0);

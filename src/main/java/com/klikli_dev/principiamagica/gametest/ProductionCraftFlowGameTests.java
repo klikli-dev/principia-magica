@@ -60,7 +60,7 @@ public final class ProductionCraftFlowGameTests {
      * Starts the order and checks the ledger on every tick until the end of the scene. Like {@link ProductionHandoverGameTests#start}, with the crafting
      * end.
      */
-    private static Map<Item, Integer> startCrafting(GameTestHelper helper, ProductionHandoverGameTests.Scene scene, Order order) {
+    static Map<Item, Integer> startCrafting(GameTestHelper helper, ProductionHandoverGameTests.Scene scene, Order order) {
         Workshops.of(scene.level()).update(scene.workshop(), workshop -> workshop.withOrders(List.of(order)));
         Map<Item, Integer> start = ProductionLedger.start(helper, scene.golems(), scene.players(), scene.workshop(), List.of(Items.OAK_LOG));
         helper.assertTrue(Productions.tryStart(scene.level(), Workshops.of(scene.level()).get(scene.workshop()).orElseThrow(), order).start()
@@ -447,7 +447,7 @@ public final class ProductionCraftFlowGameTests {
     /**
      * Counts the items of the kind in the chest of the scene.
      */
-    private static int chestCount(GameTestHelper helper, BlockPos pos, Item item) {
+    static int chestCount(GameTestHelper helper, BlockPos pos, Item item) {
         BlockEntity entity = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
         return entity instanceof Container container ? container.countItem(item) : 0;
     }

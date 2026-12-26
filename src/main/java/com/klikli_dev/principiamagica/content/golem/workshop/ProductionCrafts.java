@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -58,89 +59,84 @@ public final class ProductionCrafts {
             return Optional.empty();
         }
 
-        Search search = new Search(method, step);
-        if (search.craft(0)) {
-            return Optional.of(List.copyOf(search.crafted));
+        return search(method, step);
+    }
+
+    /**
+     * Depth-first search for the picks of the crafts: the consumes are the kinds left, each craft takes one kind for each cell, and the method's check
+     * must pass for each craft. Kinds are tried in the order of the step's consumes. A loop, not a recursion: a step has thousands of picks.
+     */
+    private static Optional<List<List<ItemStack>>> search(Method method, Step step) {
+        int cells = method.cells().size();
+        int total = step.crafts() * cells;
+        List<ItemStack> kinds = new ArrayList<>();
+        int[] left = new int[step.consumes().size()];
+        for (int index = 0; index < left.length; index++) {
+            kinds.add(step.consumes().get(index).item().copyWithCount(1));
+            left[index] = step.consumes().get(index).count();
+        }
+
+        int[] choice = new int[total];
+        Arrays.fill(choice, -1);
+        // The budget grows with the step: a step that needs no step back takes one try for each pick
+        long budget = SEARCH_BUDGET + 2L * total;
+        int position = 0;
+        while (position >= 0) {
+            if (position == total) {
+                if (Arrays.stream(left).allMatch(count -> count == 0)) {
+                    return Optional.of(picksFrom(kinds, choice, cells));
+                }
+                position--;
+                continue;
+            }
+
+            int from = choice[position] + 1;
+            if (choice[position] >= 0) {
+                left[choice[position]]++;
+                choice[position] = -1;
+            }
+            int cell = position % cells;
+            for (int index = from; index < kinds.size(); index++) {
+                if (left[index] == 0 || !method.cells().get(cell).accepts().test(kinds.get(index))) {
+                    continue;
+                }
+                if (budget-- <= 0) {
+                    return Optional.empty();
+                }
+                choice[position] = index;
+                if (cell == cells - 1) {
+                    Optional<List<ItemStack>> outputs = method.crafting().apply(craftAt(kinds, choice, position - cell, cells));
+                    if (outputs.isEmpty() || outputs.get().isEmpty()) {
+                        choice[position] = -1;
+                        continue;
+                    }
+                }
+                left[index]--;
+                break;
+            }
+            position += choice[position] < 0 ? -1 : 1;
         }
         return Optional.empty();
     }
 
     /**
-     * Depth-first search for the picks of the crafts: the consumes are the kinds left, each craft takes one kind for each cell, and the method's check
-     * must pass for each craft. Kinds are tried in the order of the step's consumes.
+     * @return the picks of the craft that starts at the position, a stack of one per cell
      */
-    private static final class Search {
-        private final Method method;
-        private final List<ItemStack> kinds = new ArrayList<>();
-        private final int[] left;
-        private final int crafts;
-        private final List<List<ItemStack>> crafted = new ArrayList<>();
-        private int budget = SEARCH_BUDGET;
-
-        Search(Method method, Step step) {
-            this.method = method;
-            this.crafts = step.crafts();
-            this.left = new int[step.consumes().size()];
-            for (int index = 0; index < step.consumes().size(); index++) {
-                Amount consumed = step.consumes().get(index);
-                this.kinds.add(consumed.item().copyWithCount(1));
-                this.left[index] = consumed.count();
-            }
+    private static List<ItemStack> craftAt(List<ItemStack> kinds, int[] choice, int start, int cells) {
+        List<ItemStack> picks = new ArrayList<>(cells);
+        for (int cell = 0; cell < cells; cell++) {
+            picks.add(kinds.get(choice[start + cell]).copy());
         }
-
-        /**
-         * @return whether the crafts from number {@code craft} on can take what is left, and the consumes are all taken
-         */
-        boolean craft(int craft) {
-            if (craft == this.crafts) {
-                for (int count : this.left) {
-                    if (count != 0) {
-                        return false;
-                    }
-                }
-                return true;
-            }
-            return this.cell(craft, 0, new ItemStack[this.method.cells().size()]);
-        }
-
-        private boolean cell(int craft, int cell, ItemStack[] picks) {
-            if (this.budget-- <= 0) {
-                return false;
-            }
-
-            if (cell == picks.length) {
-                Optional<List<ItemStack>> outputs = this.method.crafting().apply(List.of(picks));
-                if (outputs.isEmpty() || outputs.get().isEmpty()) {
-                    return false;
-                }
-                this.crafted.add(List.of(picks));
-                if (this.craft(craft + 1)) {
-                    return true;
-                }
-                this.crafted.remove(this.crafted.size() - 1);
-                return false;
-            }
-
-            for (int index = 0; index < this.kinds.size(); index++) {
-                ItemStack kind = this.kinds.get(index);
-                if (this.left[index] == 0 || !this.method.cells().get(cell).accepts().test(kind)) {
-                    continue;
-                }
-                this.left[index]--;
-                picks[cell] = kind.copy();
-                if (this.cell(craft, cell + 1, picks)) {
-                    return true;
-                }
-                this.left[index]++;
-                if (this.budget <= 0) {
-                    return false;
-                }
-            }
-            picks[cell] = ItemStack.EMPTY;
-            return false;
-        }
+        return picks;
     }
 
+    private static List<List<ItemStack>> picksFrom(List<ItemStack> kinds, int[] choice, int cells) {
+        List<List<ItemStack>> crafts = new ArrayList<>();
+        for (int start = 0; start < choice.length; start += cells) {
+            crafts.add(List.copyOf(craftAt(kinds, choice, start, cells)));
+        }
+        return List.copyOf(crafts);
+    }
     /**
      * @return whether the craft of the step is held by a work of the production, or is finished
      */
@@ -285,11 +281,7 @@ public final class ProductionCrafts {
             Production production = found.get();
             for (int step : readySteps(production)) {
                 Step planned = production.plan().steps().get(step);
-                Optional<Method> method = WorkshopProductions.methodNamed(level, golem, planned.recipe());
-                if (method.isEmpty()) {
-                    continue;
-                }
-                Optional<List<List<ItemStack>>> picks = crafts(method.get(), planned);
+                Optional<List<List<ItemStack>>> picks = WorkshopProductions.picksOf(level, workshop, planned);
                 int start = freeCraft(production, step);
                 if (picks.isEmpty() || start < 0) {
                     continue;

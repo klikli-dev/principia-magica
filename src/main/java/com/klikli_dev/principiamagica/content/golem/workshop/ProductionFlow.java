@@ -55,9 +55,8 @@ public final class ProductionFlow {
      * @return the picks of every craft of the step, see {@link ProductionCrafts#crafts}, from the method the golem's workshop makes the step by
      */
     public static Optional<List<List<ItemStack>>> picksOf(ServerLevel level, GolemEntity golem, Production production, int step) {
-        Step planned = production.plan().steps().get(step);
-        Optional<Method> method = WorkshopProductions.methodNamed(level, golem, planned.recipe());
-        return method.isEmpty() ? Optional.empty() : ProductionCrafts.crafts(method.get(), planned);
+        return WorkshopBoards.boardWorkshopOf(level, golem)
+                .flatMap(workshop -> WorkshopProductions.picksOf(level, workshop, production.plan().steps().get(step)));
     }
 
     /**
@@ -377,7 +376,8 @@ public final class ProductionFlow {
         }
 
         Work work = found.get();
-        Optional<Method> method = WorkshopProductions.methodNamed(level, golem, production.plan().steps().get(work.step()).recipe());
+        Optional<Method> method = WorkshopBoards.boardWorkshopOf(level, golem)
+                .flatMap(workshop -> WorkshopProductions.methodNamed(level, workshop, production.plan().steps().get(work.step()).recipe()));
         Optional<List<List<ItemStack>>> picks = picksOf(level, golem, production, work.step());
         if (method.isEmpty() || picks.isEmpty()) {
             Productions.end(level, production.order());
