@@ -215,7 +215,7 @@ public final class BoardSnapshots {
                         : new OrderRow.Progress(Productions.collectedTotal(found), Productions.neededTotal(found)));
             }
             rows.add(new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(), known.state(), missing, order.toPlayer(),
-                    progress));
+                    progress, false));
         }
         // A cancelled order has left the board, but its returning production keeps a row until its items are back in the storage. Its progress is the
         // items still to return, and the items the storage has no room for.
@@ -227,7 +227,7 @@ public final class BoardSnapshots {
             }
             OrderRow.Progress returning = new OrderRow.Progress(Productions.siloedTotal(level, production), Productions.heldUnstoredOf(level, production));
             rows.add(new OrderRow(production.order(), production.plan().target(), production.plan().amount(), 0, Optional.empty(),
-                    OrderAccounting.State.RETURNING, List.of(), false, Optional.of(returning)));
+                    OrderAccounting.State.RETURNING, List.of(), false, Optional.of(returning), true));
         }
         return List.copyOf(rows);
     }

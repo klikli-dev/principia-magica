@@ -246,13 +246,14 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param target    the order's delivery place, if it has one
      * @param state     what the order is doing
      * @param missing   the ingredients that are missing, each as a stack of the missing count
+     * @param cancelled whether the order is cancelled and the row only shows its items on their way back: there is no order to act on
      */
     public record OrderRow(UUID id, ItemStack result, int amount, int delivered, Optional<BlockPos> target, OrderAccounting.State state,
-                           List<ItemStack> missing, boolean toPlayer, Optional<Progress> progress) {
+                           List<ItemStack> missing, boolean toPlayer, Optional<Progress> progress, boolean cancelled) {
         private static final StreamCodec<RegistryFriendlyByteBuf, List<ItemStack>> MISSING = ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list());
 
         /**
-         * The row is written field by field: the composite codec takes at most eight fields, and a row has nine. The fields are written in the order
+         * The row is written field by field: the composite codec takes at most eight fields, and a row has ten. The fields are written in the order
          * of the record.
          */
         public static final StreamCodec<RegistryFriendlyByteBuf, OrderRow> STREAM_CODEC = StreamCodec.of(OrderRow::write, OrderRow::read);
@@ -267,6 +268,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
             MISSING.encode(buf, row.missing());
             ByteBufCodecs.BOOL.encode(buf, row.toPlayer());
             ByteBufCodecs.optional(Progress.STREAM_CODEC).encode(buf, row.progress());
+            ByteBufCodecs.BOOL.encode(buf, row.cancelled());
         }
 
         private static OrderRow read(RegistryFriendlyByteBuf buf) {
@@ -279,7 +281,8 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
             List<ItemStack> missing = MISSING.decode(buf);
             boolean toPlayer = ByteBufCodecs.BOOL.decode(buf);
             Optional<Progress> progress = ByteBufCodecs.optional(Progress.STREAM_CODEC).decode(buf);
-            return new OrderRow(id, result, amount, delivered, target, state, missing, toPlayer, progress);
+            boolean cancelled = ByteBufCodecs.BOOL.decode(buf);
+            return new OrderRow(id, result, amount, delivered, target, state, missing, toPlayer, progress, cancelled);
         }
 
         /**
@@ -406,7 +409,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
 
         List<OrderRow> finished = workshop.finished().stream().limit(MAX_FINISHED)
                 .map(order -> new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(),
-                        OrderAccounting.State.FINISHED, List.of(), order.toPlayer(), Optional.empty()))
+                        OrderAccounting.State.FINISHED, List.of(), order.toPlayer(), Optional.empty(), false))
                 .toList();
 
         List<CraftRow> craftables;

@@ -109,7 +109,8 @@ final class OrdersPage extends BoardPage {
                     Component.translatable("gui.principiamagica.workshop.board.orders.mark.player.tooltip"));
         }
 
-        if (open) {
+        // A cancelled order's row has no order behind it: its buttons would do nothing
+        if (open && !order.cancelled()) {
             OrderBoardLayout.Box cancel = OrderBoardLayout.orderCancel(width);
             this.iconButton(cancel.x(), y + cancel.y(), "icon_cancel", Component.translatable("gui.principiamagica.workshop.board.orders.cancel"),
                     true, () -> this.screen.send(WorkshopAction.cancelOrder(order.id())));

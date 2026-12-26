@@ -49,6 +49,7 @@ public final class ProductionOrderRowGameTests {
         OrderRow row = rowOf(helper, scene.level(), scene.id(), order.id());
         helper.assertTrue(row != null, "A cancelled order keeps its row while its production returns");
         helper.assertTrue(row.state() == OrderAccounting.State.RETURNING, "The row says returning, got " + row.state());
+        helper.assertTrue(row.cancelled(), "The row says its order is cancelled, so the board offers no buttons for it");
         helper.assertTrue(row.progress().isPresent() && row.progress().get().collected() == 1 && row.progress().get().needed() == 0,
                 "The row counts the one item to return, got " + row.progress());
 
@@ -65,6 +66,7 @@ public final class ProductionOrderRowGameTests {
         helper.assertTrue(rows.size() == 2, "A new order is a second row next to the returning one, got " + rows.size());
         helper.assertTrue(rows.stream().anyMatch(each -> each.id().equals(order.id()) && each.state() == OrderAccounting.State.RETURNING),
                 "The returning row is still there");
+        helper.assertTrue(rows.stream().anyMatch(each -> each.id().equals(reorder.id()) && !each.cancelled()), "The new order's row is not cancelled");
         helper.succeed();
     }
 
