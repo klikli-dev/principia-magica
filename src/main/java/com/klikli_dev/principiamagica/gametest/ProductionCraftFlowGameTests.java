@@ -170,7 +170,11 @@ public final class ProductionCraftFlowGameTests {
         helper.runAfterDelay(CANCEL, () -> ProductionHandoverGameTests.saveAndLoad(helper, scene.level(), scene.workshop()));
         // Each work the loaded productions hold belongs to a golem of the scene: nothing is left hanging over the load
         helper.runAfterDelay(END - 1, () -> {
+            // Saved data is shared by every scene of the run: only the productions of this scene's workshop are its own
             for (Production production : Workshops.of(scene.level()).productions()) {
+                if (!production.workshop().equals(scene.workshop())) {
+                    continue;
+                }
                 for (Work work : production.working()) {
                     helper.assertTrue(scene.golems().stream().anyMatch(golem -> golem.getUUID().equals(work.golem())),
                             "A work after the load belongs to a golem of the scene, got " + work);
@@ -283,7 +287,8 @@ public final class ProductionCraftFlowGameTests {
         helper.runAfterDelay(END - 1, () -> {
             helper.assertTrue(together[0] > 0, "Two golems craft at two mats at once, got " + Productions.of(level, order.id()).map(Production::working)
                     .orElse(List.of()) + " on the last tick");
-            helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order got its chest, got " + chestCount(helper, TARGET, Items.CHEST));
+            helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order got its chest, got " + chestCount(helper, TARGET, Items.CHEST)
+                    + ", the production " + Productions.of(level, order.id()));
             helper.succeed();
         });
     }
