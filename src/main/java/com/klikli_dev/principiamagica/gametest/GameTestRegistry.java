@@ -4012,6 +4012,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_end_cancel_at_250", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 250));
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_SILO_BROKEN =
             TEST_FUNCTIONS.register("production_end_silo_broken", () -> ProductionEndingGameTests::siloBrokenWhileCollectingEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_SILO_BREAK_DROPS_CLAIM =
+            TEST_FUNCTIONS.register("production_end_silo_break_drops_claim", () -> ProductionEndingGameTests::siloBreakDropsTheClaim);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_STORAGE_FULL =
             TEST_FUNCTIONS.register("production_end_storage_full", () -> ProductionEndingGameTests::storageFullKeepsTheSiloUntilRoom);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_ORDER_AGAIN =
@@ -4291,6 +4293,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_END_CANCEL_AT_200, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_CANCEL_AT_250, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_SILO_BROKEN, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_SILO_BREAK_DROPS_CLAIM, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_END_STORAGE_FULL, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_ORDER_AGAIN, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_GOLEM_KILLED, environment, structure, 1400, 0);

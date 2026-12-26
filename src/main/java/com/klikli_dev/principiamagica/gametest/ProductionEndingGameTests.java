@@ -118,6 +118,27 @@ public final class ProductionEndingGameTests {
     }
 
     /**
+     * A golem claims a log of a collecting production, and its silo breaks: the production returns, so the claim goes with the silo, at once.
+     */
+    public static void siloBreakDropsTheClaim(GameTestHelper helper) {
+        ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkMat(helper, scene);
+        ServerLevel level = scene.level();
+        Order order = scene.order(new ItemStack(Items.CHEST), 1);
+        Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
+        GolemEntity golem = scene.golem();
+        helper.assertTrue(Productions.claim(level, golem.getUUID(), order.id(), new ItemStack(Items.OAK_LOG), 1, helper.absolutePos(CHEST_POS),
+                helper.absolutePos(SILO_POS)), "The golem claims a log");
+        helper.setBlock(SILO_POS, Blocks.AIR);
+        helper.assertTrue(Productions.of(level, order.id()).isEmpty(), "The production ends once its silo is gone, got " + Productions.of(level, order.id()));
+        helper.assertTrue(Productions.claimOf(golem.getUUID()).isEmpty(), "The claim is gone once the production returns, got " + Productions.claimOf(golem.getUUID()));
+        ProductionCollectGameTests.cleanUp(level, scene.id(), order.id());
+        helper.succeed();
+    }
+
+    /**
      * Storage full: the chest has no room for the logs, so the silo keeps them. Once the chest has room, the golem returns them.
      */
     public static void storageFullKeepsTheSiloUntilRoom(GameTestHelper helper) {

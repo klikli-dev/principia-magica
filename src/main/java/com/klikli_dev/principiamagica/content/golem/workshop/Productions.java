@@ -852,6 +852,13 @@ public final class Productions {
     }
 
     /**
+     * Drops the claims of the order: a production that stops collecting takes no more items, so its golems give up what they were to take.
+     */
+    private static void dropClaimsOf(UUID order) {
+        CLAIMS.values().removeIf(claim -> claim.order().equals(order));
+    }
+
+    /**
      * Drops the claims that expired without progress, see {@link #CLAIM_TICKS}.
      */
     public static void expireClaims(ServerLevel level) {
@@ -1053,6 +1060,7 @@ public final class Productions {
         if (lost && production.stage() != Production.Stage.RETURNING) {
             current = production.withStage(Production.Stage.RETURNING);
             data.putProduction(current);
+            dropClaimsOf(production.order());
         }
         if (production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty())) {
             current = withoutSilos(level, current, pos -> siloAt(level, pos).isEmpty());
@@ -1108,6 +1116,7 @@ public final class Productions {
             Production current = withoutSilos(level, production, gone -> gone.equals(pos) || siloAt(level, gone).isEmpty())
                     .withStage(Production.Stage.RETURNING);
             data.putProduction(current);
+            dropClaimsOf(current.order());
             finishReturn(level, current.order());
         }
     }
@@ -1286,7 +1295,7 @@ public final class Productions {
 
         Production production = found.get();
         // A production that ends takes its claims with it: nothing is to be taken for it any more
-        CLAIMS.values().removeIf(claim -> claim.order().equals(order));
+        dropClaimsOf(order);
         if (!production.collected().isEmpty() || holdsItems(level, production)) {
             data.putProduction(production.withStage(Production.Stage.RETURNING));
             return;
