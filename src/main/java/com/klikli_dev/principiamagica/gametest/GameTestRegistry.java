@@ -4115,6 +4115,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             runs.add(TEST_FUNCTIONS.register("production_random_" + String.format("%02d", seed),
                     () -> (Consumer<GameTestHelper>) helper -> ProductionRandomGameTests.run(helper, value)));
         }
+        // The same seeds with the golems crafting: the ledger and the settled checks hold with the crafts in the counts
+        for (int seed = 0; seed < ProductionRandomGameTests.CRAFT_RUNS; seed++) {
+            long value = seed;
+            runs.add(TEST_FUNCTIONS.register("production_random_craft_" + String.format("%02d", seed),
+                    () -> (Consumer<GameTestHelper>) helper -> ProductionRandomGameTests.runCrafting(helper, value)));
+        }
         return runs;
     }
 

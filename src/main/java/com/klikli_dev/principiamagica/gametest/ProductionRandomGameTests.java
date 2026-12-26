@@ -35,6 +35,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -72,6 +73,9 @@ public final class ProductionRandomGameTests {
     /** How many seeds run, one gametest each. */
     public static final int RUNS = 30;
 
+    /** The seeds that also run with crafting: the same scenes, with the golems making their productions' steps. */
+    public static final int CRAFT_RUNS = 12;
+
     /** The last tick a disturbance may begin on, and the ticks after it the disturbances' own ends take. */
     private static final int EVENTS_END = 900;
     /** The tick the run finishes on; the checks run on every tick before it. */
@@ -94,7 +98,15 @@ public final class ProductionRandomGameTests {
      * Runs one seed: a scene from the seed, the disturbances at the seed's ticks, the ledger on every tick, and the settled checks at the end.
      */
     public static void run(GameTestHelper helper, long seed) {
-        new Run(helper, seed).play();
+        new Run(helper, seed, false).play();
+    }
+
+    /**
+     * Runs one seed like {@link #run}, with the golems crafting the steps of their productions: each craft takes its inputs out of the silos, is made at
+     * the mat and puts its results back.
+     */
+    public static void runCrafting(GameTestHelper helper, long seed) {
+        new Run(helper, seed, true).play();
     }
 
     /**
@@ -110,6 +122,8 @@ public final class ProductionRandomGameTests {
 
         private final GameTestHelper helper;
         private final long seed;
+        /** Whether the golems craft the steps of their productions in this run. */
+        private final boolean crafting;
         private final Random random;
         private final ServerLevel level;
         /** The last disturbances, for a failure message. */
@@ -120,6 +134,8 @@ public final class ProductionRandomGameTests {
         private final List<BlockPos> chests = new ArrayList<>();
         private final List<BlockPos> silos = new ArrayList<>();
         private final List<Order> orders = new ArrayList<>();
+        /** The ids of all orders the run placed, cancelled ones too, in placing order. */
+        private final List<UUID> everOrders = new ArrayList<>();
         private final Map<BlockPos, Integer> strays = new HashMap<>();
         /** The stages the productions of the run were seen in, for the log: a run that never reaches a stage shows it. */
         private final Set<Production.Stage> stages = new HashSet<>();
@@ -128,9 +144,13 @@ public final class ProductionRandomGameTests {
         private BlockPos board;
         private UUID workshop;
         private int startLogs;
+        /** Where the logs were at the last count, for the failure message. */
+        private String parts = "";
+        private int lastLogs = -1;
         private int golemCount;
 
-        Run(GameTestHelper helper, long seed) {
+        Run(GameTestHelper helper, long seed, boolean crafting) {
+            this.crafting = crafting;
             this.helper = helper;
             this.seed = seed;
             this.random = new Random(seed);
@@ -187,6 +207,9 @@ public final class ProductionRandomGameTests {
             this.board = this.helper.absolutePos(BOARD);
             this.workshop = WorkshopBoards.at(this.level, this.board).orElseThrow().id();
             Productions.enableFor(this.workshop);
+            if (this.crafting) {
+                Productions.enableCraftingFor(this.workshop);
+            }
             this.golems.add(first);
             for (int index = 1; index < this.golemCount; index++) {
                 this.golems.add(this.connectedGolem(index));
@@ -242,7 +265,9 @@ public final class ProductionRandomGameTests {
         }
 
         private Order newOrder() {
-            return new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L);
+            Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L);
+            this.everOrders.add(order.id());
+            return order;
         }
 
         /**
@@ -310,6 +335,11 @@ public final class ProductionRandomGameTests {
                 return;
             }
             this.note(tick, "kill golem " + index);
+            // A death drops the pouch on the ground, as the game does: kill itself drops nothing, so the stacks are dropped here first
+            for (ItemStack stack : golem.getPouch().stacks()) {
+                this.level.addFreshEntity(new ItemEntity(this.level, golem.getX(), golem.getY(), golem.getZ(), stack.copy()));
+            }
+            golem.getPouch().clear();
             golem.kill(this.level);
             this.helper.runAfterDelay(tick + 40, () -> {
                 if (this.golems.get(index).isRemoved() && !this.parked.containsKey(index)) {
@@ -482,8 +512,15 @@ public final class ProductionRandomGameTests {
                 this.stages.add(production.stage());
             }
             int now = this.logs();
-            if (now != this.startLogs) {
-                this.fail("The ledger balances at tick " + tick + ": " + now + " logs now, " + this.startLogs + " at the start");
+            if (now != this.lastLogs) {
+                this.note(tick, "logs " + now + " (" + this.parts + ")");
+                this.lastLogs = now;
+            }
+            // The crafts of the run consume logs: the change they made is expected, carried over when a production ends, see ProductionLedger
+            int expected = this.startLogs + this.craftedLogChange();
+            if (now != expected) {
+                this.fail("The ledger balances at tick " + tick + ": " + now + " logs now (" + this.parts + "), " + expected + " expected from " + this.startLogs
+                        + " at the start");
             }
             for (Production production : this.productions()) {
                 for (Amount raw : production.plan().raw()) {
@@ -496,9 +533,23 @@ public final class ProductionRandomGameTests {
                     for (BlockPos pos : production.silos()) {
                         inSilos += this.siloCount(pos, raw.item());
                     }
-                    if (inSilos != collected) {
+                    // With crafting, the silos also hold what the made crafts put back and miss what they took: while a golem holds the item, it is not in the silos
+                    int siloExpected = collected;
+                    if (this.crafting && !this.busy(production, raw.item())) {
+                        siloExpected += madeOutputs(production, raw.item().getItem());
+                    }
+                    if (this.crafting && this.busy(production, raw.item())) {
+                        siloExpected = inSilos;
+                    }
+                    if (inSilos != siloExpected) {
+                        StringBuilder layout = new StringBuilder();
+                        for (Production other : this.productions()) {
+                            layout.append(" [").append(other.stage()).append(" silos ").append(other.silos()).append(" logs collected ")
+                                    .append(other.collectedOf(new ItemStack(Items.OAK_LOG))).append(" finished ").append(other.finished()).append(" working ")
+                                    .append(other.working()).append("]");
+                        }
                         this.fail("The silos hold what the record collected at tick " + tick + ": " + inSilos + " against " + collected
-                                + " in " + production.stage());
+                                + " in " + production.stage() + layout);
                     }
                 }
             }
@@ -610,36 +661,88 @@ public final class ProductionRandomGameTests {
             }
         }
 
+        /**
+         * The change the crafts of the run made to the logs: each order's productions, the finished ones carried over, see {@link ProductionLedger}.
+         */
+        private int craftedLogChange() {
+            int change = 0;
+            // Every order of the run, cancelled ones too: a cancelled order's production has ended, and its crafts still count
+            for (UUID order : this.everOrders) {
+                Optional<Production> production = Productions.of(this.level, order);
+                ProductionLedger.observe(order, production.orElse(null), Set.of(Items.OAK_LOG));
+                change += ProductionLedger.carriedChange(order, Items.OAK_LOG);
+            }
+            return change;
+        }
+
         /** The logs everywhere: containers, silos, pouches (parked ones too), the ground, and the player's inventory. */
         private int logs() {
-            int total = 0;
+            int containers = 0;
             for (int x = -4; x <= 12; x++) {
                 for (int y = 0; y <= 8; y++) {
                     for (int z = -4; z <= 12; z++) {
                         if (this.level.getBlockEntity(this.helper.absolutePos(new BlockPos(x, y, z))) instanceof Container container) {
-                            total += countLogs(container);
+                            containers += countLogs(container);
                         }
                     }
                 }
             }
+            int silos = 0;
             for (BlockPos pos : this.silos) {
-                total += this.siloCount(pos, new ItemStack(Items.OAK_LOG));
+                silos += this.siloCount(pos, new ItemStack(Items.OAK_LOG));
             }
+            int golems = 0;
             for (GolemEntity golem : this.golems) {
                 if (!golem.isRemoved()) {
-                    total += logsIn(golem);
+                    golems += logsIn(golem);
                 }
             }
+            int parked = 0;
             for (Parked away : this.parked.values()) {
-                total += away.logs();
+                parked += away.logs();
             }
+            int ground = 0;
             for (ItemEntity entity : this.level.getEntitiesOfClass(ItemEntity.class, WorkshopLedgerGameTests.area(this.helper))) {
                 if (entity.getItem().is(Items.OAK_LOG)) {
-                    total += entity.getItem().getCount();
+                    ground += entity.getItem().getCount();
                 }
             }
-            total += countLogs(this.player.getInventory());
+            int inventory = countLogs(this.player.getInventory());
+            this.parts = "containers " + containers + ", silos " + silos + ", golems " + golems + ", parked " + parked + ", ground " + ground
+                    + ", player " + inventory;
+            return containers + silos + golems + parked + ground + inventory;
+        }
+
+        /**
+         * The outputs the finished crafts of the production made of the item. Taking an input out of a silo uncollects it in the same step, so the
+         * consumed items are already out of the collected count; the made outputs are what the silos gain on top of it.
+         */
+        private static int madeOutputs(Production production, Item item) {
+            int total = 0;
+            for (var span : production.finished()) {
+                var step = production.plan().steps().get(span.step());
+                for (var made : step.produces()) {
+                    if (made.item().is(item)) {
+                        total += made.count() * span.count() / step.crafts();
+                    }
+                }
+            }
             return total;
+        }
+
+        /**
+         * @return whether a golem holds the item out of the silos: a work of the production is in progress, or a golem's pouch holds the item
+         */
+        private boolean busy(Production production, ItemStack item) {
+            if (!production.working().isEmpty()) {
+                return true;
+            }
+            for (GolemEntity golem : this.golems) {
+                if (!golem.isRemoved() && golem.getPouch().stacks().stream().anyMatch(stack -> ItemStack.isSameItem(stack, item))) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private int siloCount(BlockPos pos, ItemStack kind) {

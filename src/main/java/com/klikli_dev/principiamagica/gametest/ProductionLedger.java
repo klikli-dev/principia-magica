@@ -133,7 +133,7 @@ final class ProductionLedger {
      * Keeps the crafted change of the order's productions: when a production ends, or a new one replaces a production that made progress, the change of
      * the one before is carried over, since its inputs are gone for good. The change of the current production is read on every check.
      */
-    private static void observe(UUID order, Production production, Set<Item> items) {
+    static void observe(UUID order, Production production, Set<Item> items) {
         Map<Item, Integer> current = CURRENT.computeIfAbsent(order, found -> new HashMap<>());
         Map<Item, Integer> carried = CARRIED.computeIfAbsent(order, found -> new HashMap<>());
         if (production == null || (fresh(production) && PROGRESSED.contains(order))) {
@@ -152,7 +152,7 @@ final class ProductionLedger {
         }
     }
 
-    private static int carriedChange(UUID order, Item item) {
+    static int carriedChange(UUID order, Item item) {
         return CARRIED.getOrDefault(order, Map.of()).getOrDefault(item, 0) + CURRENT.getOrDefault(order, Map.of()).getOrDefault(item, 0);
     }
 
