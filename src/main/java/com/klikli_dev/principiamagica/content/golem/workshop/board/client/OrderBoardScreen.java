@@ -12,6 +12,7 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
 import com.klikli_dev.codedefinedgui.api.widget.TooltipAreaWidget;
+import com.klikli_dev.principiamagica.client.gui.AmountField;
 import com.klikli_dev.principiamagica.client.gui.AmountInput;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
@@ -24,6 +25,7 @@ import com.klikli_dev.principiamagica.network.messages.MessageWorkshopPreviewReq
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -440,12 +442,22 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     }
 
     /**
-     * The wheel goes to the widget under the mouse first, as on every screen; a list or the grid that the mouse is over takes it otherwise.
+     * The wheel goes to the widget under the mouse first: an amount field or a standing field steps its amount. The container screen does not pass
+     * the wheel on to its children itself, so this has to be done here, as on the seal screen. A list or the grid that the mouse is over takes it otherwise.
      */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
             return true;
+        }
+
+        for (GuiEventListener child : this.children()) {
+            if (child instanceof AmountField field && field.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+                return true;
+            }
+            if (child instanceof StandingField field && field.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+                return true;
+            }
         }
 
         for (BoardScroll scroll : this.scrolls) {
