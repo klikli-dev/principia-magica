@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.Config;
+import com.klikli_dev.principiamagica.content.Plurals;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,14 @@ import java.util.stream.Collectors;
  * Off when the {@link Config#ORDER_MESSAGES} switch is off.
  */
 public final class OrderMessages {
+
+    private static final String AWAY = "message.principiamagica.workshop.notice.away";
+    private static final String AWAY_DONE = "message.principiamagica.workshop.notice.away_done";
+    private static final String AWAY_STUCK = "message.principiamagica.workshop.notice.away_stuck";
+    private static final String AWAY_PICKUP = "message.principiamagica.workshop.notice.away_pickup";
+    private static final String AWAY_GAVE_UP_BOARD = "message.principiamagica.workshop.notice.away_gave_up_board";
+    private static final String AWAY_GAVE_UP_CHEST = "message.principiamagica.workshop.notice.away_gave_up_chest";
+    private static final String AWAY_GAVE_UP_BOTH = "message.principiamagica.workshop.notice.away_gave_up_both";
 
     /**
      * How long a state must hold before a stuck order reports it: thirty seconds.
@@ -454,16 +463,14 @@ public final class OrderMessages {
      */
     public static Component giveUpAway(Workshops.Digest missed) {
         if (missed.chest().isEmpty()) {
-            return Component.translatable("message.principiamagica.workshop.notice.away_gave_up_board", missed.gaveUp());
+            return Plurals.of(AWAY_GAVE_UP_BOARD, missed.gaveUp());
         }
 
         BlockPos chest = missed.chest().get();
         if (missed.pickup() == 0) {
-            return Component.translatable("message.principiamagica.workshop.notice.away_gave_up_chest", missed.gaveUp(), chest.getX(), chest.getY(),
-                    chest.getZ());
+            return Plurals.of(AWAY_GAVE_UP_CHEST, missed.gaveUp(), chest.getX(), chest.getY(), chest.getZ());
         }
-        return Component.translatable("message.principiamagica.workshop.notice.away_gave_up_both", missed.gaveUp(), chest.getX(), chest.getY(),
-                chest.getZ());
+        return Plurals.of(AWAY_GAVE_UP_BOTH, missed.gaveUp(), chest.getX(), chest.getY(), chest.getZ());
     }
 
     /**
@@ -485,13 +492,13 @@ public final class OrderMessages {
      * The summed line of what a player missed while logged out: the orders that finished, and the ones that got stuck, each counted in its own form.
      */
     public static Component awayText(Workshops.Digest missed) {
-        return Component.translatable("message.principiamagica.workshop.notice.away", missed.done(), missed.stuck());
+        return Component.translatable(AWAY, Plurals.of(AWAY_DONE, missed.done()), Plurals.of(AWAY_STUCK, missed.stuck()));
     }
 
     /**
      * The line of the records that wait for the player at an order board, when no give-up names them.
      */
     public static Component awayPickupText(Workshops.Digest missed) {
-        return Component.translatable("message.principiamagica.workshop.notice.away_pickup", missed.pickup());
+        return Plurals.of(AWAY_PICKUP, missed.pickup());
     }
 }
