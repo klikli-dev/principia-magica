@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "build",
+  "show_title_separator": true,
+  "sort_number": 4,
+  "text": "book.principiamagica.principia.golems.tablet_shelves.build.text",
+  "title": "book.principiamagica.principia.golems.tablet_shelves.build.title"
+}
