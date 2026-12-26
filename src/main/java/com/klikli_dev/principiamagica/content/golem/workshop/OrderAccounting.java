@@ -283,7 +283,11 @@ public final class OrderAccounting {
                 .flatMap(run -> Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), run.machine())).stream())
                 .toList();
         if (!running.isEmpty()) {
-            return machineStateOf(level, running);
+            // Results that only wait for a golem are not a stuck machine, see ProductionMachines#finished
+            List<MachineBatch> busy = running.stream()
+                    .filter(batch -> !(isStuck(level, batch) && ProductionMachines.finished(level, production, batch)))
+                    .toList();
+            return busy.isEmpty() ? State.CRAFTING : machineStateOf(level, busy);
         }
 
         List<Step> ready = ProductionCrafts.readySteps(production).stream().map(step -> production.plan().steps().get(step)).toList();

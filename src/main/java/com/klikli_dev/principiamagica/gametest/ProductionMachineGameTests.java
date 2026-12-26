@@ -276,7 +276,8 @@ public final class ProductionMachineGameTests {
             Workshops.of(level).update(scene.workshop(), workshop -> workshop.withBoard(
                     Optional.of(GlobalPos.of(level.dimension(), helper.absolutePos(new BlockPos(4000, 2, 4000))))));
             scene.scene.golems().forEach(golem -> golem.setMode(GolemMode.STAY));
-            helper.runAfterDelay(800, () -> {
+            // Longer than the batch's time limit after the last result: the machine is done, not stuck
+            helper.runAfterDelay(1800, () -> {
                 helper.assertTrue(scene.furnace(FURNACE_ONE).getItem(2).getCount() == 3 && scene.running(order).size() == 1,
                         "The results wait in the furnace, got " + scene.furnace(FURNACE_ONE).getItem(2) + " and " + scene.running(order));
                 Workshops.of(level).update(scene.workshop(), workshop -> workshop.withBoard(board));

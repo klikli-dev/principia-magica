@@ -236,7 +236,8 @@ public final class ProductionMachines {
             return false;
         }
         Optional<MachineBatch> batch = batchOf(level, production, run);
-        if (batch.isEmpty() || !MachineBatches.standing(level, Workshops.of(level), batch.get()) || OrderAccounting.isStuck(level, batch.get())) {
+        if (batch.isEmpty() || !MachineBatches.standing(level, Workshops.of(level), batch.get())
+                || OrderAccounting.isStuck(level, batch.get()) && !finished(level, production, batch.get())) {
             return true;
         }
 
@@ -249,6 +250,16 @@ public final class ProductionMachines {
         }
         Machine machine = machineOf(level, production, run.machine()).orElseThrow();
         return MachineBatches.outputOf(level, run.machine(), machine, result) < batch.get().seen();
+    }
+
+    /**
+     * @return whether the machine's output holds all the batch still owes. Such a batch gets no new output, so it turns stuck when no golem comes for
+     * it in time, though nothing is wrong with it.
+     */
+    static boolean finished(ServerLevel level, Production production, MachineBatch batch) {
+        return machineOf(level, production, batch.machine().pos())
+                .map(machine -> MachineBatches.outputOf(level, batch.machine().pos(), machine, batch.recipe().result()) >= batch.claim())
+                .orElse(false);
     }
 
     private static Optional<Machine> machineOf(ServerLevel level, Production production, BlockPos pos) {
