@@ -86,6 +86,28 @@ public class WorkshopAsleepGameTests {
     }
 
     /**
+     * A workshop whose board nobody opened keeps its craftables itself, so whoever leaves can still order from afar what it makes: the cache is filled
+     * while the workshop is loaded, without a board open.
+     */
+    public static void keeperCountsAnUnopenedWorkshop(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        BlockPos far = far(helper);
+        GlobalPos farBoard = GlobalPos.of(level.dimension(), far);
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(CraftableCache.find(Workshops.of(level).cached(id), new ItemStack(Items.TORCH)).isPresent(),
+                    "A loaded workshop whose board was never opened keeps the craftables it makes");
+            sleep(level, id, far);
+            WorkshopPortableGameTests.holdBound(scene, far, farBoard);
+            WorkshopBoardActions.Outcome placed = WorkshopBoardActions.apply(scene.owner(), BoardAccess.carried(new BoardBinding(id, farBoard)),
+                    WorkshopAction.placeOrder(new ItemStack(Items.TORCH), 8, Optional.empty()));
+            helper.assertTrue(placed == WorkshopBoardActions.Outcome.DONE, "An order from afar for a torch is accepted, it was " + placed);
+            helper.succeed();
+        });
+    }
+
+    /**
      * The cache is bounded, and it survives a save and a load with its times and counts.
      */
     public static void cacheIsBoundedAndSaved(GameTestHelper helper) {
