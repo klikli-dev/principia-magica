@@ -5222,7 +5222,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, STALL_FULL_CHEST, environment, structure, 900, 0);
         registerTest(event, STALL_DOUBLE_CHEST, environment, structure, 600, 0);
         registerTest(event, CHOOSE_WAKE_SCOPE, environment, structure, 60, 0);
-        registerTest(event, CHOOSE_STATE_REMOVED, environment, structure, 60, 0);
+        // It forgets the state of every golem and workshop on the server, so it has a batch of its own: beside another test it starts that test's
+        // golems over in the middle of a pass
+        registerTest(event, CHOOSE_STATE_REMOVED, event.registerEnvironment(PrincipiaMagica.loc("golem_forget_all")), structure, 60, 0);
         registerTest(event, CHOOSE_FIRST_ORDER_FIRST, environment, structure, 700, 0);
         registerTest(event, CHOOSE_MOVED_NEXT, environment, structure, 40, 0);
         registerTest(event, CHOOSE_ORDER_SETTING, environment, structure, 40, 0);
