@@ -10,6 +10,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
@@ -224,6 +226,88 @@ public final class ProductionCraftFlowGameTests {
                 steps, plan.missing(), plan.surplus());
         Workshops.of(level).putProduction(new Production(production.order(), production.workshop(), production.storage(), changed, production.stage(),
                 production.silos(), production.collected(), production.carried(), production.finished(), production.working()));
+    }
+
+    /** The position of the second work mat of the scenes with two mats, beside the first, see {@link ProductionHandoverGameTests}. */
+    private static final BlockPos MAT_TWO = new BlockPos(8, 2, 4);
+
+    /** The board of the handover scenes, relative to the test. */
+    private static final BlockPos BOARD = new BlockPos(4, 2, 0);
+
+    /** The first work mat of the handover scenes, relative to the test. */
+    private static final BlockPos MAT = new BlockPos(8, 2, 2);
+
+    /**
+     * Places a work mat at the position and links it to the workshop, or unlinks it when it is linked already: the player's board toggle.
+     *
+     * @return the result of the toggle
+     */
+    private static WorkshopBoards.PartResult toggleMat(GameTestHelper helper, ProductionHandoverGameTests.Scene scene, BlockPos rel, boolean place) {
+        if (place) {
+            helper.setBlock(rel, BlockRegistry.WORK_MAT.get());
+        }
+        return WorkshopBoards.togglePart(scene.players().get(0), scene.level(), helper.absolutePos(BOARD), helper.absolutePos(rel), scene.golems().get(0));
+    }
+
+    /**
+     * Three golems and two work mats: two steps that are ready at once craft at both mats together, and the ledger holds on every tick. The chest is
+     * delivered to its place.
+     */
+    public static void threeGolemsTwoMatsCraftTogether(GameTestHelper helper) {
+        ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 3,
+                List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4)),
+                        new ProductionHandoverGameTests.Chest(TARGET, null)));
+        helper.assertTrue(toggleMat(helper, scene, MAT_TWO, true) == WorkshopBoards.PartResult.LINKED, "The second mat links");
+        Order order = scene.order(1);
+        startCrafting(helper, scene, order);
+        ServerLevel level = scene.level();
+        int[] together = {0};
+        int[] idle = {0};
+        String[] seen = {""};
+        for (int tick = SAMPLE_FROM_TICK; tick < END - 1; tick++) {
+            helper.runAfterDelay(tick, () -> Productions.of(level, order.id()).ifPresent(production -> {
+                if (production.working().size() >= 2) {
+                    together[0]++;
+                }
+                if (production.stage() == Production.Stage.CRAFTING && production.working().size() == 1 && production.finishedTotal() == 0
+                        && idle[0]++ == 0) {
+                    StringBuilder golems = new StringBuilder();
+                    for (GolemEntity golem : scene.golems()) {
+                        golems.append(" [").append(golem.getUUID().toString(), 0, 4).append(" work ").append(ProductionCrafts.working(golem)).append(" load ")
+                                .append(golem.getLoad()).append(" pouch ").append(golem.getPouch().stacks()).append(" run ").append(golem.getCraftRun() != null)
+                                .append(" removed ").append(golem.isRemoved()).append(']');
+                    }
+                    seen[0] = "first ready and idle at tick " + helper.getTick() + " " + production.finished() + " " + production.working() + golems;
+                }
+            }));
+        }
+        helper.runAfterDelay(END - 1, () -> {
+            helper.assertTrue(together[0] > 0, "Two golems craft at two mats at once, " + seen[0]);
+            helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order got its chest, got " + chestCount(helper, TARGET, Items.CHEST));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The only mat of the workshop is taken away while the golems craft: no golem claims a new craft, and the production goes on once the mat is linked
+     * again. The ledger holds on every tick, and the order gets its chest.
+     */
+    public static void matTakenAwayThenPlacedAgain(GameTestHelper helper) {
+        ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,
+                List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4)),
+                        new ProductionHandoverGameTests.Chest(TARGET, null)));
+        Order order = scene.order(1);
+        startCrafting(helper, scene, order);
+        ServerLevel level = scene.level();
+        helper.runAfterDelay(CANCEL, () -> helper.assertTrue(toggleMat(helper, scene, MAT, false) == WorkshopBoards.PartResult.UNLINKED,
+                "The mat is taken away"));
+        helper.runAfterDelay(CANCEL + 400, () -> helper.assertTrue(toggleMat(helper, scene, MAT, false) == WorkshopBoards.PartResult.LINKED,
+                "The mat is placed again"));
+        helper.runAfterDelay(END - 1, () -> {
+            helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order got its chest, got " + chestCount(helper, TARGET, Items.CHEST));
+            helper.assertTrue(Productions.of(level, order.id()).isEmpty(), "The production is done and gone, got " + Productions.of(level, order.id()));
+            helper.succeed();
+        });
     }
 
     /** The ticks the target waits in its silo before the place comes back, see {@link #targetWaitsInSiloForAPlace}. */
