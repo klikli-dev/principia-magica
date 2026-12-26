@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "principiamagica:block/courtyard_paving_1"
+  }
+}
