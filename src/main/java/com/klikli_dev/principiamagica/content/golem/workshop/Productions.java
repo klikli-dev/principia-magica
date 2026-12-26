@@ -476,6 +476,18 @@ public final class Productions {
      * @return the result, see {@link Result}
      */
     public static Result tryStart(ServerLevel level, Workshop workshop, Order order) {
+        return tryStart(level, workshop, order, Optional.empty());
+    }
+
+    /**
+     * What {@link #tryStart} would say for the order once the given production were gone and had given back what it holds: its place, its silos and
+     * the items it reserved or collected would be free. Nothing is started or changed.
+     */
+    static Result wouldStart(ServerLevel level, Workshop workshop, Order order, Production gone) {
+        return tryStart(level, workshop, order, Optional.of(gone));
+    }
+
+    private static Result tryStart(ServerLevel level, Workshop workshop, Order order, Optional<Production> gone) {
         if (!enabledFor(workshop.id())) {
             return Result.of(Start.DISABLED);
         }
@@ -493,12 +505,17 @@ public final class Productions {
             return Result.of(Start.NO_PARTS);
         }
 
-        if (collectingIn(level, workshop.id()) >= placesOf(level, workshop) || !Workshops.of(level).hasRoomForProduction()) {
+        int taken = collectingIn(level, workshop.id()) - (gone.isPresent() ? 1 : 0);
+        if (taken >= placesOf(level, workshop) || (gone.isEmpty() && !Workshops.of(level).hasRoomForProduction())) {
             return Result.of(Start.NO_PLACE);
         }
 
-        List<ItemStack> stock = stockOf(level, storage.get(), order.result());
-        plans++;
+        List<ItemStack> stock = new ArrayList<>(stockOf(level, storage.get(), order.result()));
+        if (gone.isPresent()) {
+            gone.get().plan().raw().forEach(raw -> stock.add(raw.item().copyWithCount(raw.count())));
+        } else {
+            plans++;
+        }
         if (coveredInOneStep(level, golems, stock, order.result(), order.remaining())) {
             return Result.of(Start.NOT_NEEDED);
         }
@@ -522,10 +539,18 @@ public final class Productions {
         }
 
         List<Space> spaces = freeSpaces(level, silos);
+        if (gone.isPresent()) {
+            for (BlockPos pos : gone.get().silos()) {
+                siloAt(level, pos).ifPresent(silo -> spaces.add(new Space(pos, silo.freeSpace() + silo.used())));
+            }
+        }
         int free = spaces.stream().mapToInt(Space::free).sum();
         Optional<List<BlockPos>> chosen = chooseSilos(spaces, plan.silo());
         if (chosen.isEmpty()) {
             return new Result(Start.NO_SILO_SPACE, plan.silo(), free);
+        }
+        if (gone.isPresent()) {
+            return new Result(Start.STARTED, plan.silo(), free);
         }
 
         for (BlockPos pos : chosen.get()) {
@@ -1392,9 +1417,11 @@ public final class Productions {
             return;
         }
         boolean gone = workshop.isEmpty() || workshop.get().order(current.order()).isEmpty();
+        // A stock production ends with its target, and gives its place to an order of a player, see StockProductions
+        boolean over = !gone && (StockProductions.over(level, workshop.get(), current) || StockProductions.yields(level, workshop.get(), current));
         // Switched off: what runs gives its items back
         boolean off = !enabledFor(current.workshop()) && current.stage() != Production.Stage.RETURNING;
-        if (gone || off || unmadeTooLong(level, workshop.get(), current)) {
+        if (gone || off || over || unmadeTooLong(level, workshop.get(), current)) {
             end(level, current.order());
         }
         finishReturn(level, current.order());
@@ -1497,7 +1524,7 @@ public final class Productions {
             return;
         }
         release(level, production);
-        remove(data, production);
+        remove(level, data, production);
     }
 
     /**
@@ -1660,7 +1687,7 @@ public final class Productions {
         }
 
         release(own, production);
-        remove(data, production);
+        remove(own, data, production);
     }
 
     /**
@@ -1680,17 +1707,22 @@ public final class Productions {
                     silo.get().setOwner(Optional.empty());
                 }
             }
-            remove(data, production);
+            remove(level, data, production);
         }
     }
 
     /**
      * Removes the production, and the hidden stock order with it when the production made one: a stock order never stays without its production.
      */
-    private static void remove(Workshops data, Production production) {
+    private static void remove(ServerLevel level, Workshops data, Production production) {
         data.removeProduction(production.order());
-        data.update(production.workshop(), workshop -> workshop.stock().filter(stock -> stock.order().id().equals(production.order())).isPresent()
-                ? workshop.withStock(Optional.empty()) : workshop);
+        data.get(production.workshop())
+                .flatMap(Workshop::stock)
+                .filter(stock -> stock.order().id().equals(production.order()))
+                .ifPresent(stock -> {
+                    data.update(production.workshop(), workshop -> workshop.withStock(Optional.empty()));
+                    StockProductions.ended(level, production.workshop(), stock);
+                });
     }
 
     /**

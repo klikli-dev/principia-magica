@@ -53,6 +53,21 @@ public final class StockProductions {
     private static final Map<Target, Asked> ASKED = new HashMap<>();
 
     /**
+     * The game time until which a target whose production ended without a delivery is left alone, so it does not start again at once.
+     */
+    private static final Map<Target, Long> RESTING = new HashMap<>();
+
+    /**
+     * How long a target rests after a production that delivered nothing.
+     */
+    public static final int REST_TICKS = 60 * Productions.TICKS_PER_SECOND;
+
+    /**
+     * The orders that were seen not to start even without the stock production, with what that depended on, see {@link #yields}.
+     */
+    private static final Map<UUID, Asked> UNHELPED = new HashMap<>();
+
+    /**
      * The game time each workshop's targets were last looked at, so the golems' scans look once a second at most.
      */
     private static final Map<UUID, Long> LOOKED = new HashMap<>();
@@ -76,6 +91,8 @@ public final class StockProductions {
         ASKED.clear();
         LOOKED.clear();
         PLANS.clear();
+        RESTING.clear();
+        UNHELPED.clear();
     }
 
     /**
@@ -181,6 +198,9 @@ public final class StockProductions {
 
         Target key = new Target(workshop.id(), container.key(), ItemResource.of(result));
         long now = level.getGameTime();
+        if (now < RESTING.getOrDefault(key, 0L)) {
+            return Productions.Start.NOT_NEEDED;
+        }
         Productions.AskState state = stateOf(level, workshop);
         Asked asked = ASKED.get(key);
         if (asked != null) {
@@ -310,6 +330,87 @@ public final class StockProductions {
                 .filter(production -> production.stage() != Production.Stage.RETURNING)
                 .map(production -> stock.get().order().remaining())
                 .orElse(0);
+    }
+
+    /**
+     * The stock order is gone with its production. A target that got nothing rests for {@link #REST_TICKS}.
+     */
+    static void ended(ServerLevel level, UUID workshop, StockOrder stock) {
+        if (stock.order().delivered() == 0) {
+            RESTING.put(new Target(workshop, stock.container(), ItemResource.of(stock.order().result())), level.getGameTime() + REST_TICKS);
+        }
+    }
+
+    /**
+     * Whether the production is the workshop's stock production and has nothing left to do: its order is filled, its container is gone, or the
+     * container no longer keeps the item, keeps less of it, or holds enough of it. While the container or its seals are not loaded, it waits.
+     */
+    static boolean over(ServerLevel level, Workshop workshop, Production production) {
+        Optional<StockOrder> stock = stockOf(workshop, production);
+        if (stock.isEmpty()) {
+            return false;
+        }
+        if (stock.get().order().finished()) {
+            return true;
+        }
+
+        BlockPos pos = stock.get().container();
+        // The other half of a double chest and the seals on both halves are two blocks away at most
+        for (int x = -2; x <= 2; x += 4) {
+            for (int z = -2; z <= 2; z += 4) {
+                if (!level.isLoaded(pos.offset(x, 0, z))) {
+                    return false;
+                }
+            }
+        }
+        Optional<StorageContainer> container = sortedAt(Productions.linkedContainers(level, production.storage()), pos);
+        if (container.isEmpty()) {
+            return SharedStorages.of(level).links(production.storage()).orElse(List.of()).stream().allMatch(link -> level.isLoaded(link.pos()));
+        }
+        ItemStack result = stock.get().order().result();
+        int target = CraftPlanning.targetOf(level, container.get(), result);
+        return target < stock.get().target() || CraftPlanning.countKind(container.get().handler(), result) >= target;
+    }
+
+    /**
+     * Whether the stock production gives way to an order of a player: it still collects, and an open order that now waits for a place, silo space or
+     * items would start without it. A production that crafts or delivers finishes.
+     */
+    static boolean yields(ServerLevel level, Workshop workshop, Production production) {
+        if (production.stage() != Production.Stage.COLLECTING || stockOf(workshop, production).isEmpty()) {
+            return false;
+        }
+
+        long now = level.getGameTime();
+        Productions.AskState state = stateOf(level, workshop);
+        for (Order order : workshop.orders()) {
+            if (order.finished()) {
+                continue;
+            }
+            Productions.Start start = Productions.ask(level, workshop, order).start();
+            if (start != Productions.Start.NO_PLACE && start != Productions.Start.NO_SILO_SPACE && start != Productions.Start.MISSING) {
+                continue;
+            }
+            Asked unhelped = UNHELPED.get(order.id());
+            if (unhelped != null && now - unhelped.tick() < Productions.ASK_KEPT_TICKS && unhelped.state().equals(state)) {
+                continue;
+            }
+
+            Productions.Start without = Productions.wouldStart(level, workshop, order, production).start();
+            // Missing items may be the ones the stock production holds, which a golem then takes in one step
+            if (without == Productions.Start.STARTED || (start == Productions.Start.MISSING && without == Productions.Start.NOT_NEEDED)) {
+                UNHELPED.remove(order.id());
+                return true;
+            }
+            UNHELPED.put(order.id(), new Asked(now, order.remaining(), state, without));
+        }
+        return false;
+    }
+
+    private static Optional<StockOrder> stockOf(Workshop workshop, Production production) {
+        return production.stage() == Production.Stage.RETURNING
+                ? Optional.empty()
+                : workshop.stock().filter(found -> found.order().id().equals(production.order()));
     }
 
     /**
