@@ -277,7 +277,7 @@ public final class WorkshopOrders {
             if (!order.finished()) {
                 OrderAccounting.State state = OrderAccounting.stateOf(lookups, workshop, order);
                 List<CraftPlanning.Ingredient> missing = state == OrderAccounting.State.WAITING_INGREDIENTS
-                        ? OrderAccounting.missing(lookups, workshop, order) : List.of();
+                        ? OrderAccounting.shortage(lookups, workshop, order) : List.of();
                 active.add(new Active(order, state, missing));
             }
         }

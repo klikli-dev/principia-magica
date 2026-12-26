@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import io.netty.buffer.ByteBuf;
@@ -112,7 +113,15 @@ public final class OrderAccounting {
         /** No golem that works gets to the silos of the production. */
         UNREACHABLE_SILO,
         /** No golem that works gets to a container the production takes from or delivers to. */
-        UNREACHABLE_CONTAINER;
+        UNREACHABLE_CONTAINER,
+        /** The golems could craft the missing items in steps, but no work mat of the workshop is loaded. Appended, like the three below. */
+        NEEDS_MAT,
+        /** A production for the order waits for a free planning place. */
+        WAITING_PLACE,
+        /** The empty silos do not hold the plan of the order's production. */
+        WAITING_SILO_SPACE,
+        /** The plan of the order's production is beyond the planner's bounds. */
+        PLAN_TOO_LARGE;
 
         /**
          * The state on the wire, by its ordinal. An ordinal that is no state is rejected with a {@link DecoderException}, so a bad packet fails to decode
@@ -136,6 +145,20 @@ public final class OrderAccounting {
      */
     public static String reasonKey(State state) {
         return "message.principiamagica.workshop.order." + state.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * What a waiting order lacks, to tell the player: the raw items when the golems found them missing for a production, else the ingredients of
+     * the item's own recipe.
+     */
+    static List<CraftPlanning.Ingredient> shortage(WorkshopLookups lookups, Workshop workshop, Order order) {
+        List<Amount> lacking = Productions.lackingOf(order.id());
+        if (lacking.isEmpty()) {
+            return missing(lookups, workshop, order);
+        }
+        return lacking.stream()
+                .map(amount -> new CraftPlanning.Ingredient(amount.item().copyWithCount(1), amount.count(), 0, 0))
+                .toList();
     }
 
     /**
@@ -409,6 +432,11 @@ public final class OrderAccounting {
         }
 
         if (!missing(lookups, workshop, order).isEmpty()) {
+            // The golems could make it in steps: why they have not started says more than the ingredients
+            Optional<State> refused = Productions.refusalOf(level, workshop, order);
+            if (refused.isPresent()) {
+                return refused.get();
+            }
             // What the order lacks may only be missing for want of a machine that would make it
             return Productions.needsAMachine(level, workshop, order) ? State.NO_MACHINE : State.WAITING_INGREDIENTS;
         }

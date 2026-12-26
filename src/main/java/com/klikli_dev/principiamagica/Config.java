@@ -32,5 +32,13 @@ public class Config {
             .comment("Whether a golem carries a complete order to its player. Off: the order waits for pickup at the workshop's pickup chest.")
             .define("couriers", true);
 
+    /**
+     * Whether golems craft missing intermediates of an order in steps, through silos and work mats, see the productions of the workshop.
+     */
+    public static final ModConfigSpec.BooleanValue MULTI_STEP_CRAFTING = BUILDER
+            .comment("Whether golems of a workshop with a silo and a work mat craft the missing items of an order in several steps.",
+                    "Off: orders are crafted in one step, and running multi-step orders return their items to the storage.")
+            .define("multiStepCrafting", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -104,9 +104,8 @@ public final class ProductionPreviews {
     }
 
     /**
-     * The preview of an order whose plan is missing items. To show the steps anyway, the missing items are added to the stock and the order is planned
-     * again; what that plan takes beyond the real stock is what is missing. That is more exact than the first plan's list, which counts each cell of
-     * a recipe on its own. A plan that only lacks a marked machine is shown with one.
+     * The preview of an order whose plan is missing items: its steps are shown anyway, see {@link Productions#completed}. A plan that only lacks a
+     * marked machine is shown with one.
      *
      * @return empty when nothing would be made first, so the ingredients say all there is to say
      */
@@ -121,11 +120,7 @@ public final class ProductionPreviews {
             }
         }
 
-        List<ItemStack> augmented = new ArrayList<>(stock);
-        for (Amount lacking : plan.missing()) {
-            augmented.add(lacking.item().copyWithCount(lacking.count()));
-        }
-        ProductionPlan completed = plan(augmented, methods, item, amount, depth);
+        ProductionPlan completed = Productions.completed(stock, methods, plan, item, amount, depth);
         if (completed.outcome() != ProductionPlan.Outcome.COMPLETE) {
             return Optional.empty();
         }

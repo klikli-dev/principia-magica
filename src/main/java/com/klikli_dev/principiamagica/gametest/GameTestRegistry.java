@@ -2151,6 +2151,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_DEPTH =
             TEST_FUNCTIONS.register("production_start_depth", () -> ProductionStartGameTests::depthFollowsDesksAndResearch);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_ON_BY_DEFAULT =
+            TEST_FUNCTIONS.register("production_start_on_by_default", () -> ProductionStartGameTests::isOnByDefault);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SWITCH_OFF =
+            TEST_FUNCTIONS.register("production_start_switch_off_returns", () -> ProductionStartGameTests::switchingOffReturnsTheItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SAYS_WHY =
+            TEST_FUNCTIONS.register("production_start_refused_says_why", () -> ProductionStartGameTests::refusedOrdersSayWhy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NEEDS_MAT =
+            TEST_FUNCTIONS.register("production_start_order_needs_mat", () -> ProductionStartGameTests::orderWithoutAMatSaysSo);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_FONT_LABELS =
             TEST_FUNCTIONS.register("board_font_labels", () -> BoardFontGameTests::boardLabelsFitTheirBoxesInEnglish);
 
@@ -4502,6 +4511,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_START_NO_SILO_TWO_OWNERS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_SILO_CHOICE, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_START_DEPTH, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_ON_BY_DEFAULT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SWITCH_OFF, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SAYS_WHY, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_NEEDS_MAT, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_PLAN, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_MISSING, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_HINT, environment, structure, 100, 0);

@@ -143,7 +143,8 @@ public final class OrderMessages {
     public static boolean stuck(OrderAccounting.State state) {
         return switch (state) {
             case NO_GOLEM, NO_STORAGE, NO_RECIPE, NO_TARGET, NO_ACCEPTOR, UNREACHABLE, NO_ROOM, NO_MACHINE, MACHINE_STUCK, WAITING_FUEL,
-                 WAITING_INGREDIENTS, UNREACHABLE_MAT, UNREACHABLE_MACHINE, UNREACHABLE_SILO, UNREACHABLE_CONTAINER -> true;
+                 WAITING_INGREDIENTS, UNREACHABLE_MAT, UNREACHABLE_MACHINE, UNREACHABLE_SILO, UNREACHABLE_CONTAINER, NEEDS_MAT,
+                 WAITING_SILO_SPACE, PLAN_TOO_LARGE -> true;
             default -> false;
         };
     }
@@ -274,7 +275,7 @@ public final class OrderMessages {
             return new Seen(order, state);
         }
 
-        var missing = OrderAccounting.missing(lookups, workshop, order);
+        var missing = OrderAccounting.shortage(lookups, workshop, order);
         if (missing.isEmpty()) {
             return new Seen(order, state);
         }

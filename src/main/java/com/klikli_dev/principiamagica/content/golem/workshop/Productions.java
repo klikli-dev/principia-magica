@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.Config;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanner;
@@ -54,35 +55,43 @@ import java.util.function.Predicate;
 public final class Productions {
 
     /**
-     * Whether the golems start productions on their own. Off for now: the gametests turn it on for their own workshop, see {@link #enableFor}.
-     */
-    public static final boolean ENABLED = false;
-
-    /**
-     * The workshops that start productions in the tests, by id. Transient, and never on in a game.
+     * The workshops that a test switched on by hand, by id. Such a workshop crafts its steps only when the test says so too, see
+     * {@link #CRAFTING_FOR_TESTS}. Transient, and always empty in a game.
      */
     private static final Set<UUID> ENABLED_FOR_TESTS = new HashSet<>();
+
+    /**
+     * The workshops that a test switched off, by id. Transient, and always empty in a game.
+     */
+    private static final Set<UUID> DISABLED_FOR_TESTS = new HashSet<>();
 
     private Productions() {
     }
 
     /**
-     * Turns the production feature on for one workshop, for the gametests. Other workshops, and scenes running at the same time, are not changed.
+     * Turns the production feature on for one workshop, for the gametests. Its golems collect, and craft only after {@link #enableCraftingFor}.
      */
     public static void enableFor(UUID workshop) {
         ENABLED_FOR_TESTS.add(workshop);
     }
 
     /**
-     * @return whether the feature is on for the workshop: on for all workshops when {@link #ENABLED} is set, else for the ones a test enabled
+     * Turns the production feature off for one workshop, for the gametests. Other workshops, and scenes running at the same time, are not changed.
      */
-    public static boolean enabledFor(UUID workshop) {
-        return ENABLED || ENABLED_FOR_TESTS.contains(workshop);
+    public static void disableFor(UUID workshop) {
+        DISABLED_FOR_TESTS.add(workshop);
     }
 
     /**
-     * The workshops whose golems craft the steps of their productions, by id: the second level of the switch, after {@link #enableFor}. A production of
-     * a workshop without it stops at its collected items, as it did before crafting. Transient, and only the gametests set it.
+     * @return whether the feature is on for the workshop, see {@link Config#MULTI_STEP_CRAFTING}
+     */
+    public static boolean enabledFor(UUID workshop) {
+        return !DISABLED_FOR_TESTS.contains(workshop) && (ENABLED_FOR_TESTS.contains(workshop) || Config.MULTI_STEP_CRAFTING.get());
+    }
+
+    /**
+     * The workshops whose golems craft the steps of their productions, although a test switched them on by hand: the second level of the switch,
+     * after {@link #enableFor}. A production of such a workshop without it stops at its collected items. Transient, and only the gametests set it.
      */
     private static final Set<UUID> CRAFTING_FOR_TESTS = new HashSet<>();
 
@@ -94,10 +103,10 @@ public final class Productions {
     }
 
     /**
-     * @return whether the golems of the workshop craft the steps of its productions: the feature is on for it, and crafting is turned on for it
+     * @return whether the golems of the workshop craft the steps of its productions
      */
     public static boolean craftingEnabledFor(UUID workshop) {
-        return enabledFor(workshop) && CRAFTING_FOR_TESTS.contains(workshop);
+        return enabledFor(workshop) && (!ENABLED_FOR_TESTS.contains(workshop) || CRAFTING_FOR_TESTS.contains(workshop));
     }
 
     /**
@@ -181,8 +190,13 @@ public final class Productions {
      * @param start  the reason, see {@link Start}
      * @param needed the silo space the plan needs, for a plan that was made; zero otherwise
      * @param free   the free silo space of the workshop's silos, for {@link Start#NO_SILO_SPACE}; zero otherwise
+     * @param lacking the raw items the storage does not hold, for {@link Start#MISSING}; empty otherwise
      */
-    public record Result(Start start, int needed, int free) {
+    public record Result(Start start, int needed, int free, List<Amount> lacking) {
+
+        Result(Start start, int needed, int free) {
+            this(start, needed, free, List.of());
+        }
 
         static Result of(Start start) {
             return new Result(start, 0, 0);
@@ -493,9 +507,10 @@ public final class Productions {
             return Result.of(Start.BUSY);
         }
 
-        ProductionPlan plan = planFor(stock, WorkshopProductions.methodsOf(level, workshop), order, depthOf(level, workshop));
+        List<Method> methods = WorkshopProductions.methodsOf(level, workshop);
+        ProductionPlan plan = planFor(stock, methods, order, depthOf(level, workshop));
         if (plan.outcome() == ProductionPlan.Outcome.MISSING) {
-            return Result.of(Start.MISSING);
+            return new Result(Start.MISSING, 0, 0, lacking(stock, methods, plan, order, depthOf(level, workshop)));
         }
         if (plan.outcome() == ProductionPlan.Outcome.TOO_LARGE) {
             return Result.of(Start.TOO_LARGE);
@@ -519,6 +534,62 @@ public final class Productions {
         data.putProduction(new Production(order.id(), workshop.id(), storage.get(), plan, Production.Stage.COLLECTING, chosen.get(), List.of()));
         data.wake(workshop.id());
         return new Result(Start.STARTED, plan.silo(), free);
+    }
+
+    /**
+     * A plan that misses items, made again with them added to the stock: it shows the steps, and what it takes beyond the real stock is what is
+     * missing. The first plan's list counts each cell of a recipe on its own, so it may name more than the steps would take.
+     */
+    static ProductionPlan completed(List<ItemStack> stock, List<Method> methods, ProductionPlan missing, ItemStack item, int amount, int depth) {
+        List<ItemStack> augmented = new ArrayList<>(stock);
+        for (Amount lacking : missing.missing()) {
+            augmented.add(lacking.item().copyWithCount(lacking.count()));
+        }
+        return ProductionPlanner.plan(augmented, methods, item, amount, depth, ProductionLimits.DEFAULT_WORK).plan();
+    }
+
+    private static List<Amount> lacking(List<ItemStack> stock, List<Method> methods, ProductionPlan missing, Order order, int depth) {
+        ProductionPlan completed = completed(stock, methods, missing, order.result(), order.remaining(), depth);
+        if (completed.outcome() != ProductionPlan.Outcome.COMPLETE) {
+            return missing.missing();
+        }
+        List<Amount> lacking = new ArrayList<>();
+        for (Amount raw : completed.raw()) {
+            int held = stock.stream().filter(stack -> ItemStack.isSameItemSameComponents(stack, raw.item())).mapToInt(ItemStack::getCount).sum();
+            if (raw.count() > held) {
+                lacking.add(new Amount(raw.item(), raw.count() - held));
+            }
+        }
+        return lacking;
+    }
+
+    /**
+     * Why the last ask started no production for the order, as the order's state, see {@link #ask}. A workshop without a loaded silo says nothing:
+     * its orders are as they were without productions.
+     */
+    static Optional<OrderAccounting.State> refusalOf(ServerLevel level, Workshop workshop, Order order) {
+        Asked asked = ASKED.get(order.id());
+        if (asked == null || !enabledFor(workshop.id())) {
+            return Optional.empty();
+        }
+        return switch (asked.result().start()) {
+            // With a loaded silo, only a plan with a craft step and no mat lacks parts
+            case NO_PARTS -> !loadedSilos(level, workshop).isEmpty()
+                    && workshop.parts().stream().noneMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()))
+                    ? Optional.of(OrderAccounting.State.NEEDS_MAT) : Optional.empty();
+            case NO_PLACE -> Optional.of(OrderAccounting.State.WAITING_PLACE);
+            case NO_SILO_SPACE -> Optional.of(OrderAccounting.State.WAITING_SILO_SPACE);
+            case TOO_LARGE -> Optional.of(OrderAccounting.State.PLAN_TOO_LARGE);
+            default -> Optional.empty();
+        };
+    }
+
+    /**
+     * @return the raw items the last ask found missing for a production of the order; empty when it did not find any
+     */
+    static List<Amount> lackingOf(UUID order) {
+        Asked asked = ASKED.get(order);
+        return asked == null || !enabledFor(asked.workshop()) ? List.of() : asked.result().lacking();
     }
 
     /**
@@ -1130,7 +1201,7 @@ public final class Productions {
     /**
      * A plan asked for an order: the tick it was asked at, what the answer depended on (see {@link #askState}), and what it said.
      */
-    private record Asked(long tick, AskState state, Result result) {
+    private record Asked(UUID workshop, long tick, AskState state, Result result) {
     }
 
     /**
@@ -1177,7 +1248,7 @@ public final class Productions {
         if (result.start() == Start.STARTED) {
             ASKED.remove(order.id());
         } else {
-            ASKED.put(order.id(), new Asked(now, state, result));
+            ASKED.put(order.id(), new Asked(workshop.id(), now, state, result));
         }
         return result;
     }
@@ -1273,7 +1344,9 @@ public final class Productions {
             return;
         }
         boolean gone = workshop.isEmpty() || workshop.get().order(current.order()).isEmpty();
-        if (gone || unmadeTooLong(level, workshop.get(), current)) {
+        // Switched off: what runs gives its items back
+        boolean off = !enabledFor(current.workshop()) && current.stage() != Production.Stage.RETURNING;
+        if (gone || off || unmadeTooLong(level, workshop.get(), current)) {
             end(level, current.order());
         }
         finishReturn(level, current.order());

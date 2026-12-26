@@ -9,12 +9,14 @@ import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Result;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Space;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopResearch;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
@@ -29,6 +31,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -88,6 +91,8 @@ public final class ProductionStartGameTests {
         UUID id = WorkshopBoards.at(level, board).orElseThrow().id();
         if (enabled) {
             Productions.enableFor(id);
+        } else {
+            Productions.disableFor(id);
         }
         return new Scene(level, golem, player, board, id);
     }
@@ -263,6 +268,87 @@ public final class ProductionStartGameTests {
 
     private static void grant(Scene scene, Identifier fact) {
         ResearchServices.hooks().applyStateChange(scene.player(), () -> ResearchStateManager.get().grantFact(scene.player(), fact));
+    }
+
+    /**
+     * A workshop that nothing switched on or off has the feature by the config, crafting included.
+     */
+    public static void isOnByDefault(GameTestHelper helper) {
+        UUID id = UUID.randomUUID();
+        helper.assertTrue(Productions.enabledFor(id) && Productions.craftingEnabledFor(id), "Multi-step crafting is on by default");
+        helper.succeed();
+    }
+
+    /**
+     * Switching the feature off ends what runs: a production with items returns them, and one without leaves and frees its silo.
+     */
+    public static void switchingOffReturnsTheItems(GameTestHelper helper) {
+        Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        linkSilo(helper, scene);
+        linkMat(helper, scene);
+        Order order = add(scene, scene.order(new ItemStack(Items.CHEST), 1));
+        helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
+        helper.assertTrue(Productions.collect(scene.level(), order.id(), new ItemStack(Items.OAK_LOG), 1) == 1, "A log is collected");
+
+        Productions.disableFor(scene.id());
+        Productions.resolveAll(scene.level());
+        Production production = Productions.of(scene.level(), order.id()).orElse(null);
+        helper.assertTrue(production == null || production.stage() == Production.Stage.RETURNING,
+                "The production returns its items, got " + production);
+        helper.succeed();
+    }
+
+    /**
+     * An order that the golems cannot start says why: the raw items its production lacks, a missing work mat, or a plan beyond the bounds.
+     */
+    public static void refusedOrdersSayWhy(GameTestHelper helper) {
+        Scene scene = chestScene(helper);
+        linkSilo(helper, scene);
+        Order order = add(scene, deliveredToTheChest(helper, scene, 1));
+        linkMat(helper, scene);
+        Productions.ask(scene.level(), scene.workshop(), order);
+        helper.assertTrue(OrderAccounting.stateOf(scene.level(), scene.workshop(), order) == OrderAccounting.State.WAITING_INGREDIENTS,
+                "Without logs the order waits for ingredients");
+        List<WorkshopOrders.Active> active = WorkshopOrders.active(scene.level(), scene.workshop());
+        helper.assertTrue(active.size() == 1 && active.getFirst().missing().size() == 1
+                        && active.getFirst().missing().getFirst().example().is(Items.OAK_LOG) && active.getFirst().missing().getFirst().missing() == 2,
+                "It names the two logs, not the planks, got " + active);
+
+        Order huge = add(scene, deliveredToTheChest(helper, scene, 4096));
+        Productions.ask(scene.level(), scene.workshop(), huge);
+        helper.assertTrue(OrderAccounting.stateOf(scene.level(), scene.workshop(), huge) == OrderAccounting.State.PLAN_TOO_LARGE,
+                "4096 chests are too large to plan, got " + OrderAccounting.stateOf(scene.level(), scene.workshop(), huge));
+        helper.succeed();
+    }
+
+    /**
+     * With a silo but no work mat, an order the golems could craft in steps says that they need a mat.
+     */
+    public static void orderWithoutAMatSaysSo(GameTestHelper helper) {
+        Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        linkSilo(helper, scene);
+        Order order = add(scene, deliveredToTheChest(helper, scene, 1));
+        Productions.ask(scene.level(), scene.workshop(), order);
+        OrderAccounting.State state = OrderAccounting.stateOf(scene.level(), scene.workshop(), order);
+        helper.assertTrue(state == OrderAccounting.State.NEEDS_MAT, "The order needs a mat, got " + state);
+        helper.succeed();
+    }
+
+    /**
+     * @return an order of chests that goes into the scene's chest, so a place takes it
+     */
+    private static Order deliveredToTheChest(GameTestHelper helper, Scene scene, int amount) {
+        Order order = scene.order(new ItemStack(Items.CHEST), amount);
+        return new Order(order.id(), order.result(), amount, 0, Optional.of(helper.absolutePos(CHEST_POS)), Optional.empty(), 0L);
+    }
+
+    private static Order add(Scene scene, Order order) {
+        Workshops.of(scene.level()).update(scene.id(), workshop -> {
+            List<Order> orders = new ArrayList<>(workshop.orders());
+            orders.add(order);
+            return workshop.withOrders(orders);
+        });
+        return order;
     }
 
     /**

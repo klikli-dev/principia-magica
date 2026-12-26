@@ -171,6 +171,10 @@ public class BoardFontGameTests {
                         "orders: waiting for n items label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.on_the_way", List.of(), orderState, 1, "orders: on the way label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_pickup", List.of(), orderState, 1, "orders: pickup label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.needs_mat", List.of(), orderState, 1, "orders: needs_mat label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.waiting_place", List.of(), orderState, 1, "orders: waiting_place label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.waiting_silo_space", List.of(), orderState, 1, "orders: waiting_silo_space label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.plan_too_large", List.of(), orderState, 1, "orders: plan_too_large label"),
                 // A waiting record: its name and count in the name box, and its take button
                 new Check("gui.principiamagica.workshop.board.orders.record", List.of("Golden Apple", "12"), orderName, 1, "orders: record name"),
                 new Check("gui.principiamagica.workshop.board.orders.take", List.of(), OrderBoardLayout.TAKE_WIDTH - BUTTON_INSET, 1, "orders: take button"),
