@@ -3936,6 +3936,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("work_mat_long_side_follows_its_facing", () -> WorkMatGameTests::workMatLongSideFollowsItsFacing);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAT_SEAT_HELD =
             TEST_FUNCTIONS.register("work_mat_seat_is_held_by_one_golem", () -> WorkMatGameTests::workMatSeatIsHeldByOneGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_NO_BLOCK_ENTITY =
+            TEST_FUNCTIONS.register("planning_desk_has_no_block_entity", () -> PlanningDeskGameTests::planningDeskHasNoBlockEntity);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_IS_LOW =
+            TEST_FUNCTIONS.register("planning_desk_is_low", () -> PlanningDeskGameTests::planningDeskIsLow);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_TURNS =
+            TEST_FUNCTIONS.register("planning_desk_turns_with_its_facing", () -> PlanningDeskGameTests::planningDeskTurnsWithItsFacing);
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
@@ -3990,6 +3996,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MAT_FLAT_AND_WALKABLE, environment, structure, 40, 0);
         registerTest(event, MAT_LONG_SIDE, environment, structure, 40, 0);
         registerTest(event, MAT_SEAT_HELD, environment, structure, 40, 0);
+        var deskEnvironment = event.registerEnvironment(PrincipiaMagica.loc("planning_desk"));
+        registerTest(event, DESK_NO_BLOCK_ENTITY, deskEnvironment, structure, 40, 0);
+        registerTest(event, DESK_IS_LOW, deskEnvironment, structure, 40, 0);
+        registerTest(event, DESK_TURNS, deskEnvironment, structure, 40, 0);
     }
 
     private static void registerProductionTests(RegisterGameTestsEvent event) {

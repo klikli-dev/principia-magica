@@ -190,6 +190,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_silo_item")));
         workMatBlockState(blockModels, BlockRegistry.WORK_MAT.get());
         itemModels.itemModelOutput.accept(ItemRegistry.WORK_MAT.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/work_mat")));
+        planningDeskBlockState(blockModels, BlockRegistry.PLANNING_DESK.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.PLANNING_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/planning_desk")));
 
         spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
@@ -353,6 +355,17 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             generator.with(facingCondition(facing), plainVariant("work_mat").with(yRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The planning desk is modelled for north, with its front at north, and turns to its facing.
+     */
+    private static void planningDeskBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("planning_desk").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

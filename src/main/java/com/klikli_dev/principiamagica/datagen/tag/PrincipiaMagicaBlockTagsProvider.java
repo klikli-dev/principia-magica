@@ -96,7 +96,8 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
 
         // The desk is wooden furniture: an axe and a pickaxe both break it quickly, and it drops with either, or by hand.
         this.tag(BlockTags.MINEABLE_WITH_AXE)
-                .add(BlockRegistry.SCRIBES_DESK.get());
+                .add(BlockRegistry.SCRIBES_DESK.get())
+                .add(BlockRegistry.PLANNING_DESK.get());
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(BlockRegistry.SCRIBES_DESK.get());
 

@@ -237,6 +237,8 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "A glazed silo for 4,096 items. It is two blocks high, and it is for the workshop's stock.");
         this.addTooltip(ItemRegistry.WORK_MAT,
                 "A woven mat for one golem to work from. Link it to a workshop to give the golem its place.");
+        this.addTooltip(ItemRegistry.PLANNING_DESK,
+                "A low desk where the workshop's plans are laid out. It is one block, and it does nothing on its own.");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -376,6 +378,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.pitch_silo", "Pitch-Lined Silo");
         this.add("block.principiamagica.glazed_silo", "Glazed Silo");
         this.add("block.principiamagica.work_mat", "Work Mat");
+        this.add("block.principiamagica.planning_desk", "Planning Desk");
         this.add("gui.principiamagica.silo.tier", "Silo: %s");
         this.add("gui.principiamagica.silo.used", "Holds %s of %s items");
         this.add("gui.principiamagica.silo.order", "Order: %s");

@@ -52,6 +52,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         // A silo drops its item from the lower half only, once: the upper half is the other half of the same silo. Its contents drop with the lower half's
         // block entity, see SiloBlockEntity.
         this.dropSelf(BlockRegistry.WORK_MAT.get());
+        this.dropSelf(BlockRegistry.PLANNING_DESK.get());
         this.add(BlockRegistry.CLAY_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.CLAY_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
         this.add(BlockRegistry.PITCH_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.PITCH_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
         this.add(BlockRegistry.GLAZED_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.GLAZED_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
@@ -202,6 +203,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.PITCH_SILO.get(),
                 BlockRegistry.GLAZED_SILO.get(),
                 BlockRegistry.WORK_MAT.get(),
+                BlockRegistry.PLANNING_DESK.get(),
                 BlockRegistry.CLAY_SEAL.get(),
                 BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(),
                 BlockRegistry.LIBATION_SLAB.get(),

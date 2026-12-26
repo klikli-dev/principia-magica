@@ -24,6 +24,7 @@ import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloTier;
+import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
@@ -192,6 +193,16 @@ public class BlockRegistry {
                     .mapColor(MapColor.COLOR_BROWN)
                     .strength(0.6F)
                     .sound(SoundType.GRASS)
+                    .noOcclusion());
+
+    /**
+     * The planning desk of a workshop, see {@link PlanningDeskBlock}: a low desk, one block, with no logic.
+     */
+    public static final DeferredBlock<PlanningDeskBlock> PLANNING_DESK = BLOCKS.registerBlock("planning_desk", PlanningDeskBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_YELLOW)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
                     .noOcclusion());
 
     /**

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "BBB",
+    "S S"
+  ],
+  "result": {
+    "id": "principiamagica:planning_desk"
+  }
+}
