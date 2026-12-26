@@ -25,7 +25,7 @@ public class RecipeTabletEntry extends PrincipiaEntryProvider {
         this.notebookPage("notebook", "The Recipe Tablet holds the recipe a crafting golem makes. Right-click one of your golems with a tablet in hand to give it the tablet. The golem then crafts the tablet's recipe.");
         this.craftingTab("recipe", "Recipe Tablet", "recipe_tablet");
         this.notebookPage("write", "Right-click a Recipe Tablet to write it. Its grid takes single items as ghost slots: an item from your cursor or from JEI sets the slot, and the slot keeps its item. The tablet's tooltip says what it makes. A blank tablet makes nothing, and a golem with a blank tablet reports that it has no recipe.");
-        this.notebookPage("take_out", "Take a tablet out of a golem with its menu, in the tablet slot of the golem tab or of the job tab. The run ends at once, and the pouch stays with the golem. A golem without a crafting axiom still lets you take its tablet out.");
+        this.notebookPage("take_out", "Take a tablet out of a golem with its menu, in the tablet slot of the golem tab. The run ends at once, and the pouch stays with the golem. A golem without a crafting axiom still lets you take its tablet out.");
     }
 
     @Override
