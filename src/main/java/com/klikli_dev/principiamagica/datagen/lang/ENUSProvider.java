@@ -1382,6 +1382,12 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         // The short labels fit the state box on one line, see BoardFontGameTests: the full sentences are in the row's tooltip
         this.add("gui.principiamagica.workshop.board.orders.short.collecting_of", "%s of %s");
         this.add("gui.principiamagica.workshop.board.orders.short.waiting_items", "%s missing");
+        this.add("gui.principiamagica.workshop.board.orders.short.crafting", "Crafting");
+        this.add("gui.principiamagica.workshop.board.orders.short.crafting_of", "%s of %s");
+        this.add("gui.principiamagica.workshop.board.orders.short.waiting_mat", "Waiting for a mat");
+        this.add("message.principiamagica.workshop.order.crafting", "The golems craft the steps of the production.");
+        this.add("message.principiamagica.workshop.order.crafting_of", "The golems have made %s of %s crafts.");
+        this.add("message.principiamagica.workshop.order.waiting_mat", "Waiting for a free work mat.");
         this.add("gui.principiamagica.workshop.board.orders.short.returning", "Returning %s");
         this.add("gui.principiamagica.workshop.board.orders.short.returning_full", "Returning %s, storage is full");
         this.add("gui.principiamagica.workshop.board.orders.short.on_the_way", "On the way");

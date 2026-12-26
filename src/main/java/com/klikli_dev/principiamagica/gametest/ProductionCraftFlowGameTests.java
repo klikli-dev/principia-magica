@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
@@ -33,6 +34,9 @@ public final class ProductionCraftFlowGameTests {
 
     /** The last tick of a crafting scene. */
     static final int END = 3000;
+
+    /** The first tick the board is sampled in the target scene: the logs are collected by then, the golem crafts after it. */
+    private static final int SAMPLE_FROM_TICK = 200;
 
     /** The chest of the scene, the sorted container the order delivers to, see {@link ProductionHandoverGameTests#build}. */
     private static final BlockPos CHEST = new BlockPos(2, 2, 0);
@@ -68,6 +72,19 @@ public final class ProductionCraftFlowGameTests {
                         new ProductionHandoverGameTests.Chest(TARGET, null)));
         Order order = scene.order(1);
         startCrafting(helper, scene, order);
+        // While the golem holds work, the board says the order is crafting: sampled on every tick the work is held
+        int[] crafting = {0};
+        for (int tick = SAMPLE_FROM_TICK; tick < END - 1; tick++) {
+            helper.runAfterDelay(tick, () -> Productions.of(scene.level(), order.id()).ifPresent(production -> {
+                if (!production.working().isEmpty()) {
+                    OrderAccounting.State state = OrderAccounting.stateOf(scene.level(),
+                            Workshops.of(scene.level()).get(scene.workshop()).orElseThrow(), order);
+                    helper.assertTrue(state == OrderAccounting.State.CRAFTING, "The order shows as crafting while the golem works, got " + state);
+                    crafting[0]++;
+                }
+            }));
+        }
+        helper.runAfterDelay(END - 2, () -> helper.assertTrue(crafting[0] > 0, "The golem held work while the board was sampled"));
         helper.runAfterDelay(END - 1, () -> {
             helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order's chest holds the crafted chest, got " + chestCount(helper, TARGET, Items.CHEST));
             helper.assertTrue(Productions.of(scene.level(), order.id()).isEmpty(), "The production is done and gone, got " + Productions.of(scene.level(), order.id()));

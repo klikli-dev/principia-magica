@@ -26,6 +26,10 @@ import java.util.Locale;
 final class OrdersPage extends BoardPage {
     /** The short label of a production that collects: "Collecting x of y", the items its silos hold and the items it needs. */
     static final String COLLECTING_OF_SHORT = "gui.principiamagica.workshop.board.orders.short.collecting_of";
+    /** The short label of a crafting production: "Crafting x of y", the crafts finished and the crafts of the production. */
+    static final String CRAFTING_OF_SHORT = "gui.principiamagica.workshop.board.orders.short.crafting_of";
+    /** The sentence of a crafting production, in the row's tooltip. */
+    static final String CRAFTING_OF = "message.principiamagica.workshop.order.crafting_of";
     /** The short label of a production that waits for items in its storage, counted by {@link Plurals}. */
     static final String WAITING_ITEMS_SHORT = "gui.principiamagica.workshop.board.orders.short.waiting_items";
     /** The sentence of a production that collects, in the row's tooltip. */
@@ -156,6 +160,9 @@ final class OrdersPage extends BoardPage {
         if (order.progress().isPresent() && order.state() == OrderAccounting.State.WAITING_INGREDIENTS) {
             return Component.translatable(WAITING_ITEMS_SHORT, missingCount(order));
         }
+        if (order.progress().isPresent() && order.state() == OrderAccounting.State.CRAFTING) {
+            return Component.translatable(CRAFTING_OF_SHORT, order.progress().get().collected(), order.progress().get().needed());
+        }
         if (order.progress().isPresent() && order.state() == OrderAccounting.State.RETURNING) {
             int returning = order.progress().get().collected();
             return order.progress().get().needed() > 0
@@ -174,6 +181,9 @@ final class OrdersPage extends BoardPage {
         }
         if (order.progress().isPresent() && order.state() == OrderAccounting.State.WAITING_INGREDIENTS) {
             return Plurals.of(WAITING_ITEMS, missingCount(order));
+        }
+        if (order.progress().isPresent() && order.state() == OrderAccounting.State.CRAFTING) {
+            return Component.translatable(CRAFTING_OF, order.progress().get().collected(), order.progress().get().needed());
         }
         if (order.progress().isPresent() && order.state() == OrderAccounting.State.RETURNING) {
             int returning = order.progress().get().collected();

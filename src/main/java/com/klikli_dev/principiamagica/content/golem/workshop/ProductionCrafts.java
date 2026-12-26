@@ -229,6 +229,22 @@ public final class ProductionCrafts {
     }
 
     /**
+     * @return whether the workshop has a loaded work mat that no work of its productions holds
+     */
+    public static boolean anyFreeMat(ServerLevel level, Workshop workshop) {
+        Set<BlockPos> held = new HashSet<>();
+        for (Production production : Workshops.of(level).productions()) {
+            if (production.workshop().equals(workshop.id())) {
+                for (Work work : production.working()) {
+                    held.add(work.mat());
+                }
+            }
+        }
+        return workshop.parts().stream()
+                .anyMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()) && !held.contains(part.pos()));
+    }
+
+    /**
      * @return whether the golem holds a work of a production, so that no other behaviour takes it for other work
      */
     public static boolean working(GolemEntity golem) {

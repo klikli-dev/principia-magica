@@ -156,6 +156,19 @@ public final class BoardSnapshots {
      * @return the open orders in priority order, each with its kept state. An order with no kept state yet is evaluated now; the kept states of
      * the orders that are gone are dropped.
      */
+    /**
+     * The progress of a crafting production: the crafts finished of all its crafts, see {@link Production#finishedOf}.
+     */
+    static OrderRow.Progress craftProgress(Production production) {
+        int finished = 0;
+        int crafts = 0;
+        for (int step = 0; step < production.plan().steps().size(); step++) {
+            finished += production.finishedOf(step);
+            crafts += production.craftsOf(step);
+        }
+        return new OrderRow.Progress(finished, crafts);
+    }
+
     private static List<OrderRow> activeRows(ServerLevel level, Workshop workshop, Memory memory) {
         List<Order> open = openOrders(workshop);
         Set<UUID> present = open.stream().map(Order::id).collect(Collectors.toUnmodifiableSet());
@@ -183,7 +196,9 @@ public final class BoardSnapshots {
             if (production.isPresent()) {
                 missing = Productions.missingOf(level, production.get()).stream()
                         .map(amount -> amount.item().copyWithCount(amount.count())).toList();
-                progress = Optional.of(new OrderRow.Progress(Productions.collectedTotal(production.get()), Productions.neededTotal(production.get())));
+                Production found = production.get();
+                progress = Optional.of(found.stage() == Production.Stage.CRAFTING ? craftProgress(found)
+                        : new OrderRow.Progress(Productions.collectedTotal(found), Productions.neededTotal(found)));
             }
             rows.add(new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(), known.state(), missing, order.toPlayer(),
                     progress));

@@ -75,6 +75,10 @@ public final class OrderAccounting {
         WAITING_INGREDIENTS,
         /** Waiting for a golem to start a run for it. */
         QUEUED,
+        /** The golems make the steps of its production at the work mats: its progress is the crafts finished of all its crafts. */
+        CRAFTING,
+        /** A step of its production is ready to craft, but every work mat of the workshop is held: the order waits for a mat. */
+        WAITING_MAT,
         /** The order can only be made in a machine, and no machine of the kind is marked in the workshop. Ordering is allowed; the order waits for one. */
         NO_MACHINE,
         /** The order can only be made in a machine, and a machine of the kind is marked, but none is free now: each is busy, reserved or full. */
@@ -259,6 +263,22 @@ public final class OrderAccounting {
         };
     }
 
+    /**
+     * The state of an order whose production is crafting: waiting for a work mat when a step is ready and every mat of the workshop is held, else
+     * crafting.
+     */
+    static State craftingState(ServerLevel level, Production production) {
+        if (!production.working().isEmpty()) {
+            return State.CRAFTING;
+        }
+        Optional<Workshop> workshop = Workshops.of(level).get(production.workshop());
+        boolean ready = !ProductionCrafts.readySteps(production).isEmpty();
+        if (ready && workshop.isPresent() && !ProductionCrafts.anyFreeMat(level, workshop.get())) {
+            return State.WAITING_MAT;
+        }
+        return State.CRAFTING;
+    }
+
     private static State evaluate(WorkshopLookups lookups, Workshop workshop, Order order) {
         ServerLevel level = lookups.level();
         if (order.finished()) {
@@ -270,6 +290,9 @@ public final class OrderAccounting {
         if (production.isPresent()) {
             if (production.get().stage() == Production.Stage.RETURNING) {
                 return State.RETURNING;
+            }
+            if (production.get().stage() == Production.Stage.CRAFTING) {
+                return craftingState(level, production.get());
             }
             return Productions.missingOf(level, production.get()).isEmpty() ? State.COLLECTING : State.WAITING_INGREDIENTS;
         }
