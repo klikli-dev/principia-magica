@@ -36,9 +36,22 @@ public final class StorageIndex {
     private List<StorageContainer> linked;
     private List<ItemStack> surplus;
 
+    /**
+     * How many indexes were built, for the gametests: the cost of the reservations is counted in builds, see {@link #builds}.
+     */
+    private static long builds;
+
     public StorageIndex(ServerLevel level, Workplace workplace) {
         this.level = level;
         this.workplace = workplace;
+        builds++;
+    }
+
+    /**
+     * @return how many indexes were built on the server so far, for the gametests
+     */
+    public static long builds() {
+        return builds;
     }
 
     public ServerLevel level() {

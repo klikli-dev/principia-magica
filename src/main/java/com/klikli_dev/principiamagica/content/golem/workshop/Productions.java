@@ -17,8 +17,11 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
@@ -157,8 +160,11 @@ public final class Productions {
      * @return the reserved count in this container; zero when no collecting production holds the container's storage
      */
     public static int reservedAt(ServerLevel level, StorageContainer container, ItemStack kind) {
+        // Only the productions of this level's workshops, in a storage of this level's dimension: the same position in another dimension is another chest
         List<Production> collecting = Workshops.of(level).productions().stream()
                 .filter(production -> production.stage() == Production.Stage.COLLECTING)
+                .filter(production -> ownedBy(level, Workshops.of(level).get(production.workshop())))
+                .filter(production -> SharedStorages.of(level).dimension(production.storage()).equals(Optional.of(level.dimension())))
                 .toList();
         if (collecting.isEmpty()) {
             return 0;
@@ -197,13 +203,33 @@ public final class Productions {
      * How many places the workshop has: one without a planning desk, and one for each loaded desk beyond that. A collecting production takes a place.
      */
     public static int placesOf(ServerLevel level, Workshop workshop) {
+        ServerLevel own = ownLevelOf(level, workshop);
         int desks = 0;
         for (WorkshopPart part : workshop.parts()) {
-            if (part.kind() == PartKind.DESK && level.isLoaded(part.pos())) {
+            if (part.kind() == PartKind.DESK && own.isLoaded(part.pos())) {
                 desks++;
             }
         }
         return Math.max(1, desks);
+    }
+
+    /**
+     * Whether the level is the one the workshop lives in: the dimension of its board. A workshop with no board, or none that is known, lives in the
+     * overworld, so its productions are resolved once, by the overworld.
+     *
+     * @param workshop the workshop, or empty when it is gone, which lives in the overworld too
+     */
+    static boolean ownedBy(ServerLevel level, Optional<Workshop> workshop) {
+        ResourceKey<Level> dimension = workshop.flatMap(Workshop::board).map(GlobalPos::dimension).orElse(Level.OVERWORLD);
+        return dimension.equals(level.dimension());
+    }
+
+    /**
+     * @return the level the workshop lives in, see {@link #ownedBy}, found from any level of the server
+     */
+    static ServerLevel ownLevelOf(ServerLevel level, Workshop workshop) {
+        ServerLevel own = workshop.board().map(board -> level.getServer().getLevel(board.dimension())).orElse(null);
+        return own == null ? level : own;
     }
 
     /**
@@ -222,6 +248,9 @@ public final class Productions {
     public static Result tryStart(ServerLevel level, Workshop workshop, Order order) {
         if (!enabledFor(workshop.id())) {
             return Result.of(Start.DISABLED);
+        }
+        if (!ownedBy(level, Optional.of(workshop))) {
+            return Result.of(Start.NO_PARTS);
         }
         if (of(level, order.id()).isPresent()) {
             return Result.of(Start.BUSY);
@@ -465,19 +494,22 @@ public final class Productions {
      */
     public static void resolveAll(ServerLevel level) {
         for (Production production : List.copyOf(Workshops.of(level).productions())) {
-            resolve(level, production);
+            if (ownedBy(level, Workshops.of(level).get(production.workshop()))) {
+                resolve(level, production);
+            }
         }
         releaseOwnersWithoutProduction(level);
     }
 
     /**
-     * Resolves the productions that are due at the level's tick, see {@link #dueAt}.
+     * Resolves the productions that are due at the level's tick, see {@link #dueAt}. A production is resolved by the level its workshop lives in only:
+     * the saved data is the same for every level, see {@link #ownedBy}.
      */
     public static void onServerTick(ServerTickEvent.Post event) {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             long gameTime = level.getGameTime();
             for (Production production : List.copyOf(Workshops.of(level).productions())) {
-                if (dueAt(production.order(), gameTime)) {
+                if (dueAt(production.order(), gameTime) && ownedBy(level, Workshops.of(level).get(production.workshop()))) {
                     resolve(level, production);
                 }
             }
@@ -513,6 +545,9 @@ public final class Productions {
      */
     private static void releaseOwnersWithoutProduction(ServerLevel level) {
         for (Workshop workshop : Workshops.of(level).all()) {
+            if (!ownedBy(level, Optional.of(workshop))) {
+                continue;
+            }
             for (WorkshopPart part : workshop.parts()) {
                 if (part.kind() != PartKind.SILO) {
                     continue;

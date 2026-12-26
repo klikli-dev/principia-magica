@@ -3956,6 +3956,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ASK_NO_SILO_NEVER_PLANS =
             TEST_FUNCTIONS.register("production_ask_no_silo_never_plans", () -> ProductionResolveGameTests::workshopWithoutSiloNeverPlans);
 
+    // --- Productions: the faults of the collecting slice (dimensions, refusals, places, reservation cost and kinds) ---
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_OTHER_DIMENSION =
+            TEST_FUNCTIONS.register("production_fault_other_dimension", () -> ProductionFaultGameTests::otherDimensionDoesNotEndTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_PLACES_LEVEL =
+            TEST_FUNCTIONS.register("production_fault_places_level", () -> ProductionFaultGameTests::placesAreTheDesksOfTheWorkshopsLevel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_RESERVATION_DIMENSION =
+            TEST_FUNCTIONS.register("production_fault_reservation_dimension", () -> ProductionFaultGameTests::reservationIsOnlyForTheStoragesDimension);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
@@ -4166,6 +4174,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_RESOLVE_STAGGERED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_ASK_ONCE_PER_SECOND, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_ASK_NO_SILO_NEVER_PLANS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_OTHER_DIMENSION, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_PLACES_LEVEL, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_RESERVATION_DIMENSION, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }
