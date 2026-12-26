@@ -4057,6 +4057,23 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_NAMED_STACK =
             TEST_FUNCTIONS.register("production_fault_named_stack", () -> ProductionFaultGameTests::namedStackIsNotThePlainOne);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_KILLED_TAKING =
+            TEST_FUNCTIONS.register("production_handover_killed_taking", () -> ProductionHandoverGameTests::killedWhenTakingFromAChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_KILLED_HANDING_OVER =
+            TEST_FUNCTIONS.register("production_handover_killed_handing_over", () -> ProductionHandoverGameTests::killedWhenHandingOverToASilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_KILLED_FROM_SILO =
+            TEST_FUNCTIONS.register("production_handover_killed_from_silo", () -> ProductionHandoverGameTests::killedWhenTakingFromASilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_KILLED_RETURNING =
+            TEST_FUNCTIONS.register("production_handover_killed_returning", () -> ProductionHandoverGameTests::killedWhenReturningToAChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_DOUBLE_CHEST =
+            TEST_FUNCTIONS.register("production_handover_double_chest", () -> ProductionHandoverGameTests::doubleChestCollectsFromBothHalves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_SORTED_TARGET =
+            TEST_FUNCTIONS.register("production_handover_sorted_target", () -> ProductionHandoverGameTests::sortedContainerKeepsItsStockTarget);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_SAVE_RETURNING =
+            TEST_FUNCTIONS.register("production_handover_save_returning", () -> ProductionHandoverGameTests::saveAndLoadWhileReturning);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_THREE_RETURN =
+            TEST_FUNCTIONS.register("production_handover_three_return", () -> ProductionHandoverGameTests::threeGolemsReturnAtOnce);
+
     /** The random runs of the production, one test for each seed, see {@link ProductionRandomGameTests}. */
     public static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> PRODUCTION_RANDOM = randomProductionRuns();
 
@@ -4332,6 +4349,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         }
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
+        for (var handover : List.of(PRODUCTION_HANDOVER_KILLED_TAKING, PRODUCTION_HANDOVER_KILLED_HANDING_OVER, PRODUCTION_HANDOVER_KILLED_FROM_SILO,
+                PRODUCTION_HANDOVER_KILLED_RETURNING, PRODUCTION_HANDOVER_DOUBLE_CHEST, PRODUCTION_HANDOVER_SORTED_TARGET,
+                PRODUCTION_HANDOVER_SAVE_RETURNING, PRODUCTION_HANDOVER_THREE_RETURN)) {
+            registerTest(event, handover, environment, structure, ProductionHandoverGameTests.FINISH + 100, 0);
+        }
     }
 
     /**
