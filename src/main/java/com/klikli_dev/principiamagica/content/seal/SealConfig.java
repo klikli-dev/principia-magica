@@ -167,7 +167,7 @@ public sealed interface SealConfig permits SealConfig.ItemsSettings, SealConfig.
      * entries match the item's data components (Match item data). A filter with no entries does not filter.
      *
      * The stock targets are per entry slot of the Items filter: a non-zero amount at an index keeps that many of the entry's item in the container,
-     * see {@link #stockFor}. A target only counts in a sorted container, with the Items filter on an allow list. Entries without an amount hold no
+     * see {@link #stockFor}. Crafting golems keep the target in the containers they deposit into, with the Items filter on an allow list. Entries without an amount hold no
      * target, and a config saved before targets existed loads with none.
      *
      * @param items the Items filter

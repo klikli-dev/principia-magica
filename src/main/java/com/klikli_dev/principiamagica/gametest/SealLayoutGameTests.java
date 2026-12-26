@@ -50,13 +50,14 @@ public class SealLayoutGameTests {
      * The parts of each page, in content coordinates. Every one must sit in the content area and must not overlap its siblings.
      */
     private static final Box TITLE = new Box(0, 0, SealLayout.TITLE_WIDTH, SealLayout.BUTTON_HEIGHT);
+    private static final Box ITEMS_TITLE = new Box(0, 0, SealLayout.ITEMS_TITLE_WIDTH, SealLayout.BUTTON_HEIGHT);
     private static final Box TAG_TITLE = new Box(0, 0, SealLayout.BACK_BUTTON.x() - SealLayout.PAD, SealLayout.BUTTON_HEIGHT);
     /**
      * The Items page of a deny list has the grid and the switches. An allow list adds the keep-in-stock parts under the switches.
      */
-    private static final List<Box> ITEMS_PAGE = List.of(TITLE, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET);
-    private static final List<Box> ITEMS_ALLOW_PAGE = List.of(TITLE, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET, SealLayout.STOCK_LABEL,
-            SealLayout.STOCK_FIELD, SealLayout.STOCK_CLEAR);
+    private static final List<Box> ITEMS_PAGE = List.of(ITEMS_TITLE, SealLayout.INFO_ICON, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET);
+    private static final List<Box> ITEMS_ALLOW_PAGE = List.of(ITEMS_TITLE, SealLayout.INFO_ICON, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET,
+            SealLayout.STOCK_LABEL, SealLayout.STOCK_FIELD, SealLayout.STOCK_CLEAR);
     private static final List<Box> TAG_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ICON_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ATTRIBUTES_PAGE = List.of(TITLE, SealLayout.ATTRIBUTE_MODE, SealLayout.REFERENCE_PANEL,
@@ -122,6 +123,8 @@ public class SealLayoutGameTests {
     public static void sealTitlesStopBeforeTheirButtons(GameTestHelper helper) {
         helper.assertTrue(TITLE.right() + SealLayout.PAD <= SealLayout.ATTRIBUTE_MODE.x(),
                 "The attributes title should stop a pad before the mode button");
+        helper.assertTrue(ITEMS_TITLE.right() + SealLayout.PAD == SealLayout.INFO_ICON.x() && SealLayout.INFO_ICON.right() == SealLayout.CONTENT_WIDTH,
+                "The info icon should end the Items title band, a pad after the title");
         helper.assertTrue(TAG_TITLE.width() >= 150, "The tag and icon page titles should keep room for their names, they have " + TAG_TITLE.width());
         helper.succeed();
     }

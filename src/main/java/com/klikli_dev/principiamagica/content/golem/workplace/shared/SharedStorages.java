@@ -69,6 +69,16 @@ public class SharedStorages extends SavedData {
     }
 
     /**
+     * @return the links of all storages that golems of the kind share and whose links are in the dimension
+     */
+    public List<ContainerLink> links(GroupKind kind, ResourceKey<Level> dimension) {
+        return this.storages.values().stream()
+                .filter(storage -> storage.kind == kind && storage.dimension.equals(dimension))
+                .flatMap(storage -> storage.links.stream())
+                .toList();
+    }
+
+    /**
      * @return the dimension the storage's links are in, or empty if no storage has this id
      */
     public Optional<ResourceKey<Level>> dimension(UUID storage) {

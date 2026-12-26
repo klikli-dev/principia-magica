@@ -7,6 +7,8 @@ package com.klikli_dev.principiamagica.content.seal;
 import com.klikli_dev.principiamagica.content.seal.client.SealLayout;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealConfig;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -18,6 +20,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +35,9 @@ import org.jspecify.annotations.Nullable;
  * on the client, and its edits are refused on the server, once the item is no longer in that slot.
  * <p>
  * The config is the server's source of truth. The client's copy is kept up to date by {@link MessageSealConfig}.
+ * <p>
+ * The server also says whether an item seal can keep items in stock where it is, see {@link SealStockStatus}. It is looked up when the menu opens
+ * and once a second while it is open, and sent as a data slot of the menu.
  */
 public class SealMenu extends AbstractContainerMenu {
 
@@ -39,17 +45,26 @@ public class SealMenu extends AbstractContainerMenu {
      * How far a player may be from a placed seal to use its settings, squared.
      */
     private static final double MAX_DISTANCE_SQR = 8.0 * 8.0;
+    private static final int STOCK_STATUS_TICKS = 20;
 
     private final SealTarget target;
     private final @Nullable SealBlockEntity seal;
     private SealConfig config;
     private int lockedSlotId = -1;
+    private final DataSlot stockStatus = DataSlot.standalone();
+    /** The server level the stock status is looked up in; null on the client. */
+    private final @Nullable ServerLevel stockLevel;
+    private int stockStatusAge;
 
     public SealMenu(int containerId, Inventory playerInventory, SealTarget target, SealConfig config, @Nullable SealBlockEntity seal) {
         super(MenuRegistry.SEAL.get(), containerId);
         this.target = target;
         this.config = config;
         this.seal = seal;
+        this.stockLevel = playerInventory.player.level() instanceof ServerLevel level ? level : null;
+        this.stockStatus.set((target instanceof SealTarget.Held ? SealStockStatus.NOT_PLACED : SealStockStatus.NO_CRAFTER).ordinal());
+        this.lookUpStockStatus();
+        this.addDataSlot(this.stockStatus);
 
         for (int row = 0; row < SealLayout.PLAYER_MAIN_ROWS; row++) {
             for (int column = 0; column < SealLayout.PLAYER_COLUMNS; column++) {
@@ -61,6 +76,29 @@ public class SealMenu extends AbstractContainerMenu {
         for (int column = 0; column < SealLayout.PLAYER_COLUMNS; column++) {
             this.addPlayerSlot(playerInventory, column, SealLayout.PLAYER_INVENTORY_X + column * SealLayout.SLOT, SealLayout.PLAYER_HOTBAR_Y);
         }
+    }
+
+    /**
+     * @return whether the seal can keep items in stock where it is, as the server last said
+     */
+    public SealStockStatus stockStatus() {
+        return SealStockStatus.values()[this.stockStatus.get()];
+    }
+
+    private void lookUpStockStatus() {
+        if (this.stockLevel != null && this.seal != null && this.config instanceof SealConfig.ItemsSettings) {
+            BlockPos support = SealBlock.supportPos(this.seal.getBlockState(), this.seal.getBlockPos());
+            this.stockStatus.set(SealStockStatus.of(this.stockLevel, support).ordinal());
+        }
+    }
+
+    @Override
+    public void broadcastChanges() {
+        if (++this.stockStatusAge >= STOCK_STATUS_TICKS) {
+            this.stockStatusAge = 0;
+            this.lookUpStockStatus();
+        }
+        super.broadcastChanges();
     }
 
     /**

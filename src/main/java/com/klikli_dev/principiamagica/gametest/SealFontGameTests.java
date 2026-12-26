@@ -132,7 +132,7 @@ public class SealFontGameTests {
 
         List<Check> checks = List.of(
                 // The item seal's page: its title is the seal's name
-                new Check("block.principiamagica.clay_seal", List.of(), SealLayout.TITLE_WIDTH, 1, "item seal title"),
+                new Check("block.principiamagica.clay_seal", List.of(), SealLayout.ITEMS_TITLE_WIDTH, 1, "item seal title"),
                 new Check("gui.principiamagica.seal.items.exclude", List.of(), switchName, 1, "items switch"),
                 new Check("gui.principiamagica.seal.items.match_data", List.of(), switchName, 1, "items switch"),
                 // The attribute seal's page: its title is the seal's name

@@ -23,6 +23,7 @@ import com.klikli_dev.principiamagica.content.seal.SealConfig.AttributeSettings;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.seal.SealDisplay;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
+import com.klikli_dev.principiamagica.content.seal.SealStockStatus;
 import com.klikli_dev.principiamagica.content.seal.SealTarget;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSealAction;
@@ -117,6 +118,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     private final SealScrollKeeper<Scrolling> keptScrolls = new SealScrollKeeper<>();
     private @Nullable SealPage page;
     private SealDisplay builtDisplay = SealDisplay.EMPTY;
+    private SealStockStatus builtStockStatus = SealStockStatus.NO_CRAFTER;
     /**
      * The matching of the candidates against the current rules, kept while the rules stay the same. Null until the chooser opens.
      */
@@ -142,6 +144,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
         this.captureSearch();
         this.chooserGrid = null;
         this.builtDisplay = this.display();
+        this.builtStockStatus = this.stockStatus();
 
         Level level = this.level();
         if (this.ui.displayChooser && level != null && this.attributeConfig() != null && !this.attributeConfig().attributes().rules().isEmpty()) {
@@ -201,15 +204,22 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * Opens the display chooser with its search focused, at the end of the search text.
-     */
-    /**
      * @return whether the seal is in the player's hand, which has no container until the seal is placed
      */
     boolean isHeld() {
         return this.menu.target() instanceof SealTarget.Held;
     }
 
+    /**
+     * @return whether the seal can keep items in stock where it is, as the server last said
+     */
+    SealStockStatus stockStatus() {
+        return this.menu.stockStatus();
+    }
+
+    /**
+     * Opens the display chooser with its search focused, at the end of the search text.
+     */
     void openDisplayChooser() {
         this.update(state -> {
             state.displayChooser = true;
@@ -219,7 +229,8 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * The seal's display changes with its container, so the page is rebuilt when it does. Other changes come with a new config. The screen closes
+     * The seal's display changes with its container, and whether it keeps stock with the golems' links, so the page is rebuilt when either does.
+     * Other changes come with a new config. The screen closes
      * when its seal is gone: a held seal that left the slot, or a placed seal that is broken or too far away.
      */
     @Override
@@ -230,7 +241,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             return;
         }
 
-        if (!this.display().equals(this.builtDisplay)) {
+        if (!this.display().equals(this.builtDisplay) || this.stockStatus() != this.builtStockStatus) {
             this.rebuildWidgets();
         }
 

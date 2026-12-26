@@ -340,12 +340,18 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.seal.items.match_data.tooltip.off", "Off: only the kind of item counts.");
         this.add("gui.principiamagica.seal.items.match_data.tooltip.on", "On: enchantments, names, damage and other data must be the same.");
                 this.add("gui.principiamagica.seal.items.remove", "Remove");
-        this.add("gui.principiamagica.seal.stock.none", "Right-click a filled slot to set how many of its item to keep in stock.");
+        this.add("gui.principiamagica.seal.stock.status.ready",
+                "Keep in stock: right-click a filled slot and set an amount. Crafting golems keep that many in this container.");
+        this.add("gui.principiamagica.seal.stock.status.not_placed", "Place the seal on a chest to keep items in stock.");
+        this.add("gui.principiamagica.seal.stock.status.no_crafter", "To keep items in stock, link this chest to a crafting golem as Deposit.");
+        this.add("gui.principiamagica.seal.stock.status.supply_only",
+                "Crafting golems only take from this chest. Link it as Deposit or as Supply and deposit to keep items in stock.");
+        this.add("gui.principiamagica.seal.stock.status.deny_list", "Items can only be kept in stock with an allow list.");
         this.add("gui.principiamagica.seal.stock.label", "Keep in stock: %s");
         this.add("gui.principiamagica.seal.stock.field", "Amount to keep in stock");
-        this.add("gui.principiamagica.seal.stock.tooltip", "Type an amount, or scroll the mouse wheel; hold Shift for bigger steps. Keeps this many in the container, so the golem can craft from what stays. Works only on a Sorted container.");
+        this.add("gui.principiamagica.seal.stock.tooltip", "Type an amount, or scroll the mouse wheel; hold Shift for bigger steps. Crafting golems keep this many in the container.");
         this.add("gui.principiamagica.seal.stock.clear", "Clear");
-        this.add("gui.principiamagica.seal.stock.clear.tooltip", "Stop keeping this item in stock. Works only on a Sorted container.");
+        this.add("gui.principiamagica.seal.stock.clear.tooltip", "Stop keeping this item in stock.");
         this.add("gui.principiamagica.seal.remove.tooltip", "Remove this rule.");
         this.add("gui.principiamagica.seal.attributes.hint", "Drop a reference item in the slot.");
         this.add("gui.principiamagica.seal.attributes.reference_empty", "Drop an item here");

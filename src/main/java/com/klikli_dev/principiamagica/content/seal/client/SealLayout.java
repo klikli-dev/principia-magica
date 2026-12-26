@@ -98,6 +98,12 @@ public final class SealLayout {
      */
     public static final Box TITLE_BAND = new Box(0, 0, CONTENT_WIDTH, BUTTON_HEIGHT);
     public static final int TITLE_WIDTH = 140;
+    /**
+     * The Items page's info icon at the right end of the title band, which explains keeping items in stock. The page's title stops a pad before it.
+     */
+    public static final int INFO_SIZE = 12;
+    public static final Box INFO_ICON = new Box(CONTENT_WIDTH - INFO_SIZE, (BUTTON_HEIGHT - INFO_SIZE) / 2, INFO_SIZE, INFO_SIZE);
+    public static final int ITEMS_TITLE_WIDTH = INFO_ICON.x() - PAD;
 
     /**
      * The buttons of a full page's title band, at the right end of the band: Back.
@@ -176,7 +182,7 @@ public final class SealLayout {
 
     /**
      * The keep-in-stock row under the switches, for the entry a right click selects on an allow list: its label, the amount field and the Clear
-     * button at the row's right end. With no entry selected, the full row holds one line of instruction. It is a gap under the switches.
+     * button at the row's right end. With no entry selected, the row is empty. It is a gap under the switches.
      */
     public static final Box STOCK_ROW = new Box(0, OPTIONS_INSET.bottom() + ITEMS_GAP, CONTENT_WIDTH, BUTTON_HEIGHT);
     public static final Box STOCK_CLEAR = new Box(CONTENT_WIDTH - 44, STOCK_ROW.y(), 44, BUTTON_HEIGHT);
