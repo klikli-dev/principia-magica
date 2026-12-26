@@ -55,6 +55,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Gametests of the machine flows that the single-furnace tests do not reach: a stock target fed through a furnace with surplus, a golem picked up
@@ -274,10 +275,12 @@ public class WorkshopMachineFlowGameTests {
         boolean[] placed = {false};
         helper.onEachTick(() -> {
             // Picked up while the batch runs and the golem carries collected glass: the pouch goes with the golem
-            if (!picked[0] && golem.isAlive() && !Workshops.of(level).batchesOf(workshop.id()).isEmpty()
-                    && golem.getPouch().count(stack -> stack.is(Items.GLASS)) > 0) {
+            Optional<GolemEntity> carrier = Stream.of(golem, other)
+                    .filter(found -> found.isAlive() && found.getPouch().count(stack -> stack.is(Items.GLASS)) > 0)
+                    .findFirst();
+            if (!picked[0] && carrier.isPresent() && !Workshops.of(level).batchesOf(workshop.id()).isEmpty()) {
                 picked[0] = true;
-                helper.assertTrue(StylusItem.pickUp(player, golem), "The stylus picks the golem up mid-batch");
+                helper.assertTrue(StylusItem.pickUp(player, carrier.get()), "The stylus picks the golem up mid-batch");
                 helper.runAfterDelay(40, () -> {
                     ItemStack golemItem = findGolemItem(player);
                     helper.assertTrue(!golemItem.isEmpty(), "The picked up golem is an item in the inventory");

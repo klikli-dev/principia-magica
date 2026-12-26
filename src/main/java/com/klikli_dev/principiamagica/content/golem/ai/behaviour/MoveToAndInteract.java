@@ -71,6 +71,8 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     private @Nullable BlockPos approach;
     private @Nullable Object checkedKey;
     private long checkedAt;
+    private long lookedAt = -1;
+    private long nextLook;
     private @Nullable BlockPos reservedPos;
     private @Nullable BlockPos interactionPos;
     private @Nullable BlockPos breakPos;
@@ -310,10 +312,20 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     }
 
     /**
-     * @return whether the golem may look for a target in this tick: every {@link #LOOK_TICKS}, and golems take turns
+     * Asked by a behaviour whose search is costly, when the golem is free for it. A golem that just finished something, or never looked, looks at
+     * once, so the search keeps its place before the behaviours that come after it. A golem that stays idle looks every {@link #LOOK_TICKS}, and
+     * golems take turns.
+     *
+     * @return whether the golem looks in this tick
      */
-    protected static boolean looks(ServerLevel level, GolemEntity golem) {
-        return Math.floorMod(level.getGameTime() + golem.getId(), LOOK_TICKS) == 0;
+    protected boolean looks(ServerLevel level, GolemEntity golem) {
+        long now = level.getGameTime();
+        if (now < this.nextLook && golem.lastWorked() < this.lookedAt) {
+            return false;
+        }
+        this.lookedAt = now;
+        this.nextLook = now + LOOK_TICKS - Math.floorMod(now + golem.getId(), LOOK_TICKS);
+        return true;
     }
 
     @Override
@@ -365,6 +377,7 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
             return;
         }
         golem.swingWorkArm();
+        golem.worked();
         ProductionStall.reached(golem, pos);
         this.interact(level, golem, pos);
         this.target = null;
@@ -463,6 +476,7 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
 
     @Override
     protected void stop(ServerLevel level, GolemEntity golem, long timestamp) {
+        golem.worked();
         this.clearBreakProgress(level, golem);
         if (this.interactionPos != null) {
             this.stopInteraction(level, golem, this.interactionPos);

@@ -629,6 +629,22 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         super.remove(reason);
     }
 
+    private long lastWorked = -1;
+
+    /**
+     * The golem finished or gave up something just now, see {@link #lastWorked}.
+     */
+    public void worked() {
+        this.lastWorked = this.level().getGameTime();
+    }
+
+    /**
+     * @return the game time at which the golem last finished or gave up something, or minus one
+     */
+    public long lastWorked() {
+        return this.lastWorked;
+    }
+
     /**
      * @return a copy of the Recipe Tablet in the tablet slot, or empty if the golem holds none
      */
