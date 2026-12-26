@@ -161,6 +161,7 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> GLAZED_SILO = ITEMS.registerSimpleBlockItem("glazed_silo", BlockRegistry.GLAZED_SILO);
     public static final DeferredItem<BlockItem> WORK_MAT = ITEMS.registerSimpleBlockItem("work_mat", BlockRegistry.WORK_MAT);
     public static final DeferredItem<BlockItem> PLANNING_DESK = ITEMS.registerSimpleBlockItem("planning_desk", BlockRegistry.PLANNING_DESK);
+    public static final DeferredItem<BlockItem> COURTYARD_PAVING = ITEMS.registerSimpleBlockItem("courtyard_paving", BlockRegistry.COURTYARD_PAVING);
     public static final DeferredItem<BlockItem> ORDER_BOARD = ITEMS.registerSimpleBlockItem("order_board", BlockRegistry.ORDER_BOARD);
 
     /**

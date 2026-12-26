@@ -3942,6 +3942,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("planning_desk_is_low", () -> PlanningDeskGameTests::planningDeskIsLow);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_TURNS =
             TEST_FUNCTIONS.register("planning_desk_turns_with_its_facing", () -> PlanningDeskGameTests::planningDeskTurnsWithItsFacing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAVING_FULL_CUBE =
+            TEST_FUNCTIONS.register("courtyard_paving_is_a_full_cube", () -> CourtyardPavingGameTests::courtyardPavingIsAFullCube);
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
@@ -4000,6 +4002,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DESK_NO_BLOCK_ENTITY, deskEnvironment, structure, 40, 0);
         registerTest(event, DESK_IS_LOW, deskEnvironment, structure, 40, 0);
         registerTest(event, DESK_TURNS, deskEnvironment, structure, 40, 0);
+        var pavingEnvironment = event.registerEnvironment(PrincipiaMagica.loc("courtyard_paving"));
+        registerTest(event, PAVING_FULL_CUBE, pavingEnvironment, structure, 40, 0);
     }
 
     private static void registerProductionTests(RegisterGameTestsEvent event) {

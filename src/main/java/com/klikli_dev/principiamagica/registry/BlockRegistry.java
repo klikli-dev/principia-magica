@@ -206,6 +206,15 @@ public class BlockRegistry {
                     .noOcclusion());
 
     /**
+     * The courtyard paving of a workshop: a decorative stone cube, drawn in three looks, see the blockstate.
+     */
+    public static final DeferredBlock<Block> COURTYARD_PAVING = BLOCKS.registerBlock("courtyard_paving", Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F, 6.0F)
+                    .sound(SoundType.STONE));
+
+    /**
      * The order board of a workshop, see {@link OrderBoardBlock}. A thin board on a wall: not a full cube, so it does not occlude.
      */
     public static final DeferredBlock<OrderBoardBlock> ORDER_BOARD = BLOCKS.registerBlock("order_board", OrderBoardBlock::new,

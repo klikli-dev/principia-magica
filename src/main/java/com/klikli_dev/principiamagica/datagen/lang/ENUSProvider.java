@@ -379,6 +379,9 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.glazed_silo", "Glazed Silo");
         this.add("block.principiamagica.work_mat", "Work Mat");
         this.add("block.principiamagica.planning_desk", "Planning Desk");
+        this.add("block.principiamagica.courtyard_paving", "Courtyard Paving");
+        this.addTooltip(ItemRegistry.COURTYARD_PAVING,
+                "Stone paving for the workshop's courtyard. It is decoration, and does nothing in the workshop.");
         this.add("gui.principiamagica.silo.tier", "Silo: %s");
         this.add("gui.principiamagica.silo.used", "Holds %s of %s items");
         this.add("gui.principiamagica.silo.order", "Order: %s");

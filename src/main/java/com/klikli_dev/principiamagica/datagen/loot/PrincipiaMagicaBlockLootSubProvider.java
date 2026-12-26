@@ -53,6 +53,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         // block entity, see SiloBlockEntity.
         this.dropSelf(BlockRegistry.WORK_MAT.get());
         this.dropSelf(BlockRegistry.PLANNING_DESK.get());
+        this.dropSelf(BlockRegistry.COURTYARD_PAVING.get());
         this.add(BlockRegistry.CLAY_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.CLAY_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
         this.add(BlockRegistry.PITCH_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.PITCH_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
         this.add(BlockRegistry.GLAZED_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.GLAZED_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
@@ -204,6 +205,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.GLAZED_SILO.get(),
                 BlockRegistry.WORK_MAT.get(),
                 BlockRegistry.PLANNING_DESK.get(),
+                BlockRegistry.COURTYARD_PAVING.get(),
                 BlockRegistry.CLAY_SEAL.get(),
                 BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(),
                 BlockRegistry.LIBATION_SLAB.get(),

@@ -101,6 +101,10 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(BlockRegistry.SCRIBES_DESK.get());
 
+        // The paving is stone: a pickaxe breaks it, and it needs a stone tool, as the brass does not.
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(BlockRegistry.COURTYARD_PAVING.get());
+
         // The mat is woven wheat: a hoe cuts it, and anything breaks it by hand.
         this.tag(BlockTags.MINEABLE_WITH_HOE)
                 .add(BlockRegistry.WORK_MAT.get());

@@ -173,6 +173,11 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("BBB", "S S"),
                 Map.of('B', Items.BRICK, 'S', Items.STICK));
 
+        // Four stone bricks in a square lay one stretch of courtyard paving
+        this.shaped(consumer, ItemRegistry.COURTYARD_PAVING.get(),
+                List.of("SS", "SS"),
+                Map.of('S', Items.STONE_BRICKS));
+
         // Woven wheat, four stalks in a square: a mat for one golem to stand on
         this.shaped(consumer, ItemRegistry.WORK_MAT.get(),
                 List.of("WW", "WW"),

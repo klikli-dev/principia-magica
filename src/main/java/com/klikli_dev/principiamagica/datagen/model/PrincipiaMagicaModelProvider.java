@@ -34,6 +34,9 @@ import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
+import java.util.List;
 import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
@@ -192,6 +195,9 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.WORK_MAT.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/work_mat")));
         planningDeskBlockState(blockModels, BlockRegistry.PLANNING_DESK.get());
         itemModels.itemModelOutput.accept(ItemRegistry.PLANNING_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/planning_desk")));
+        // The paving is a cube with three looks: the first is the most common, the other two are rare, and each block picks one as it is placed.
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.COURTYARD_PAVING.get(), pavingVariants()));
+        itemModels.itemModelOutput.accept(ItemRegistry.COURTYARD_PAVING.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/courtyard_paving")));
 
         spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
@@ -509,6 +515,16 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
 
     private static MultiVariant plainVariant(String name) {
         return BlockModelGenerators.plainVariant(PrincipiaMagica.loc("block/" + name));
+    }
+
+    /**
+     * The paving in its three looks, weighted six to one to one, so the first look is the common one.
+     */
+    private static MultiVariant pavingVariants() {
+        var common = plainVariant("courtyard_paving").variants().unwrap().get(0).value();
+        var second = plainVariant("courtyard_paving_1").variants().unwrap().get(0).value();
+        var third = plainVariant("courtyard_paving_2").variants().unwrap().get(0).value();
+        return new MultiVariant(WeightedList.of(List.of(new Weighted<>(common, 6), new Weighted<>(second, 1), new Weighted<>(third, 1))));
     }
 
     private static ConditionBuilder facingCondition(Direction facing) {
