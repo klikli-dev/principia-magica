@@ -3928,6 +3928,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_craft_planks_into_silo", () -> ProductionCraftClaimGameTests::golemCraftsThePlanksIntoTheSilo);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_TARGET_TO_CHEST =
             TEST_FUNCTIONS.register("production_craft_target_to_chest", () -> ProductionCraftFlowGameTests::craftedTargetGoesToTheOrdersChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_TARGET_TO_SEALED =
+            TEST_FUNCTIONS.register("production_craft_target_to_sealed", () -> ProductionCraftFlowGameTests::craftedTargetGoesToASealedTarget);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_GOLEM_KILLED =
             TEST_FUNCTIONS.register("production_craft_golem_killed", () -> ProductionCraftFlowGameTests::golemKilledWithInputsLosesItsWork);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_CANCEL =
@@ -4469,6 +4471,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_CRAFT_CLAIM_AT_A_MAT, environment, structure, 520, 0);
         registerTest(event, PRODUCTION_CRAFT_PLANKS_INTO_SILO, environment, structure, 1800, 0);
         registerTest(event, PRODUCTION_CRAFT_TARGET_TO_CHEST, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_TARGET_TO_SEALED, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_GOLEM_KILLED, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_CANCEL, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_SAVE_LOAD, environment, structure, 3100, 0);

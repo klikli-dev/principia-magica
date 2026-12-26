@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -52,6 +53,9 @@ public final class ProductionCraftFlowGameTests {
 
     /** The empty catch-all chest the order delivers to in its scene. */
     private static final BlockPos TARGET = ProductionHandoverGameTests.CATCH_ALL_REL;
+
+    /** The sorted chest with a seal that the order names as its target in its scene. */
+    private static final BlockPos SEALED_TARGET = new BlockPos(2, 2, 4);
 
     private ProductionCraftFlowGameTests() {
     }
@@ -98,6 +102,25 @@ public final class ProductionCraftFlowGameTests {
             helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order's chest holds the crafted chest, got " + chestCount(helper, TARGET, Items.CHEST));
             helper.assertTrue(Productions.of(scene.level(), order.id()).isEmpty(), "The production is done and gone, got " + Productions.of(scene.level(), order.id()));
             helper.assertTrue(scene.logsInSilo() == 0, "The silo is empty once the production returns, got " + scene.logsInSilo());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The order names a container as its target whose seal does not admit a chest. The player chose the place, so the seal does not decide, as for a
+     * single-step run: the chest goes there and the production returns.
+     */
+    public static void craftedTargetGoesToASealedTarget(GameTestHelper helper) {
+        ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 1,
+                List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 2)),
+                        new ProductionHandoverGameTests.Chest(SEALED_TARGET, SealGameTests.itemsConfig(Items.COBBLESTONE))));
+        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.of(helper.absolutePos(SEALED_TARGET)),
+                Optional.empty(), 0L);
+        startCrafting(helper, scene, order);
+        helper.runAfterDelay(END - 1, () -> {
+            int delivered = chestCount(helper, SEALED_TARGET, Items.CHEST);
+            helper.assertTrue(delivered == 1, "The sealed target holds the crafted chest, got " + delivered);
+            helper.assertTrue(Productions.of(scene.level(), order.id()).isEmpty(), "The production is done and gone, got " + Productions.of(scene.level(), order.id()));
             helper.succeed();
         });
     }

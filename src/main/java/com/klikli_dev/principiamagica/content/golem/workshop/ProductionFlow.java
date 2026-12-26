@@ -297,7 +297,11 @@ public final class ProductionFlow {
             moved = count - left;
             golem.getPouch().removeKind(target, moved);
         } else {
-            moved = CraftPlanning.deliverInto(level, place.get(), golem.getPouch(), target, limit);
+            // Only a place the player chose ignores its seal, as for a single-step run, see CraftPlanning.deliverRun. A stock order, and an order
+            // without a chosen place, keep the seal rule at the moment of delivery
+            boolean sealed = workshop.get().stock().filter(stock -> stock.order().id().equals(production.order())).isPresent()
+                    || order.get().target().isEmpty() && workshop.get().settings().delivery().isEmpty();
+            moved = CraftPlanning.deliverInto(level, place.get(), golem.getPouch(), target, limit, sealed);
         }
 
         if (moved > 0) {
