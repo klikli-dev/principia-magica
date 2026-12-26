@@ -3928,6 +3928,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_SECOND_WAITS =
             TEST_FUNCTIONS.register("production_reserved_second_waits", () -> ProductionReservationGameTests::secondOrderWaitsForTheReservedLogs);
 
+    // --- Productions: the accounting and the state of an order with a production ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ACCOUNTING_BUSY_COLLECTING =
+            TEST_FUNCTIONS.register("production_accounting_busy_collecting", () -> ProductionAccountingGameTests::startedOrderIsBusyAndCollecting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ACCOUNTING_MISSING_WAITS =
+            TEST_FUNCTIONS.register("production_accounting_missing_waits", () -> ProductionAccountingGameTests::missingReservedItemsAreWaiting);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
@@ -4127,6 +4134,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_RESERVED_PLAYER_TAKES, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESERVED_IS_OUTSTANDING, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESERVED_SECOND_WAITS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_ACCOUNTING_BUSY_COLLECTING, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_ACCOUNTING_MISSING_WAITS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }

@@ -128,6 +128,25 @@ public final class Productions {
     }
 
     /**
+     * @return the outstanding raw materials of the production that its storage lacks, with the missing counts; empty when the storage holds them all
+     */
+    public static List<Amount> missingOf(ServerLevel level, Production production) {
+        List<ContainerLink> links = SharedStorages.of(level).links(production.storage()).orElse(List.of());
+        List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+        List<Amount> missing = new ArrayList<>();
+        for (Amount amount : outstanding(production)) {
+            int held = 0;
+            for (StorageContainer container : containers) {
+                held += CraftPlanning.countKind(container.handler(), amount.item());
+            }
+            if (held < amount.count()) {
+                missing.add(new Amount(amount.item(), amount.count() - held));
+            }
+        }
+        return missing;
+    }
+
+    /**
      * How many of the kind the container holds are reserved for the collecting productions of its storage. The storage's outstanding amount of the kind
      * is charged to its containers in the order of its links: each takes what it holds, up to what is left. Players can still take the items; only the
      * golems' availability (see {@link CraftPlanning#takeable} and {@link CraftPlanning#surplus}) is reduced by this amount.

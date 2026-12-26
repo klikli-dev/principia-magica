@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
@@ -172,6 +173,10 @@ public final class OrderAccounting {
      * negative.
      */
     public static int free(ServerLevel level, Workshop workshop, Order order) {
+        // An order with a production is made from its planned silos: single-step runs see nothing free, see Productions.tryStart
+        if (Productions.of(level, order.id()).isPresent()) {
+            return 0;
+        }
         return Math.max(0, order.remaining() - claimed(level, workshop, order.id()));
     }
 
@@ -256,6 +261,12 @@ public final class OrderAccounting {
         ServerLevel level = lookups.level();
         if (order.finished()) {
             return State.FINISHED;
+        }
+
+        // A production collects the order's raw materials from its storage, see Productions: it is collecting, or waiting when the storage lacks them
+        Optional<Production> production = Productions.of(level, order.id());
+        if (production.isPresent()) {
+            return Productions.missingOf(level, production.get()).isEmpty() ? State.COLLECTING : State.WAITING_INGREDIENTS;
         }
 
         if (claimed(level, workshop, order.id()) > 0) {
