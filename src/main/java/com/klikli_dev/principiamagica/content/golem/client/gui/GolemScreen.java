@@ -100,7 +100,7 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
         Supplier<GolemView> views = () -> this.view;
         List<Tab> tabs = List.of(
                 new GolemMainTab(views, this.menu, screen),
-                new JobTab(views, this.menu, screen)
+                new JobTab(views)
         );
         this.tabs = new TabHost(this, panel, tabs, index -> this.selectTab(GolemMenuTab.values()[index]), style);
         this.tabs.setUnavailableTooltip(GolemMenuTab.JOB.ordinal(), Component.translatable("gui.principiamagica.golem.tab.job.disabled"));

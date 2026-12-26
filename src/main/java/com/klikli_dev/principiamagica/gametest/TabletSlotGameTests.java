@@ -65,10 +65,6 @@ public class TabletSlotGameTests {
             return this.menu.slots.indexOf(this.menu.tabletSlot());
         }
 
-        int jobTabletId() {
-            return this.menu.slots.indexOf(this.menu.jobTabletSlot());
-        }
-
         int inventoryId(int index) {
             return TabletSlotGameTests.inventoryId(this.menu, this.player, index);
         }
@@ -181,9 +177,18 @@ public class TabletSlotGameTests {
                 f -> f.click(f.tabletId(), 0, ContainerInput.PICKUP)));
         paths.add(new GolemPath("shift-click out of the golem tab's slot", torch, nothing,
                 f -> f.click(f.tabletId(), 0, ContainerInput.QUICK_MOVE)));
-        paths.add(new GolemPath("shift-click out of the job tab's slot", torch,
+        paths.add(new GolemPath("click the golem's slot while the job tab is open", torch,
                 f -> f.tab(GolemMenuTab.JOB),
-                f -> f.click(f.jobTabletId(), 0, ContainerInput.QUICK_MOVE)));
+                f -> {
+                    f.click(f.tabletId(), 0, ContainerInput.PICKUP);
+                    f.click(f.tabletId(), 0, ContainerInput.QUICK_MOVE);
+                }));
+        paths.add(new GolemPath("shift-click in from the inventory while the job tab is open", none,
+                f -> {
+                    f.player.getInventory().setItem(0, oak(f.helper));
+                    f.tab(GolemMenuTab.JOB);
+                },
+                f -> f.click(f.inventoryId(0), 0, ContainerInput.QUICK_MOVE)));
         paths.add(new GolemPath("shift-click in from the inventory", none,
                 f -> f.player.getInventory().setItem(0, oak(f.helper)),
                 f -> f.click(f.inventoryId(0), 0, ContainerInput.QUICK_MOVE)));

@@ -12,7 +12,6 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
-import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,8 +41,7 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
     private static final int HAND_SLOT = 1;
     private static final int BACK_SLOT = 2;
     private static final int TABLET_SLOT = 3;
-    private static final int JOB_TABLET_SLOT = 4;
-    private static final int PLAYER_SLOT_START = 5;
+    private static final int PLAYER_SLOT_START = 4;
     private static final int HOTBAR_SLOT_START = PLAYER_SLOT_START + GolemMenuLayout.PLAYER_MAIN_ROWS * GolemMenuLayout.PLAYER_COLUMNS;
     private static final int PLAYER_SLOT_END = HOTBAR_SLOT_START + GolemMenuLayout.PLAYER_COLUMNS;
 
@@ -181,8 +179,7 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
         registry.bind("main.axiom", ctx -> this.addSlot(new AxiomSlot(this, this.axiomContainer, 0, ctx.node().x(), ctx.node().y())));
         registry.bind("main.hand", ctx -> this.addSlot(new GolemCarrySlot(this, this.carryContainer, GolemCarryContainer.HAND, ctx.node().x(), ctx.node().y())));
         registry.bind("main.back", ctx -> this.addSlot(new GolemCarrySlot(this, this.carryContainer, GolemCarryContainer.BACK, ctx.node().x(), ctx.node().y())));
-        registry.bind("main.tablet", ctx -> this.addSlot(new GolemTabletSlot(this, this.tabletContainer, ctx.node().x(), ctx.node().y(), false)));
-        registry.bind("main.job_tablet", ctx -> this.addSlot(new GolemTabletSlot(this, this.tabletContainer, ctx.node().x(), ctx.node().y(), true)));
+        registry.bind("main.tablet", ctx -> this.addSlot(new GolemTabletSlot(this, this.tabletContainer, ctx.node().x(), ctx.node().y())));
 
         for (int i = 0; i < GolemMenuLayout.PLAYER_MAIN_ROWS * GolemMenuLayout.PLAYER_COLUMNS; i++) {
             int slot = i + GolemMenuLayout.PLAYER_COLUMNS;
@@ -217,31 +214,10 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
     }
 
     /**
-     * @return the golem tab's tablet slot, always there so a tablet can be taken out without a crafting axiom
+     * @return the golem's tablet slot, on the golem tab, always there so a tablet can be taken out without a crafting axiom
      */
     public Slot tabletSlot() {
         return this.slots.get(TABLET_SLOT);
-    }
-
-    /**
-     * @return the job tab's tablet slot, shown on the job tab for the crafting job only
-     */
-    public Slot jobTabletSlot() {
-        return this.slots.get(JOB_TABLET_SLOT);
-    }
-
-    /**
-     * @return true if the golem has the crafting job, the job whose tablet the job tab shows
-     */
-    public boolean isCraftingJob() {
-        return this.golem != null && this.golem.getSpec().job().map(job -> job.value() instanceof CraftingJob).orElse(false);
-    }
-
-    /**
-     * @return true if the job tab's tablet slot is shown and usable: the job tab is open, and the golem has the crafting job
-     */
-    boolean isCraftingTabletActive() {
-        return this.activeTab() == GolemMenuTab.JOB && this.isCraftingJob();
     }
 
     /**
@@ -333,13 +309,12 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
      * the hand is free, otherwise to the back. Another tool goes to the back if it is free, otherwise to the hand. Other items go to the hand.
      */
     private boolean moveToGolemSide(ItemStack stack) {
-        if (this.canPlaceTablet(stack)) {
-            return (this.isGolemSideActive() && this.moveItemStackTo(stack, TABLET_SLOT, TABLET_SLOT + 1, false))
-                    || (this.isCraftingTabletActive() && this.moveItemStackTo(stack, JOB_TABLET_SLOT, JOB_TABLET_SLOT + 1, false));
-        }
-
         if (!this.isGolemSideActive()) {
             return false;
+        }
+
+        if (this.canPlaceTablet(stack)) {
+            return this.moveItemStackTo(stack, TABLET_SLOT, TABLET_SLOT + 1, false);
         }
 
         if (this.canPlaceAxiom(stack) && this.moveItemStackTo(stack, AXIOM_SLOT, AXIOM_SLOT + 1, false)) {

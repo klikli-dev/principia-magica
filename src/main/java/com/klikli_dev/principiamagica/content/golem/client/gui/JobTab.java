@@ -21,7 +21,7 @@ import com.klikli_dev.principiamagica.content.golem.client.render.workplace.Link
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
-import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
+import com.klikli_dev.principiamagica.content.golem.menu.JobTabLayout;
 import com.klikli_dev.principiamagica.content.golem.job.JobOption;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
@@ -38,7 +38,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -50,9 +49,10 @@ import java.util.function.Supplier;
 
 /**
  * The job tab: the axiom and the job's name, then the body of the job. A job with a zone shows its options as switches in a scrollable list,
- * and a summary strip at the bottom. The storage job has no options and no zone: its body is one scrollable list of its containers, grouped
- * into intake, sorted and catch-all, each group headed by its mode icon. Its unlink button and, for a shared member, the shared count and the
- * leave button sit in the header beside the title, not in a strip. The tab is only enabled while the golem has an axiom.
+ * and a summary strip at the bottom. The storage and crafting jobs have no options and no zone: their body is one scrollable list of the golem's
+ * containers, grouped by the job's roles, each group headed by its mode icon. Their unlink button and, for a shared member, the shared count and
+ * the leave button sit in the header beside the title, not in a strip, see {@link JobTabLayout}. The tab is only enabled while the golem has an
+ * axiom.
  * <p>
  * The zone strip shows the work zones, then for deposit and for supply a role icon with the containers of that role next to it, and the button
  * that unlinked all containers. The role icon's tooltip is the summary of its containers. Each container is its block icon, hovered for its
@@ -66,20 +66,20 @@ final class JobTab extends GolemTab {
     private static final int LIST_WIDTH = 184;
     private static final int LIST_HEIGHT = 48;
     /**
-     * The storage body fills the tab from under the header down to y 120, the bottom of the zone strip, as a zoned job's body does. The inset is
-     * 79px, from y 42 to 120. The list sits 2px in from its top and bottom: 75px of rows, four and a half rows visible.
+     * The container list fills the tab from under the header down to y 120, the bottom of the zone strip, as a zoned job's body does. The list sits
+     * 2px in from its inset's top and bottom: 75px of rows, four and a half rows visible.
      */
-    private static final int STORAGE_INSET_HEIGHT = 79;
-    private static final int STORAGE_LIST_HEIGHT = 75;
+    private static final int CONTAINER_LIST_HEIGHT = JobTabLayout.INSET.height() - 4;
     private static final int ROW_ICON_X = 14;
     private static final int ROW_TEXT_X = 34;
     private static final int GROUP_TEXT_X = 22;
     private static final int ROW_TEXT_GAP = 4;
+    private static final int ZONED_TITLE_WIDTH = 160;
     private static final int LABEL_MARGIN = 4;
     /**
-     * The storage groups in the order they are listed, the same order as the stylus cycles them.
+     * The group of containers that supply and take deposits has both mode icons, the second one this far right of the first. Its title moves as far.
      */
-    private static final List<ContainerRole> STORAGE_ROLES = List.of(ContainerRole.INTAKE, ContainerRole.SORTED, ContainerRole.CATCH_ALL);
+    private static final int SECOND_ICON_SHIFT = 12;
 
     /**
      * The summary strip, relative to the tab, x 8 to 196 and y 99 to 121. Icons sit at y 102, the 2x2 cells of 8px containers next to them.
@@ -118,23 +118,6 @@ final class JobTab extends GolemTab {
     private static final int CLEAR_ICON_INK_BOTTOM = 15;
 
     /**
-     * The storage header's controls sit in one row of 17px, from y 24 to 40, just above the inset. The clear button is right aligned with the
-     * inset's right edge, x 196. The leave button and the shared count sit 2px to its left, for a shared member, and the title stops before them.
-     * The whole row moves together, so the leave button stays level with the clear button.
-     */
-    private static final int HEADER_CONTROL_Y = 24;
-    private static final int STORAGE_CLEAR_X = 8 + 188 - CLEAR_BUTTON_SIZE;
-    private static final int STORAGE_LEAVE_X = STORAGE_CLEAR_X - 2 - CLEAR_BUTTON_SIZE;
-    private static final int STORAGE_SHARED_X = STORAGE_LEAVE_X - 2 - ZONE_LABEL_WIDTH;
-    private static final int TITLE_X = 28;
-    private static final int TITLE_WIDTH = 160;
-    private static final int TITLE_GAP = 2;
-    /**
-     * The crafting job's tablet slot, relative to the tab, in the header row beside the title. Its item is at x 172, its sprite reaches x 191.
-     */
-    private static final int JOB_TABLET_X = 172;
-
-    /**
      * The vanilla font's visible rows inside a line, measured from the font texture. Digits and brackets use rows 0 to 6 of their 8px cell,
      * the "+" uses rows 1 to 5. A text widget draws its line from its top edge.
      */
@@ -150,7 +133,8 @@ final class JobTab extends GolemTab {
      * The shared count wraps to two lines of 9px. Its visible rows run from the first line's row 0 to the second line's row 6, 16 rows in all,
      * centred on the 17px header control.
      */
-    private static final int SHARED_LABEL_Y = centredTextY(HEADER_CONTROL_Y, CLEAR_BUTTON_SIZE, TEXT_INK_TOP, WrappedTextWidget.LINE_HEIGHT + TEXT_INK_HEIGHT);
+    private static final int SHARED_LABEL_Y = centredTextY(JobTabLayout.CONTROL_Y, JobTabLayout.CONTROL_SIZE, TEXT_INK_TOP,
+            WrappedTextWidget.LINE_HEIGHT + TEXT_INK_HEIGHT);
 
     /**
      * @return the line top at which the visible pixels of a font text of the given height are centred in the box
@@ -185,29 +169,19 @@ final class JobTab extends GolemTab {
     private final ContainerCells supply = new ContainerCells(ContainerRole::canSupply, SUPPLY_X, SUPPLY_CELLS_X, "icon_supply",
             "gui.principiamagica.golem.supply.title", "gui.principiamagica.golem.supply.description");
     /**
-     * The storage job's containers, grouped by role. It has no options, so its list takes the whole body of the tab.
+     * The containers of a job without a zone, grouped by role. It has no options, so its list takes the whole body of the tab.
      */
-    private GuiSpriteWidget storageInset;
-    private ScrollListWidget<StorageRow> containerList;
+    private GuiSpriteWidget listInset;
+    private ScrollListWidget<ContainerRow> containerList;
     private ScaledIconButtonWidget clearLinksButton;
     /**
-     * The shared storage row. A storage job has no zone, so its header shows the member count and a leave button, beside the clear button.
+     * The shared group row. A job without a zone shows the member count and a leave button in its header, beside the clear button.
      */
     private WrappedTextWidget sharedLabel;
     private TooltipAreaWidget sharedHint;
     private ScaledIconButtonWidget leaveSharedButton;
-    /**
-     * The Recipe Tablet of the crafting job, in the header right of the title. Shown for the crafting job only.
-     */
-    private final GolemMenu menu;
-    private final ContentRect screen;
-    private GuiSpriteWidget tabletBackground;
-    private TooltipAreaWidget tabletHint;
-
-    JobTab(Supplier<GolemView> viewSupplier, GolemMenu menu, ContentRect screen) {
+    JobTab(Supplier<GolemView> viewSupplier) {
         super(viewSupplier);
-        this.menu = menu;
-        this.screen = screen;
     }
 
     @Override
@@ -228,10 +202,11 @@ final class JobTab extends GolemTab {
     protected void build(ContentRect bounds) {
         this.left = bounds.x();
         this.top = bounds.y();
-        this.add(new ItemIconWidget(bounds.x() + 8, bounds.y() + 26, ItemIconWidget.SIZE, this::axiomStack));
-        this.axiomEffects = this.add(new TooltipAreaWidget(bounds.x() + 8, bounds.y() + 26, ICON_SIZE, ICON_SIZE, Component.empty()));
-        this.jobTitleText = this.add(new WrappedTextWidget(bounds.x() + TITLE_X, bounds.y() + 30, TITLE_WIDTH, this::jobTitle)
-                .withStyle(this.style).withMaxLines(1));
+        ContentRect icon = JobTabLayout.AXIOM_ICON;
+        this.add(new ItemIconWidget(bounds.x() + icon.x(), bounds.y() + icon.y(), ItemIconWidget.SIZE, this::axiomStack));
+        this.axiomEffects = this.add(new TooltipAreaWidget(bounds.x() + icon.x(), bounds.y() + icon.y(), icon.width(), icon.height(), Component.empty()));
+        this.jobTitleText = this.add(new WrappedTextWidget(bounds.x() + JobTabLayout.TITLE_X, bounds.y() + JobTabLayout.TITLE_Y,
+                JobTabLayout.title(false).width(), this::jobTitle).withStyle(this.style).withMaxLines(1));
 
         this.optionInset = this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + 42, 188, 52, this.sprite("inset")));
         this.optionList = this.add(new ScrollListWidget<JobOption>(bounds.x() + LIST_X, bounds.y() + LIST_Y, LIST_WIDTH, LIST_HEIGHT, ROW_HEIGHT,
@@ -243,13 +218,14 @@ final class JobTab extends GolemTab {
 
         this.divider = this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + 95, 188, 3, this.sprite("divider")));
 
-        this.storageInset = this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + 42, 188, STORAGE_INSET_HEIGHT, this.sprite("inset")));
-        this.containerList = this.add(new ScrollListWidget<StorageRow>(bounds.x() + LIST_X, bounds.y() + LIST_Y, LIST_WIDTH, STORAGE_LIST_HEIGHT, ROW_HEIGHT,
-                this::renderStorageRow, row -> {
+        ContentRect inset = JobTabLayout.INSET;
+        this.listInset = this.add(new GuiSpriteWidget(bounds.x() + inset.x(), bounds.y() + inset.y(), inset.width(), inset.height(), this.sprite("inset")));
+        this.containerList = this.add(new ScrollListWidget<ContainerRow>(bounds.x() + LIST_X, bounds.y() + LIST_Y, LIST_WIDTH, CONTAINER_LIST_HEIGHT,
+                ROW_HEIGHT, this::renderContainerRow, row -> {
                 })
                 .withStyle(this.style)
-                .withTooltips(this::storageRowTooltip)
-                .withNarration(this::storageRowLabel));
+                .withTooltips(this::containerRowTooltip)
+                .withNarration(this::containerRowLabel));
 
         this.zoneStripInset = this.add(new GuiSpriteWidget(bounds.x() + 8, bounds.y() + STRIP_Y, 188, STRIP_HEIGHT, this.sprite("inset")));
 
@@ -269,22 +245,18 @@ final class JobTab extends GolemTab {
         this.clearLinksButton.withStyle(this.style);
 
         // "Shared by 10" is wider than the label, so it wraps into "Shared" and "by 10", two lines that fit the 40px width.
-        // A storage job has no zone, so its shared row sits in its header, left of the clear button.
-        this.sharedLabel = this.add(new WrappedTextWidget(bounds.x() + STORAGE_SHARED_X, bounds.y() + SHARED_LABEL_Y, ZONE_LABEL_WIDTH, this::sharedText)
+        // A job without a zone has its shared row in its header, left of the clear button.
+        ContentRect count = JobTabLayout.COUNT;
+        this.sharedLabel = this.add(new WrappedTextWidget(bounds.x() + count.x(), bounds.y() + SHARED_LABEL_Y, count.width(), this::sharedText)
                 .withStyle(this.style));
-        this.sharedHint = this.add(new TooltipAreaWidget(bounds.x() + STORAGE_SHARED_X, bounds.y() + HEADER_CONTROL_Y, ZONE_LABEL_WIDTH,
-                CLEAR_BUTTON_SIZE, Component.empty()));
+        this.sharedHint = this.add(new TooltipAreaWidget(bounds.x() + count.x(), bounds.y() + count.y(), count.width(), count.height(), Component.empty()));
         MutableComponent leaveTooltip = Component.empty()
                 .append(Component.translatable("gui.principiamagica.golem.shared.leave.title").withStyle(Style.EMPTY.withColor(HEADING_COLOR).withBold(true)))
                 .append(line(Component.translatable("gui.principiamagica.golem.shared.leave.description"), Style.EMPTY.withColor(EXPLANATION_COLOR)));
-        this.leaveSharedButton = this.add(new ScaledIconButtonWidget(bounds.x() + STORAGE_LEAVE_X, bounds.y() + HEADER_CONTROL_Y,
+        this.leaveSharedButton = this.add(new ScaledIconButtonWidget(bounds.x() + JobTabLayout.LEAVE.x(), bounds.y() + JobTabLayout.LEAVE.y(),
                 CLEAR_BUTTON_SIZE, GuiStyles.sprite("icon_unlink"), CLEAR_ICON_SIZE,
                 CLEAR_ICON_INK_LEFT, CLEAR_ICON_INK_TOP, CLEAR_ICON_INK_RIGHT, CLEAR_ICON_INK_BOTTOM, leaveTooltip, this::leaveSharedStorage));
         this.leaveSharedButton.withStyle(this.style);
-
-        Slot tablet = this.menu.jobTabletSlot();
-        this.tabletBackground = this.add(GolemSlotWidgets.background(this.screen, tablet, this.sprite("slot"), -1, -1));
-        this.tabletHint = this.add(GolemSlotWidgets.hint(this.screen, tablet, Component.translatable("gui.principiamagica.golem.job_tablet.tooltip")));
     }
 
     @Override
@@ -302,16 +274,16 @@ final class JobTab extends GolemTab {
             this.axiomEffects.setText(this.effectsText());
         }
 
-        // A job without a zone (storage) has no options and no zone: its containers take the body. Its clear button and shared row sit in the header.
+        // A job without a zone (storage, crafting) has no options: its containers take the body. Its clear button and shared row sit in the header.
         boolean zoned = this.view().job().map(job -> job.value().hasZone()).orElse(true);
         this.optionInset.visible = zoned;
         this.optionList.visible = zoned;
         this.divider.visible = zoned;
         this.zoneStripInset.visible = zoned;
-        this.storageInset.visible = !zoned;
+        this.listInset.visible = !zoned;
         this.containerList.visible = !zoned;
-        this.clearLinksButton.setX(this.left + (zoned ? CLEAR_BUTTON_X : STORAGE_CLEAR_X));
-        this.clearLinksButton.setY(this.top + (zoned ? CLEAR_BUTTON_Y : HEADER_CONTROL_Y));
+        this.clearLinksButton.setX(this.left + (zoned ? CLEAR_BUTTON_X : JobTabLayout.UNLINK.x()));
+        this.clearLinksButton.setY(this.top + (zoned ? CLEAR_BUTTON_Y : JobTabLayout.UNLINK.y()));
         this.zoneIcon.visible = zoned;
         this.zoneLabel.visible = zoned;
         this.zoneHint.visible = zoned;
@@ -322,11 +294,11 @@ final class JobTab extends GolemTab {
         }
 
         if (!zoned) {
-            this.containerList.setEntries(storageRows(links));
+            this.containerList.setEntries(containerRows(this.view().job().map(job -> job.value().linkRoles()).orElse(List.of()), links));
             this.containerList.tick();
         }
 
-        // A member of a shared storage shows its member count and the leave button in the header, left of the clear button
+        // A member of a shared group shows its member count and the leave button in the header, left of the clear button
         boolean shared = !zoned && this.view().sharedStorage().isPresent();
         this.sharedLabel.visible = shared;
         this.sharedHint.visible = shared;
@@ -336,14 +308,8 @@ final class JobTab extends GolemTab {
             this.sharedHint.setText(sharedTooltip());
         }
 
-        // The title stops before the controls at its right: the shared count and leave button if shared, else the clear button
-        // The crafting job's tablet sits in the header, so the title stops before it
-        boolean crafting = this.view().job().map(job -> job.value() instanceof CraftingJob).orElse(false);
-        this.tabletBackground.visible = crafting;
-        this.tabletHint.visible = crafting;
-        int titleWidth = zoned ? (crafting ? JOB_TABLET_X - TITLE_GAP - TITLE_X : TITLE_WIDTH)
-                : ((shared ? STORAGE_SHARED_X : STORAGE_CLEAR_X) - TITLE_GAP - TITLE_X);
-        this.jobTitleText.setWidth(titleWidth);
+        // In the header the title stops before the controls at its right. A zoned job has none there
+        this.jobTitleText.setWidth(zoned ? ZONED_TITLE_WIDTH : JobTabLayout.title(shared).width());
 
         this.deposit.tick(links, zoned);
         this.supply.tick(links, zoned);
@@ -533,10 +499,10 @@ final class JobTab extends GolemTab {
     }
 
     /**
-     * The storage list's rows: a group heading, a container of a group, or the line that a group has no container.
+     * The container list's rows: a group heading, a container of a group, or the line that a group has no container.
      * The heading and the line carry the group's role; a container row carries its link, a heading the number of containers in its group.
      */
-    private record StorageRow(RowKind kind, ContainerRole role, ContainerLink link, int count) {
+    private record ContainerRow(RowKind kind, ContainerRole role, ContainerLink link, int count) {
     }
 
     private enum RowKind {
@@ -546,19 +512,19 @@ final class JobTab extends GolemTab {
     }
 
     /**
-     * @return the storage rows in group order: each group's heading, then its containers, or its empty line if it has none
+     * @return the rows of the groups, one group for each role: its heading, then its containers, or its empty line if it has none
      */
-    private static List<StorageRow> storageRows(List<ContainerLink> links) {
-        List<StorageRow> rows = new ArrayList<>();
-        for (ContainerRole role : STORAGE_ROLES) {
+    private static List<ContainerRow> containerRows(List<ContainerRole> roles, List<ContainerLink> links) {
+        List<ContainerRow> rows = new ArrayList<>();
+        for (ContainerRole role : roles) {
             List<ContainerLink> matching = links.stream().filter(link -> link.role() == role).toList();
-            rows.add(new StorageRow(RowKind.HEADER, role, null, matching.size()));
+            rows.add(new ContainerRow(RowKind.HEADER, role, null, matching.size()));
             if (matching.isEmpty()) {
-                rows.add(new StorageRow(RowKind.EMPTY, role, null, 0));
+                rows.add(new ContainerRow(RowKind.EMPTY, role, null, 0));
             }
 
             for (ContainerLink link : matching) {
-                rows.add(new StorageRow(RowKind.CONTAINER, role, link, 0));
+                rows.add(new ContainerRow(RowKind.CONTAINER, role, link, 0));
             }
         }
 
@@ -580,18 +546,33 @@ final class JobTab extends GolemTab {
     }
 
     /**
+     * @return the lang key of a group's description: what the role means to the golem. Crafting golems use the roles of other jobs for their own ends.
+     */
+    private String groupDescriptionKey(ContainerRole role) {
+        boolean crafting = this.view().job().map(job -> job.value() instanceof CraftingJob).orElse(false);
+        return "gui.principiamagica.golem." + (crafting ? "crafting." : "") + role.getSerializedName() + ".description";
+    }
+
+    /**
      * Draws a heading as its mode icon and "Intake (2)", a container as its block icon, name and position with the name in red if it is missing,
      * and an empty group as "None linked".
      */
-    private void renderStorageRow(GuiGraphicsExtractor graphics, StorageRow row, int index, int x, int y, int width, int height, boolean hovered, int textColor) {
+    private void renderContainerRow(GuiGraphicsExtractor graphics, ContainerRow row, int index, int x, int y, int width, int height, boolean hovered, int textColor) {
         Font font = Minecraft.getInstance().font;
         int textY = y + (height - TEXT_INK_HEIGHT) / 2 - TEXT_INK_TOP;
         int right = x + width - LABEL_MARGIN;
         switch (row.kind()) {
             case HEADER -> {
-                this.modeSprite(row.role()).extractRenderState(graphics, x + 2, y);
+                int titleX = x + GROUP_TEXT_X;
+                if (row.role() == ContainerRole.BOTH) {
+                    this.modeSprite(ContainerRole.SUPPLY).extractRenderState(graphics, x + 2, y);
+                    this.modeSprite(ContainerRole.DEPOSIT).extractRenderState(graphics, x + 2 + SECOND_ICON_SHIFT, y);
+                    titleX += SECOND_ICON_SHIFT;
+                } else {
+                    this.modeSprite(row.role()).extractRenderState(graphics, x + 2, y);
+                }
                 String title = Component.translatable(groupKey(row.role(), "title")).getString() + " (" + row.count() + ")";
-                graphics.text(font, font.plainSubstrByWidth(title, right - (x + GROUP_TEXT_X)), x + GROUP_TEXT_X, textY, HEADING_COLOR, false);
+                graphics.text(font, font.plainSubstrByWidth(title, right - titleX), titleX, textY, HEADING_COLOR, false);
             }
             case CONTAINER -> {
                 graphics.item(this.stackOf(row.link()), x + ROW_ICON_X, y);
@@ -621,18 +602,18 @@ final class JobTab extends GolemTab {
     /**
      * @return a heading's group description with the Stylus hint, or a container's tooltip
      */
-    private Component storageRowTooltip(StorageRow row) {
+    private Component containerRowTooltip(ContainerRow row) {
         if (row.kind() == RowKind.CONTAINER) {
             return this.slotTooltip(row.link());
         }
 
-        return hint(Component.translatable(groupKey(row.role(), "title")), groupKey(row.role(), "description"), null);
+        return hint(Component.translatable(groupKey(row.role(), "title")), this.groupDescriptionKey(row.role()), null);
     }
 
     /**
      * @return the text a screen reader gets for the row
      */
-    private Component storageRowLabel(StorageRow row) {
+    private Component containerRowLabel(ContainerRow row) {
         return switch (row.kind()) {
             case HEADER -> Component.translatable(groupKey(row.role(), "title"));
             case CONTAINER -> {

@@ -1000,8 +1000,7 @@ public class CraftingGameTests {
     }
 
     /**
-     * Without the crafting axiom the tablet is still there to take out: the golem tab's slot is shown, the job tab's is not, and the tablet comes
-     * out on the cursor.
+     * Without the crafting axiom the tablet is still there to take out: the golem tab's slot is shown, and the tablet comes out on the cursor.
      */
     public static void tabletRetrievableWithoutCraftingAxiom(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
@@ -1012,7 +1011,6 @@ public class CraftingGameTests {
         player.setPos(golem.getX(), golem.getY(), golem.getZ());
         GolemMenu menu = new GolemMenu(0, player.getInventory(), golem.getId());
 
-        helper.assertTrue(!menu.jobTabletSlot().isActive(), "The job tab's tablet slot should not show without the crafting axiom");
         helper.assertTrue(menu.tabletSlot().isActive(), "The golem tab's tablet slot should show without an axiom");
         menu.clicked(menu.slots.indexOf(menu.tabletSlot()), 0, ContainerInput.PICKUP, player);
         helper.assertTrue(RecipeTabletItem.isWritten(menu.getCarried()), "The tablet should come out on the cursor, it is " + menu.getCarried());

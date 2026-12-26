@@ -4409,6 +4409,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PART_HINTS =
             TEST_FUNCTIONS.register("craft_part_hints", () -> WorkshopPartHintGameTests::deskAndMatSayWhatTheyDo);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_JOB_TAB_LAYOUT =
+            TEST_FUNCTIONS.register("golem_job_tab_layout", () -> JobTabLayoutGameTests::headerControlsDoNotOverlap);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -6254,6 +6257,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_MAT_BROKEN, environment, structure, 600, 0);
         registerTest(event, CRAFT_MAT_PRODUCTION, environment, structure, 600, 0);
         registerTest(event, CRAFT_PART_HINTS, environment, structure, 100, 0);
+        registerTest(event, GOLEM_JOB_TAB_LAYOUT, environment, structure, 100, 0);
     }
 
     private static void registerTest(
