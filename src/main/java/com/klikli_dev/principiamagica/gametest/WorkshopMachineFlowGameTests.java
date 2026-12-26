@@ -294,6 +294,8 @@ public class WorkshopMachineFlowGameTests {
                     InteractionResult result = golemItem.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                             new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false)));
                     helper.assertTrue(result.consumesAction(), "Placing the golem item again succeeds, got " + result);
+                    helper.assertTrue(!level.getEntitiesOfClass(GolemEntity.class, new AABB(helper.absolutePos(PLACE_POS).above()).inflate(1)).isEmpty(),
+                            "The placed golem stands at the new place");
                     placed[0] = true;
                 });
             }
@@ -301,8 +303,6 @@ public class WorkshopMachineFlowGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(picked[0] && placed[0], "The golem should be picked up mid-batch and placed again");
-            helper.assertTrue(!level.getEntitiesOfClass(GolemEntity.class, new AABB(helper.absolutePos(PLACE_POS).above()).inflate(1)).isEmpty(),
-                    "The placed golem stands at the new place");
             helper.assertTrue(glassIn(helper) == 4, "Four glass are delivered, the chest holds " + glassIn(helper));
             helper.assertTrue(sandIn(helper) == 0, "All the sand became glass, the chest holds " + sandIn(helper));
             helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty(), "No batch should be left");
