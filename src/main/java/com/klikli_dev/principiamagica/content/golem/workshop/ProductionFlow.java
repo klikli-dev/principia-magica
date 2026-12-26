@@ -1,0 +1,466 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.content.golem.workshop;
+
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
+import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Span;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * The steps a golem takes with a claim: the inputs come out of the silos into its pouch, it crafts from the pouch at its mat, and the results go back
+ * into the silos. Each change of items is made in the same step as the change of the record: taking, crafting and putting back.
+ * <p>
+ * The picks of each craft are those of {@link ProductionCrafts#crafts} for the step, so a craft is always the one the plan made. A golem whose recipe
+ * no longer gives the planned results ends its production, see {@link Productions#end}.
+ */
+public final class ProductionFlow {
+
+    private ProductionFlow() {
+    }
+
+    /**
+     * @return the production whose work the golem holds, if one does
+     */
+    public static Optional<Production> productionOf(ServerLevel level, UUID golem) {
+        for (Production production : Workshops.of(level).productions()) {
+            if (production.workOf(golem).isPresent()) {
+                return Optional.of(production);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * @return the picks of every craft of the step, see {@link ProductionCrafts#crafts}, from the method the golem's workshop makes the step by
+     */
+    public static Optional<List<List<ItemStack>>> picksOf(ServerLevel level, GolemEntity golem, Production production, int step) {
+        Step planned = production.plan().steps().get(step);
+        Optional<Method> method = WorkshopProductions.methodNamed(level, golem, planned.recipe());
+        return method.isEmpty() ? Optional.empty() : ProductionCrafts.crafts(method.get(), planned);
+    }
+
+    /**
+     * @return how many of the kind the golem's pouch holds as inputs: what the pouch holds beyond the results the work has made
+     */
+    public static int pouchInputs(GolemEntity golem, Work work, ItemStack kind) {
+        int results = 0;
+        for (Amount output : work.outputs()) {
+            if (ItemStack.isSameItemSameComponents(output.item(), kind)) {
+                results += output.count();
+            }
+        }
+        return golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, kind)) - results;
+    }
+
+    /**
+     * @return the inputs of the given crafts that the pouch lacks, per exact item: the picks counted, minus what the pouch holds
+     */
+    public static List<Amount> missingOf(GolemEntity golem, Work work, List<List<ItemStack>> crafts) {
+        List<Amount> needed = new ArrayList<>();
+        for (List<ItemStack> craft : crafts) {
+            for (ItemStack pick : craft) {
+                addTo(needed, pick);
+            }
+        }
+        List<Amount> missing = new ArrayList<>();
+        for (Amount need : needed) {
+            int lacks = need.count() - pouchInputs(golem, work, need.item());
+            if (lacks > 0) {
+                missing.add(new Amount(need.item(), lacks));
+            }
+        }
+        return missing;
+    }
+
+    private static void addTo(List<Amount> amounts, ItemStack kind) {
+        for (int index = 0; index < amounts.size(); index++) {
+            Amount amount = amounts.get(index);
+            if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
+                amounts.set(index, new Amount(amount.item(), amount.count() + 1));
+                return;
+            }
+        }
+        amounts.add(new Amount(kind.copyWithCount(1), 1));
+    }
+
+    /**
+     * @return the loaded silo of the production that holds the kind, the nearest to the position
+     */
+    public static Optional<BlockPos> siloHolding(ServerLevel level, Production production, ItemStack kind, BlockPos from) {
+        return production.silos().stream()
+                .filter(pos -> Productions.siloAt(level, pos)
+                        .map(silo -> silo.owner().equals(Optional.of(production.order())) && silo.count(kind) > 0).orElse(false))
+                .min(Comparator.comparingDouble(pos -> pos.distSqr(from)));
+    }
+
+    /**
+     * Takes from a silo the inputs the golem's pouch lacks, as far as the silo holds them. The items leave the silo into the pouch, and the record's
+     * collected count goes down by the raw items that left, in the same step.
+     */
+    public static void takeInputs(ServerLevel level, GolemEntity golem, Production production, BlockPos pos) {
+        Optional<SiloBlockEntity> silo = Productions.siloAt(level, pos);
+        Optional<Work> work = production.workOf(golem.getUUID());
+        if (silo.isEmpty() || work.isEmpty() || !silo.get().owner().equals(Optional.of(production.order()))) {
+            return;
+        }
+
+        Optional<List<List<ItemStack>>> picks = picksOf(level, golem, production, work.get().step());
+        if (picks.isEmpty()) {
+            Productions.end(level, production.order());
+            return;
+        }
+
+        List<List<ItemStack>> crafts = picks.get().subList(work.get().next(), work.get().end());
+        for (Amount missing : missingOf(golem, work.get(), crafts)) {
+            int want = Math.min(missing.count(), Math.min(golem.getPouch().room(missing.item()), silo.get().count(missing.item())));
+            if (want <= 0) {
+                continue;
+            }
+            int taken = silo.get().extract(missing.item(), want);
+            if (taken <= 0) {
+                continue;
+            }
+            int stored = golem.getPouch().insert(missing.item().copyWithCount(taken));
+            if (stored < taken) {
+                silo.get().insert(missing.item().copyWithCount(1), taken - stored);
+            }
+            if (isRaw(production, missing.item()) && stored > 0) {
+                Productions.uncollect(level, production.order(), missing.item(), stored);
+            }
+        }
+    }
+
+    /**
+     * @return whether the kind is one of the plan's raw items: only those are counted in the record's collected items, see {@link Production#collected}
+     */
+    static boolean isRaw(Production production, ItemStack kind) {
+        return production.plan().raw().stream().anyMatch(raw -> ItemStack.isSameItemSameComponents(raw.item(), kind));
+    }
+
+    /**
+     * Where the golem with work goes next: a silo with room while it holds results, a silo that holds the inputs its next craft lacks, or the mat while
+     * it still has crafts to make. Empty if it waits: nothing is to be done yet, or the items it needs are in no silo.
+     */
+    public static Optional<BlockPos> destinationOf(ServerLevel level, GolemEntity golem, Production production) {
+        Optional<Work> found = production.workOf(golem.getUUID());
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Work work = found.get();
+        if (!work.outputs().isEmpty()) {
+            Optional<StorageContainer> place = holdsTarget(production, work) ? targetPlaceOf(level, golem, production) : Optional.empty();
+            if (place.isPresent()) {
+                return Optional.of(place.get().pos());
+            }
+            return Productions.siloWithRoom(level, production, golem.blockPosition());
+        }
+
+        Optional<List<List<ItemStack>>> picks = picksOf(level, golem, production, work.step());
+        if (picks.isEmpty()) {
+            return Optional.empty();
+        }
+
+        List<List<ItemStack>> remaining = picks.get().subList(work.next(), work.end());
+        List<Amount> missing = missingOf(golem, work, remaining);
+        if (!missing.isEmpty()) {
+            return siloHolding(level, production, missing.get(0).item(), golem.blockPosition());
+        }
+        return work.crafts() > 0 ? Optional.of(work.mat()) : Optional.empty();
+    }
+
+    /**
+     * @return whether the work's results include the target of the production
+     */
+    static boolean holdsTarget(Production production, Work work) {
+        ItemStack target = production.plan().target();
+        return work.outputs().stream().anyMatch(output -> ItemStack.isSameItemSameComponents(output.item(), target));
+    }
+
+    /**
+     * The place a target goes to: the order's own container, or its delivery record's place, see {@link CraftPlanning#deliveryFor} and
+     * {@link CraftPlanning#recordPlace}. Empty if the order is gone or needs nothing more, or no such place is loaded: the target then goes to a silo.
+     */
+    public static Optional<StorageContainer> targetPlaceOf(ServerLevel level, GolemEntity golem, Production production) {
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        Optional<Order> order = workshop.flatMap(found -> found.order(production.order()));
+        Optional<Workplace> place = golem.getWorkplace(level);
+        if (workshop.isEmpty() || order.isEmpty() || order.get().remaining() <= 0 || place.isEmpty()) {
+            return Optional.empty();
+        }
+
+        StorageIndex index = new StorageIndex(level, place.get());
+        Optional<BlockPos> delivery = workshop.get().settings().delivery();
+        if (order.get().toPlayer()) {
+            return CraftPlanning.recordPlace(index, golem, order.get(), delivery);
+        }
+        return CraftPlanning.deliveryFor(index, golem, order.get(), delivery, production.plan().target());
+    }
+
+    /**
+     * Delivers the target results the golem holds to the order, at the order's place, never more than the order still needs. A container takes them
+     * into its slots, a delivery record takes them into the record. The order's delivered count rises by what was delivered, see
+     * {@link OrderAccounting#recordDelivery}. Nothing changes unless the golem stands at the place.
+     *
+     * @return whether the golem stood at the order's place with target results to deliver
+     */
+    public static boolean deliverTarget(ServerLevel level, GolemEntity golem, Production production, BlockPos pos) {
+        Optional<Work> found = production.workOf(golem.getUUID());
+        if (found.isEmpty() || !holdsTarget(production, found.get())) {
+            return false;
+        }
+
+        Optional<StorageContainer> place = targetPlaceOf(level, golem, production);
+        if (place.isEmpty() || !place.get().pos().equals(pos)) {
+            return false;
+        }
+
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        Optional<Order> order = workshop.flatMap(found2 -> found2.order(production.order()));
+        if (workshop.isEmpty() || order.isEmpty()) {
+            return false;
+        }
+
+        ItemStack target = production.plan().target();
+        int limit = order.get().remaining();
+        int moved;
+        if (order.get().toPlayer()) {
+            int count = Math.min(limit, golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, target)));
+            moved = count > 0 ? DeliveryRecords.deposit(level, workshop.get().id(), order.get().placedBy().orElseThrow(), order.get().id(),
+                    target.copyWithCount(count)) : 0;
+            golem.getPouch().removeKind(target, moved);
+        } else {
+            moved = CraftPlanning.deliverInto(level, place.get(), golem.getPouch(), target, limit);
+        }
+
+        if (moved > 0) {
+            OrderAccounting.recordDelivery(level, workshop.get().id(), order.get().id(), moved);
+            Optional<Production> current = Workshops.of(level).production(production.order());
+            Optional<Work> work = current.flatMap(now -> now.workOf(golem.getUUID()));
+            if (current.isPresent() && work.isPresent()) {
+                Work updated = work.get().withOutputs(subtract(work.get().outputs(), target, moved));
+                if (done(updated)) {
+                    finishWork(level, current.get(), updated);
+                } else {
+                    Workshops.of(level).putProduction(replaceWork(current.get(), updated));
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The golem loses its work: it died or was picked up. A golem with only a claim, nothing made and nothing in hand, just loses the claim, and its
+     * range of crafts is free again. Any other work ends its production, see {@link Productions#end}: the production returns what it holds, its
+     * inputs and results in the pouch drop or become leftovers, and the order stays with its delivered count.
+     */
+    public static void loseWork(ServerLevel level, UUID golem) {
+        for (Production production : Workshops.of(level).productions()) {
+            Optional<Work> work = production.workOf(golem);
+            if (work.isEmpty()) {
+                continue;
+            }
+
+            if (work.get().made() == 0 && work.get().outputs().isEmpty()) {
+                List<Work> working = new ArrayList<>();
+                for (Work other : production.working()) {
+                    if (!other.golem().equals(golem)) {
+                        working.add(other);
+                    }
+                }
+                Workshops.of(level).putProduction(production.withWorking(working));
+            } else {
+                Productions.end(level, production.order());
+            }
+            return;
+        }
+    }
+
+    /**
+     * @return the amounts with the count of the kind taken away, the kind's entry dropped when nothing is left of it
+     */
+    static List<Amount> subtract(List<Amount> amounts, ItemStack kind, int count) {
+        List<Amount> left = new ArrayList<>();
+        int rest = count;
+        for (Amount amount : amounts) {
+            if (rest > 0 && ItemStack.isSameItemSameComponents(amount.item(), kind)) {
+                int taken = Math.min(rest, amount.count());
+                rest -= taken;
+                if (amount.count() - taken > 0) {
+                    left.add(new Amount(amount.item(), amount.count() - taken));
+                }
+            } else {
+                left.add(amount);
+            }
+        }
+        return left;
+    }
+
+    /**
+     * @return whether the work holds nothing more: no results to put away and no craft left to make
+     */
+    public static boolean done(Work work) {
+        return work.outputs().isEmpty() && work.crafts() == 0;
+    }
+
+    /**
+     * Crafts the next craft of the work from the pouch: the picks leave the pouch, and the recipe's results enter it. The recipe must give what the plan
+     * planned, or the production ends. Nothing changes unless the craft happens.
+     *
+     * @return whether the craft happened
+     */
+    public static boolean craftOnce(ServerLevel level, GolemEntity golem, Production production) {
+        Optional<Work> found = production.workOf(golem.getUUID());
+        if (found.isEmpty()) {
+            return false;
+        }
+
+        Work work = found.get();
+        Optional<Method> method = WorkshopProductions.methodNamed(level, golem, production.plan().steps().get(work.step()).recipe());
+        Optional<List<List<ItemStack>>> picks = picksOf(level, golem, production, work.step());
+        if (method.isEmpty() || picks.isEmpty()) {
+            Productions.end(level, production.order());
+            return false;
+        }
+
+        List<ItemStack> pick = picks.get().get(work.next());
+        if (!missingOf(golem, work, List.of(pick)).isEmpty()) {
+            return false;
+        }
+
+        Optional<List<ItemStack>> outputs = method.get().crafting().apply(pick);
+        if (outputs.isEmpty() || outputs.get().isEmpty() || !plannedOutputs(production.plan().steps().get(work.step()), outputs.get())) {
+            Productions.end(level, production.order());
+            return false;
+        }
+
+        CraftPouch after = golem.getPouch().copy();
+        for (ItemStack taken : pick) {
+            after.removeKind(taken, 1);
+        }
+        for (ItemStack output : outputs.get()) {
+            if (!output.isEmpty() && after.insert(output.copy()) < output.getCount()) {
+                return false;
+            }
+        }
+        golem.getPouch().replaceWith(after);
+
+        List<Amount> made = new ArrayList<>(work.outputs());
+        for (ItemStack output : outputs.get()) {
+            if (!output.isEmpty()) {
+                addTo(made, output);
+            }
+        }
+        Work progressed = new Work(work.golem(), work.mat(), work.step(), work.start(), work.made() + 1, work.crafts() - 1, made);
+        Workshops.of(level).putProduction(replaceWork(production, progressed));
+        return true;
+    }
+
+    /**
+     * @return whether every result of the craft is a result the step plans: its kinds are among the step's produced kinds
+     */
+    private static boolean plannedOutputs(Step step, List<ItemStack> outputs) {
+        for (ItemStack output : outputs) {
+            if (output.isEmpty()) {
+                continue;
+            }
+            boolean planned = step.produces().stream().anyMatch(made -> ItemStack.isSameItemSameComponents(made.item(), output));
+            if (!planned) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Puts the results of the made crafts from the pouch into a silo of the production, as far as the silo has room. The raw results leave the
+     * pouch and enter the record's collected count, in the same step. A work with no results left and no craft to make is finished.
+     */
+    public static void depositOutputs(ServerLevel level, GolemEntity golem, Production production, BlockPos pos) {
+        Optional<SiloBlockEntity> silo = Productions.siloAt(level, pos);
+        Optional<Work> found = production.workOf(golem.getUUID());
+        if (silo.isEmpty() || found.isEmpty() || !silo.get().owner().equals(Optional.of(production.order()))) {
+            return;
+        }
+
+        List<Amount> left = new ArrayList<>();
+        for (Amount output : found.get().outputs()) {
+            int want = Math.min(output.count(), golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, output.item())));
+            int inserted = want > 0 ? silo.get().insert(output.item(), want) : 0;
+            if (inserted > 0) {
+                golem.getPouch().removeKind(output.item(), inserted);
+                if (isRaw(production, output.item())) {
+                    Productions.collect(level, production.order(), output.item(), inserted);
+                }
+            }
+            if (output.count() - Math.max(0, inserted) > 0) {
+                left.add(new Amount(output.item(), output.count() - Math.max(0, inserted)));
+            }
+        }
+
+        Optional<Production> current = Workshops.of(level).production(production.order());
+        Optional<Work> work = current.flatMap(found2 -> found2.workOf(golem.getUUID()));
+        if (current.isEmpty() || work.isEmpty()) {
+            return;
+        }
+        Work updated = work.get().withOutputs(left);
+        if (left.isEmpty() && updated.crafts() == 0) {
+            finishWork(level, current.get(), updated);
+        } else {
+            Workshops.of(level).putProduction(replaceWork(current.get(), updated));
+        }
+    }
+
+    /**
+     * The work is done: its crafts are finished, its entry leaves the record, and once every craft of the production is finished, the production returns.
+     */
+    public static void finishWork(ServerLevel level, Production production, Work work) {
+        List<Work> working = new ArrayList<>();
+        for (Work other : production.working()) {
+            if (!other.golem().equals(work.golem())) {
+                working.add(other);
+            }
+        }
+        List<Span> finished = new ArrayList<>(production.finished());
+        if (work.made() > 0) {
+            finished.add(new Span(work.step(), work.start(), work.made()));
+        }
+        Production done = production.withWorking(working).withFinished(finished);
+        if (done.allFinished() && done.working().isEmpty()) {
+            done = done.withStage(Production.Stage.RETURNING);
+        }
+        Workshops.of(level).putProduction(done);
+    }
+
+    /**
+     * @return the production with the work replaced, the work of the same golem
+     */
+    static Production replaceWork(Production production, Work updated) {
+        List<Work> working = new ArrayList<>();
+        for (Work other : production.working()) {
+            working.add(other.golem().equals(updated.golem()) ? updated : other);
+        }
+        return production.withWorking(working);
+    }
+}

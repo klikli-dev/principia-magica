@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.Sto
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
@@ -118,7 +119,8 @@ public class ReturnProduction extends MoveToAndInteract {
      * @return whether the golem is idle: no run, no load and an empty pouch, and no fuel for a machine
      */
     private boolean idle(GolemEntity golem) {
-        return golem.getCraftRun() == null && golem.getLoad() == null && golem.getPouch().isEmpty() && !MachineFuel.carries(golem.getUUID());
+        return golem.getCraftRun() == null && golem.getLoad() == null && golem.getPouch().isEmpty() && !MachineFuel.carries(golem.getUUID())
+                && !ProductionCrafts.working(golem);
     }
 
     private static List<StorageContainer> containersOf(ServerLevel level, GolemEntity golem) {

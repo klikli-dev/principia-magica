@@ -1,0 +1,102 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.List;
+
+/**
+ * The claims of the crafting golems: once a production crafts, an idle golem claims the crafts of a ready step at a free work mat, and the claim is
+ * kept in the record with the mat it holds.
+ */
+public final class ProductionCraftClaimGameTests {
+
+    /** How long the production takes to collect the two logs, see {@link ProductionCollectGameTests}. */
+    private static final int COLLECT_TICKS = 300;
+
+    /** How long an idle golem takes to scan and claim once the production crafts. */
+    private static final int CLAIM_TICKS = 200;
+
+    /** How long the golem takes to collect, claim and craft the planks, two crafts with their walks. */
+    private static final int CRAFT_TICKS = COLLECT_TICKS + CLAIM_TICKS + 1000;
+
+    private ProductionCraftClaimGameTests() {
+    }
+
+    /**
+     * An idle golem of a crafting production claims the ready planks step at the workshop's mat: the record holds its work, at the mat, with the
+     * crafts of the step.
+     */
+    public static void golemClaimsReadyCraftsAtAMat(GameTestHelper helper) {
+        ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkMat(helper, scene);
+        Productions.enableCraftingFor(scene.id());
+        ServerLevel level = scene.level();
+        Order order = scene.order(new ItemStack(Items.CHEST), 1);
+        Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest starts");
+
+        helper.runAfterDelay(COLLECT_TICKS + CLAIM_TICKS, () -> {
+            Production production = Productions.of(level, order.id()).orElseThrow();
+            helper.assertTrue(production.stage() == Production.Stage.CRAFTING, "The logs are collected, the production crafts, got " + production.stage());
+            List<Work> working = production.working();
+            helper.assertTrue(working.size() == 1, "One golem claims the crafts, got " + working.size());
+            Work work = working.get(0);
+            helper.assertTrue(work.golem().equals(scene.golem().getUUID()), "The scene's golem claims them");
+            String recipe = production.plan().steps().get(work.step()).recipe();
+            helper.assertTrue(recipe.startsWith("minecraft:oak_planks#") || recipe.startsWith("minecraft:chest#"),
+                    "The claim is for a step of the plan, got " + recipe);
+            helper.assertTrue(work.crafts() >= 1 && work.made() == 0, "The claim holds crafts not yet made, got " + work);
+            boolean mat = Workshops.of(level).get(scene.id()).orElseThrow().parts().stream()
+                    .anyMatch(part -> part.kind() == PartKind.MAT && part.pos().equals(work.mat()));
+            helper.assertTrue(mat, "The claim holds the workshop's mat, got " + work.mat());
+            ProductionCollectGameTests.cleanUp(level, scene.id(), order.id());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A golem takes the logs out of the silo, crafts the planks at the mat and puts the planks back into the silo: once the planks step is finished,
+     * the silo holds the planned planks, and the logs it took are no longer counted as collected.
+     */
+    public static void golemCraftsThePlanksIntoTheSilo(GameTestHelper helper) {
+        ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkMat(helper, scene);
+        Productions.enableCraftingFor(scene.id());
+        ServerLevel level = scene.level();
+        Order order = scene.order(new ItemStack(Items.CHEST), 1);
+        Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest starts");
+
+        helper.runAfterDelay(CRAFT_TICKS, () -> {
+            Production production = Productions.of(level, order.id()).orElseThrow();
+            int step = -1;
+            for (int index = 0; index < production.plan().steps().size(); index++) {
+                if (production.plan().steps().get(index).recipe().startsWith("minecraft:oak_planks#")) {
+                    step = index;
+                }
+            }
+            helper.assertTrue(step >= 0, "The plan has a planks step");
+            helper.assertTrue(production.finishedOf(step) == production.craftsOf(step),
+                    "The planks step is finished, got " + production.finishedOf(step) + " of " + production.craftsOf(step));
+            int logs = production.collectedOf(new ItemStack(Items.OAK_LOG));
+            helper.assertTrue(logs == 0, "The logs the crafts took are no longer collected, got " + logs);
+            ProductionCollectGameTests.cleanUp(level, scene.id(), order.id());
+            helper.succeed();
+        });
+    }
+}

@@ -70,4 +70,6 @@ public class MemoryModuleTypeRegistry {
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_COLLECT_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_collect_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
     /** Pauses a golem's scans for the silos of a returning production. Its own, so the leftovers' cooldown is not shared. */
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_PRODUCTION_RETURN_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_production_return_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
+
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_PRODUCTION_WORK_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_production_work_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
 }

@@ -401,6 +401,20 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
     /**
      * @return the production with the golems' work replaced
      */
+    /**
+     * The production with its work ended: the work's made crafts count as finished, since their inputs are gone for good, and no work is held. The
+     * results still in a golem's pouch are left to the golem, see {@link Work#outputs}.
+     */
+    public Production withWorkEnded() {
+        List<Span> done = new ArrayList<>(this.finished);
+        for (Work work : this.working) {
+            if (work.made() > 0) {
+                done.add(new Span(work.step(), work.start(), work.made()));
+            }
+        }
+        return this.withFinished(done).withWorking(List.of());
+    }
+
     public Production withWorking(List<Work> newWorking) {
         return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, this.carried, this.finished,
                 newWorking);

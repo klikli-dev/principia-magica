@@ -11,6 +11,9 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Span;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -20,6 +23,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -107,6 +111,47 @@ final class ProductionLedger {
     /**
      * @return where the items of the kind are, for a failed check: the silos, the pouches, and the ground near the golems, by place
      */
+    /**
+     * The crafted change of each order's production as the last check saw it. A production that is removed keeps its crafts in the counts: the inputs
+     * the crafts took are gone for good, so the ledger expects them gone after the production has ended.
+     */
+    private static final Map<UUID, Map<Item, Integer>> LAST_CHANGE = new HashMap<>();
+
+    private static int lastChange(UUID order, Item item) {
+        return LAST_CHANGE.getOrDefault(order, Map.of()).getOrDefault(item, 0);
+    }
+
+    /**
+     * @return how much the crafts made so far changed the count of the item: each made craft takes its planned inputs out of the world and puts its
+     * planned results into it, whether it is finished or still in a golem's pouch. A step's amounts divide evenly per craft, as the plan builds them.
+     */
+    static int craftedChange(Production production, Item item) {
+        int change = 0;
+        for (Span span : production.finished()) {
+            change += craftChange(production, span.step(), span.count(), item);
+        }
+        for (Work work : production.working()) {
+            change += craftChange(production, work.step(), work.made(), item);
+        }
+        return change;
+    }
+
+    private static int craftChange(Production production, int stepIndex, int done, Item item) {
+        Step step = production.plan().steps().get(stepIndex);
+        int change = 0;
+        for (Amount made : step.produces()) {
+            if (made.item().is(item)) {
+                change += made.count() * done / step.crafts();
+            }
+        }
+        for (Amount used : step.consumes()) {
+            if (used.item().is(item)) {
+                change -= used.count() * done / step.crafts();
+            }
+        }
+        return change;
+    }
+
     private static String breakdown(GameTestHelper helper, List<GolemEntity> golems, List<ServerPlayer> players, UUID workshop, Item item,
                                     List<BlockPos> silos) {
         ServerLevel level = helper.getLevel();
@@ -149,8 +194,14 @@ final class ProductionLedger {
         List<BlockPos> silos = silosOf(level, workshop, production);
         for (Map.Entry<Item, Integer> entry : start.entrySet()) {
             int now = worldCount(helper, golems, players, workshop, entry.getKey(), silos);
-            helper.assertTrue(now == entry.getValue(), "The ledger balances: " + now + " of " + entry.getKey() + " now, " + entry.getValue()
-                    + " at the start; " + breakdown(helper, golems, players, workshop, entry.getKey(), silos));
+            int change = lastChange(order, entry.getKey());
+            if (production != null) {
+                change = craftedChange(production, entry.getKey());
+                LAST_CHANGE.computeIfAbsent(order, found -> new HashMap<>()).put(entry.getKey(), change);
+            }
+            int expected = entry.getValue() + change;
+            helper.assertTrue(now == expected, "The ledger balances: " + now + " of " + entry.getKey() + " now, " + expected
+                    + " expected from " + entry.getValue() + " at the start; " + breakdown(helper, golems, players, workshop, entry.getKey(), silos));
         }
         if (production == null) {
             return;

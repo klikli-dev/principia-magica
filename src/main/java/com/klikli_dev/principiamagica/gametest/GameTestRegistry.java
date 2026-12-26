@@ -3896,6 +3896,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_progress_codec_round_trips", () -> ProductionProgressGameTests::progressCodecRoundTrips);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PROGRESS_KEEPS_ITS_RULES =
             TEST_FUNCTIONS.register("production_progress_keeps_its_rules", () -> ProductionProgressGameTests::progressKeepsItsRules);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_CLAIM_AT_A_MAT =
+            TEST_FUNCTIONS.register("production_craft_claim_at_a_mat", () -> ProductionCraftClaimGameTests::golemClaimsReadyCraftsAtAMat);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_PLANKS_INTO_SILO =
+            TEST_FUNCTIONS.register("production_craft_planks_into_silo", () -> ProductionCraftClaimGameTests::golemCraftsThePlanksIntoTheSilo);
 
     // --- Productions: the loads of the golems and the items they carry for a production ---
 
@@ -4292,6 +4296,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_PROGRESS_CODEC_ROUND_TRIPS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_PROGRESS_KEEPS_ITS_RULES, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CRAFT_CLAIM_AT_A_MAT, environment, structure, 520, 0);
+        registerTest(event, PRODUCTION_CRAFT_PLANKS_INTO_SILO, environment, structure, 1800, 0);
         registerTest(event, PRODUCTION_LOAD_CARRIED_NOT_RESERVED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_CARRY_WITHIN_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_SAVES_WITH_GOLEM, environment, structure, 40, 0);

@@ -26,6 +26,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionFlow;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
@@ -598,6 +599,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     public void releaseFromProduction() {
         if (this.level() instanceof ServerLevel level) {
             Productions.releaseGolem(level, this);
+            ProductionFlow.loseWork(level, this.getUUID());
         }
     }
 

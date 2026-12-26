@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
@@ -67,7 +68,8 @@ public class CollectForProduction extends MoveToAndInteract {
                     .flatMap(production -> Productions.siloWithRoom(level, production, golem.blockPosition()));
         }
 
-        if (golem.getCraftRun() != null || !golem.getPouch().isEmpty() || !Productions.hasAnyProduction(level)) {
+        if (golem.getCraftRun() != null || !golem.getPouch().isEmpty() || !Productions.hasAnyProduction(level)
+                || ProductionCrafts.working(level, golem.getUUID())) {
             return Optional.empty();
         }
 

@@ -76,6 +76,26 @@ public final class Productions {
     }
 
     /**
+     * The workshops whose golems craft the steps of their productions, by id: the second level of the switch, after {@link #enableFor}. A production of
+     * a workshop without it stops at its collected items, as it did before crafting. Transient, and only the gametests set it.
+     */
+    private static final Set<UUID> CRAFTING_FOR_TESTS = new HashSet<>();
+
+    /**
+     * Turns crafting on for one workshop, for the gametests. The workshop must also have {@link #enableFor} set.
+     */
+    public static void enableCraftingFor(UUID workshop) {
+        CRAFTING_FOR_TESTS.add(workshop);
+    }
+
+    /**
+     * @return whether the golems of the workshop craft the steps of its productions: the feature is on for it, and crafting is turned on for it
+     */
+    public static boolean craftingEnabledFor(UUID workshop) {
+        return enabledFor(workshop) && CRAFTING_FOR_TESTS.contains(workshop);
+    }
+
+    /**
      * The plan depth of a production. A constant for now: the steps beyond it are not planned, see {@link ProductionPlanner}.
      */
     public static final int DEPTH = 2;
@@ -1059,7 +1079,7 @@ public final class Productions {
         // A silo that is gone takes its items with it, and one that is unlinked keeps them: either way the production returns as a whole
         boolean lost = production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty() || !isSiloPart(workshop, pos));
         if (lost && production.stage() != Production.Stage.RETURNING) {
-            current = production.withStage(Production.Stage.RETURNING);
+            current = production.withStage(Production.Stage.RETURNING).withWorkEnded();
             data.putProduction(current);
             dropClaimsOf(production.order());
         }
@@ -1115,7 +1135,7 @@ public final class Productions {
                 continue;
             }
             Production current = withoutSilos(level, production, gone -> gone.equals(pos) || siloAt(level, gone).isEmpty())
-                    .withStage(Production.Stage.RETURNING);
+                    .withStage(Production.Stage.RETURNING).withWorkEnded();
             data.putProduction(current);
             dropClaimsOf(current.order());
             finishReturn(level, current.order());
@@ -1318,7 +1338,7 @@ public final class Productions {
         // A production that ends takes its claims with it: nothing is to be taken for it any more
         dropClaimsOf(order);
         if (!production.collected().isEmpty() || holdsItems(level, production)) {
-            data.putProduction(production.withStage(Production.Stage.RETURNING));
+            data.putProduction(production.withStage(Production.Stage.RETURNING).withWorkEnded());
             return;
         }
 

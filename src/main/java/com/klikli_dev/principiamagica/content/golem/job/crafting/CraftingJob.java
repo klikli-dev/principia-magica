@@ -159,6 +159,6 @@ public final class CraftingJob implements GolemJob {
         // The raw items of a production are carried after the machines' output and before any new run, see CollectForProduction
         // The contents of a returning production go back to storage right after the leftovers, see ReturnProduction
         return List.of(new DeliverCrafted(), new ReturnLeftovers(), new ReturnProduction(), new FuelMachine(true), new CollectMachine(false), new CollectForProduction(),
-                new CraftOnce(), new FeedMachine(), new FetchForOrder(), new GatherIngredients(), new CollectMachine(true), new FuelMachine(false));
+                new CraftForProduction(), new CraftOnce(), new FeedMachine(), new FetchForOrder(), new GatherIngredients(), new CollectMachine(true), new FuelMachine(false));
     }
 }

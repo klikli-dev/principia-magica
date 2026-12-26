@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -74,7 +75,8 @@ public class ReturnLeftovers extends MoveToAndInteract {
      */
     private boolean hasLeftovers(GolemEntity golem) {
         // The raw items a golem carries for a production are not leftovers: see CollectForProduction
-        return golem.getCraftRun() == null && golem.getLoad() == null && !golem.getPouch().isEmpty() && !MachineFuel.carries(golem.getUUID());
+        return golem.getCraftRun() == null && golem.getLoad() == null && !golem.getPouch().isEmpty() && !MachineFuel.carries(golem.getUUID())
+                && !ProductionCrafts.working(golem);
     }
 
     @Override

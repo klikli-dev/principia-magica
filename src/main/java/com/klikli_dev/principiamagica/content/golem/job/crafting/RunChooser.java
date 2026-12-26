@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -239,6 +240,11 @@ public final class RunChooser {
         UUID id = golem.getUUID();
         long now = level.getGameTime();
         GolemState state = GOLEMS.computeIfAbsent(id, found -> new GolemState());
+
+        // A golem that works on a production's crafts takes no run until it is done with them, see CraftForProduction
+        if (ProductionCrafts.working(level, id)) {
+            return Outcome.NONE;
+        }
 
         // A complete record that waited long enough goes before the golem's next job; the golem then carries it, see Couriers
         if (Couriers.claim(level, golem, true)) {

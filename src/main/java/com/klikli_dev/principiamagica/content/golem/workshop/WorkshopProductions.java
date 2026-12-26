@@ -58,11 +58,27 @@ public final class WorkshopProductions {
      * @return the plan and the work it took
      */
     public static ProductionPlanner.Result plan(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack target, int amount, int depth) {
+        List<ItemStack> stock = CraftPlanning.poolOf(level, golem, workplace, target);
+        return ProductionPlanner.plan(stock, methodsOf(level, golem), target, amount, depth, ProductionLimits.DEFAULT_WORK);
+    }
+
+    /**
+     * The method the golem's workshop makes a recipe by, found by its name: the name of a step, see {@link #methodsOf}. Empty if the golem has no
+     * usable source with that name now, so a golem only crafts a step it can resolve itself.
+     */
+    public static Optional<Method> methodNamed(ServerLevel level, GolemEntity golem, String name) {
+        return methodsOf(level, golem).stream().filter(method -> method.id().equals(name)).findFirst();
+    }
+
+    /**
+     * The methods the golem can plan with, in the order of its recipe sources. A method's name is the result's id and where its recipe comes from: the
+     * shelf's position, or "own" for the golem's own tablet. The name does not depend on the golem, so two golems name a recipe the same way.
+     */
+    public static List<Method> methodsOf(ServerLevel level, GolemEntity golem) {
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         List<Usable> usable = new ArrayList<>();
-        List<WorkshopRecipes.Source> sources = WorkshopRecipes.sourcesFor(level, golem);
-        for (int index = 0; index < sources.size(); index++) {
-            usableOf(level, workshop, sources.get(index).recipe(), index).ifPresent(usable::add);
+        for (WorkshopRecipes.Source source : WorkshopRecipes.sourcesFor(level, golem)) {
+            usableOf(level, workshop, source).ifPresent(usable::add);
         }
 
         List<ItemStack> makes = new ArrayList<>();
@@ -74,17 +90,15 @@ public final class WorkshopProductions {
         for (Usable recipe : usable) {
             methodOf(level, recipe, makes).ifPresent(methods::add);
         }
-        List<ItemStack> stock = CraftPlanning.poolOf(level, golem, workplace, target);
-        return ProductionPlanner.plan(stock, methods, target, amount, depth, ProductionLimits.DEFAULT_WORK);
+        return methods;
     }
 
     /**
      * The usable form of one recipe source: empty if the source is not usable now, a machine recipe without a marked machine, or a recipe whose
      * ingredients no longer resolve.
-     *
-     * @param index the position of the source, which keeps the method's name unique
      */
-    private static Optional<Usable> usableOf(ServerLevel level, Optional<Workshop> workshop, WorkshopRecipe recipe, int index) {
+    private static Optional<Usable> usableOf(ServerLevel level, Optional<Workshop> workshop, WorkshopRecipes.Source source) {
+        WorkshopRecipe recipe = source.recipe();
         boolean machine = recipe instanceof MachineRecipe;
         if (machine && (workshop.isEmpty() || MachineBatches.markedFor(level, workshop.get(), (MachineRecipe) recipe).isEmpty())) {
             return Optional.empty();
@@ -95,7 +109,8 @@ public final class WorkshopProductions {
             return Optional.empty();
         }
 
-        String name = BuiltInRegistries.ITEM.getKey(recipe.result().getItem()) + "#" + index;
+        String where = source.shelf().map(shelf -> Long.toString(shelf.asLong())).orElse("own");
+        String name = BuiltInRegistries.ITEM.getKey(recipe.result().getItem()) + "#" + where;
         return Optional.of(new Usable(recipe, machine, ingredients.get(), name));
     }
 

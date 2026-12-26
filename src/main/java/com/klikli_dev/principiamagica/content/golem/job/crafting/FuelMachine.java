@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
@@ -96,7 +97,7 @@ public class FuelMachine extends MoveToAndInteract {
      */
     private Optional<BlockPos> claim(ServerLevel level, GolemEntity golem, Workshop workshop) {
         // A golem with a run or with leftovers brings no fuel: the items in its pouch are the run's ingredients, and the leftovers go back first
-        boolean free = golem.getCraftRun() == null && golem.getPouch().isEmpty();
+        boolean free = golem.getCraftRun() == null && golem.getPouch().isEmpty() && !ProductionCrafts.working(golem);
         for (WorkshopPart part : workshop.parts()) {
             if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || part.machine().get().fuel().isEmpty()) {
                 continue;
