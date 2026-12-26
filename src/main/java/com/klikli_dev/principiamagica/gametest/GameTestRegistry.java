@@ -3952,6 +3952,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("built_parts_follow_the_link_rules", () -> WorkshopBuiltPartsGameTests::builtPartsFollowTheLinkRules);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_BROKEN_LEAVE =
             TEST_FUNCTIONS.register("broken_built_parts_leave_the_workshop", () -> WorkshopBuiltPartsGameTests::brokenBuiltPartsLeaveTheWorkshop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_BOARD_COUNTS =
+            TEST_FUNCTIONS.register("board_counts_every_built_part_kind", () -> WorkshopBuiltPartsGameTests::boardCountsEveryBuiltPartKind);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAVING_FULL_CUBE =
             TEST_FUNCTIONS.register("courtyard_paving_is_a_full_cube", () -> CourtyardPavingGameTests::courtyardPavingIsAFullCube);
 
@@ -4020,6 +4022,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, BUILT_KIND_NAMES, builtPartsEnvironment, structure, 40, 0);
         registerTest(event, BUILT_LINK_RULES, builtPartsEnvironment, structure, 60, 0);
         registerTest(event, BUILT_BROKEN_LEAVE, builtPartsEnvironment, structure, 60, 0);
+        registerTest(event, BUILT_BOARD_COUNTS, builtPartsEnvironment, structure, 40, 0);
     }
 
     private static void registerProductionTests(RegisterGameTestsEvent event) {

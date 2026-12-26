@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards.Part
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
@@ -178,6 +179,31 @@ public final class WorkshopBuiltPartsGameTests {
         }
         helper.assertTrue(WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow().parts().size() == Workshop.MAX_PARTS,
                 "The full workshop keeps its parts");
+        helper.succeed();
+    }
+
+    /**
+     * The board counts the silos, the work mats and the planning desks of the workshop as it counts its shelves, in {@link WorkshopSnapshot.PartCounts}.
+     */
+    public static void boardCountsEveryBuiltPartKind(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        WorkshopLinkGameTests.placeShelf(helper, SHELF_POS);
+        placeSilo(helper, SILO_POS);
+        helper.setBlock(MAT_POS, BlockRegistry.WORK_MAT.get());
+        helper.setBlock(DESK_POS, BlockRegistry.PLANNING_DESK.get());
+        GolemEntity golem = WorkshopLinkGameTests.golem(helper, GOLEM_POS);
+        ServerPlayer player = connected(helper, golem);
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        for (BlockPos part : List.of(helper.absolutePos(SHELF_POS), helper.absolutePos(SILO_POS), helper.absolutePos(MAT_POS), helper.absolutePos(DESK_POS))) {
+            helper.assertTrue(WorkshopBoards.togglePart(player, level, board, part, golem) == PartResult.LINKED, "The built part links");
+        }
+
+        Workshop workshop = WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow();
+        WorkshopSnapshot snapshot = WorkshopSnapshot.build(level, workshop, List.of(), List.of());
+        helper.assertTrue(snapshot.info().counts().equals(new WorkshopSnapshot.PartCounts(1, 1, 1, 1)),
+                "The board counts one shelf, one silo, one mat and one desk");
         helper.succeed();
     }
 

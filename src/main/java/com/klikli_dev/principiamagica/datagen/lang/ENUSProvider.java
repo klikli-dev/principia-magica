@@ -574,7 +574,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.settings.stock_first", "Stock first");
         this.add("gui.principiamagica.workshop.board.settings.stock_first.tooltip", "Keep-in-stock targets are taken before orders.");
         this.add("gui.principiamagica.workshop.board.settings.golems", "Golems loaded: %s");
-        this.add("gui.principiamagica.workshop.board.settings.shelves", "Tablet shelves: %s");
+        this.add("gui.principiamagica.workshop.board.settings.shelves", "Shelves %s, silos %s, mats %s, desks %s");
         this.add("gui.principiamagica.workshop.board.settings.linked", "Linked containers: %s (a double chest counts once)");
         this.add("block.principiamagica.tablet_shelf", "Tablet Shelf");
         this.add("block.principiamagica.dregs_jar", "Dregs Jar");

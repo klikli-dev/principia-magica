@@ -164,7 +164,7 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.settings.orders_first", List.of(), half - BUTTON_INSET, 1, "orders first"),
                 new Check("gui.principiamagica.workshop.board.settings.stock_first", List.of(), half - BUTTON_INSET, 1, "stock first"),
                 new Check("gui.principiamagica.workshop.board.settings.golems", List.of("12"), content, 1, "golems line"),
-                new Check("gui.principiamagica.workshop.board.settings.shelves", List.of("12"), content, 1, "shelves line"),
+                new Check("gui.principiamagica.workshop.board.settings.shelves", List.of("12", "3", "1", "2"), content, 1, "shelves line"),
                 new Check("gui.principiamagica.workshop.board.settings.linked", List.of("64"), content, 1, "linked line"),
                 new Check("gui.principiamagica.workshop.board.settings.choose", List.of(), OrderBoardLayout.SLOT * 2 + 4 - BUTTON_INSET, 1,
                         "choose button"),

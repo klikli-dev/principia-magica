@@ -249,7 +249,9 @@ final class SettingsPage extends BoardPage {
     private void info() {
         Component golems = Component.translatable("gui.principiamagica.workshop.board.settings.golems", this.snapshot.info().golems());
         this.text(OrderBoardLayout.settingsRow(3), golems, golems);
-        Component shelves = Component.translatable("gui.principiamagica.workshop.board.settings.shelves", this.snapshot.info().shelves());
+        var counts = this.snapshot.info().counts();
+        Component shelves = Component.translatable("gui.principiamagica.workshop.board.settings.shelves",
+                counts.shelves(), counts.silos(), counts.mats(), counts.desks());
         this.text(OrderBoardLayout.settingsRow(4), shelves, shelves);
         Component linked = Component.translatable("gui.principiamagica.workshop.board.settings.linked", this.snapshot.info().linked().size());
         this.text(OrderBoardLayout.settingsRow(5), linked, linked);

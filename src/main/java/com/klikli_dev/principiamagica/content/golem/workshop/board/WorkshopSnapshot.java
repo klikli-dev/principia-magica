@@ -194,8 +194,26 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
     }
 
     /**
+     * The built parts of a workshop that the board counts: its tablet shelves, silos, work mats and planning desks. They are counted as the parts
+     * are linked, whether their blocks are loaded or not.
+     *
+     * @param shelves the tablet shelves
+     * @param silos   the silos
+     * @param mats    the work mats
+     * @param desks   the planning desks
+     */
+    public record PartCounts(int shelves, int silos, int mats, int desks) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, PartCounts> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, PartCounts::shelves,
+                ByteBufCodecs.VAR_INT, PartCounts::silos,
+                ByteBufCodecs.VAR_INT, PartCounts::mats,
+                ByteBufCodecs.VAR_INT, PartCounts::desks,
+                PartCounts::new);
+    }
+
+    /**
      * @param linked       the linked containers the golems can deliver to, with their roles, capped at {@link #MAX_LINKED}
-     * @param shelves      the workshop's tablet shelves
+     * @param counts       the workshop's built parts, see {@link PartCounts}
      * @param golems       the loaded golems of the workshop
      * @param counted      whether the first scan of the workshop's storage has finished; until then the counts are unknown
      * @param machines     the workshop's machines, in the order of the parts, capped at {@link #MAX_MACHINES}
@@ -203,11 +221,11 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param asleep       whether part of the workshop is not loaded: its counts and states are then the last known ones, see {@link WorkshopSleep}
      * @param countedAt    the game time the counts were last known at, while asleep; -1 when they are live
      */
-    public record Info(List<LinkRow> linked, int shelves, int golems, boolean counted, List<MachineRow> machines, int machinesCut, boolean asleep,
+    public record Info(List<LinkRow> linked, PartCounts counts, int golems, boolean counted, List<MachineRow> machines, int machinesCut, boolean asleep,
                        long countedAt) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Info> STREAM_CODEC = StreamCodec.composite(
                 LinkRow.STREAM_CODEC.apply(ByteBufCodecs.list()), Info::linked,
-                ByteBufCodecs.VAR_INT, Info::shelves,
+                PartCounts.STREAM_CODEC, Info::counts,
                 ByteBufCodecs.VAR_INT, Info::golems,
                 ByteBufCodecs.BOOL, Info::counted,
                 MachineRow.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_MACHINES)), Info::machines,
@@ -286,6 +304,27 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
             WorkshopSnapshot::new);
 
     /**
+     * @return how many built parts of each kind the workshop links
+     */
+    static PartCounts partCounts(Workshop workshop) {
+        int shelves = 0;
+        int silos = 0;
+        int mats = 0;
+        int desks = 0;
+        for (WorkshopPart part : workshop.parts()) {
+            switch (part.kind()) {
+                case SHELF -> shelves++;
+                case SILO -> silos++;
+                case MAT -> mats++;
+                case DESK -> desks++;
+                case MACHINE -> {
+                }
+            }
+        }
+        return new PartCounts(shelves, silos, mats, desks);
+    }
+
+    /**
      * Builds the snapshot of a workshop from its open orders, which the caller has already evaluated. The other lists are bounded by the caps above.
      * Reads the containers only where they are loaded. A standing row of a container that is not loaded now is kept from the previous snapshot,
      * marked with a stock of -1, so it still shows; a row of a loaded container is read again, and a removed target is gone.
@@ -303,14 +342,14 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
         List<ContainerLink> links = WorkshopDelivery.links(level, workshop);
         List<LinkRow> linked = links.stream().limit(MAX_LINKED)
                 .map(link -> new LinkRow(link.pos(), link.role(), level.isLoaded(link.pos()), iconOf(level, link.pos()))).toList();
-        int shelves = (int) workshop.parts().stream().filter(part -> part.kind() == PartKind.SHELF).count();
+        PartCounts counts = partCounts(workshop);
         boolean asleep = WorkshopSleep.asleep(level, workshop);
         Optional<CraftableCache.Cached> cached = Workshops.of(level).cached(workshop.id());
         boolean counted = asleep ? cached.isPresent() : CraftableCounts.hasCounts(workshop.id());
         List<MachineRow> machines = machineRows(level, workshop);
         int machineCount = (int) workshop.parts().stream().filter(part -> part.kind() == PartKind.MACHINE && part.machine().isPresent()).count();
         long countedAt = asleep && cached.isPresent() ? cached.get().asOf() : -1L;
-        Info info = new Info(linked, shelves, OrderAccounting.loadedGolems(level, workshop).size(), counted, machines,
+        Info info = new Info(linked, counts, OrderAccounting.loadedGolems(level, workshop).size(), counted, machines,
                 machineCount - machines.size(), asleep, countedAt);
 
         List<OrderRow> finished = workshop.finished().stream().limit(MAX_FINISHED)
