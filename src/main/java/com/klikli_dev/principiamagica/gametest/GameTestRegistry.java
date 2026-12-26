@@ -3892,6 +3892,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN =
             TEST_FUNCTIONS.register("production_record_collect_stops_at_plan", () -> ProductionRecordGameTests::collectStopsAtThePlanAndEndKeepsItems);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PROGRESS_CODEC_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("production_progress_codec_round_trips", () -> ProductionProgressGameTests::progressCodecRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PROGRESS_KEEPS_ITS_RULES =
+            TEST_FUNCTIONS.register("production_progress_keeps_its_rules", () -> ProductionProgressGameTests::progressKeepsItsRules);
+
     // --- Productions: the loads of the golems and the items they carry for a production ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_CARRIED_NOT_RESERVED =
@@ -4285,6 +4290,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_RECORD_OLD_SAVE_LOADS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_RECORD_DAMAGED_IS_DROPPED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_PROGRESS_CODEC_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_PROGRESS_KEEPS_ITS_RULES, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_CARRIED_NOT_RESERVED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_CARRY_WITHIN_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_SAVES_WITH_GOLEM, environment, structure, 40, 0);

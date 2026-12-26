@@ -13,6 +13,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +25,9 @@ import java.util.UUID;
  * A production: the saved plan of an order that the golems cannot make in one step. Its raw items are taken from the storage of its workshop into the
  * silos of the workshop, which are owned by the order until the production ends. The items the production still has to collect are the raw items of
  * its plan minus {@link #collected}; while it collects, those are reserved in the storage, see {@link Productions}.
+ * <p>
+ * While it crafts, the golems make the steps from the silos: {@link #finished} says which crafts of each step are done, and {@link #working} says
+ * which crafts a golem has taken and where it is with them, see {@link Work}. The collected count is then the raw items the silos hold.
  * <p>
  * At most one production exists per order. A production is saved with the workshop's data, and a saved production that does not keep its rules is
  * dropped alone when the save loads.
@@ -37,9 +41,11 @@ import java.util.UUID;
  * @param collected how many of each raw item of the plan the production has collected into its silos, never above the plan's raw count
  * @param carried   what each golem carries for the production, by golem: the items are out of the storage and not yet in a silo. Collected and carried
  *                  together never pass the plan's raw count of an item, see {@link #problem()}
+ * @param finished  the crafts of each step that are finished: their results are in the silos, or delivered, see {@link Span}
+ * @param working   the golems' work on the crafts, one entry for each golem that has taken crafts, see {@link Work}
  */
 public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected,
-                         List<Carry> carried) {
+                         List<Carry> carried, List<Span> finished, List<Work> working) {
 
     /**
      * The most silos one production owns. Bounds the saved form.
@@ -50,6 +56,11 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
      * The most golems that carry items for one production at once. Bounds the saved form.
      */
     public static final int MAX_CARRIES = 64;
+
+    /**
+     * The most golems that work on one production at once. Bounds the saved form.
+     */
+    public static final int MAX_WORKERS = 64;
 
     /**
      * Where a production is. Appended only: the names are saved.
@@ -78,7 +89,9 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
             Stage.CODEC.fieldOf("stage").forGetter(Production::stage),
             ProductionCodecs.bounded(BlockPos.CODEC, MAX_SILOS).fieldOf("silos").forGetter(Production::silos),
             ProductionCodecs.bounded(Amount.CODEC, ProductionLimits.MAX_KINDS).fieldOf("collected").forGetter(Production::collected),
-            ProductionCodecs.bounded(Carry.CODEC, MAX_CARRIES).optionalFieldOf("carried", List.of()).forGetter(Production::carried)
+            ProductionCodecs.bounded(Carry.CODEC, MAX_CARRIES).optionalFieldOf("carried", List.of()).forGetter(Production::carried),
+            ProductionCodecs.bounded(Span.CODEC, ProductionLimits.MAX_STEPS * 2).optionalFieldOf("finished", List.of()).forGetter(Production::finished),
+            ProductionCodecs.bounded(Work.CODEC, MAX_WORKERS).optionalFieldOf("working", List.of()).forGetter(Production::working)
     ).apply(instance, Production::new)).comapFlatMap(
             production -> {
                 Optional<String> problem = production.problem();
@@ -90,7 +103,15 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
      * A production saved before the carried items: none is carried.
      */
     public Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected) {
-        this(order, workshop, storage, plan, stage, silos, collected, List.of());
+        this(order, workshop, storage, plan, stage, silos, collected, List.of(), List.of(), List.of());
+    }
+
+    /**
+     * A production saved before the crafts: none is finished, and no golem works.
+     */
+    public Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected,
+                      List<Carry> carried) {
+        this(order, workshop, storage, plan, stage, silos, collected, carried, List.of(), List.of());
     }
 
     public Production {
@@ -98,11 +119,14 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
         silos = List.copyOf(silos == null ? List.of() : silos);
         collected = List.copyOf(collected == null ? List.of() : collected);
         carried = List.copyOf(carried == null ? List.of() : carried);
+        finished = List.copyOf(finished == null ? List.of() : finished);
+        working = List.copyOf(working == null ? List.of() : working);
     }
 
     /**
-     * @return what is wrong with the production, or empty if it keeps its rules: a complete plan of at least one item, silos named once, and collected
-     * items that the plan takes, never more than the plan takes of each item
+     * @return what is wrong with the production, or empty if it keeps its rules: a complete plan of at least one item with no machine step, silos named
+     * once, collected items that the plan takes, carries that fit, and crafts that are in the steps' ranges, not finished or worked twice; working
+     * only while crafting
      */
     public Optional<String> problem() {
         if (this.plan == null || this.plan.outcome() != ProductionPlan.Outcome.COMPLETE || this.plan.amount() < 1) {
@@ -110,6 +134,11 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
         }
         if (this.plan.problem().isPresent()) {
             return Optional.of("a production has a plan that does not hold: " + this.plan.problem().get());
+        }
+        for (Step step : this.plan.steps()) {
+            if (step.machine()) {
+                return Optional.of("a production's plan has no machine step yet");
+            }
         }
         for (int index = 0; index < this.plan.raw().size(); index++) {
             for (int other = index + 1; other < this.plan.raw().size(); other++) {
@@ -142,7 +171,141 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
                 return Optional.of("a production carries and collects more than its plan takes");
             }
         }
+        return this.progressProblem();
+    }
+
+    /**
+     * @return what is wrong with the crafts: the finished spans and the work of each golem, see {@link #problem()}
+     */
+    private Optional<String> progressProblem() {
+        if (!this.finished.isEmpty() || !this.working.isEmpty()) {
+            if (this.plan.steps().isEmpty()) {
+                return Optional.of("a production has crafts but no steps");
+            }
+        }
+        for (Span span : this.finished) {
+            if (span.step() >= this.plan.steps().size() || span.end() > this.craftsOf(span.step())) {
+                return Optional.of("a production finished a craft its step does not have");
+            }
+        }
+        for (int index = 0; index < this.finished.size(); index++) {
+            for (int other = index + 1; other < this.finished.size(); other++) {
+                if (overlaps(this.finished.get(index), this.finished.get(other))) {
+                    return Optional.of("a production finished a craft twice");
+                }
+            }
+        }
+        if (!this.working.isEmpty() && this.stage != Stage.CRAFTING) {
+            return Optional.of("a production works only while it crafts");
+        }
+        Set<UUID> golems = new HashSet<>();
+        Set<BlockPos> mats = new HashSet<>();
+        List<Span> ranges = new ArrayList<>();
+        for (Work work : this.working) {
+            Optional<String> problem = work.problem();
+            if (problem.isPresent()) {
+                return problem;
+            }
+            if (work.step() >= this.plan.steps().size() || work.end() > this.craftsOf(work.step())) {
+                return Optional.of("a work takes a craft its step does not have");
+            }
+            if (!golems.add(work.golem()) || !mats.add(work.mat())) {
+                return Optional.of("a work is held by one golem and one mat only");
+            }
+            ranges.add(new Span(work.step(), work.start(), work.made() + work.crafts()));
+        }
+        for (int index = 0; index < ranges.size(); index++) {
+            for (int other = index + 1; other < ranges.size(); other++) {
+                if (overlaps(ranges.get(index), ranges.get(other))) {
+                    return Optional.of("two works take the same craft");
+                }
+            }
+            for (Span span : this.finished) {
+                if (overlaps(ranges.get(index), span)) {
+                    return Optional.of("a work takes a craft that is finished");
+                }
+            }
+        }
         return Optional.empty();
+    }
+
+    /**
+     * @return whether two spans of the same step share a craft
+     */
+    static boolean overlaps(Span a, Span b) {
+        return a.step() == b.step() && a.start() < b.end() && b.start() < a.end();
+    }
+
+    /**
+     * @return the number of the step's crafts in the plan, or zero for a step that does not exist
+     */
+    public int craftsOf(int step) {
+        return step >= 0 && step < this.plan.steps().size() ? this.plan.steps().get(step).crafts() : 0;
+    }
+
+    /**
+     * @return how many crafts of the step are finished
+     */
+    public int finishedOf(int step) {
+        int total = 0;
+        for (Span span : this.finished) {
+            if (span.step() == step) {
+                total += span.count();
+            }
+        }
+        return total;
+    }
+
+    /**
+     * @return how many crafts of all steps are finished
+     */
+    public int finishedTotal() {
+        int total = 0;
+        for (Span span : this.finished) {
+            total += span.count();
+        }
+        return total;
+    }
+
+    /**
+     * @return whether every craft of every step is finished
+     */
+    public boolean allFinished() {
+        for (int step = 0; step < this.plan.steps().size(); step++) {
+            if (this.finishedOf(step) < this.craftsOf(step)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * @return the work of the golem, if it has one
+     */
+    public Optional<Work> workOf(UUID golem) {
+        return this.working.stream().filter(work -> work.golem().equals(golem)).findFirst();
+    }
+
+    /**
+     * @return the work held at the mat, if a golem holds it
+     */
+    public Optional<Work> workAt(BlockPos mat) {
+        return this.working.stream().filter(work -> work.mat().equals(mat)).findFirst();
+    }
+
+    /**
+     * @return how many of the kind the golems' work holds in their pouches: the outputs of the made crafts, see {@link Work#outputs}
+     */
+    public int outputsOf(ItemStack kind) {
+        int total = 0;
+        for (Work work : this.working) {
+            for (Amount output : work.outputs()) {
+                if (ItemStack.isSameItemSameComponents(output.item(), kind)) {
+                    total += output.count();
+                }
+            }
+        }
+        return total;
     }
 
     /**
@@ -199,27 +362,47 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
      * @return the production with the collected items replaced
      */
     public Production withCollected(List<Amount> newCollected) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, newCollected, this.carried);
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, newCollected, this.carried, this.finished,
+                this.working);
     }
 
     /**
      * @return the production in another stage
      */
     public Production withStage(Stage newStage) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, newStage, this.silos, this.collected, this.carried);
+        return new Production(this.order, this.workshop, this.storage, this.plan, newStage, this.silos, this.collected, this.carried, this.finished,
+                this.working);
     }
 
     /**
      * @return the production with its silos replaced
      */
     public Production withSilos(List<BlockPos> newSilos) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, newSilos, this.collected, this.carried);
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, newSilos, this.collected, this.carried, this.finished,
+                this.working);
     }
 
     /**
      * @return the production with what the golems carry replaced
      */
     public Production withCarried(List<Carry> newCarried) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, newCarried);
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, newCarried, this.finished,
+                this.working);
+    }
+
+    /**
+     * @return the production with the finished spans replaced
+     */
+    public Production withFinished(List<Span> newFinished) {
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, this.carried, newFinished,
+                this.working);
+    }
+
+    /**
+     * @return the production with the golems' work replaced
+     */
+    public Production withWorking(List<Work> newWorking) {
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, this.carried, this.finished,
+                newWorking);
     }
 }
