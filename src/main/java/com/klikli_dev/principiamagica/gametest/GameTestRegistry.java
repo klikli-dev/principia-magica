@@ -3892,6 +3892,29 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN =
             TEST_FUNCTIONS.register("production_record_collect_stops_at_plan", () -> ProductionRecordGameTests::collectStopsAtThePlanAndEndKeepsItems);
 
+    // --- Productions: the start, its checks in order, the silos and the places ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_OFF_WITHOUT_FEATURE =
+            TEST_FUNCTIONS.register("production_start_off_without_feature", () -> ProductionStartGameTests::startIsOffWithoutTheFeature);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NEEDS_SILO_AND_MAT =
+            TEST_FUNCTIONS.register("production_start_needs_silo_and_mat", () -> ProductionStartGameTests::startNeedsASiloAndAMat);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SINGLE_STEP_NOT_NEEDED =
+            TEST_FUNCTIONS.register("production_start_single_step_not_needed", () -> ProductionStartGameTests::singleStepCoveredIsNotNeeded);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_MISSING =
+            TEST_FUNCTIONS.register("production_start_missing", () -> ProductionStartGameTests::missingItemsAreMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_HUGE_IS_TOO_LARGE =
+            TEST_FUNCTIONS.register("production_start_huge_is_too_large", () -> ProductionStartGameTests::hugeAmountIsTooLarge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_PLACES_FOLLOW_DESKS =
+            TEST_FUNCTIONS.register("production_start_places_follow_desks", () -> ProductionStartGameTests::placesFollowTheDesks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SECOND_NO_PLACE =
+            TEST_FUNCTIONS.register("production_start_second_order_no_place", () -> ProductionStartGameTests::secondOrderWithoutAPlaceIsNoPlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SAVES_AND_OWNS =
+            TEST_FUNCTIONS.register("production_start_saves_and_owns_silos", () -> ProductionStartGameTests::startSavesAndOwnsSilos);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NO_SILO_TWO_OWNERS =
+            TEST_FUNCTIONS.register("production_start_no_silo_two_owners", () -> ProductionStartGameTests::noSiloHasTwoOwners);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SILO_CHOICE =
+            TEST_FUNCTIONS.register("production_start_silo_choice", () -> ProductionStartGameTests::siloChoiceTakesTheFewest);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
@@ -4076,6 +4099,16 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_RECORD_OLD_SAVE_LOADS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_RECORD_DAMAGED_IS_DROPPED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_START_OFF_WITHOUT_FEATURE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_NEEDS_SILO_AND_MAT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SINGLE_STEP_NOT_NEEDED, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_MISSING, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_HUGE_IS_TOO_LARGE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_PLACES_FOLLOW_DESKS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SECOND_NO_PLACE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SAVES_AND_OWNS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_NO_SILO_TWO_OWNERS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SILO_CHOICE, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }

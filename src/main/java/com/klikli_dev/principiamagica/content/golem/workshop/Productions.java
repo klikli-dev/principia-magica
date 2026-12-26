@@ -4,14 +4,18 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -51,6 +55,233 @@ public final class Productions {
      */
     public static boolean enabledFor(UUID workshop) {
         return ENABLED || ENABLED_FOR_TESTS.contains(workshop);
+    }
+
+    /**
+     * The plan depth of a production. A constant for now: the steps beyond it are not planned, see {@link ProductionPlanner}.
+     */
+    public static final int DEPTH = 2;
+
+    /**
+     * What the start of a production said, in the order the checks run, see {@link #tryStart}.
+     */
+    public enum Start {
+        /** The feature is off for the workshop: nothing is planned or changed. */
+        DISABLED,
+        /** The workshop has no loaded silo, no loaded work mat, no live storage, or no loaded golem to plan with. */
+        NO_PARTS,
+        /** Every place of the workshop is taken by a collecting production, see {@link #placesOf}. */
+        NO_PLACE,
+        /** Crafting in one step covers the whole free amount: the golems craft the order as they do without a production. */
+        NOT_NEEDED,
+        /** The order has golem claims or machine batches running: the production starts once they are done. */
+        BUSY,
+        /** Some items are neither in the storage nor craftable within the depth: the plan names them. */
+        MISSING,
+        /** The plan is beyond the bounds of the planner. */
+        TOO_LARGE,
+        /** The silos of the workshop do not hold the plan's space: the result says how much is needed and how much is free. */
+        NO_SILO_SPACE,
+        /** The production is saved and its silos are owned by the order. */
+        STARTED
+    }
+
+    /**
+     * The result of {@link #tryStart}.
+     *
+     * @param start  the reason, see {@link Start}
+     * @param needed the silo space the plan needs, for a plan that was made; zero otherwise
+     * @param free   the free silo space of the workshop's silos, for {@link Start#NO_SILO_SPACE}; zero otherwise
+     */
+    public record Result(Start start, int needed, int free) {
+
+        static Result of(Start start) {
+            return new Result(start, 0, 0);
+        }
+    }
+
+    /**
+     * A silo with free space: its position, and how many items fit in it.
+     *
+     * @param pos  the lower position of the silo
+     * @param free how many items fit
+     */
+    public record Space(BlockPos pos, int free) {
+    }
+
+    /**
+     * How many plans were made, for the tests: one for each planner call of a start, see {@link #tryStart}.
+     */
+    private static int plans;
+
+    /**
+     * @return how many plans the productions made so far, see {@link #plans}
+     */
+    public static int plans() {
+        return plans;
+    }
+
+    /**
+     * How many places the workshop has: one without a planning desk, and one for each loaded desk beyond that. A collecting production takes a place.
+     */
+    public static int placesOf(ServerLevel level, Workshop workshop) {
+        int desks = 0;
+        for (WorkshopPart part : workshop.parts()) {
+            if (part.kind() == PartKind.DESK && level.isLoaded(part.pos())) {
+                desks++;
+            }
+        }
+        return Math.max(1, desks);
+    }
+
+    /**
+     * Asks whether the order can be made as a production now, and starts it when it can. The checks run in this order, and the first that fails is the
+     * result: the feature is on for the workshop; the order has no production yet; the workshop has a loaded silo, a loaded work mat, a live storage and a
+     * loaded golem to plan with; a place is free; crafting in one step does not cover the whole free amount; the order has no claims or batches running;
+     * the depth-{@link #DEPTH} plan is complete; and the silos have the plan's space, chosen by {@link #chooseSilos}.
+     * <p>
+     * A start changes the silos (owned by the order) and saves the production, collecting. Nothing else changes.
+     *
+     * @param level    the level the workshop is saved in
+     * @param workshop the workshop of the order
+     * @param order    the order, open in the workshop
+     * @return the result, see {@link Result}
+     */
+    public static Result tryStart(ServerLevel level, Workshop workshop, Order order) {
+        if (!enabledFor(workshop.id())) {
+            return Result.of(Start.DISABLED);
+        }
+        if (of(level, order.id()).isPresent()) {
+            return Result.of(Start.BUSY);
+        }
+
+        Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
+        List<BlockPos> silos = loadedSilos(level, workshop);
+        boolean mat = workshop.parts().stream().anyMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()));
+        List<GolemEntity> golems = OrderAccounting.craftingGolems(level, workshop);
+        Optional<Workplace> place = golems.isEmpty() ? Optional.empty() : golems.get(0).getWorkplace(level);
+        if (storage.isEmpty() || silos.isEmpty() || !mat || place.isEmpty()) {
+            return Result.of(Start.NO_PARTS);
+        }
+
+        if (collectingIn(level, workshop.id()) >= placesOf(level, workshop) || !Workshops.of(level).hasRoomForProduction()) {
+            return Result.of(Start.NO_PLACE);
+        }
+
+        GolemEntity golem = golems.get(0);
+        if (planFor(level, golem, place.get(), order.result(), order.remaining(), 1).outcome() == ProductionPlan.Outcome.COMPLETE) {
+            return Result.of(Start.NOT_NEEDED);
+        }
+
+        if (OrderAccounting.claimed(level, workshop, order.id()) > 0
+                || MachineBatches.batchesForOrder(level, workshop.id(), order.id()).stream().anyMatch(batch -> batch.claim() > 0)) {
+            return Result.of(Start.BUSY);
+        }
+
+        ProductionPlan plan = planFor(level, golem, place.get(), order.result(), order.remaining(), DEPTH);
+        if (plan.outcome() == ProductionPlan.Outcome.MISSING) {
+            return Result.of(Start.MISSING);
+        }
+        if (plan.outcome() == ProductionPlan.Outcome.TOO_LARGE) {
+            return Result.of(Start.TOO_LARGE);
+        }
+
+        List<Space> spaces = new ArrayList<>();
+        int free = 0;
+        for (BlockPos pos : silos) {
+            Optional<SiloBlockEntity> silo = siloAt(level, pos);
+            if (silo.isPresent() && silo.get().owner().isEmpty()) {
+                spaces.add(new Space(pos, silo.get().freeSpace()));
+                free += silo.get().freeSpace();
+            }
+        }
+        Optional<List<BlockPos>> chosen = chooseSilos(spaces, plan.silo());
+        if (chosen.isEmpty()) {
+            return new Result(Start.NO_SILO_SPACE, plan.silo(), free);
+        }
+
+        for (BlockPos pos : chosen.get()) {
+            siloAt(level, pos).orElseThrow().setOwner(Optional.of(order.id()));
+        }
+        Workshops data = Workshops.of(level);
+        data.putProduction(new Production(order.id(), workshop.id(), storage.get(), plan, Production.Stage.COLLECTING, chosen.get(), List.of()));
+        data.wake(workshop.id());
+        return new Result(Start.STARTED, plan.silo(), free);
+    }
+
+    /**
+     * The silos to own for a plan that needs the given space: a single silo that holds all of it, the smallest that does, else the fewest silos, the
+     * largest first. Among equals the lower position comes first. Silos without space are never chosen.
+     *
+     * @return the positions to own, in the order of the choice; empty when nothing is needed; and empty again when the spaces are too small
+     */
+    public static Optional<List<BlockPos>> chooseSilos(List<Space> spaces, int needed) {
+        if (needed <= 0) {
+            return Optional.of(List.of());
+        }
+
+        List<Space> usable = spaces.stream().filter(space -> space.free() > 0).toList();
+        Optional<Space> single = usable.stream().filter(space -> space.free() >= needed).min(BY_WASTE);
+        if (single.isPresent()) {
+            return Optional.of(List.of(single.get().pos()));
+        }
+
+        List<Space> largest = usable.stream().sorted(BY_SIZE).toList();
+        List<BlockPos> chosen = new ArrayList<>();
+        int total = 0;
+        for (Space space : largest) {
+            chosen.add(space.pos());
+            total += space.free();
+            if (total >= needed) {
+                return Optional.of(List.copyOf(chosen));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The smallest space first, then the lower position: the least waste for a single silo.
+     */
+    private static final Comparator<Space> BY_WASTE = Comparator.comparingInt(Space::free).thenComparing(Productions::byPosition);
+
+    /**
+     * The largest space first, then the lower position: the fewest silos for a plan that takes several.
+     */
+    private static final Comparator<Space> BY_SIZE = Comparator.comparingInt(Space::free).reversed().thenComparing(Productions::byPosition);
+
+    private static int byPosition(Space a, Space b) {
+        return Comparator.comparingInt((Space space) -> space.pos().getX()).thenComparingInt(space -> space.pos().getY())
+                .thenComparingInt(space -> space.pos().getZ()).compare(a, b);
+    }
+
+    /**
+     * The loaded silos of the workshop, at their lower positions, in the order the workshop links them.
+     */
+    private static List<BlockPos> loadedSilos(ServerLevel level, Workshop workshop) {
+        List<BlockPos> silos = new ArrayList<>();
+        for (WorkshopPart part : workshop.parts()) {
+            if (part.kind() == PartKind.SILO && siloAt(level, part.pos()).isPresent()) {
+                silos.add(part.pos());
+            }
+        }
+        return silos;
+    }
+
+    /**
+     * @return how many collecting productions the workshop holds: each takes one of its places
+     */
+    static int collectingIn(ServerLevel level, UUID workshop) {
+        return (int) Workshops.of(level).productions().stream()
+                .filter(production -> production.workshop().equals(workshop) && production.stage() == Production.Stage.COLLECTING)
+                .count();
+    }
+
+    /**
+     * Plans the amount of the target for the golem, and counts the plan, see {@link #plans}.
+     */
+    private static ProductionPlan planFor(ServerLevel level, GolemEntity golem, Workplace place, ItemStack target, int amount, int depth) {
+        plans++;
+        return WorkshopProductions.plan(level, golem, place, target, amount, depth).plan();
     }
 
     /**
