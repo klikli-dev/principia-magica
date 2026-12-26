@@ -100,6 +100,10 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(BlockRegistry.SCRIBES_DESK.get());
 
+        // The mat is woven wheat: a hoe cuts it, and anything breaks it by hand.
+        this.tag(BlockTags.MINEABLE_WITH_HOE)
+                .add(BlockRegistry.WORK_MAT.get());
+
         this.tag(BlockTags.NEEDS_STONE_TOOL)
                 .add(BlockRegistry.BRASS_BLOCK.get());
 

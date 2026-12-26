@@ -188,6 +188,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.CLAY_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_silo_item")));
         itemModels.itemModelOutput.accept(ItemRegistry.PITCH_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_silo_item")));
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_silo_item")));
+        workMatBlockState(blockModels, BlockRegistry.WORK_MAT.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.WORK_MAT.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/work_mat")));
 
         spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
@@ -340,6 +342,17 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
                 generator.with(facingCondition(facing).term(SiloBlock.HALF, DoubleBlockHalf.UPPER).term(SiloBlock.FILL, step),
                         plainVariant(id + "_upper_" + step).with(rotation));
             }
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The work mat is modelled for north, with its long side across the front, and turns to its facing.
+     */
+    private static void workMatBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("work_mat").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }

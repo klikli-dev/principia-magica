@@ -3930,6 +3930,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BLOCK_CAPACITY =
             TEST_FUNCTIONS.register("silo_blocks_hold_their_tier_capacity", () -> SiloGameTests::siloBlocksHoldTheirTierCapacity);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAT_FLAT_AND_WALKABLE =
+            TEST_FUNCTIONS.register("work_mat_is_flat_and_walkable", () -> WorkMatGameTests::workMatIsFlatAndWalkable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAT_LONG_SIDE =
+            TEST_FUNCTIONS.register("work_mat_long_side_follows_its_facing", () -> WorkMatGameTests::workMatLongSideFollowsItsFacing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAT_SEAT_HELD =
+            TEST_FUNCTIONS.register("work_mat_seat_is_held_by_one_golem", () -> WorkMatGameTests::workMatSeatIsHeldByOneGolem);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -3943,6 +3950,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerDeskTests(event);
         registerProductionTests(event);
         registerSiloTests(event);
+        registerMatTests(event);
         assertEveryTestFunctionIsRegistered();
     }
 
@@ -3974,6 +3982,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SILO_RIGHT_CLICK, environment, structure, 40, 0);
         registerTest(event, SILO_TIERS_DROP_OWN_ITEM, environment, structure, 40, 0);
         registerTest(event, SILO_BLOCK_CAPACITY, environment, structure, 40, 0);
+    }
+
+    private static void registerMatTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("mat"));
+        var structure = PrincipiaMagica.loc("golem_test");
+        registerTest(event, MAT_FLAT_AND_WALKABLE, environment, structure, 40, 0);
+        registerTest(event, MAT_LONG_SIDE, environment, structure, 40, 0);
+        registerTest(event, MAT_SEAT_HELD, environment, structure, 40, 0);
     }
 
     private static void registerProductionTests(RegisterGameTestsEvent event) {

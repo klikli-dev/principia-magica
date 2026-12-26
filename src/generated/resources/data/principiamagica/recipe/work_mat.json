@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:wheat"
+  },
+  "pattern": [
+    "WW",
+    "WW"
+  ],
+  "result": {
+    "id": "principiamagica:work_mat"
+  }
+}

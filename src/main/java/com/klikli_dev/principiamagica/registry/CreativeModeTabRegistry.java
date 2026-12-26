@@ -55,6 +55,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.CLAY_SILO.get());
                 output.accept(ItemRegistry.PITCH_SILO.get());
                 output.accept(ItemRegistry.GLAZED_SILO.get());
+                output.accept(ItemRegistry.WORK_MAT.get());
                 output.accept(ItemRegistry.ORDER_BOARD.get());
                 output.accept(ItemRegistry.PORTABLE_ORDER_BOARD.get());
                 output.accept(ItemRegistry.TABLET_SHELF.get());

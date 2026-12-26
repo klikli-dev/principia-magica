@@ -84,6 +84,8 @@
   "block.principiamagica.vessel_tap.tooltip": "Drains a vessel into the receiver below. Right-click to open or close it.",
   "block.principiamagica.wabet_basin": "Wabet Basin",
   "block.principiamagica.wabet_basin.tooltip": "Unites a neighbouring primal pair into a light compound. Needs light level 9 or more.",
+  "block.principiamagica.work_mat": "Work Mat",
+  "block.principiamagica.work_mat.tooltip": "A woven mat for one golem to work from. Link it to a workshop to give the golem its place.",
   "book.principiamagica.principia.first_principles.discovering_excavation.description": "",
   "book.principiamagica.principia.first_principles.discovering_excavation.name": "Discovering Excavation",
   "book.principiamagica.principia.first_principles.discovering_excavation.next.text": "Placeholder: the Lost Knowledge chapter is now open",

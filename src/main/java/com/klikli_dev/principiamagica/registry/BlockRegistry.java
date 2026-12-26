@@ -24,6 +24,7 @@ import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloTier;
+import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
@@ -181,6 +182,16 @@ public class BlockRegistry {
                     .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
                     .strength(HARDNESS)
                     .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    /**
+     * The work mat of a workshop, see {@link WorkMatBlock}: a flat mat, the seat of one golem.
+     */
+    public static final DeferredBlock<WorkMatBlock> WORK_MAT = BLOCKS.registerBlock("work_mat", WorkMatBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(0.6F)
+                    .sound(SoundType.GRASS)
                     .noOcclusion());
 
     /**
