@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
@@ -23,6 +22,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -143,7 +144,7 @@ public final class Productions {
         for (Amount amount : outstanding(production)) {
             int held = 0;
             for (StorageContainer container : containers) {
-                held += CraftPlanning.countKind(container.handler(), amount.item());
+                held += countExact(container.handler(), amount.item());
             }
             if (held < amount.count()) {
                 missing.add(new Amount(amount.item(), amount.count() - held));
@@ -181,7 +182,7 @@ public final class Productions {
             for (Production production : collecting) {
                 if (production.storage().equals(storage)) {
                     for (Amount amount : outstanding(production)) {
-                        if (StorageItems.sameKind(amount.item(), kind)) {
+                        if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
                             remaining += amount.count();
                         }
                     }
@@ -189,7 +190,7 @@ public final class Productions {
             }
 
             for (StorageContainer found : ordered) {
-                int charge = Math.min(remaining, CraftPlanning.countKind(found.handler(), kind));
+                int charge = Math.min(remaining, countExact(found.handler(), kind));
                 if (found.key().equals(container.key())) {
                     return charge;
                 }
@@ -197,6 +198,21 @@ public final class Productions {
             }
         }
         return 0;
+    }
+
+    /**
+     * @return how many items of exactly the kind the handler holds: the plan's rule, see {@link ItemStack#isSameItemSameComponents}. A damaged or named
+     * stack of the same item is another kind.
+     */
+    private static int countExact(ResourceHandler<ItemResource> handler, ItemStack kind) {
+        int count = 0;
+        for (int slot = 0; slot < handler.size(); slot++) {
+            ItemResource resource = handler.getResource(slot);
+            if (!resource.isEmpty() && ItemStack.isSameItemSameComponents(resource.toStack(), kind)) {
+                count += handler.getAmountAsInt(slot);
+            }
+        }
+        return count;
     }
 
     /**
