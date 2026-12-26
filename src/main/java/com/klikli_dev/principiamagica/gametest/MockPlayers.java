@@ -56,6 +56,14 @@ public final class MockPlayers {
         return player;
     }
 
+    /**
+     * Makes a player that the test built itself into a mock player: its connection is negotiated, and it is discarded when the test ends.
+     */
+    public static void adopt(GameTestHelper helper, ServerPlayer player) {
+        NetworkRegistry.configureMockConnection(player.connection.getConnection());
+        discardWhenTestEnds(helper, player);
+    }
+
     private static void discardWhenTestEnds(GameTestHelper helper, ServerPlayer player) {
         testInfo(helper).addListener(new GameTestListener() {
             @Override
