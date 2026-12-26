@@ -65,9 +65,13 @@ public final class StandingOrders {
         List<Standing> standing = new ArrayList<>();
         for (StorageItems.StorageContainer container : sortedContainers(level, workshop)) {
             for (StorageItems.FilteringSeal seal : StorageItems.filteringSeals(level, container.key())) {
-                List<ItemStack> slots = SealConfig.itemSlots(seal.config().items());
+                if (!(seal.config() instanceof SealConfig.ItemsSettings items)) {
+                    continue;
+                }
+
+                List<ItemStack> slots = SealConfig.itemSlots(items.items());
                 for (int index = 0; index < slots.size(); index++) {
-                    int amount = seal.config().stockAt(index);
+                    int amount = items.stockAt(index);
                     if (!slots.get(index).isEmpty() && amount > 0) {
                         standing.add(new Standing(container.key(), seal.pos(), index, slots.get(index).copyWithCount(1), amount));
                     }

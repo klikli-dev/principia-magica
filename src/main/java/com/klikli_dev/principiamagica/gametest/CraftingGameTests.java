@@ -29,7 +29,6 @@ import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStora
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealEdits;
-import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
@@ -106,9 +105,9 @@ public class CraftingGameTests {
     /**
      * An Items configuration that keeps the items in stock: an allow list of the items, with the amount of each entry in the same order.
      */
-    static SealConfig stock(Item[] items, int... amounts) {
+    static SealConfig.ItemsSettings stock(Item[] items, int... amounts) {
         List<ItemStack> stacks = Arrays.stream(items).map(ItemStack::new).toList();
-        SealConfig config = SealConfig.DEFAULT.withMode(SealMode.ITEMS)
+        SealConfig.ItemsSettings config = SealConfig.ItemsSettings.EMPTY
                 .withItems(new ListFilterState(ItemContainerContents.fromItems(stacks), ListFilterMode.ALLOW, false));
         for (int index = 0; index < amounts.length; index++) {
             config = config.withStock(index, amounts[index]);
@@ -320,7 +319,7 @@ public class CraftingGameTests {
      */
     public static void denyListKeepsNothing(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
-        SealConfig deny = SealConfig.DEFAULT.withMode(SealMode.ITEMS)
+        SealConfig deny = SealConfig.ItemsSettings.EMPTY
                 .withItems(new ListFilterState(ItemContainerContents.fromItems(List.of(new ItemStack(Items.TORCH))), ListFilterMode.DENY, false))
                 .withStock(0, 64);
         sortedChest(helper, SORTED_POS, deny, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
@@ -706,8 +705,8 @@ public class CraftingGameTests {
      * A saved stock list of any length and value decodes into eighteen entries, each between zero and the stock limit.
      */
     public static void stockListIsBoundedOnDecode(GameTestHelper helper) {
-        SealConfig config = stock(new Item[]{Items.TORCH}, 64);
-        CompoundTag tag = (CompoundTag) SealConfig.CODEC.encodeStart(NbtOps.INSTANCE, config).getOrThrow();
+        SealConfig.ItemsSettings config = stock(new Item[]{Items.TORCH}, 64);
+        CompoundTag tag = (CompoundTag) SealConfig.ItemsSettings.CODEC.encodeStart(NbtOps.INSTANCE, config).getOrThrow();
         ListTag stocks = new ListTag();
         stocks.add(IntTag.valueOf(-5));
         stocks.add(IntTag.valueOf(999_999));
@@ -716,7 +715,7 @@ public class CraftingGameTests {
         }
         tag.put("stock", stocks);
 
-        SealConfig decoded = SealConfig.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+        SealConfig.ItemsSettings decoded = SealConfig.ItemsSettings.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
         helper.assertTrue(decoded.stock().size() == SealConfig.MAX_ENTRIES, "The stock list should be bounded, has " + decoded.stock().size());
         helper.assertTrue(decoded.stockAt(0) == 0, "A negative amount should clamp to zero");
         helper.assertTrue(decoded.stockAt(1) == SealConfig.MAX_STOCK, "A huge amount should clamp to the stock limit");
@@ -727,16 +726,16 @@ public class CraftingGameTests {
      * An entry that takes another item loses its stock target; an entry that gets the same item keeps it; clearing one entry leaves the others.
      */
     public static void stockFollowsItsEntry(GameTestHelper helper) {
-        SealConfig config = stock(new Item[]{Items.IRON_INGOT, Items.IRON_BLOCK}, 4, 1);
+        SealConfig.ItemsSettings config = stock(new Item[]{Items.IRON_INGOT, Items.IRON_BLOCK}, 4, 1);
         var level = helper.getLevel();
 
-        SealConfig retyped = SealEdits.apply(config, new SealAction(SealAction.Kind.SET_ITEM, 0, 0, new ItemStack(Items.GOLD_INGOT), Optional.empty()), level).orElseThrow();
+        SealConfig.ItemsSettings retyped = (SealConfig.ItemsSettings) SealEdits.apply(config, new SealAction(SealAction.Kind.SET_ITEM, 0, 0, new ItemStack(Items.GOLD_INGOT), Optional.empty()), level).orElseThrow();
         helper.assertTrue(retyped.stockAt(0) == 0 && retyped.stockAt(1) == 1, "Retyping an entry should clear only its target");
 
-        SealConfig same = SealEdits.apply(config, new SealAction(SealAction.Kind.SET_ITEM, 0, 0, new ItemStack(Items.IRON_INGOT), Optional.empty()), level).orElseThrow();
+        SealConfig.ItemsSettings same = (SealConfig.ItemsSettings) SealEdits.apply(config, new SealAction(SealAction.Kind.SET_ITEM, 0, 0, new ItemStack(Items.IRON_INGOT), Optional.empty()), level).orElseThrow();
         helper.assertTrue(same.stockAt(0) == 4, "Setting the same item should keep the target");
 
-        SealConfig cleared = SealEdits.apply(config, new SealAction(SealAction.Kind.SET_ITEM, 1, 0, ItemStack.EMPTY, Optional.empty()), level).orElseThrow();
+        SealConfig.ItemsSettings cleared = (SealConfig.ItemsSettings) SealEdits.apply(config, new SealAction(SealAction.Kind.SET_ITEM, 1, 0, ItemStack.EMPTY, Optional.empty()), level).orElseThrow();
         helper.assertTrue(cleared.stockAt(1) == 0 && cleared.stockAt(0) == 4, "Clearing an entry should clear only its target");
         helper.succeed();
     }

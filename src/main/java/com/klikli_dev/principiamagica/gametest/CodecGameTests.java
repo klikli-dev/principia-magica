@@ -18,7 +18,6 @@ import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStora
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
-import com.klikli_dev.principiamagica.content.seal.SealMode;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
@@ -264,10 +263,10 @@ public final class CodecGameTests {
      */
     public static void sealConfigWithStockRoundTrips(GameTestHelper helper) {
         ItemContainerContents entries = ItemContainerContents.fromItems(List.of(new ItemStack(Items.TORCH), ItemStack.EMPTY));
-        SealConfig config = SealConfig.DEFAULT.withMode(SealMode.ITEMS)
+        SealConfig.ItemsSettings config = SealConfig.ItemsSettings.EMPTY
                 .withItems(new ListFilterState(entries, ListFilterMode.ALLOW, false))
                 .withStock(0, 4096);
-        SealConfig back = roundTrip(SealConfig.CODEC, config);
+        SealConfig.ItemsSettings back = roundTrip(SealConfig.ItemsSettings.CODEC, config);
         helper.assertTrue(back.stock().get(0) == 4096, "The largest stock target should survive, it is " + back.stock().get(0));
         helper.succeed();
     }
