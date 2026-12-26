@@ -265,6 +265,21 @@ public final class OrderBoardLayout {
     /**
      * The amount field of a standing target, after the stock.
      */
+    /**
+     * The name of a target that is made in several steps: shorter, so the state beside it has room, see {@link #standingMaking}.
+     */
+    public static Box standingNameMaking() {
+        return new Box(2, ROW_TEXT_Y, 70, TEXT_HEIGHT);
+    }
+
+    /**
+     * The state of the production of a target, in place of the stock: it takes the room of the stock and part of the name.
+     */
+    public static Box standingMaking() {
+        Box name = standingNameMaking();
+        return new Box(name.right() + 2, ROW_TEXT_Y, standingStock().right() - name.right() - 2, TEXT_HEIGHT);
+    }
+
     public static Box standingField() {
         Box stock = standingStock();
         return new Box(stock.right() + 4, ROW_FIELD_Y, 40, BUTTON_HEIGHT);

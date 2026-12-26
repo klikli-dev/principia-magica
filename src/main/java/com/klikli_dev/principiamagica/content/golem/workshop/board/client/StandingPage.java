@@ -22,6 +22,9 @@ import java.util.Optional;
  * The Standing tab: every keep-in-stock target of the workshop's seals, with the stock its container holds, and the target itself, which the
  * amount field edits. The amount is sent when it is committed, with the amount the server holds at that moment, see {@link StandingField}.
  * <p>
+ * While the workshop makes a target in several steps, its row shows what the production does instead of the stock, which moves to the tooltip.
+ * There is no cancel button: changing the target ends the production.
+ * <p>
  * A container that is not loaded says so, and its target cannot be edited from here. Only the workshop's owner may change a target: for anyone
  * else the field is inactive, and its tooltip says why.
  */
@@ -57,7 +60,8 @@ final class StandingPage extends BoardPage {
         Component name = row.kind().getHoverName();
         BlockPos at = row.container();
         Component where = Component.translatable("gui.principiamagica.workshop.board.standing.where", at.getX(), at.getY(), at.getZ());
-        this.text(OrderBoardLayout.at(OrderBoardLayout.standingName(), y), name, where);
+        this.text(OrderBoardLayout.at(row.making().isPresent() ? OrderBoardLayout.standingNameMaking() : OrderBoardLayout.standingName(), y), name,
+                where);
 
         Component stock = row.current() < 0
                 ? Component.translatable("gui.principiamagica.workshop.board.standing.unreachable")
@@ -65,7 +69,13 @@ final class StandingPage extends BoardPage {
         Component stockTooltip = row.current() < 0
                 ? Component.translatable("gui.principiamagica.workshop.board.standing.unreachable.tooltip", where)
                 : Component.translatable("gui.principiamagica.workshop.board.standing.stock.tooltip", row.current(), row.amount(), where);
-        this.text(OrderBoardLayout.at(OrderBoardLayout.standingStock(), y), stock, stockTooltip);
+        if (row.making().isPresent()) {
+            WorkshopSnapshot.StandingRow.Making making = row.making().get();
+            this.text(OrderBoardLayout.at(OrderBoardLayout.standingMaking(), y), makingLabel(making),
+                    Component.empty().append(stockTooltip).append("\n").append(makingSentence(making)));
+        } else {
+            this.text(OrderBoardLayout.at(OrderBoardLayout.standingStock(), y), stock, stockTooltip);
+        }
 
         OrderBoardLayout.Box field = OrderBoardLayout.standingField();
         int x = this.x(field.x());
@@ -75,6 +85,34 @@ final class StandingPage extends BoardPage {
         amount.show(row.amount());
         amount.active = ClientOrderBoard.owner() && row.current() >= 0;
         amount.setTooltip(Tooltip.create(this.fieldTooltip(row)));
+    }
+
+    /**
+     * @return the short label of a production, in the words of the orders' rows: "Collecting x of y", "Crafting x of y" or "Returning n"
+     */
+    private static Component makingLabel(WorkshopSnapshot.StandingRow.Making making) {
+        int count = making.progress().collected();
+        int total = making.progress().needed();
+        return switch (making.state()) {
+            case COLLECTING -> Component.translatable(OrdersPage.shortKey(making.state())).append(" ")
+                    .append(Component.translatable(OrdersPage.COLLECTING_OF_SHORT, count, total));
+            case CRAFTING -> Component.translatable(OrdersPage.shortKey(making.state())).append(" ")
+                    .append(Component.translatable(OrdersPage.CRAFTING_OF_SHORT, count, total));
+            default -> Component.translatable(OrdersPage.RETURNING_SHORT, count);
+        };
+    }
+
+    /**
+     * @return the full sentence of a production, for the tooltip. A returning one whose storage is full says so
+     */
+    private static Component makingSentence(WorkshopSnapshot.StandingRow.Making making) {
+        int count = making.progress().collected();
+        int total = making.progress().needed();
+        return switch (making.state()) {
+            case COLLECTING -> Component.translatable(OrdersPage.COLLECTING_OF, count, total);
+            case CRAFTING -> Component.translatable(OrdersPage.CRAFTING_OF, count, total);
+            default -> Component.translatable(total > 0 ? OrdersPage.RETURNING_FULL : OrdersPage.RETURNING, count);
+        };
     }
 
     /**

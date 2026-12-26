@@ -169,6 +169,19 @@ public final class BoardSnapshots {
         return new OrderRow.Progress(finished, crafts);
     }
 
+    /**
+     * @return what the standing orders page shows of a stock target's production: the same state and numbers as an order's row
+     */
+    static WorkshopSnapshot.StandingRow.Making making(ServerLevel level, Production production) {
+        return switch (production.stage()) {
+            case COLLECTING -> new WorkshopSnapshot.StandingRow.Making(OrderAccounting.State.COLLECTING,
+                    new OrderRow.Progress(Productions.collectedTotal(production), Productions.neededTotal(production)));
+            case CRAFTING, DELIVERING -> new WorkshopSnapshot.StandingRow.Making(OrderAccounting.State.CRAFTING, craftProgress(production));
+            case RETURNING -> new WorkshopSnapshot.StandingRow.Making(OrderAccounting.State.RETURNING,
+                    new OrderRow.Progress(Productions.siloedTotal(level, production), Productions.heldUnstoredOf(level, production)));
+        };
+    }
+
     private static List<OrderRow> activeRows(ServerLevel level, Workshop workshop, Memory memory) {
         List<Order> open = openOrders(workshop);
         Set<UUID> present = open.stream().map(Order::id).collect(Collectors.toUnmodifiableSet());

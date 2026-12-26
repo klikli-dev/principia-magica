@@ -287,7 +287,7 @@ public class WorkshopMachineRowsGameTests {
             craftables.add(new CraftRow(stack(Items.GLASS, 1, realistic), 4096));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_STANDING; i++) {
-            standing.add(new StandingRow(pos, pos, i, stack(Items.COAL, 1, realistic), 64, 64));
+            standing.add(new StandingRow(pos, pos, i, stack(Items.COAL, 1, realistic), 64, 64, Optional.empty()));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_LINKED; i++) {
             linked.add(new LinkRow(pos, ContainerRole.SORTED, true, stack(Items.CHEST, 1, realistic)));

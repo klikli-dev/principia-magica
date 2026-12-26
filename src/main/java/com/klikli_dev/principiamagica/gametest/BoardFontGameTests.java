@@ -252,6 +252,15 @@ public class BoardFontGameTests {
             }
         }
 
+        // A target made in steps: the state and its numbers are two texts drawn as one label
+        for (String state : List.of("collecting", "crafting")) {
+            String key = "gui.principiamagica.workshop.board.orders.short." + state;
+            String text = lang.get(key) + " " + fill(lang.get(key + "_of"), List.of("9999", "9999"));
+            if (SealFontGameTests.width(advances, text) > OrderBoardLayout.standingMaking().width()) {
+                failures.add("standing: making '" + text + "' is wider than " + OrderBoardLayout.standingMaking().width() + " pixels");
+            }
+        }
+
         helper.assertTrue(failures.isEmpty(), "Board labels that do not fit their boxes in English: " + failures);
         helper.succeed();
     }

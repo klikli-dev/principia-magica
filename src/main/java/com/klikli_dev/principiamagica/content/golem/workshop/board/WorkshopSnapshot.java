@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
@@ -315,8 +316,10 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param kind      the item
      * @param amount    the target
      * @param current   the stock in the container, or -1 if the container is not loaded
+     * @param making    what the production of this target does, if the workshop makes it in several steps now
      */
-    public record StandingRow(BlockPos container, BlockPos seal, int index, ItemStack kind, int amount, int current) {
+    public record StandingRow(BlockPos container, BlockPos seal, int index, ItemStack kind, int amount, int current, Optional<Making> making) {
+
         public static final StreamCodec<RegistryFriendlyByteBuf, StandingRow> STREAM_CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, StandingRow::container,
                 BlockPos.STREAM_CODEC, StandingRow::seal,
@@ -324,7 +327,21 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
                 ItemStack.OPTIONAL_STREAM_CODEC, StandingRow::kind,
                 ByteBufCodecs.VAR_INT, StandingRow::amount,
                 ByteBufCodecs.VAR_INT, StandingRow::current,
+                ByteBufCodecs.optional(Making.STREAM_CODEC), StandingRow::making,
                 StandingRow::new);
+
+        /**
+         * The production of a target.
+         *
+         * @param state    collecting, crafting (delivering shows as crafting, as on the orders' rows) or returning
+         * @param progress the numbers of the state, as on an order's row, see {@link OrderRow#progress()}
+         */
+        public record Making(OrderAccounting.State state, OrderRow.Progress progress) {
+            public static final StreamCodec<RegistryFriendlyByteBuf, Making> STREAM_CODEC = StreamCodec.composite(
+                    OrderAccounting.State.STREAM_CODEC, Making::state,
+                    OrderRow.Progress.STREAM_CODEC, Making::progress,
+                    Making::new);
+        }
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkshopSnapshot> STREAM_CODEC = StreamCodec.composite(
@@ -412,13 +429,19 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
         List<StorageItems.StorageContainer> sorted = StandingOrders.sortedContainers(level, workshop);
         Set<BlockPos> loadedContainers = sorted.stream().map(StorageItems.StorageContainer::key).collect(Collectors.toUnmodifiableSet());
         List<StandingRow> standing = new ArrayList<>();
+        Optional<StandingRow.Making> making = workshop.stock()
+                .flatMap(stock -> Productions.of(level, stock.order().id()))
+                .map(production -> BoardSnapshots.making(level, production));
         for (StandingOrders.Standing entry : StandingOrders.list(level, workshop)) {
+            boolean made = workshop.stock()
+                    .filter(stock -> stock.container().equals(entry.container()) && StorageItems.sameKind(entry.kind(), stock.item()))
+                    .isPresent();
             standing.add(new StandingRow(entry.container(), entry.seal(), entry.index(), entry.kind(), entry.amount(),
-                    StandingOrders.stockIn(sorted, entry.container(), entry.kind())));
+                    StandingOrders.stockIn(sorted, entry.container(), entry.kind()), made ? making : Optional.empty()));
         }
         for (StandingRow row : remembered) {
             if (!loadedContainers.contains(row.container())) {
-                standing.add(new StandingRow(row.container(), row.seal(), row.index(), row.kind(), row.amount(), -1));
+                standing.add(new StandingRow(row.container(), row.seal(), row.index(), row.kind(), row.amount(), -1, Optional.empty()));
             }
         }
         standing = List.copyOf(standing.stream().limit(MAX_STANDING).toList());

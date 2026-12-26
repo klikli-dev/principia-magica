@@ -4,14 +4,18 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.StockProductions;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.gametest.ProductionStockScene.Keep;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Items;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Stock targets that are made in several steps: when a production starts, what it fills, and when none is needed. Every scene checks its ledger on
@@ -122,6 +126,35 @@ public final class ProductionStockGameTests {
         helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(scene.in(ProductionStockScene.FIRST_TARGET, Items.STICK) == 16, "The logs that came in are used, got "
                     + scene.in(ProductionStockScene.FIRST_TARGET, Items.STICK) + ", production " + scene.production());
+            scene.finish();
+        });
+    }
+
+    /**
+     * The board shows the production in the row of its target, through collecting and crafting, and no order of it.
+     */
+    public static void boardShowsTheProductionInItsRow(GameTestHelper helper) {
+        ProductionStockScene scene = new ProductionStockScene(helper, 4, 0, new Keep(ProductionStockScene.FIRST_TARGET, Items.STICK, 16),
+                new Keep(ProductionStockScene.SECOND_TARGET, Items.CHEST, 0));
+        Set<OrderAccounting.State> shown = EnumSet.noneOf(OrderAccounting.State.class);
+        scene.checkUntil(FINISH);
+        for (int tick = 1; tick < FINISH; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                if (scene.production().isEmpty()) {
+                    return;
+                }
+                WorkshopSnapshot snapshot = WorkshopSnapshot.build(scene.level, scene.workshop(), List.of(), List.of());
+                helper.assertTrue(snapshot.standing().size() == 1 && snapshot.standing().getFirst().making().isPresent(),
+                        "The row of the target shows the production: " + snapshot.standing());
+                helper.assertTrue(snapshot.active().isEmpty() && snapshot.finished().isEmpty(), "The orders show nothing");
+                shown.add(snapshot.standing().getFirst().making().get().state());
+            });
+        }
+        helper.runAfterDelay(FINISH, () -> {
+            helper.assertTrue(shown.contains(OrderAccounting.State.COLLECTING) && shown.contains(OrderAccounting.State.CRAFTING),
+                    "Collecting and crafting showed: " + shown);
+            helper.assertTrue(WorkshopSnapshot.build(scene.level, scene.workshop(), List.of(), List.of()).standing().getFirst().making().isEmpty(),
+                    "Nothing shows once it is done");
             scene.finish();
         });
     }

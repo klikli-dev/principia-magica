@@ -116,6 +116,8 @@ public class WorkshopBoardLayoutGameTests {
                 OrderBoardLayout.orderCancel(row.width()), OrderBoardLayout.orderMoveTop(row.width()));
         assertInside(helper, row, "standing row", OrderBoardLayout.standingName(), OrderBoardLayout.standingStock(),
                 OrderBoardLayout.standingField());
+        assertInside(helper, row, "standing row of a production", OrderBoardLayout.standingNameMaking(), OrderBoardLayout.standingMaking(),
+                OrderBoardLayout.standingField());
         helper.assertTrue(OrderBoardLayout.ROW_HEIGHT >= OrderBoardLayout.SLOT, "A row is at least as tall as an icon button");
         helper.assertTrue(OrderBoardLayout.LIST.height() == OrderBoardLayout.LIST_ROWS * OrderBoardLayout.ROW_HEIGHT,
                 "The list is as tall as its rows");

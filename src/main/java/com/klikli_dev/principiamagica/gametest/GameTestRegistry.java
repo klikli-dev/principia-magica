@@ -4082,6 +4082,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_stock_seal_removed", () -> ProductionStockEndGameTests::removedSealEndsTheProduction);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_CHEST_BROKEN =
             TEST_FUNCTIONS.register("production_stock_chest_broken", () -> ProductionStockEndGameTests::brokenContainerEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_BOARD =
+            TEST_FUNCTIONS.register("production_stock_board", () -> ProductionStockGameTests::boardShowsTheProductionInItsRow);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_PROGRESS =
             TEST_FUNCTIONS.register("production_collect_progress", () -> ProductionCollectGameTests::progressCountsCollectedAndNeeded);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_DEATH =
@@ -4530,6 +4532,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_STOCK_LOWERED, environment, structure, 2400, 0);
         registerTest(event, PRODUCTION_STOCK_SEAL_REMOVED, environment, structure, 1800, 0);
         registerTest(event, PRODUCTION_STOCK_CHEST_BROKEN, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_BOARD, environment, structure, 1800, 0);
         registerTest(event, PRODUCTION_COLLECT_PROGRESS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_SCENE_THREE_GOLEMS, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_SCENE_PLAYER_TAKES_LOGS, environment, structure, 1400, 0);
