@@ -320,6 +320,13 @@ public final class CraftPlanning {
         ItemStack result = run.result();
         int pouch = golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, result));
         int room = free.get() - pouch;
+        int per = Math.max(1, result.getCount());
+        if (run.purpose() instanceof CraftPurpose.Stock && free.get() > 0) {
+            // A stock run makes whole crafts until the target is reached, as findGoal plans it: the surplus of the last craft goes into the
+            // container with the rest
+            golem.setCraftRun(run.withCrafts(Math.min(run.crafts(), (Math.max(0, room) + per - 1) / per)));
+            return;
+        }
         if (room < 0 && pouch > 0 && run.crafts() == 0 && toRecord(level, golem, run.purpose())) {
             // A run to a record needs no room: the record takes what the order still owes, and the surplus of the last craft stays in the pouch as
             // leftovers. The run keeps its pouch to deliver the owed results, and makes no more crafts.
@@ -332,7 +339,6 @@ public final class CraftPlanning {
         }
 
         // An order to the player rounds up to whole crafts: its surplus is returned as leftovers, see craftsFor. Other orders keep the whole crafts only.
-        int per = Math.max(1, result.getCount());
         int crafts = toRecord(level, golem, run.purpose()) ? (room + per - 1) / per : room / per;
         if (crafts == 0 && pouch == 0) {
             golem.endCraftRun();
