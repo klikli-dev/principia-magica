@@ -6,8 +6,10 @@ package com.klikli_dev.principiamagica.compat.jei;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
+import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
+import com.klikli_dev.principiamagica.content.seal.client.SealScreen;
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.compat.jei.ingredient.PrincipleIngredientHelper;
@@ -76,6 +78,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         }
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_HARVEST.get(), DataComponentRegistry.IMBUEMENT.get());
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_FELLING.get(), DataComponentRegistry.IMBUEMENT.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_STORAGE.get(), DataComponentRegistry.IMBUEMENT.get());
         // The other component-carrying stacks of the creative tab, each variant its own ingredient: a filled phial per
         // libation, a seal per attunement, and the finds and papyruses per payload, item, chain and seshta.
         registration.registerFromDataComponentTypes(ItemRegistry.CLAY_PHIAL.get(), DataComponentRegistry.STORED_LIBATION.get());
@@ -179,8 +182,8 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
     }
 
     /**
-     * The golem screen is one composition with the tab rail on its left. JEI's recipe overlays must not cover any of it. The eye slot of the Sight
-     * is drawn on the container screens, so JEI's item list keeps off it too.
+     * The golem screen is one composition with the tab rail on its left, and the coffer screen is its two panels. JEI's recipe overlays must not
+     * cover any of it. The eye slot of the Sight is drawn on the container screens, so JEI's item list keeps off it too.
      */
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
@@ -190,7 +193,14 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
                 return List.of(new Rect2i(screen.leftPos(), screen.topPos(), GolemMenuLayout.WIDTH, GolemMenuLayout.HEIGHT));
             }
         });
+        registration.addGuiContainerHandler(CofferScreen.class, new IGuiContainerHandler<CofferScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(CofferScreen screen) {
+                return screen.jeiExtraAreas();
+            }
+        });
         registration.addGlobalGuiHandler(new EyeSlotGuiHandler());
+        registration.addGhostIngredientHandler(SealScreen.class, new SealGhostHandler());
     }
 
     @Override

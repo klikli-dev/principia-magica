@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkArea;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.client.Minecraft;
@@ -68,8 +69,10 @@ public class WorkplaceOverlayRenderer {
         this.golemFade.tick(selected);
         this.cornerFade.tick(corner);
         this.pending.tick(level, corner, WorkplaceTargeting.hoveredHit(minecraft), workplace);
-        this.targetedCorner = WorkplaceTargeting.targetedCorner(minecraft);
-        this.targetedZone = WorkplaceTargeting.targetedZone(minecraft);
+        // A golem without a work area (storage) has no corners or zones to target, see WorkArea
+        boolean hasWorkArea = selectedGolem == null || WorkArea.usedBy(selectedGolem);
+        this.targetedCorner = hasWorkArea ? WorkplaceTargeting.targetedCorner(minecraft) : null;
+        this.targetedZone = hasWorkArea ? WorkplaceTargeting.targetedZone(minecraft) : null;
         // A locked corner takes the click over a link under it, so that link is not highlighted
         boolean cornerLocked = this.targetedCorner != null && this.targetedCorner.locked();
         this.targetedLink = cornerLocked ? null : WorkplaceTargeting.targetedLink(minecraft);
@@ -127,7 +130,7 @@ public class WorkplaceOverlayRenderer {
         }
 
         GolemEntity golem = WorkplaceTargeting.findGolem(level, golemId);
-        if (golem == null || golem.distanceToSqr(player) > SPARKLE_RANGE_SQR) {
+        if (golem == null || golem.distanceToSqr(player) > SPARKLE_RANGE_SQR || !WorkArea.usedBy(golem)) {
             return;
         }
 
@@ -155,6 +158,17 @@ public class WorkplaceOverlayRenderer {
         SelectedGolemRenderer.render(geometry, feet, golem.getBbWidth(), alpha, time);
 
         ClientGolemWorkplaceCache.latest(golem.getId()).ifPresent(entry -> {
+            // Other loaded members of the shared storage get a smaller amber ring, so the storage's members are visible at a glance
+            for (UUID member : entry.sharedMembers()) {
+                GolemEntity other = member.equals(golem.getUUID()) ? null : WorkplaceTargeting.findGolem(level, member);
+                if (other != null) {
+                    Vec3 otherFeet = other.getPosition(partialTick);
+                    if (WorkplaceGeometry.isWithin(otherFeet, camera, rangeSqr)) {
+                        SelectedGolemRenderer.renderMember(geometry, otherFeet, other.getBbWidth(), alpha, time);
+                    }
+                }
+            }
+
             entry.anchor().ifPresent(anchor -> AnchorRenderer.render(geometry, anchor.pos(), alpha, time));
 
             @Nullable
@@ -166,7 +180,9 @@ public class WorkplaceOverlayRenderer {
                     ? this.targetedZone
                     : null;
 
-            for (int i = 0; i < entry.workplace().footprints().size(); i++) {
+            // The stored footprints of a golem without a work area are kept, but not drawn, see WorkArea
+            int drawnFootprints = WorkArea.usedBy(golem) ? entry.workplace().footprints().size() : 0;
+            for (int i = 0; i < drawnFootprints; i++) {
                 WorkFootprint footprint = entry.workplace().footprints().get(i);
                 if (!footprint.isInDimension(level.dimension())) {
                     continue;

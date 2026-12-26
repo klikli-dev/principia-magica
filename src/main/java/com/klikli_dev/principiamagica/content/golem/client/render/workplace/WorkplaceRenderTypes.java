@@ -62,6 +62,17 @@ public final class WorkplaceRenderTypes {
     public static final RenderType GLYPH = createTextured("principiamagica_workplace_glyph", GLYPH_PIPELINE, GLYPH_TEXTURE);
     public static final RenderType GLYPH_XRAY = createTextured("principiamagica_workplace_glyph_xray", GLYPH_XRAY_PIPELINE, GLYPH_TEXTURE);
 
+    /**
+     * The mode icons that float over intake, sorted and catch-all containers: the same art as the Job tab's icons.
+     */
+    public static final Identifier INTAKE_ICON_TEXTURE = PrincipiaMagica.loc("textures/gui/sprites/golem/icon_intake.png");
+    public static final Identifier SORTED_ICON_TEXTURE = PrincipiaMagica.loc("textures/gui/sprites/golem/icon_sorted.png");
+    public static final Identifier CATCH_ALL_ICON_TEXTURE = PrincipiaMagica.loc("textures/gui/sprites/golem/icon_catch_all.png");
+
+    public static final RenderType INTAKE_ICON = createTextured("principiamagica_workplace_icon_intake", GLYPH_PIPELINE, INTAKE_ICON_TEXTURE);
+    public static final RenderType SORTED_ICON = createTextured("principiamagica_workplace_icon_sorted", GLYPH_PIPELINE, SORTED_ICON_TEXTURE);
+    public static final RenderType CATCH_ALL_ICON = createTextured("principiamagica_workplace_icon_catch_all", GLYPH_PIPELINE, CATCH_ALL_ICON_TEXTURE);
+
     private WorkplaceRenderTypes() {
     }
 

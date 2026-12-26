@@ -1,0 +1,78 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/clay_attribute_seal"
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/clay_seal_more"
+      },
+      "when": {
+        "facing": "north",
+        "more": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/clay_attribute_seal",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/clay_seal_more",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "more": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/clay_attribute_seal",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/clay_seal_more",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "more": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/clay_attribute_seal",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/clay_seal_more",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "more": "true"
+      }
+    }
+  ]
+}

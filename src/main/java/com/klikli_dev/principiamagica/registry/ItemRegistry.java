@@ -19,6 +19,7 @@ import com.klikli_dev.principiamagica.content.golem.item.ImprintTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
 import com.klikli_dev.principiamagica.content.item.NatronPelletsItem;
 import com.klikli_dev.principiamagica.content.item.SandalsItem;
 import com.klikli_dev.principiamagica.content.item.UnguentSalveItem;
@@ -32,6 +33,8 @@ import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
+import com.klikli_dev.principiamagica.content.seal.SealItem;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.sight.KohlMakeupItem;
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
 import net.minecraft.core.component.DataComponentPatch;
@@ -146,6 +149,14 @@ public class ItemRegistry {
             p -> new NatronSpongeItem(p.stacksTo(1)));
 
     public static final DeferredItem<BlockItem> SCRIBES_DESK = ITEMS.registerSimpleBlockItem("scribes_desk", BlockRegistry.SCRIBES_DESK);
+
+    public static final DeferredItem<BlockItem> CLAY_COFFER = ITEMS.registerSimpleBlockItem("clay_coffer", BlockRegistry.CLAY_COFFER);
+    public static final DeferredItem<BlockItem> PITCH_LINED_COFFER = ITEMS.registerSimpleBlockItem("pitch_lined_coffer", BlockRegistry.PITCH_LINED_COFFER);
+    public static final DeferredItem<BlockItem> GLAZED_COFFER = ITEMS.registerSimpleBlockItem("glazed_coffer", BlockRegistry.GLAZED_COFFER);
+
+    public static final DeferredItem<SealItem> CLAY_SEAL = ITEMS.registerItem("clay_seal", p -> new SealItem(BlockRegistry.CLAY_SEAL.get(), SealKind.ITEMS, p));
+
+    public static final DeferredItem<SealItem> CLAY_ATTRIBUTE_SEAL = ITEMS.registerItem("clay_attribute_seal", p -> new SealItem(BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(), SealKind.ATTRIBUTES, p));
 
     /**
      * A seshta papyrus, one per seshta and player. Not stackable, each papyrus holds its own progress.
@@ -302,9 +313,13 @@ public class ItemRegistry {
 
     public static final DeferredItem<Item> WET_AXIOM_OF_FELLING = registerStackable("wet_axiom_of_felling", WET_AXIOM_STACK_SIZE);
 
+    public static final DeferredItem<Item> WET_AXIOM_OF_STORAGE = registerStackable("wet_axiom_of_storage", WET_AXIOM_STACK_SIZE);
+
     public static final DeferredItem<AxiomItem> AXIOM_OF_HARVEST = ITEMS.registerItem("axiom_of_harvest", p -> new AxiomItem(p.stacksTo(1), FarmingJob.KEY));
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_FELLING = ITEMS.registerItem("axiom_of_felling", p -> new AxiomItem(p.stacksTo(1), LumberjackJob.KEY));
+
+    public static final DeferredItem<AxiomItem> AXIOM_OF_STORAGE = ITEMS.registerItem("axiom_of_storage", p -> new AxiomItem(p.stacksTo(1), StorageJob.KEY));
 
     public static final DeferredItem<SeekingScarabItem> SEEKING_SCARAB = ITEMS.registerItem("seeking_scarab",
             p -> new SeekingScarabItem(p.stacksTo(1).component(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.EMPTY)));

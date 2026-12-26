@@ -49,6 +49,11 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.STEEPING_JAR.get());
                 output.accept(ItemRegistry.ALEMBIC.get());
                 output.accept(ItemRegistry.SCRIBES_DESK.get());
+                output.accept(ItemRegistry.CLAY_COFFER.get());
+                output.accept(ItemRegistry.PITCH_LINED_COFFER.get());
+                output.accept(ItemRegistry.GLAZED_COFFER.get());
+                output.accept(ItemRegistry.CLAY_SEAL.get());
+                output.accept(ItemRegistry.CLAY_ATTRIBUTE_SEAL.get());
                 output.accept(ItemRegistry.NATRON_BED.get());
                 output.accept(ItemRegistry.STORAGE_JAR.get());
                 output.accept(ItemRegistry.DREGS_JAR.get());
@@ -126,6 +131,10 @@ public class CreativeModeTabRegistry {
                 acceptDriedVariants(output, ItemRegistry.AXIOM_OF_HARVEST.get());
                 output.accept(ItemRegistry.AXIOM_OF_FELLING.get());
                 acceptDriedVariants(output, ItemRegistry.AXIOM_OF_FELLING.get());
+                output.accept(ItemRegistry.WET_AXIOM_OF_STORAGE.get());
+                acceptVariants(output, ItemRegistry.WET_AXIOM_OF_STORAGE.get());
+                output.accept(ItemRegistry.AXIOM_OF_STORAGE.get());
+                acceptDriedVariants(output, ItemRegistry.AXIOM_OF_STORAGE.get());
                 output.accept(ItemRegistry.SEEKING_SCARAB.get());
                 output.accept(SeekingScarabItem.createCharged());
             }).build());

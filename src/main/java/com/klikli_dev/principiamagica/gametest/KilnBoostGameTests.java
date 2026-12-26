@@ -79,7 +79,7 @@ public class KilnBoostGameTests {
         ash(helper, LAMP, 1, true);
 
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
+            LibationGameTests.holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
             helper.runAfterDelay(boosted(time, 1.25F), () -> {
                 helper.assertTrue(slab.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()),
                         "One Ash should dry the axiom in " + boosted(time, 1.25F) + " ticks, output is " + slab.getOutput());
@@ -221,7 +221,7 @@ public class KilnBoostGameTests {
         ash(helper, OTHER_LAMP, 1, true);
 
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
+            LibationGameTests.holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
             helper.runAfterDelay(255, () -> {
                 helper.assertTrue(slab.getOutput().isEmpty(), "Two Ash lamps should not finish the axiom before 255 ticks, output is " + slab.getOutput());
                 helper.runAfterDelay(boosted(time, 1.5F) - 255 + MARGIN, () -> {
@@ -244,7 +244,7 @@ public class KilnBoostGameTests {
         ash(helper, OUTSIDE_LAMP, 2, true);
 
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
+            LibationGameTests.holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
             helper.runAfterDelay(time / 2 - 10, () -> {
                 helper.assertTrue(slab.getOutput().isEmpty(), "Six Ash should not dry the axiom faster than twice, output is " + slab.getOutput());
                 helper.runAfterDelay(boosted(time, 2.0F) - (time / 2 - 10) + MARGIN, () -> {
@@ -265,7 +265,7 @@ public class KilnBoostGameTests {
         ash(helper, LAMP, 1, false);
 
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
+            LibationGameTests.holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
             helper.runAfterDelay(boosted(time, 1.25F) + MARGIN, () -> {
                 helper.assertTrue(slab.getOutput().isEmpty(), "An unlit Ash lamp should not boost the drying, output is " + slab.getOutput());
                 helper.runAfterDelay(time - boosted(time, 1.25F) + MARGIN, () -> {
@@ -286,7 +286,7 @@ public class KilnBoostGameTests {
         ash(helper, LAMP, 1, true);
 
         LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
-            LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
+            LibationGameTests.holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
             helper.runAfterDelay(20, () -> {
                 helper.setBlock(LAMP, Blocks.AIR);
                 helper.runAfterDelay(360, () -> {
@@ -311,7 +311,7 @@ public class KilnBoostGameTests {
         ash(helper, OUTSIDE_LAMP, 4, true);
 
         LightSettle.then(helper, ORIGIN.above(), 0, () -> {
-            LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
+            LibationGameTests.holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), slab);
             helper.runAfterDelay(120, () -> {
                 helper.assertTrue(slab.getProgress() == 0.0F, "A dark slab should make no progress even with Ash, progress " + slab.getProgress());
                 helper.assertTrue(slab.blockedReason() == Reason.NO_LIGHT, "A dark slab should wait for light, reason " + slab.blockedReason());
@@ -380,7 +380,7 @@ public class KilnBoostGameTests {
 
     private static void addWater(GameTestHelper helper, BlockPos pos) {
         LibationSlabBlockEntity slab = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
         player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
         slab.useItemOn(bucket, player, InteractionHand.MAIN_HAND);

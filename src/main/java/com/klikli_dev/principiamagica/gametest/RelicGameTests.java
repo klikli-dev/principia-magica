@@ -103,7 +103,7 @@ public final class RelicGameTests {
         ItemStack relic = EncrustedRelicItem.create(new TeachingOstracon(SAND_ID));
 
         LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
-            LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), relic, be);
+            LibationGameTests.holdAndUse(MockPlayers.serverPlayer(helper), relic, be);
             helper.runAfterDelay(time + 10, () -> {
                 helper.assertTrue(be.getOutput().is(ItemRegistry.TEACHING_OSTRACON.get()),
                         "The relic should dry into the teaching ostracon, output is " + be.getOutput());
@@ -124,7 +124,7 @@ public final class RelicGameTests {
         ItemStack relic = new ItemStack(ItemRegistry.ENCRUSTED_RELIC.get());
 
         LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
-            LibationGameTests.holdAndUse(helper.makeMockServerPlayerInLevel(), relic, be);
+            LibationGameTests.holdAndUse(MockPlayers.serverPlayer(helper), relic, be);
             helper.runAfterDelay(time + 10, () -> {
                 helper.assertTrue(be.getOutput().isEmpty(), "A relic without a payload should not dry, output is " + be.getOutput());
                 helper.succeed();
@@ -161,7 +161,7 @@ public final class RelicGameTests {
      * A formula ostracon poured at the desk fills the gap its chain fits, and is used up.
      */
     public static void formulaOstraconFillsAFittingGap(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack papyrus = natronPapyrus(player);
         int gap = SeshtaPapyrusItem.data(papyrus).orElseThrow().unfilledPositions().iterator().next();
         Holder<Principle> answer = natron(helper).principles().get(gap);
@@ -182,7 +182,7 @@ public final class RelicGameTests {
      * A formula that does not fit any gap is a probe of the selected gap, see {@link DeskActions}: the gap stays open and one probe is made.
      */
     public static void formulaOstraconThatDoesNotFitProbes(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack papyrus = natronPapyrus(player);
         int gap = SeshtaPapyrusItem.data(papyrus).orElseThrow().unfilledPositions().iterator().next();
 
@@ -220,7 +220,7 @@ public final class RelicGameTests {
      * with no seshta open too, so a player can stockpile them. Only the seshta tablets need an open seshta, so they never turn up.
      */
     public static void freshPlayerFindsOstraconsAndSeals(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         FindProfile always = new FindProfile(1.0, Map.of());
         RandomSource random = RandomSource.create(7L);
 
@@ -262,7 +262,7 @@ public final class RelicGameTests {
      * A discovery grants the fact that unlocks the Encrusted Relics entry, once, and a second find does not grant it again.
      */
     public static void discoveryUnlocksTheEncrustedRelicsEntry(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         var state = ResearchStateManager.get();
         helper.assertTrue(!state.getStateFor(player).hasFact(RelicFind.DRYING_SLAB_VIEWED_FACT), "A new player has not discovered a relic");
         RelicFind.discover(player);
@@ -276,7 +276,7 @@ public final class RelicGameTests {
      * A solved seshta is closed: it is not an open seshta of the find, so its papyrus and tablets carry no weight.
      */
     public static void solvedSeshtaIsClosed(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         grant(player, RelicFind.papyrusFactOf(PrincipiaResearch.SESHTA_NATRON.id()));
         helper.assertTrue(RelicFind.of(player).openSeshtas().size() == 1, "A taken up, unsolved seshta is open");
 
@@ -298,7 +298,7 @@ public final class RelicGameTests {
      * A weathered tablet of a taken up seshta has a third of its gaps filled, at least one, with their true principles, and is not solved.
      */
     public static void weatheredSeshtaIsPartlyFilled(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         grant(player, RelicFind.papyrusFactOf(PrincipiaResearch.SESHTA_NATRON.id()));
         RelicPayloadType.Pool pool = WeatheredSeshta.pool(RelicFind.of(player));
         helper.assertTrue(!pool.candidates().isEmpty(), "A taken up seshta with gaps can weather into a tablet");
@@ -320,7 +320,7 @@ public final class RelicGameTests {
      * A complete tablet is solved, and reading it in the hand grants the seshta's fact, as a papyrus solved at the desk does.
      */
     public static void completeSeshtaIsSolvedAndGrantsItsFact(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         grant(player, RelicFind.papyrusFactOf(PrincipiaResearch.SESHTA_NATRON.id()));
         RelicPayloadType.Pool pool = CompleteSeshta.pool(RelicFind.of(player));
         helper.assertTrue(!pool.candidates().isEmpty(), "A taken up seshta can give a complete tablet");
@@ -341,7 +341,7 @@ public final class RelicGameTests {
      * is, and a fresh player's brush finds relics like anyone's.
      */
     public static void brushFindReplacesVanillaLoot(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         RelicFindModifier modifier = new RelicFindModifier(new LootItemCondition[0], IGlobalLootModifier.DEFAULT_PRIORITY, FindProfile.DEFAULT);
         ItemStack brush = new ItemStack(Items.BRUSH);
         ItemStack pickaxe = new ItemStack(Items.WOODEN_PICKAXE);
@@ -366,7 +366,7 @@ public final class RelicGameTests {
      * datagen activation and the modifier together.
      */
     public static void brushedDesertWellYieldsRelicToAFreshPlayer(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         LootTable table = helper.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("minecraft", "archaeology/desert_well")));
         ItemStack brush = new ItemStack(Items.BRUSH);
@@ -391,7 +391,7 @@ public final class RelicGameTests {
                     "The relic find modifier " + id + " should be loaded into the loot pipeline, got " + manager.getModifier(id));
         }
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         LootTable desertWell = helper.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("minecraft", "archaeology/desert_well")));
         ItemStack brush = new ItemStack(Items.BRUSH);
@@ -448,7 +448,7 @@ public final class RelicGameTests {
      * The chance of a profile decides whether a brush finds a relic: a zero chance never finds one, a full chance always does.
      */
     public static void profileChanceGatesTheFind(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         RandomSource random = RandomSource.create(11L);
         FindProfile never = new FindProfile(0.0, Map.of());
         FindProfile always = new FindProfile(1.0, Map.of());

@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting.ZoneHit;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
+import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -24,6 +25,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -354,16 +357,22 @@ public class WorkplaceTargeting {
             return new TargetedContainer(golem.getId(), pos, face, link.link().role(), LinkRenderer.isMissing(level, pos));
         }
 
-        if (hovered != null && ContainerAccess.hasItemCapability(level, hovered.getBlockPos())) {
-            BlockPos pos = hovered.getBlockPos();
-            @Nullable
-            ContainerRole role = ClientGolemWorkplaceCache.latest(golem.getId())
-                    .flatMap(entry -> entry.workplace().links().stream()
-                            .filter(candidate -> candidate.pos().equals(pos))
-                            .map(ContainerLink::role)
-                            .findFirst())
-                    .orElse(null);
-            return new TargetedContainer(golem.getId(), pos, hovered.getDirection(), role, false);
+        if (hovered != null) {
+            // A seal is the container behind it, the same redirect the server makes on a stylus click
+            BlockState hoveredState = level.getBlockState(hovered.getBlockPos());
+            boolean onSeal = hoveredState.getBlock() instanceof SealBlock;
+            BlockPos pos = onSeal ? SealBlock.supportPos(hoveredState, hovered.getBlockPos()) : hovered.getBlockPos();
+            Direction face = onSeal ? hoveredState.getValue(BlockStateProperties.HORIZONTAL_FACING) : hovered.getDirection();
+            if (ContainerAccess.hasItemCapability(level, pos)) {
+                @Nullable
+                ContainerRole role = ClientGolemWorkplaceCache.latest(golem.getId())
+                        .flatMap(entry -> entry.workplace().links().stream()
+                                .filter(candidate -> candidate.pos().equals(pos))
+                                .map(ContainerLink::role)
+                                .findFirst())
+                        .orElse(null);
+                return new TargetedContainer(golem.getId(), pos, face, role, false);
+            }
         }
 
         return null;

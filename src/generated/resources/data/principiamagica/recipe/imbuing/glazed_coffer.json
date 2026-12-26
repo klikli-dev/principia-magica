@@ -1,0 +1,23 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:loam"
+    },
+    {
+      "principle": "principiamagica:bitumen"
+    },
+    {
+      "principle": "principiamagica:glaze"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 200
+  },
+  "input": "principiamagica:pitch_lined_coffer",
+  "result": {
+    "id": "principiamagica:glazed_coffer"
+  },
+  "time": 400
+}

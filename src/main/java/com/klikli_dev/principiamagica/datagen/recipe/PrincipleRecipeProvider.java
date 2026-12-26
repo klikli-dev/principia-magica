@@ -99,6 +99,7 @@ public class PrincipleRecipeProvider implements DataProvider {
     private void dryings(BiConsumer<Identifier, Recipe<?>> consumer) {
         this.drying(consumer, "axiom_of_harvest", ItemRegistry.WET_AXIOM_OF_HARVEST.get(), ItemRegistry.AXIOM_OF_HARVEST.get());
         this.drying(consumer, "axiom_of_felling", ItemRegistry.WET_AXIOM_OF_FELLING.get(), ItemRegistry.AXIOM_OF_FELLING.get());
+        this.drying(consumer, "axiom_of_storage", ItemRegistry.WET_AXIOM_OF_STORAGE.get(), ItemRegistry.AXIOM_OF_STORAGE.get());
         this.drying(consumer, "clay_phial", ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ItemRegistry.CLAY_PHIAL.get());
         this.drying(consumer, "salted_flesh", ItemRegistry.SALTED_FLESH.get(), Items.LEATHER);
         this.drying(consumer, "salted_meat", ItemRegistry.SALTED_MEAT.get(), ItemRegistry.CURED_MEAT.get());
@@ -147,6 +148,20 @@ public class PrincipleRecipeProvider implements DataProvider {
                 Chain.of(link(PrincipleRegistry.LOAM, 1)),
                 new ImbuingRecipe.Cost.PerItem(50),
                 ItemRegistry.BLACK_EARTH.get());
+
+        // Coffers are imbued one tier at a time, each with its exact chain. The pitch lining takes Bitumen then Silt, the glazed coffer takes
+        // Loam, Bitumen then Glaze, and both are the coffer of the previous tier. The result is the recipe's template, so a name is not kept.
+        consumer.accept(PrincipiaMagica.loc("imbuing/pitch_lined_coffer"),
+                new ImbuingRecipe(Ingredient.of(ItemRegistry.CLAY_COFFER.get()),
+                        Chain.of(link(PrincipleRegistry.BITUMEN, 1), link(PrincipleRegistry.SILT, 1)),
+                        new ItemStackTemplate(ItemRegistry.PITCH_LINED_COFFER.get(), 1),
+                        new ImbuingRecipe.Cost.PerItem(100), IMBUING_TIME));
+
+        consumer.accept(PrincipiaMagica.loc("imbuing/glazed_coffer"),
+                new ImbuingRecipe(Ingredient.of(ItemRegistry.PITCH_LINED_COFFER.get()),
+                        Chain.of(link(PrincipleRegistry.LOAM, 1), link(PrincipleRegistry.BITUMEN, 1), link(PrincipleRegistry.GLAZE, 1)),
+                        new ItemStackTemplate(ItemRegistry.GLAZED_COFFER.get(), 1),
+                        new ImbuingRecipe.Cost.PerItem(200), IMBUING_TIME * 2));
 
         // Seeking Scarab recharges with pure Gleam at the Imbuing Trough.
         DataComponentPatch fullScarab = DataComponentPatch.builder()

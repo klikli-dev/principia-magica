@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
+import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -56,7 +57,7 @@ public final class PrincipleTooltips {
         if (display.shows(DataComponentRegistry.IMBUEMENT.get()) && showsImbuementLines(stack)) {
             Imbuement imbuement = stack.get(DataComponentRegistry.IMBUEMENT.get());
             if (imbuement != null) {
-                tooltip.addAll(isAxiom(stack.getItem()) ? AxiomEffects.tooltip(imbuement) : variantTooltip(stack, imbuement));
+                tooltip.addAll(isAxiom(stack.getItem()) ? AxiomEffects.tooltip(imbuement, axiomSapEffect(stack)) : variantTooltip(stack, imbuement));
             }
         }
         if (!display.shows(DataComponentRegistry.STORED_LIBATION.get())) {
@@ -76,7 +77,19 @@ public final class PrincipleTooltips {
     private static boolean isAxiom(Item item) {
         return item instanceof AxiomItem
                 || item == ItemRegistry.WET_AXIOM_OF_HARVEST.get()
-                || item == ItemRegistry.WET_AXIOM_OF_FELLING.get();
+                || item == ItemRegistry.WET_AXIOM_OF_FELLING.get()
+                || item == ItemRegistry.WET_AXIOM_OF_STORAGE.get();
+    }
+
+    /**
+     * @return what the Sap of the axiom does, from the job the axiom gives. Wet axioms and unknown axioms count as harvesting.
+     */
+    private static SapEffect axiomSapEffect(ItemStack stack) {
+        if (stack.is(ItemRegistry.WET_AXIOM_OF_STORAGE.get())) {
+            return SapEffect.CARRY_STACKS;
+        }
+
+        return AxiomItem.jobOf(stack).map(job -> job.value().sapEffect()).orElse(SapEffect.DUPLICATE_DROPS);
     }
 
     /**

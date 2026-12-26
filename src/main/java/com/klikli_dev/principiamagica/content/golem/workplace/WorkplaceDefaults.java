@@ -32,6 +32,11 @@ public final class WorkplaceDefaults {
      * The anchor moves to the current position so the footprint and the golem's home agree. Existing footprints and links are kept.
      */
     public static void applyIfEmpty(GolemEntity golem, ServerLevel level) {
+        // A job without a zone, like storage, gets no default work area: its containers are all it needs, and it links them itself.
+        if (golem.getSpec().job().map(job -> !job.value().hasZone()).orElse(false)) {
+            return;
+        }
+
         if (golem.getWorkplace(level).map(workplace -> workplace.initialized() || !workplace.footprintsIn(level.dimension()).isEmpty()).orElse(true)) {
             return;
         }

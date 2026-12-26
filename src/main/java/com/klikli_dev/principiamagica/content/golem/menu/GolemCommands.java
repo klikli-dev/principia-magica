@@ -81,6 +81,22 @@ public final class GolemCommands {
     }
 
     /**
+     * Disconnects the golem from its shared storage, as the job tab's leave button asks. The golem keeps the links it had. Other members see the
+     * change through the storage's revision, and the player gets the golem's new state at once.
+     *
+     * @return whether the golem was a member and left
+     */
+    public static boolean leaveSharedStorage(ServerPlayer player, GolemEntity golem) {
+        if (golem.sharedStorage().isEmpty()) {
+            return false;
+        }
+
+        golem.leaveSharedStorage();
+        StylusItem.syncWorkplace(player, golem);
+        return true;
+    }
+
+    /**
      * @return the workplace without the link at the index, or empty if the index is out of range
      */
     public static Optional<Workplace> removeLink(Workplace workplace, int index) {

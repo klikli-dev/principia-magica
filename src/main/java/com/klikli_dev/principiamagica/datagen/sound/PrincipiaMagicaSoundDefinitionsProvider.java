@@ -64,6 +64,22 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
                         sound(PrincipiaMagica.loc("imbuing_trough/work1")).volume(0.4F),
                         sound(PrincipiaMagica.loc("imbuing_trough/work2")).volume(0.4F)));
 
+        // The coffer lid is a dull stone lid, sliding onto its box: the tuff bricks placing sound for the open, the deepslate bricks one for
+        // the close, which is lower. Both are files of the vanilla asset index of this version.
+        add(SoundRegistry.COFFER_OPEN, definition()
+                .subtitle("subtitles.principiamagica.coffer.open")
+                .with(
+                        sound("minecraft:block/tuff_bricks/place1").volume(0.6F).pitch(1.1F),
+                        sound("minecraft:block/tuff_bricks/place2").volume(0.6F).pitch(1.2F),
+                        sound("minecraft:block/tuff_bricks/place3").volume(0.6F).pitch(1.0F)));
+
+        add(SoundRegistry.COFFER_CLOSE, definition()
+                .subtitle("subtitles.principiamagica.coffer.close")
+                .with(
+                        sound("minecraft:block/deepslate_bricks/place4").volume(0.6F).pitch(0.8F),
+                        sound("minecraft:block/deepslate_bricks/place5").volume(0.6F).pitch(0.7F),
+                        sound("minecraft:block/deepslate_bricks/place6").volume(0.6F).pitch(0.75F)));
+
         add(SoundRegistry.VESSEL_TAP_OPEN, definition()
                 .subtitle("subtitles.principiamagica.vessel.tap_open")
                 .with(
@@ -242,6 +258,14 @@ public class PrincipiaMagicaSoundDefinitionsProvider extends SoundDefinitionsPro
         add(SoundRegistry.STYLUS_LINK_BOTH, definition()
                 .subtitle("subtitles.principiamagica.stylus.link_both")
                 .with(event(SoundEvents.NOTE_BLOCK_CHIME.value())));
+
+        add(SoundRegistry.STYLUS_LINK_SORTED, definition()
+                .subtitle("subtitles.principiamagica.stylus.link_sorted")
+                .with(event(SoundEvents.ITEM_FRAME_ADD_ITEM)));
+
+        add(SoundRegistry.STYLUS_LINK_CATCH_ALL, definition()
+                .subtitle("subtitles.principiamagica.stylus.link_catch_all")
+                .with(event(SoundEvents.CHEST_OPEN)));
 
         add(SoundRegistry.STYLUS_UNLINK, definition()
                 .subtitle("subtitles.principiamagica.stylus.unlink")

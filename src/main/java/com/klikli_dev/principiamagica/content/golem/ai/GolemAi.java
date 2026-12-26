@@ -84,6 +84,10 @@ public class GolemAi {
                         MemoryModuleTypeRegistry.RESTOCK_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.DEPOSIT_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.PICKUP_COOLDOWN.value(),
+                        MemoryModuleTypeRegistry.STORAGE_PAUSE.value(),
+                        MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value(),
+                        MemoryModuleTypeRegistry.STORAGE_INTAKE_COOLDOWN.value(),
+                        MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.SAPLING_BONEMEAL_ATTEMPTS.value()
                 ),
                 List.of(
@@ -139,10 +143,14 @@ public class GolemAi {
         GolemStatus setupProblem = GolemStatus.OK;
         if (job.isEmpty()) {
             setupProblem = GolemStatus.NO_PURPOSE;
-        } else if (golem.getWorkplace(level).map(workplace -> workplace.footprintsIn(level.dimension()).isEmpty()).orElse(true)) {
+        } else if (!golem.linksActive() && golem.resolvedWorkplace(level).map(workplace -> !workplace.links().isEmpty()).orElse(false)) {
+            setupProblem = GolemStatus.OTHER_DIMENSION;
+        } else if (job.get().hasZone() && golem.getWorkplace(level).map(workplace -> workplace.footprintsIn(level.dimension()).isEmpty()).orElse(true)) {
             setupProblem = GolemStatus.NO_ZONE;
         } else if (job.get().requiredTool().isPresent() && !golem.isTool(golem.getHandItem()) && !golem.isTool(golem.getBackItem())) {
             setupProblem = GolemStatus.MISSING_TOOL;
+        } else if (job.get().setupProblem(level, golem).isPresent()) {
+            setupProblem = job.get().setupProblem(level, golem).orElseThrow();
         } else if (isWaitingForDeposit(level, golem)) {
             setupProblem = GolemStatus.NO_DEPOSIT;
         }
@@ -155,7 +163,7 @@ public class GolemAi {
      * A deposit link whose container is gone does not count, like having no deposit link at all.
      */
     public static boolean isWaitingForDeposit(ServerLevel level, GolemEntity golem) {
-        return golem.getSpec().job().isPresent()
+        return golem.getSpec().job().map(job -> job.value().sharesLogistics()).orElse(false)
                 && DepositItems.carriesExcess(golem)
                 && golem.getWorkplace(level).map(workplace -> workplace.links().stream()
                 .noneMatch(link -> link.role().canDeposit() && ContainerAccess.isUsable(level, link))).orElse(true);
@@ -171,7 +179,11 @@ public class GolemAi {
                 InteractWithDoor.create(),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.RESTOCK_COOLDOWN.value()),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.DEPOSIT_COOLDOWN.value()),
-                new CountDownCooldownTicks(MemoryModuleTypeRegistry.PICKUP_COOLDOWN.value())
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.PICKUP_COOLDOWN.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_PAUSE.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_INTAKE_COOLDOWN.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value())
         )));
 
         activities.add(activity(Activity.IDLE, Set.of(), List.of(

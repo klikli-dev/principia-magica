@@ -8,10 +8,13 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.network.messages.MessageClearContainerLinks;
 import com.klikli_dev.principiamagica.network.messages.MessageCycleScarabTarget;
 import com.klikli_dev.principiamagica.network.messages.MessageEraseZone;
+import com.klikli_dev.principiamagica.network.messages.MessageLeaveSharedStorage;
 import com.klikli_dev.principiamagica.network.messages.MessageLiftPending;
 import com.klikli_dev.principiamagica.network.messages.MessagePickUpCorner;
 import com.klikli_dev.principiamagica.network.messages.MessageResizeCorner;
 import com.klikli_dev.principiamagica.network.messages.MessageScarabFeedback;
+import com.klikli_dev.principiamagica.network.messages.MessageSealAction;
+import com.klikli_dev.principiamagica.network.messages.MessageSealConfig;
 import com.klikli_dev.principiamagica.network.messages.MessageSetGolemMode;
 import com.klikli_dev.principiamagica.network.messages.MessageSetJobOption;
 import com.klikli_dev.principiamagica.network.messages.MessageSightPreview;
@@ -44,6 +47,7 @@ public class Networking {
         registrar.playToServer(MessageSetGolemMode.TYPE, MessageSetGolemMode.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageSetJobOption.TYPE, MessageSetJobOption.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageClearContainerLinks.TYPE, MessageClearContainerLinks.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageLeaveSharedStorage.TYPE, MessageLeaveSharedStorage.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageTargetLink.TYPE, MessageTargetLink.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageEraseZone.TYPE, MessageEraseZone.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageLiftPending.TYPE, MessageLiftPending.STREAM_CODEC, MessageHandler::handle);
@@ -52,6 +56,8 @@ public class Networking {
         registrar.playToServer(MessageSightRead.TYPE, MessageSightRead.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageSightPreviewRequest.TYPE, MessageSightPreviewRequest.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageCycleScarabTarget.TYPE, MessageCycleScarabTarget.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageSealAction.TYPE, MessageSealAction.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageSealConfig.TYPE, MessageSealConfig.STREAM_CODEC, MessageHandler::handle);
     }
 
     public static <T extends Message> void sendTo(ServerPlayer player, T message) {

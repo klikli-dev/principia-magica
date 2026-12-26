@@ -85,7 +85,7 @@ public class GolemGameTests {
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
         golem.setHealth(4.0F);
 
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         player.getAbilities().instabuild = false;
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.QUICKENED_CLAY.get(), 3));
         player.interactOn(golem, InteractionHand.MAIN_HAND, golem.position());
@@ -158,12 +158,18 @@ public class GolemGameTests {
     }
 
     public static void containerRoleCycles(GameTestHelper helper) {
-        helper.assertTrue(ContainerRole.SUPPLY.next() == ContainerRole.DEPOSIT, "SUPPLY should cycle to DEPOSIT");
-        helper.assertTrue(ContainerRole.DEPOSIT.next() == ContainerRole.BOTH, "DEPOSIT should cycle to BOTH");
-        helper.assertTrue(ContainerRole.BOTH.next() == ContainerRole.SUPPLY, "BOTH should cycle back to SUPPLY");
+        List<ContainerRole> cycle = ContainerRole.DEFAULT_CYCLE;
+        helper.assertTrue(ContainerRole.cycleNext(cycle, null) == ContainerRole.SUPPLY, "No link should start at SUPPLY");
+        helper.assertTrue(ContainerRole.cycleNext(cycle, ContainerRole.SUPPLY) == ContainerRole.DEPOSIT, "SUPPLY should cycle to DEPOSIT");
+        helper.assertTrue(ContainerRole.cycleNext(cycle, ContainerRole.DEPOSIT) == ContainerRole.BOTH, "DEPOSIT should cycle to BOTH");
+        helper.assertTrue(ContainerRole.cycleNext(cycle, ContainerRole.BOTH) == null, "BOTH should unlink");
+        helper.assertTrue(ContainerRole.cycleNext(List.of(ContainerRole.SORTED, ContainerRole.CATCH_ALL), ContainerRole.SUPPLY) == ContainerRole.SORTED,
+                "A role outside the job's cycle should move to the first role of the cycle");
         helper.assertTrue(ContainerRole.SUPPLY.canSupply() && !ContainerRole.SUPPLY.canDeposit(), "SUPPLY should only supply");
         helper.assertTrue(!ContainerRole.DEPOSIT.canSupply() && ContainerRole.DEPOSIT.canDeposit(), "DEPOSIT should only deposit");
         helper.assertTrue(ContainerRole.BOTH.canSupply() && ContainerRole.BOTH.canDeposit(), "BOTH should supply and deposit");
+        helper.assertTrue(!ContainerRole.SORTED.canSupply() && !ContainerRole.SORTED.canDeposit(), "SORTED should neither supply nor deposit");
+        helper.assertTrue(!ContainerRole.CATCH_ALL.canSupply() && !ContainerRole.CATCH_ALL.canDeposit(), "CATCH_ALL should neither supply nor deposit");
 
         helper.succeed();
     }

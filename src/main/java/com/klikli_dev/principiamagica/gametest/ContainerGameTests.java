@@ -401,7 +401,7 @@ public class ContainerGameTests {
     static LibationSlabBlockEntity slabWithWater(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
         LibationSlabBlockEntity slab = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
         player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
         slab.useItemOn(bucket, player, InteractionHand.MAIN_HAND);

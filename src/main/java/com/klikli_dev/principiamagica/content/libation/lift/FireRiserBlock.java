@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.lift;
 
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelConnectable;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.redstone.Orientation;
@@ -40,6 +42,11 @@ import org.jspecify.annotations.Nullable;
  * The outlets and the cap are block states, kept up to date by {@link #refresh} on a scheduled tick, as the channel does.
  */
 public class FireRiserBlock extends BaseEntityBlock implements ChannelConnectable {
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !PathingShapes.isTallerThanStep(state) && super.isPathfindable(state, type);
+    }
+
     public static final MapCodec<FireRiserBlock> CODEC = simpleCodec(FireRiserBlock::new);
 
     public static final BooleanProperty OUTLET_NORTH = BooleanProperty.create("outlet_north");

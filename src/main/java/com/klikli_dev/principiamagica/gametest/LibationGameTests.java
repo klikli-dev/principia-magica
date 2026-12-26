@@ -229,7 +229,7 @@ public class LibationGameTests {
      * Returns the result of the use.
      */
     static InteractionResult useItemOnHost(GameTestHelper helper, BlockPos host, Direction face, ItemStack stack) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos absolute = helper.absolutePos(host);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), face, absolute, false);
@@ -240,7 +240,7 @@ public class LibationGameTests {
      * Places a spout item on the north side of the slab, the way a player does, so the spout takes its placement state.
      */
     private static void placeSpoutByItem(GameTestHelper helper, BlockPos slab, BlockPos spout) {
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         ItemStack stack = new ItemStack(ItemRegistry.LIBATION_SPOUT.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos absoluteSlab = helper.absolutePos(slab);
@@ -289,7 +289,7 @@ public class LibationGameTests {
         ItemStack item = drops.getFirst().getItem().copy();
         drops.getFirst().discard();
 
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         player.setItemInHand(InteractionHand.MAIN_HAND, item);
         BlockPos floor = helper.absolutePos(slab.below());
         item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
@@ -362,7 +362,7 @@ public class LibationGameTests {
         DryingSlabBlockEntity be = dryingSlabPlaced(helper, slab);
 
         LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
-            holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
+            holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
             helper.runAfterDelay(time + 10, () -> {
                 helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()), "The slab should dry the item into the axiom, output is " + be.getOutput());
                 helper.assertTrue(be.getInput().isEmpty(), "The dried item should leave the input, holds " + be.getInput());
@@ -379,7 +379,7 @@ public class LibationGameTests {
         int time = ImbuingGameTests.recipeTime(helper, "drying/sugar_cane");
         BlockPos slab = new BlockPos(3, 2, 3);
         DryingSlabBlockEntity be = dryingSlabPlaced(helper, slab);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
 
         LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
             holdAndUse(player, new ItemStack(Items.SUGAR_CANE), be);
@@ -411,7 +411,7 @@ public class LibationGameTests {
         DryingSlabBlockEntity be = (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(slab));
 
         LightSettle.then(helper, slab.above(), 12, () -> {
-            holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
+            holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
             helper.runAfterDelay(time + 10, () -> {
                 helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()),
                         "A torch beside the slab should dry the item in full time, output is " + be.getOutput());
@@ -457,10 +457,10 @@ public class LibationGameTests {
         DryingSlabBlockEntity be = dryingSlabPlaced(helper, slab);
 
         LightSettle.then(helper, slab.above(), LibationFlow.FULL_LIGHT, () -> {
-            holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
+            holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
             helper.runAfterDelay(time + 10, () -> {
                 helper.assertTrue(be.getOutput().is(ItemRegistry.AXIOM_OF_HARVEST.get()) && be.getOutput().getCount() == 1, "The first item should be dried into one axiom, output is " + be.getOutput());
-                holdAndUse(helper.makeMockServerPlayerInLevel(), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
+                holdAndUse(MockPlayers.serverPlayer(helper), new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()), be);
 
                 helper.runAfterDelay(time + 10, () -> {
                     helper.assertTrue(be.getInput().getCount() == 1, "The second item should not be consumed while the output is full, input is " + be.getInput());
@@ -535,7 +535,7 @@ public class LibationGameTests {
         helper.setBlock(slab, BlockRegistry.DRYING_SLAB.get().defaultBlockState());
         helper.setBlock(slab.above(), Blocks.GLOWSTONE);
         DryingSlabBlockEntity be = (DryingSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(slab));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         ItemResource steeped = ItemResource.of(new ItemStack(ItemRegistry.WET_AXIOM_OF_HARVEST.get()));
         ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(slab), Direction.UP);
         helper.assertTrue(handler != null, "The drying slab should expose an item capability");
@@ -669,7 +669,7 @@ public class LibationGameTests {
         }
         helper.assertTrue(extracted == 0, "A hopper should not take the washable item back out, extracted " + extracted);
 
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         InteractionResult taken = be.useWithoutItem(player);
         helper.assertTrue(taken.consumesAction() && be.getQueue().isEmpty(), "A player should take the stack back out of the slab");
         helper.assertTrue(player.getInventory().countItem(Items.BONE) == 1, "The taken stack should land in the player's inventory");
@@ -1028,7 +1028,7 @@ public class LibationGameTests {
      */
     private static LibationSlabBlockEntity stockSlab(GameTestHelper helper, BlockPos pos) {
         LibationSlabBlockEntity slab = (LibationSlabBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
         player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
         slab.useItemOn(bucket, player, InteractionHand.MAIN_HAND);

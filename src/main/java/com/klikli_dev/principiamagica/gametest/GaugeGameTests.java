@@ -37,7 +37,7 @@ public class GaugeGameTests {
      */
     public static void filledPhialSetsFilterSneakEmptyClears(GameTestHelper helper) {
         var gauge = placeGauge(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
 
         var set = useOnGauge(helper, player, filledPhial(), false);
         helper.assertTrue(set.consumesAction(), "A filled phial should set the gauge filter");
@@ -59,7 +59,7 @@ public class GaugeGameTests {
      */
     public static void sneakClearWithItemInOffhand(GameTestHelper helper) {
         var gauge = placeGauge(helper);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         useOnGauge(helper, player, filledPhial(), false);
         helper.assertTrue(gauge.getFilter() != null, "The phial should set the filter first");
 
@@ -88,7 +88,7 @@ public class GaugeGameTests {
         host.libationTank().fill(Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.GLEAM, 1)), 1000), false);
         helper.assertTrue(gauge.comparatorSignal() == 8, "Half full should read 8 without a filter, got " + gauge.comparatorSignal());
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         useOnGauge(helper, player, filledPhial(), false);
         helper.assertTrue(gauge.comparatorSignal() == 15,
                 "A chain of only the filtered principle should read 15, got " + gauge.comparatorSignal());

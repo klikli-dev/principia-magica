@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "particle": "principiamagica:block/pitch_lined_coffer_side",
+    "front": "principiamagica:block/pitch_lined_coffer_front_open",
+    "side": "principiamagica:block/pitch_lined_coffer_side",
+    "top": "principiamagica:block/pitch_lined_coffer_top",
+    "bottom": "principiamagica:block/pitch_lined_coffer_bottom"
+  }
+}

@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.ai;
 
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.TreeDetector;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -52,8 +53,17 @@ public class GolemPathNavigation extends GroundPathNavigation {
         @Override
         public PathType getPathType(PathfindingContext context, int x, int y, int z) {
             PathType type = super.getPathType(context, x, y, z);
-            if ((type == PathType.OPEN || type == PathType.WALKABLE) && isNaturalLeaf(context.level(), new BlockPos(x, y - 1, z))) {
-                return this.standingOnLeaves ? ON_LEAVES : PathType.BLOCKED;
+            if (type == PathType.OPEN || type == PathType.WALKABLE) {
+                // A block whose collision rises above the step height is a wall for the golem, even where vanilla counts the cell as open.
+                // Lotus vases have a rim like this: the golem would stand against it and never get past.
+                BlockPos feet = new BlockPos(x, y, z);
+                if (PathingShapes.isTallerThanStep(context.level().getBlockState(feet), context.level(), feet, this.mob.maxUpStep())) {
+                    return PathType.BLOCKED;
+                }
+
+                if (isNaturalLeaf(context.level(), new BlockPos(x, y - 1, z))) {
+                    return this.standingOnLeaves ? ON_LEAVES : PathType.BLOCKED;
+                }
             }
 
             return type;
@@ -62,5 +72,6 @@ public class GolemPathNavigation extends GroundPathNavigation {
         private static boolean isNaturalLeaf(BlockGetter level, BlockPos pos) {
             return TreeDetector.isNaturalLeaf(level.getBlockState(pos));
         }
+
     }
 }

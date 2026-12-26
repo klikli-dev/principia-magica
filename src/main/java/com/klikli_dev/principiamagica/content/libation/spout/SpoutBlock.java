@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.libation.spout;
 
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.redstone.Orientation;
@@ -39,6 +41,14 @@ import java.util.Map;
  * block below itself. A spout is opened and closed by hand or by redstone. It drops as an item when its host is removed.
  */
 public abstract class SpoutBlock extends BaseEntityBlock {
+    /**
+     * A spout taller than a step is solid for mobs, so it is not open ground. Shorter states keep vanilla's answer.
+     */
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !PathingShapes.isTallerThanStep(state) && super.isPathfindable(state, type);
+    }
+
 
     private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
 

@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkArea;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -52,6 +53,11 @@ final class StylusBlockInteraction {
         boolean container = linked || ContainerAccess.hasItemCapability(level, pos);
         boolean sneaking = player.isShiftKeyDown();
 
+        if (container && !golem.linksActive()) {
+            refuseLinksInOtherDimension(level, player, pos);
+            return;
+        }
+
         switch (StylusClick.blockOutcome(hasPending, sneaking, container)) {
             case PLACE_CORNER -> placeCorner(level, player, stack, golem, workplace, pos, face);
             case REMOVE_LINK -> removeLink(level, player, golem, workplace, pos);
@@ -74,6 +80,10 @@ final class StylusBlockInteraction {
         Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
         boolean linked = workplace.links().stream().anyMatch(link -> link.pos().equals(pos));
         boolean container = linked || ContainerAccess.hasItemCapability(level, pos);
+        if (container && !golem.linksActive()) {
+            refuseLinksInOtherDimension(level, player, pos);
+            return true;
+        }
         StylusClick.Outcome outcome = StylusClick.blockOutcome(false, remove, container);
         if (outcome == StylusClick.Outcome.REMOVE_LINK) {
             removeLink(level, player, golem, workplace, pos);
@@ -85,6 +95,14 @@ final class StylusBlockInteraction {
 
         StylusItem.syncWorkplace(player, golem);
         return true;
+    }
+
+    /**
+     * The golem's container links belong to another dimension, so a container here cannot be linked or unlinked from it.
+     */
+    private static void refuseLinksInOtherDimension(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        level.playSound(null, pos, SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.links_other_dimension"));
     }
 
     private static void removeLink(ServerLevel level, ServerPlayer player, GolemEntity golem, Workplace workplace, BlockPos pos) {
@@ -120,7 +138,7 @@ final class StylusBlockInteraction {
                 : workplace;
         int removed = workplace.links().size() - pruned.links().size();
 
-        Workplace updated = StylusActions.cycleLink(pruned, pos, side);
+        Workplace updated = StylusActions.cycleLink(pruned, pos, side, StylusClick.linkRoles(golem.getJob()));
         golem.updateWorkplace(current -> updated);
         golem.getBrain().eraseMemory(MemoryModuleTypeRegistry.RESTOCK_COOLDOWN.value());
         golem.getBrain().eraseMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value());
@@ -146,6 +164,11 @@ final class StylusBlockInteraction {
      * The first corner is set on the stylus, the second corner places the footprint between them.
      */
     private static void placeCorner(ServerLevel level, ServerPlayer player, ItemStack stack, GolemEntity golem, Workplace workplace, BlockPos pos, Direction face) {
+        if (!WorkArea.usedBy(golem)) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_work_area"));
+            return;
+        }
+
         if (level.getBlockState(pos).canBeReplaced()) {
             BlockPos below = pos.below();
             if (!level.getBlockState(below).isAir() && !level.getBlockState(below).canBeReplaced()) {
@@ -198,6 +221,8 @@ final class StylusBlockInteraction {
             case SUPPLY -> SoundRegistry.STYLUS_LINK_SUPPLY.get();
             case DEPOSIT -> SoundRegistry.STYLUS_LINK_DEPOSIT.get();
             case BOTH -> SoundRegistry.STYLUS_LINK_BOTH.get();
+            case SORTED -> SoundRegistry.STYLUS_LINK_SORTED.get();
+            case CATCH_ALL, INTAKE -> SoundRegistry.STYLUS_LINK_CATCH_ALL.get();
         };
     }
 }

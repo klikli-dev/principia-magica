@@ -178,6 +178,10 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "Right-click a golem with it to make it tend, harvest and replant crops.");
         this.addTooltip(ItemRegistry.AXIOM_OF_FELLING,
                 "Right-click a golem with it to make it fell trees and replant saplings.");
+        this.addTooltip(ItemRegistry.WET_AXIOM_OF_STORAGE,
+                "A wet Axiom of Storage. Dry it on a Drying Slab to finish it.");
+        this.addTooltip(ItemRegistry.AXIOM_OF_STORAGE,
+                "Right-click a golem with it to make it empty intake containers and sort items from catch-all containers into sorted ones.");
         this.addTooltip(ItemRegistry.SANDALS,
                 "Leather boots that make you move slightly faster.");
         this.addTooltip(ItemRegistry.UNGUENT_SALVE,
@@ -205,6 +209,16 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "An unsolved research text. Solve it at a Scribe's Desk.");
         this.addTooltip(ItemRegistry.SCRIBES_DESK,
                 "A desk for solving seshta papyruses.");
+        this.addTooltip(ItemRegistry.CLAY_SEAL,
+                "A thin clay label that sorts by a list of items. Mount it on the side of a container, and clicking it works like clicking the container.");
+        this.addTooltip(ItemRegistry.CLAY_ATTRIBUTE_SEAL,
+                "A thin clay label that sorts by attribute rules. Mount it on the side of a container, and clicking it works like clicking the container.");
+        this.addTooltip(ItemRegistry.CLAY_COFFER,
+                "A coffer of fired clay with 36 slots. Golems can sort items into it.");
+        this.addTooltip(ItemRegistry.PITCH_LINED_COFFER,
+                "A coffer lined with pitch with 54 slots. Golems can sort items into it.");
+        this.addTooltip(ItemRegistry.GLAZED_COFFER,
+                "A glazed coffer with 78 slots. Golems can sort items into it.");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -226,6 +240,69 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
 this.add("block.principiamagica.alembic", "Alembic");
 this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.scribes_desk", "Scribe's Desk");
+        this.add("block.principiamagica.clay_seal", "Clay Item Seal");
+        this.add("tooltip.principiamagica.clay_seal.contents", "Shows what its container holds");
+        this.add("tooltip.principiamagica.clay_seal.contents.held", "Shows what its container holds once placed");
+        this.add("tooltip.principiamagica.clay_seal.items", "Sorts by %s items");
+        this.add("tooltip.principiamagica.clay_seal.items.deny", "Sorts by all items except the %s listed");
+        this.add("tooltip.principiamagica.clay_seal.respect_data", "Items must match the data of their entries, such as enchantments or names");
+        this.add("tooltip.principiamagica.clay_seal.hint_held", "%s in the air or on a block no seal can go on: edit the settings of the seal in your hand, for the whole stack.");
+        this.add("tooltip.principiamagica.clay_seal.hint_placed", "%s a placed seal with an empty hand: edit its settings.");
+        this.add("block.principiamagica.clay_attribute_seal", "Clay Attribute Seal");
+        this.add("tooltip.principiamagica.clay_attribute_seal.contents", "Shows what its container holds");
+        this.add("tooltip.principiamagica.clay_attribute_seal.contents.held", "Shows what its container holds once placed");
+        this.add("tooltip.principiamagica.clay_attribute_seal.attributes", "Sorts by %s attribute rules");
+        this.add("tooltip.principiamagica.clay_attribute_seal.hint_held", "%s in the air or on a block no seal can go on: edit the settings of the seal in your hand, for the whole stack.");
+        this.add("tooltip.principiamagica.clay_attribute_seal.hint_placed", "%s a placed seal with an empty hand: edit its settings.");
+        this.add("gui.principiamagica.seal.display.title", "Display settings");
+        this.add("gui.principiamagica.seal.display.shows_container", "Shows what the container holds");
+        this.add("gui.principiamagica.seal.display.shows_container.held", "Shows what the container holds once placed");
+        this.add("gui.principiamagica.seal.display.choose", "Click to choose an item to show instead.");
+        this.add("gui.principiamagica.seal.display.clear", "Click again to show what the container holds instead.");
+        this.add("gui.principiamagica.seal.display.clear.held", "Click again to show what the container holds once placed instead.");
+        this.add("gui.principiamagica.seal.display.search", "Search items");
+        this.add("gui.principiamagica.seal.display.search.hint", "Search items");
+        this.add("gui.principiamagica.seal.display.hint.no_rules", "No attribute rules added yet.");
+        this.add("gui.principiamagica.seal.display.hint.matching", "Checking items...");
+        this.add("gui.principiamagica.seal.display.hint.no_match", "No item passes the rules.");
+        this.add("gui.principiamagica.seal.items.exclude", "Invert Filter");
+        this.add("gui.principiamagica.seal.items.exclude.tooltip.off", "Off: the seal accepts the items in the slots.");
+        this.add("gui.principiamagica.seal.items.exclude.tooltip.on", "On: it accepts everything except them.");
+        this.add("gui.principiamagica.seal.items.match_data", "Match item data");
+        this.add("gui.principiamagica.seal.items.match_data.tooltip.off", "Off: only the kind of item counts.");
+        this.add("gui.principiamagica.seal.items.match_data.tooltip.on", "On: enchantments, names, damage and other data must be the same.");
+                this.add("gui.principiamagica.seal.items.remove", "Remove");
+        this.add("gui.principiamagica.seal.remove.tooltip", "Remove this rule.");
+        this.add("gui.principiamagica.seal.attributes.hint", "Drop a reference item in the slot.");
+        this.add("gui.principiamagica.seal.attributes.reference_empty", "Drop an item here");
+        this.add("gui.principiamagica.seal.attributes.count", "%s / %s rules");
+        this.add("gui.principiamagica.seal.attributes.count.tooltip", "The rules of this seal, out of the most it can hold.");
+        this.add("gui.principiamagica.seal.attributes.match_any", "Match any");
+        this.add("gui.principiamagica.seal.attributes.match_any.tooltip", "An item passes if it matches any of the rules.");
+        this.add("gui.principiamagica.seal.attributes.match_all", "Match all");
+        this.add("gui.principiamagica.seal.attributes.match_all.tooltip", "An item passes only if it matches all of the rules.");
+        this.add("gui.principiamagica.seal.attributes.deny", "Deny");
+        this.add("gui.principiamagica.seal.attributes.deny.tooltip", "An item passes only if it matches none of the rules.");
+        this.add("gui.principiamagica.seal.attributes.add_rule", "Add");
+        this.add("gui.principiamagica.seal.attributes.add_rule.tooltip", "Add the selected candidate as a rule.");
+        this.add("gui.principiamagica.seal.attributes.add_not", "Add not");
+        this.add("gui.principiamagica.seal.attributes.add_not.tooltip", "Add the selected candidate inverted: items must not have it.");
+        this.add("gui.principiamagica.seal.attributes.in_tag", "Tag: %s");
+        this.add("gui.principiamagica.seal.attributes.in_tag.tooltip", "Items in the tag %s.");
+        this.add("gui.principiamagica.seal.attributes.is", "Is");
+        this.add("gui.principiamagica.seal.attributes.is.tooltip", "The rule matches items that have this. Click to make it Is not.");
+        this.add("gui.principiamagica.seal.attributes.is_not", "Is not");
+        this.add("gui.principiamagica.seal.attributes.is_not.tooltip", "The rule matches items that do not have this. Click to make it Is.");
+        this.add("gui.principiamagica.seal.attributes.no_rules", "No rules yet. Add a candidate from the left.");
+        this.add("gui.principiamagica.seal.attributes.not_rule", "Not: %s");
+        this.add("gui.principiamagica.seal.attributes.clear_rules", "Remove all");
+        this.add("gui.principiamagica.seal.attributes.clear_rules.tooltip", "Remove every rule. The reference item and the match mode stay.");
+        this.add("gui.principiamagica.seal.nav.back", "Back");
+        this.add("gui.principiamagica.seal.nav.back.tooltip", "Back to the page (Esc).");
+        this.add("message.principiamagica.stylus.seal_container", "The golem acts on the container behind this seal.");
+        this.add("block.principiamagica.clay_coffer", "Clay Coffer");
+        this.add("block.principiamagica.pitch_lined_coffer", "Pitch-Lined Coffer");
+        this.add("block.principiamagica.glazed_coffer", "Glazed Coffer");
         this.add("block.principiamagica.dregs_jar", "Dregs Jar");
         this.add("block.principiamagica.nemset_jar", "Nemset Jar");
         this.add("block.principiamagica.lotus_vase", "Lotus Vase");
@@ -313,6 +390,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
 
         // Jade's config screen looks up one title per provider UID, every UID in JadeUids.ALL needs one
         this.add(JadeUids.configKey(JadeUids.LIBATION), "Libation");
+        this.add(JadeUids.configKey(JadeUids.SEAL), "Clay seal");
         this.add("config.principiamagica.block_hud", "Block info in HUD");
         this.add("config.principiamagica.jade_info", "Libation info in Jade");
         this.add("config.principiamagica.sight_eye_scroll_slot", "Scroll to the Sight eye slot");
@@ -352,6 +430,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("subtitles.principiamagica.drying_slab.dried", "Item dries");
         this.add("subtitles.principiamagica.drying_slab.place_item", "Item placed");
         this.add("subtitles.principiamagica.drying_slab.take_item", "Item taken");
+        this.add("subtitles.principiamagica.coffer.open", "Coffer opens");
+        this.add("subtitles.principiamagica.coffer.close", "Coffer closes");
         this.add("subtitles.principiamagica.phial.fill", "Phial fills");
         this.add("subtitles.principiamagica.phial.empty", "Phial pours");
         this.add("subtitles.principiamagica.natron_sponge.blot", "Natron sponge blots");
@@ -373,6 +453,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("subtitles.principiamagica.stylus.link_supply", "Supply container linked");
         this.add("subtitles.principiamagica.stylus.link_deposit", "Deposit container linked");
         this.add("subtitles.principiamagica.stylus.link_both", "Container linked");
+        this.add("subtitles.principiamagica.stylus.link_sorted", "Sorted container linked");
+        this.add("subtitles.principiamagica.stylus.link_catch_all", "Catch-all container linked");
         this.add("subtitles.principiamagica.stylus.unlink", "Container unlinked");
         this.add("subtitles.principiamagica.stylus.fail", "Stylus fails");
         this.add("subtitles.principiamagica.libation_slab.dissolving", "Item dissolving");
@@ -568,6 +650,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.wet_axiom_of_felling", "Wet Axiom of Felling");
         this.add("item.principiamagica.axiom_of_harvest", "Axiom of Harvest");
         this.add("item.principiamagica.axiom_of_felling", "Axiom of Felling");
+        this.add("item.principiamagica.wet_axiom_of_storage", "Wet Axiom of Storage");
+        this.add("item.principiamagica.axiom_of_storage", "Axiom of Storage");
         this.add("item.principiamagica.unfired_clay_phial", "Unfired Clay Phial");
         this.add("item.principiamagica.clay_phial", "Clay Phial");
         this.add("item.principiamagica.clay_phial.filled", "Clay Phial of %s");
@@ -628,6 +712,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_task.principiamagica.pickup", "Pick up %s");
         this.add("golem_task.principiamagica.deposit", "Deposit %s");
         this.add("golem_task.principiamagica.restock", "Restock %s");
+        this.add("golem_task.principiamagica.collect", "Collecting %s");
+        this.add("golem_task.principiamagica.deliver", "Delivering %s");
         this.add("golem_task.principiamagica.follow", "Following you");
         this.add("golem_task.principiamagica.stay", "Staying");
         this.add("golem_task.principiamagica.work_area", "the work area");
@@ -639,6 +725,17 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_status.principiamagica.no_deposit", "No deposit container");
         this.add("golem_status.principiamagica.deposit_full", "Deposit full");
         this.add("golem_status.principiamagica.needs_supplies", "Needs supplies");
+        this.add("golem_status.principiamagica.no_storage", "No storage containers");
+        this.add("golem_status.principiamagica.storage_full", "Storage full");
+        this.add("golem_status.principiamagica.no_storage.description", "Link a sorted container and a catch-all or intake container for it to sort items between.");
+        this.add("golem_status.principiamagica.storage_full.description", "It holds items that no sorted container has room for.");
+        this.add("golem_status.principiamagica.container_unreachable", "Container unreachable");
+        this.add("golem_status.principiamagica.container_unreachable.description", "A container with items has no free side the golem can reach.");
+        this.add("message.principiamagica.stylus.no_work_area", "The storage golem works from its containers, it has no work area");
+        this.add("golem_status.principiamagica.intake_stuck", "Intake stuck");
+        this.add("golem_status.principiamagica.intake_stuck.description", "An item in an intake has no sorted container or catch-all with room.");
+        this.add("golem_status.principiamagica.other_dimension", "Links in another dimension");
+        this.add("golem_status.principiamagica.other_dimension.description", "Its container links belong to another dimension. They are kept, but not used here.");
         this.add("golem_status.principiamagica.ok.description", "The golem is working on its job.");
         this.add("golem_status.principiamagica.no_purpose.description", "Without an axiom it can only stay or follow you.");
         this.add("golem_status.principiamagica.no_zone.description", "Without a work area the golem has nothing to work on.");
@@ -668,6 +765,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
 
         this.add("golem_job.principiamagica.farming", "Farming");
         this.add("golem_job.principiamagica.lumberjack", "Lumberjack");
+        this.add("golem_job.principiamagica.storage", "Storage");
 
         this.add("gui.principiamagica.golem.title", "%s Golem");
         this.add("gui.principiamagica.golem.no_axiom", "No axiom");
@@ -698,6 +796,12 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("gui.principiamagica.golem.deposit.description", "Containers where the golem stores its output");
         this.add("gui.principiamagica.golem.supply.title", "Supply");
         this.add("gui.principiamagica.golem.supply.description", "Containers the golem takes seeds, saplings and bone meal from");
+        this.add("gui.principiamagica.golem.sorted.title", "Sorted");
+        this.add("gui.principiamagica.golem.sorted.description", "Containers that hold a kind of item and take more of it while they have room");
+        this.add("gui.principiamagica.golem.catch_all.title", "Catch-all");
+        this.add("gui.principiamagica.golem.catch_all.description", "Containers the golem takes items from to sort into the sorted containers");
+        this.add("gui.principiamagica.golem.intake.title", "Intake");
+        this.add("gui.principiamagica.golem.intake.description", "Containers the golem empties first: into a sorted container, else a catch-all with room");
         this.add("gui.principiamagica.golem.mode.work.tooltip", "The golem works its job");
         this.add("gui.principiamagica.golem.mode.work.disabled", "Work needs an axiom");
         this.add("gui.principiamagica.golem.mode.follow.tooltip", "The golem follows you");
@@ -705,6 +809,9 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.role.supply", "Supply");
         this.add("hud.principiamagica.stylus.role.deposit", "Deposit");
         this.add("hud.principiamagica.stylus.role.both", "Both");
+        this.add("hud.principiamagica.stylus.role.sorted", "Sorted");
+        this.add("hud.principiamagica.stylus.role.catch_all", "Catch-all");
+        this.add("hud.principiamagica.stylus.role.intake", "Intake");
         this.add("hud.principiamagica.stylus.not_linked", "Not linked");
         this.add("hud.principiamagica.stylus.pending_corner", "Corner pending");
         this.add("hud.principiamagica.stylus.moving_corner", "Moving corner");
@@ -806,6 +913,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.axiom.effect.silt", "+%s Max Health");
         this.add("tooltip.principiamagica.axiom.effect.gleam", "+%s%% movement speed, +%s%% work speed");
         this.add("tooltip.principiamagica.axiom.effect.sap", "+%s%% chance of a duplicate drop");
+        this.add("tooltip.principiamagica.axiom.effect.sap_carry", "+%s extra carried stacks");
         this.add("tooltip.principiamagica.axiom.effect.ash", "+%s blocks interaction reach");
         this.add("tooltip.principiamagica.kohl_makeup.gleam", "Night Vision while the Sight lasts");
         this.add("tooltip.principiamagica.kohl_makeup.sap", "Longer gaze reach while the Sight lasts");
@@ -888,6 +996,9 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("golem_role.principiamagica.supply", "Supply");
         this.add("golem_role.principiamagica.deposit", "Deposit");
         this.add("golem_role.principiamagica.both", "Supply and deposit");
+        this.add("golem_role.principiamagica.sorted", "Sorted: holds the items it already contains");
+        this.add("golem_role.principiamagica.catch_all", "Catch-all: takes any item");
+        this.add("golem_role.principiamagica.intake", "Intake: the golem empties it into sorted or catch-all containers");
 
         this.add("message.principiamagica.golem.job_removed", "Axiom removed");
         this.add("message.principiamagica.golem.job_swapped", "Axiom swapped, previous axiom returned");
@@ -895,6 +1006,16 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.golem.not_owner", "You do not own this golem");
 
         this.add("message.principiamagica.stylus.not_owner", "You do not own this golem");
+        this.add("message.principiamagica.stylus.shared_joined", "Golem joined the shared storage");
+        this.add("message.principiamagica.stylus.shared_left", "Golem left the shared storage");
+        this.add("message.principiamagica.stylus.shared_not_storage", "Only golems with the storage axiom can share storage");
+        this.add("message.principiamagica.stylus.shared_other_dimension", "That golem is in another dimension");
+        this.add("message.principiamagica.stylus.links_other_dimension", "Its container links belong to another dimension");
+        this.add("gui.principiamagica.golem.shared.count", "Shared by %d");
+        this.add("gui.principiamagica.golem.shared.title", "Shared storage");
+        this.add("gui.principiamagica.golem.shared.description", "The golems listed here share one storage: its container links are the same for all of them.");
+        this.add("gui.principiamagica.golem.shared.leave.title", "Leave the shared storage");
+        this.add("gui.principiamagica.golem.shared.leave.description", "The golem keeps the links it had and works on its own from now on.");
         this.add("message.principiamagica.stylus.no_golem_selected", "Select a golem first by right-clicking it");
         this.add("message.principiamagica.stylus.golem_not_found", "The selected golem is not nearby");
         this.add("message.principiamagica.stylus.selected", "Golem selected");
@@ -930,6 +1051,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.copper_stylus.pending_corner", "Pending glyph: %s, %s, %s");
         this.add("tooltip.principiamagica.copper_stylus.hint_select", "%s a golem to select or deselect it.");
         this.add("tooltip.principiamagica.copper_stylus.hint_pickup", "%s your own golem to pick it up, keeping its workplace.");
+        this.add("tooltip.principiamagica.copper_stylus.hint_share", "%s another golem while one is selected to share its storage, or to leave it.");
 
         this.add("tooltip.principiamagica.imprint_tablet.clipboard_empty", "Clipboard: empty");
         this.add("tooltip.principiamagica.imprint_tablet.clipboard", "Clipboard: %s, %s");

@@ -23,6 +23,9 @@
     "principiamagica:seep_jar",
     "principiamagica:principle_gauge",
     "principiamagica:brass_block",
+    "principiamagica:clay_coffer",
+    "principiamagica:pitch_lined_coffer",
+    "principiamagica:glazed_coffer",
     "principiamagica:scribes_desk"
   ]
 }

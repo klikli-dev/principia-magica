@@ -1,4 +1,43 @@
 {
+  "coffer.close": {
+    "sounds": [
+      {
+        "name": "block/deepslate_bricks/place4",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "block/deepslate_bricks/place5",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "block/deepslate_bricks/place6",
+        "pitch": 0.75,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.coffer.close"
+  },
+  "coffer.open": {
+    "sounds": [
+      {
+        "name": "block/tuff_bricks/place1",
+        "pitch": 1.1,
+        "volume": 0.6
+      },
+      {
+        "name": "block/tuff_bricks/place2",
+        "pitch": 1.2,
+        "volume": 0.6
+      },
+      {
+        "name": "block/tuff_bricks/place3",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.coffer.open"
+  },
   "cylinder_seal.impress": {
     "sounds": [
       {
@@ -610,6 +649,15 @@
     ],
     "subtitle": "subtitles.principiamagica.stylus.link_both"
   },
+  "stylus.link_catch_all": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.chest.open"
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.stylus.link_catch_all"
+  },
   "stylus.link_deposit": {
     "sounds": [
       {
@@ -618,6 +666,15 @@
       }
     ],
     "subtitle": "subtitles.principiamagica.stylus.link_deposit"
+  },
+  "stylus.link_sorted": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.item_frame.add_item"
+      }
+    ],
+    "subtitle": "subtitles.principiamagica.stylus.link_sorted"
   },
   "stylus.link_supply": {
     "sounds": [

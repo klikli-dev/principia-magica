@@ -910,6 +910,12 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_of_storage",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_of_gathering",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms"
@@ -943,6 +949,18 @@
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_imprint_tablet",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/golems_kudurru"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_coffer",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_of_storage"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_clay_seal",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_coffer"
     ]
   },
   {

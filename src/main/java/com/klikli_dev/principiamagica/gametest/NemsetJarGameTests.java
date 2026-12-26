@@ -168,7 +168,7 @@ public class NemsetJarGameTests {
         Libation kept = item.get(DataComponentRegistry.STORED_LIBATION.get());
         helper.assertTrue(kept != null && sameLibation(kept, stored), "The item should keep the chain, holds " + kept);
 
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         player.setItemInHand(InteractionHand.MAIN_HAND, item);
         BlockPos floorAbs = helper.absolutePos(floor);
         item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floorAbs), Direction.UP, floorAbs, false)));

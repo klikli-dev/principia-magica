@@ -22,6 +22,7 @@ import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabIn
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
+import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.research.desk.client.ScribesDeskScreen;
 import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
@@ -43,6 +44,8 @@ import com.klikli_dev.principiamagica.content.libation.client.ImbuingTroughRende
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.VesselRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.DryingSlabRenderer;
+import com.klikli_dev.principiamagica.content.seal.client.SealRenderer;
+import com.klikli_dev.principiamagica.content.seal.client.SealScreen;
 import com.klikli_dev.principiamagica.content.libation.client.LibationEffects;
 import com.klikli_dev.principiamagica.content.libation.client.LibationSlabRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ChannelRenderer;
@@ -147,6 +150,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SLAB.get(), LibationSlabRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SPOUT.get(), LibationSpoutRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DRYING_SLAB.get(), DryingSlabRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEAL.get(), SealRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.IMBUING_TROUGH.get(), ImbuingTroughRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.WABET_BASIN.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.STEEPING_JAR.get(), VesselRenderer::new);
@@ -167,6 +171,8 @@ public class PrincipiaMagicaClient {
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(MenuRegistry.GOLEM.get(), GolemScreen::new);
         event.register(MenuRegistry.SCRIBES_DESK.get(), ScribesDeskScreen::new);
+        event.register(MenuRegistry.COFFER.get(), CofferScreen::new);
+        event.register(MenuRegistry.SEAL.get(), SealScreen::new);
     }
 
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {

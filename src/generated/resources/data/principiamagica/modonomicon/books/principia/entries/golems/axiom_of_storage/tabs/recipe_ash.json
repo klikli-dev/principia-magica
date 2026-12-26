@@ -1,0 +1,23 @@
+{
+  "anchor": "ash",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:wet_axiom_of_storage"
+  },
+  "id": "recipe_ash",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_ash",
+    "recipe_id_1": "principiamagica:imbuing/wet_axiom_of_storage_ash",
+    "recipe_id_2": "principiamagica:imbuing/wet_axiom_of_storage_ash_2"
+  },
+  "sort_number": 5,
+  "title": {
+    "translate": "book.principiamagica.principia.golems.axiom_of_storage.tab.recipe_ash.title"
+  }
+}

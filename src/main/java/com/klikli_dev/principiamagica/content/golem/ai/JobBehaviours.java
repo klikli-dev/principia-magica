@@ -35,11 +35,14 @@ public final class JobBehaviours {
 
     public static ImmutableList<Pair<Integer, BehaviorControl<? super GolemEntity>>> compose(GolemJob job) {
         List<BehaviorControl<? super GolemEntity>> ordered = new ArrayList<>();
-        ordered.add(new DepositItems(job));
-        ordered.add(new RestockItems(job));
-        ordered.add(new SwapTool());
-        ordered.add(new PutAwaySupplies());
-        ordered.add(new PickUpStrayItems(job));
+        // A job that does not share the logistics (storage) runs only its own behaviours, which carry items to where they belong.
+        if (job.sharesLogistics()) {
+            ordered.add(new DepositItems(job));
+            ordered.add(new RestockItems(job));
+            ordered.add(new SwapTool());
+            ordered.add(new PutAwaySupplies());
+            ordered.add(new PickUpStrayItems(job));
+        }
         ordered.addAll(job.createJobBehaviours());
 
         return ImmutableList.of(Pair.of(0, gate(ordered)));

@@ -5,6 +5,8 @@
 package com.klikli_dev.principiamagica.datagen.model;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.seal.SealBlock;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelSide;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
@@ -97,6 +99,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_HARVEST.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_STORAGE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_STORAGE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON_SPONGE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_LAMP.get(), ModelTemplates.FLAT_ITEM);
@@ -140,6 +144,17 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEMA_TABLE.get(), plainVariant("sema_table")));
         scribesDeskBlockState(blockModels, BlockRegistry.SCRIBES_DESK.get());
         itemModels.itemModelOutput.accept(ItemRegistry.SCRIBES_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("item/scribes_desk")));
+
+        cofferBlockState(blockModels, BlockRegistry.CLAY_COFFER.get(), "clay_coffer");
+        cofferBlockState(blockModels, BlockRegistry.PITCH_LINED_COFFER.get(), "pitch_lined_coffer");
+        cofferBlockState(blockModels, BlockRegistry.GLAZED_COFFER.get(), "glazed_coffer");
+        sealBlockState(blockModels, BlockRegistry.CLAY_SEAL.get(), SealKind.ITEMS);
+        itemModels.generateFlatItem(ItemRegistry.CLAY_SEAL.get(), ModelTemplates.FLAT_ITEM);
+        sealBlockState(blockModels, BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(), SealKind.ATTRIBUTES);
+        itemModels.generateFlatItem(ItemRegistry.CLAY_ATTRIBUTE_SEAL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.itemModelOutput.accept(ItemRegistry.CLAY_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_coffer")));
+        itemModels.itemModelOutput.accept(ItemRegistry.PITCH_LINED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_lined_coffer")));
+        itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_coffer")));
 
         spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
@@ -231,6 +246,35 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             VariantMutator rotation = yRotation(facing);
             generator.with(facingCondition(facing).term(ScribesDeskBlock.PART, DeskPart.SCRIBE), plainVariant("scribes_desk_scribe").with(rotation));
             generator.with(facingCondition(facing).term(ScribesDeskBlock.PART, DeskPart.OFFERING), plainVariant("scribes_desk_offering").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * A coffer is modelled for north, with its front at north, and turns to its facing. The open model swaps in while the OPEN state is set.
+     */
+    private static void cofferBlockState(BlockModelGenerators blockModels, Block block, String id) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(id).with(rotation));
+            generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(id + "_open").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * A seal is modelled for north, with its front at north, and turns to its facing. Both kinds share the more mark. The inverted badge is the
+     * item seal's only, so only its block has that state.
+     */
+    private static void sealBlockState(BlockModelGenerators blockModels, Block block, SealKind kind) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant(kind.id()).with(yRotation(facing)));
+            generator.with(facingCondition(facing).term(SealBlock.MORE, true), plainVariant("clay_seal_more").with(yRotation(facing)));
+            if (kind == SealKind.ITEMS) {
+                generator.with(facingCondition(facing).term(SealBlock.INVERTED, true), plainVariant("clay_seal_inverted").with(yRotation(facing)));
+            }
         }
         blockModels.blockStateOutput.accept(generator);
     }

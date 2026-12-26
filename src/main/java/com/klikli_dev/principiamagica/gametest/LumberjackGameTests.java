@@ -62,14 +62,14 @@ public class LumberjackGameTests {
      */
     private static final BlockPos GROUND_MAX = new BlockPos(7, 1, 7);
     private static final BlockPos CHEST_POS = new BlockPos(0, 2, 6);
-    private static final BlockPos TREE = new BlockPos(3, 2, 3);
+    static final BlockPos TREE = new BlockPos(3, 2, 3);
     private static final int BASE_Y = 2;
     private static final int LOW_RING_CELLS = 48;
 
     /**
      * Stone at y=0 and grass at y=1: saplings can only be planted on grass or dirt, so the stumps stand on grass.
      */
-    private static void buildGround(GameTestHelper helper) {
+    static void buildGround(GameTestHelper helper) {
         for (int x = 0; x <= ZONE_MAX.getX(); x++) {
             for (int z = 0; z <= ZONE_MAX.getZ(); z++) {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -78,7 +78,7 @@ public class LumberjackGameTests {
         }
     }
 
-    private static BlockState naturalLeaves(Block leaves) {
+    static BlockState naturalLeaves(Block leaves) {
         return leaves.defaultBlockState().setValue(LeavesBlock.PERSISTENT, false).setValue(LeavesBlock.DISTANCE, 1);
     }
 
@@ -110,7 +110,7 @@ public class LumberjackGameTests {
     /**
      * Builds a trunk of the given height on every column, with a canopy of leaves around the top when leaves are given.
      */
-    private static void buildTree(GameTestHelper helper, List<BlockPos> columns, int height, Block log, @Nullable BlockState leaves) {
+    static void buildTree(GameTestHelper helper, List<BlockPos> columns, int height, Block log, @Nullable BlockState leaves) {
         for (BlockPos column : columns) {
             for (int i = 0; i < height; i++) {
                 helper.setBlock(new BlockPos(column.getX(), BASE_Y + i, column.getZ()), log);

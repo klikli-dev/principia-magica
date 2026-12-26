@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "glazed",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.golems.coffer.glazed.text",
+  "title": "book.principiamagica.principia.golems.coffer.glazed.title"
+}

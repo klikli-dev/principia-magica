@@ -15,7 +15,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -138,7 +140,14 @@ public record ImbuingRecipe(Ingredient input, Chain chain, ItemStackTemplate res
             }
             return ItemStack.EMPTY;
         }
-        return this.result.create();
+
+        ItemStack result = this.result.create();
+        // A name given to the input (an anvil rename) belongs to the item, so it stays on the imbued result.
+        Component customName = input.item().get(DataComponents.CUSTOM_NAME);
+        if (customName != null) {
+            result.set(DataComponents.CUSTOM_NAME, customName);
+        }
+        return result;
     }
 
     @Override

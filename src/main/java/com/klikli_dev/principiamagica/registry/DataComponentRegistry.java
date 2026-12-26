@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
@@ -21,6 +22,8 @@ import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
+import com.klikli_dev.principiamagica.content.seal.SealConfig;
+import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
@@ -28,7 +31,9 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -50,6 +55,23 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Workplace>> GOLEM_WORKPLACE = DATA_COMPONENTS.registerComponentType("golem_workplace", builder -> builder
             .persistent(Workplace.CODEC)
             .networkSynchronized(Workplace.STREAM_CODEC)
+    );
+
+    /**
+     * The shared storage a golem picked up with the stylus was a member of, and the id it was listed under. Placing the item again replaces
+     * that id with the new golem's id, so the golem stays a member.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SharedMembership>> GOLEM_SHARED_STORAGE = DATA_COMPONENTS.registerComponentType("golem_shared_storage", builder -> builder
+            .persistent(SharedMembership.CODEC)
+            .networkSynchronized(SharedMembership.STREAM_CODEC)
+    );
+
+    /**
+     * The dimension a picked up golem's own container links are in. A golem placed in another dimension keeps them, but they are inactive there.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceKey<Level>>> GOLEM_LINK_DIMENSION = DATA_COMPONENTS.registerComponentType("golem_link_dimension", builder -> builder
+            .persistent(Level.RESOURCE_KEY_CODEC)
+            .networkSynchronized(ResourceKey.streamCodec(Registries.DIMENSION))
     );
 
     /**
@@ -80,6 +102,13 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_SELECTION = DATA_COMPONENTS.registerComponentType("stylus_selection", builder -> builder
             .persistent(UUIDUtil.CODEC)
             .networkSynchronized(UUIDUtil.STREAM_CODEC)
+    );
+
+    /**
+     * The golem whose seal hint the stylus has shown, so the hint shows once per selection. Server side only.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_SEAL_HINT = DATA_COMPONENTS.registerComponentType("stylus_seal_hint", builder -> builder
+            .persistent(UUIDUtil.CODEC)
     );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PendingGlyph>> STYLUS_PENDING_GLYPH = DATA_COMPONENTS.registerComponentType("stylus_pending_glyph", builder -> builder
@@ -194,6 +223,23 @@ public class DataComponentRegistry {
     /**
      * The burn time in ticks an incense cone has left, stored when a censer douses or drops it. A cone without it burns its full time.
      */
+    /**
+     * The configuration of an item seal, kept on the item when a configured seal breaks. Default seals have no component and stack. Each kind of
+     * seal has its own component, so the component holds the config of its kind only.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SealConfig>> ITEMS_SEAL_CONFIG = DATA_COMPONENTS.registerComponentType("items_seal_config", builder -> builder
+            .persistent(SealConfig.codecOf(SealKind.ITEMS))
+            .networkSynchronized(SealConfig.streamCodecOf(SealKind.ITEMS))
+    );
+
+    /**
+     * The configuration of an attribute seal, see {@link #ITEMS_SEAL_CONFIG}.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SealConfig>> ATTRIBUTES_SEAL_CONFIG = DATA_COMPONENTS.registerComponentType("attributes_seal_config", builder -> builder
+            .persistent(SealConfig.codecOf(SealKind.ATTRIBUTES))
+            .networkSynchronized(SealConfig.streamCodecOf(SealKind.ATTRIBUTES))
+    );
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> INCENSE_REMAINING = DATA_COMPONENTS.registerComponentType("incense_remaining", builder -> builder
             .persistent(Codec.INT)
             .networkSynchronized(ByteBufCodecs.VAR_INT)

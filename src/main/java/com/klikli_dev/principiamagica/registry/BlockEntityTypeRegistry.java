@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireLiftBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lift.FireRiserBlockEntity;
@@ -19,6 +20,7 @@ import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntit
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import net.minecraft.core.registries.Registries;
@@ -65,6 +67,10 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScribesDeskBlockEntity>> SCRIBES_DESK = BLOCK_ENTITY_TYPES.register("scribes_desk",
             () -> new BlockEntityType<>(ScribesDeskBlockEntity::new, BlockRegistry.SCRIBES_DESK.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CofferBlockEntity>> COFFER = BLOCK_ENTITY_TYPES.register("coffer",
+            () -> new BlockEntityType<>(CofferBlockEntity::new,
+                    BlockRegistry.CLAY_COFFER.get(), BlockRegistry.PITCH_LINED_COFFER.get(), BlockRegistry.GLAZED_COFFER.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALEMBIC = BLOCK_ENTITY_TYPES.register("alembic",
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALEMBIC.get(), pos, state, VesselProperties.ALEMBIC),
                     BlockRegistry.ALEMBIC.get()));
@@ -95,6 +101,9 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> SEMA_TABLE = BLOCK_ENTITY_TYPES.register("sema_table",
             () -> new BlockEntityType<VesselBlockEntity>((pos, state) -> new SemaTableBlockEntity(pos, state), BlockRegistry.SEMA_TABLE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SealBlockEntity>> SEAL = BLOCK_ENTITY_TYPES.register("seal",
+            () -> new BlockEntityType<>(SealBlockEntity::new, BlockRegistry.CLAY_SEAL.get(), BlockRegistry.CLAY_ATTRIBUTE_SEAL.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingSlabBlockEntity>> DRYING_SLAB = BLOCK_ENTITY_TYPES.register("drying_slab",
             () -> new BlockEntityType<>(DryingSlabBlockEntity::new, BlockRegistry.DRYING_SLAB.get()));

@@ -154,7 +154,7 @@ public class ChannelGameTests {
         LibationContainer far = placeJar(helper, new BlockPos(7, 3, 8));
         placeRow(helper, 0, 7);
         placeTap(helper);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         helper.runAfterDelay(2, () -> {
             sneakUse(helper, player, new BlockPos(3, ROW_Y, ROW_Z), Direction.EAST);
         });
@@ -208,7 +208,7 @@ public class ChannelGameTests {
      * A channel placed from the item connects to a channel beside it, on both sides.
      */
     public static void channelPlacedByItemConnectsSideways(GameTestHelper helper) {
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         InteractionResult first = placeChannelItem(helper, player, CHANNEL);
         helper.assertTrue(first.consumesAction() && helper.getBlockState(CHANNEL).is(BlockRegistry.LIBATION_CHANNEL.get()),
                 "The first channel should place, got " + first);
@@ -232,7 +232,7 @@ public class ChannelGameTests {
     public static void channelSealedSideHasPlug(GameTestHelper helper) {
         placeChannel(helper, CHANNEL);
         placeChannel(helper, NEIGHBOUR);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(!plugSolid(helper, CHANNEL), "A connected side should leave the plug space free");
             helper.assertTrue(sneakUse(helper, player, CHANNEL, Direction.EAST) == InteractionResult.SUCCESS, "Sneak-use should seal the side");
@@ -258,7 +258,7 @@ public class ChannelGameTests {
      */
     public static void channelTwoPairSealedRunKeepsSeal(GameTestHelper helper) {
         placeParallelRows(helper, 2, 3);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         helper.runAfterDelay(3, () -> {
             sealSeam(helper, player, 2);
             sealSeam(helper, player, 3);
@@ -275,7 +275,7 @@ public class ChannelGameTests {
      */
     public static void channelThreePairSealedRunBecomesParted(GameTestHelper helper) {
         placeParallelRows(helper, 2, 4);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         helper.runAfterDelay(3, () -> sealRun(helper, player, 2, 4));
         helper.runAfterDelay(20, () -> {
             expectSeam(helper, 2, ChannelSide.PARTED, "A run of three pairs should part at the first pair");
@@ -291,7 +291,7 @@ public class ChannelGameTests {
      */
     public static void channelPartedRunRevertsWhenMiddlePairOpens(GameTestHelper helper) {
         placeParallelRows(helper, 2, 6);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         helper.runAfterDelay(3, () -> sealRun(helper, player, 2, 6));
         helper.runAfterDelay(20, () -> {
             expectSeam(helper, 2, ChannelSide.PARTED, "A run of five pairs should be parted at the first pair");
@@ -320,7 +320,7 @@ public class ChannelGameTests {
      */
     public static void channelPartedRunRevertsWhenEndPairOpens(GameTestHelper helper) {
         placeParallelRows(helper, 2, 4);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         helper.runAfterDelay(3, () -> sealRun(helper, player, 2, 4));
         helper.runAfterDelay(20, () -> {
             expectSeam(helper, 2, ChannelSide.PARTED, "A run of three pairs should be parted");
@@ -341,7 +341,7 @@ public class ChannelGameTests {
      */
     public static void channelPartedSideStopsFlow(GameTestHelper helper) {
         placeParallelRows(helper, 2, 4);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         helper.runAfterDelay(3, () -> sealRun(helper, player, 2, 4));
         helper.runAfterDelay(20, () -> {
             expectSeam(helper, 3, ChannelSide.PARTED, "A run of three pairs should be parted before the flow");
@@ -419,7 +419,7 @@ public class ChannelGameTests {
     public static void channelSneakUseTogglesSide(GameTestHelper helper) {
         placeChannel(helper, CHANNEL);
         placeChannel(helper, NEIGHBOUR);
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
 
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(sneakUse(helper, player, CHANNEL, Direction.EAST) == InteractionResult.SUCCESS,
@@ -497,7 +497,7 @@ public class ChannelGameTests {
     public static void channelIgnoresEmptyClayPhial(GameTestHelper helper) {
         ChannelBlockEntity channel = filledChannel(helper);
         Libation before = channel.getLibation();
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         ItemStack phial = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
 
         InteractionResult normal = useHandTool(helper, player, phial, CHANNEL, false);
@@ -516,7 +516,7 @@ public class ChannelGameTests {
     public static void channelIgnoresFilledClayPhial(GameTestHelper helper) {
         ChannelBlockEntity channel = filledChannel(helper);
         Libation before = channel.getLibation();
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         Libation phialContents = Libation.ofVolume(SILT, 50);
         ItemStack phial = new ItemStack(ItemRegistry.CLAY_PHIAL.get());
         phial.set(DataComponentRegistry.STORED_LIBATION.get(), phialContents);
@@ -537,7 +537,7 @@ public class ChannelGameTests {
     public static void channelIgnoresNatronSponge(GameTestHelper helper) {
         ChannelBlockEntity channel = filledChannel(helper);
         Libation before = channel.getLibation();
-        Player player = helper.makeMockServerPlayerInLevel();
+        Player player = MockPlayers.serverPlayer(helper);
         ItemStack sponge = new ItemStack(ItemRegistry.NATRON_SPONGE.get());
 
         InteractionResult normal = useHandTool(helper, player, sponge, CHANNEL, false);

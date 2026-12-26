@@ -35,6 +35,8 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SEMA_TABLE_JOIN = register("sema_table.join");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEEPING_JAR_LID_CLOSE = register("steeping_jar.lid_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEEPING_JAR_LID_OPEN = register("steeping_jar.lid_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COFFER_OPEN = register("coffer.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COFFER_CLOSE = register("coffer.close");
     /**
      * The chime when an item finishes drying, or a relic is unwrapped. Played by the server, see DryingSlabBlockEntity.
      */
@@ -77,6 +79,10 @@ public class SoundRegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_SUPPLY = register("stylus.link_supply");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_DEPOSIT = register("stylus.link_deposit");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_BOTH = register("stylus.link_both");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_SORTED = register("stylus.link_sorted");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_LINK_CATCH_ALL = register("stylus.link_catch_all");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_UNLINK = register("stylus.unlink");
     public static final DeferredHolder<SoundEvent, SoundEvent> STYLUS_FAIL = register("stylus.fail");
 

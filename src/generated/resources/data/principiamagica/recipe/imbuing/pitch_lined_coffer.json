@@ -1,0 +1,20 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:bitumen"
+    },
+    {
+      "principle": "principiamagica:silt"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 100
+  },
+  "input": "principiamagica:clay_coffer",
+  "result": {
+    "id": "principiamagica:pitch_lined_coffer"
+  },
+  "time": 200
+}

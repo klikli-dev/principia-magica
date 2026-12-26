@@ -13,6 +13,7 @@ import com.klikli_dev.codedefinedgui.api.style.GuiStyleProperties;
 import com.klikli_dev.codedefinedgui.api.style.GuiStyleRegistry;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
+import com.klikli_dev.codedefinedgui.api.widget.tab.TabIcon;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 
 import java.util.LinkedHashMap;
@@ -34,6 +35,10 @@ public final class GuiStyles {
     public static final int TEXT_ON_DARK = 0xFFF6E2B8;
     public static final int TEXT_DISABLED = 0xFF9C7F69;
     public static final int ROW_HIGHLIGHT = 0x33F1C995;
+    /**
+     * The gold of the selected button's frame, for a selected cell's frame.
+     */
+    public static final int GOLD = 0xFFFACD45;
 
     /**
      * Sprite name to the sprite's size. The sprite id is {@code principiamagica:golem/<name>}.
@@ -77,7 +82,11 @@ public final class GuiStyles {
         sprite("icon_zone", 16, 16);
         sprite("icon_deposit", 16, 16);
         sprite("icon_supply", 16, 16);
+        sprite("icon_intake", 16, 16);
+        sprite("icon_sorted", 16, 16);
+        sprite("icon_catch_all", 16, 16);
         sprite("icon_unlink", 16, 16);
+        sprite("icon_contents", 16, 16);
         sprite("divider", 32, 3);
     }
 
@@ -86,6 +95,29 @@ public final class GuiStyles {
 
     private static void sprite(String name, int width, int height) {
         SPRITES.put(name, new GuiSprite(PrincipiaMagica.loc("golem/" + name), width, height));
+    }
+
+    /**
+     * The horizontal shift of a tab's icon from the library's position, which is 6 pixels into the tab. The tab art is 32 pixels wide, so its
+     * centre is at 16 in both states: the selected tab spans 0 to 32, and the unselected one spans 4 to 28, where the panel clips it. The library
+     * draws the 16 pixel icon at 6, centre 14, two pixels left of the tab's centre. The shift of 2 puts the icon at 8 to 24, centre 16, in both
+     * states. The item icon and the sprite icons all fill their 16 pixel box, so the same shift centres each of them.
+     */
+    public static final int TAB_ICON_SHIFT = 2;
+
+    /**
+     * @return a tab icon of the sprite, drawn at the mod's tab position, see {@link #TAB_ICON_SHIFT}
+     */
+    public static TabIcon tabIcon(GuiSprite sprite) {
+        return tabIcon(TabIcon.sprite(sprite));
+    }
+
+    /**
+     * @return a tab icon of any kind, such as an item, drawn at the mod's tab position, see {@link #TAB_ICON_SHIFT}. Every tab rail of the mod
+     * passes its icons through here, so they all centre alike.
+     */
+    public static TabIcon tabIcon(TabIcon icon) {
+        return (graphics, x, y) -> icon.extract(graphics, x + TAB_ICON_SHIFT, y);
     }
 
     /**

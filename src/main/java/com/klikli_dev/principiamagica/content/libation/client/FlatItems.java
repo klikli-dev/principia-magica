@@ -27,14 +27,38 @@ public final class FlatItems {
     }
 
     public static List<ItemStackRenderState> extract(ItemModelResolver itemModelResolver, Level level, List<ItemStack> stacks, BlockPos pos) {
+        return extract(itemModelResolver, level, stacks, pos, ItemDisplayContext.FIXED);
+    }
+
+    /**
+     * Resolves the stacks in the given display context. The seal draws its icons in the GUI context, the others use the fixed one.
+     */
+    public static List<ItemStackRenderState> extract(ItemModelResolver itemModelResolver, Level level, List<ItemStack> stacks, BlockPos pos, ItemDisplayContext displayContext) {
         int seed = (int) pos.asLong();
         List<ItemStackRenderState> states = new ArrayList<>(stacks.size());
         for (int slot = 0; slot < stacks.size(); slot++) {
             ItemStackRenderState itemState = new ItemStackRenderState();
-            itemModelResolver.updateForTopItem(itemState, stacks.get(slot), ItemDisplayContext.FIXED, level, null, seed + slot);
+            itemModelResolver.updateForTopItem(itemState, stacks.get(slot), displayContext, level, null, seed + slot);
             states.add(itemState);
         }
         return states;
+    }
+
+    /**
+     * Submits a block item standing upright on the surface. A block's fixed display is half its size, so the block is scaled up by two to
+     * cover the footprint that a flat item of the given scale covers. Its bottom rests at the given height.
+     *
+     * @param x     the horizontal position in blocks, the block is centred on it.
+     * @param y     the height of the surface in blocks, the bottom of the block rests on it.
+     * @param z     the horizontal position in blocks, the block is centred on it.
+     * @param scale the edge length of the block in blocks, the same footprint a flat item of this scale has.
+     */
+    public static void submitUpright(PoseStack poseStack, SubmitNodeCollector collector, ItemStackRenderState item, float x, float y, float z, float scale, int light) {
+        poseStack.pushPose();
+        poseStack.translate(x, y + scale / 2.0F, z);
+        poseStack.scale(2.0F * scale, 2.0F * scale, 2.0F * scale);
+        item.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
+        poseStack.popPose();
     }
 
     /**

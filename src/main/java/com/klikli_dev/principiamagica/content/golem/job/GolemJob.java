@@ -7,6 +7,8 @@ package com.klikli_dev.principiamagica.content.golem.job;
 import com.google.common.collect.ImmutableList;
 import com.klikli_dev.principiamagica.content.golem.ai.JobBehaviours;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.server.level.ServerLevel;
 import com.mojang.datafixers.util.Pair;
@@ -32,6 +34,44 @@ public interface GolemJob {
      */
     default List<JobOption> options() {
         return List.of();
+    }
+
+    /**
+     * The container roles a stylus click cycles through for this job, in click order. A link of another role is not used by the job, and
+     * the next click moves it into this cycle, see {@link ContainerRole#cycleNext}.
+     */
+    default List<ContainerRole> linkRoles() {
+        return ContainerRole.DEFAULT_CYCLE;
+    }
+
+    /**
+     * Whether the job works in a zone of footprints. A job without one (storage) gets no default zone and never reports a missing zone.
+     */
+    default boolean hasZone() {
+        return true;
+    }
+
+    /**
+     * Whether the shared item logistics (deposit, restock, put away, stray pickup) run for this job. A job that replaces them with its own
+     * behaviours (storage) returns false, and then only its {@link #createJobBehaviours()} run.
+     */
+    default boolean sharesLogistics() {
+        return true;
+    }
+
+    /**
+     * Whether the golem's container links are read from and written to its shared storage, when it is a member of one. Only a job that
+     * works on the container links as a storage does. Other jobs keep their own links, even when the golem is a member.
+     */
+    default boolean sharesStorage() {
+        return false;
+    }
+
+    /**
+     * What the Sap of the job's axiom does, see {@link SapEffect}.
+     */
+    default SapEffect sapEffect() {
+        return SapEffect.DUPLICATE_DROPS;
     }
 
     /**
@@ -79,6 +119,14 @@ public interface GolemJob {
      */
     default boolean wantsSupply(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack template) {
         return true;
+    }
+
+    /**
+     * A setup problem specific to the job, e.g. the storage job without any storage container. Empty if the job is set up.
+     * Checked after the zone and tool checks.
+     */
+    default Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
+        return Optional.empty();
     }
 
     WorkTargetFinder targetFinder();

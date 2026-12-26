@@ -329,6 +329,612 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FARMING_OBSTRUCTIONS_STAY_WHEN_OPTION_OFF =
             TEST_FUNCTIONS.register("farming_obstructions_stay_when_option_off", () -> FarmingGameTests::obstructionsStayWhenOptionOff);
 
+    // --- Seal ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SORTED_ACCEPTS_MATCHING_WHEN_EMPTY =
+            TEST_FUNCTIONS.register("seal_sorted_accepts_matching_when_empty", () -> SealGameTests::sealSortedAcceptsMatchingWhenEmpty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SORTED_REJECTS_NON_MATCHING =
+            TEST_FUNCTIONS.register("seal_sorted_rejects_non_matching", () -> SealGameTests::sealSortedRejectsNonMatching);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MISPLACED_MOVES_TO_CATCH_ALL =
+            TEST_FUNCTIONS.register("seal_misplaced_moves_to_catch_all", () -> SealGameTests::sealMisplacedMovesToCatchAll);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MISPLACED_MOVES_TO_MATCHING_SEALED_HOME =
+            TEST_FUNCTIONS.register("seal_misplaced_moves_to_matching_sealed_home", () -> SealGameTests::sealMisplacedMovesToMatchingSealedHome);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MISPLACED_STAYS_WITHOUT_DESTINATION =
+            TEST_FUNCTIONS.register("seal_misplaced_stays_without_destination", () -> SealGameTests::sealMisplacedStaysWithoutDestination);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DOUBLE_CHEST_HALVES_COMBINE_WITH_ANY =
+            TEST_FUNCTIONS.register("seal_double_chest_halves_combine_with_any", () -> SealGameTests::sealDoubleChestHalvesCombineWithAny);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TWO_MATCHING_SEALED_CONTAINERS_DO_NOT_LOOP =
+            TEST_FUNCTIONS.register("seal_two_matching_sealed_containers_do_not_loop", () -> SealGameTests::sealTwoMatchingSealedContainersDoNotLoop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UNCONFIGURED_DOES_NOT_FILTER =
+            TEST_FUNCTIONS.register("seal_unconfigured_does_not_filter", () -> SealGameTests::sealUnconfiguredDoesNotFilter);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CATCH_ALL_SEAL_IS_LABEL_ONLY =
+            TEST_FUNCTIONS.register("seal_catch_all_seal_is_label_only", () -> SealGameTests::sealCatchAllSealIsLabelOnly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_POPS_OFF_WHEN_SUPPORT_LOSES_HANDLER =
+            TEST_FUNCTIONS.register("seal_pops_off_when_support_loses_handler", () -> SealBlockGameTests::sealPopsOffWhenSupportLosesHandler);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BREAK_KEEPS_CONFIG_ON_ITEM =
+            TEST_FUNCTIONS.register("seal_break_keeps_config_on_item", () -> SealBlockGameTests::sealBreakKeepsConfigOnItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DEFAULT_DROP_STACKS =
+            TEST_FUNCTIONS.register("seal_default_drop_stacks", () -> SealBlockGameTests::sealDefaultDropStacks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PLACEMENT_RESTORES_CONFIG =
+            TEST_FUNCTIONS.register("seal_placement_restores_config", () -> SealBlockGameTests::sealPlacementRestoresConfig);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CLICK_OPENS_SINGLE_CHEST =
+            TEST_FUNCTIONS.register("seal_click_opens_single_chest", () -> SealBlockGameTests::sealClickOpensSingleChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CLICK_OPENS_DOUBLE_CHEST =
+            TEST_FUNCTIONS.register("seal_click_opens_double_chest", () -> SealBlockGameTests::sealClickOpensDoubleChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COMPONENT_OPTION_IS_RESPECTED =
+            TEST_FUNCTIONS.register("seal_component_option_is_respected", () -> SealBlockGameTests::sealComponentOptionIsRespected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DENY_ADMITS_ONLY_UNLISTED =
+            TEST_FUNCTIONS.register("seal_deny_admits_only_unlisted", () -> SealBlockGameTests::sealDenyAdmitsOnlyUnlisted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEMS_DENY_ADMITS_ONLY_LISTED =
+            TEST_FUNCTIONS.register("seal_items_deny_admits_only_listed", () -> SealBlockGameTests::sealItemsDenyAdmitsOnlyListed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICONS_ARE_FLAT_AND_FACE_OUT_ON_EVERY_FACING =
+            TEST_FUNCTIONS.register("seal_icons_are_flat_and_face_out_on_every_facing", () -> SealIconGameTests::sealIconsAreFlatAndFaceOutOnEveryFacing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICONS_FIT_THE_RECESS_WITH_AND_WITHOUT_MORE =
+            TEST_FUNCTIONS.register("seal_icons_fit_the_recess_with_and_without_more", () -> SealIconGameTests::sealIconsFitTheRecessWithAndWithoutMore);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BLOCK_PICTURE_IS_THE_INVENTORY_PICTURE =
+            TEST_FUNCTIONS.register("seal_block_picture_is_the_inventory_picture", () -> SealIconGameTests::sealBlockPictureIsTheInventoryPictureSeenFromOutside);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FLAT_ITEM_TEXTURE_TOP_LEFT_IS_TOP_LEFT =
+            TEST_FUNCTIONS.register("seal_flat_item_texture_top_left_is_top_left", () -> SealIconGameTests::sealFlatItemTextureTopLeftIsTopLeft);
+
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ICON_DEPTH_STAYS_IN_THE_RECESS =
+            TEST_FUNCTIONS.register("seal_icon_depth_stays_in_the_recess", () -> SealIconGameTests::sealIconDepthStaysInTheRecess);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PHIAL_LAYERS_KEEP_THEIR_GAP_IN_THE_WORLD =
+            TEST_FUNCTIONS.register("seal_phial_layers_keep_their_gap_in_the_world", () -> SealIconGameTests::phialLayersKeepTheirGapInTheWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SHIFT_VIEW_IS_OFF_ONLY_INSIDE_ITS_SCOPE =
+            TEST_FUNCTIONS.register("seal_shift_view_is_off_only_inside_its_scope", () -> SealIconGameTests::shiftViewIsOffOnlyInsideItsScope);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE =
+            TEST_FUNCTIONS.register("seal_chooser_message_is_drawn_alone", () -> SealDisplayGameTests::sealChooserMessageIsDrawnAlone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_MESSAGE_FOLLOWS_THE_MATCHES =
+            TEST_FUNCTIONS.register("seal_chooser_message_follows_the_matches", () -> SealDisplayGameTests::sealChooserMessageFollowsTheMatches);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_KEY_ROUTING_KEEPS_TYPING_IN_THE_SEARCH =
+            TEST_FUNCTIONS.register("seal_key_routing_keeps_typing_in_the_search", () -> SealDisplayGameTests::sealKeyRoutingKeepsTypingInTheSearch);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_MATCHING_FILLS_AND_ENDS =
+            TEST_FUNCTIONS.register("seal_chooser_matching_fills_and_ends", () -> SealDisplayGameTests::sealChooserMatchingFillsAndEnds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS =
+            TEST_FUNCTIONS.register("seal_unconfigured_modes_count_as_contents", () -> SealBlockGameTests::sealUnconfiguredModesCountAsContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS =
+            TEST_FUNCTIONS.register("seal_display_shows_first_kinds_of_contents", () -> SealBlockGameTests::sealDisplayShowsFirstKindsOfContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_INVERTED_BADGE_FOLLOWS_DENY_MODE =
+            TEST_FUNCTIONS.register("seal_inverted_badge_follows_deny_mode", () -> SealBlockGameTests::sealInvertedBadgeFollowsDenyMode);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_INVERTED_BADGE_NOT_FOR_EMPTY_OR_ATTRIBUTES =
+            TEST_FUNCTIONS.register("seal_inverted_badge_not_for_empty_or_attributes", () -> SealBlockGameTests::sealInvertedBadgeNotForEmptyOrAttributes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MORE_AND_BADGE_CHANGE_IN_ONE_UPDATE =
+            TEST_FUNCTIONS.register("seal_more_and_badge_change_in_one_update", () -> SealBlockGameTests::sealMoreAndBadgeChangeInOneUpdate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BADGE_IS_SET_ON_UNCHANGED_DISPLAY =
+            TEST_FUNCTIONS.register("seal_badge_is_set_on_unchanged_display", () -> SealBlockGameTests::sealBadgeIsSetOnUnchangedDisplay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_FOLLOWS_ENTRIES =
+            TEST_FUNCTIONS.register("seal_display_follows_entries", () -> SealBlockGameTests::sealDisplayFollowsEntries);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_FOLLOWS_CONTAINER_CHANGES =
+            TEST_FUNCTIONS.register("seal_display_follows_container_changes", () -> SealBlockGameTests::sealDisplayFollowsContainerChanges);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_TAG_CARRIES_ONLY_DISPLAY =
+            TEST_FUNCTIONS.register("seal_update_tag_carries_only_display", () -> SealBlockGameTests::sealUpdateTagCarriesOnlyDisplay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_TAG_IS_NEVER_EMPTY =
+            TEST_FUNCTIONS.register("seal_update_tag_is_never_empty", () -> SealBlockGameTests::sealUpdateTagIsNeverEmpty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_PACKET_CARRIES_ONLY_DISPLAY =
+            TEST_FUNCTIONS.register("seal_update_packet_carries_only_display", () -> SealBlockGameTests::sealUpdatePacketCarriesOnlyDisplay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_PACKET_FOLLOWS_NEW_KIND_AND_CONFIG =
+            TEST_FUNCTIONS.register("seal_update_packet_follows_new_kind_and_config", () -> SealBlockGameTests::sealUpdatePacketFollowsNewKindAndConfig);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UPDATE_PACKET_CLEARS_WHEN_EMPTIED =
+            TEST_FUNCTIONS.register("seal_update_packet_clears_when_emptied", () -> SealBlockGameTests::sealUpdatePacketClearsWhenEmptied);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_REFRESH_SENDS_ONLY_DISPLAY_CHANGES =
+            TEST_FUNCTIONS.register("seal_refresh_sends_only_display_changes", () -> SealBlockGameTests::sealRefreshSendsOnlyDisplayChanges);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_EDITS_WRITE_THE_ITEM =
+            TEST_FUNCTIONS.register("seal_held_edits_write_the_item", () -> SealSettingsGameTests::sealHeldEditsWriteTheItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_CONFIG_CARRIED_ONTO_PLACEMENT =
+            TEST_FUNCTIONS.register("seal_held_config_carried_onto_placement", () -> SealSettingsGameTests::sealHeldConfigCarriedOntoPlacement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_DEFAULT_STACKS_AGAIN =
+            TEST_FUNCTIONS.register("seal_held_default_stacks_again", () -> SealSettingsGameTests::sealHeldDefaultStacksAgain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_OPEN_DATA_ROUND_TRIPS =
+        TEST_FUNCTIONS.register("seal_open_data_round_trips", () -> SealSettingsGameTests::sealOpenDataRoundTrips);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_CLOSES_WHEN_STACK_IS_GONE =
+            TEST_FUNCTIONS.register("seal_held_closes_when_stack_is_gone", () -> SealSettingsGameTests::sealHeldClosesWhenStackIsGone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SLOT_IS_LOCKED =
+            TEST_FUNCTIONS.register("seal_held_slot_is_locked", () -> SealSettingsGameTests::sealHeldSlotIsLocked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_OFFHAND_SWAP_IS_REFUSED =
+            TEST_FUNCTIONS.register("seal_held_offhand_swap_is_refused", () -> SealSettingsGameTests::sealHeldOffhandSwapIsRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_PLAIN_USE_IS_PASSED =
+            TEST_FUNCTIONS.register("seal_held_plain_use_is_passed", () -> SealSettingsGameTests::sealHeldPlainUseIsPassed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_MENU_SHOWS_ITS_OWN_CONFIG =
+            TEST_FUNCTIONS.register("seal_held_menu_shows_its_own_config", () -> SealSettingsGameTests::sealHeldMenuShowsItsOwnConfig);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_ON_PLACED_MAY_OPEN_SETTINGS =
+            TEST_FUNCTIONS.register("seal_sneak_on_placed_may_open_settings", () -> SealClickGameTests::sneakOnPlacedSealMayOpenSettings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_DENIED_BY_PROTECTION_OPENS_NOTHING =
+            TEST_FUNCTIONS.register("seal_sneak_denied_by_protection_opens_nothing", () -> SealClickGameTests::sneakDeniedByProtectionOpensNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_OFFHAND_OPENS_SETTINGS =
+            TEST_FUNCTIONS.register("seal_sneak_offhand_opens_settings", () -> SealClickGameTests::sneakWithOffhandItemOpensSettings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_OFFHAND_DENIED_OPENS_NOTHING =
+            TEST_FUNCTIONS.register("seal_sneak_offhand_denied_opens_nothing", () -> SealClickGameTests::sneakWithOffhandItemDeniedOpensNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SNEAK_MAIN_HAND_ITEM_IS_UNAFFECTED =
+            TEST_FUNCTIONS.register("seal_sneak_main_hand_item_is_unaffected", () -> SealClickGameTests::sneakWithMainHandItemIsUnaffected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PLAIN_CLICK_OFFHAND_OPENS_CHEST =
+            TEST_FUNCTIONS.register("seal_plain_click_offhand_opens_chest", () -> SealClickGameTests::plainClickWithOffhandItemStillOpensChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONFIG_CODEC_ROUND_TRIP =
+            TEST_FUNCTIONS.register("seal_config_codec_round_trip", () -> SealBlockGameTests::sealConfigCodecRoundTrip);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_EDITS_APPLY_ON_SERVER =
+            TEST_FUNCTIONS.register("seal_menu_edits_apply_on_server", () -> SealSettingsGameTests::sealMenuEditsApplyOnServer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REJECTS_INVALID_EDITS =
+            TEST_FUNCTIONS.register("seal_menu_rejects_invalid_edits", () -> SealSettingsGameTests::sealMenuRejectsInvalidEdits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REJECTS_INVALID_ATTRIBUTE_EDITS =
+            TEST_FUNCTIONS.register("seal_menu_rejects_invalid_attribute_edits", () -> SealSettingsGameTests::sealMenuRejectsInvalidAttributeEdits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ATTRIBUTE_SEAL_HAS_NO_BADGE =
+            TEST_FUNCTIONS.register("seal_attribute_seal_has_no_badge", () -> SealBlockGameTests::sealAttributeSealHasNoBadge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ATTRIBUTE_SORTED_ACCEPTS_MATCHING_RULES =
+            TEST_FUNCTIONS.register("seal_attribute_sorted_accepts_matching_rules", () -> SealGameTests::sealAttributeSortedAcceptsMatchingRules);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONVERSIONS_SWAP_KIND_WITH_FRESH_SEAL =
+            TEST_FUNCTIONS.register("seal_conversions_swap_kind_with_fresh_seal", () -> SealConversionGameTests::sealConversionsSwapKindWithFreshSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REFUSES_FAR_PLAYER =
+            TEST_FUNCTIONS.register("seal_menu_refuses_far_player", () -> SealSettingsGameTests::sealMenuRefusesFarPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ATTRIBUTE_RULES_ARE_THE_LIBRARYS_OWN =
+            TEST_FUNCTIONS.register("seal_menu_attribute_rules_are_the_librarys_own", () -> SealSettingsGameTests::sealMenuAttributeRulesAreTheLibrarysOwn);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_ENTRY_LIMIT_IS_EIGHTEEN =
+            TEST_FUNCTIONS.register("seal_menu_entry_limit_is_eighteen", () -> SealSettingsGameTests::sealMenuEntryLimitIsEighteen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_RULE_LIMIT_IS_SIXTEEN =
+            TEST_FUNCTIONS.register("seal_menu_rule_limit_is_sixteen", () -> SealSettingsGameTests::sealMenuRuleLimitIsSixteen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_PICK_IS_ACCEPTED_WHEN_IT_PASSES =
+            TEST_FUNCTIONS.register("seal_display_pick_is_accepted_when_it_passes", () -> SealDisplayGameTests::sealDisplayPickIsAcceptedWhenItPasses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_PICK_IS_REJECTED_WHEN_IT_FAILS =
+            TEST_FUNCTIONS.register("seal_display_pick_is_rejected_when_it_fails", () -> SealDisplayGameTests::sealDisplayPickIsRejectedWhenItFails);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_PICK_NEEDS_RULES =
+            TEST_FUNCTIONS.register("seal_display_pick_needs_rules", () -> SealDisplayGameTests::sealDisplayPickNeedsRules);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_IS_INDEPENDENT_OF_REFERENCE =
+            TEST_FUNCTIONS.register("seal_display_is_independent_of_reference", () -> SealDisplayGameTests::sealDisplayIsIndependentOfReference);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_FALLS_BACK_AFTER_RULE_CHANGE =
+            TEST_FUNCTIONS.register("seal_display_falls_back_after_rule_change", () -> SealDisplayGameTests::sealDisplayFallsBackAfterRuleChange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CLEAR_RULES_REMOVES_EVERY_RULE =
+            TEST_FUNCTIONS.register("seal_clear_rules_removes_every_rule", () -> SealDisplayGameTests::sealClearRulesRemovesEveryRule);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_PAYLOAD_CARRIES_ONLY_THE_PICK =
+            TEST_FUNCTIONS.register("seal_display_payload_carries_only_the_pick", () -> SealDisplayGameTests::sealDisplayPayloadCarriesOnlyThePick);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FRESH_STACKS_STACK =
+            TEST_FUNCTIONS.register("seal_fresh_stacks_stack", () -> SealDisplayGameTests::sealFreshStacksStack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_DISPLAY_MATCHING_COST =
+            TEST_FUNCTIONS.register("seal_display_matching_cost", () -> SealDisplayGameTests::sealDisplayMatchingCost);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_KEPT_SCROLLING_KEEPS_ITS_PLACE =
+        TEST_FUNCTIONS.register("seal_kept_scrolling_keeps_its_place", () -> SealScrollGameTests::keptScrollingWidgetKeepsItsPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEM_GRID_KEEPS_ITS_SCROLL =
+        TEST_FUNCTIONS.register("seal_item_grid_keeps_its_scroll", () -> SealScrollGameTests::itemGridKeepsItsScrollWhenItsEntriesChange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEM_GRID_PICKS_ON_DISPATCH =
+        TEST_FUNCTIONS.register("seal_item_grid_picks_on_dispatch", () -> SealScrollGameTests::itemGridPicksWhenTheScreenDispatchesTheClick);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_GRASS_OPENS_SETTINGS =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_grass_opens_settings", () -> SealHeldClickGameTests::sealHeldSneakOnGrassOpensSettings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_CONTAINER_SIDE_PLACES_SEAL =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_container_side_places_seal", () -> SealHeldClickGameTests::sealHeldSneakOnContainerSidePlacesSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_CONTAINER_TOP_DOES_NOT_OPEN =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_container_top_does_not_open", () -> SealHeldClickGameTests::sealHeldSneakOnContainerTopDoesNotOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_OCCUPIED_CONTAINER_SIDE_DOES_NOT_OPEN =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_occupied_container_side_does_not_open",
+                    () -> SealHeldClickGameTests::sealHeldSneakOnOccupiedContainerSideDoesNotOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_NOT_SNEAKING_ON_GRASS_DOES_NOT_OPEN =
+            TEST_FUNCTIONS.register("seal_held_not_sneaking_on_grass_does_not_open", () -> SealHeldClickGameTests::sealHeldNotSneakingOnGrassDoesNotOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_SNEAK_ON_PLACED_SEAL_IS_UNCHANGED =
+            TEST_FUNCTIONS.register("seal_held_sneak_on_placed_seal_is_unchanged", () -> SealHeldClickGameTests::sealHeldSneakOnPlacedSealIsUnchanged);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_OUTCOMES_ON_BLOCKS =
+            TEST_FUNCTIONS.register("seal_stylus_never_opens_settings", () -> SealClickGameTests::stylusNeverOpensSettings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FORWARDED_CLICK_REACHES_CONTAINER =
+            TEST_FUNCTIONS.register("seal_forwarded_click_reaches_container", () -> SealClickGameTests::forwardedClickReachesTheContainerBehindTheSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PROTECTION_AT_CONTAINER_STOPS_CLICK =
+            TEST_FUNCTIONS.register("seal_protection_at_container_stops_click", () -> SealClickGameTests::protectionAtTheContainerStopsForwardedClick);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_UNPROTECTED_CLICK_OPENS_CHEST =
+            TEST_FUNCTIONS.register("seal_unprotected_click_opens_chest", () -> SealClickGameTests::unprotectedForwardedClickOpensTheChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONTENT_HAS_EQUAL_PADDING =
+            TEST_FUNCTIONS.register("seal_content_has_equal_padding", () -> SealLayoutGameTests::sealContentHasEqualPadding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SCREEN_FITS_THE_SMALLEST_GUI =
+            TEST_FUNCTIONS.register("seal_screen_fits_the_smallest_gui", () -> SealLayoutGameTests::sealScreenFitsTheSmallestGui);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_PAGES_FIT_AND_DO_NOT_OVERLAP =
+            TEST_FUNCTIONS.register("seal_pages_fit_and_do_not_overlap", () -> SealLayoutGameTests::sealPagesFitAndDoNotOverlap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TITLES_STOP_BEFORE_THEIR_BUTTONS =
+            TEST_FUNCTIONS.register("seal_titles_stop_before_their_buttons", () -> SealLayoutGameTests::sealTitlesStopBeforeTheirButtons);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BOXES_KEEP_PADDING =
+            TEST_FUNCTIONS.register("seal_boxes_keep_padding", () -> SealLayoutGameTests::sealBoxesKeepPadding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SWING_REACHES_MOCK_PLAYER_IN_RANGE =
+            TEST_FUNCTIONS.register("golem_swing_reaches_mock_player_in_range", () -> GolemAnimationGameTests::golemSwingReachesMockPlayerInRange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_FONT_WIDTHS_MATCH_THE_DEFAULT_FONT =
+            TEST_FUNCTIONS.register("seal_font_widths_match_the_default_font", () -> SealFontGameTests::sealFontWidthsMatchTheDefaultFont);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_HELD_DISPLAY_WORDING_SAYS_ONCE_PLACED =
+            TEST_FUNCTIONS.register("seal_held_display_wording_says_once_placed", () -> SealFontGameTests::sealHeldDisplayWordingSaysOnceTheSealIsPlaced);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_LABELS_FIT_THEIR_BOXES_IN_ENGLISH =
+            TEST_FUNCTIONS.register("seal_labels_fit_their_boxes_in_english", () -> SealFontGameTests::sealLabelsFitTheirBoxesInEnglish);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ITEMS_COLUMN_IS_CENTRED_AND_STACKED =
+            TEST_FUNCTIONS.register("seal_items_column_is_centred_and_stacked", () -> SealLayoutGameTests::sealItemsColumnIsCentredAndStacked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ATTRIBUTE_COLUMNS_FIT_THEIR_BUTTONS =
+            TEST_FUNCTIONS.register("seal_attribute_columns_fit_their_buttons", () -> SealLayoutGameTests::sealAttributeColumnsFitTheirButtons);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COLUMNS_ARE_BALANCED_AND_READABLE =
+            TEST_FUNCTIONS.register("seal_columns_are_balanced_and_readable", () -> SealLayoutGameTests::sealColumnsAreBalancedAndReadable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_REFERENCE_PANEL_FITS =
+            TEST_FUNCTIONS.register("seal_reference_panel_fits", () -> SealLayoutGameTests::sealReferencePanelFits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_GRIDS_FILL_THEIR_PAGE =
+            TEST_FUNCTIONS.register("seal_grids_fill_their_page", () -> SealLayoutGameTests::sealGridsFillTheirPage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CHOOSER_PAGE_FITS =
+            TEST_FUNCTIONS.register("seal_chooser_page_fits", () -> SealLayoutGameTests::sealChooserPageFits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_BUTTONS_FIT_THEIR_BOXES =
+            TEST_FUNCTIONS.register("seal_buttons_fit_their_boxes", () -> SealLayoutGameTests::sealButtonsFitTheirBoxes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAB_ICONS_OF_ANY_KIND_CENTRE_ALIKE =
+        TEST_FUNCTIONS.register("tab_icons_of_any_kind_centre_alike", () -> SealLayoutGameTests::tabIconsOfAnyKindCentreAlike);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SPRITES_ARE_REGISTERED_AND_EXIST =
+            TEST_FUNCTIONS.register("seal_sprites_are_registered_and_exist", () -> SealLayoutGameTests::sealSpritesAreRegisteredAndExist);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COFFER_IS_FORWARD_TARGET =
+            TEST_FUNCTIONS.register("seal_coffer_is_forward_target", () -> SealClickGameTests::cofferBehindSealIsTheForwardTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_TOOLTIP_SHOWS_CONFIGURATION =
+            TEST_FUNCTIONS.register("seal_tooltip_shows_configuration", () -> SealSettingsGameTests::sealTooltipShowsConfiguration);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER =
+            TEST_FUNCTIONS.register("seal_stylus_with_golem_acts_on_container", () -> SealSettingsGameTests::stylusOnSealWithGolemActsOnContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING =
+            TEST_FUNCTIONS.register("seal_stylus_redirect_denied_links_nothing", () -> SealSettingsGameTests::stylusRedirectDeniedByProtectionLinksNothing);
+
+    // --- Storage ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SORTS_INTO_SORTED_CONTAINER =
+            TEST_FUNCTIONS.register("storage_sorts_into_sorted_container", () -> StorageGameTests::storageSortsIntoSortedContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_TIERS_HAVE_THEIR_SLOTS_AND_ITEM_HANDLER =
+            TEST_FUNCTIONS.register("coffer_tiers_have_their_slots_and_item_handler", () -> CofferGameTests::cofferTiersHaveTheirSlotsAndItemHandler);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_LAYOUT_FITS_EVERY_TIER =
+            TEST_FUNCTIONS.register("coffer_layout_fits_every_tier", () -> CofferGameTests::cofferLayoutFitsEveryTier);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_DROPS_CONTENTS_ONCE_ON_BREAK =
+            TEST_FUNCTIONS.register("coffer_drops_contents_once_on_break", () -> CofferGameTests::cofferDropsContentsOnceOnBreak);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_OPENS_FOR_PLAYER_AND_CLOSES =
+            TEST_FUNCTIONS.register("coffer_opens_for_player_and_closes", () -> CofferGameTests::cofferOpensForPlayerAndCloses);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_OPENS_WITH_SOLID_BLOCK_ABOVE_AND_IN_FRONT =
+            TEST_FUNCTIONS.register("coffer_opens_with_solid_block_above_and_in_front", () -> CofferGameTests::cofferOpensWithSolidBlockAboveAndInFront);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_OPEN_WITH_GOLEM_RECHECKS_STALE_OPENERS =
+            TEST_FUNCTIONS.register("coffer_open_with_golem_rechecks_stale_openers", () -> CofferGameTests::cofferOpenWithGolemRechecksStaleOpeners);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_COMPARATOR_READS_FULLNESS =
+            TEST_FUNCTIONS.register("coffer_comparator_reads_fullness", () -> CofferGameTests::cofferComparatorReadsFullness);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEIGHBOURING_COFFERS_STAY_SEPARATE =
+            TEST_FUNCTIONS.register("neighbouring_coffers_stay_separate", () -> CofferGameTests::neighbouringCoffersStaySeparate);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_MENU_SHIFT_CLICK_KEEPS_EVERY_STACK =
+            TEST_FUNCTIONS.register("coffer_menu_shift_click_keeps_every_stack", () -> CofferGameTests::cofferMenuShiftClickKeepsEveryStack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SORTS_INTO_COFFER =
+            TEST_FUNCTIONS.register("golem_sorts_into_coffer", () -> CofferGameTests::golemSortsIntoCoffer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_RECIPES_HAVE_THEIR_CHAINS =
+            TEST_FUNCTIONS.register("coffer_recipes_have_their_chains", () -> CofferGameTests::cofferRecipesHaveTheirChains);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PITCH_LINED_COFFER_FROM_GRAVEL_THROUGH_STEEPING_JAR =
+            TEST_FUNCTIONS.register("pitch_lined_coffer_from_gravel_through_steeping_jar", () -> CofferGameTests::pitchLinedCofferFromGravelThroughSteepingJar);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOAM_FROM_DIRT_IN_WABET_BASIN =
+            TEST_FUNCTIONS.register("loam_from_dirt_in_wabet_basin", () -> CofferGameTests::loamFromDirtInWabetBasin);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BITUMEN_FROM_FLINT_IN_STEEPING_JAR =
+            TEST_FUNCTIONS.register("bitumen_from_flint_in_steeping_jar", () -> CofferGameTests::bitumenFromFlintInSteepingJar);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZE_FROM_FEATHER_IN_WABET_BASIN =
+            TEST_FUNCTIONS.register("glaze_from_feather_in_wabet_basin", () -> CofferGameTests::glazeFromFeatherInWabetBasin);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEMA_TABLE_JOINS_LOAM_BITUMEN_GLAZE_IN_ORDER =
+            TEST_FUNCTIONS.register("sema_table_joins_loam_bitumen_glaze_in_order", () -> CofferGameTests::semaTableJoinsLoamBitumenGlazeInOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_COFFER_FROM_LOAM_BITUMEN_GLAZE =
+            TEST_FUNCTIONS.register("glazed_coffer_from_loam_bitumen_glaze", () -> CofferGameTests::glazedCofferFromLoamBitumenGlaze);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_KEEPS_ITS_NAME_ON_PLACE_AND_BREAK =
+            TEST_FUNCTIONS.register("coffer_keeps_its_name_on_place_and_break", () -> CofferGameTests::cofferKeepsItsNameOnPlaceAndBreak);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COFFER_FRONT_FACES_PLACING_PLAYER =
+            TEST_FUNCTIONS.register("coffer_front_faces_placing_player", () -> CofferGameTests::cofferFrontFacesPlacingPlayer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PITCH_LINED_COFFER_KEEPS_NAME_WHEN_IMBUED =
+            TEST_FUNCTIONS.register("pitch_lined_coffer_keeps_name_when_imbued", () -> CofferGameTests::pitchLinedCofferKeepsNameWhenImbued);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SORTS_MIXED_ITEMS_INTO_COFFERS_OF_THEIR_TIER =
+            TEST_FUNCTIONS.register("golem_sorts_mixed_items_into_coffers_of_their_tier", () -> CofferGameTests::golemSortsMixedItemsIntoCoffersOfTheirTier);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_COFFER_FROM_REAL_OPERATIONS =
+            TEST_FUNCTIONS.register("glazed_coffer_from_real_operations", () -> CofferGameTests::glazedCofferFromRealOperations);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_LEAVES_UNMATCHED_ITEMS =
+            TEST_FUNCTIONS.register("storage_leaves_unmatched_items", () -> StorageGameTests::storageLeavesUnmatchedItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_EMPTY_SORTED_TAKES_NOTHING =
+            TEST_FUNCTIONS.register("storage_empty_sorted_takes_nothing", () -> StorageGameTests::storageEmptySortedTakesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_FULL_SORTED_LEAVES_ITEMS =
+            TEST_FUNCTIONS.register("storage_full_sorted_leaves_items", () -> StorageGameTests::storageFullSortedLeavesItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_DOUBLE_CHEST_HALVES_STAY_ONE_CONTAINER =
+            TEST_FUNCTIONS.register("storage_double_chest_halves_stay_one_container", () -> StorageGameTests::storageDoubleChestHalvesStayOneContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_DOUBLE_CHEST_BOTH_HALVES_LINKED_DOES_NOT_LOOP =
+            TEST_FUNCTIONS.register("storage_double_chest_both_halves_linked_does_not_loop", () -> StorageGameTests::storageDoubleChestBothHalvesLinkedDoesNotLoop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_TWO_GOLEMS_KEEP_EVERY_ITEM =
+            TEST_FUNCTIONS.register("storage_two_golems_keep_every_item", () -> StorageGameTests::storageTwoGolemsKeepEveryItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_RETURNS_UNSORTED_CARRY_TO_CATCH_ALL =
+            TEST_FUNCTIONS.register("storage_returns_unsorted_carry_to_catch_all", () -> StorageGameTests::storageReturnsUnsortedCarryToCatchAll);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_CONTROL =
+            TEST_FUNCTIONS.register("farming_restock_control", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.CONTROL));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_BETWEEN_SOLIDS =
+            TEST_FUNCTIONS.register("farming_restock_between_solids", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.BETWEEN_SOLIDS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_WALL_FRONT =
+            TEST_FUNCTIONS.register("farming_restock_wall_front", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.WALL_FRONT));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("farming_restock_wall_bottom", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.WALL_BOTTOM));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("farming_restock_wall_middle", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.WALL_MIDDLE));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_RESTOCK_WALL_TOP =
+            TEST_FUNCTIONS.register("farming_restock_wall_top", () -> h -> WorkReachGameTests.farmingRestocksFrom(h, WorkReachGameTests.Layout.WALL_TOP));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_CONTROL =
+            TEST_FUNCTIONS.register("farming_deposit_control", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.CONTROL));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_BETWEEN_SOLIDS =
+            TEST_FUNCTIONS.register("farming_deposit_between_solids", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.BETWEEN_SOLIDS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_WALL_FRONT =
+            TEST_FUNCTIONS.register("farming_deposit_wall_front", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.WALL_FRONT));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("farming_deposit_wall_bottom", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.WALL_BOTTOM));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("farming_deposit_wall_middle", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.WALL_MIDDLE));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_FARMING_DEPOSIT_WALL_TOP =
+            TEST_FUNCTIONS.register("farming_deposit_wall_top", () -> h -> WorkReachGameTests.farmingDepositsInto(h, WorkReachGameTests.Layout.WALL_TOP));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_CONTROL =
+            TEST_FUNCTIONS.register("lumberjack_restock_control", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.CONTROL));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_BETWEEN_SOLIDS =
+            TEST_FUNCTIONS.register("lumberjack_restock_between_solids", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.BETWEEN_SOLIDS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_WALL_FRONT =
+            TEST_FUNCTIONS.register("lumberjack_restock_wall_front", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.WALL_FRONT));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("lumberjack_restock_wall_bottom", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.WALL_BOTTOM));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("lumberjack_restock_wall_middle", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.WALL_MIDDLE));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_RESTOCK_WALL_TOP =
+            TEST_FUNCTIONS.register("lumberjack_restock_wall_top", () -> h -> WorkReachGameTests.lumberjackRestocksFrom(h, WorkReachGameTests.Layout.WALL_TOP));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_CONTROL =
+            TEST_FUNCTIONS.register("lumberjack_deposit_control", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.CONTROL));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_BETWEEN_SOLIDS =
+            TEST_FUNCTIONS.register("lumberjack_deposit_between_solids", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.BETWEEN_SOLIDS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_WALL_FRONT =
+            TEST_FUNCTIONS.register("lumberjack_deposit_wall_front", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.WALL_FRONT));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("lumberjack_deposit_wall_bottom", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.WALL_BOTTOM));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("lumberjack_deposit_wall_middle", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.WALL_MIDDLE));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REACH_LUMBERJACK_DEPOSIT_WALL_TOP =
+            TEST_FUNCTIONS.register("lumberjack_deposit_wall_top", () -> h -> WorkReachGameTests.lumberjackDepositsInto(h, WorkReachGameTests.Layout.WALL_TOP));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_MIXED_INTAKE_SORTS_EVERY_KIND =
+            TEST_FUNCTIONS.register("storage_mixed_intake_sorts_every_kind", () -> StorageCombinedGameTests::mixedIntakeSortsIntoEveryKind);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_TWO_GOLEMS_SHARE_INTAKE =
+            TEST_FUNCTIONS.register("storage_two_golems_share_intake", () -> StorageCombinedGameTests::twoGolemsShareIntake);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_MISPLACED_STAYS_WITH_ONLY_INTAKE =
+            TEST_FUNCTIONS.register("storage_misplaced_stays_with_only_intake", () -> StorageCombinedGameTests::misplacedStaysWhenOnlyIntakeIsAlternative);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SEALED_COFFER_WALL_THREE_HIGH =
+            TEST_FUNCTIONS.register("storage_sealed_coffer_wall_three_high", () -> StorageCombinedGameTests::sealedCofferWallThreeHigh);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_SORTS_INTO_SORTED_HOME =
+            TEST_FUNCTIONS.register("storage_intake_sorts_into_sorted_home", () -> StorageGameTests::storageIntakeSortsIntoSortedHome);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_FALLS_BACK_TO_CATCH_ALL =
+            TEST_FUNCTIONS.register("storage_intake_falls_back_to_catch_all", () -> StorageGameTests::storageIntakeFallsBackToCatchAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_STAYS_WITHOUT_DESTINATION =
+            TEST_FUNCTIONS.register("storage_intake_stays_without_destination", () -> StorageGameTests::storageIntakeStaysWithoutDestination);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_NEVER_RETURNS_CARRY_TO_INTAKE =
+            TEST_FUNCTIONS.register("storage_never_returns_carry_to_intake", () -> StorageGameTests::storageNeverReturnsCarryToIntake);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_WALK_WORK_SPEED =
+            TEST_FUNCTIONS.register("haul_walk_thirty_two_work_speed", () -> HaulGameTests::walkThirtyTwoBlocksAtWorkSpeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_WALK_FULL_SPEED =
+            TEST_FUNCTIONS.register("haul_walk_thirty_two_full_speed", () -> HaulGameTests::walkThirtyTwoBlocksAtFullSpeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_WALK_MID_SPEED =
+            TEST_FUNCTIONS.register("haul_walk_thirty_two_mid_speed", () -> HaulGameTests::walkThirtyTwoBlocksAtMidSpeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_OPEN =
+            TEST_FUNCTIONS.register("haul_thirty_two_open", () -> HaulGameTests::haulThirtyTwoBlocksOpen);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_AROUND_WALL =
+            TEST_FUNCTIONS.register("haul_thirty_two_around_wall", () -> HaulGameTests::haulThirtyTwoBlocksAroundWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_CHEST_WALL_BOTTOM =
+            TEST_FUNCTIONS.register("haul_chest_wall_bottom_row", () -> HaulGameTests::haulToBottomRowOfChestWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_CHEST_WALL_MIDDLE =
+            TEST_FUNCTIONS.register("haul_chest_wall_middle_row", () -> HaulGameTests::haulToMiddleRowOfChestWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_CHEST_WALL_TOP =
+            TEST_FUNCTIONS.register("haul_chest_wall_top_row", () -> HaulGameTests::haulToTopRowOfChestWall);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_PAST_LOTUS_VASE_RIM =
+            TEST_FUNCTIONS.register("haul_past_lotus_vase_rim", () -> HaulGameTests::pathAroundLotusVaseRim);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_PATH_THROUGH_LOW_BLOCKS =
+            TEST_FUNCTIONS.register("haul_path_through_low_blocks", () -> HaulGameTests::pathThroughLowBlocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_UNREACHABLE_INTAKE_REPORTED =
+            TEST_FUNCTIONS.register("haul_unreachable_intake_reported", () -> HaulGameTests::reportsUnreachableIntakeThatHoldsItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_EMPTY_UNREACHABLE_INTAKE_NOT_REPORTED =
+            TEST_FUNCTIONS.register("haul_empty_unreachable_intake_not_reported", () -> HaulGameTests::emptyUnreachableIntakeIsNotReported);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_STANDS_ON_FREE_SIDE =
+            TEST_FUNCTIONS.register("haul_stands_on_free_side", () -> HaulGameTests::standsBesideContainerOnFreeSide);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAUL_STANDS_NOT_ON_LADDER =
+            TEST_FUNCTIONS.register("haul_stands_not_on_ladder", () -> HaulGameTests::standsBesideContainerNotOnLadder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PATHING_TALL_BLOCKS_NOT_PATHABLE =
+            TEST_FUNCTIONS.register("pathing_tall_blocks_not_pathable", () -> PathingGameTests::tallModBlocksAreNotPathable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PATHING_VANILLA_MOB_AROUND_LOTUS_VASE =
+            TEST_FUNCTIONS.register("pathing_vanilla_mob_around_lotus_vase", () -> PathingGameTests::vanillaMobPathsAroundLotusVase);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_ERASE_REFUSED_WITHOUT_WORK_AREA =
+            TEST_FUNCTIONS.register("storage_erase_refused_without_work_area", () -> StorageGameTests::storageEraseRefusedWithoutWorkArea);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_INTAKE_RETURNS_CARRY_ONCE =
+            TEST_FUNCTIONS.register("storage_intake_returns_carry_once_without_looping", () -> StorageGameTests::storageIntakeReturnsCarryOnceWithoutLooping);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_REPORTS_NO_STORAGE =
+            TEST_FUNCTIONS.register("storage_reports_no_storage", () -> StorageGameTests::storageReportsNoStorage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL =
+            TEST_FUNCTIONS.register("storage_carries_across_axiom_removal", () -> StorageGameTests::storageCarriesAcrossAxiomRemoval);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_DEATH_DROPS_EXTRA_STACKS =
+            TEST_FUNCTIONS.register("storage_death_drops_extra_stacks", () -> StorageGameTests::storageDeathDropsExtraStacks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SAP_WIDENS_CARRY_WITHOUT_DUPLICATING =
+            TEST_FUNCTIONS.register("storage_sap_widens_carry_without_duplicating", () -> StorageGameTests::storageSapWidensCarryWithoutDuplicating);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_SAVE_LOAD_KEEPS_EXTRA_STACKS =
+            TEST_FUNCTIONS.register("storage_save_load_keeps_extra_stacks", () -> StorageGameTests::storageSaveLoadKeepsExtraStacks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_STYLUS_CYCLES_STORAGE_ROLES =
+            TEST_FUNCTIONS.register("storage_stylus_cycles_storage_roles", () -> StorageGameTests::storageStylusCyclesStorageRoles);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_AXIOM_RECIPE_CHAIN =
+            TEST_FUNCTIONS.register("storage_axiom_recipe_chain", () -> StorageGameTests::storageAxiomRecipeChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_JOIN_STORES_LINKS_ON_BOTH =
+            TEST_FUNCTIONS.register("shared_join_stores_links_on_both", () -> SharedStorageGameTests::sharedJoinStoresLinksOnBoth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_EDIT_THROUGH_EITHER_MEMBER_APPLIES_TO_BOTH =
+            TEST_FUNCTIONS.register("shared_edit_through_either_member_applies_to_both", () -> SharedStorageGameTests::sharedEditThroughEitherMemberAppliesToBoth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_THIRD_GOLEM_JOINS_THROUGH_ANY_MEMBER =
+            TEST_FUNCTIONS.register("shared_third_golem_joins_through_any_member", () -> SharedStorageGameTests::sharedThirdGolemJoinsThroughAnyMember);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_DISCONNECT_KEEPS_A_COPY =
+            TEST_FUNCTIONS.register("shared_disconnect_keeps_a_copy", () -> SharedStorageGameTests::sharedDisconnectKeepsACopy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_MERGE_KEEPS_THE_SELECTED_MODES =
+            TEST_FUNCTIONS.register("shared_merge_keeps_the_selected_modes", () -> SharedStorageGameTests::sharedMergeKeepsTheSelectedModes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_REFUSES_GOLEM_WITHOUT_STORAGE =
+            TEST_FUNCTIONS.register("shared_refuses_golem_without_storage", () -> SharedStorageGameTests::sharedRefusesGolemWithoutStorage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_DEATH_OF_ONE_MEMBER_LEAVES_OTHERS =
+            TEST_FUNCTIONS.register("shared_death_of_one_member_leaves_others", () -> SharedStorageGameTests::sharedDeathOfOneMemberLeavesOthers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_PICK_UP_AND_PLACE_KEEPS_MEMBERSHIP =
+            TEST_FUNCTIONS.register("shared_pick_up_and_place_keeps_membership", () -> SharedStorageGameTests::sharedPickUpAndPlaceKeepsMembership);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_SAVE_LOAD_KEEPS_MEMBERSHIP =
+            TEST_FUNCTIONS.register("shared_save_load_keeps_membership", () -> SharedStorageGameTests::sharedSaveLoadKeepsMembership);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_AXIOM_REMOVAL_KEEPS_MEMBERSHIP =
+            TEST_FUNCTIONS.register("shared_axiom_removal_keeps_membership", () -> SharedStorageGameTests::sharedAxiomRemovalKeepsMembership);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_UNKNOWN_STORAGE_FALLS_BACK_TO_COPY =
+            TEST_FUNCTIONS.register("shared_unknown_storage_falls_back_to_copy", () -> SharedStorageGameTests::sharedUnknownStorageFallsBackToCopy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_TWO_MEMBERS_EMPTY_ONE_CATCH_ALL =
+            TEST_FUNCTIONS.register("shared_two_members_empty_one_catch_all", () -> SharedStorageGameTests::sharedTwoMembersEmptyOneCatchAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_IMPRINT_PASTE_DISCONNECTS =
+            TEST_FUNCTIONS.register("shared_imprint_paste_disconnects", () -> SharedStorageGameTests::sharedImprintPasteDisconnects);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_STYLUS_SNEAK_REMOVES_STORAGE_LINK =
+            TEST_FUNCTIONS.register("shared_stylus_sneak_removes_storage_link", () -> SharedStorageGameTests::sharedStylusSneakRemovesStorageLink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_MEMBER_COUNT_FOLLOWS_JOIN_LEAVE_DEATH_AND_PLACEMENT =
+            TEST_FUNCTIONS.register("shared_member_count_follows_join_leave_death_and_placement", () -> SharedStorageGameTests::sharedMemberCountFollowsJoinLeaveDeathAndPlacement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_EMPTY_STORAGE_IS_DELETED =
+            TEST_FUNCTIONS.register("shared_empty_storage_is_deleted", () -> SharedStorageGameTests::sharedEmptyStorageIsDeleted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_PLACED_AFTER_DELETE_FALLS_BACK_TO_COPY =
+            TEST_FUNCTIONS.register("shared_placed_after_delete_falls_back_to_copy", () -> SharedStorageGameTests::sharedPlacedAfterDeleteFallsBackToCopy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_MENU_DATA_UPDATES_AFTER_EDIT_THROUGH_OTHER_MEMBER =
+            TEST_FUNCTIONS.register("shared_menu_data_updates_after_edit_through_other_member", () -> SharedStorageGameTests::sharedMenuDataUpdatesAfterEditThroughOtherMember);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_LEAVE_BUTTON_ACTION =
+            TEST_FUNCTIONS.register("shared_leave_button_action", () -> SharedStorageGameTests::sharedLeaveButtonAction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_OTHER_DIMENSION_MEMBER_DOES_NOT_TOUCH_CONTAINERS =
+            TEST_FUNCTIONS.register("shared_other_dimension_member_does_not_touch_containers", () -> SharedStorageGameTests::sharedOtherDimensionMemberDoesNotTouchContainers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RESERVATION_OF_DEAD_GOLEM_EXPIRES =
+            TEST_FUNCTIONS.register("reservation_of_dead_golem_expires", () -> SharedStorageGameTests::reservationOfDeadGolemExpires);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_STORAGE_CODEC_ROUND_TRIP =
+            TEST_FUNCTIONS.register("shared_storage_codec_round_trip", () -> SharedStorageGameTests::sharedStorageCodecRoundTrip);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_STORAGE_CODEC_LOADS_OLD_FORMAT =
+            TEST_FUNCTIONS.register("shared_storage_codec_loads_old_format", () -> SharedStorageGameTests::sharedStorageCodecLoadsOldFormat);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_USER_CASE =
+            TEST_FUNCTIONS.register("storage_real_path_user_case", () -> StorageRealPathGameTests::storageRealPathUserCase);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_LINKS_DURING_COOLDOWN =
+            TEST_FUNCTIONS.register("storage_real_path_links_during_cooldown", () -> StorageRealPathGameTests::storageRealPathLinksDuringCooldown);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_FULL_CARRY =
+            TEST_FUNCTIONS.register("storage_real_path_full_carry", () -> StorageRealPathGameTests::storageRealPathFullCarry);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_RELOAD_AFTER_LINKS =
+            TEST_FUNCTIONS.register("storage_real_path_reload_after_links", () -> StorageRealPathGameTests::storageRealPathReloadAfterLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_RELOAD_BEFORE_LINKS =
+            TEST_FUNCTIONS.register("storage_real_path_reload_before_links", () -> StorageRealPathGameTests::storageRealPathReloadBeforeLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_FAR_CONTAINERS =
+            TEST_FUNCTIONS.register("storage_real_path_far_containers", () -> StorageRealPathGameTests::storageRealPathFarContainers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_ENCLOSED_CATCH_ALL =
+            TEST_FUNCTIONS.register("storage_real_path_enclosed_catch_all", () -> StorageRealPathGameTests::storageRealPathEnclosedCatchAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_NO_ANCHOR =
+            TEST_FUNCTIONS.register("storage_real_path_no_anchor", () -> StorageRealPathGameTests::storageRealPathNoAnchor);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_UNREACHABLE_MEMORY =
+            TEST_FUNCTIONS.register("storage_real_path_unreachable_memory", () -> StorageRealPathGameTests::storageRealPathUnreachableMemory);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_CLAY_COFFERS =
+            TEST_FUNCTIONS.register("storage_real_path_clay_coffers", () -> StorageRealPathGameTests::storageRealPathClayCoffers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REAL_PATH_STALE_LINK_DIMENSION =
+            TEST_FUNCTIONS.register("storage_real_path_stale_link_dimension", () -> StorageRealPathGameTests::storageRealPathStaleLinkDimension);
+
     // --- Lumberjack ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LUMBERJACK_FELLS_NATURAL_TREE =
@@ -1855,6 +2461,31 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         }
     }
 
+    private static void registerCofferTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, COFFER_TIERS_HAVE_THEIR_SLOTS_AND_ITEM_HANDLER, environment, structure, 40, 0);
+        registerTest(event, COFFER_LAYOUT_FITS_EVERY_TIER, environment, structure, 40, 0);
+        registerTest(event, COFFER_DROPS_CONTENTS_ONCE_ON_BREAK, environment, structure, 40, 0);
+        registerTest(event, COFFER_OPENS_FOR_PLAYER_AND_CLOSES, environment, structure, 40, 0);
+        registerTest(event, COFFER_OPENS_WITH_SOLID_BLOCK_ABOVE_AND_IN_FRONT, environment, structure, 40, 0);
+        registerTest(event, COFFER_OPEN_WITH_GOLEM_RECHECKS_STALE_OPENERS, environment, structure, 120, 0);
+        registerTest(event, COFFER_COMPARATOR_READS_FULLNESS, environment, structure, 40, 0);
+        registerTest(event, NEIGHBOURING_COFFERS_STAY_SEPARATE, environment, structure, 40, 0);
+        registerTest(event, COFFER_MENU_SHIFT_CLICK_KEEPS_EVERY_STACK, environment, structure, 40, 0);
+        registerTest(event, GOLEM_SORTS_INTO_COFFER, environment, structure, 800, 0);
+        registerTest(event, COFFER_RECIPES_HAVE_THEIR_CHAINS, environment, structure, 40, 0);
+        registerTest(event, PITCH_LINED_COFFER_FROM_GRAVEL_THROUGH_STEEPING_JAR, environment, structure, 800, 0);
+        registerTest(event, LOAM_FROM_DIRT_IN_WABET_BASIN, environment, structure, 600, 0);
+        registerTest(event, BITUMEN_FROM_FLINT_IN_STEEPING_JAR, environment, structure, 400, 0);
+        registerTest(event, GLAZE_FROM_FEATHER_IN_WABET_BASIN, environment, structure, 600, 0);
+        registerTest(event, SEMA_TABLE_JOINS_LOAM_BITUMEN_GLAZE_IN_ORDER, environment, structure, 400, 0);
+        registerTest(event, GLAZED_COFFER_FROM_LOAM_BITUMEN_GLAZE, environment, structure, 600, 0);
+        registerTest(event, COFFER_KEEPS_ITS_NAME_ON_PLACE_AND_BREAK, environment, structure, 40, 0);
+        registerTest(event, COFFER_FRONT_FACES_PLACING_PLAYER, environment, structure, 40, 0);
+        registerTest(event, PITCH_LINED_COFFER_KEEPS_NAME_WHEN_IMBUED, environment, structure, 600, 0);
+        registerTest(event, GOLEM_SORTS_MIXED_ITEMS_INTO_COFFERS_OF_THEIR_TIER, environment, structure, 800, 0);
+        registerTest(event, GLAZED_COFFER_FROM_REAL_OPERATIONS, environment, structure, 1600, 0);
+    }
+
     private static void registerDeskTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(PrincipiaMagica.loc("desk"));
         var structure = PrincipiaMagica.loc("golem_test");
@@ -2089,12 +2720,42 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerRemovalTests(event, environment, structure);
         registerFarmingTests(event, environment, structure);
         registerLumberjackTests(event, environment, structure);
+        registerStorageTests(event, environment, structure);
         registerLibationTests(event, environment, structure);
         registerAlchemyTests(event, environment, structure);
         registerImbuingTests(event, environment, structure);
         registerScarabTests(event, environment, structure);
         registerScribesBrushTests(event, environment, structure);
         registerRelicTests(event, environment, structure);
+        registerCofferTests(event, environment, structure);
+        registerHaulTests(event);
+    }
+
+    /**
+     * Hauling over 32 blocks, in the larger structure {@code haul_test}. The walks take about 200 to 400 ticks, so the limits are generous.
+     */
+    private static void registerHaulTests(RegisterGameTestsEvent event) {
+        // Its own environment, so the haul tests run in a batch of their own. Golems in the neighbouring test plots of the golem environment
+        // would otherwise run in the same batch and share the world's timing.
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("haul"));
+        var structure = PrincipiaMagica.loc("haul_test");
+        registerTest(event, GOLEM_SWING_REACHES_MOCK_PLAYER_IN_RANGE, environment, structure, 100, 0);
+        registerTest(event, HAUL_WALK_WORK_SPEED, environment, structure, 900, 0);
+        registerTest(event, HAUL_WALK_MID_SPEED, environment, structure, 900, 0);
+        registerTest(event, HAUL_WALK_FULL_SPEED, environment, structure, 900, 0);
+        registerTest(event, HAUL_OPEN, environment, structure, 3000, 0);
+        registerTest(event, HAUL_AROUND_WALL, environment, structure, 3000, 0);
+        registerTest(event, HAUL_CHEST_WALL_BOTTOM, environment, structure, 3000, 0);
+        registerTest(event, HAUL_CHEST_WALL_MIDDLE, environment, structure, 3000, 0);
+        registerTest(event, HAUL_CHEST_WALL_TOP, environment, structure, 3000, 0);
+        registerTest(event, HAUL_PAST_LOTUS_VASE_RIM, environment, structure, 3000, 0);
+        registerTest(event, HAUL_PATH_THROUGH_LOW_BLOCKS, environment, structure, 3000, 0);
+        registerTest(event, HAUL_UNREACHABLE_INTAKE_REPORTED, environment, structure, 3000, 0);
+        registerTest(event, HAUL_EMPTY_UNREACHABLE_INTAKE_NOT_REPORTED, environment, structure, 3000, 0);
+        registerTest(event, HAUL_STANDS_ON_FREE_SIDE, environment, structure, 3000, 0);
+        registerTest(event, HAUL_STANDS_NOT_ON_LADDER, environment, structure, 3000, 0);
+        registerTest(event, PATHING_TALL_BLOCKS_NOT_PATHABLE, environment, structure, 3000, 0);
+        registerTest(event, PATHING_VANILLA_MOB_AROUND_LOTUS_VASE, environment, structure, 3000, 0);
     }
 
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
@@ -2193,6 +2854,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     }
 
     private static void registerFarmingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, REACH_FARMING_RESTOCK_CONTROL, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_BETWEEN_SOLIDS, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_WALL_FRONT, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_WALL_BOTTOM, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_WALL_MIDDLE, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_RESTOCK_WALL_TOP, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_CONTROL, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_BETWEEN_SOLIDS, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_WALL_FRONT, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_WALL_BOTTOM, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_WALL_MIDDLE, environment, structure, 1000, 0);
+        registerTest(event, REACH_FARMING_DEPOSIT_WALL_TOP, environment, structure, 1000, 0);
         registerTest(event, FARMING_HARVEST_AND_REPLANT, environment, structure, 4800, 0);
         registerTest(event, STACKED_FARM_VOLUME_COVERS_EVERY_LAYER, environment, structure, 40, 0);
         registerTest(event, FARMING_DEPOSIT_FULL_INVENTORY, environment, structure, 800, 0);
@@ -2218,6 +2891,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     }
 
     private static void registerLumberjackTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_CONTROL, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_BETWEEN_SOLIDS, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_WALL_FRONT, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_WALL_BOTTOM, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_WALL_MIDDLE, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_RESTOCK_WALL_TOP, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_CONTROL, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_BETWEEN_SOLIDS, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_WALL_FRONT, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_WALL_BOTTOM, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_WALL_MIDDLE, environment, structure, 1000, 0);
+        registerTest(event, REACH_LUMBERJACK_DEPOSIT_WALL_TOP, environment, structure, 1000, 0);
         registerTest(event, LUMBERJACK_FELLS_NATURAL_TREE, environment, structure, 800, 0);
         registerTest(event, LUMBERJACK_AXE_BREAKING_STOPS_FELLING, environment, structure, 800, 0);
         registerTest(event, LUMBERJACK_FELLING_CHARGES_ONE_USE_PER_LOG, environment, structure, 800, 0);
@@ -2252,6 +2937,184 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LUMBERJACK_STALLED_SAPLING_STOPS_BONEMEAL, environment, structure, 1000, 0);
         registerTest(event, LUMBERJACK_CARVING_LEAF_DROPS_DO_NOT_STALL_FELLING, environment, structure, 800, 0);
         registerTest(event, LUMBERJACK_STRAY_ITEMS_DO_NOT_INTERRUPT_FELLING, environment, structure, 800, 0);
+    }
+
+    private static void registerStorageTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, STORAGE_SORTS_INTO_SORTED_CONTAINER, environment, structure, 600, 0);
+        registerTest(event, STORAGE_LEAVES_UNMATCHED_ITEMS, environment, structure, 600, 0);
+        registerTest(event, STORAGE_EMPTY_SORTED_TAKES_NOTHING, environment, structure, 300, 0);
+        registerTest(event, STORAGE_FULL_SORTED_LEAVES_ITEMS, environment, structure, 300, 0);
+        registerTest(event, STORAGE_DOUBLE_CHEST_HALVES_STAY_ONE_CONTAINER, environment, structure, 300, 0);
+        registerTest(event, STORAGE_DOUBLE_CHEST_BOTH_HALVES_LINKED_DOES_NOT_LOOP, environment, structure, 500, 0);
+        registerTest(event, STORAGE_TWO_GOLEMS_KEEP_EVERY_ITEM, environment, structure, 600, 0);
+        registerTest(event, STORAGE_RETURNS_UNSORTED_CARRY_TO_CATCH_ALL, environment, structure, 400, 0);
+        registerTest(event, SEAL_SORTED_ACCEPTS_MATCHING_WHEN_EMPTY, environment, structure, 600, 0);
+        registerTest(event, SEAL_SORTED_REJECTS_NON_MATCHING, environment, structure, 600, 0);
+        registerTest(event, SEAL_MISPLACED_MOVES_TO_CATCH_ALL, environment, structure, 600, 0);
+        registerTest(event, SEAL_MISPLACED_MOVES_TO_MATCHING_SEALED_HOME, environment, structure, 700, 0);
+        registerTest(event, SEAL_MISPLACED_STAYS_WITHOUT_DESTINATION, environment, structure, 600, 0);
+        registerTest(event, SEAL_DOUBLE_CHEST_HALVES_COMBINE_WITH_ANY, environment, structure, 700, 0);
+        registerTest(event, SEAL_TWO_MATCHING_SEALED_CONTAINERS_DO_NOT_LOOP, environment, structure, 800, 0);
+        registerTest(event, SEAL_UNCONFIGURED_DOES_NOT_FILTER, environment, structure, 600, 0);
+        registerTest(event, SEAL_CATCH_ALL_SEAL_IS_LABEL_ONLY, environment, structure, 600, 0);
+        registerTest(event, SEAL_POPS_OFF_WHEN_SUPPORT_LOSES_HANDLER, environment, structure, 100, 0);
+        registerTest(event, SEAL_BREAK_KEEPS_CONFIG_ON_ITEM, environment, structure, 100, 0);
+        registerTest(event, SEAL_DEFAULT_DROP_STACKS, environment, structure, 100, 0);
+        registerTest(event, SEAL_PLACEMENT_RESTORES_CONFIG, environment, structure, 100, 0);
+        registerTest(event, SEAL_CLICK_OPENS_SINGLE_CHEST, environment, structure, 100, 0);
+        registerTest(event, SEAL_CLICK_OPENS_DOUBLE_CHEST, environment, structure, 100, 0);
+        registerTest(event, SEAL_COMPONENT_OPTION_IS_RESPECTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_DENY_ADMITS_ONLY_UNLISTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_ITEMS_DENY_ADMITS_ONLY_LISTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_CHOOSER_MATCHING_FILLS_AND_ENDS, environment, structure, 100, 0);
+        registerTest(event, SEAL_CHOOSER_MESSAGE_FOLLOWS_THE_MATCHES, environment, structure, 100, 0);
+        registerTest(event, SEAL_CHOOSER_MESSAGE_IS_DRAWN_ALONE, environment, structure, 100, 0);
+        registerTest(event, SEAL_ICONS_ARE_FLAT_AND_FACE_OUT_ON_EVERY_FACING, environment, structure, 100, 0);
+        registerTest(event, SEAL_ICONS_FIT_THE_RECESS_WITH_AND_WITHOUT_MORE, environment, structure, 100, 0);
+        registerTest(event, SEAL_BLOCK_PICTURE_IS_THE_INVENTORY_PICTURE, environment, structure, 100, 0);
+        registerTest(event, SEAL_FLAT_ITEM_TEXTURE_TOP_LEFT_IS_TOP_LEFT, environment, structure, 100, 0);
+        registerTest(event, SEAL_ICON_DEPTH_STAYS_IN_THE_RECESS, environment, structure, 100, 0);
+        registerTest(event, SEAL_PHIAL_LAYERS_KEEP_THEIR_GAP_IN_THE_WORLD, environment, structure, 100, 0);
+        registerTest(event, SEAL_SHIFT_VIEW_IS_OFF_ONLY_INSIDE_ITS_SCOPE, environment, structure, 100, 0);
+        registerTest(event, SEAL_KEY_ROUTING_KEEPS_TYPING_IN_THE_SEARCH, environment, structure, 100, 0);
+        registerTest(event, SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS, environment, structure, 200, 0);
+        registerTest(event, SEAL_INVERTED_BADGE_FOLLOWS_DENY_MODE, environment, structure, 200, 0);
+        registerTest(event, SEAL_INVERTED_BADGE_NOT_FOR_EMPTY_OR_ATTRIBUTES, environment, structure, 200, 0);
+        registerTest(event, SEAL_MORE_AND_BADGE_CHANGE_IN_ONE_UPDATE, environment, structure, 200, 0);
+        registerTest(event, SEAL_BADGE_IS_SET_ON_UNCHANGED_DISPLAY, environment, structure, 200, 0);
+        registerTest(event, SEAL_DISPLAY_FOLLOWS_ENTRIES, environment, structure, 200, 0);
+        registerTest(event, SEAL_DISPLAY_FOLLOWS_CONTAINER_CHANGES, environment, structure, 300, 0);
+        registerTest(event, SEAL_UPDATE_TAG_CARRIES_ONLY_DISPLAY, environment, structure, 100, 0);
+        registerTest(event, SEAL_UPDATE_TAG_IS_NEVER_EMPTY, environment, structure, 100, 0);
+        registerTest(event, SEAL_UPDATE_PACKET_CARRIES_ONLY_DISPLAY, environment, structure, 100, 0);
+        registerTest(event, SEAL_UPDATE_PACKET_FOLLOWS_NEW_KIND_AND_CONFIG, environment, structure, 100, 0);
+        registerTest(event, SEAL_UPDATE_PACKET_CLEARS_WHEN_EMPTIED, environment, structure, 100, 0);
+        registerTest(event, SEAL_REFRESH_SENDS_ONLY_DISPLAY_CHANGES, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_EDITS_WRITE_THE_ITEM, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_CONFIG_CARRIED_ONTO_PLACEMENT, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_DEFAULT_STACKS_AGAIN, environment, structure, 100, 0);
+        registerTest(event, SEAL_OPEN_DATA_ROUND_TRIPS, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_CLOSES_WHEN_STACK_IS_GONE, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SLOT_IS_LOCKED, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_OFFHAND_SWAP_IS_REFUSED, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_PLAIN_USE_IS_PASSED, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_MENU_SHOWS_ITS_OWN_CONFIG, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_ON_PLACED_MAY_OPEN_SETTINGS, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_DENIED_BY_PROTECTION_OPENS_NOTHING, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_OFFHAND_OPENS_SETTINGS, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_OFFHAND_DENIED_OPENS_NOTHING, environment, structure, 100, 0);
+        registerTest(event, SEAL_SNEAK_MAIN_HAND_ITEM_IS_UNAFFECTED, environment, structure, 100, 0);
+        registerTest(event, SEAL_PLAIN_CLICK_OFFHAND_OPENS_CHEST, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_GRASS_OPENS_SETTINGS, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_CONTAINER_SIDE_PLACES_SEAL, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_CONTAINER_TOP_DOES_NOT_OPEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_OCCUPIED_CONTAINER_SIDE_DOES_NOT_OPEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_NOT_SNEAKING_ON_GRASS_DOES_NOT_OPEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_SNEAK_ON_PLACED_SEAL_IS_UNCHANGED, environment, structure, 100, 0);
+        registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_REJECTS_INVALID_ATTRIBUTE_EDITS, environment, structure, 100, 0);
+        registerTest(event, SEAL_ATTRIBUTE_SEAL_HAS_NO_BADGE, environment, structure, 100, 0);
+        registerTest(event, SEAL_ATTRIBUTE_SORTED_ACCEPTS_MATCHING_RULES, environment, structure, 600, 0);
+        registerTest(event, SEAL_CONVERSIONS_SWAP_KIND_WITH_FRESH_SEAL, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_REFUSES_FAR_PLAYER, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_ATTRIBUTE_RULES_ARE_THE_LIBRARYS_OWN, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_ENTRY_LIMIT_IS_EIGHTEEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_RULE_LIMIT_IS_SIXTEEN, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_PICK_IS_ACCEPTED_WHEN_IT_PASSES, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_PICK_IS_REJECTED_WHEN_IT_FAILS, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_PICK_NEEDS_RULES, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_IS_INDEPENDENT_OF_REFERENCE, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_FALLS_BACK_AFTER_RULE_CHANGE, environment, structure, 100, 0);
+        registerTest(event, SEAL_CLEAR_RULES_REMOVES_EVERY_RULE, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_PAYLOAD_CARRIES_ONLY_THE_PICK, environment, structure, 100, 0);
+        registerTest(event, SEAL_FRESH_STACKS_STACK, environment, structure, 100, 0);
+        registerTest(event, SEAL_DISPLAY_MATCHING_COST, environment, structure, 600, 0);
+        registerTest(event, SEAL_KEPT_SCROLLING_KEEPS_ITS_PLACE, environment, structure, 100, 0);
+        registerTest(event, SEAL_ITEM_GRID_KEEPS_ITS_SCROLL, environment, structure, 100, 0);
+        registerTest(event, SEAL_ITEM_GRID_PICKS_ON_DISPATCH, environment, structure, 100, 0);
+        registerTest(event, SEAL_STYLUS_OUTCOMES_ON_BLOCKS, environment, structure, 100, 0);
+        registerTest(event, SEAL_FORWARDED_CLICK_REACHES_CONTAINER, environment, structure, 100, 0);
+        registerTest(event, SEAL_PROTECTION_AT_CONTAINER_STOPS_CLICK, environment, structure, 100, 0);
+        registerTest(event, SEAL_UNPROTECTED_CLICK_OPENS_CHEST, environment, structure, 100, 0);
+        registerTest(event, SEAL_COFFER_IS_FORWARD_TARGET, environment, structure, 100, 0);
+        registerTest(event, SEAL_CONTENT_HAS_EQUAL_PADDING, environment, structure, 100, 0);
+        registerTest(event, SEAL_SCREEN_FITS_THE_SMALLEST_GUI, environment, structure, 100, 0);
+        registerTest(event, SEAL_PAGES_FIT_AND_DO_NOT_OVERLAP, environment, structure, 100, 0);
+        registerTest(event, SEAL_TITLES_STOP_BEFORE_THEIR_BUTTONS, environment, structure, 100, 0);
+        registerTest(event, SEAL_BOXES_KEEP_PADDING, environment, structure, 100, 0);
+        registerTest(event, SEAL_ITEMS_COLUMN_IS_CENTRED_AND_STACKED, environment, structure, 100, 0);
+        registerTest(event, SEAL_FONT_WIDTHS_MATCH_THE_DEFAULT_FONT, environment, structure, 100, 0);
+        registerTest(event, SEAL_HELD_DISPLAY_WORDING_SAYS_ONCE_PLACED, environment, structure, 100, 0);
+        registerTest(event, SEAL_LABELS_FIT_THEIR_BOXES_IN_ENGLISH, environment, structure, 100, 0);
+        registerTest(event, SEAL_ATTRIBUTE_COLUMNS_FIT_THEIR_BUTTONS, environment, structure, 100, 0);
+        registerTest(event, SEAL_COLUMNS_ARE_BALANCED_AND_READABLE, environment, structure, 100, 0);
+        registerTest(event, SEAL_REFERENCE_PANEL_FITS, environment, structure, 100, 0);
+        registerTest(event, SEAL_GRIDS_FILL_THEIR_PAGE, environment, structure, 100, 0);
+        registerTest(event, SEAL_CHOOSER_PAGE_FITS, environment, structure, 100, 0);
+        registerTest(event, SEAL_BUTTONS_FIT_THEIR_BOXES, environment, structure, 100, 0);
+        registerTest(event, TAB_ICONS_OF_ANY_KIND_CENTRE_ALIKE, environment, structure, 100, 0);
+        registerTest(event, SEAL_SPRITES_ARE_REGISTERED_AND_EXIST, environment, structure, 100, 0);
+        registerTest(event, SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER, environment, structure, 100, 0);
+        registerTest(event, SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING, environment, structure, 100, 0);
+        registerTest(event, SEAL_TOOLTIP_SHOWS_CONFIGURATION, environment, structure, 100, 0);
+        registerTest(event, STORAGE_INTAKE_SORTS_INTO_SORTED_HOME, environment, structure, 600, 0);
+        registerTest(event, STORAGE_MIXED_INTAKE_SORTS_EVERY_KIND, environment, structure, 1200, 0);
+        registerTest(event, STORAGE_TWO_GOLEMS_SHARE_INTAKE, environment, structure, 3000, 0);
+        registerTest(event, STORAGE_MISPLACED_STAYS_WITH_ONLY_INTAKE, environment, structure, 800, 0);
+        registerTest(event, STORAGE_SEALED_COFFER_WALL_THREE_HIGH, environment, structure, 3000, 0);
+        registerTest(event, STORAGE_INTAKE_FALLS_BACK_TO_CATCH_ALL, environment, structure, 600, 0);
+        registerTest(event, STORAGE_INTAKE_STAYS_WITHOUT_DESTINATION, environment, structure, 400, 0);
+        registerTest(event, STORAGE_NEVER_RETURNS_CARRY_TO_INTAKE, environment, structure, 600, 0);
+        registerTest(event, STORAGE_INTAKE_RETURNS_CARRY_ONCE, environment, structure, 400, 0);
+        registerTest(event, STORAGE_ERASE_REFUSED_WITHOUT_WORK_AREA, environment, structure, 20, 0);
+        registerTest(event, STORAGE_REPORTS_NO_STORAGE, environment, structure, 60, 0);
+        registerTest(event, STORAGE_CARRIES_ACROSS_AXIOM_REMOVAL, environment, structure, 40, 0);
+        registerTest(event, STORAGE_DEATH_DROPS_EXTRA_STACKS, environment, structure, 60, 0);
+        registerTest(event, STORAGE_SAP_WIDENS_CARRY_WITHOUT_DUPLICATING, environment, structure, 600, 0);
+        registerTest(event, STORAGE_SAVE_LOAD_KEEPS_EXTRA_STACKS, environment, structure, 40, 0);
+        registerTest(event, STORAGE_STYLUS_CYCLES_STORAGE_ROLES, environment, structure, 40, 0);
+        registerTest(event, STORAGE_AXIOM_RECIPE_CHAIN, environment, structure, 40, 0);
+        registerSharedStorageTests(event, environment, structure);
+    }
+
+    private static void registerSharedStorageTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, SHARED_JOIN_STORES_LINKS_ON_BOTH, environment, structure, 40, 0);
+        registerTest(event, SHARED_EDIT_THROUGH_EITHER_MEMBER_APPLIES_TO_BOTH, environment, structure, 40, 0);
+        registerTest(event, SHARED_THIRD_GOLEM_JOINS_THROUGH_ANY_MEMBER, environment, structure, 40, 0);
+        registerTest(event, SHARED_DISCONNECT_KEEPS_A_COPY, environment, structure, 40, 0);
+        registerTest(event, SHARED_MERGE_KEEPS_THE_SELECTED_MODES, environment, structure, 40, 0);
+        registerTest(event, SHARED_REFUSES_GOLEM_WITHOUT_STORAGE, environment, structure, 40, 0);
+        registerTest(event, SHARED_DEATH_OF_ONE_MEMBER_LEAVES_OTHERS, environment, structure, 60, 0);
+        registerTest(event, SHARED_PICK_UP_AND_PLACE_KEEPS_MEMBERSHIP, environment, structure, 40, 0);
+        registerTest(event, SHARED_SAVE_LOAD_KEEPS_MEMBERSHIP, environment, structure, 40, 0);
+        registerTest(event, SHARED_AXIOM_REMOVAL_KEEPS_MEMBERSHIP, environment, structure, 40, 0);
+        registerTest(event, SHARED_UNKNOWN_STORAGE_FALLS_BACK_TO_COPY, environment, structure, 40, 0);
+        registerTest(event, SHARED_TWO_MEMBERS_EMPTY_ONE_CATCH_ALL, environment, structure, 800, 0);
+        registerTest(event, SHARED_IMPRINT_PASTE_DISCONNECTS, environment, structure, 40, 0);
+        registerTest(event, SHARED_STYLUS_SNEAK_REMOVES_STORAGE_LINK, environment, structure, 40, 0);
+        registerTest(event, SHARED_MEMBER_COUNT_FOLLOWS_JOIN_LEAVE_DEATH_AND_PLACEMENT, environment, structure, 80, 0);
+        registerTest(event, SHARED_EMPTY_STORAGE_IS_DELETED, environment, structure, 60, 0);
+        registerTest(event, SHARED_PLACED_AFTER_DELETE_FALLS_BACK_TO_COPY, environment, structure, 60, 0);
+        registerTest(event, SHARED_MENU_DATA_UPDATES_AFTER_EDIT_THROUGH_OTHER_MEMBER, environment, structure, 40, 0);
+        registerTest(event, SHARED_LEAVE_BUTTON_ACTION, environment, structure, 40, 0);
+        registerTest(event, SHARED_OTHER_DIMENSION_MEMBER_DOES_NOT_TOUCH_CONTAINERS, environment, structure, 40, 0);
+        registerTest(event, RESERVATION_OF_DEAD_GOLEM_EXPIRES, environment, structure, 80, 0);
+        registerTest(event, SHARED_STORAGE_CODEC_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, SHARED_STORAGE_CODEC_LOADS_OLD_FORMAT, environment, structure, 40, 0);
+        registerTest(event, REAL_PATH_USER_CASE, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_LINKS_DURING_COOLDOWN, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_FULL_CARRY, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_RELOAD_AFTER_LINKS, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_RELOAD_BEFORE_LINKS, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_FAR_CONTAINERS, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_ENCLOSED_CATCH_ALL, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_NO_ANCHOR, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_UNREACHABLE_MEMORY, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_CLAY_COFFERS, environment, structure, 900, 0);
+        registerTest(event, REAL_PATH_STALE_LINK_DIMENSION, environment, structure, 900, 0);
     }
 
     private static void registerLibationTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

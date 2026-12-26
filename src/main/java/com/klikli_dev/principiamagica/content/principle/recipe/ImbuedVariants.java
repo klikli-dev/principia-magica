@@ -87,6 +87,9 @@ public final class ImbuedVariants {
                         List.of(PrincipleRegistry.SILT, PrincipleRegistry.GLEAM, PrincipleRegistry.SAP, PrincipleRegistry.ASH)),
                 new Family("wet_axiom_of_felling", Ingredient.of(ItemRegistry.AXIOM_TABLET.get()),
                         Chain.of(link(PrincipleRegistry.SHARD, 1), link(PrincipleRegistry.SAP, 1)), 250, ItemRegistry.WET_AXIOM_OF_FELLING.get(),
+                        List.of(PrincipleRegistry.SILT, PrincipleRegistry.GLEAM, PrincipleRegistry.SAP, PrincipleRegistry.ASH)),
+                new Family("wet_axiom_of_storage", Ingredient.of(ItemRegistry.AXIOM_TABLET.get()),
+                        Chain.of(link(PrincipleRegistry.BITUMEN, 1), link(PrincipleRegistry.SAP, 1)), 250, ItemRegistry.WET_AXIOM_OF_STORAGE.get(),
                         List.of(PrincipleRegistry.SILT, PrincipleRegistry.GLEAM, PrincipleRegistry.SAP, PrincipleRegistry.ASH))
         );
     }
@@ -121,7 +124,8 @@ public final class ImbuedVariants {
     public static List<ItemStack> driedVariantStacks() {
         Map<String, Item> dried = Map.of(
                 "wet_axiom_of_harvest", ItemRegistry.AXIOM_OF_HARVEST.get(),
-                "wet_axiom_of_felling", ItemRegistry.AXIOM_OF_FELLING.get());
+                "wet_axiom_of_felling", ItemRegistry.AXIOM_OF_FELLING.get(),
+                "wet_axiom_of_storage", ItemRegistry.AXIOM_OF_STORAGE.get());
         List<ItemStack> stacks = new ArrayList<>();
         for (Family family : families()) {
             Item dry = dried.get(family.name());

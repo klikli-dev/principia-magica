@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.incense;
 
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
@@ -35,6 +37,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * it. While lit it smokes, and its comparator signal is 15, see {@link CenserBlockEntity}.
  */
 public class CenserBlock extends BaseEntityBlock {
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !PathingShapes.isTallerThanStep(state) && super.isPathfindable(state, type);
+    }
+
     public static final MapCodec<CenserBlock> CODEC = simpleCodec(CenserBlock::new);
 
     private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 12, 13);

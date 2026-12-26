@@ -4,20 +4,24 @@
 
 package com.klikli_dev.principiamagica.content.golem.ai.behaviour;
 
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -85,5 +89,51 @@ public final class ContainerAccess {
     public static @Nullable Container containerAt(ServerLevel level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof Container container ? container : null;
+    }
+
+    /**
+     * How far below the container a golem can stand and still reach it. The golem reaches 2.5 blocks up or down from its feet to the
+     * container's centre, and the container's centre is half a block above its floor, so a cell two blocks below the container is in reach.
+     */
+    private static final int MAX_STAND_DROP = 2;
+
+    /**
+     * A container is solid, so the pathfinder cannot end on it. The golem walks to a free cell beside it instead, and reaches the container from there.
+     * The cell may be lower than the container, down to {@link #MAX_STAND_DROP}: a chest in the top row of a wall is reached from the floor in front of it.
+     *
+     * Sides the golem recently failed to walk to are skipped for a while, so the next walk takes another side.
+     *
+     * @return the walkable, available cell beside the container that is nearest to the golem, or the container itself if no side is free
+     */
+    public static BlockPos standBeside(ServerLevel level, GolemEntity golem, BlockPos container) {
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            for (int drop = 0; drop <= MAX_STAND_DROP; drop++) {
+                BlockPos cell = container.relative(side).below(drop);
+                if (!isStandable(level, golem, cell) || !MoveToAndInteract.isAvailable(level, golem, cell)) {
+                    continue;
+                }
+
+                double distance = cell.distSqr(golem.blockPosition());
+                if (distance < bestDistance) {
+                    best = cell;
+                    bestDistance = distance;
+                }
+            }
+        }
+
+        return best != null ? best : container;
+    }
+
+    /**
+     * A cell the golem can stand in: open for the golem's body, with a sturdy floor, and no block in it that is taller than the golem can step.
+     */
+    private static boolean isStandable(ServerLevel level, GolemEntity golem, BlockPos cell) {
+        BlockPos below = cell.below();
+        return level.getBlockState(cell).isPathfindable(PathComputationType.LAND)
+                && level.getBlockState(cell.above()).isPathfindable(PathComputationType.LAND)
+                && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)
+                && !PathingShapes.isTallerThanStep(level.getBlockState(cell), level, cell, golem.maxUpStep());
     }
 }

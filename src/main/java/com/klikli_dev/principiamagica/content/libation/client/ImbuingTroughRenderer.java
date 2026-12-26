@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -50,6 +51,7 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
         long gameTime = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
         LiquidRenderer.extract(state, LibationGeometry.TROUGH, blockEntity.getDisplayedVolume(gameTime, partialTicks), ChainColors.colorAt(blockEntity.getLibation().chain(), gameTime, partialTicks));
         this.itemModelResolver.updateForTopItem(state.item, blockEntity.getItem(), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong());
+        state.blockItem = blockEntity.getItem().getItem() instanceof BlockItem;
     }
 
     @Override
@@ -59,11 +61,20 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
         if (!state.item.isEmpty()) {
             // The item rests still in the trough, lying flat at the surface: no bobbing and no spinning
             float itemLevel = itemLevel(state.liquid, state.surfaceLevel);
-            FlatItems.submit(poseStack, submitNodeCollector, state.item,
-                    8.0F * LibationGeometry.PIXEL,
-                    itemLevel * LibationGeometry.PIXEL,
-                    8.0F * LibationGeometry.PIXEL,
-                    0.0F, ITEM_SCALE, state.lightCoords);
+            if (state.blockItem) {
+                // A block stands upright on the surface, its footprint is that of a flat item.
+                FlatItems.submitUpright(poseStack, submitNodeCollector, state.item,
+                        8.0F * LibationGeometry.PIXEL,
+                        itemLevel * LibationGeometry.PIXEL,
+                        8.0F * LibationGeometry.PIXEL,
+                        ITEM_SCALE, state.lightCoords);
+            } else {
+                FlatItems.submit(poseStack, submitNodeCollector, state.item,
+                        8.0F * LibationGeometry.PIXEL,
+                        itemLevel * LibationGeometry.PIXEL,
+                        8.0F * LibationGeometry.PIXEL,
+                        0.0F, ITEM_SCALE, state.lightCoords);
+            }
         }
     }
 

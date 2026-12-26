@@ -4,8 +4,12 @@
 
 package com.klikli_dev.principiamagica.content.golem.item;
 
+import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * What a stylus click on a block does, decided from the stylus state and the block alone. The server click handling and the stylus HUD
@@ -53,18 +57,19 @@ public final class StylusClick {
     }
 
     /**
+     * @param job the job of the golem, empty without one
+     * @return the roles a stylus click cycles through for the job, the default cycle without a job
+     */
+    public static List<ContainerRole> linkRoles(Optional<GolemJob> job) {
+        return job.map(GolemJob::linkRoles).orElse(ContainerRole.DEFAULT_CYCLE);
+    }
+
+    /**
      * @param current the role of the link, or null if the position is not linked
+     * @param roles   the roles the golem's job cycles through, see {@link #linkRoles}
      * @return the role a plain click sets next, mirroring {@code StylusActions.cycleLink}, or null if the click unlinks
      */
-    public static @Nullable ContainerRole nextRole(@Nullable ContainerRole current) {
-        if (current == null) {
-            return ContainerRole.SUPPLY;
-        }
-
-        if (current == ContainerRole.BOTH) {
-            return null;
-        }
-
-        return current.next();
+    public static @Nullable ContainerRole nextRole(@Nullable ContainerRole current, List<ContainerRole> roles) {
+        return ContainerRole.cycleNext(roles, current);
     }
 }

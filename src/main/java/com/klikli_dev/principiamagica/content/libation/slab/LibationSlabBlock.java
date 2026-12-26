@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.libation.slab;
 
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.serialization.MapCodec;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.redstone.Orientation;
@@ -40,6 +42,11 @@ import org.jspecify.annotations.Nullable;
  * The side is kept in the {@link #SPOUT} property, so the model follows the attached spout.
  */
 public class LibationSlabBlock extends BaseEntityBlock {
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !PathingShapes.isTallerThanStep(state) && super.isPathfindable(state, type);
+    }
+
     public static final MapCodec<LibationSlabBlock> CODEC = simpleCodec(LibationSlabBlock::new);
 
     public static final EnumProperty<SpoutSide> SPOUT = EnumProperty.create("spout", SpoutSide.class);

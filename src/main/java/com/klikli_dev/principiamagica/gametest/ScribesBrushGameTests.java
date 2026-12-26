@@ -51,7 +51,7 @@ public class ScribesBrushGameTests {
         placeSuspiciousSand(helper);
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(ORIGIN);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack brush = new ItemStack(ItemRegistry.SCRIBES_BRUSH.get());
 
         // One stroke every STROKE_INTERVAL_TICKS, as the item does while it is used.
@@ -76,7 +76,7 @@ public class ScribesBrushGameTests {
         placeSuspiciousSand(helper);
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(ORIGIN);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack brush = new ItemStack(ItemRegistry.SCRIBES_BRUSH.get());
 
         // Three strokes in the same tick: the block's cooldown would refuse the second and third brush.
@@ -94,7 +94,7 @@ public class ScribesBrushGameTests {
         placeSuspiciousSand(helper);
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(ORIGIN);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack vanilla = new ItemStack(Items.BRUSH);
 
         helper.assertTrue(level.getBlockEntity(pos) instanceof BrushableBlockEntity, "The suspicious sand should have a brushable block entity");
@@ -120,7 +120,7 @@ public class ScribesBrushGameTests {
         placeSuspiciousSand(helper);
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(ORIGIN);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         // Stand above the block and look straight down at it. The hit test reads the view at the previous rotation too,
         // so both are set, as they are after a tick of looking down.
         player.setPos(pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5);
@@ -150,7 +150,7 @@ public class ScribesBrushGameTests {
         helper.setBlock(ORIGIN, Blocks.STONE);
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(ORIGIN);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack brush = new ItemStack(ItemRegistry.SCRIBES_BRUSH.get());
 
         boolean finished = ScribesBrushItem.stroke(level, player, pos, Direction.UP, brush);

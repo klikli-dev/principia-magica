@@ -35,7 +35,7 @@ public class GolemsCategoryProvider extends CategoryProvider {
 y=-2                                                       axiom_of_harvest
 y=0         quickened_clay    axiom_tablet    axioms       axiom_of_gathering(planned)
 y=2         the_body          purpose                      axiom_of_felling
-y=4         imprint_tablet    kudurru
+y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
      */
     @Override
     protected void generateEntries() {
@@ -58,6 +58,10 @@ y=4         imprint_tablet    kudurru
         this.layout().entry(axiomOfFelling).at(6, 2);
         axiomOfFelling.withParent(axiomEntry);
 
+        var axiomOfStorage = this.add(new AxiomOfStorageEntry(this).generate());
+        this.layout().entry(axiomOfStorage).at(6, 4);
+        axiomOfStorage.withParent(axiomEntry);
+
         var axiomOfGathering = this.add(new AxiomOfGatheringEntry(this).generate());
         this.layout().entry(axiomOfGathering).at(6, 0);
         axiomOfGathering.withParent(axiomEntry);
@@ -77,6 +81,14 @@ y=4         imprint_tablet    kudurru
         var imprintTablet = this.add(new ImprintTabletEntry(this).generate());
         this.layout().entry(imprintTablet).at(0, 4);
         imprintTablet.withParent(kudurru);
+
+        var coffer = this.add(new CofferEntry(this).generate());
+        this.layout().entry(coffer).at(4, 4);
+        coffer.withParent(axiomOfStorage);
+
+        var claySeal = this.add(new ClaySealEntry(this).generate());
+        this.layout().entry(claySeal).at(4, 6);
+        claySeal.withParent(coffer);
     }
 
     @Override

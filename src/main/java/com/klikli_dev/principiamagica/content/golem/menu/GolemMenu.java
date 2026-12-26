@@ -10,7 +10,10 @@ import com.klikli_dev.codedefinedgui.api.layout.MenuBindingRegistry;
 import com.klikli_dev.codedefinedgui.api.layout.MenuLayoutController;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
+import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -23,6 +26,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Golem GUI. Slots: the axiom (the golem's job), the hand (the tool while working, or the carried item), the back (the tool while the
@@ -46,6 +51,7 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
     private final Container carryContainer;
     private final MenuLayoutController layoutController = new MenuLayoutController(this);
     private GolemMenuTab activeTab = GolemMenuTab.GOLEM;
+    private @Nullable SharedSnapshot sharedSent;
 
     public GolemMenu(int containerId, Inventory playerInventory, int golemId) {
         super(MenuRegistry.GOLEM.get(), containerId);
@@ -63,6 +69,47 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
 
     public int getGolemId() {
         return this.golemId;
+    }
+
+    /**
+     * What the menu last sent about the golem's shared storage: the storage and its revision.
+     *
+     * @param storage  the shared storage, if the golem is a member
+     * @param revision the revision of that storage, 0 if the golem is not a member
+     */
+    public record SharedSnapshot(Optional<UUID> storage, long revision) {
+    }
+
+    /**
+     * @return the golem's shared storage and its current revision
+     */
+    public static SharedSnapshot sharedSnapshot(GolemEntity golem, ServerLevel level) {
+        Optional<UUID> storage = golem.sharedStorage();
+        return new SharedSnapshot(storage, storage.isPresent() ? golem.sharedRevision(level) : 0L);
+    }
+
+    /**
+     * @return whether the client must be sent the golem's workplace again: the first time, and whenever the storage or its revision changed.
+     * Edits through any member bump the revision, so the menu of every member is kept up to date.
+     */
+    public static boolean sharedSyncNeeded(@Nullable SharedSnapshot sent, SharedSnapshot now) {
+        return !now.equals(sent);
+    }
+
+    /**
+     * Sends the golem's workplace to the player when the golem's shared storage changed, so the open menu shows the current links and members.
+     * Costs one lookup per tick, and a sync only when something changed.
+     */
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (this.golem != null && this.player instanceof ServerPlayer serverPlayer && this.golem.level() instanceof ServerLevel level) {
+            SharedSnapshot now = sharedSnapshot(this.golem, level);
+            if (sharedSyncNeeded(this.sharedSent, now)) {
+                this.sharedSent = now;
+                StylusItem.syncWorkplace(serverPlayer, this.golem);
+            }
+        }
     }
 
     /**

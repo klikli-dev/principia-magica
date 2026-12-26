@@ -59,11 +59,13 @@ public final class StylusActions {
     }
 
     /**
-     * Cycles the link at pos: none -> SUPPLY -> DEPOSIT -> BOTH -> removed.
+     * Cycles the link at pos through the roles of the job: none -> first role -> ... -> last role -> removed. A link whose role the job
+     * does not cycle moves to the first role, see {@link ContainerRole#cycleNext}.
      *
-     * @param side the side a new link queries, ignored for existing links, so it may be null when cycling an existing one
+     * @param side  the side a new link queries, ignored for existing links, so it may be null when cycling an existing one
+     * @param roles the roles of the job, in click order
      */
-    public static Workplace cycleLink(Workplace workplace, BlockPos pos, @Nullable Direction side) {
+    public static Workplace cycleLink(Workplace workplace, BlockPos pos, @Nullable Direction side, List<ContainerRole> roles) {
         List<ContainerLink> links = new ArrayList<>(workplace.links());
         for (int i = 0; i < links.size(); i++) {
             ContainerLink link = links.get(i);
@@ -71,10 +73,11 @@ public final class StylusActions {
                 continue;
             }
 
-            if (link.role() == ContainerRole.BOTH) {
+            ContainerRole next = ContainerRole.cycleNext(roles, link.role());
+            if (next == null) {
                 links.remove(i);
             } else {
-                links.set(i, link.withRole(link.role().next()));
+                links.set(i, link.withRole(next));
             }
             return workplace.withLinks(links).markInitialized();
         }
@@ -83,7 +86,7 @@ public final class StylusActions {
             throw new IllegalArgumentException("A new container link needs a side");
         }
 
-        links.add(new ContainerLink(pos, side, ContainerRole.SUPPLY));
+        links.add(new ContainerLink(pos, side, ContainerRole.cycleNext(roles, null)));
         return workplace.withLinks(links).markInitialized();
     }
 

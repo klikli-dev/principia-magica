@@ -1,0 +1,22 @@
+{
+  "anchor": "glazed",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:glazed_coffer"
+  },
+  "id": "recipe_glazed",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_glazed",
+    "recipe_id_1": "principiamagica:imbuing/glazed_coffer"
+  },
+  "sort_number": 2,
+  "title": {
+    "translate": "book.principiamagica.principia.golems.coffer.tab.recipe_glazed.title"
+  }
+}

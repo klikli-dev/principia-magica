@@ -9,6 +9,10 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
+import com.klikli_dev.principiamagica.content.seal.SealBlock;
+import com.klikli_dev.principiamagica.content.seal.SealClicks;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -35,6 +39,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -77,7 +82,16 @@ public class StylusItem extends Item {
         }
 
         // The held stack, not the one passed in: in creative vanilla passes a copy, and changes to it are lost
-        return StylusEntityInteraction.interact(player.getItemInHand(hand), serverPlayer, golem);
+        ItemStack held = player.getItemInHand(hand);
+        if (player.isShiftKeyDown()) {
+            // Sneaking on another golem while one is selected shares storage with it, see SharedStorageActions
+            Optional<GolemEntity> selected = findSelectedGolem(serverPlayer, held);
+            if (selected.isPresent() && !selected.get().getUUID().equals(golem.getUUID())) {
+                return SharedStorageActions.toggle(serverPlayer, selected.get(), golem);
+            }
+        }
+
+        return StylusEntityInteraction.interact(held, serverPlayer, golem);
     }
 
     @Override
@@ -92,8 +106,12 @@ public class StylusItem extends Item {
         }
 
         ItemStack stack = context.getItemInHand();
+        BlockPos clicked = context.getClickedPos();
 
-        if (stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) == null) {
+        // A seal is the container behind it: a stylus click on it acts on that container, with a golem selected or not
+        boolean onSeal = serverLevel.getBlockState(clicked).getBlock() instanceof SealBlock;
+        boolean golemSelected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) != null;
+        if (!golemSelected) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_golem_selected"));
             return InteractionResult.FAIL;
@@ -118,7 +136,23 @@ public class StylusItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        StylusBlockInteraction.interact(serverLevel, player, stack, golem, context.getClickedPos(), context.getClickedFace());
+        BlockPos target = clicked;
+        Direction face = context.getClickedFace();
+        if (onSeal) {
+            // The click acts on the container behind the seal, which must allow the click like a click on the container itself
+            face = serverLevel.getBlockState(clicked).getValue(BlockStateProperties.HORIZONTAL_FACING);
+            target = SealClicks.supportOf(clicked, face);
+            BlockHitResult containerHit = SealClicks.supportHit(clicked, face,
+                    new BlockHitResult(context.getClickLocation(), context.getClickedFace(), clicked, context.isInside()));
+            if (!SealClicks.mayForward(serverLevel, player, context.getHand(), containerHit)) {
+                serverLevel.playSound(null, clicked, SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                return InteractionResult.FAIL;
+            }
+
+            showSealHint(stack, player);
+        }
+
+        StylusBlockInteraction.interact(serverLevel, player, stack, golem, target, face);
         return InteractionResult.SUCCESS;
     }
 
@@ -223,6 +257,20 @@ public class StylusItem extends Item {
     }
 
     /**
+     * Tells the player once per golem selection that the click acts on the container behind the seal. The golem remembered on the stylus is the
+     * one already told, so the hint does not repeat on every click.
+     */
+    private static void showSealHint(ItemStack stack, ServerPlayer player) {
+        UUID selected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get());
+        if (selected == null || selected.equals(stack.get(DataComponentRegistry.STYLUS_SEAL_HINT.get()))) {
+            return;
+        }
+
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.seal_container"));
+        stack.set(DataComponentRegistry.STYLUS_SEAL_HINT.get(), selected);
+    }
+
+    /**
      * Applies a workplace edit, clears stale brain cooldowns so the golem reacts immediately, and syncs to the player.
      */
     public static void applyWorkplaceEdit(ServerPlayer player, GolemEntity golem, Workplace updated) {
@@ -322,12 +370,18 @@ public class StylusItem extends Item {
         }
 
         ServerLevel level = (ServerLevel) golem.level();
-        Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
+        // The full workplace is carried along, so links that are inactive in this dimension are not lost by the pickup
+        Workplace workplace = golem.resolvedWorkplace(level).orElse(Workplace.EMPTY);
 
         ItemStack stack = golem.toItemStack();
         stack.set(DataComponentRegistry.GOLEM_WORKPLACE.get(), StylusActions.stampDimension(workplace, level.dimension()));
+        if (golem.linkDimension() != null) {
+            stack.set(DataComponentRegistry.GOLEM_LINK_DIMENSION.get(), golem.linkDimension());
+        }
+        golem.sharedStorage().ifPresent(storage -> stack.set(DataComponentRegistry.GOLEM_SHARED_STORAGE.get(), new SharedMembership(storage, golem.getUUID())));
 
         level.playSound(null, golem.blockPosition(), golem.getSpec().material().value().sounds().pickUp().value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+        golem.markPickedUp();
         golem.discard();
         for (ItemStack held : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
             if (held.getItem() instanceof StylusItem && golem.getUUID().equals(held.get(DataComponentRegistry.STYLUS_SELECTION.get()))) {
@@ -393,7 +447,8 @@ public class StylusItem extends Item {
         ServerLevel level = (ServerLevel) golem.level();
         Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
         Optional<BlockPos> target = golem.getBrain().getMemory(MemoryModuleTypeRegistry.WORK_TARGET.value());
-        Networking.sendTo(player, new MessageSyncGolemWorkplace(golem.getId(), workplace, golem.getAnchor(), target));
+        Networking.sendTo(player, new MessageSyncGolemWorkplace(golem.getId(), workplace, golem.getAnchor(), target,
+                golem.sharedStorage(), golem.sharedMembers(level)));
     }
 
     /**
@@ -434,5 +489,6 @@ public class StylusItem extends Item {
 
         adder.accept(Component.translatable("tooltip.principiamagica.copper_stylus.hint_select", KeyCombo.RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
         adder.accept(Component.translatable("tooltip.principiamagica.copper_stylus.hint_pickup", KeyCombo.CROUCH_LEFT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
+        adder.accept(Component.translatable("tooltip.principiamagica.copper_stylus.hint_share", KeyCombo.CROUCH_RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

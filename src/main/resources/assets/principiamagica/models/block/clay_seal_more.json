@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/clay_seal",
+    "more": "principiamagica:block/clay_seal_more"
+  },
+  "elements": [
+    {
+      "name": "more",
+      "from": [
+        6,
+        4.5,
+        15.45
+      ],
+      "to": [
+        10,
+        6.1,
+        15.45
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            7,
+            10,
+            9
+          ],
+          "texture": "#more"
+        }
+      }
+    }
+  ]
+}
