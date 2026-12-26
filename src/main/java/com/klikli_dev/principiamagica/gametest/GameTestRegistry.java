@@ -3881,6 +3881,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED =
             TEST_FUNCTIONS.register("production_workshop_missing_item_is_named", () -> WorkshopProductionGameTests::workshopMissingItemIsNamed);
 
+    // --- Productions: the saved form and the record operations ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_CODEC_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("production_record_codec_round_trips", () -> ProductionRecordGameTests::productionCodecRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_OLD_SAVE_LOADS =
+            TEST_FUNCTIONS.register("production_record_old_save_loads", () -> ProductionRecordGameTests::oldSaveLoadsWithoutProductions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_DAMAGED_IS_DROPPED =
+            TEST_FUNCTIONS.register("production_record_damaged_is_dropped", () -> ProductionRecordGameTests::damagedProductionIsDroppedAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN =
+            TEST_FUNCTIONS.register("production_record_collect_stops_at_plan", () -> ProductionRecordGameTests::collectStopsAtThePlanAndEndKeepsItems);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
@@ -4061,6 +4072,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_WORKSHOP_TAG_CELL_TAKES_ANY_PLANKS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MACHINE_NEEDS_MARKED_FURNACE, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_UNLOADED_SHELF_IS_NOT_READ, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RECORD_CODEC_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RECORD_OLD_SAVE_LOADS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RECORD_DAMAGED_IS_DROPPED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }

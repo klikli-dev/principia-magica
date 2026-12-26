@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.LenientLists;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -124,30 +125,45 @@ public class Workshops extends SavedData {
             .validate(list -> list.size() > MAX_RECORDS ? DataResult.error(() -> "Too many delivery records") : DataResult.success(list));
 
     /**
-     * The form with batches, craftables, digests and delivery records: the workshops, their batches, their last known craftables, what the players missed
-     * and what the players are to receive, in one compound.
+     * The most productions a save may hold, for the whole server. At most one per order, so this bounds the orders that produce at once.
+     */
+    public static final int MAX_PRODUCTIONS = 64;
+
+    /**
+     * The productions of a save, each read on its own: a production that does not load, or whose workshop is not in the save, is dropped with a log
+     * line, see {@link LenientLists}.
+     */
+    private static final Codec<List<Production>> PRODUCTION_LIST = LenientLists.of(Production.CODEC, "production")
+            .validate(list -> list.size() > MAX_PRODUCTIONS ? DataResult.error(() -> "Too many productions") : DataResult.success(list));
+
+    /**
+     * The form with batches, craftables, digests, delivery records and productions: the workshops, their batches, their last known craftables, what the
+     * players missed, what the players are to receive and what the workshops produce, in one compound.
      */
     private static final Codec<Workshops> WITH_BATCHES = RecordCodecBuilder.create(instance -> instance.group(
             WORKSHOP_LIST.fieldOf("workshops").forGetter(Workshops::toList),
             BATCH_LIST.optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList),
             CACHE_LIST.optionalFieldOf("craftables", List.of()).forGetter(Workshops::cacheList),
             DIGEST_LIST.optionalFieldOf("digests", List.of()).forGetter(Workshops::digestList),
-            RECORD_LIST.optionalFieldOf("records", List.of()).forGetter(Workshops::recordList)
+            RECORD_LIST.optionalFieldOf("records", List.of()).forGetter(Workshops::recordList),
+            PRODUCTION_LIST.optionalFieldOf("productions", List.of()).forGetter(Workshops::productionList)
     ).apply(instance, Workshops::fromSaved));
 
     /**
-     * The form without batches, craftables, digests or records: the plain list of workshops, as it was saved before they existed. Written whenever none
-     * of them runs or is known, so a save like that is the same as before.
+     * The form without batches, craftables, digests, records or productions: the plain list of workshops, as it was saved before they existed. Written
+     * whenever none of them runs or is known, so a save like that is the same as before.
      */
     private static final Codec<Workshops> WITHOUT_BATCHES = WORKSHOP_LIST.xmap(Workshops::fromList, Workshops::toList);
 
     /**
-     * Writes the plain list when no batch runs, no craftables are kept, and no record is open, and the compound otherwise. Reads either form.
+     * Writes the plain list when no batch runs, no craftables are kept, no record is open and no production runs, and the compound otherwise. Reads
+     * either form.
      */
     private static final Encoder<Workshops> ENCODER = new Encoder<>() {
         @Override
         public <T> DataResult<T> encode(Workshops data, DynamicOps<T> ops, T prefix) {
             return data.batches.isEmpty() && data.craftables.isEmpty() && data.digests.isEmpty() && data.records.isEmpty()
+                    && data.productions.isEmpty()
                     ? WITHOUT_BATCHES.encode(data, ops, prefix)
                     : WITH_BATCHES.encode(data, ops, prefix);
         }
@@ -183,6 +199,11 @@ public class Workshops extends SavedData {
      * The delivery records, by id: the items of orders to players, see {@link DeliveryRecord}. Bounded by {@link #MAX_RECORDS}.
      */
     private final Map<UUID, DeliveryRecord> records = new LinkedHashMap<>();
+
+    /**
+     * The productions, by the order they make: at most one per order, see {@link Production}. Bounded by {@link #MAX_PRODUCTIONS}.
+     */
+    private final Map<UUID, Production> productions = new LinkedHashMap<>();
 
     /**
      * The linked parts of all workshops, by the dimension of their board and their position. Rebuilt on every change of a workshop, so
@@ -516,11 +537,11 @@ public class Workshops extends SavedData {
     }
 
     private static Workshops fromList(List<Workshop> list) {
-        return fromSaved(list, List.of(), List.of(), List.of(), List.of());
+        return fromSaved(list, List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
     private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches, List<SavedCache> savedCaches,
-                                       List<SavedDigest> savedDigests, List<DeliveryRecord> savedRecords) {
+                                       List<SavedDigest> savedDigests, List<DeliveryRecord> savedRecords, List<Production> savedProductions) {
 
         Workshops data = new Workshops();
         for (DeliveryRecord record : savedRecords) {
@@ -530,6 +551,12 @@ public class Workshops extends SavedData {
         }
         for (Workshop workshop : list) {
             data.workshops.putIfAbsent(workshop.id(), workshop);
+        }
+        for (Production production : savedProductions) {
+            // A production of a workshop that is not in the save has no storage to collect from, so it is dropped with it
+            if (data.productions.size() < MAX_PRODUCTIONS && data.workshops.containsKey(production.workshop())) {
+                data.productions.putIfAbsent(production.order(), production);
+            }
         }
         for (MachineBatch batch : savedBatches) {
             data.batches.putIfAbsent(batch.machine(), batch);
@@ -559,6 +586,50 @@ public class Workshops extends SavedData {
 
     private List<DeliveryRecord> recordList() {
         return List.copyOf(this.records.values());
+    }
+
+    private List<Production> productionList() {
+        return List.copyOf(this.productions.values());
+    }
+
+    /**
+     * @return a copy of the productions of the server, in the order they were started
+     */
+    public List<Production> productions() {
+        return List.copyOf(this.productions.values());
+    }
+
+    /**
+     * @return the production that makes the order's items, if one is kept
+     */
+    public Optional<Production> production(UUID order) {
+        return Optional.ofNullable(this.productions.get(order));
+    }
+
+    /**
+     * @return whether one more production fits in the save, see {@link #MAX_PRODUCTIONS}
+     */
+    public boolean hasRoomForProduction() {
+        return this.productions.size() < MAX_PRODUCTIONS;
+    }
+
+    /**
+     * Stores the production under its order, replacing the one the order had, and saves it. Only marks the data dirty when the production changed.
+     */
+    public void putProduction(Production production) {
+        if (!production.equals(this.productions.get(production.order()))) {
+            this.productions.put(production.order(), production);
+            this.setDirty();
+        }
+    }
+
+    /**
+     * Removes the production of the order. Does nothing if the order has none.
+     */
+    public void removeProduction(UUID order) {
+        if (this.productions.remove(order) != null) {
+            this.setDirty();
+        }
     }
 
     /**
