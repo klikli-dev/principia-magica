@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloContents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
@@ -37,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * The operations on the productions: the only place that changes them. A production is saved in {@link Workshops}, one per order, and its silos are
@@ -1030,11 +1032,13 @@ public final class Productions {
     }
 
     /**
-     * Resolves one production. A production is left alone while its workshop's board or one of its silos is unloaded. Otherwise it ends when its
-     * workshop or its order is gone, or one of its silos is gone; see {@link #end}.
+     * Resolves one production. A production is left alone while its workshop's board or one of its silos is unloaded. A silo that is gone takes its
+     * items with it, so the production drops the silo, and returns as a whole, see {@link #withoutLostSilos}. A production whose workshop or order is
+     * gone ends, see {@link #end}. A returning production leaves once nothing is left in it, see {@link #finishReturn}.
      */
     static void resolve(ServerLevel level, Production production) {
-        Optional<Workshop> workshop = Workshops.of(level).get(production.workshop());
+        Workshops data = Workshops.of(level);
+        Optional<Workshop> workshop = data.get(production.workshop());
         if (workshop.isPresent() && workshop.get().board().isPresent()
                 && !level.isLoaded(workshop.get().board().get().pos())) {
             return;
@@ -1043,11 +1047,210 @@ public final class Productions {
             return;
         }
 
-        boolean gone = workshop.isEmpty() || workshop.get().order(production.order()).isEmpty()
-                || production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty());
-        if (gone) {
-            end(level, production.order());
+        Production current = production;
+        // A silo that is gone takes its items with it, and one that is unlinked keeps them: either way the production returns as a whole
+        boolean lost = production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty() || !isSiloPart(workshop, pos));
+        if (lost && production.stage() != Production.Stage.RETURNING) {
+            current = production.withStage(Production.Stage.RETURNING);
+            data.putProduction(current);
         }
+        if (production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty())) {
+            current = withoutSilos(level, current, pos -> siloAt(level, pos).isEmpty());
+            data.putProduction(current);
+        }
+        boolean gone = workshop.isEmpty() || workshop.get().order(current.order()).isEmpty();
+        if (gone) {
+            end(level, current.order());
+        }
+        finishReturn(level, current.order());
+    }
+
+    /**
+     * @return whether the position is a silo part of the workshop, linked to it
+     */
+    private static boolean isSiloPart(Optional<Workshop> workshop, BlockPos pos) {
+        return workshop.isPresent() && workshop.get().parts().stream().anyMatch(part -> part.kind() == PartKind.SILO && part.pos().equals(pos));
+    }
+
+    /**
+     * The production without the silos that are gone. Its collected count follows the silos that are left: what a gone silo held left with it, see
+     * {@link #siloRemoved}, and it is no longer collected.
+     *
+     * @param gone whether a silo of the production is gone
+     * @return the production with the silos that are not gone, and the collected items those hold
+     */
+    private static Production withoutSilos(ServerLevel level, Production production, Predicate<BlockPos> gone) {
+        List<BlockPos> kept = production.silos().stream().filter(pos -> !gone.test(pos)).toList();
+        List<Amount> held = new ArrayList<>();
+        for (Amount raw : production.plan().raw()) {
+            int count = 0;
+            for (BlockPos pos : kept) {
+                count += siloAt(level, pos).map(silo -> silo.count(raw.item())).orElse(0);
+            }
+            if (count > 0) {
+                held.add(new Amount(raw.item().copyWithCount(1), count));
+            }
+        }
+        return production.withSilos(kept).withCollected(held);
+    }
+
+    /**
+     * A silo is broken: its items drop with it, see {@link SiloBlockEntity#preRemoveSideEffects}. The production that owns it drops the silo at once,
+     * so the record never counts items that are gone: the production returns as a whole, and ends when nothing is left, see {@link #finishReturn}.
+     * Called while the silo's block entity still stands, so the silo at the position is left out explicitly.
+     */
+    public static void siloRemoved(ServerLevel level, BlockPos pos) {
+        Workshops data = Workshops.of(level);
+        for (Production production : List.copyOf(data.productions())) {
+            if (!production.silos().contains(pos)) {
+                continue;
+            }
+            Production current = withoutSilos(level, production, gone -> gone.equals(pos) || siloAt(level, gone).isEmpty())
+                    .withStage(Production.Stage.RETURNING);
+            data.putProduction(current);
+            finishReturn(level, current.order());
+        }
+    }
+
+    /**
+     * Removes a returning production that holds nothing any more: no item in its silos, and nothing carried for it. Its silos are released, and its
+     * carries are with its golems, who return them as leftovers. Other stages are left alone.
+     */
+    static void finishReturn(ServerLevel level, UUID order) {
+        Workshops data = Workshops.of(level);
+        Optional<Production> found = data.production(order);
+        if (found.isEmpty() || found.get().stage() != Production.Stage.RETURNING) {
+            return;
+        }
+
+        Production production = found.get();
+        if (!production.collected().isEmpty() || !production.carried().isEmpty() || holdsItems(level, production)) {
+            return;
+        }
+        release(level, production);
+        data.removeProduction(order);
+    }
+
+    /**
+     * @return the productions of the workshop that are returning, in the order of the workshop's orders, and the ones whose order is gone last
+     */
+    public static List<Production> returningFor(ServerLevel level, Workshop workshop) {
+        List<Production> found = new ArrayList<>();
+        if (!ownedBy(level, Optional.of(workshop))) {
+            return found;
+        }
+        for (Production production : Workshops.of(level).productions()) {
+            if (production.workshop().equals(workshop.id()) && production.stage() == Production.Stage.RETURNING) {
+                found.add(production);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Takes what a golem can carry out of a silo of a returning production, into its pouch: as many items of the first kind the storage has room for,
+     * up to the pouch's room. The items leave the silo and the production's collected count with them, so nothing stays reserved or counted as
+     * collected; the pouch's items are leftovers, which the storage takes back, see {@link ReturnLeftovers}.
+     *
+     * @param containers the containers the golem's storage links, see {@link CraftPlanning#linked}
+     * @return how many items went into the pouch; zero if the silo is not of a returning production, is empty, or no kind fits
+     */
+    public static int returnFromSilo(ServerLevel level, GolemEntity golem, BlockPos pos, List<StorageContainer> containers) {
+        Optional<SiloBlockEntity> silo = siloAt(level, pos);
+        if (silo.isEmpty() || silo.get().owner().isEmpty()) {
+            return 0;
+        }
+
+        Optional<Production> found = Workshops.of(level).production(silo.get().owner().get());
+        if (found.isEmpty() || found.get().stage() != Production.Stage.RETURNING) {
+            return 0;
+        }
+
+        for (SiloContents.Entry entry : silo.get().entries()) {
+            int count = Math.min(entry.count(), golem.getPouch().room(entry.item()));
+            if (count <= 0 || CraftPlanning.bestReturnTier(level, containers, entry.item().copyWithCount(count)) == CraftPlanning.NO_TIER) {
+                continue;
+            }
+
+            int taken = silo.get().extract(entry.item(), count);
+            if (taken <= 0) {
+                continue;
+            }
+            golem.getPouch().insert(entry.item().copyWithCount(taken));
+            uncollect(level, found.get().order(), entry.item(), taken);
+            finishReturn(level, found.get().order());
+            return taken;
+        }
+        return 0;
+    }
+
+    /**
+     * @return whether the silo at the position belongs to a returning production, and holds an item that the storage has room for and the golem's pouch
+     * takes: the check of {@link #returnFromSilo}, without moving anything
+     */
+    public static boolean returnableFrom(ServerLevel level, GolemEntity golem, BlockPos pos, List<StorageContainer> containers) {
+        Optional<SiloBlockEntity> silo = siloAt(level, pos);
+        if (silo.isEmpty() || silo.get().owner().isEmpty()) {
+            return false;
+        }
+
+        Optional<Production> found = Workshops.of(level).production(silo.get().owner().get());
+        if (found.isEmpty() || found.get().stage() != Production.Stage.RETURNING) {
+            return false;
+        }
+
+        for (SiloContents.Entry entry : silo.get().entries()) {
+            int count = Math.min(entry.count(), golem.getPouch().room(entry.item()));
+            if (count > 0 && CraftPlanning.bestReturnTier(level, containers, entry.item().copyWithCount(count)) != CraftPlanning.NO_TIER) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * How many items the storage cannot take for a returning production: what its silos hold of the kinds that no linked container has room for.
+     * Zero for a production with nothing in its silos.
+     */
+    public static int heldUnstored(ServerLevel level, Workshop workshop, List<StorageContainer> containers) {
+        int held = 0;
+        for (Production production : returningFor(level, workshop)) {
+            for (BlockPos pos : production.silos()) {
+                Optional<SiloBlockEntity> silo = siloAt(level, pos);
+                if (silo.isEmpty() || silo.get().owner().isEmpty()) {
+                    continue;
+                }
+                for (SiloContents.Entry entry : silo.get().entries()) {
+                    if (CraftPlanning.bestReturnTier(level, containers, entry.item().copyWithCount(1)) == CraftPlanning.NO_TIER) {
+                        held += entry.count();
+                    }
+                }
+            }
+        }
+        return held;
+    }
+
+    /**
+     * Takes the count of the kind off the production's collected items: the items left a silo of the production.
+     */
+    public static void uncollect(ServerLevel level, UUID order, ItemStack kind, int count) {
+        Workshops data = Workshops.of(level);
+        Optional<Production> found = data.production(order);
+        if (found.isEmpty() || count <= 0 || kind.isEmpty() || count > found.get().collectedOf(kind)) {
+            return;
+        }
+
+        List<Amount> collected = new ArrayList<>();
+        for (Amount made : found.get().collected()) {
+            if (ItemStack.isSameItemSameComponents(made.item(), kind)) {
+                if (made.count() - count > 0) {
+                    collected.add(new Amount(made.item(), made.count() - count));
+                }
+            } else {
+                collected.add(made);
+            }
+        }
+        data.putProduction(found.get().withCollected(collected));
     }
 
     /**

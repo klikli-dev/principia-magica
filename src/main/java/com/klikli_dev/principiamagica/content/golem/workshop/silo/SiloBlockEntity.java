@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.workshop.silo;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.logging.LogUtils;
@@ -206,6 +207,10 @@ public class SiloBlockEntity extends BlockEntity {
         if (this.level != null && !this.level.isClientSide()) {
             for (ItemStack stack : this.contents.drain()) {
                 Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), stack);
+            }
+            // The production that holds the silo loses it with its items, at once: the record never counts them after they dropped
+            if (this.level instanceof ServerLevel server) {
+                Productions.siloRemoved(server, pos);
             }
         }
         super.preRemoveSideEffects(pos, state);

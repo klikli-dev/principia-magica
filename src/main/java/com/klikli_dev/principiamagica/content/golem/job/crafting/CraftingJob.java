@@ -157,7 +157,8 @@ public final class CraftingJob implements GolemJob {
         // Fuel comes before collecting only for a batch that waits for it; the fuel that keeps a machine at its target comes last
         // Fetching from stock comes before gathering, so a golem that can fetch an order's items does not start a craft for them
         // The raw items of a production are carried after the machines' output and before any new run, see CollectForProduction
-        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new FuelMachine(true), new CollectMachine(false), new CollectForProduction(),
+        // The contents of a returning production go back to storage right after the leftovers, see ReturnProduction
+        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new ReturnProduction(), new FuelMachine(true), new CollectMachine(false), new CollectForProduction(),
                 new CraftOnce(), new FeedMachine(), new FetchForOrder(), new GatherIngredients(), new CollectMachine(true), new FuelMachine(false));
     }
 }

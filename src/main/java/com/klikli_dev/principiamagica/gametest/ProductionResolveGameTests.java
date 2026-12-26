@@ -73,18 +73,19 @@ public final class ProductionResolveGameTests {
     }
 
     /**
-     * A silo that is gone with items collected: the production goes to RETURNING and is kept.
+     * A silo that is gone takes its items with it: the record forgets them, so nothing is left to return, and the production with nothing left ends.
+     * The items are the silo's, and they drop with it, see {@link SiloBlockEntity}.
      */
-    public static void goneSiloWithItemsReturns(GameTestHelper helper) {
+    public static void goneSiloWithItemsEndsAndForgetsThem(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
         Order order = startedChest(helper, scene);
         Productions.collect(scene.level(), order.id(), new ItemStack(Items.OAK_LOG), 1);
+        helper.assertTrue(ProductionStartGameTests.silo(helper).insert(new ItemStack(Items.OAK_LOG), 1) == 1, "The log goes into the silo");
         helper.setBlock(SILO_POS, Blocks.AIR);
 
         Productions.resolveAll(scene.level());
         Optional<Production> kept = Productions.of(scene.level(), order.id());
-        helper.assertTrue(kept.isPresent() && kept.get().stage() == Production.Stage.RETURNING,
-                "A production with items waits to return them, got " + kept);
+        helper.assertTrue(kept.isEmpty(), "The silo's log left with it: nothing is left to return, got " + kept);
         helper.succeed();
     }
 

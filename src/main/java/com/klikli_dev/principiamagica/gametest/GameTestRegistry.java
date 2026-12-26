@@ -3979,8 +3979,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_ORDER_GONE =
             TEST_FUNCTIONS.register("production_resolve_order_gone", () -> ProductionResolveGameTests::orderGoneEndsAnEmptyProduction);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_SILO_GONE_RETURNS =
-            TEST_FUNCTIONS.register("production_resolve_silo_gone_returns", () -> ProductionResolveGameTests::goneSiloWithItemsReturns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_SILO_GONE_FORGETS =
+            TEST_FUNCTIONS.register("production_resolve_silo_gone_forgets", () -> ProductionResolveGameTests::goneSiloWithItemsEndsAndForgetsThem);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_SILO_GONE_ENDS =
             TEST_FUNCTIONS.register("production_resolve_silo_gone_ends", () -> ProductionResolveGameTests::goneSiloWithoutItemsEnds);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_OWNER_RELEASED =
@@ -3991,6 +3991,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_resolve_unloaded_board", () -> ProductionResolveGameTests::unloadedBoardIsLeftAlone);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_STAGGERED =
             TEST_FUNCTIONS.register("production_resolve_staggered", () -> ProductionResolveGameTests::resolvingIsStaggeredOverASecond);
+    // --- Production ending: cancel, silo broken, storage full, order again at once, golem killed while returning ---
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_EARLY =
+            TEST_FUNCTIONS.register("production_end_cancel_early", () -> ProductionEndingGameTests::cancelEarlyReturnsAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_MID =
+            TEST_FUNCTIONS.register("production_end_cancel_mid", () -> ProductionEndingGameTests::cancelMidReturnsAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_LATE =
+            TEST_FUNCTIONS.register("production_end_cancel_late", () -> ProductionEndingGameTests::cancelLateReturnsAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_SILO_BROKEN =
+            TEST_FUNCTIONS.register("production_end_silo_broken", () -> ProductionEndingGameTests::siloBrokenWhileCollectingEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_STORAGE_FULL =
+            TEST_FUNCTIONS.register("production_end_storage_full", () -> ProductionEndingGameTests::storageFullKeepsTheSiloUntilRoom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_ORDER_AGAIN =
+            TEST_FUNCTIONS.register("production_end_order_again", () -> ProductionEndingGameTests::cancelAndOrderAgainAtOnceWaitsForTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_GOLEM_KILLED =
+            TEST_FUNCTIONS.register("production_end_golem_killed", () -> ProductionEndingGameTests::golemKilledWhileReturningKeepsTheSilo);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ASK_ONCE_PER_SECOND =
             TEST_FUNCTIONS.register("production_ask_once_per_second", () -> ProductionResolveGameTests::planningIsAskedOncePerSecond);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ASK_NO_SILO_NEVER_PLANS =
@@ -4248,12 +4263,19 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_ACCOUNTING_BUSY_COLLECTING, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_ACCOUNTING_MISSING_WAITS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESOLVE_ORDER_GONE, environment, structure, 100, 0);
-        registerTest(event, PRODUCTION_RESOLVE_SILO_GONE_RETURNS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_SILO_GONE_FORGETS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESOLVE_SILO_GONE_ENDS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESOLVE_OWNER_RELEASED, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESOLVE_UNLOADED_SILO, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESOLVE_UNLOADED_BOARD, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESOLVE_STAGGERED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_EARLY, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_MID, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_LATE, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_SILO_BROKEN, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_STORAGE_FULL, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_ORDER_AGAIN, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_GOLEM_KILLED, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_ASK_ONCE_PER_SECOND, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_ASK_NO_SILO_NEVER_PLANS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_FAULT_OTHER_DIMENSION, environment, structure, 100, 0);

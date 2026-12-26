@@ -14,10 +14,12 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
@@ -118,7 +120,9 @@ public final class ProductionFaultGameTests {
 
         UUID workshop = UUID.randomUUID();
         Order order = fakeOrder();
-        Workshops.of(level).put(Workshop.empty(workshop).withBoard(Optional.of(GlobalPos.of(level.dimension(), board))).withOrders(List.of(order)));
+        // The silo is a part of the workshop: a silo that is not linked is unlinked, and a production that holds one returns, see Productions.resolve
+        Workshops.of(level).put(Workshop.empty(workshop).withBoard(Optional.of(GlobalPos.of(level.dimension(), board))).withOrders(List.of(order))
+                .withParts(List.of(new WorkshopPart(silo, PartKind.SILO, Optional.empty()))));
         Workshops.of(level).putProduction(new Production(order.id(), workshop, UUID.randomUUID(), logsPlan(), Production.Stage.COLLECTING,
                 List.of(silo), List.of()));
 
