@@ -6,10 +6,13 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.modonomicon.research.ResearchServices;
 import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
+import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Result;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Space;
@@ -17,8 +20,11 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopResearch;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -30,6 +36,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -258,7 +265,7 @@ public final class ProductionStartGameTests {
         Workshop saved = scene.workshop();
         helper.assertTrue(saved.research() == 2, "The workshop keeps the level, got " + saved.research());
         Workshop away = new Workshop(saved.id(), saved.board(), saved.storage(), saved.parts(), saved.orders(), saved.stock(), saved.finished(),
-                saved.settings(), Optional.of(UUID.randomUUID()), saved.research());
+                saved.settings(), Optional.of(UUID.randomUUID()), saved.research(), saved.hadSilo());
         helper.assertTrue(Productions.depthOf(scene.level(), away) == 8, "An owner who is away keeps the level");
         helper.assertTrue(saved.withOwner(Optional.of(UUID.randomUUID())).research() == 0, "Another owner starts without it");
         Workshop read = Workshop.CODEC.parse(NbtOps.INSTANCE, Workshop.CODEC.encodeStart(NbtOps.INSTANCE, saved).getOrThrow()).getOrThrow();
@@ -332,6 +339,86 @@ public final class ProductionStartGameTests {
         OrderAccounting.State state = OrderAccounting.stateOf(scene.level(), scene.workshop(), order);
         helper.assertTrue(state == OrderAccounting.State.NEEDS_MAT, "The order needs a mat, got " + state);
         helper.succeed();
+    }
+
+    /**
+     * A silo broken during an order whose logs are in the storage: the order says that a silo is missing, on the board, in the list of orders and in
+     * its message, and it keeps knowing after a save. With a new silo linked it goes on and completes.
+     */
+    public static void brokenSiloIsNamedUntilANewOneIsLinked(GameTestHelper helper) {
+        Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        linkSilo(helper, scene);
+        linkMat(helper, scene);
+        // The golem crafts to the end here. The silo and the mat stand past the floor's edge, so they get floor around them to be worked from
+        Productions.enableCraftingFor(scene.id());
+        for (BlockPos pos : BlockPos.betweenClosed(SILO_POS.offset(0, -1, 0), SILO_POS.offset(1, -1, 7))) {
+            helper.setBlock(pos, Blocks.STONE);
+        }
+        Order order = add(scene, deliveredToTheChest(helper, scene, 1));
+        helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
+        helper.setBlock(SILO_POS, Blocks.AIR);
+
+        helper.startSequence()
+                // The golems' scans ask, and the broken silo is unlinked
+                .thenWaitUntil(() -> {
+                    OrderAccounting.State state = OrderAccounting.stateOf(scene.level(), scene.workshop(), order);
+                    helper.assertTrue(state == OrderAccounting.State.NEEDS_SILO, "The order needs a silo, got " + state);
+                    helper.assertTrue(scene.workshop().parts().stream().noneMatch(part -> part.kind() == PartKind.SILO),
+                            "The broken silo is unlinked");
+                })
+                .thenExecute(() -> {
+                    WorkshopSnapshot.OrderRow row = BoardSnapshots.rebuild(scene.level(), scene.workshop()).snapshot().active().getFirst();
+                    helper.assertTrue(row.state() == OrderAccounting.State.NEEDS_SILO, "The board says so, got " + row.state());
+                    helper.assertTrue(OrderMessages.stuck(OrderAccounting.State.NEEDS_SILO), "A missing silo is told to the player");
+                    Workshop read = Workshop.CODEC.parse(NbtOps.INSTANCE, Workshop.CODEC.encodeStart(NbtOps.INSTANCE, scene.workshop()).getOrThrow())
+                            .getOrThrow();
+                    helper.assertTrue(read.hadSilo(), "The lost silo is saved");
+                    linkSilo(helper, scene);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(scene.workshop().finishedOrder(order.id()).isPresent(), "The order completes"))
+                .thenSucceed();
+    }
+
+    /**
+     * Only a lost silo is named. A workshop that never had one is as it was, a linked silo that is not loaded is not lost, and without a silo an
+     * order that lacks raw materials still names them.
+     */
+    public static void lostSiloDoesNotHideWhatElseIsMissing(GameTestHelper helper) {
+        Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        linkMat(helper, scene);
+        Order order = add(scene, deliveredToTheChest(helper, scene, 1));
+        helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "A workshop that never had a silo misses none");
+
+        linkSilo(helper, scene);
+        WorkshopPart silo = scene.workshop().partAt(helper.absolutePos(SILO_POS)).orElseThrow();
+        relink(scene, silo, new WorkshopPart(helper.absolutePos(SILO_POS).offset(100_000, 0, 0), PartKind.SILO));
+        helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "A silo that is not loaded is not lost");
+
+        relink(scene, scene.workshop().parts().stream().filter(part -> part.kind() == PartKind.SILO).findFirst().orElseThrow(), null);
+        helper.assertTrue(scene.tryStart(order).start() == Start.NO_SILO, "The unlinked silo is lost, got " + scene.tryStart(order));
+
+        ContainerAccess.containerAt(scene.level(), helper.absolutePos(CHEST_POS)).setItem(0, ItemStack.EMPTY);
+        Productions.ask(scene.level(), scene.workshop(), order);
+        List<WorkshopOrders.Active> active = WorkshopOrders.active(scene.level(), scene.workshop());
+        helper.assertTrue(active.getFirst().state() == OrderAccounting.State.WAITING_INGREDIENTS,
+                "Without logs the order waits for ingredients, got " + active);
+        helper.assertTrue(active.getFirst().missing().size() == 1 && active.getFirst().missing().getFirst().example().is(Items.OAK_LOG)
+                && active.getFirst().missing().getFirst().missing() == 2, "It names the two logs, got " + active);
+        helper.succeed();
+    }
+
+    /**
+     * Replaces a part of the scene's workshop, or removes it when there is no replacement.
+     */
+    private static void relink(Scene scene, WorkshopPart old, WorkshopPart replacement) {
+        Workshops.of(scene.level()).update(scene.id(), workshop -> {
+            List<WorkshopPart> parts = new ArrayList<>(workshop.parts());
+            parts.remove(old);
+            if (replacement != null) {
+                parts.add(replacement);
+            }
+            return workshop.withParts(parts);
+        });
     }
 
     /**

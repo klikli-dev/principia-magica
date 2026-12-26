@@ -172,6 +172,7 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.orders.short.on_the_way", List.of(), orderState, 1, "orders: on the way label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_pickup", List.of(), orderState, 1, "orders: pickup label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.needs_mat", List.of(), orderState, 1, "orders: needs_mat label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.needs_silo", List.of(), orderState, 1, "orders: needs_silo label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_place", List.of(), orderState, 1, "orders: waiting_place label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_silo_space", List.of(), orderState, 1, "orders: waiting_silo_space label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.plan_too_large", List.of(), orderState, 1, "orders: plan_too_large label"),

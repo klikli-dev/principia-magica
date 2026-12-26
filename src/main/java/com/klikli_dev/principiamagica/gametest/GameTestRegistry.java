@@ -2160,6 +2160,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NEEDS_MAT =
             TEST_FUNCTIONS.register("production_start_order_needs_mat", () -> ProductionStartGameTests::orderWithoutAMatSaysSo);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NEEDS_SILO =
+            TEST_FUNCTIONS.register("production_start_broken_silo_says_so", () -> ProductionStartGameTests::brokenSiloIsNamedUntilANewOneIsLinked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_LOST_SILO =
+            TEST_FUNCTIONS.register("production_start_lost_silo_keeps_missing", () -> ProductionStartGameTests::lostSiloDoesNotHideWhatElseIsMissing);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_ALL_CELLS =
             TEST_FUNCTIONS.register("production_preview_all_cells", () -> ProductionPreviewGameTests::previewCountsWhatAllCellsLack);
 
@@ -4576,6 +4582,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_START_SWITCH_OFF, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_SAYS_WHY, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_NEEDS_MAT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_NEEDS_SILO, environment, structure, 2000, 0);
+        registerTest(event, PRODUCTION_START_LOST_SILO, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_PLAN, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_MISSING, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_HINT, environment, structure, 100, 0);

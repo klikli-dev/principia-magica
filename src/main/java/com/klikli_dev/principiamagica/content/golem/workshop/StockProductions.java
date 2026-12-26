@@ -159,7 +159,7 @@ public final class StockProductions {
             }
             switch (Productions.ask(level, workshop, order).start()) {
                 // BUSY: it has a production, or starts one once its runs are done
-                case STARTED, BUSY, NO_PLACE, NO_SILO_SPACE, NO_PARTS -> {
+                case STARTED, BUSY, NO_PLACE, NO_SILO_SPACE, NO_PARTS, NO_SILO -> {
                     return true;
                 }
                 default -> {

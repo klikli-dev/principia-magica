@@ -1447,10 +1447,12 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("gui.principiamagica.workshop.board.orders.take", "Take");
         this.add("gui.principiamagica.workshop.board.orders.take.tooltip", "Take the waiting items into your inventory. What does not fit stays waiting.");
         this.add("message.principiamagica.workshop.order.needs_mat", "Golems need a work mat to craft the missing items. Link one with a stylus.");
+        this.add("message.principiamagica.workshop.order.needs_silo", "Golems need a silo to craft the missing items. Link one with a stylus.");
         this.add("message.principiamagica.workshop.order.waiting_place", "Waiting for a free planning place.");
         this.add("message.principiamagica.workshop.order.waiting_silo_space", "The silos lack room for the plan. Link another silo, or order fewer.");
         this.add("message.principiamagica.workshop.order.plan_too_large", "Too large to plan. Cancel it and order fewer at a time.");
         this.add("gui.principiamagica.workshop.board.orders.short.needs_mat", "No mat");
+        this.add("gui.principiamagica.workshop.board.orders.short.needs_silo", "No silo");
         this.add("gui.principiamagica.workshop.board.orders.short.waiting_place", "Waiting to plan");
         this.add("gui.principiamagica.workshop.board.orders.short.waiting_silo_space", "Silos full");
         this.add("gui.principiamagica.workshop.board.orders.short.plan_too_large", "Too large");

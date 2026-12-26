@@ -121,7 +121,9 @@ public final class OrderAccounting {
         /** The empty silos do not hold the plan of the order's production. */
         WAITING_SILO_SPACE,
         /** The plan of the order's production is beyond the planner's bounds. */
-        PLAN_TOO_LARGE;
+        PLAN_TOO_LARGE,
+        /** The golems could craft the missing items in steps, but the workshop lost its silo. Appended. */
+        NEEDS_SILO;
 
         /**
          * The state on the wire, by its ordinal. An ordinal that is no state is rejected with a {@link DecoderException}, so a bad packet fails to decode

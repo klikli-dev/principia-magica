@@ -43,7 +43,7 @@ public class WorkshopGameTests {
                 List.of(new ItemStack(Items.TORCH), new ItemStack(Items.STICK)));
         return new Workshop(id, Optional.of(board), Optional.of(UUID.randomUUID()),
                 List.of(new WorkshopPart(new BlockPos(10, 2, 10), PartKind.SHELF)),
-                List.of(torches, sticks), Optional.empty(), List.of(), settings, Optional.of(UUID.randomUUID()), 1);
+                List.of(torches, sticks), Optional.empty(), List.of(), settings, Optional.of(UUID.randomUUID()), 1, false);
     }
 
     /**

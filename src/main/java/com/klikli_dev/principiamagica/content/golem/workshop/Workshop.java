@@ -38,9 +38,12 @@ import java.util.UUID;
  * @param settings the settings, see {@link WorkshopSettings}
  * @param owner    the player whose golems and board these are: only the owner connects, links and disconnects. Empty until a golem connects.
  * @param research the planning research the owner had when last seen online, see {@link WorkshopResearch}
+ * @param hadSilo  whether a silo was ever linked, so a workshop that lost its silo is told apart from one that never had one. Set by the parts
+ *                 themselves, and never cleared
  */
 public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storage, List<WorkshopPart> parts, List<Order> orders,
-                       Optional<StockOrder> stock, List<Order> finished, WorkshopSettings settings, Optional<UUID> owner, int research) {
+                       Optional<StockOrder> stock, List<Order> finished, WorkshopSettings settings, Optional<UUID> owner, int research,
+                       boolean hadSilo) {
 
     /**
      * The most parts one workshop links. Bounds the saved form.
@@ -75,9 +78,10 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
                     .optionalFieldOf("finished", List.of()).forGetter(Workshop::finished),
             WorkshopSettings.CODEC.optionalFieldOf("settings", WorkshopSettings.DEFAULT).forGetter(Workshop::settings),
             UUIDUtil.CODEC.optionalFieldOf("owner").forGetter(Workshop::owner),
-            Codec.INT.optionalFieldOf("research", 0).forGetter(Workshop::research)
-    ).apply(instance, (id, board, storage, parts, orders, stock, finished, settings, owner, research) ->
-            new Workshop(id, board, storage, parts, orders, stock.stream().findFirst(), finished, settings, owner, research)));
+            Codec.INT.optionalFieldOf("research", 0).forGetter(Workshop::research),
+            Codec.BOOL.optionalFieldOf("had_silo", false).forGetter(Workshop::hadSilo)
+    ).apply(instance, (id, board, storage, parts, orders, stock, finished, settings, owner, research, hadSilo) ->
+            new Workshop(id, board, storage, parts, orders, stock.stream().findFirst(), finished, settings, owner, research, hadSilo)));
 
     public Workshop {
         board = board == null ? Optional.empty() : board;
@@ -88,6 +92,7 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
         finished = List.copyOf(finished == null ? List.of() : finished);
         settings = settings == null ? WorkshopSettings.DEFAULT : settings;
         owner = owner == null ? Optional.empty() : owner;
+        hadSilo = hadSilo || parts.stream().anyMatch(part -> part.kind() == PartKind.SILO);
     }
 
     /**
@@ -95,32 +100,37 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
      */
     public static Workshop empty(UUID id) {
         return new Workshop(id, Optional.empty(), Optional.empty(), List.of(), List.of(), Optional.empty(), List.of(), WorkshopSettings.DEFAULT,
-                Optional.empty(), 0);
+                Optional.empty(), 0, false);
     }
 
     public Workshop withBoard(Optional<GlobalPos> newBoard) {
-        return new Workshop(this.id, newBoard, this.storage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner, this.research);
+        return new Workshop(this.id, newBoard, this.storage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner,
+                this.research, this.hadSilo);
     }
 
     public Workshop withStorage(Optional<UUID> newStorage) {
-        return new Workshop(this.id, this.board, newStorage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner, this.research);
+        return new Workshop(this.id, this.board, newStorage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner,
+                this.research, this.hadSilo);
     }
 
     public Workshop withParts(List<WorkshopPart> newParts) {
-        return new Workshop(this.id, this.board, this.storage, newParts, this.orders, this.stock, this.finished, this.settings, this.owner, this.research);
+        return new Workshop(this.id, this.board, this.storage, newParts, this.orders, this.stock, this.finished, this.settings, this.owner,
+                this.research, this.hadSilo);
     }
 
     public Workshop withOrders(List<Order> newOrders) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, newOrders, this.stock, this.finished, this.settings, this.owner, this.research);
+        return new Workshop(this.id, this.board, this.storage, this.parts, newOrders, this.stock, this.finished, this.settings, this.owner,
+                this.research, this.hadSilo);
     }
 
     public Workshop withSettings(WorkshopSettings newSettings) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.stock, this.finished, newSettings, this.owner, this.research);
+        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.stock, this.finished, newSettings, this.owner,
+                this.research, this.hadSilo);
     }
 
     public Workshop withStock(Optional<StockOrder> newStock) {
         return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, newStock, this.finished, this.settings, this.owner,
-                this.research);
+                this.research, this.hadSilo);
     }
 
     /**
@@ -128,11 +138,12 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
      */
     public Workshop withOwner(Optional<UUID> newOwner) {
         return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.stock, this.finished, this.settings, newOwner,
-                this.owner.equals(newOwner) ? this.research : 0);
+                this.owner.equals(newOwner) ? this.research : 0, this.hadSilo);
     }
 
     public Workshop withResearch(int newResearch) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner, newResearch);
+        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner,
+                newResearch, this.hadSilo);
     }
 
     /**
@@ -194,7 +205,7 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
         history.addAll(this.finished);
         return new Workshop(this.id, this.board, this.storage, this.parts,
                 this.orders.stream().filter(order -> !order.id().equals(updated.id())).toList(), this.stock,
-                history.subList(0, Math.min(FINISHED_KEPT, history.size())), this.settings, this.owner, this.research);
+                history.subList(0, Math.min(FINISHED_KEPT, history.size())), this.settings, this.owner, this.research, this.hadSilo);
     }
 
     /**

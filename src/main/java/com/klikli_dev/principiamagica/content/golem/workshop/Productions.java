@@ -169,6 +169,8 @@ public final class Productions {
          * mat.
          */
         NO_PARTS,
+        /** The plan is complete, and the workshop lost its silo, see {@link #siloMissing}. */
+        NO_SILO,
         /** Every place of the workshop is taken by a collecting or crafting production, see {@link #placesOf} and {@link #collectingIn}. */
         NO_PLACE,
         /** Crafting in one step covers the whole free amount: the golems craft the order as they do without a production. */
@@ -501,12 +503,15 @@ public final class Productions {
         Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
         List<BlockPos> silos = loadedSilos(level, workshop);
         List<GolemEntity> golems = OrderAccounting.craftingGolems(level, workshop);
-        if (storage.isEmpty() || silos.isEmpty() || golems.isEmpty()) {
+        // A workshop that lost its silo still plans, so its order can tell that apart from missing items
+        boolean noSilo = silos.isEmpty() && siloMissing(level, workshop);
+        if (storage.isEmpty() || (silos.isEmpty() && !noSilo) || golems.isEmpty()) {
             return Result.of(Start.NO_PARTS);
         }
 
         int taken = collectingIn(level, workshop.id()) - (gone.isPresent() ? 1 : 0);
-        if (taken >= placesOf(level, workshop) || (gone.isEmpty() && !Workshops.of(level).hasRoomForProduction())) {
+        // The silo comes before a place: without one a free place changes nothing
+        if (!noSilo && (taken >= placesOf(level, workshop) || (gone.isEmpty() && !Workshops.of(level).hasRoomForProduction()))) {
             return Result.of(Start.NO_PLACE);
         }
 
@@ -531,7 +536,12 @@ public final class Productions {
             return new Result(Start.MISSING, 0, 0, lacking(stock, methods, plan, order, depthOf(level, workshop)));
         }
         if (plan.outcome() == ProductionPlan.Outcome.TOO_LARGE) {
-            return Result.of(Start.TOO_LARGE);
+            // Without a silo a plan that is too large would not be possible with one either: nothing to say about the silo
+            return Result.of(noSilo ? Start.NO_PARTS : Start.TOO_LARGE);
+        }
+        // The silo is named before a mat, in the order a player fixes them
+        if (noSilo) {
+            return Result.of(Start.NO_SILO);
         }
         if (plan.steps().stream().anyMatch(step -> !step.machine())
                 && workshop.parts().stream().noneMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()))) {
@@ -636,8 +646,8 @@ public final class Productions {
     }
 
     /**
-     * Why the last ask started no production for the order, as the order's state, see {@link #ask}. A workshop without a loaded silo says nothing:
-     * its orders are as they were without productions.
+     * Why the last ask started no production for the order, as the order's state, see {@link #ask}. A workshop without a loaded silo says only that it
+     * lost its silo, see {@link #siloMissing}: else its orders are as they were without productions.
      */
     static Optional<OrderAccounting.State> refusalOf(ServerLevel level, Workshop workshop, Order order) {
         Asked asked = ASKED.get(order.id());
@@ -649,11 +659,22 @@ public final class Productions {
             case NO_PARTS -> !loadedSilos(level, workshop).isEmpty()
                     && workshop.parts().stream().noneMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()))
                     ? Optional.of(OrderAccounting.State.NEEDS_MAT) : Optional.empty();
+            case NO_SILO -> siloMissing(level, workshop) ? Optional.of(OrderAccounting.State.NEEDS_SILO) : Optional.empty();
             case NO_PLACE -> Optional.of(OrderAccounting.State.WAITING_PLACE);
             case NO_SILO_SPACE -> Optional.of(OrderAccounting.State.WAITING_SILO_SPACE);
             case TOO_LARGE -> Optional.of(OrderAccounting.State.PLAN_TOO_LARGE);
             default -> Optional.empty();
         };
+    }
+
+    /**
+     * Whether the workshop lost its silo: it had one linked, and no linked silo stands. A linked silo that is not loaded may stand, so it is not
+     * missing. A workshop that never linked a silo misses none.
+     */
+    private static boolean siloMissing(ServerLevel level, Workshop workshop) {
+        return workshop.hadSilo() && workshop.parts().stream()
+                .filter(part -> part.kind() == PartKind.SILO)
+                .noneMatch(part -> !level.isLoaded(part.pos()) || siloAt(level, part.pos()).isPresent());
     }
 
     /**
