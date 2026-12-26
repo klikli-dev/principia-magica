@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Carry;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Cell;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLimits;
@@ -537,21 +538,67 @@ public final class Productions {
     }
 
     /**
-     * A plan that misses items, made again with them added to the stock: it shows the steps, and what it takes beyond the real stock is what is
-     * missing. The first plan's list counts each cell of a recipe on its own, so it may name more than the steps would take.
+     * A plan that misses items, made again as if they were there: it shows the steps, and what it takes beyond the real stock is what is missing.
+     * <p>
+     * First every raw item that no method makes is added to the stock. The plan's own list of missing items is not enough for that: it explains each
+     * cell of a recipe on its own, so cells that each find the stock enough name nothing but the target itself. That list is the second try, for plans
+     * that stop at the depth limit.
      */
     static ProductionPlan completed(List<ItemStack> stock, List<Method> methods, ProductionPlan missing, ItemStack item, int amount, int depth) {
-        List<ItemStack> augmented = new ArrayList<>(stock);
-        for (Amount lacking : missing.missing()) {
-            augmented.add(lacking.item().copyWithCount(lacking.count()));
+        ProductionPlan plan = planWith(stock, rawItems(methods, item), methods, item, amount, depth);
+        if (plan.outcome() == ProductionPlan.Outcome.COMPLETE) {
+            return plan;
         }
+        List<ItemStack> named = missing.missing().stream().map(lacking -> lacking.item().copyWithCount(lacking.count())).toList();
+        return planWith(stock, named, methods, item, amount, depth);
+    }
+
+    private static ProductionPlan planWith(List<ItemStack> stock, List<ItemStack> added, List<Method> methods, ItemStack item, int amount, int depth) {
+        List<ItemStack> augmented = new ArrayList<>(stock);
+        augmented.addAll(added);
         return ProductionPlanner.plan(augmented, methods, item, amount, depth, ProductionLimits.DEFAULT_WORK).plan();
+    }
+
+    /**
+     * @return the items at the ends of the recipes that lead to the target: for each cell of which no option is made, its first option, in any amount.
+     * A cell with an option that is made adds nothing, so the plan crafts it and does not take another of the cell's items for granted
+     */
+    private static List<ItemStack> rawItems(List<Method> methods, ItemStack target) {
+        List<ItemStack> raw = new ArrayList<>();
+        List<ItemStack> open = new ArrayList<>(List.of(target));
+        for (int next = 0; next < open.size(); next++) {
+            ItemStack made = open.get(next);
+            for (Method method : methods) {
+                if (method.problem().isPresent() || !ItemStack.isSameItemSameComponents(method.result(), made)) {
+                    continue;
+                }
+                for (Cell cell : method.cells()) {
+                    List<ItemStack> craftable = cell.options().stream()
+                            .filter(option -> methods.stream().anyMatch(other -> ItemStack.isSameItemSameComponents(other.result(), option)))
+                            .toList();
+                    for (ItemStack option : craftable) {
+                        addOnce(open, option);
+                    }
+                    if (craftable.isEmpty() && !cell.options().isEmpty()) {
+                        addOnce(raw, cell.options().getFirst());
+                    }
+                }
+            }
+        }
+        return raw.stream().map(item -> item.copyWithCount(ProductionLimits.MAX_COUNT)).toList();
+    }
+
+    private static void addOnce(List<ItemStack> items, ItemStack item) {
+        if (items.stream().noneMatch(found -> ItemStack.isSameItemSameComponents(found, item))) {
+            items.add(item);
+        }
     }
 
     private static List<Amount> lacking(List<ItemStack> stock, List<Method> methods, ProductionPlan missing, Order order, int depth) {
         ProductionPlan completed = completed(stock, methods, missing, order.result(), order.remaining(), depth);
         if (completed.outcome() != ProductionPlan.Outcome.COMPLETE) {
-            return missing.missing();
+            // The list may name the target itself, which tells a player nothing: then the order's own ingredients are shown
+            return missing.missing().stream().filter(amount -> !ItemStack.isSameItemSameComponents(amount.item(), order.result())).toList();
         }
         List<Amount> lacking = new ArrayList<>();
         for (Amount raw : completed.raw()) {

@@ -93,6 +93,28 @@ public final class ProductionPreviewGameTests {
     }
 
     /**
+     * Eight chests from three logs: every cell of the chest would find its two logs, yet all of them together lack thirteen. The plan and the order's
+     * missing items name the logs.
+     */
+    public static void previewCountsWhatAllCellsLack(GameTestHelper helper) {
+        ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 3));
+        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkMat(helper, scene);
+
+        PlanPreview plan = preview(scene, Items.CHEST, 8).orElseThrow();
+        helper.assertTrue(plan.blocker() == PlanPreview.Blocker.MISSING, "Logs are missing, got " + plan);
+        helper.assertTrue(plan.missing().size() == 1 && plan.missing().getFirst().stack().is(Items.OAK_LOG)
+                && plan.missing().getFirst().count() == 13, "Thirteen logs are missing, got " + plan.missing());
+        helper.assertTrue(plan.stock().size() == 1 && plan.stock().getFirst().count() == 3, "Three come from stock, got " + plan.stock());
+
+        Productions.Result result = scene.tryStart(scene.order(new ItemStack(Items.CHEST), 8));
+        helper.assertTrue(result.start() == Productions.Start.MISSING && result.lacking().size() == 1
+                && result.lacking().getFirst().item().is(Items.OAK_LOG) && result.lacking().getFirst().count() == 13,
+                "The order lacks the same logs, got " + result);
+        helper.succeed();
+    }
+
+    /**
      * Without a silo and a mat there is only the hint, and only when both would let the golems make the item.
      */
     public static void previewWithoutPartsOnlyHints(GameTestHelper helper) {
