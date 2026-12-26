@@ -4084,6 +4084,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_stock_chest_broken", () -> ProductionStockEndGameTests::brokenContainerEndsTheProduction);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_BOARD =
             TEST_FUNCTIONS.register("production_stock_board", () -> ProductionStockGameTests::boardShowsTheProductionInItsRow);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_RELOAD_STAGES =
+            TEST_FUNCTIONS.register("production_stock_reload_stages", () -> ProductionStockLifeGameTests::savedAndLoadedInEveryStage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_RELOAD_RETURNING =
+            TEST_FUNCTIONS.register("production_stock_reload_returning", () -> ProductionStockLifeGameTests::savedAndLoadedWhileReturning);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_KILLED_COLLECTING =
+            TEST_FUNCTIONS.register("production_stock_killed_collecting", () -> ProductionStockLifeGameTests::golemKilledWhileCollecting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_KILLED_CRAFTING =
+            TEST_FUNCTIONS.register("production_stock_killed_crafting", () -> ProductionStockLifeGameTests::golemKilledWhileCrafting);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_PROGRESS =
             TEST_FUNCTIONS.register("production_collect_progress", () -> ProductionCollectGameTests::progressCountsCollectedAndNeeded);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_DEATH =
@@ -4533,6 +4541,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_STOCK_SEAL_REMOVED, environment, structure, 1800, 0);
         registerTest(event, PRODUCTION_STOCK_CHEST_BROKEN, environment, structure, 1800, 0);
         registerTest(event, PRODUCTION_STOCK_BOARD, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_RELOAD_STAGES, environment, structure, 2800, 0);
+        registerTest(event, PRODUCTION_STOCK_RELOAD_RETURNING, environment, structure, 2800, 0);
+        registerTest(event, PRODUCTION_STOCK_KILLED_COLLECTING, environment, structure, 2800, 0);
+        registerTest(event, PRODUCTION_STOCK_KILLED_CRAFTING, environment, structure, 2800, 0);
         registerTest(event, PRODUCTION_COLLECT_PROGRESS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_SCENE_THREE_GOLEMS, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_SCENE_PLAYER_TAKES_LOGS, environment, structure, 1400, 0);
