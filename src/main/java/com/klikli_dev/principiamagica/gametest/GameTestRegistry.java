@@ -3874,6 +3874,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_workshop_two_steps_from_logs_to_chest", () -> WorkshopProductionGameTests::workshopTwoStepsFromLogsToChest);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_TAG_CELL_TAKES_ANY_PLANKS =
             TEST_FUNCTIONS.register("production_workshop_tag_cell_takes_any_planks", () -> WorkshopProductionGameTests::workshopTagCellTakesAnyPlanks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_MACHINE_NEEDS_MARKED_FURNACE =
+            TEST_FUNCTIONS.register("production_workshop_machine_needs_marked_furnace", () -> WorkshopProductionGameTests::workshopMachineRecipeNeedsMarkedFurnace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_UNLOADED_SHELF_IS_NOT_READ =
+            TEST_FUNCTIONS.register("production_workshop_unloaded_shelf_is_not_read", () -> WorkshopProductionGameTests::workshopUnloadedShelfIsNotRead);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED =
             TEST_FUNCTIONS.register("production_workshop_missing_item_is_named", () -> WorkshopProductionGameTests::workshopMissingItemIsNamed);
 
@@ -3926,6 +3930,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_WORKSHOP_TWO_STEPS_FROM_LOGS_TO_CHEST, environment, structure, 200, 0);
         registerTest(event, PRODUCTION_WORK_UNITS_OF_TYPICAL_PLANS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_TAG_CELL_TAKES_ANY_PLANKS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_MACHINE_NEEDS_MARKED_FURNACE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_UNLOADED_SHELF_IS_NOT_READ, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }

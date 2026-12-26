@@ -7,17 +7,25 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopProductions;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLimits;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlanner;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -25,7 +33,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The adapter from a real workshop to the production planner: a golem with its tablet and a chest of stock. The single-step plan must take the same
@@ -37,6 +47,9 @@ public final class WorkshopProductionGameTests {
 
     private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
     private static final BlockPos CHEST_POS = new BlockPos(2, 2, 0);
+    private static final BlockPos BOARD_POS = new BlockPos(4, 2, 0);
+    private static final BlockPos FURNACE_POS = new BlockPos(6, 2, 0);
+    private static final Identifier FURNACE_ID = Identifier.fromNamespaceAndPath("minecraft", "furnace");
 
     private WorkshopProductionGameTests() {
     }
@@ -143,6 +156,85 @@ public final class WorkshopProductionGameTests {
         helper.assertTrue(count(plan.raw(), Items.BIRCH_PLANKS) == 8, "The plan takes eight birch planks, got " + plan.raw());
         helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.BIRCH_PLANKS) == 8, "The chest keeps its planks");
         helper.succeed();
+    }
+
+    /**
+     * Glass is a machine recipe: two sand in a furnace, with the golem's own machine tablet. With no furnace marked for the workshop there is no
+     * method for it, so glass is missing and no sand is planned. Once a furnace is marked, the same plan is complete: one smelting step with the two sand.
+     */
+    public static void workshopMachineRecipeNeedsMarkedFurnace(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.SAND, 6));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), glassTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(player, level, board, golem) == WorkshopBoards.ConnectResult.CONNECTED, "The golem connects to the board");
+        Workplace workplace = golem.getWorkplace(level).orElseThrow();
+
+        ProductionPlan unmarked = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.GLASS), 1, 1).plan();
+        helper.assertTrue(unmarked.outcome() == ProductionPlan.Outcome.MISSING, "Glass needs a marked furnace, the plan is " + unmarked.outcome());
+        helper.assertTrue(count(unmarked.missing(), Items.GLASS) == 1, "One glass is missing without a furnace, it is " + unmarked.missing());
+        helper.assertTrue(count(unmarked.raw(), Items.SAND) == 0, "No sand is planned without a furnace, it is " + unmarked.raw());
+
+        WorkshopMachineGameTests.placeFurnace(helper, FURNACE_POS);
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, helper.absolutePos(FURNACE_POS), golem) == WorkshopBoards.PartResult.LINKED,
+                "The furnace is marked");
+
+        ProductionPlan marked = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.GLASS), 1, 1).plan();
+        helper.assertTrue(marked.outcome() == ProductionPlan.Outcome.COMPLETE, "With a marked furnace glass is complete, it is " + marked.outcome()
+                + " missing " + marked.missing());
+        helper.assertTrue(marked.steps().size() == 1 && marked.steps().get(0).crafts() == 1, "Glass is one smelting step, it is " + marked.steps());
+        helper.assertTrue(count(marked.raw(), Items.SAND) == 2, "The step takes the two sand, it takes " + count(marked.raw(), Items.SAND));
+        helper.succeed();
+    }
+
+    /**
+     * A shelf of the workshop that lies outside the loaded area is not read. The workshop keeps a shelf far away, which no chunk loads: the torch
+     * plan is the same as it is without that shelf, and it is complete from the golem's own tablet and the chest.
+     */
+    public static void workshopUnloadedShelfIsNotRead(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.COAL, 8), new ItemStack(Items.STICK, 2));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), CraftingGameTests.torchTablet(helper));
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        helper.assertTrue(WorkshopBoards.connect(player, level, board, golem) == WorkshopBoards.ConnectResult.CONNECTED, "The golem connects to the board");
+        Workplace workplace = golem.getWorkplace(level).orElseThrow();
+        ProductionPlan before = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.TORCH), 4, 1).plan();
+        helper.assertTrue(before.outcome() == ProductionPlan.Outcome.COMPLETE, "Torches are complete before the far shelf, it is " + before.outcome());
+
+        BlockPos far = new BlockPos(0, 2, 100_000);
+        helper.assertTrue(!level.isLoaded(far), "The far shelf lies in a chunk that is not loaded");
+        Workshop workshop = WorkshopBoards.at(level, board).orElseThrow();
+        Workshops.of(level).update(workshop.id(), found -> {
+            List<WorkshopPart> parts = new ArrayList<>(found.parts());
+            parts.add(new WorkshopPart(far, PartKind.SHELF));
+            return found.withParts(parts);
+        });
+
+        ProductionPlan after = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.TORCH), 4, 1).plan();
+        // ItemStack has no value equality, so the plans are compared by their printed form, which names every step and amount.
+        helper.assertTrue(after.outcome() == before.outcome() && String.valueOf(after.raw()).equals(String.valueOf(before.raw()))
+                        && String.valueOf(after.steps()).equals(String.valueOf(before.steps())),
+                "The unloaded shelf changes nothing, the plan is " + after.steps() + " and was " + before.steps());
+        helper.succeed();
+    }
+
+    /**
+     * The glass tablet: a machine recipe, two sand in a furnace, written on a recipe tablet.
+     */
+    private static ItemStack glassTablet(GameTestHelper helper) {
+        MachineRecipe glass = new MachineRecipe(FURNACE_ID, List.of(new MachineRecipe.Input(new ItemStack(Items.SAND), 2)),
+                new ItemStack(Items.GLASS), Optional.empty(), Optional.empty());
+        ItemStack tablet = new ItemStack(ItemRegistry.RECIPE_TABLET.get());
+        helper.assertTrue(RecipeTabletItem.writeMachine(tablet, glass), "The machine recipe is valid and written");
+        return tablet;
     }
 
     private static int count(List<Amount> amounts, Item item) {
