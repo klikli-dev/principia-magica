@@ -13,6 +13,7 @@ import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
 import com.klikli_dev.principiamagica.client.gui.AmountField;
+import com.klikli_dev.principiamagica.client.gui.AmountInput;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
@@ -433,11 +434,37 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
+     * Commits the typed amounts of the amount fields the click is not on. A button, a tab or a cell takes the click before the focus moves away
+     * from a field, so it would otherwise act on the amount the field held before the typing.
+     */
+    private void commitAmountsBesides(MouseButtonEvent event) {
+        for (GuiEventListener child : this.children()) {
+            if (child instanceof AmountInput input && !child.isMouseOver(event.x(), event.y())) {
+                input.commitPending();
+            }
+        }
+    }
+
+    /**
+     * Closing the screen, with Escape or the inventory key, commits the typed amounts first, so nothing typed is lost.
+     */
+    @Override
+    public void onClose() {
+        for (GuiEventListener child : this.children()) {
+            if (child instanceof AmountInput input) {
+                input.commitPending();
+            }
+        }
+        super.onClose();
+    }
+
+    /**
      * A click on a cell: with an item on the cursor, an empty cell takes it; otherwise the cell's selection runs. Every other click is handled as
      * usual.
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        this.commitAmountsBesides(event);
         for (SealPage.Cell cell : this.cells()) {
             if (!cellContains(cell, event)) {
                 continue;
