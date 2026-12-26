@@ -141,7 +141,7 @@ public class WorkshopSelectionGameTests {
      */
     public static void selectionShownWhenStylusComesIntoHand(GameTestHelper helper) {
         ServerLevel level = setUpBoard(helper);
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         UUID workshop = WorkshopBoards.at(level, helper.absolutePos(BOARD_POS)).orElseThrow().id();
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
         WorkshopSelection.toggle(level, player, stylus, helper.absolutePos(BOARD_POS));
@@ -167,7 +167,7 @@ public class WorkshopSelectionGameTests {
      */
     public static void selectionFollowsTheStylusInHand(GameTestHelper helper) {
         ServerLevel level = setUpBoard(helper);
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         BlockPos secondBoard = helper.absolutePos(SECOND_BOARD_POS);
         WorkshopLinkGameTests.placeBoard(helper, SECOND_BOARD_POS);
         WorkshopBoards.open(level, secondBoard);
@@ -195,7 +195,7 @@ public class WorkshopSelectionGameTests {
      */
     public static void selectionIsSentAgainAfterRelog(GameTestHelper helper) {
         ServerLevel level = setUpBoard(helper);
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
         WorkshopSelection.toggle(level, player, stylus, helper.absolutePos(BOARD_POS));
         player.setItemInHand(InteractionHand.MAIN_HAND, stylus);
@@ -213,7 +213,7 @@ public class WorkshopSelectionGameTests {
      */
     public static void selectionClearsWhenWorkshopIsGone(GameTestHelper helper) {
         ServerLevel level = setUpBoard(helper);
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         UUID workshop = WorkshopBoards.at(level, helper.absolutePos(BOARD_POS)).orElseThrow().id();
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
         WorkshopSelection.toggle(level, player, stylus, helper.absolutePos(BOARD_POS));

@@ -79,7 +79,7 @@ public class WorkshopBoundedWorkGameTests {
      */
     public static void buildScansDoNotGrowWithOrders(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer owner = MockPlayers.spawn(helper);
+        ServerPlayer owner = MockPlayers.serverPlayer(helper);
         UUID workshop = connectWorkshop(helper, owner);
 
         // One re-check is one order per game tick, so the two measurements are on different ticks

@@ -120,7 +120,7 @@ public class WorkshopActionGameTests {
      */
     public static void deliveryAndPriorityAreOwnerOnly(GameTestHelper helper) {
         Setup setup = setup(helper, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0));
-        ServerPlayer stranger = MockPlayers.spawn(helper);
+        ServerPlayer stranger = MockPlayers.serverPlayer(helper);
         standNear(helper, stranger);
 
         helper.assertTrue(WorkshopBoardActions.apply(stranger, setup.board(), WorkshopAction.delivery(Optional.of(helper.absolutePos(SORTED_POS))))
@@ -234,7 +234,7 @@ public class WorkshopActionGameTests {
     public static void standingAmountRefusedForStranger(GameTestHelper helper) {
         Setup setup = setup(helper, CraftingGameTests.stock(new Item[]{Items.TORCH}, 64));
         StandingOrders.Standing seen = StandingOrders.list(setup.level(), setup.workshop()).get(0);
-        ServerPlayer stranger = MockPlayers.spawn(helper);
+        ServerPlayer stranger = MockPlayers.serverPlayer(helper);
         standNear(helper, stranger);
 
         helper.assertTrue(WorkshopBoardActions.apply(stranger, setup.board(),

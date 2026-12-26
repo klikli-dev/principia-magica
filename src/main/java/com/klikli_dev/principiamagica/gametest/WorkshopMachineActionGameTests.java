@@ -61,7 +61,7 @@ public class WorkshopMachineActionGameTests {
         helper.assertTrue(WorkshopBoards.togglePart(owner, level, board, furnace, golem) == WorkshopBoards.PartResult.LINKED,
                 "The furnace is marked as a machine of the workshop");
         standNear(helper, owner);
-        ServerPlayer stranger = MockPlayers.spawn(helper);
+        ServerPlayer stranger = MockPlayers.serverPlayer(helper);
         standNear(helper, stranger);
 
         ItemStack coal = new ItemStack(Items.COAL);

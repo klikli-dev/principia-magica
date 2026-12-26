@@ -74,7 +74,7 @@ public class StylusPartGameTests {
      */
     public static void strangerIsRefused(GameTestHelper helper) {
         Scene scene = setUp(helper);
-        ServerPlayer stranger = MockPlayers.spawn(helper);
+        ServerPlayer stranger = MockPlayers.serverPlayer(helper);
         ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
         stylus.set(DataComponentRegistry.STYLUS_WORKSHOP.get(), scene.workshopId());
         stranger.setItemInHand(InteractionHand.MAIN_HAND, stylus);

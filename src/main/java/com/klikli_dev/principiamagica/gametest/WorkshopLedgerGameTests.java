@@ -275,7 +275,7 @@ public class WorkshopLedgerGameTests {
     public static void twoPlayersGetTheirOwnRecords(GameTestHelper helper) {
         Scene scene = build(helper, COAL, 0);
         ServerLevel level = helper.getLevel();
-        ServerPlayer second = MockPlayers.spawn(helper);
+        ServerPlayer second = MockPlayers.serverPlayer(helper);
         second.teleportTo(level, helper.absolutePos(PLAYER2_POS).getX() + 0.5, helper.absolutePos(PLAYER2_POS).getY(),
                 helper.absolutePos(PLAYER2_POS).getZ() + 0.5, Set.of(), 0F, 0F, false);
         scene.players().add(second);

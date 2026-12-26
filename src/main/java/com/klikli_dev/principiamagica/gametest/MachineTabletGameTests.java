@@ -64,7 +64,7 @@ public class MachineTabletGameTests {
     private static ServerPlayer scene(GameTestHelper helper) {
         helper.setBlock(FURNACE_POS, Blocks.FURNACE);
         helper.setBlock(CHEST_POS, Blocks.CHEST);
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.getInventory().setItem(0, blank());
         player.getInventory().setItem(1, stylus());
         return player;

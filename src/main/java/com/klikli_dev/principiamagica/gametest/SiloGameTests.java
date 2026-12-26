@@ -125,7 +125,7 @@ public final class SiloGameTests {
      */
     public static void siloPlacesAsTwoHalves(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         placeSilo(helper, player, new ItemStack(ItemRegistry.CLAY_SILO.get()), LOWER);
 
         BlockState lower = helper.getLevel().getBlockState(helper.absolutePos(LOWER));
@@ -143,7 +143,7 @@ public final class SiloGameTests {
     public static void siloNeedsBothSpacesToPlace(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         helper.setBlock(LOWER.above(), Blocks.STONE);
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         ItemStack stack = new ItemStack(ItemRegistry.CLAY_SILO.get());
         placeSilo(helper, player, stack, LOWER);
         helper.assertTrue(helper.getLevel().getBlockState(helper.absolutePos(LOWER)).isAir(), "A silo with a block above it is not placed");
@@ -190,7 +190,7 @@ public final class SiloGameTests {
      */
     public static void siloBrokenInCreativeStillDropsContents(GameTestHelper helper) {
         siloWith(helper, LOWER, SiloTier.CLAY, Items.DIRT, 12);
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.gameMode.changeGameModeForPlayer(GameType.CREATIVE);
         player.gameMode.destroyBlock(helper.absolutePos(LOWER));
 
@@ -387,7 +387,7 @@ public final class SiloGameTests {
      * A mock player in survival, which breaks blocks and drops their items. A mock player from the helper is in creative, which drops no block items.
      */
     static ServerPlayer survivalPlayer(GameTestHelper helper) {
-        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer player = MockPlayers.serverPlayer(helper);
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         return player;
     }

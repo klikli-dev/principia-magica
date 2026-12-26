@@ -60,7 +60,7 @@ public class BoardMachinesGameTests {
      */
     public static void clearWithoutBatchChangesNothing(GameTestHelper helper) {
         Scene scene = setUp(helper);
-        ServerPlayer stranger = MockPlayers.spawn(helper);
+        ServerPlayer stranger = MockPlayers.serverPlayer(helper);
         standNear(helper, stranger);
 
         helper.assertTrue(WorkshopBoardActions.apply(scene.owner(), scene.board(), WorkshopAction.clearMachine(scene.furnace())) == Outcome.NOT_FOUND,

@@ -151,7 +151,7 @@ public class WorkshopSideGameTests {
      */
     public static void nonOwnerSneakChangesNothing(GameTestHelper helper) {
         Scene scene = setUp(helper);
-        ServerPlayer other = MockPlayers.spawn(helper);
+        ServerPlayer other = MockPlayers.serverPlayer(helper);
         other.setItemInHand(InteractionHand.MAIN_HAND, scene.stylus());
         other.setShiftKeyDown(true);
         other.getMainHandItem().useOn(new UseOnContext(other, InteractionHand.MAIN_HAND,

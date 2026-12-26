@@ -65,7 +65,7 @@ public class WorkshopRemoteGameTests {
      */
     public static void strangerWithItemOrdersButNotOwns(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
-        ServerPlayer stranger = MockPlayers.spawn(helper);
+        ServerPlayer stranger = MockPlayers.serverPlayer(helper);
         ItemStack held = new ItemStack(ItemRegistry.PORTABLE_ORDER_BOARD.get());
         held.set(DataComponentRegistry.ORDER_BOARD_BINDING.get(), bindingOf(scene));
         stranger.setItemInHand(InteractionHand.MAIN_HAND, held);

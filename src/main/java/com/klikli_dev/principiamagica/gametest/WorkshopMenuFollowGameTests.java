@@ -70,7 +70,7 @@ public class WorkshopMenuFollowGameTests {
      * A board connected to the golem, its owner's menu open on it: the count is on.
      */
     private static Connected connectOpen(GameTestHelper helper) {
-        ServerPlayer owner = MockPlayers.spawn(helper);
+        ServerPlayer owner = MockPlayers.serverPlayer(helper);
         GolemEntity golem = golemAndBoard(helper, owner);
         ServerLevel level = helper.getLevel();
         helper.assertTrue(WorkshopBoards.connect(owner, level, helper.absolutePos(BOARD_POS), golem) == WorkshopBoards.ConnectResult.CONNECTED,
@@ -85,7 +85,7 @@ public class WorkshopMenuFollowGameTests {
      * A board open with no workshop counts nothing; connecting a golem gives it a workshop, and the open menu follows it on the next tick.
      */
     public static void menuFollowsConnectWhileOpen(GameTestHelper helper) {
-        ServerPlayer owner = MockPlayers.spawn(helper);
+        ServerPlayer owner = MockPlayers.serverPlayer(helper);
         GolemEntity golem = golemAndBoard(helper, owner);
         ServerLevel level = helper.getLevel();
         OrderBoardMenu.open(owner, helper.absolutePos(BOARD_POS));

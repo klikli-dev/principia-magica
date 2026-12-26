@@ -145,7 +145,7 @@ public final class WorkshopBuiltPartsGameTests {
         helper.setBlock(DESK_POS, BlockRegistry.PLANNING_DESK.get());
         GolemEntity golem = WorkshopLinkGameTests.golem(helper, GOLEM_POS);
         ServerPlayer player = connected(helper, golem);
-        ServerPlayer stranger = MockPlayers.spawn(helper);
+        ServerPlayer stranger = MockPlayers.serverPlayer(helper);
         ServerLevel level = helper.getLevel();
         BlockPos board = helper.absolutePos(BOARD_POS);
         BlockPos far = board.offset(WorkshopParts.range() + 8, 0, 0);

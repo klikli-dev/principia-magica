@@ -289,7 +289,7 @@ public class CourierGameTests {
         floorAround(level, room, Blocks.STONE_PRESSURE_PLATE.defaultBlockState());
         level.setChunkForced(room.getX() >> 4, room.getZ() >> 4, true);
         for (int i = 0; i < 20; i++) {
-            ServerPlayer player = MockPlayers.spawn(helper);
+            ServerPlayer player = MockPlayers.serverPlayer(helper);
             player.teleportTo(level, room.getX() + 0.5, room.getY(), room.getZ() + 0.5, Set.of(), 0F, 0F, false);
             UUID order = UUID.randomUUID();
             helper.assertTrue(DeliveryRecords.deposit(level, workshop, player.getUUID(), order, new ItemStack(Items.TORCH, 4)) == 0,
@@ -604,7 +604,7 @@ public class CourierGameTests {
         Scene scene = scene(helper);
         ServerLevel level = helper.getLevel();
         ServerPlayer first = scene.players().get(0);
-        ServerPlayer second = MockPlayers.spawn(helper);
+        ServerPlayer second = MockPlayers.serverPlayer(helper);
         // The ledger counts the coal and torches of the scene's players: the second one is counted too
         scene.players().add(second);
         farFromGolem(first);
@@ -1025,7 +1025,7 @@ public class CourierGameTests {
      */
     public static void courierSafeSpotAvoidsHarmfulGround(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer owner = MockPlayers.spawn(helper);
+        ServerPlayer owner = MockPlayers.serverPlayer(helper);
         farFromGolem(owner);
         helper.assertTrue(Couriers.safeSpot(level, owner).isPresent(), "A stone floor has a safe spot");
         for (BlockState harmful : List.of(Blocks.MAGMA_BLOCK.defaultBlockState(), Blocks.CAMPFIRE.defaultBlockState(),
@@ -1043,7 +1043,7 @@ public class CourierGameTests {
      */
     public static void courierSafeSpotIsAtTheSideOfView(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer owner = MockPlayers.spawn(helper);
+        ServerPlayer owner = MockPlayers.serverPlayer(helper);
         farFromGolem(owner);
         owner.setYRot(135F);
         owner.setXRot(0F);
