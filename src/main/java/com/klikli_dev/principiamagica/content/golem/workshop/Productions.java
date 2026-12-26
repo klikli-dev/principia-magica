@@ -670,6 +670,8 @@ public final class Productions {
             return 0;
         }
 
+        // The items are in the silo now: the pouch gives them up, so they are counted once
+        golem.getPouch().removeKind(load.item(), taken);
         collect(level, load.order(), load.item(), taken);
         int left = load.count() - taken;
         setCarry(level, load.order(), golem.getUUID(), load.item(), left);
