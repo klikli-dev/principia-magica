@@ -470,7 +470,8 @@ public final class Productions {
     static int collectingIn(ServerLevel level, UUID workshop) {
         return (int) Workshops.of(level).productions().stream()
                 .filter(production -> production.workshop().equals(workshop)
-                        && (production.stage() == Production.Stage.COLLECTING || production.stage() == Production.Stage.CRAFTING))
+                        && (production.stage() == Production.Stage.COLLECTING || production.stage() == Production.Stage.CRAFTING
+                        || production.stage() == Production.Stage.DELIVERING))
                 .count();
     }
 
@@ -1085,6 +1086,11 @@ public final class Productions {
         }
         if (production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty())) {
             current = withoutSilos(level, current, pos -> siloAt(level, pos).isEmpty());
+            data.putProduction(current);
+        }
+        // A target that waits for a place ends with the wait: nothing waits in the silos, or the order needs no more (see ProductionFlow.waitsForPlace)
+        if (current.stage() == Production.Stage.DELIVERING && current.working().isEmpty() && !ProductionFlow.waitsForPlace(level, current)) {
+            current = current.withStage(Production.Stage.RETURNING);
             data.putProduction(current);
         }
         boolean gone = workshop.isEmpty() || workshop.get().order(current.order()).isEmpty();

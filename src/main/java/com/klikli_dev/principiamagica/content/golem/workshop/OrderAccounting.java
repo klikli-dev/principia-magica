@@ -279,6 +279,48 @@ public final class OrderAccounting {
         return State.CRAFTING;
     }
 
+    /**
+     * The state of an order whose production waits for a place for its target: the blocker a single-step order shows when no place takes the target,
+     * else queued, or in progress while a golem delivers it. See {@link #blockedDelivery}.
+     */
+    private static State deliveringState(WorkshopLookups lookups, Workshop workshop, Production production, Order order) {
+        List<GolemEntity> golems = craftingGolems(lookups.level(), workshop);
+        if (golems.isEmpty()) {
+            return State.NO_GOLEM;
+        }
+
+        Optional<State> blocked = blockedDelivery(lookups, golems, workshop, order);
+        if (blocked.isPresent()) {
+            return blocked.get();
+        }
+        return production.working().isEmpty() ? State.QUEUED : State.IN_PROGRESS;
+    }
+
+    /**
+     * @return the state that says why no place takes the order's items, as a single-step order shows it: an order to the player has no loaded record
+     * place, else the target's chunk is unloaded, no container takes the item, or the container has no room. Empty when a place takes them.
+     */
+    private static Optional<State> blockedDelivery(WorkshopLookups lookups, List<GolemEntity> golems, Workshop workshop, Order order) {
+        ServerLevel level = lookups.level();
+        Optional<BlockPos> wanted = order.target().or(() -> workshop.settings().delivery());
+        if (order.toPlayer()) {
+            // The record takes the items at a loaded delivery place, which needs no room: that place is all the order waits for
+            boolean placed = golems.stream().anyMatch(golem -> lookups.storageOf(golem)
+                    .flatMap(storage -> CraftPlanning.recordPlace(storage, golem, order, workshop.settings().delivery())).isPresent());
+            return placed ? Optional.empty() : Optional.of(State.NO_ACCEPTOR);
+        }
+        if (isUnloaded(level, golems, wanted)) {
+            return Optional.of(State.UNREACHABLE);
+        }
+        if (!hasDelivery(lookups, golems, workshop, order)) {
+            return Optional.of(wanted.isPresent() ? State.NO_TARGET : State.NO_ACCEPTOR);
+        }
+        if (!hasRoom(lookups, golems, workshop, order)) {
+            return Optional.of(State.NO_ROOM);
+        }
+        return Optional.empty();
+    }
+
     private static State evaluate(WorkshopLookups lookups, Workshop workshop, Order order) {
         ServerLevel level = lookups.level();
         if (order.finished()) {
@@ -293,6 +335,9 @@ public final class OrderAccounting {
             }
             if (production.get().stage() == Production.Stage.CRAFTING) {
                 return craftingState(level, production.get());
+            }
+            if (production.get().stage() == Production.Stage.DELIVERING) {
+                return deliveringState(lookups, workshop, production.get(), order);
             }
             return Productions.missingOf(level, production.get()).isEmpty() ? State.COLLECTING : State.WAITING_INGREDIENTS;
         }
@@ -318,26 +363,9 @@ public final class OrderAccounting {
             return State.NO_RECIPE;
         }
 
-        Optional<BlockPos> wanted = order.target().or(() -> workshop.settings().delivery());
-        if (order.toPlayer()) {
-            // The record takes the items at a loaded delivery place, which needs no room: that place is all the order waits for
-            boolean placed = golems.stream().anyMatch(golem -> lookups.storageOf(golem)
-                    .flatMap(storage -> CraftPlanning.recordPlace(storage, golem, order, workshop.settings().delivery())).isPresent());
-            if (!placed) {
-                return State.NO_ACCEPTOR;
-            }
-        } else {
-            if (isUnloaded(level, golems, wanted)) {
-                return State.UNREACHABLE;
-            }
-
-            if (!hasDelivery(lookups, golems, workshop, order)) {
-                return wanted.isPresent() ? State.NO_TARGET : State.NO_ACCEPTOR;
-            }
-
-            if (!hasRoom(lookups, golems, workshop, order)) {
-                return State.NO_ROOM;
-            }
+        Optional<State> blocked = blockedDelivery(lookups, golems, workshop, order);
+        if (blocked.isPresent()) {
+            return blocked.get();
         }
 
         if (!missing(lookups, workshop, order).isEmpty()) {

@@ -71,7 +71,12 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
         /** The golems craft the steps from the silos, see the crafting slice. */
         CRAFTING,
         /** The production ends, and its silos still hold items the golems give back to the storage. */
-        RETURNING;
+        RETURNING,
+        /**
+         * The crafts are done, and the target waits in a silo of the production until its order has a place for it: the golems deliver it from there,
+         * see ProductionCrafts.claimDelivery. Appended.
+         */
+        DELIVERING;
 
         public static final Codec<Stage> CODEC = StringRepresentable.fromEnum(Stage::values);
 
@@ -195,8 +200,8 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
                 }
             }
         }
-        if (!this.working.isEmpty() && this.stage != Stage.CRAFTING) {
-            return Optional.of("a production works only while it crafts");
+        if (!this.working.isEmpty() && this.stage != Stage.CRAFTING && this.stage != Stage.DELIVERING) {
+            return Optional.of("a production works only while it crafts or delivers");
         }
         Set<UUID> golems = new HashSet<>();
         Set<BlockPos> mats = new HashSet<>();

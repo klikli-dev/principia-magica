@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayList;
@@ -124,17 +126,27 @@ public final class ProductionCraftFlowGameTests {
      * The order is cancelled while the golems craft: they finish nothing more, and the ledger keeps the crafts already made.
      */
     public static void cancelWhileCrafting(GameTestHelper helper) {
+        // The target has a place, so the golems keep crafting until the cancel
         ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,
-                List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4))));
+                List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4)),
+                        new ProductionHandoverGameTests.Chest(TARGET, null)));
         Order order = scene.order(1);
         startCrafting(helper, scene, order);
         ServerLevel level = scene.level();
-        helper.runAfterDelay(CANCEL, () -> {
-            helper.assertTrue(Productions.of(level, order.id()).map(Production::stage).orElse(null) == Production.Stage.CRAFTING,
-                    "The production crafts when the order is cancelled, got " + Productions.of(level, order.id()));
-            Productions.end(level, order.id());
-        });
+        // The order is cancelled on the first tick a golem holds work: the golems are mid-way when it stops
+        boolean[] cancelled = {false};
+        for (int tick = SAMPLE_FROM_TICK; tick < END - 1; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                if (!cancelled[0] && Productions.of(level, order.id()).map(production -> !production.working().isEmpty()).orElse(false)) {
+                    helper.assertTrue(Productions.of(level, order.id()).map(Production::stage).orElse(null) == Production.Stage.CRAFTING,
+                            "The production crafts when the order is cancelled, got " + Productions.of(level, order.id()));
+                    Productions.end(level, order.id());
+                    cancelled[0] = true;
+                }
+            });
+        }
         helper.runAfterDelay(END - 1, () -> {
+            helper.assertTrue(cancelled[0], "A golem held work to cancel");
             helper.assertTrue(Productions.of(level, order.id()).map(production -> production.working().isEmpty()).orElse(true),
                     "No golem works on a cancelled production");
             helper.succeed();
@@ -212,6 +224,90 @@ public final class ProductionCraftFlowGameTests {
                 steps, plan.missing(), plan.surplus());
         Workshops.of(level).putProduction(new Production(production.order(), production.workshop(), production.storage(), changed, production.stage(),
                 production.silos(), production.collected(), production.carried(), production.finished(), production.working()));
+    }
+
+    /** The ticks the target waits in its silo before the place comes back, see {@link #targetWaitsInSiloForAPlace}. */
+    private static final int WAIT_TICKS = 100;
+
+    /**
+     * The target has no place when a golem holds it: the place is taken away at that moment. The target goes back into a silo, the golem and its mat are
+     * free, and the production waits in DELIVERING. The order shows the blocker a single-step order shows, and nothing starts anew. Saved and loaded while
+     * it waits. When the place is back, a golem delivers the target from the silo, and the production is done.
+     */
+    public static void targetWaitsInSiloForAPlace(GameTestHelper helper) {
+        ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,
+                List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4)),
+                        new ProductionHandoverGameTests.Chest(TARGET, null)));
+        Order order = scene.order(1);
+        startCrafting(helper, scene, order);
+        ServerLevel level = scene.level();
+        UUID id = order.id();
+        long[] removedAt = {-1};
+        long[] waitingSince = {-1};
+        boolean[] restored = {false};
+        for (int tick = SAMPLE_FROM_TICK; tick < END - 1; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                long now = helper.getTick();
+                if (removedAt[0] < 0 && Productions.of(level, id).map(ProductionCraftFlowGameTests::holdsTarget).orElse(false)) {
+                    helper.setBlock(TARGET, Blocks.AIR);
+                    removedAt[0] = now;
+                }
+                if (removedAt[0] >= 0 && waitingSince[0] < 0 && Productions.of(level, id).map(production -> production.stage() == Production.Stage.DELIVERING)
+                        .orElse(false)) {
+                    waitingSince[0] = now;
+                }
+                if (waitingSince[0] >= 0 && now == waitingSince[0] + WAIT_TICKS / 2) {
+                    ProductionHandoverGameTests.saveAndLoad(helper, level, scene.workshop());
+                }
+                if (waitingSince[0] >= 0 && now == waitingSince[0] + WAIT_TICKS - 1) {
+                    assertWaiting(helper, scene, id);
+                }
+                if (waitingSince[0] >= 0 && !restored[0] && now == waitingSince[0] + WAIT_TICKS) {
+                    StorageGameTests.chest(helper, TARGET);
+                    restored[0] = true;
+                }
+            });
+        }
+        helper.runAfterDelay(END - 1, () -> {
+            helper.assertTrue(waitingSince[0] >= 0, "The target waited in its silo for a place");
+            helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order got the chest once the place is back, got "
+                    + chestCount(helper, TARGET, Items.CHEST));
+            helper.assertTrue(siloCount(scene, Items.CHEST) == 0, "The silo is empty once the target is delivered, got " + siloCount(scene, Items.CHEST));
+            helper.assertTrue(Productions.of(level, id).isEmpty(), "The production is done and gone, got " + Productions.of(level, id));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * What the target waiting for a place shows: DELIVERING, the target in its silo, no golem holding work, a free mat, the order's blocker, and no
+     * other production started for the workshop.
+     */
+    private static void assertWaiting(GameTestHelper helper, ProductionHandoverGameTests.Scene scene, UUID order) {
+        ServerLevel level = scene.level();
+        Production production = Productions.of(level, order).orElse(null);
+        helper.assertTrue(production != null && production.stage() == Production.Stage.DELIVERING, "The production waits in DELIVERING, got " + production);
+        helper.assertTrue(siloCount(scene, Items.CHEST) == 1, "The target waits in its silo, got " + siloCount(scene, Items.CHEST));
+        helper.assertTrue(scene.golems().stream().noneMatch(ProductionCrafts::working), "No golem holds the target while it waits");
+        var workshop = Workshops.of(level).get(scene.workshop()).orElseThrow();
+        helper.assertTrue(ProductionCrafts.anyFreeMat(level, workshop), "The mat is free while the target waits");
+        OrderAccounting.State state = OrderAccounting.stateOf(level, workshop, workshop.order(order).orElseThrow());
+        helper.assertTrue(state == OrderAccounting.State.NO_ACCEPTOR, "The order shows the blocker of a missing place, got " + state);
+        long productions = Workshops.of(level).productions().stream().filter(found -> found.workshop().equals(scene.workshop())).count();
+        helper.assertTrue(productions == 1, "Nothing starts anew while the target waits, got " + productions);
+    }
+
+    /**
+     * Whether a work of the production holds the target among its outputs.
+     */
+    private static boolean holdsTarget(Production production) {
+        return production.working().stream().anyMatch(work -> work.outputs().stream().anyMatch(output -> output.item().is(Items.CHEST)));
+    }
+
+    /**
+     * Counts the items of the kind in the silo of the scene.
+     */
+    private static int siloCount(ProductionHandoverGameTests.Scene scene, Item item) {
+        return scene.level().getBlockEntity(scene.silo()) instanceof SiloBlockEntity silo ? silo.count(new ItemStack(item)) : 0;
     }
 
     /**

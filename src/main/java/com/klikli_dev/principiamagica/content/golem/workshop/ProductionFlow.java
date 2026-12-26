@@ -177,9 +177,13 @@ public final class ProductionFlow {
 
         Work work = found.get();
         if (!work.outputs().isEmpty()) {
-            // A target the order still needs goes to the order's place only: it waits with the golem until a place takes it, never into a silo
+            // A target the order still needs goes to the order's place when one takes it. Without a place the target goes back into a silo, so the
+            // golem and its mat are free; the production waits for a place in DELIVERING, see ProductionCrafts.claimDelivery
             if (holdsTarget(production, work) && orderNeeds(level, golem, production)) {
-                return targetPlaceOf(level, golem, production).map(place -> place.pos());
+                Optional<BlockPos> place = targetPlaceOf(level, golem, production).map(StorageContainer::pos);
+                if (place.isPresent()) {
+                    return place;
+                }
             }
             return Productions.siloWithRoom(level, production, golem.blockPosition());
         }
@@ -463,9 +467,21 @@ public final class ProductionFlow {
         }
         Production done = production.withWorking(working).withFinished(finished);
         if (done.allFinished() && done.working().isEmpty()) {
-            done = done.withStage(Production.Stage.RETURNING);
+            done = done.withStage(waitsForPlace(level, done) ? Production.Stage.DELIVERING : Production.Stage.RETURNING);
         }
         Workshops.of(level).putProduction(done);
+    }
+
+    /**
+     * @return whether the target of the production waits in one of its silos for a place: it is in a loaded silo, and its order still needs it
+     */
+    public static boolean waitsForPlace(ServerLevel level, Production production) {
+        ItemStack target = production.plan().target();
+        boolean inSilo = production.silos().stream()
+                .anyMatch(pos -> Productions.siloAt(level, pos).map(silo -> silo.count(target) > 0).orElse(false));
+        boolean needed = Workshops.of(level).get(production.workshop()).flatMap(workshop -> workshop.order(production.order()))
+                .map(order -> order.remaining() > 0).orElse(false);
+        return inSilo && needed;
     }
 
     /**

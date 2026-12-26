@@ -3910,6 +3910,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_craft_save_load", () -> ProductionCraftFlowGameTests::saveAndLoadWhileCrafting);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_RECIPE_GONE =
             TEST_FUNCTIONS.register("production_craft_recipe_gone", () -> ProductionCraftFlowGameTests::recipeGoneEndsTheWork);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_WAITS_IN_SILO =
+            TEST_FUNCTIONS.register("production_craft_waits_in_silo", () -> ProductionCraftFlowGameTests::targetWaitsInSiloForAPlace);
 
     // --- Productions: the loads of the golems and the items they carry for a production ---
 
@@ -4319,6 +4321,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_CRAFT_CANCEL, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_SAVE_LOAD, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_CRAFT_RECIPE_GONE, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_WAITS_IN_SILO, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_LOAD_CARRIED_NOT_RESERVED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_CARRY_WITHIN_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_SAVES_WITH_GOLEM, environment, structure, 40, 0);

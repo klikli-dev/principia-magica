@@ -61,11 +61,12 @@ public record Work(UUID golem, BlockPos mat, int step, int start, int made, int 
     }
 
     /**
-     * @return what is wrong with the work, or empty if it keeps its rules: crafts in the range, outputs of one or more items, and at least one craft
+     * @return what is wrong with the work, or empty if it keeps its rules: crafts in the range, outputs of one or more items, and at least one craft or
+     * an output (a delivery of the target from a silo has outputs and no craft)
      */
     public Optional<String> problem() {
-        if (this.crafts + this.made < 1) {
-            return Optional.of("a work has at least one craft");
+        if (this.crafts + this.made < 1 && this.outputs.isEmpty()) {
+            return Optional.of("a work has a craft or holds outputs");
         }
         for (Amount output : this.outputs) {
             if (output.count() < 1) {

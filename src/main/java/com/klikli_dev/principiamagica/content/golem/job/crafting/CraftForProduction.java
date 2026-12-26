@@ -68,7 +68,8 @@ public class CraftForProduction extends MoveToAndInteract {
                 return Optional.empty();
             }
             Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-            if (workshop.isEmpty() || ProductionCrafts.claim(level, golem, workshop.get()).isEmpty()) {
+            if (workshop.isEmpty() || ProductionCrafts.claim(level, golem, workshop.get())
+                    .or(() -> ProductionCrafts.claimDelivery(level, golem, workshop.get())).isEmpty()) {
                 return Optional.empty();
             }
             own = ProductionFlow.productionOf(level, golem.getUUID());
@@ -123,7 +124,8 @@ public class CraftForProduction extends MoveToAndInteract {
         if (work.isEmpty()) {
             return;
         }
-        if (pos.equals(work.get().mat())) {
+        // A delivery of the target has no crafts, and its mat is the silo it takes the target from: only a work with crafts left crafts at its mat
+        if (work.get().crafts() > 0 && pos.equals(work.get().mat())) {
             ProductionFlow.craftOnce(level, golem, production);
         } else if (ProductionFlow.deliverTarget(level, golem, production, pos)) {
             return;
@@ -141,7 +143,7 @@ public class CraftForProduction extends MoveToAndInteract {
     protected int breakTicks(ServerLevel level, GolemEntity golem, BlockPos target) {
         boolean mat = ProductionFlow.productionOf(level, golem.getUUID())
                 .flatMap(production -> production.workOf(golem.getUUID()))
-                .map(work -> work.mat().equals(target))
+                .map(work -> work.crafts() > 0 && work.mat().equals(target))
                 .orElse(false);
         return mat ? CraftPlanning.CRAFT_TICKS : this.baseWorkTicks();
     }

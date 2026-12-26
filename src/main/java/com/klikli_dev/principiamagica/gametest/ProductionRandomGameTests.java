@@ -538,7 +538,8 @@ public final class ProductionRandomGameTests {
                     if (this.crafting && !this.busy(production, raw.item())) {
                         siloExpected += madeOutputs(production, raw.item().getItem());
                     }
-                    if (this.crafting && this.busy(production, raw.item())) {
+                    // A target that waits for a place: every craft is done, and the made items the crafts consumed are not in the made count any more
+                    if (this.crafting && (this.busy(production, raw.item()) || production.stage() == Production.Stage.DELIVERING)) {
                         siloExpected = inSilos;
                     }
                     if (inSilos != siloExpected) {
@@ -548,8 +549,9 @@ public final class ProductionRandomGameTests {
                                     .append(other.collectedOf(new ItemStack(Items.OAK_LOG))).append(" finished ").append(other.finished()).append(" working ")
                                     .append(other.working()).append("]");
                         }
-                        this.fail("The silos hold what the record collected at tick " + tick + ": " + inSilos + " against " + collected
-                                + " in " + production.stage() + layout);
+                        this.fail("The silos hold what the record collected at tick " + tick + ": " + inSilos + " against " + collected + " of "
+                                + raw.item() + " (target " + production.plan().target() + ", silo expected " + siloExpected + ") in " + production.stage()
+                                + layout);
                     }
                 }
             }

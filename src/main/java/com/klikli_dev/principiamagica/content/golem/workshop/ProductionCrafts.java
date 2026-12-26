@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -309,6 +310,54 @@ public final class ProductionCrafts {
                 data.putProduction(production.withWorking(working));
                 return Optional.of(work);
             }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Claims the delivery of the target for an idle golem: a production that waits for a place (see {@link ProductionFlow#waitsForPlace}) and has no work
+     * out, whose place the golem reaches. The golem takes what its pouch holds of the target from the nearest silo that holds it, and its work carries
+     * those outputs to the place. The work has no crafts, and the silo it took the target from is its mat, which only crafts use.
+     *
+     * @return the work, if one was made; empty if no production waits for a place the golem can deliver to
+     */
+    public static Optional<Work> claimDelivery(ServerLevel level, GolemEntity golem, Workshop workshop) {
+        if (!Productions.craftingEnabledFor(workshop.id())) {
+            return Optional.empty();
+        }
+        for (Order order : workshop.orders()) {
+            Optional<Production> found = Productions.of(level, order.id()).filter(production -> production.stage() == Production.Stage.DELIVERING
+                    && production.workshop().equals(workshop.id()) && production.working().isEmpty());
+            if (found.isEmpty() || ProductionFlow.targetPlaceOf(level, golem, found.get()).isEmpty()) {
+                continue;
+            }
+
+            Production production = found.get();
+            ItemStack target = production.plan().target();
+            Optional<BlockPos> silo = ProductionFlow.siloHolding(level, production, target, golem.blockPosition());
+            if (silo.isEmpty()) {
+                continue;
+            }
+            SiloBlockEntity holder = Productions.siloAt(level, silo.get()).orElseThrow();
+            int count = Math.min(holder.count(target), golem.getPouch().room(target));
+            int taken = count > 0 ? holder.extract(target, count) : 0;
+            if (taken <= 0) {
+                continue;
+            }
+
+            golem.getPouch().insert(target.copyWithCount(taken));
+            // A target that is also a raw item of the plan was collected with the silo's raw items: the items that leave the silo are not collected now
+            Production current = production;
+            if (ProductionFlow.isRaw(production, target)) {
+                Productions.uncollect(level, production.order(), target, taken);
+                current = Workshops.of(level).production(production.order()).orElseThrow();
+            }
+            Work work = new Work(golem.getUUID(), silo.get(), production.plan().steps().size() - 1, 0, 0, 0,
+                    List.of(new Amount(target.copyWithCount(1), taken)));
+            List<Work> working = new ArrayList<>(current.working());
+            working.add(work);
+            Workshops.of(level).putProduction(current.withWorking(working));
+            return Optional.of(work);
         }
         return Optional.empty();
     }
